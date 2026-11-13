@@ -38,7 +38,7 @@ Dump of assembler code for function KBuySell::LoadDataFromFile():
    0x081fd412 <+146>:	pop    esi
    0x081fd413 <+147>:	pop    edi
    0x081fd414 <+148>:	pop    ebp
-   0x081fd415 <+149>:	ret    
+   0x081fd415 <+149>:	ret
    0x081fd416 <+150>:	lea    ebx,[ebp-0xb0]
    0x081fd41c <+156>:	mov    DWORD PTR [esp+0x4],0x82632e4
    0x081fd424 <+164>:	mov    DWORD PTR [esp],ebx
@@ -501,7 +501,7 @@ Dump of assembler code for function KBuySell::LoadDataFromFile():
    0x081fdc4a <+2250>:	mov    edi,DWORD PTR [ecx]
    0x081fdc4c <+2252>:	mov    esi,edx
    0x081fdc4e <+2254>:	mov    ecx,DWORD PTR [eax]
-   0x081fdc50 <+2256>:	cld    
+   0x081fdc50 <+2256>:	cld
    0x081fdc51 <+2257>:	cmp    ecx,ecx
    0x081fdc53 <+2259>:	repz cmps BYTE PTR ds:[esi],BYTE PTR es:[edi]
    0x081fdc55 <+2261>:	setb   al

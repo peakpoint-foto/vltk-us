@@ -1,4 +1,5 @@
 // Endpoint /api/do  (tách từ index.js)
+import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
@@ -21,8 +22,9 @@ import {activityOwner,activityWrite} from '../activity-schema.js';
 import {consumeDrinks} from '../drink.js';
 import {drinkSnapshot} from '../drink-stream.js';
 
-// giá bán cho NPC: giá PC (settings/item/004) × hệ số; món không có trong bảng (ms/qk…) dùng mức cũ
+// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có.
 export const giaBan = (k) => {
+  if (Object.hasOwn(GIA_BAN_NGUON, k)) return GIA_BAN_NGUON[k];
   const pc = Number((GIA.gia || {})[String(k)]) || 0;
   return pc > 0 ? Math.max(1, Math.round(pc * GH.ban.heSo)) : GH.ban.macDinh;
 };

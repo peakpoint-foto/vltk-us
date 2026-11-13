@@ -18,7 +18,7 @@ Dump of assembler code for function KBuySell::BuyCallBack(int, int, int):
    0x081fba03 <+51>:	pop    esi
    0x081fba04 <+52>:	pop    edi
    0x081fba05 <+53>:	pop    ebp
-   0x081fba06 <+54>:	ret    
+   0x081fba06 <+54>:	ret
    0x081fba07 <+55>:	mov    ebx,DWORD PTR [edx+0x20404]
    0x081fba0d <+61>:	xor    si,si
    0x081fba10 <+64>:	mov    DWORD PTR [esp],eax
@@ -139,7 +139,7 @@ Dump of assembler code for function KBuySell::BuyCallBack(int, int, int):
    0x081fbc1b <+587>:	pop    esi
    0x081fbc1c <+588>:	pop    edi
    0x081fbc1d <+589>:	pop    ebp
-   0x081fbc1e <+590>:	ret    
+   0x081fbc1e <+590>:	ret
    0x081fbc1f <+591>:	nop
    0x081fbc20 <+592>:	shr    edx,0x10
    0x081fbc23 <+595>:	add    ecx,0x2

@@ -21,7 +21,7 @@ Dump of assembler code for function KBuySell::Sell(int, int, int):
    0x081fbd88 <+56>:	mov    edi,DWORD PTR [ebp-0x4]
    0x081fbd8b <+59>:	mov    esp,ebp
    0x081fbd8d <+61>:	pop    ebp
-   0x081fbd8e <+62>:	ret    
+   0x081fbd8e <+62>:	ret
    0x081fbd8f <+63>:	nop
    0x081fbd90 <+64>:	imul   ebx,esi,0x278
    0x081fbd96 <+70>:	mov    edx,ebx
@@ -516,7 +516,7 @@ Dump of assembler code for function KBuySell::AddGoodsToPlayer(int, KGoods*, Cur
    0x081fc5ea <+554>:	mov    edi,DWORD PTR [ebp-0x4]
    0x081fc5ed <+557>:	mov    esp,ebp
    0x081fc5ef <+559>:	pop    ebp
-   0x081fc5f0 <+560>:	ret    
+   0x081fc5f0 <+560>:	ret
    0x081fc5f1 <+561>:	je     0x81fc661 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+673>
    0x081fc5f3 <+563>:	mov    esi,DWORD PTR ds:0x9479100
    0x081fc5f9 <+569>:	mov    ebx,0xffffffff
@@ -882,7 +882,7 @@ Dump of assembler code for function KItem::GetPrice():
    0x0806ea60 <+48>:	mov    eax,0x1
    0x0806ea65 <+53>:	imul   eax,ecx
    0x0806ea68 <+56>:	pop    ebp
-   0x0806ea69 <+57>:	ret    
+   0x0806ea69 <+57>:	ret
    0x0806ea6a <+58>:	mov    edx,0x1
    0x0806ea6f <+63>:	nop
    0x0806ea70 <+64>:	jmp    0x806ea5a <KItem::GetPrice()+42>
@@ -1194,7 +1194,7 @@ Dump of assembler code for function LuaSale(lua_State*):
    0x0812f998 <+120>:	mov    edi,DWORD PTR [ebp-0x4]
    0x0812f99b <+123>:	mov    esp,ebp
    0x0812f99d <+125>:	pop    ebp
-   0x0812f99e <+126>:	ret    
+   0x0812f99e <+126>:	ret
    0x0812f99f <+127>:	nop
    0x0812f9a0 <+128>:	cmp    ebx,0x3
    0x0812f9a3 <+131>:	je     0x812faa2 <LuaSale(lua_State*)+386>

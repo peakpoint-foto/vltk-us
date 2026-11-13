@@ -899,6 +899,7 @@ export class GameWindows {
       const x = ItemDB.item(T.it.k), L = api.luat();
       if (T.mode === "sap") return T.it.mua;
       if (T.mode === "buy" || T.mode === "ktc" || TIEN_DIEM[T.mode]) return (T.it.gia ?? x.gia) * num();
+      if (Object.hasOwn(L.giaBanMon || {}, T.it.k)) return L.giaBanMon[T.it.k];
       return x.thuoc || x.phu ? Math.floor(x.gia * L.banLai) * T.it.n : Math.round(L.giaBan * (T.it.m || 1) * (1 + 2 * (T.it.d || []).length));
     };
     const upd = () => {

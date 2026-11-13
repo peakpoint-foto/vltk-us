@@ -49,7 +49,7 @@ Dump of assembler code for function KCurrency_T<(CurrencyType)1>::BuyGoods(KPlay
    0x0820af4a <+154>:	pop    esi
    0x0820af4b <+155>:	pop    edi
    0x0820af4c <+156>:	pop    ebp
-   0x0820af4d <+157>:	ret    
+   0x0820af4d <+157>:	ret
    0x0820af4e <+158>:	xchg   ax,ax
    0x0820af50 <+160>:	mov    edx,DWORD PTR [ebp+0x14]
    0x0820af53 <+163>:	mov    eax,DWORD PTR [edx+0x8]
@@ -111,7 +111,7 @@ Dump of assembler code for function KCurrency_T<(CurrencyType)1>::BuyGoods(KPlay
    0x0820b02f <+383>:	pop    esi
    0x0820b030 <+384>:	pop    edi
    0x0820b031 <+385>:	pop    ebp
-   0x0820b032 <+386>:	ret    
+   0x0820b032 <+386>:	ret
    0x0820b033 <+387>:	mov    eax,DWORD PTR [ebp-0x40]
    0x0820b036 <+390>:	mov    DWORD PTR [esp],ebx
    0x0820b039 <+393>:	mov    DWORD PTR [esp+0x4],eax
@@ -122,7 +122,7 @@ Dump of assembler code for function KCurrency_T<(CurrencyType)1>::BuyGoods(KPlay
    0x0820b04b <+411>:	pop    esi
    0x0820b04c <+412>:	pop    edi
    0x0820b04d <+413>:	pop    ebp
-   0x0820b04e <+414>:	ret    
+   0x0820b04e <+414>:	ret
    0x0820b04f <+415>:	mov    edx,DWORD PTR [ebp-0x44]
    0x0820b052 <+418>:	cmp    edx,DWORD PTR ds:0x82bbb58
    0x0820b058 <+424>:	jl     0x820b000 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+336>

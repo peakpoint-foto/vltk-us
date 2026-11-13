@@ -1,4 +1,5 @@
 // Tiện ích dùng chung: phiên (cookie HMAC), băm mật khẩu, JSON/lỗi, thông tin server.
+import { GIA_BAN_NGUON } from "./gia-ban-nguon.js";
 import { XU, PHI_TIEP } from "./dangnhap.js";
 import { GH } from "./gioihan.js";
 import GIA from "./gia-mon.json";
@@ -158,6 +159,7 @@ export function svInfo(env) {
       quaiVoCong: QVC,
       banLai: GH.ban.heSo,
       giaBan: GH.ban.macDinh,
+      giaBanMon: GIA_BAN_NGUON,
       thieuCap: 0,
       noiCong: 0,
       // SỐ QUÁI MỖI BÃI (11/11/2026): trước đây để {} nên client dùng mặc định 16 con/bãi
