@@ -7,6 +7,7 @@ import GIA_THUOC from "../gia-thuoc.json";
 import HANG_BAN from "../hang-ban.json";
 import { GH, canhBao } from "../gioihan.js";
 import { nhanMon } from "../tui.js";
+import { moThuSoNhap, LETTER_ITEMS } from "../so-nhap-thu.js";
 import LIMIT from "../skill-gioi-han.json";
 import CH from "../cua-hang.json";
 import { diemKyNang } from "../luyen.js";
@@ -88,6 +89,7 @@ export async function doVat(c) {
       }
     };
     let msg = "";
+    if (act === "ban" && LETTER_ITEMS.has(timTrongTui()?.k)) return loi(409, "Vật phẩm thư nhiệm vụ không thể bán");
     let vut = null, them = null;
     const sql=[];
     // G1: kiểm "đứng gần cửa hàng" theo VỊ TRÍ MÁY CHỦ GIỮ (hero.srv.vt, nhip.js ghi) thay vì hero.viTri
@@ -207,9 +209,15 @@ export async function doVat(c) {
     } else if (act === "dung" && u) {
       const b = timTrongTui();
       if (!b) return loi(409, "Không có vật phẩm trong túi");
+      if (LETTER_ITEMS.has(b.k) && body.k !== b.k) return loi(409, "Thư trong ô này đã thay đổi — hãy chọn lại vật phẩm");
       // server1 script/item/ib/zimudai.lua removes exactly one command and
       // sets permanent partner-bag level10. Local UID never identifies a type.
-      if (String(b.k) === "ms:1427") {
+      const letter = moThuSoNhap(hero, b);
+      if (letter) {
+        if (letter.error) return loi(409, letter.error);
+        bag = hero.bag = letter.bag; hero.taskPc = letter.taskPc; msg = letter.msg;
+        if (letter.letter) them = { soNhapLetter: letter.letter };
+      } else if (String(b.k) === "ms:1427") {
         if(hero.srv?.tmVinhVien===1)return loi(409,'Túi tử mẫu đã được khai mở vĩnh viễn');
         hero.srv={...hero.srv,tmVinhVien:1};
         bot1(b);

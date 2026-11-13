@@ -1,0 +1,375 @@
+Dump of assembler code for function KItemList::EatMecidine(int, unsigned long):
+   0x0807c190 <+0>:	push   %ebp
+   0x0807c191 <+1>:	mov    %esp,%ebp
+   0x0807c193 <+3>:	sub    $0x78,%esp
+   0x0807c196 <+6>:	mov    0x8(%ebp),%eax
+   0x0807c199 <+9>:	mov    %ebx,-0xc(%ebp)
+   0x0807c19c <+12>:	mov    %esi,-0x8(%ebp)
+   0x0807c19f <+15>:	mov    %edi,-0x4(%ebp)
+   0x0807c1a2 <+18>:	mov    (%eax),%edx
+   0x0807c1a4 <+20>:	lea    -0x1(%edx),%eax
+   0x0807c1a7 <+23>:	cmp    $0x4ae,%eax
+   0x0807c1ac <+28>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1b2 <+34>:	mov    0xc(%ebp),%esi
+   0x0807c1b5 <+37>:	test   %esi,%esi
+   0x0807c1b7 <+39>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1bd <+45>:	mov    0xc(%ebp),%ecx
+   0x0807c1c0 <+48>:	cmp    0x82bb4ac,%ecx
+   0x0807c1c6 <+54>:	jge    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1cc <+60>:	imul   $0x28844,%edx,%edx
+   0x0807c1d2 <+66>:	add    0x88a1a20,%edx
+   0x0807c1d8 <+72>:	imul   $0x1924,0x20404(%edx),%eax
+   0x0807c1e2 <+82>:	mov    %eax,-0x54(%ebp)
+   0x0807c1e5 <+85>:	mov    0x8320a00,%eax
+   0x0807c1ea <+90>:	mov    -0x54(%ebp),%ecx
+   0x0807c1ed <+93>:	cmpl   $0xa,0x214(%ecx,%eax,1)
+   0x0807c1f5 <+101>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1fb <+107>:	imul   $0x278,0xc(%ebp),%eax
+   0x0807c202 <+114>:	mov    %eax,-0x50(%ebp)
+   0x0807c205 <+117>:	add    0x82bbd40,%eax
+   0x0807c20b <+123>:	mov    0xc(%eax),%ebx
+   0x0807c20e <+126>:	mov    (%eax),%edi
+   0x0807c210 <+128>:	mov    0x8(%eax),%esi
+   0x0807c213 <+131>:	mov    %edx,(%esp)
+   0x0807c216 <+134>:	movl   $0x4,0x4(%esp)
+   0x0807c21e <+142>:	call   0x80c2f40 <KPlayer::RegisterProcessEvent(int)>
+   0x0807c223 <+147>:	mov    0x8320a00,%eax
+   0x0807c228 <+152>:	mov    -0x54(%ebp),%ecx
+   0x0807c22b <+155>:	mov    %ebx,0x20(%esp)
+   0x0807c22f <+159>:	mov    %esi,0x1c(%esp)
+   0x0807c233 <+163>:	mov    %edi,0x18(%esp)
+   0x0807c237 <+167>:	imul   $0x63fc8,0x1170(%ecx,%eax,1),%edx
+   0x0807c242 <+178>:	mov    0x8cb7de0,%eax
+   0x0807c247 <+183>:	mov    0x10(%edx,%eax,1),%eax
+   0x0807c24b <+187>:	mov    0x8(%ebp),%edx
+   0x0807c24e <+190>:	movl   $0x824cd98,0x10(%esp)
+   0x0807c256 <+198>:	movl   $0x1,0xc(%esp)
+   0x0807c25e <+206>:	mov    %eax,0x14(%esp)
+   0x0807c262 <+210>:	movl   $0x824cd9d,0x8(%esp)
+   0x0807c26a <+218>:	movl   $0x824cdae,0x4(%esp)
+   0x0807c272 <+226>:	imul   $0x28844,(%edx),%eax
+   0x0807c278 <+232>:	add    0x88a1a20,%eax
+   0x0807c27e <+238>:	mov    %eax,(%esp)
+   0x0807c281 <+241>:	call   0x80c7760 <KPlayer::ExecuteScript(char const*, char const*, int, char const*, ...)>
+   0x0807c286 <+246>:	mov    0x8(%ebp),%ecx
+   0x0807c289 <+249>:	mov    (%ecx),%eax
+   0x0807c28b <+251>:	imul   $0x28844,%eax,%edx
+   0x0807c291 <+257>:	mov    %edx,%ecx
+   0x0807c293 <+259>:	add    0x88a1a20,%ecx
+   0x0807c299 <+265>:	mov    0x27c00(%ecx),%ebx
+   0x0807c29f <+271>:	test   %ebx,%ebx
+   0x0807c2a1 <+273>:	je     0x807c2cf <KItemList::EatMecidine(int, unsigned long)+319>
+   0x0807c2a3 <+275>:	cmp    $0x5,%edi
+   0x0807c2a6 <+278>:	je     0x807c40e <KItemList::EatMecidine(int, unsigned long)+638>
+   0x0807c2ac <+284>:	cmp    $0x6,%edi
+   0x0807c2af <+287>:	je     0x807c476 <KItemList::EatMecidine(int, unsigned long)+742>
+   0x0807c2b5 <+293>:	sub    $0x1,%edi
+   0x0807c2b8 <+296>:	je     0x807c30a <KItemList::EatMecidine(int, unsigned long)+378>
+   0x0807c2ba <+298>:	lea    0x0(%esi),%esi
+   0x0807c2c0 <+304>:	xor    %eax,%eax
+   0x0807c2c2 <+306>:	mov    -0xc(%ebp),%ebx
+   0x0807c2c5 <+309>:	mov    -0x8(%ebp),%esi
+   0x0807c2c8 <+312>:	mov    -0x4(%ebp),%edi
+   0x0807c2cb <+315>:	mov    %ebp,%esp
+   0x0807c2cd <+317>:	pop    %ebp
+   0x0807c2ce <+318>:	ret
+   0x0807c2cf <+319>:	mov    0x82bbd40,%eax
+   0x0807c2d4 <+324>:	mov    -0x50(%ebp),%edx
+   0x0807c2d7 <+327>:	movb   $0x86,-0x1d(%ebp)
+   0x0807c2db <+331>:	movw   $0x33,-0x1a(%ebp)
+   0x0807c2e1 <+337>:	movw   $0x8,-0x1c(%ebp)
+   0x0807c2e7 <+343>:	mov    0x214(%edx,%eax,1),%eax
+   0x0807c2ee <+350>:	movl   $0x9,0x8(%esp)
+   0x0807c2f6 <+358>:	mov    %ecx,(%esp)
+   0x0807c2f9 <+361>:	mov    %eax,-0x18(%ebp)
+   0x0807c2fc <+364>:	lea    -0x1d(%ebp),%eax
+   0x0807c2ff <+367>:	mov    %eax,0x4(%esp)
+   0x0807c303 <+371>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x0807c308 <+376>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c30a <+378>:	cmpl   $0x2,0x82b9d84
+   0x0807c311 <+385>:	je     0x807c6d0 <KItemList::EatMecidine(int, unsigned long)+1344>
+   0x0807c317 <+391>:	imul   $0x28844,%eax,%ecx
+   0x0807c31d <+397>:	mov    0x8320a00,%eax
+   0x0807c322 <+402>:	add    0x88a1a20,%ecx
+   0x0807c328 <+408>:	imul   $0x1924,0x20404(%ecx),%edx
+   0x0807c332 <+418>:	cmpb   $0x0,0x13ca(%edx,%eax,1)
+   0x0807c33a <+426>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c33c <+428>:	mov    0x28790(%ecx),%esi
+   0x0807c342 <+434>:	test   %esi,%esi
+   0x0807c344 <+436>:	je     0x807c34d <KItemList::EatMecidine(int, unsigned long)+445>
+   0x0807c346 <+438>:	addl   $0x1,0x28794(%ecx)
+   0x0807c34d <+445>:	mov    0x8320a00,%ecx
+   0x0807c353 <+451>:	add    %ecx,-0x54(%ebp)
+   0x0807c356 <+454>:	mov    -0x54(%ebp),%eax
+   0x0807c359 <+457>:	movl   $0x3,0x8(%esp)
+   0x0807c361 <+465>:	mov    %eax,0x4(%esp)
+   0x0807c365 <+469>:	mov    -0x50(%ebp),%eax
+   0x0807c368 <+472>:	add    0x82bbd40,%eax
+   0x0807c36e <+478>:	mov    %eax,(%esp)
+   0x0807c371 <+481>:	call   0x806eed0 <KItem::ApplyBaseAndMagicAttribToNPC(KNpc*, int)>
+   0x0807c376 <+486>:	mov    -0x50(%ebp),%eax
+   0x0807c379 <+489>:	add    0x82bbd40,%eax
+   0x0807c37f <+495>:	mov    0x14(%eax),%edi
+   0x0807c382 <+498>:	test   %edi,%edi
+   0x0807c384 <+500>:	je     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c38a <+506>:	mov    0x218(%eax),%edx
+   0x0807c390 <+512>:	test   %edx,%edx
+   0x0807c392 <+514>:	jle    0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c398 <+520>:	mov    0x21c(%eax),%eax
+   0x0807c39e <+526>:	test   %eax,%eax
+   0x0807c3a0 <+528>:	jle    0x807c741 <KItemList::EatMecidine(int, unsigned long)+1457>
+   0x0807c3a6 <+534>:	cmp    %eax,%edx
+   0x0807c3a8 <+536>:	jg     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c3ae <+542>:	cmp    $0x1,%edx
+   0x0807c3b1 <+545>:	je     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c3b7 <+551>:	lea    -0x1(%edx),%eax
+   0x0807c3ba <+554>:	mov    0xc(%ebp),%ecx
+   0x0807c3bd <+557>:	mov    %eax,0x8(%esp)
+   0x0807c3c1 <+561>:	mov    0x8(%ebp),%eax
+   0x0807c3c4 <+564>:	mov    %ecx,0x4(%esp)
+   0x0807c3c8 <+568>:	mov    %eax,(%esp)
+   0x0807c3cb <+571>:	call   0x807b410 <KItemList::SetItemCount(int, int)>
+   0x0807c3d0 <+576>:	test   %eax,%eax
+   0x0807c3d2 <+578>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c3d8 <+584>:	mov    0x8(%ebp),%eax
+   0x0807c3db <+587>:	imul   $0x28844,(%eax),%edx
+   0x0807c3e1 <+593>:	mov    0x88a1a20,%eax
+   0x0807c3e6 <+598>:	imul   $0x1924,0x20404(%edx,%eax,1),%eax
+   0x0807c3f1 <+609>:	add    0x8320a00,%eax
+   0x0807c3f7 <+615>:	cmpl   $0x8,0x214(%eax)
+   0x0807c3fe <+622>:	je     0x807c70f <KItemList::EatMecidine(int, unsigned long)+1407>
+   0x0807c404 <+628>:	mov    $0x1,%eax
+   0x0807c409 <+633>:	jmp    0x807c2c2 <KItemList::EatMecidine(int, unsigned long)+306>
+   0x0807c40e <+638>:	imul   $0x1924,0x20404(%ecx),%edx
+   0x0807c418 <+648>:	mov    0x8320a00,%eax
+   0x0807c41d <+653>:	mov    0x15a0(%edx,%eax,1),%eax
+   0x0807c424 <+660>:	test   %eax,%eax
+   0x0807c426 <+662>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c42c <+668>:	mov    %ecx,(%esp)
+   0x0807c42f <+671>:	call   0x80c05e0 <KPlayer::GetDisabledFuncFlag()>
+   0x0807c434 <+676>:	test   $0x100000,%eax
+   0x0807c439 <+681>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c43f <+687>:	cmpl   $0x2,0x82b9d84
+   0x0807c446 <+694>:	je     0x807c7bf <KItemList::EatMecidine(int, unsigned long)+1583>
+   0x0807c44c <+700>:	mov    0x8(%ebp),%ecx
+   0x0807c44f <+703>:	imul   $0x28844,(%ecx),%eax
+   0x0807c455 <+709>:	add    0x88a1a20,%eax
+   0x0807c45b <+715>:	mov    0x25d6c(%eax),%esi
+   0x0807c461 <+721>:	test   %esi,%esi
+   0x0807c463 <+723>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c469 <+729>:	mov    %eax,(%esp)
+   0x0807c46c <+732>:	call   0x80c6c20 <KPlayer::UseTownPortal()>
+   0x0807c471 <+737>:	jmp    0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c476 <+742>:	mov    -0x50(%ebp),%ecx
+   0x0807c479 <+745>:	add    0x82bbd40,%ecx
+   0x0807c47f <+751>:	mov    0x8(%ecx),%ebx
+   0x0807c482 <+754>:	cmp    $0x0,%ebx
+   0x0807c485 <+757>:	je     0x807c57b <KItemList::EatMecidine(int, unsigned long)+1003>
+   0x0807c48b <+763>:	jl     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c491 <+769>:	cmp    $0x2,%ebx
+   0x0807c494 <+772>:	jg     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c49a <+778>:	mov    0x88(%ecx),%ebx
+   0x0807c4a0 <+784>:	xor    %edx,%edx
+   0x0807c4a2 <+786>:	mov    0x10(%ebp),%ecx
+   0x0807c4a5 <+789>:	test   %ecx,%ecx
+   0x0807c4a7 <+791>:	je     0x807c4cb <KItemList::EatMecidine(int, unsigned long)+827>
+   0x0807c4a9 <+793>:	mov    0x10(%ebp),%ecx
+   0x0807c4ac <+796>:	movl   $0x889f680,(%esp)
+   0x0807c4b3 <+803>:	mov    %ecx,0x4(%esp)
+   0x0807c4b7 <+807>:	call   0x80b52b0 <KNpcSet::SearchID(unsigned long)>
+   0x0807c4bc <+812>:	test   %eax,%eax
+   0x0807c4be <+814>:	mov    %eax,%edx
+   0x0807c4c0 <+816>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c4c6 <+822>:	mov    0x8(%ebp),%ecx
+   0x0807c4c9 <+825>:	mov    (%ecx),%eax
+   0x0807c4cb <+827>:	mov    %edx,0x18(%esp)
+   0x0807c4cf <+831>:	imul   $0x28844,%eax,%eax
+   0x0807c4d5 <+837>:	mov    0xc(%ebp),%edx
+   0x0807c4d8 <+840>:	add    0x88a1a20,%eax
+   0x0807c4de <+846>:	movl   $0x825f8a2,0x10(%esp)
+   0x0807c4e6 <+854>:	movl   $0x1,0xc(%esp)
+   0x0807c4ee <+862>:	mov    %edx,0x14(%esp)
+   0x0807c4f2 <+866>:	movl   $0x82657e5,0x8(%esp)
+   0x0807c4fa <+874>:	mov    %ebx,0x4(%esp)
+   0x0807c4fe <+878>:	mov    %eax,(%esp)
+   0x0807c501 <+881>:	call   0x80c7b10 <KPlayer::ExecuteScript(unsigned long, char const*, int, char const*, ...)>
+   0x0807c506 <+886>:	test   %eax,%eax
+   0x0807c508 <+888>:	je     0x807c404 <KItemList::EatMecidine(int, unsigned long)+628>
+   0x0807c50e <+894>:	mov    0x8(%ebp),%ecx
+   0x0807c511 <+897>:	mov    0x88a1a20,%eax
+   0x0807c516 <+902>:	imul   $0x28844,(%ecx),%edx
+   0x0807c51c <+908>:	mov    0x27c00(%edx,%eax,1),%eax
+   0x0807c523 <+915>:	test   %eax,%eax
+   0x0807c525 <+917>:	je     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c52b <+923>:	jmp    0x807c404 <KItemList::EatMecidine(int, unsigned long)+628>
+   0x0807c530 <+928>:	mov    0xc(%ebp),%eax
+   0x0807c533 <+931>:	mov    0x8(%ebp),%edx
+   0x0807c536 <+934>:	mov    %eax,0x4(%esp)
+   0x0807c53a <+938>:	mov    %edx,(%esp)
+   0x0807c53d <+941>:	call   0x807af60 <KItemList::Remove(int)>
+   0x0807c542 <+946>:	test   %eax,%eax
+   0x0807c544 <+948>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c54a <+954>:	mov    0x8(%ebp),%edx
+   0x0807c54d <+957>:	movl   $0x1,0x10(%esp)
+   0x0807c555 <+965>:	mov    0xc(%ebp),%ecx
+   0x0807c558 <+968>:	movl   $0x8,0xc(%esp)
+   0x0807c560 <+976>:	mov    (%edx),%eax
+   0x0807c562 <+978>:	mov    %ecx,0x4(%esp)
+   0x0807c566 <+982>:	movl   $0x82bbe60,(%esp)
+   0x0807c56d <+989>:	mov    %eax,0x8(%esp)
+   0x0807c571 <+993>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x0807c576 <+998>:	jmp    0x807c3d8 <KItemList::EatMecidine(int, unsigned long)+584>
+   0x0807c57b <+1003>:	mov    0x88(%ecx),%eax
+   0x0807c581 <+1009>:	mov    0x98(%ecx),%ebx
+   0x0807c587 <+1015>:	mov    0x24(%ecx),%edi
+   0x0807c58a <+1018>:	mov    0xa8(%ecx),%ecx
+   0x0807c590 <+1024>:	mov    %eax,-0x4c(%ebp)
+   0x0807c593 <+1027>:	mov    0x88a1a20,%eax
+   0x0807c598 <+1032>:	movl   $0x0,-0x10(%ebp)
+   0x0807c59f <+1039>:	movl   $0x0,-0x14(%ebp)
+   0x0807c5a6 <+1046>:	mov    %ecx,-0x48(%ebp)
+   0x0807c5a9 <+1049>:	imul   $0x1924,0x20404(%edx,%eax,1),%esi
+   0x0807c5b4 <+1060>:	add    0x8320a00,%esi
+   0x0807c5ba <+1066>:	cmp    $0x1,%ebx
+   0x0807c5bd <+1069>:	je     0x807c6f1 <KItemList::EatMecidine(int, unsigned long)+1377>
+   0x0807c5c3 <+1075>:	jle    0x807c74b <KItemList::EatMecidine(int, unsigned long)+1467>
+   0x0807c5c9 <+1081>:	cmp    $0x3,%ebx
+   0x0807c5cc <+1084>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5d2 <+1090>:	movl   $0x0,-0x44(%ebp)
+   0x0807c5d9 <+1097>:	movl   $0x0,-0x40(%ebp)
+   0x0807c5e0 <+1104>:	mov    -0x4c(%ebp),%eax
+   0x0807c5e3 <+1107>:	sub    $0x1,%eax
+   0x0807c5e6 <+1110>:	cmp    $0x7ce,%eax
+   0x0807c5eb <+1115>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5f1 <+1121>:	test   %edi,%edi
+   0x0807c5f3 <+1123>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5f9 <+1129>:	cmp    $0x3f,%edi
+   0x0807c5fc <+1132>:	jg     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c602 <+1138>:	mov    -0x4c(%ebp),%eax
+   0x0807c605 <+1141>:	shl    $0x6,%eax
+   0x0807c608 <+1144>:	add    %edi,%eax
+   0x0807c60a <+1146>:	mov    0x89460dc(,%eax,4),%ebx
+   0x0807c611 <+1153>:	test   %ebx,%ebx
+   0x0807c613 <+1155>:	je     0x807c7e9 <KItemList::EatMecidine(int, unsigned long)+1625>
+   0x0807c619 <+1161>:	mov    (%ebx),%eax
+   0x0807c61b <+1163>:	mov    %ebx,(%esp)
+   0x0807c61e <+1166>:	call   *0x10(%eax)
+   0x0807c621 <+1169>:	cmp    $0xe,%eax
+   0x0807c624 <+1172>:	mov    %eax,%ecx
+   0x0807c626 <+1174>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c62c <+1180>:	mov    $0x1,%eax
+   0x0807c631 <+1185>:	shl    %cl,%eax
+   0x0807c633 <+1187>:	test   $0x400d,%eax
+   0x0807c638 <+1192>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c63e <+1198>:	mov    -0x14(%ebp),%eax
+   0x0807c641 <+1201>:	movl   $0x0,0x18(%esp)
+   0x0807c649 <+1209>:	movl   $0x0,0x14(%esp)
+   0x0807c651 <+1217>:	movl   $0x0,0x10(%esp)
+   0x0807c659 <+1225>:	mov    %eax,0xc(%esp)
+   0x0807c65d <+1229>:	mov    -0x10(%ebp),%eax
+   0x0807c660 <+1232>:	mov    %eax,0x8(%esp)
+   0x0807c664 <+1236>:	mov    0x4(%esi),%eax
+   0x0807c667 <+1239>:	mov    %ebx,(%esp)
+   0x0807c66a <+1242>:	mov    %eax,0x4(%esp)
+   0x0807c66e <+1246>:	call   0x8105b70 <KSkill::Cast(int, int, int, int, eSkillLauncherType, int) const>
+   0x0807c673 <+1251>:	mov    -0x48(%ebp),%ebx
+   0x0807c676 <+1254>:	test   %ebx,%ebx
+   0x0807c678 <+1256>:	je     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c67e <+1262>:	mov    (%esi),%eax
+   0x0807c680 <+1264>:	mov    -0x4c(%ebp),%ecx
+   0x0807c683 <+1267>:	mov    -0x40(%ebp),%edx
+   0x0807c686 <+1270>:	mov    %edi,-0x25(%ebp)
+   0x0807c689 <+1273>:	mov    %eax,-0x29(%ebp)
+   0x0807c68c <+1276>:	mov    -0x44(%ebp),%eax
+   0x0807c68f <+1279>:	mov    %ecx,-0x31(%ebp)
+   0x0807c692 <+1282>:	mov    %edx,-0x2d(%ebp)
+   0x0807c695 <+1285>:	movl   $0x0,-0x21(%ebp)
+   0x0807c69c <+1292>:	mov    %eax,-0x35(%ebp)
+   0x0807c69f <+1295>:	lea    -0x36(%ebp),%eax
+   0x0807c6a2 <+1298>:	movb   $0x85,-0x36(%ebp)
+   0x0807c6a6 <+1302>:	movl   $0x0,0x10(%esp)
+   0x0807c6ae <+1310>:	movl   $0x64,0xc(%esp)
+   0x0807c6b6 <+1318>:	movl   $0x19,0x8(%esp)
+   0x0807c6be <+1326>:	mov    %eax,0x4(%esp)
+   0x0807c6c2 <+1330>:	mov    %esi,(%esp)
+   0x0807c6c5 <+1333>:	call   0x8091490 <KNpc::SendDataToNearRegion(void*, unsigned long, int, int)>
+   0x0807c6ca <+1338>:	jmp    0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c6cf <+1343>:	nop
+   0x0807c6d0 <+1344>:	lea    0x25d64(%ecx),%eax
+   0x0807c6d6 <+1350>:	mov    %eax,(%esp)
+   0x0807c6d9 <+1353>:	call   0x80da5d0 <KPlayerPK::GetPKValue()>
+   0x0807c6de <+1358>:	cmp    $0x8,%eax
+   0x0807c6e1 <+1361>:	jg     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c6e7 <+1367>:	mov    0x8(%ebp),%edx
+   0x0807c6ea <+1370>:	mov    (%edx),%eax
+   0x0807c6ec <+1372>:	jmp    0x807c317 <KItemList::EatMecidine(int, unsigned long)+391>
+   0x0807c6f1 <+1377>:	mov    0x4(%esi),%eax
+   0x0807c6f4 <+1380>:	movl   $0xffffffff,-0x10(%ebp)
+   0x0807c6fb <+1387>:	movl   $0xffffffff,-0x44(%ebp)
+   0x0807c702 <+1394>:	mov    %eax,-0x14(%ebp)
+   0x0807c705 <+1397>:	mov    (%esi),%eax
+   0x0807c707 <+1399>:	mov    %eax,-0x40(%ebp)
+   0x0807c70a <+1402>:	jmp    0x807c5e0 <KItemList::EatMecidine(int, unsigned long)+1104>
+   0x0807c70f <+1407>:	mov    %eax,(%esp)
+   0x0807c712 <+1410>:	movl   $0x0,0x10(%esp)
+   0x0807c71a <+1418>:	movl   $0x0,0xc(%esp)
+   0x0807c722 <+1426>:	movl   $0x0,0x8(%esp)
+   0x0807c72a <+1434>:	movl   $0x1,0x4(%esp)
+   0x0807c732 <+1442>:	call   0x8090380 <KNpc::SendCommand(NPCCMD, int, int, int)>
+   0x0807c737 <+1447>:	mov    $0x1,%eax
+   0x0807c73c <+1452>:	jmp    0x807c2c2 <KItemList::EatMecidine(int, unsigned long)+306>
+   0x0807c741 <+1457>:	mov    $0x1,%eax
+   0x0807c746 <+1462>:	jmp    0x807c3a6 <KItemList::EatMecidine(int, unsigned long)+534>
+   0x0807c74b <+1467>:	test   %ebx,%ebx
+   0x0807c74d <+1469>:	lea    0x0(%esi),%esi
+   0x0807c750 <+1472>:	jne    0x807c5d2 <KItemList::EatMecidine(int, unsigned long)+1090>
+   0x0807c756 <+1478>:	lea    -0x14(%ebp),%eax
+   0x0807c759 <+1481>:	mov    %eax,0x1c(%esp)
+   0x0807c75d <+1485>:	lea    -0x10(%ebp),%eax
+   0x0807c760 <+1488>:	mov    %eax,0x18(%esp)
+   0x0807c764 <+1492>:	mov    0x13ec(%esi),%eax
+   0x0807c76a <+1498>:	mov    %eax,0x14(%esp)
+   0x0807c76e <+1502>:	mov    0x13e8(%esi),%eax
+   0x0807c774 <+1508>:	mov    %eax,0x10(%esp)
+   0x0807c778 <+1512>:	mov    0x13e0(%esi),%eax
+   0x0807c77e <+1518>:	mov    %eax,0xc(%esp)
+   0x0807c782 <+1522>:	mov    0x13dc(%esi),%eax
+   0x0807c788 <+1528>:	mov    %eax,0x8(%esp)
+   0x0807c78c <+1532>:	mov    0x1174(%esi),%eax
+   0x0807c792 <+1538>:	mov    %eax,0x4(%esp)
+   0x0807c796 <+1542>:	imul   $0x63fc8,0x1170(%esi),%eax
+   0x0807c7a0 <+1552>:	add    0x8cb7de0,%eax
+   0x0807c7a6 <+1558>:	mov    %eax,(%esp)
+   0x0807c7a9 <+1561>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x0807c7ae <+1566>:	mov    -0x10(%ebp),%edx
+   0x0807c7b1 <+1569>:	mov    -0x14(%ebp),%ecx
+   0x0807c7b4 <+1572>:	mov    %edx,-0x44(%ebp)
+   0x0807c7b7 <+1575>:	mov    %ecx,-0x40(%ebp)
+   0x0807c7ba <+1578>:	jmp    0x807c5e0 <KItemList::EatMecidine(int, unsigned long)+1104>
+   0x0807c7bf <+1583>:	mov    0x8(%ebp),%edx
+   0x0807c7c2 <+1586>:	imul   $0x28844,(%edx),%eax
+   0x0807c7c8 <+1592>:	add    0x88a1a20,%eax
+   0x0807c7ce <+1598>:	add    $0x25d64,%eax
+   0x0807c7d3 <+1603>:	mov    %eax,(%esp)
+   0x0807c7d6 <+1606>:	call   0x80da5d0 <KPlayerPK::GetPKValue()>
+   0x0807c7db <+1611>:	cmp    $0x4,%eax
+   0x0807c7de <+1614>:	jle    0x807c44c <KItemList::EatMecidine(int, unsigned long)+700>
+   0x0807c7e4 <+1620>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c7e9 <+1625>:	mov    -0x4c(%ebp),%edx
+   0x0807c7ec <+1628>:	mov    %edi,0x8(%esp)
+   0x0807c7f0 <+1632>:	movl   $0x88bb720,(%esp)
+   0x0807c7f7 <+1639>:	mov    %edx,0x4(%esp)
+   0x0807c7fb <+1643>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x0807c800 <+1648>:	test   %eax,%eax
+   0x0807c802 <+1650>:	mov    %eax,%ebx
+   0x0807c804 <+1652>:	jne    0x807c619 <KItemList::EatMecidine(int, unsigned long)+1161>
+   0x0807c80a <+1658>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c80f <+1663>:	mov    %eax,%ebx
+   0x0807c811 <+1665>:	mov    -0x18(%ebp),%eax
+   0x0807c814 <+1668>:	test   %eax,%eax
+   0x0807c816 <+1670>:	je     0x807c820 <KItemList::EatMecidine(int, unsigned long)+1680>
+   0x0807c818 <+1672>:	mov    %eax,(%esp)
+   0x0807c81b <+1675>:	call   0x804a848 <_ZdaPv@plt>
+   0x0807c820 <+1680>:	mov    %ebx,(%esp)
+   0x0807c823 <+1683>:	call   0x804aab8 <_Unwind_Resume@plt>
+End of assembler dump.

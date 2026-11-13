@@ -5,6 +5,7 @@ import { docJson, docPc } from "../../tools/chuan-hoa/lib.mjs";
 import { Lua } from "../../tools/chuan-hoa/lua.mjs";
 import { taoThuongSoNhap } from "../src/so-nhap-trang-bi.js";
 import { thongTinSuaAo } from "../src/so-nhap-sua-ao.js";
+import { LETTER_BRANCHES } from "../src/so-nhap-thu.js";
 const { default: worker } = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
@@ -131,4 +132,27 @@ for (const stage of [400, 410]) {
 const luckyHero = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: 400 }, viTri: { z: 176 } }; await save(luckyHero);
 const luckRace = await Promise.all([talk("thoren", 400), talk("thoren", 400)]);
 assert.equal(luckRace.filter((r) => r.status === 200).length, 1); assert.equal(total(await read()) - total(luckyHero), 2000);
+for (const [npc, zone, faction] of guides) for (const stage of [420, 430]) {
+  const branch = LETTER_BRANCHES.find((b) => b.npc === npc);
+  const h = { ...structuredClone(fresh), lvl: 30, exp: 0, fac: faction, lastFaction: faction, bag: [], taskPc: { 1000: stage }, viTri: { z: zone } }; await save(h);
+  const reward = await talk(npc, stage); assert.equal(reward.status, 200);
+  const got = await read(); assert.equal(total(got) - total(h), 20000); assert.equal(got.taskPc[1000], 440); assert.equal(got.taskPc[branch.progress], 10);
+  const pack = got.bag.find((b) => b.k === "ms:131"); assert.ok(pack);
+  assert.equal((await talk(npc, stage)).status, 409); assert.deepEqual(await read(), got);
+  assert.equal((await talk(npc, 440, "laylai")).status, 409, "còn túi thư không cấp thêm");
+  const use = (u, k = "ms:131") => call("/api/do", { o: 0, act: "dung", u, k });
+  assert.equal((await call("/api/do", { o: 0, act: "ban", u: pack.u })).status, 409); assert.deepEqual(await read(), got);
+  const raced = await Promise.all([use(pack.u), use(pack.u)]); assert.equal(raced.filter((r) => r.status === 200).length, 1);
+  const opened = await read(); assert.equal(opened.taskPc[1000], 1000); assert.equal(opened.taskPc[branch.progress], 20);
+  assert.ok(opened.bag.every((b) => b.u !== pack.u), "thư mới không dùng lại UID túi vừa tiêu");
+  assert.deepEqual(opened.bag.map((b) => b.k), [branch.letter, branch.event]);
+  const letter = opened.bag.find((b) => b.k === branch.letter);
+  const readLetter = await use(letter.u, letter.k); assert.equal(readLetter.status, 200); assert.ok(readLetter.j.soNhapLetter.includes("Long Ngũ"));
+  const after = await read(); assert.equal(after.taskPc[branch.progress], 30); assert.equal(after.taskPc[branch.main], 10);
+  assert.deepEqual(after.bag.map((b) => b.k), [branch.event]); assert.equal((await use(letter.u, letter.k)).status, 409); assert.deepEqual(await read(), after);
+  const lost = { ...got, bag: [] }; await save(lost);
+  assert.equal((await talk(npc, 440, "laylai")).status, 200); assert.equal(total(await read()), total(lost), "nhận lại không được EXP lần nữa");
+  const full = { ...h, bag: Array.from({ length: 60 }, (_, i) => ({ k: "potion:1", n: 1, u: i + 1, x: i % 6, y: Math.floor(i / 6) })) }; await save(full);
+  assert.equal((await talk(npc, stage)).status, 409); assert.deepEqual(await read(), full, "túi đầy không ghi thưởng hay nhiệm vụ dở dang");
+}
 console.log("Sơ nhập thành thị: 3nhánh phe + resume + thưởng native + đúng map + replay/race đạt");

@@ -16,6 +16,7 @@ const BO = [
   "so-nhap-ao",
   "so-nhap-sua-ao",
   "npc-luck",
+  "so-nhap-thu",
   "nhapphai",
   "so-nhap-thanh",
   "npc-join-ui",

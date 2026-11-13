@@ -1,0 +1,113 @@
+Dump of assembler code for function KItemList::EatMecidine(int, int, int, unsigned long):
+   0x0807c830 <+0>:	push   %ebp
+   0x0807c831 <+1>:	mov    %esp,%ebp
+   0x0807c833 <+3>:	sub    $0x48,%esp
+   0x0807c836 <+6>:	mov    0xc(%ebp),%eax
+   0x0807c839 <+9>:	mov    %ebx,-0xc(%ebp)
+   0x0807c83c <+12>:	mov    0x18(%ebp),%ebx
+   0x0807c83f <+15>:	mov    %esi,-0x8(%ebp)
+   0x0807c842 <+18>:	mov    0x8(%ebp),%esi
+   0x0807c845 <+21>:	mov    %edi,-0x4(%ebp)
+   0x0807c848 <+24>:	cmp    $0x3,%eax
+   0x0807c84b <+27>:	je     0x807c960 <KItemList::EatMecidine(int, int, int, unsigned long)+304>
+   0x0807c851 <+33>:	cmp    $0x7,%eax
+   0x0807c854 <+36>:	je     0x807c867 <KItemList::EatMecidine(int, int, int, unsigned long)+55>
+   0x0807c856 <+38>:	xor    %ebx,%ebx
+   0x0807c858 <+40>:	mov    %ebx,%eax
+   0x0807c85a <+42>:	mov    -0x8(%ebp),%esi
+   0x0807c85d <+45>:	mov    -0xc(%ebp),%ebx
+   0x0807c860 <+48>:	mov    -0x4(%ebp),%edi
+   0x0807c863 <+51>:	mov    %ebp,%esp
+   0x0807c865 <+53>:	pop    %ebp
+   0x0807c866 <+54>:	ret
+   0x0807c867 <+55>:	mov    0x10(%ebp),%eax
+   0x0807c86a <+58>:	mov    0x14(%ebp),%ecx
+   0x0807c86d <+61>:	mov    %eax,0x4(%esp)
+   0x0807c871 <+65>:	lea    0x4cb8(%esi),%eax
+   0x0807c877 <+71>:	mov    %ecx,0x8(%esp)
+   0x0807c87b <+75>:	mov    %eax,(%esp)
+   0x0807c87e <+78>:	call   0x82037d0 <KInventory::FindItem(int, int)>
+   0x0807c883 <+83>:	test   %eax,%eax
+   0x0807c885 <+85>:	jle    0x807c856 <KItemList::EatMecidine(int, int, int, unsigned long)+38>
+   0x0807c887 <+87>:	imul   $0x278,%eax,%edx
+   0x0807c88d <+93>:	add    0x82bbd40,%edx
+   0x0807c893 <+99>:	mov    (%edx),%edi
+   0x0807c895 <+101>:	cmp    $0x1,%edi
+   0x0807c898 <+104>:	je     0x807c8a8 <KItemList::EatMecidine(int, int, int, unsigned long)+120>
+   0x0807c89a <+106>:	cmp    $0x5,%edi
+   0x0807c89d <+109>:	je     0x807c8a8 <KItemList::EatMecidine(int, int, int, unsigned long)+120>
+   0x0807c89f <+111>:	cmp    $0x6,%edi
+   0x0807c8a2 <+114>:	jne    0x807c984 <KItemList::EatMecidine(int, int, int, unsigned long)+340>
+   0x0807c8a8 <+120>:	mov    0x8(%edx),%ecx
+   0x0807c8ab <+123>:	mov    %ecx,-0x24(%ebp)
+   0x0807c8ae <+126>:	mov    0xc(%edx),%ecx
+   0x0807c8b1 <+129>:	mov    %ecx,-0x20(%ebp)
+   0x0807c8b4 <+132>:	mov    0x14(%edx),%ecx
+   0x0807c8b7 <+135>:	test   %ecx,%ecx
+   0x0807c8b9 <+137>:	je     0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c8bb <+139>:	mov    0x218(%edx),%ecx
+   0x0807c8c1 <+145>:	test   %ecx,%ecx
+   0x0807c8c3 <+147>:	jle    0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c8c5 <+149>:	mov    0x21c(%edx),%edx
+   0x0807c8cb <+155>:	test   %edx,%edx
+   0x0807c8cd <+157>:	jle    0x807c9a5 <KItemList::EatMecidine(int, int, int, unsigned long)+373>
+   0x0807c8d3 <+163>:	cmp    %edx,%ecx
+   0x0807c8d5 <+165>:	jle    0x807c99b <KItemList::EatMecidine(int, int, int, unsigned long)+363>
+   0x0807c8db <+171>:	mov    %ebx,0x8(%esp)
+   0x0807c8df <+175>:	mov    %eax,0x4(%esp)
+   0x0807c8e3 <+179>:	mov    %esi,(%esp)
+   0x0807c8e6 <+182>:	call   0x807c190 <KItemList::EatMecidine(int, unsigned long)>
+   0x0807c8eb <+187>:	test   %eax,%eax
+   0x0807c8ed <+189>:	mov    %eax,%ebx
+   0x0807c8ef <+191>:	je     0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c8f5 <+197>:	lea    -0x18(%ebp),%eax
+   0x0807c8f8 <+200>:	mov    -0x24(%ebp),%edx
+   0x0807c8fb <+203>:	mov    %eax,0x18(%esp)
+   0x0807c8ff <+207>:	lea    -0x14(%ebp),%eax
+   0x0807c902 <+210>:	mov    %eax,0x14(%esp)
+   0x0807c906 <+214>:	lea    -0x10(%ebp),%eax
+   0x0807c909 <+217>:	mov    %eax,0x10(%esp)
+   0x0807c90d <+221>:	mov    -0x20(%ebp),%eax
+   0x0807c910 <+224>:	mov    %edx,0x8(%esp)
+   0x0807c914 <+228>:	mov    %edi,0x4(%esp)
+   0x0807c918 <+232>:	mov    %esi,(%esp)
+   0x0807c91b <+235>:	mov    %eax,0xc(%esp)
+   0x0807c91f <+239>:	call   0x8076b20 <KItemList::FindSameParticularInEquipment(int, int, int, int*, int*, int*)>
+   0x0807c924 <+244>:	test   %eax,%eax
+   0x0807c926 <+246>:	je     0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c92c <+252>:	mov    0x10(%ebp),%eax
+   0x0807c92f <+255>:	mov    0x14(%ebp),%ecx
+   0x0807c932 <+258>:	mov    %esi,(%esp)
+   0x0807c935 <+261>:	mov    %eax,0x10(%esp)
+   0x0807c939 <+265>:	mov    -0x18(%ebp),%eax
+   0x0807c93c <+268>:	mov    %ecx,0x14(%esp)
+   0x0807c940 <+272>:	mov    %eax,0xc(%esp)
+   0x0807c944 <+276>:	mov    -0x14(%ebp),%eax
+   0x0807c947 <+279>:	mov    %eax,0x8(%esp)
+   0x0807c94b <+283>:	mov    -0x10(%ebp),%eax
+   0x0807c94e <+286>:	mov    %eax,0x4(%esp)
+   0x0807c952 <+290>:	call   0x8076190 <KItemList::AutoMoveMedicine(int, int, int, int, int)>
+   0x0807c957 <+295>:	jmp    0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c95c <+300>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0807c960 <+304>:	mov    0x14(%ebp),%eax
+   0x0807c963 <+307>:	mov    0x10(%ebp),%edx
+   0x0807c966 <+310>:	mov    %eax,0x8(%esp)
+   0x0807c96a <+314>:	lea    0x4c2c(%esi),%eax
+   0x0807c970 <+320>:	mov    %edx,0x4(%esp)
+   0x0807c974 <+324>:	mov    %eax,(%esp)
+   0x0807c977 <+327>:	call   0x82037d0 <KInventory::FindItem(int, int)>
+   0x0807c97c <+332>:	test   %eax,%eax
+   0x0807c97e <+334>:	jle    0x807c856 <KItemList::EatMecidine(int, int, int, unsigned long)+38>
+   0x0807c984 <+340>:	mov    %ebx,0x8(%esp)
+   0x0807c988 <+344>:	mov    %eax,0x4(%esp)
+   0x0807c98c <+348>:	mov    %esi,(%esp)
+   0x0807c98f <+351>:	call   0x807c190 <KItemList::EatMecidine(int, unsigned long)>
+   0x0807c994 <+356>:	mov    %eax,%ebx
+   0x0807c996 <+358>:	jmp    0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c99b <+363>:	sub    $0x1,%ecx
+   0x0807c99e <+366>:	jne    0x807c984 <KItemList::EatMecidine(int, int, int, unsigned long)+340>
+   0x0807c9a0 <+368>:	jmp    0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c9a5 <+373>:	mov    $0x1,%edx
+   0x0807c9aa <+378>:	lea    0x0(%esi),%esi
+   0x0807c9b0 <+384>:	jmp    0x807c8d3 <KItemList::EatMecidine(int, int, int, unsigned long)+163>
+End of assembler dump.

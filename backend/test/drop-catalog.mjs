@@ -19,10 +19,11 @@ let count = 0;
 for (const [key, item] of Object.entries(docJson("assets/data/ky-tran-cac.json").items)) {
   if (!item.source) continue;
   const id = Number(key.split(":")[1]);
-  const row = bangPc(item.source).rows.find((r) => +r._c[1] === 6 && +r._c[2] === 1 && +r._c[3] === id);
+  const quest = key.startsWith("qk:");
+  const row = bangPc(item.source).rows.find((r) => quest ? +r._c[1] === 4 && +r._c[2] === id : +r._c[1] === 6 && +r._c[2] === 1 && +r._c[3] === id);
   assert.ok(row, key);
   assert.equal(item.n, tcvn(row._c[0].trim()));
-  assert.deepEqual(item.c, [+row._c[6] || 1, +row._c[7] || 1]);
+  assert.deepEqual(item.c, [+row._c[quest ? 5 : 6] || 1, +row._c[quest ? 6 : 7] || 1]);
   assert.ok(fs.existsSync(path.join(WEB, "assets/web/icon", item.ic)), `${key}: thiếu icon`);
   count++;
 }

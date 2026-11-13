@@ -2701,11 +2701,14 @@ async function xepTui(b) {
 // Thi�n: trả hoiSo -> khung nhập s�� (AskClientForNumber "Xin mời nhập s�� cần r�t")
 async function dungVat(b, them = {}) {
   if (!hero || !b) return; // m�n kh�ng c�n trong t�i (thử 06/11: gọi v��i m�n ��� d�ng hết -> l��i ��ọc b.k)
+  const usingHero = hero;
   const D = (ItemDB.item(b.k) || {}).dung;
   if (D && /^(sach|sach120|daiThanh|matTich|tayTuy)$/.test(D.loai)) await Net.flush().catch(() => {});
-  const j = await Net.doItem(hero.slot | 0, { act: "dung", u: b.u, ...them }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
-  if (!j) return;
+  if (hero !== usingHero) return;
+  const j = await Net.doItem(usingHero.slot | 0, { act: "dung", u: b.u, k: b.k, ...them }).catch((e) => { if (hero === usingHero && e.ma !== "het-phien") P.hud.msg(e.message); return null; });
+  if (!j || hero !== usingHero) return;
   applyServer(j);
+  if (j.soNhapLetter && NPCD) NPCD.choose("msgsel", "InfoText", j.soNhapLetter, [["Đã đọc thư", null]]);
   // Bảo rương ���� xanh (anh 04/11): t�n m�n m�� ra t� m�u ���� xanh như c�u nhặt ����
   if (j.moRuong) P.hud.msg([[`Mở ${((ItemDB.item(b.k) || {}).n || "rương").trim()}: nhận được `], [j.moRuong.n, mauMon({ d: j.moRuong.d })], [` (${j.moRuong.d} dùng)${j.moRuong.cho ? " — hành trang không đủ chỗ đặt món này, món chờ nhận: dọn túi là tự vào" : ""}`]]);
   else if (j.msg) P.hud.msg(j.msg);

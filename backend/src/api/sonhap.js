@@ -8,6 +8,7 @@ import { diemKyNang } from "../luyen.js";
 import { doiOQuyenPhap } from "../so-nhap-quyen.js";
 import { thongTinSuaAo } from "../so-nhap-sua-ao.js";
 import { grantNpcLuck, npcStateView } from "../npc-luck.js";
+import { LETTER_BRANCHES } from "../so-nhap-thu.js";
 
 export async function soNhap({ request, env, nd }) {
   const body = await request.json().catch(() => ({}));
@@ -33,6 +34,7 @@ export async function soNhap({ request, env, nd }) {
   const guide = [0, 4, 6, 8].includes(lastFaction) ? "aoyunzong" :
     [1, 2, 5, 9].includes(lastFaction) ? "liunanyun" : [3, 7].includes(lastFaction) ? "tuoba" : null;
   const isGuide = ["liunanyun", "aoyunzong", "tuoba"].includes(body.npc);
+  const letterBranch = LETTER_BRANCHES.find((b) => b.npc === body.npc);
   if (isGuide && guide !== body.npc) return loi(409, "Hãy gặp người được Long Ngũ giới thiệu cho môn phái của ngươi", "sai-phe");
   const nextGuide = [0, 4, 6, 8].includes(lastFaction) ? "Ngạo Vân Tông ở Phụng Tượng" :
     [1, 2, 5, 9].includes(lastFaction) ? "Liễu Nam Vân ở Lâm An" :
@@ -138,6 +140,12 @@ export async function soNhap({ request, env, nd }) {
     tasks[1000] = stage = 320; reward = 1000;
   } else if (action === "tra" && isGuide && [320, 330].includes(stage)) {
     tasks[1000] = stage = 340; reward = 1000;
+  } else if (action === "tra" && isGuide && [420, 430].includes(stage) && (Number(tasks[letterBranch.main]) || 0) < 10) {
+    if (!grant([{ k: "ms:131", n: 1 }])) return loi(409, "Hành trang không đủ chỗ nhận túi thư", "het-o");
+    tasks[letterBranch.progress] = 10; tasks[1000] = stage = 440; reward = 20000;
+  } else if (action === "laylai" && isGuide && stage === 440 && (Number(tasks[letterBranch.main]) || 0) < 10 && !h.bag?.some((b) => b.k === "ms:131" && b.n > 0)) {
+    if (!grant([{ k: "ms:131", n: 1 }])) return loi(409, "Hành trang không đủ chỗ nhận túi thư", "het-o");
+    tasks[letterBranch.progress] = 10;
   } else if (action === "tra" && body.npc === "truyennhan" && [340, 350].includes(stage)) {
     tasks[1000] = stage = 360; reward = 5000;
   } else if (action === "tra" && body.npc === "tientrang" && [360, 370].includes(stage)) {
@@ -201,6 +209,13 @@ export async function soNhap({ request, env, nd }) {
     if ([300, 310].includes(stage)) { text = "Ngươi là người Long Ngũ giới thiệu? Hãy tìm hiểu bố cục thành thị rồi trở lại gặp ta."; options.push(["Nghe chỉ dẫn vào thành", "tra"]); }
     else if ([320, 330].includes(stage)) { text = "Ngươi đã xem qua thành thị, bây giờ ta sẽ giới thiệu người giúp ngươi tìm hiểu Phúc Duyên."; options.push(["Xin chỉ dẫn tiếp", "tra"]); }
     else if ([340, 350].includes(stage)) text = "Hãy tìm Võ Lâm Truyền Nhân ở Lâm An hoặc Biện Kinh để nghe chỉ dẫn về Phúc Duyên.";
+    else if ([420, 430].includes(stage) && (Number(tasks[letterBranch.main]) || 0) < 10) {
+      text = "Long Ngũ gửi cho ngươi một túi thư. Hãy mở túi và đọc thư, rồi tìm người được giới thiệu để tiếp tục hành tẩu giang hồ.";
+      options.push(["Nhận túi thư của Long Ngũ", "tra"]);
+    } else if (stage === 440 && (Number(tasks[letterBranch.main]) || 0) < 10) {
+      text = "Hãy nhấn chuột phải mở túi thư của Long Ngũ, rồi đọc bức thư bên trong.";
+      if (!h.bag?.some((b) => b.k === "ms:131" && b.n > 0)) options.push(["Xin nhận lại túi thư đã mất", "laylai"]);
+    }
   } else if (body.npc === "truyennhan" && [340, 350].includes(stage)) {
     text = "Phúc Duyên được tích lũy trong quá trình hành tẩu giang hồ. Sau khi nghe chỉ dẫn, hãy tìm Chủ tiền trang Lâm An.";
     options.push(["Nghe chỉ dẫn về Phúc Duyên", "tra"]);
@@ -215,7 +230,7 @@ export async function soNhap({ request, env, nd }) {
     } else if ([400, 410].includes(stage)) {
       text = "Ngũ Hành tương sinh có thể kích hoạt thuộc tính ẩn trên trang bị. Ta sẽ tặng ngươi +10 may mắn trong một giờ chơi để tìm trang bị tốt hơn.";
       options.push(["Nghe chỉ dẫn và nhận một giờ may mắn", "tra"]);
-    } else if (stage === 420) text = `Ngươi đã được chỉ dẫn và nhận trạng thái may mắn. Hãy trở lại tìm ${nextGuide || "người Long Ngũ giới thiệu"}. Phần nhận túi thư đang được hoàn thiện.`;
+    } else if (stage === 420) text = `Ngươi đã được chỉ dẫn và nhận trạng thái may mắn. Hãy trở lại tìm ${nextGuide || "người Long Ngũ giới thiệu"} để nhận túi thư của Long Ngũ.`;
     for (const it of owned) {
       const info = thongTinSuaAo(it);
       if (info && Number.isSafeInteger(it.u) && it.u > 0) options.push([`Sửa áo ${it.k === "armor:91" ? "Thục Cẩm y" : "Sa Di phục"} (${info.current}/${info.max}) — ${info.price} lượng`, `sua:${it.u}`]);
