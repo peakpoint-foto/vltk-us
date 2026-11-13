@@ -63,3 +63,5 @@ Tiếp tục giảm lời gọi quota SN từ bốn xuống một sau bootstrap 
 Admission SN tiếp tục tại KHAC-PHUC-ADMISSION-SN.md: commit credit trước truy vấn quota, gói bị budget từ chối không đọc quota; lỗi truy vấn/nối lại không hoàn credit. Chín nhóm admission, 11 bộ hồi quy và sáu nhóm runtime đạt. Chưa đóng tải/chi phí tổng, quyền combat, retention hay gate phát hành.
 
 Đã kiểm SN bị dừng cả cây tiến trình tại ba mốc đã lưu (kill trước publish, receipt trước claim, EXP sau claim) tại KIEM-CHUNG-DUNG-DOT-NGOT-SN.md; khởi động lại vẫn một receipt/EXP. Chưa kiểm dừng giữa transaction hoặc QC/MCV tương đương; các gate còn lại giữ mở.
+
+Đã mở rộng cùng thử nghiệm dừng cưỡng bức cho QC/MCV tại KIEM-CHUNG-DUNG-DOT-NGOT-QC-MCV.md: alarm tự phục hồi receipt, quái chết không sống lại, EXP nhận đúng một lần; QC giữ sequence và MCV không bị legacy cũ ghi đè. SN được chạy hồi quy. Dừng giữa transaction, outage/tải dài và các gate khác vẫn chưa hoàn tất.
