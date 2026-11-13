@@ -338,7 +338,7 @@ export class World {
   // opt (công cụ thử): id quái, lvl cấp, series hệ, near [x, y] = sinh quanh điểm đó (120–260 logic), aggro = lao vào đánh ngay.
   // Boss Sát thủ (main.js datBossSat): at [x, y] = đứng đúng chỗ đó, sat = số hiệu boss (báo giết loại 3), ten = tên hiện trên đầu.
   // quanh [x, y]: bản đồ dựng nguyên — chọn điểm đặt quái quanh chỗ đó thay vì quanh mình (quái chung: quanh 1 người trong bãi — quaichung.js thu).
-  // Hệ mỗi con ngẫu nhiên, chia đều 5 hệ ở mọi bãi (anh 01/11 — mapSeries).
+  // Template server1 cố định hệ; template -1 mới dùng bộ sinh hệ bản đồ.
   spawnMob(boss, minDist = 320, opt = {}) {
     const Z = this.zone, id = opt.id ?? (boss ? Z.boss : Z.m && Z.m.length ? pick(Z.m) : null), def = this.P.mons[id];
     if (!def) return null;
@@ -355,7 +355,8 @@ export class World {
     // thức bãi 90–100, máu gấp 3)
     const capMap = this.P.maplist?.maps?.[Z.id]?.autoLevel;
     const lvl = opt.lvl ?? Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi])));
-    const series = opt.series ?? this.mapSeries();
+    const templateSeries = this.P.mobstats.mobs[id]?.series;
+    const series = opt.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
     // tinh anh (opt.ta): quái thường của bãi × hệ số kiểu quái hoàng kim của bản đồ (client npcgoldtemplate.txt — vd "Thông dụng (thấp)": máu
     // × 20, sát thương × 2, chính xác × 1,5, phòng thủ × 2; kinh nghiệm × 10 máy chủ tính)
     const TA = opt.ta && !boss && cb && cb.ta ? cb.ta[Z.id] : null;

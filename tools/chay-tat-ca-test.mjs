@@ -20,6 +20,7 @@ const BO = [
   "long-khi",
   "long-khi-ui",
   "long-khi-quai",
+  "quai-sinh-nguon",
   "nhapphai",
   "so-nhap-thanh",
   "npc-join-ui",
