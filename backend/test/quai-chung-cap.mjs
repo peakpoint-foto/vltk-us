@@ -25,4 +25,14 @@ for (const [zone, profile] of Object.entries(profiles)) {
   }
 }
 assert.equal(sourceMaps, 36); assert.equal(correctedMaps, 15);
+// Quái đã lưu trước bản sửa cũng phải rời bãi; không phát thưởng cho lần dọn.
+const profile = profiles[75], tpl = profile.normal[0], series = docJson("backend/src/npc-series.json").values[tpl];
+const mob = (u, lvl, se, boss = 0) => ({ u, tpl: boss ? profile.boss : tpl, lvl, se, boss, hp: 200, hpMax: 1000, dmg: new Map([["old", 800]]) });
+const good = mob(3, 95, series), q = { seq: 4, bossCredit: 0, mobs: new Map([[1, mob(1, 125, series)], [2, mob(2, 95, (series + 1) % 5)], [3, good], [4, mob(4, 125, series, 1)]]) };
+const grants = new Map([["account", { kn: 100, tin: ["earned"] }]]), ph = { qc: new Map([[75, q]]), qcCho: grants, socks: new Set(), env: {} };
+QUAI_CHUNG.lay(ph, 75);
+assert.deepEqual([...q.mobs.keys()], [3]); assert.equal(q.mobs.get(3), good); assert.equal(good.hp, 200);
+assert.equal(q.seq, 5, "tăng version sau dọn quái cũ, không tái dùng mã quái"); assert.equal(q.bossCredit, profile.bossEvery, "hoàn credit thủ lĩnh chưa bị hạ");
+assert.equal(ph.qcCho, grants); assert.deepEqual(grants.get("account"), { kn: 100, tin: ["earned"] });
+QUAI_CHUNG.lay(ph, 75); assert.equal(q.seq, 5); assert.equal(q.bossCredit, profile.bossEvery, "không hoàn credit lần hai");
 console.log(`Cấp bãi chung: ${count} spawn/45map,36map đối chiếu trực tiếp INI,15map sửa cấp sai; HP theo cấp nguồn đạt`);
