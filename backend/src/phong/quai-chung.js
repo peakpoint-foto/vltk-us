@@ -10,6 +10,7 @@
 //   nhận: {t:"qc", p:{bai, gio, sv, q:[[u,tpl,lvl,se,hpMax,x,y,boss,ta],…], hp:[[u,hp],…]}}
 //         {t:"qcKq", kn, tin} khi hạ được quái
 import EXP_TABLE from "../exp-table.json";
+import NPC_SERIES from "../npc-series.json";
 import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
@@ -103,9 +104,12 @@ export const QUAI_CHUNG = {
     if (!profile || !Array.isArray(ds)) return;
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
-      const tpl = Number(r[0]), lvl = profile.level, se = Math.floor(Math.random() * 5);
+      const tpl = Number(r[0]), lvl = profile.level;
       const x = Number(r[4]), y = Number(r[5]);
       if (!Number.isInteger(tpl) || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1000000 || Math.abs(y) > 1000000) continue;
+      const templateSeries = NPC_SERIES.values[tpl];
+      if (!Number.isInteger(templateSeries) || templateSeries < -1 || templateSeries > 4) continue;
+      const se = templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries;
       const boss = r[6] ? 1 : 0, ta = 0;
       // Elite spawning is not enabled in the server's current shared-zone rules.
       if (r[7]) continue;
