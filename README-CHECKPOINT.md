@@ -54,3 +54,14 @@ node tools/giai-ma-map/phat-hanh-duong-chau.mjs
 node tools/giai-ma-map/phat-hanh-duong-chau.mjs --kiem
 node tools/kiem/duong-chau.mjs
 ```
+
+Native pharmacy publications (Đại Lý/Dương Châu) use Sale99. After publishing both cities, rebuild and check catalog/client items/server vendor sites with:
+
+```text
+node tools/chuan-hoa/cua-hang-nguon.mjs --sinh
+node tools/chuan-hoa/cua-hang-nguon.mjs --kiem
+node --import ./backend/test/register.mjs backend/test/cua-hang-mua.mjs
+node tools/kiem/duoc-diem.mjs
+```
+
+The source currently prices potion41 at1 for purchase and yields3000 on resale; an isolated native economy probe reproduces that anomaly. Source prices are preserved. Detox and scripted pharmacy quest/services are still pending; see the implementation log.

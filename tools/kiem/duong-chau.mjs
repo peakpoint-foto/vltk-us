@@ -37,7 +37,7 @@ try {
     ctx.strokeText(mc.name, mc.x, mc.y - 65); ctx.fillText(mc.name, mc.x, mc.y - 65); ctx.restore();
     return { paths, sprites, sprite: !!sprite, tiles: [...map.tiles.cache.values()].filter(i => i.complete && i.naturalWidth).length, objects: map.objs.length, npcs: npcs.length };
   });
-  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.equal(result.objects, 4543); assert.equal(result.npcs, 6); assert.deepEqual(errors, []);
+  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.equal(result.objects, 4543); assert.equal(result.npcs, 7); assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(root, "docs/CHUAN-HOA/duong-chau-browser.png") });
   console.log("Chromium Dương Châu:", JSON.stringify(result));
 } finally { await browser.close(); }

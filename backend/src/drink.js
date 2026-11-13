@@ -1,4 +1,7 @@
 import HEAL from './thuoc-heal.json';
+import SOURCE from './cua-hang-nguon.json';
+const source41 = SOURCE.shops[99].items.find(x => x.k === 'potion:41');
+const extraHeal = { 'potion:41': Object.fromEntries(source41.attrs.filter(([id]) => id === 153 || id === 154).map(([id,v,t]) => [id === 153 ? 'hp' : 'mp', [v,t/10]])) };
 import {tinhChiso} from './chiso.js';
 import {drinkState,validDrinkStream} from './drink-stream.js';
 
@@ -16,7 +19,7 @@ function consumeKnownDrinks(hero,entries,stats){
     if(!Number.isSafeInteger(uid)||uid<1||!Number.isSafeInteger(requested)||requested<1||requested>99)continue;
     const item=(hero.bag||[]).find(b=>b&&Number(b.u)===uid),available=Number(item?.n);
     if(!Number.isSafeInteger(available)||available<1)continue;
-    const effect=Object.hasOwn(HEAL.heal,item.k)?HEAL.heal[item.k]:null;
+    const effect=Object.hasOwn(HEAL.heal,item.k)?HEAL.heal[item.k]:(extraHeal[item.k] || null);
     // Stamina has no authoritative state yet: retain those items until ported.
     if(!effect||(!effect.hp&&!effect.mp))continue;
     const used=Math.min(requested,available);

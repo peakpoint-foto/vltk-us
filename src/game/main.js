@@ -3566,7 +3566,7 @@ const ruongNpc = (w) => w.npcs.find((n) => n.viec === "ruong") || null;
 // 03/11 "ch�� về th�nh cho chọn nơi lưu rương (ba l��ng - bi��n kinh)"), kh�ng c� th� Ba L��ng (START_ZONE) như trư��c
 const banThuoc = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).length)); };
 // NPC b�n thu��c (Dược ��iếm ��� Ba L��ng Ng� thần y, Bi��n Kinh Chủ dược ��iếm): Trợ Thủ chạy t��i ��� l�m vi��c �� th�nh; kh�ng c� th� NPC cửa h�ng ��ầu ti�n
-const banThuocThat = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).some((k) => (ItemDB.item(k) || {}).thuoc))); };
+const banThuocThat = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).some((k) => (ItemDB.item(typeof k === "string" ? k : k.k) || {}).thuoc))); };
 const shopNpc = (w) => w.npcs.find(banThuocThat) || w.npcs.find(banThuoc) || null;
 let shopTownDs;
 function shopTown() {

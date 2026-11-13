@@ -1,5 +1,6 @@
 // Endpoint /api/do  (tách từ index.js)
 import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
+import { giaMuaNguon } from "../gia-mua-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
@@ -167,11 +168,13 @@ export async function doVat(c) {
       const n = Number(body.n??1);
       if(!Number.isSafeInteger(n)||n<1||n>99)return loi(400,'Số lượng mua không hợp lệ (1–99)');
       // phải đứng gần NPC bán hàng (bảng cua-hang.json, toạ độ web đã quy đổi)
-      if (!gan()) return loi(409, "Phải đứng gần cửa hàng để mua");
+      const native = body.shop != null ? giaMuaNguon(hero, body.shop, k) : null;
+      if (native?.error) return loi(409, native.error);
+      if (!native && !gan()) return loi(409, "Phải đứng gần cửa hàng để mua");
       // chỉ bán món có trong cửa hàng PC (settings/buysell.txt + goods.txt → hang-ban.json). Chưa biết người chơi
       // đứng ở NPC nào nên kiểm theo hợp của mọi cửa hàng; ngoài PC (đồ rơi/sự kiện) không mua được bằng lượng.
-      if (!(HANG_BAN.tatCa || []).includes(k)) return loi(409, "Cửa hàng không bán món này: " + k);
-      const gia = giaMua(k);
+      if (!native && !(HANG_BAN.tatCa || []).includes(k)) return loi(409, "Cửa hàng không bán món này: " + k);
+      const gia = native ? native.gia : giaMua(k);
       if (gia == null) return loi(409, "Cửa hàng không bán món này: " + k);
       const tong = gia * n;
       if ((Number(hero.gold) || 0) < tong) return loi(409, `Không đủ ngân lượng (cần ${tong})`);
