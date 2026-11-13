@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { QUAI_CHUNG } from "../src/phong/quai-chung.js";
 import { docJson, bangPc } from "../../tools/chuan-hoa/lib.mjs";
 const profiles = docJson("backend/src/quai-chung-config.json").zones, rows = bangPc("settings/npcs.txt").rows;
+const levels = docJson("backend/src/bai-cap.json").bai;
 const originalRandom = Math.random; let count = 0;
 try {
   for (const [zone, profile] of Object.entries(profiles)) for (const [tpl, boss] of [...profile.normal.map(id => [id, 0]), ...(profile.boss ? [[profile.boss, 1]] : [])]) {
@@ -14,7 +15,7 @@ try {
     assert.equal(q.mobs.size, 1, `map${zone}/tpl${tpl}: sinh được quái cấu hình hợp lệ`);
     const mob = [...q.mobs.values()][0];
     assert.equal(mob.se, series, `map${zone}/tpl${tpl}: hệ cố định phải theo server1, bỏ giá trị client và RNG`);
-    assert.equal(mob.lvl, profile.level, `map${zone}/tpl${tpl}: bỏ cấp199 client khai`); count++;
+    assert.equal(mob.lvl, levels[zone]?.[0] ?? profile.level, `map${zone}/tpl${tpl}: bỏ cấp199 client khai`); count++;
   }
 } finally { Math.random = originalRandom; }
 const catalog = docJson("backend/src/npc-series.json");
