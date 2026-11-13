@@ -47,6 +47,7 @@ const MAGIC_LINE = { addphysicsmagic_v: "physics", addcoldmagic_v: "cold", addfi
 const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 export const ItemDB = {
   pack: null, by: null, ktc: { the: [], buff: {}, bua: { hieu: {}, mon: {} } }, _bd: new Map(), goc: null, serDmg: {}, shops: {}, _text: null, _p: null, _pt: null,
+  nativeShops: [],
   vuKhi: null, // độ bền + giá gốc vũ khí theo cấp đồ (máy chủ gửi: luat().vuKhi — cau-hinh.json doBen.vuKhi; main.js đặt lúc vào game)
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
@@ -69,7 +70,7 @@ export const ItemDB = {
         gocVang[k] = { cl: 10, intro, price: gia, base, req, def, dmg, arPct, lv: x.lv, str, dex };
       }
       for (const [k, x] of Object.entries(shopsNative.items)) this.by.set(k, { ...x, k, gia: this.by.get(k)?.gia ?? x.gia });
-      this.goc = { ...g.items, ...gocVang }; this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops, ...shopsNative.shops };
+      this.goc = { ...g.items, ...gocVang }; this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops, ...shopsNative.shops }; this.nativeShops = shopsNative.nativeShops || [99];
       // cửa hàng phúc duyên (Thần bí Thương Nhân Liễu Ất — Sale 93 của client; giá = điểm phúc duyên — anh 31/10 khuya lần 2): GW.openShop(93, "pd")
       if (ktc.phucDuyen && ktc.phucDuyen.length) this.shops[93] = ktc.phucDuyen.map((o) => ({ k: o.k, gia: o.gia }));
       return p;

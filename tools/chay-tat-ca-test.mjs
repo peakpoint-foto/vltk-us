@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE = process.execPath;
 const IMP = ["--import", "./backend/test/register.mjs"];
 const BO = [
+  "cua-hang-thanh",
   "thuoc-giai-doc",
   "duoc-diem-nhiem-vu",
   "duoc-diem-ui",

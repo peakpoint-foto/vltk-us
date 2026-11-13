@@ -76,3 +76,5 @@ node backend/test/duoc-diem-ui.mjs
 ```
 
 Detox medicines21–25 now reduce current poison by their native amounts (100/200/400/800/1200) without HP healing or a timed immunity buff. Native item-application corpus: docs/CHUAN-HOA/detox-item-probe.gdb and detox-item-native.txt. Check with backend/test/thuoc-giai-doc.mjs. Poison remains simulated by the existing web combat model; inventory consumption and acknowledgements are server-owned.
+
+City shop catalog now includes native Sale4/5 (Dương Châu) and16/17 (Đại Lý), plus99. Rebuild both city publications before running cua-hang-nguon.mjs --sinh/--kiem. Verify with backend/test/cua-hang-thanh.mjs and tools/kiem/cua-hang-thanh.mjs. Purchases use native goods IDs to distinguish element variants; white equipment has separate inventory slots and native durability. Dynamic city-war tax and special item-use services remain pending.

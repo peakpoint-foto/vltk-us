@@ -168,7 +168,7 @@ export async function doVat(c) {
       const n = Number(body.n??1);
       if(!Number.isSafeInteger(n)||n<1||n>99)return loi(400,'Số lượng mua không hợp lệ (1–99)');
       // phải đứng gần NPC bán hàng (bảng cua-hang.json, toạ độ web đã quy đổi)
-      const native = body.shop != null ? giaMuaNguon(hero, body.shop, k) : null;
+      const native = body.shop != null ? giaMuaNguon(hero, body.shop, k, body.goods) : null;
       if (native?.error) return loi(409, native.error);
       if (!native && !gan()) return loi(409, "Phải đứng gần cửa hàng để mua");
       // chỉ bán món có trong cửa hàng PC (settings/buysell.txt + goods.txt → hang-ban.json). Chưa biết người chơi
@@ -178,7 +178,7 @@ export async function doVat(c) {
       if (gia == null) return loi(409, "Cửa hàng không bán món này: " + k);
       const tong = gia * n;
       if ((Number(hero.gold) || 0) < tong) return loi(409, `Không đủ ngân lượng (cần ${tong})`);
-      if(!nhanMon(hero,{k,n}))return loi(409,'Hành trang không đủ chỗ nhận vật phẩm');
+      if(!nhanMon(hero,{...(native?.item || {k}),n}))return loi(409,'Hành trang không đủ chỗ nhận vật phẩm');
       bag=hero.bag;hero.gold = (Number(hero.gold) || 0) - tong;
       msg = `Mua ${n} × ${k} — ${tong} lượng`;
     } else if ((act === "dat" || act === "vut") && u) {

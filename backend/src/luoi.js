@@ -12,7 +12,7 @@ export const kichO = (k) => {
   return OVP[k] || [1, 1];
 };
 // món có thể chồng (thuốc, phù, vật phẩm thường): không có dòng xanh `d` và không có cấp `m`
-export const chongDuoc = (it) => !!it && !(Array.isArray(it.d) && it.d.length) && !it.m;
+export const chongDuoc = (it) => !!it && !it.pcShop?.noStack && !(Array.isArray(it.d) && it.d.length) && !it.m;
 const hopLe = (it) => Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 0 && it.y >= 0;
 
 // bản đồ ô đã chiếm; `bo` = các món bỏ qua (đang di chuyển)

@@ -15,7 +15,7 @@ export async function soNhap({ request, env, nd }) {
   const slot = Number(body.o ?? 0);
   if (!Number.isInteger(slot) || slot < 0 || slot > 2) return loi(400, "Ô nhân vật không hợp lệ");
   const maps = { longngu: [53], vosu: [53], duocsi: [53], theren: [53], taphoa: [53], thittuoi: [53],
-    liunanyun: [176], aoyunzong: [1], tuoba: [37], truyennhan: [37, 176, 162, 80], tientrang: [176], thoren: [176, 80] };
+    liunanyun: [176], aoyunzong: [1], tuoba: [37], truyennhan: [37, 176, 162, 80], tientrang: [176], thoren: [176, 80, 162] };
   if (!Object.hasOwn(maps, body.npc)) return loi(400, "NPC không hợp lệ");
   const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật");
