@@ -69,3 +69,5 @@ Admission SN tiếp tục tại KHAC-PHUC-ADMISSION-SN.md: commit credit trướ
 Chuẩn bị retention tại KHAC-PHUC-SO-THU-TU-RECEIPT.md: nguồn DO cấp sequence bền cùng kill, D1 ghi receipt/vị trí nguyên tử và chặn dùng lại sequence. Receipt legacy chưa backfill/xóa. Kế hoạch đầy đủ ở KE-HOACH-RETENTION-RECEIPT.md; checkpoint sau commit, replay guard, batch/lịch dọn vẫn cần triển khai trước khi đóng gate.
 
 Checkpoint/replay guard tiếp tục tại KHAC-PHUC-CHECKPOINT-RECEIPT.md: chỉ tiến sau commit DO bỏ pending, giữ trước lỗ sequence; alarm retry cả khi chỉ còn checkpoint cần ghi. SQL atomic chặn receipt đã nghỉ hưu được tạo lại. Chưa triển khai batch/thời hạn/lịch dọn hoặc đóng gate retention.
+
+Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md: giữ bảy ngày, quét tối đa 100 vị trí/lượt qua cursor, chỉ xóa claimed có checkpoint; giữ SN ngày hiện tại/legacy/pending/quarantine. Chưa nối scheduler/cursor bền hoặc chứng minh tốc độ dọn/tải/cost; gate retention và các gate khác vẫn mở.

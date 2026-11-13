@@ -236,3 +236,7 @@ CREATE TABLE IF NOT EXISTS room_reward_checkpoints (
   sequence INTEGER NOT NULL CHECK(sequence >= 0),
   updated_at INTEGER NOT NULL CHECK(updated_at >= 0)
 );
+
+-- Bounded keyset scan over source positions. No data deletion/backfill.
+CREATE INDEX IF NOT EXISTS room_reward_positions_retention
+ON room_reward_positions(published_at,receipt_id);
