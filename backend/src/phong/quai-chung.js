@@ -11,6 +11,7 @@
 //         {t:"qcKq", kn, tin} khi hạ được quái
 import EXP_TABLE from "../exp-table.json";
 import NPC_SERIES from "../npc-series.json";
+import BAI_CAP from "../bai-cap.json";
 import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
@@ -55,6 +56,23 @@ export const QUAI_CHUNG = {
   lay(ph, zone) {
     let q = ph.qc && ph.qc.get(zone);
     if (!q) { q = { seq: 0, mobs: new Map(), t: Date.now() }; (ph.qc || (ph.qc = new Map())).set(zone, q); }
+    const profile = PROFILES.zones[zone], cap = BAI_CAP.bai[zone];
+    const stamp = `${NPC_SERIES.sha256}:${cap ? cap.join(",") : "web"}`;
+    if (profile && q.nativeSpawnStamp !== stamp) {
+      const allowed = new Set([...profile.normal, profile.boss]); let removed = false;
+      for (const [id, mob] of q.mobs) {
+        if (!allowed.has(mob.tpl)) continue;
+        const series = NPC_SERIES.values[mob.tpl];
+        const badSeries = !Number.isInteger(series) || (series >= 0 ? mob.se !== series : !Number.isInteger(mob.se) || mob.se < 0 || mob.se > 4);
+        const badLevel = cap && (!Number.isInteger(mob.lvl) || mob.lvl < cap[0] || mob.lvl > cap[1]);
+        if (!badSeries && !badLevel) continue;
+        q.mobs.delete(id); removed = true;
+        // Quái cũ bị dọn không phải một lần hạ thủ lĩnh; giữ quyền sinh lại.
+        if (mob.boss && mob.tpl === profile.boss) q.bossCredit = (q.bossCredit || 0) + profile.bossEvery;
+      }
+      if (removed) q.seq++;
+      q.nativeSpawnStamp = stamp;
+    }
     return q;
   },
 
@@ -102,9 +120,10 @@ export const QUAI_CHUNG = {
     const q = this.lay(ph, zone);
     const profile = PROFILES.zones[zone];
     if (!profile || !Array.isArray(ds)) return;
+    const cap = BAI_CAP.bai[zone] || [profile.level, profile.level];
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
-      const tpl = Number(r[0]), lvl = profile.level;
+      const tpl = Number(r[0]), lvl = cap[0] === cap[1] ? cap[0] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1));
       const x = Number(r[4]), y = Number(r[5]);
       if (!Number.isInteger(tpl) || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1000000 || Math.abs(y) > 1000000) continue;
       const templateSeries = NPC_SERIES.values[tpl];

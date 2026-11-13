@@ -15,6 +15,7 @@ import { UiWins } from "./uiwin.js";
 import { GameWindows } from "./windows.js";
 import { soNhapSkills } from "./so-nhap-skill.js";
 import { npcLuckView } from "./npc-luck.js";
+import { alignZoneLevels } from "./map-levels.js";
 import { Hotkeys } from "./hotkeys.js";
 import { FxPack } from "./fx.js";
 import { doHoaThap, datDoHoaThap, dprToiDa, doFps } from "./dohoa.js";   // M5: chế độ đồ họa thấp
@@ -118,6 +119,7 @@ async function boot() {
     P.bossTg = btgData;
     P.phongHoa = phData; PhongHoa.D = phData;
     if (full) mergeFullMaps(maps, hud, full);
+    alignZoneLevels(maps.zones, maplist);
     if (skillTip) setTextColors(skillTip.colors); // t�n m�u <color=���> của chữ client = bảng m�u engine
     Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb: suaVoCong(skills.skills), skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: (lkData && lkData.ky) || {}, tin: (tinData && tinData.tin) || [], audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     window.__P = P;                      // hook kiểm thử (dữ liệu bản đồ/vùng/quái) — không dùng trong gameplay
