@@ -1,0 +1,64 @@
+{
+  "branch": "audit/online-economy-replay",
+  "baseline": "9165468",
+  "redCheckpoint": "6bdf3f7",
+  "scope": "Gated actor admission preview only; no attacks, rewards or client activation",
+  "strict": {
+    "passed": 19,
+    "failed": 0
+  },
+  "workerdD1": {
+    "passed": 12,
+    "failed": 0,
+    "restart": "Real workerd restarts on same local disk"
+  },
+  "catalog": {
+    "zones": 37,
+    "skipped": 13,
+    "checked": true
+  },
+  "review": "Independent reviewer reran19/19 and12/12, no actionable finding after rotation and alias fixes",
+  "remaining": "E09 OPEN; native world ownership, placement, actions, deaths, economics, client migration and all broader audit gates remain",
+  "files": [
+    {
+      "path": "backend/src/pve-world.js",
+      "sha256": "2245cd2e2bfb41d149607b6b32052bb81b098860deaefbe4eb0ab0cf33caaa13"
+    },
+    {
+      "path": "backend/src/pve-navigation.js",
+      "sha256": "7a56f06321d73b9ab0fd3f47ed1465c2728019ccc530e0174cddf9e5eb068189"
+    },
+    {
+      "path": "backend/src/pve-schema.js",
+      "sha256": "0edd95037084277fa4d608ccab9ad9b8d72b44935961155c65ad2e5712c61d79"
+    },
+    {
+      "path": "backend/src/api/pve-world.js",
+      "sha256": "db9cad2bcffd9d91326eaa3d3d0494ad0a2fbefb2684dbf974ec24e96dba5854"
+    },
+    {
+      "path": "backend/src/api/nv.js",
+      "sha256": "a20dbead9d2b0f1a68c9e7bedb14bf08f449a7c4513d1e5cad86c7bee0caed98"
+    },
+    {
+      "path": "backend/src/index.js",
+      "sha256": "75a786a156ca12a29a1c5d02338a114bea4dec821519de1bc494399f5b0699b1"
+    },
+    {
+      "path": "backend/src/pve-catalog.json",
+      "sha256": "2915b4dda3b41c95319530e71ad35cbea390c67ba4869089cf0b0604b1989b04"
+    },
+    {
+      "path": "backend/schema.sql",
+      "sha256": "635142b3c2e79b16f452793e2d3c4e3b7ec8bac4dae0934d83a252294b23dc1c"
+    },
+    {
+      "path": "backend/staging-migrations/0012_pve_actor_visits.sql",
+      "sha256": "28c8a30412fdf6014acb35a36a4ca0a1aebe78e18ab2ed8a32fc154cb4f6099c"
+    },
+    {
+      "path": "tools/build-pve-catalog.mjs",
+      "sha256": "8f4a3225bc6450d12cb667a14d3a42b9be6bc2b8dc1c1bed7152a17b2a68565b"
+    }
+  ]
+}

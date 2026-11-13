@@ -215,3 +215,14 @@ CREATE INDEX IF NOT EXISTS viem_de_daily ON viem_de(user_id,slot,ngay);
 -- JSON-safe daily admission and legacy reconciliation lookup.
 CREATE INDEX IF NOT EXISTS room_rewards_daily ON room_rewards(user_id,slot,character_id,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END);
 CREATE INDEX IF NOT EXISTS room_reward_quarantine_account ON room_reward_quarantine(CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END);
+
+-- Idempotent preview actor bookkeeping. No production operation in this phase.
+CREATE TABLE IF NOT EXISTS pve_visits (character_id INTEGER PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE, revision INTEGER NOT NULL DEFAULT 0 CHECK(typeof(revision) = 'integer' AND revision >= 0));
+CREATE TRIGGER IF NOT EXISTS pve_character_visit AFTER UPDATE OF data ON characters
+WHEN CASE WHEN json_valid(OLD.data) AND json_valid(NEW.data) THEN
+  typeof(COALESCE(json_extract(OLD.data, '$.viTri.z'), json_extract(OLD.data, '$.srv.vt.z'), 0)) IN ('integer', 'real')
+  AND typeof(COALESCE(json_extract(NEW.data, '$.viTri.z'), json_extract(NEW.data, '$.srv.vt.z'), 0)) IN ('integer', 'real')
+  AND COALESCE(json_extract(OLD.data, '$.viTri.z'), json_extract(OLD.data, '$.srv.vt.z'), 0)
+      IS NOT COALESCE(json_extract(NEW.data, '$.viTri.z'), json_extract(NEW.data, '$.srv.vt.z'), 0)
+ELSE 0 END
+BEGIN UPDATE pve_visits SET revision = revision + 1 WHERE character_id = NEW.id; END;

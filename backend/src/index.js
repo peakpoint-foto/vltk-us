@@ -24,6 +24,7 @@ import { nhanVat } from "./api/nv.js";
 import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
 import {openDrinkStream} from './api/drink-stream.js';
+import {openPveWorld} from './api/pve-world.js';
 import { quanTri } from "./api/quantri.js";
 import { tuLam } from "./api/tulam.js";
 import { minhChu } from "./api/minhchu.js";
@@ -142,6 +143,7 @@ const RIENG = {
   "chat:POST": chat,
   "do:POST": doVat,
   "drink-stream:POST": openDrinkStream,
+  "pve-world:POST": openPveWorld,
   "tu-lam:POST": tuLam,
   "minh-chu:POST": minhChu,
   "nhat-chia-se:POST": nhatChiaSe,

@@ -1,0 +1,31 @@
+PASS preview route requires production session authentication
+Game API failed pve-world D1_ERROR: fixture actor admission aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS aborted D1 admission publishes no actor snapshot and preserves all assets
+Game API failed pve-world D1_ERROR: fixture visit registration aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS failed visit registration rolls back preceding character actor snapshot
+PASS competing HTTP admissions converge to one canonical native-HP roster without rewards
+PASS same disk survives real workerd restart without HP healing or actor reissue
+PASS authenticated character save cannot forge or erase protected actor state
+PASS client actor/death declarations cannot enter the admission contract
+PASS preview is unavailable without explicit binding and cannot mutate persisted state
+PASS reenabling preview resumes the same committed world rather than resetting it
+Game API failed pve-world D1_ERROR: fixture visit rotation aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS legacy pulse map changes rotate world on reentry; failed visit CAS preserves the old snapshot
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'3c2bb3b9-1bfb-4318-9b1f-d2085df8e07d'
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/pve-admission-runtime.mjs:55:71
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '3c2bb3b9-1bfb-4318-9b1f-d2085df8e07d',
+  expected: '3c2bb3b9-1bfb-4318-9b1f-d2085df8e07d',
+  operator: 'notStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v25.9.0

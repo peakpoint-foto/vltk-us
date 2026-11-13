@@ -102,6 +102,7 @@ export function hopNhat(env, ten, hero, truoc) {
     const z = Number(vt?.z), x = Number(vt?.x), y = Number(vt?.y);
     const hop = vt && typeof vt === "object" && !Array.isArray(vt) && Number.isInteger(z) && z >= 0 && z < 100000 && Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1e6 && Math.abs(y) < 1e6;
     if (!hop || (ZONE_RIENG.has(z) && z !== z0)) { bo.push("viTri"); if (truoc.viTri === undefined) delete moi.viTri; else moi.viTri = truoc.viTri; }
+    else moi.viTri = { ...vt, z, x, y }; // Persist the same numeric position that validation admitted.
   }
   if (moi.zone != null && ZONE_RIENG.has(Number(moi.zone)) && Number(moi.zone) !== z0) moi.zone = truoc.zone ?? null;
   if (doi.length) canhBao(env, ten, "nv-tai-san", `client gửi đổi ${doi.join(",")} — giữ bản trong DB`.slice(0, 280));

@@ -22,15 +22,16 @@
 
 ## A. Durable actor admission (current phase)
 
-- [ ] RED tests for navigation parity/bounds, server-derived roster/HP/positions, unique IDs, CID/generation/zone binding, reconnect/CAS retry/concurrency, forged state, failed writes and no economic mutations.
-- [ ] Deterministic checked-in catalog builder from `assets/web/map/map.json`, `backend/src/quai-chung-config.json`, `backend/src/bai-cap.json` and verified `mob-hp.json`. Record source hashes and skipped zones. Never read client request catalogs.
-- [ ] Bounded pure navigation compiler matching current client connected regions/corner restrictions; exclude safe cells from spawn candidates. Test exact grid hashes from pre-change GameMap plus synthetic adversarial geometry.
-- [ ] Persist a bounded normal roster in protected `hero.srv.pve`, UUID epoch + monotonic actor IDs, native-table HP, no client overrides. Reconnect does not heal/reissue actors. Map/catalog change creates a distinct epoch.
-- [ ] Authenticated preview endpoint validates expected CID/current zone, pins CID through retries, commits one CID/version guarded batch and returns canonical snapshot. Unknown preview fields rejected. Default remains disabled.
-- [ ] Strict and real HTTP/workerd/D1 tests, independent review, evidence report and phase commit. Do not report E09 fixed.
+- [x] RED tests for navigation parity/bounds, server-derived roster/HP/positions, unique IDs, CID/generation/zone binding, reconnect/CAS retry/concurrency, forged state, failed writes and no economic mutations. Checkpoint6bdf3f7; added review regressions before their fixes.
+- [x] Deterministic checked-in catalog builder from `assets/web/map/map.json`, `backend/src/quai-chung-config.json`, `backend/src/bai-cap.json` and verified `mob-hp.json`. Record source hashes and skipped zones. Never read client request catalogs.37 admitted/13 skipped; --check passes.
+- [x] Bounded pure navigation compiler matching current client connected regions/corner restrictions; exclude safe cells from spawn candidates. Three pre-change grid hashes match; malformed/truncated bitsets rejected.
+- [x] Persist a bounded normal preview roster in protected `hero.srv.pve`, UUID epoch + monotonic actor IDs, native-table HP, no client overrides. Reconnect does not heal/reissue actors. Durable pve_visits counter binds numeric canonical map changes, including changes by old writers. Accepted PUT coordinates are normalized to their validated numeric values.
+- [x] Authenticated preview endpoint validates expected CID/current zone, pins CID through retries, commits CID/version guarded actor and visit counter in one batch and returns canonical snapshot. Unknown preview fields rejected. Default remains disabled.
+- [x] Strict19/19 and real HTTP/workerd/D1 restart12/12, independent review, evidence report and phase commit. E09 remains OPEN; see E09-A-ACTOR-ADMISSION.md.
 
 ## B. Server action admission
 
+- [ ] Verify native world/instance ownership, shared normal-world lifecycle and placed-NPC coordinates. The per-character private preview is transitional test machinery, not an approved native world model; adapt ownership before activation.
 - [ ] Server-issued action streams and durable sequence ACKs; request intent survives CAS retries and reconnect; retired streams fail closed.
 - [ ] Validate actor/generation/context, learned skill, resource costs, cast interval, range/line of sight, actor/player states. Compute damage, hit/crit/RNG and effects on server from owned stats/native tables.
 - [ ] Model normal hits, multi-target attacks, projectiles, DoT, pets/companions and interruption explicitly. Do not treat one fabricated `hit` field as proof.

@@ -10,6 +10,8 @@ Vòng nhịp E40–E43: đã sửa tiêu nhầm đồ khi uống, số lượng 
 
 Vòng NPC E44–E45: đã sửa cấp/chế đồ vượt chồng/lưới và ghi đè nhân vật thay thế trong năm handler NPC/thưởng cấp. Kiểm mới35/35 và HTTP/workerd/D1 13/13; bằng chứng RED trước sửa9PASS/26RED ở checkpoint5309545. Chi tiết và giới hạn ở PHASE-E44-NPC.md. E09 được đo thêm tác động tài chính: map19/template11/cấp30 không actor, không hit vẫn được195EXP+118lượng; tiếp tục OPEN.
 
+E09/A đã có nền preview actor do server cấp và lưu bền, mặc định tắt: catalog37 vùng đủ dữ liệu, counter đổi bãi gắn CID, kiểm19/19 và Worker/D1 restart12/12. Đã sửa các lỗi rotation/alias được reviewer tái hiện. Chưa nối combat/client hoặc phát thưởng; private preview chưa thay thế world/lifecycle native. E09 vẫn OPEN vì legacy kill còn cấp195EXP+118lượng. Chi tiết: E09-A-ACTOR-ADMISSION.md; kế hoạch đầy đủ giữ các gate combat, native world, economics và client migration.
+
 ## Bằng chứng mới
 
 `probe-before.log` ghi 8 lỗi tái hiện bằng handler thật + SQLite strict không tự chữa schema. Bản thử đầu E09 bị chặn vì nhân vật cấp 1 ở bãi cấp 25, không được tính là chứng cứ lỗi. Bản thử sau dùng cấp 30 và tái hiện cấp EXP không có hit. Các handler đi qua `chayCoThu`, nhưng không qua HTTP auth/edge. Không dùng TEST_MODE. Probe là characterization: dòng REPRODUCED với FIXED là assertion hành vi đã sửa; E06/E09 vẫn là assertion hành vi lỗi còn tồn tại.

@@ -1,0 +1,21 @@
+PASS navigation matches pre-change client grids and forbids diagonal wall corners
+PASS navigation rejects missing, truncated, excessive and nonfinite geometry
+PASS safe cells never become actor spawn candidates
+PASS server roster derives actor facts and positions without changing owned assets
+PASS reconnect never heals, replaces or duplicates committed actors
+PASS concurrent admissions converge to one committed generation
+PASS map reentry creates distinct epoch and never reuses actor identity
+PASS admission rejects forged actor facts, CID, map, slot and disabled preview without mutations
+PASS malformed existing state fails closed rather than silently respawning a new roster
+FAIL corrupt old roster cannot be hidden by map or catalog rotation: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL leave and reenter without intermediate admission still rotates generation: Expected "actual" to be strictly unequal to:
+
+'e6dfa3ff-921c-43c2-9f06-111e3579209b'
+PASS failed admission batch leaves no actors or economy mutation
+PASS CID pinned through retry cannot admit actors for replacement character
+PASS catalog excludes missing geometry and non-field contexts
+PASS all compiled field rosters fit native HP and separated walkable cells at RNG boundaries
+13 PvE admission checks passed; 2 failed

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {chayCoThu} from '../src/nguyentu.js';
@@ -67,6 +68,31 @@ await test('admission rejects forged actor facts, CID, map, slot and disabled pr
 await test('malformed existing state fails closed rather than silently respawning a new roster',async()=>{
   assert.equal((await call()).status,200);const hero=read();hero.srv.pve.actors[0].hp=NaN;save(hero);const before=read();assert.equal((await call()).status,409);assert.deepEqual(read(),before);
 });
+await test('corrupt old roster cannot be hidden by map or catalog rotation',async()=>{
+  for(const change of ['zone','catalog']){
+    seed();assert.equal((await call()).status,200);const hero=read();hero.srv.pve.actors[0].hp=null;
+    if(change==='zone')hero.viTri={z:319,x:100,y:100};else hero.srv.pve.catalog='0'.repeat(64);
+    save(hero);const before=read();assert.equal((await call({zone:change==='zone'?319:19})).status,409);assert.deepEqual(read(),before);
+  }
+});
+await test('leave and reenter without intermediate admission still rotates generation',async()=>{
+  const first=await(await call()).json();let hero=read();hero.viTri={z:319,x:100,y:100};save(hero);hero=read();hero.viTri={z:19,x:center[0],y:center[1]};save(hero);
+  const last=await(await call()).json();assert.notEqual(last.pve.epoch,first.pve.epoch);assert.ok(last.pve.visit>first.pve.visit);
+});
+await test('zone representation aliases cannot reset an admitted world',async()=>{
+  const first=await(await call()).json();
+  for(const alias of ['19',[19]]){let hero=read();hero.viTri.z=alias;save(hero);const before=read();assert.equal((await call()).status,409);assert.deepEqual(read(),before);hero=read();hero.viTri.z=19;save(hero);}
+  assert.deepEqual((await(await call()).json()).pve,first.pve);
+});
+await test('accepted character saves canonicalize numeric aliases and preserve real reentry history',async()=>{
+  const {hopNhat}=await import('../src/api/nv.js'),first=await(await call()).json();
+  for(const z of ['319','19',19]){const before=read(),candidate={...before,viTri:{...before.viTri,z,x:String(center[0]),y:String(center[1]),facing:'preserved'}};save(hopNhat({},'fixture',candidate,before));}
+  const last=await(await call()).json();assert.notEqual(last.pve.epoch,first.pve.epoch);assert.equal(last.pve.visit,2);const after=read();assert.equal(typeof after.viTri.z,'number');assert.equal(typeof after.viTri.x,'number');assert.equal(typeof after.viTri.y,'number');assert.equal(after.viTri.facing,'preserved');
+});
+await test('missing or regressed durable visit counter fails closed',async()=>{
+  assert.equal((await call()).status,200);DB.raw.prepare('DELETE FROM pve_visits WHERE character_id=?').run(cid());let before=read();assert.equal((await call()).status,409);assert.deepEqual(read(),before);
+  seed();assert.equal((await call()).status,200);const hero=read();hero.srv.pve.visit=1;save(hero);before=read();assert.equal((await call()).status,409);assert.deepEqual(read(),before);
+});
 await test('failed admission batch leaves no actors or economy mutation',async()=>{
   const before=read(),batch=DB.batch;DB.batch=async()=>{throw new Error('fixture admission write failed');};try{await assert.rejects(call(),/fixture admission write failed/);assert.deepEqual(read(),before);}finally{DB.batch=batch;}
 });
@@ -77,6 +103,28 @@ await test('CID pinned through retry cannot admit actors for replacement charact
 });
 await test('catalog excludes missing geometry and non-field contexts',()=>{
   const data=catalog();assert.ok(data.zones['19']);assert.ok(!data.zones['53']);for(const z of [78,337,338,339,853])assert.ok(!data.zones[z]);assert.match(data.hash,/^[0-9a-f]{64}$/);assert.ok(data.skipped.length>0);
+});
+await test('declared, runtime and idempotent migration schemas define identical visit contracts',async()=>{
+  const {PVE_VISITS_TABLE,PVE_VISITS_TRIGGER}=await import('../src/pve-schema.js');
+  const legacy=new DatabaseSync(':memory:'),runtime=new DatabaseSync(':memory:'),migration=readFileSync(new URL('../staging-migrations/0012_pve_actor_visits.sql',import.meta.url),'utf8');
+  try{
+    for(const database of [legacy,runtime])database.exec('CREATE TABLE characters (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+    legacy.exec(migration);legacy.exec(migration);runtime.exec(PVE_VISITS_TABLE);runtime.exec(PVE_VISITS_TRIGGER);
+    for(const name of ['pve_visits','pve_character_visit']){
+      const sql=database=>database.prepare('SELECT sql FROM sqlite_master WHERE name=?').get(name).sql.replace(/\s+/g,' ').trim();
+      assert.equal(sql(legacy),sql(DB.raw));assert.equal(sql(runtime),sql(DB.raw));
+    }
+    legacy.prepare('INSERT INTO characters (id,data) VALUES(1,?)').run(JSON.stringify({viTri:{z:19}}));legacy.exec('INSERT INTO pve_visits VALUES(1,0)');
+    legacy.prepare('UPDATE characters SET data=? WHERE id=1').run(JSON.stringify({srv:{vt:{z:319}}}));assert.equal(legacy.prepare('SELECT revision FROM pve_visits').get().revision,1);
+  }finally{legacy.close();runtime.close();}
+});
+await test('all compiled field rosters fit native HP and separated walkable cells at RNG boundaries',async()=>{
+  const {admitPveWorld}=await import('../src/pve-world.js'),{compilePveNavigation}=await import('../src/pve-navigation.js'),random=Math.random;
+  try{for(const roll of [0,0.999999]){Math.random=()=>roll;for(const[z,profile]of Object.entries(catalog().zones)){
+    const nav=compilePveNavigation(profile.navigation),[x,y]=nav.center(nav.spawnCells[0]),hero={...base(),viTri:{z:Number(z),x,y}};
+    const result=admitPveWorld(hero,1,Number(z));assert.equal(result.pve.actors.length,16,z);
+    for(const a of result.pve.actors){assert.ok(nav.spawnable(a.x,a.y),z);assert.equal(a.hp,mauQuai(a.tpl,a.series,a.level));assert.equal(a.kind,0);for(const b of result.pve.actors)if(a!==b)assert.ok(Math.hypot(a.x-b.x,(a.y-b.y)*2)>=90,z);}
+  }}}finally{Math.random=random;}
 });
 
 DB.raw.close();console.log(`${passed} PvE admission checks passed; ${failed} failed`);process.exitCode=failed?1:0;

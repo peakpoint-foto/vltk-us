@@ -1,0 +1,8 @@
+PASS SN packet spam, extra sockets and reconnects share one two-hit burst
+PASS SN refills only from server time and separates replacement waves
+PASS MCV packet spam, extra sockets and reconnects share one two-hit burst
+PASS MCV refills only from server time and separates replacement waves
+PASS SN and MCV consume one character total budget instead of separate source bursts
+PASS QC target insertion cannot erase a live SN target budget
+PASS missing identity or server stats cannot damage SN/MCV
+PASS spent SN and MCV credits survive room storage reload
