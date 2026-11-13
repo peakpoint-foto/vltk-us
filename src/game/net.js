@@ -174,6 +174,7 @@ export const Net = {
   npcHuyenTinh(o, b) { return this.call("POST", "npc-huyen-tinh", { o, ...(b || {}) }); },   // cụm 2: ghép Huyền Tinh
   npcVang(o, b) { return this.call("POST", "npc-vang", { o, ...(b || {}) }); },   // cụm 1: trang bị vàng 3 bậc   // M3: hàng 4 NPC Tương Dương
   soNhap(o, b) { return this.call("POST", "so-nhap", { o, ...(b || {}) }); },
+  longKhi(o, b) { return this.call("POST", "long-khi", { o, ...(b || {}) }); },
   nhapPhai(o, b) { return this.call("POST", "nhap-phai", { o, ...(b || {}) }); },
   toCao(o, b) { return this.call("POST", "to-cao", { o, ...(b || {}) }); },
   cho(o, b) { return this.call("POST", "cho", { o, ...b }); }, // chợ trời (may-chu/cho-troi.js): { viec: "toi" | "loiRao" | "dinhGia" | "thuHoi" | "mo" | "xem" | "mua" | "ds", … }
