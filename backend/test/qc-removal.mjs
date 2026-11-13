@@ -35,6 +35,9 @@ await check('cleanup only removes untouched normal mobs from a mixed request',()
     {...fresh,u:5,ta:1},
     {...fresh,u:6,hpMax:undefined},
     {...fresh,u:7,hp:0},
+    {...fresh,u:8,sat:1},
+    {...fresh,u:9,dmg:undefined},
+    {...fresh,u:10,rewardOwners:{}},
   ];
   for(const mob of protectedMobs)q.mobs.set(mob.u,mob);
   QC.bo(ph,319,[fresh.u,...protectedMobs.map(m=>m.u)],sock);
@@ -46,5 +49,22 @@ await check('cleanup does not coerce malformed IDs or partially match other mobs
   QC.bo(ph,319,[String(id),id+0.5,id+2**32,null,true,{},[]],sock);
   assert.ok(q.mobs.has(id));
   QC.bo(ph,319,[id,id],sock);assert.equal(q.mobs.size,0);
+});
+await check('client cleanup only requests idle mobs with confirmed full HP and no pending hits',async()=>{
+  // Only lifecycle/empty browser preferences are stubbed; no rendering or network is used.
+  globalThis.addEventListener=()=>{};
+  globalThis.document={addEventListener(){}};
+  globalThis.localStorage={getItem(){return null;},setItem(){}};
+  const {QuaiChung}=await import('../../src/game/quaichung.js');
+  const {Net}=await import('../../src/game/net.js');
+  const sent=[],send=Net.wsGui;Net.wsGui=message=>sent.push(message);
+  try{
+    const mob=id=>({vaDoi:id,alive:true,x:10000,y:10000,hp:100,hpMax:100});
+    const client={...QuaiChung,w:{player:{x:0,y:0},others:new Map()},
+      mob:new Map([1,2,3,4,5].map(id=>[id,mob(id)])),hpSv:new Map([[1,100],[2,99],[3,100],[5,100]]),
+      cho:new Map([[3,1]]),choPt:new Map(),gui:[]};
+    client.mob.get(5).hp=99;
+    client.boXa();assert.deepEqual(sent,[{t:'qcBo',u:[1]}]);
+  }finally{Net.wsGui=send;}
 });
 process.exitCode=failed?1:0;
