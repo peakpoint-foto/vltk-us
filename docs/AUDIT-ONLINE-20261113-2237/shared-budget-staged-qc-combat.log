@@ -1,0 +1,13 @@
+PASS packet spam and another socket share the same two-hit burst
+PASS server elapsed time refills hit budget; client clock cannot do it
+PASS changing target IDs cannot exceed the character total budget
+PASS a second character has its own legitimate combat budget
+PASS ordinary paced combat continues without losing hits
+PASS overkill contributes only the HP actually removed
+PASS actor budget capacity fails closed and expired actors free capacity
+PASS dead targets are pruned without resetting the total budget
+PASS missing identity or server combat stats cannot deal damage
+(node:42892) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/quai-chung.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

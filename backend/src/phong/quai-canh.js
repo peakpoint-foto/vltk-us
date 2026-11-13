@@ -7,6 +7,7 @@ import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
 import {queueRoomReward} from '../room-rewards.js';
 import {sealRoomRewardSnapshot,takeRoomRewardNotice,ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
+import {takeCombatCredit} from './combat-budget.js';
 
 const BAI = 53;
 // mẫu quái thường (boss-tg chỉ dùng làm tên/phái); 588 = Bôn Lôi ở Lâm Du Quan
@@ -83,13 +84,13 @@ export const QUAI_CANH = {
     this.mo(ph);   // bảo đảm có đợt quái cảnh (WS có thể tới trước nhịp đầu)
     const s = this.lay(ph), it = s.ds.get(Number(m.u) | 0);
     const khoa = sock.tk || sock.ten;   // khoá theo TÀI KHOẢN (WS có X-Tk), khớp với nhịp (nd.ten)
-    canhBao(ph.env, sock.ten, "mcv-nhan", `u=${m.u} d=${m.d} thay=${it ? 1 : 0} so=${s.ds.size} chiso=${sock.chiso ? 1 : 0}`);
     if (!it || it.hoi) return;
     if(!it.nhan.has(khoa)&&it.nhan.size>=ROOM_REWARD_LIMITS.accounts)return;
     const khai = Math.max(0, Math.min(5_000_000, Number(m.d) || 0));
     if (!(khai > 0)) return;
     const per = satThuongPvp(sock, "", 1);
     if(!Number.isFinite(per)||per<=0)return;
+    if(!takeCombatCredit(ph,sock,`mcv:${s.u}:${it.u}`))return;
     const toiDa = per * GH.btg.tranBoi;
     const nhan = Math.min(khai, toiDa);
     if (khai > toiDa) canhBao(ph.env, sock.ten, "mcv-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);

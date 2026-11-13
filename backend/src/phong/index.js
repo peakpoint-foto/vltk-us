@@ -46,7 +46,7 @@ export class Phong {
       // sát thương QUÁI CẢNH gửi kèm nhịp (khi kênh tức thời chưa mở): máy chủ trừ máu + xếp thưởng
       if ((body.zone|0)===53 && Array.isArray(body.mcv)) {
         const g = { ten, tk:body.tk, uid:body.uid, characterId:body.characterId, o:Number(body.o)|0, zone:53, chiso: body.chiso ? { dmg: body.chiso } : null };
-        await qcEvent(this,async()=>{for (const r of body.mcv.slice(0, 40)) if (Array.isArray(r)) await QUAI_CANH.dam(this, g, { u: r[0], d: r[1] });},{publish:true});
+        await qcEvent(this,async()=>{const seen=new Set();for (const r of body.mcv.slice(0, 40)) if (Array.isArray(r)){const u=Number(r[0])|0;if(seen.has(u))continue;seen.add(u);await QUAI_CANH.dam(this, g, { u, d: r[1] });}},{publish:true});
       }
       // PHONG HỎA: sát thương gửi kèm nhịp (dự phòng khi kênh tức thời đổi bãi/đứt) — máy chủ vẫn tự tính
       if ((body.zone | 0) === 580 && body.ph && Array.isArray(body.ph.d)) {

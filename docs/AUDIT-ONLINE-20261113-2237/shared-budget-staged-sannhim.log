@@ -1,0 +1,8 @@
+  ok  mở đợt săn: 6 con ở bãi 37, máu do bảng quái, có hạn giờ
+  ok  sát thương săn nhím: khai 9.999.999 bị cắt, máu trừ đúng, nhan cộng theo người
+  ok  bắt được nhím: máy chủ đánh dấu ai, cộng lượt, xếp thưởng EXP vào nhịp
+  ok  bắt hết đợt: đóng đợt + nghỉ; bãi khác không có snh; người khác không nhận thưởng
+  ok  mẫu nhím gửi client phải có trong monsters.json (id 242 cũ không tồn tại nên client không sinh được con nào)
+  ok  đòn 'nst' từ WS: máu nhím do máy chủ trừ, hạ con thì thưởng ghi theo KHOÁ TÀI KHOẢN và nhịp đọc được
+  ok  hai lỗi gốc đã sửa còn nguyên trong mã: kênh WS mở đúng zone, và thưởng máy chủ không bị kẹp 5.000
+tất cả 7 kiểm tra đạt

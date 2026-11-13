@@ -12,6 +12,7 @@ import { mauQuai } from "../mobhp.js";
 import {queueRoomReward} from '../room-rewards.js';
 import {takeRoomRewardNotice,ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import {validSnQuota} from './sn-quota.js';
+import {takeCombatCredit} from './combat-budget.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
 
@@ -66,7 +67,9 @@ export const SAN_NHIM = {
     // nên thưởng nằm dưới khoá khác và không bao giờ tới nhịp (EXP không tăng).
     const khoa = sock.tk || sock.ten;
     if(!it.nhan.has(khoa)&&it.nhan.size>=ROOM_REWARD_LIMITS.accounts)return;
-    const toiDa = Math.max(1, satThuongPvp(sock, "", 1)) * GH.btg.tranBoi;
+    const per=satThuongPvp(sock,"",1);if(!Number.isFinite(per)||per<=0)return;
+    if(!takeCombatCredit(ph,sock,`sn:${s.u}:${it.u}`))return;
+    const toiDa = per * GH.btg.tranBoi;
     const nhan = Math.min(khai, toiDa);
     if (khai > toiDa) canhBao(ph.env, sock.ten, "sn-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);
     if(it.mau<=nhan) {

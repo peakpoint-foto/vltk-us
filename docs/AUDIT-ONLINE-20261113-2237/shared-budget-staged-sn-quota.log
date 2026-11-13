@@ -1,0 +1,13 @@
+PASS three pending kills exhaust one character while another slot keeps its own quota
+PASS published and claimed receipts still consume quota; pending replay IDs are deduplicated
+PASS room restart and fresh wave do not reset the daily character allowance
+PASS midnight UTC+7 resets quota without waiting for room expiry or changing old receipts
+PASS failed storage commit does not consume a daily allowance
+PASS undated legacy SN receipts block new damage without inventing a historical day
+PASS invalid or mismatched admission cannot alter HP or create a grant
+PASS aggregate-only and quarantined legacy SN rewards keep the account in reconciliation
+PASS malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner
+(node:46024) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

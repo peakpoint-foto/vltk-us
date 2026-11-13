@@ -1,0 +1,15 @@
+PASS fresh scenic state commits death and receipt before any D1 publication
+PASS failed scenic commit preserves living HP and no pending receipt
+PASS failed D1 publication survives restart and shared alarm retries the same receipt
+PASS legacy D1 snapshot is imported once and later stale snapshots cannot revive mobs
+PASS corrupt legacy data fails visibly without marking migration complete
+PASS explicit legacy save errors propagate instead of acknowledging unpersisted state
+PASS scenic notices preserve pending grants across storage and reload
+PASS closed actors, missing server stats and contributor overflow cannot mutate scenic HP
+PASS invalid legacy metadata, mob IDs, contributions and reward pairs remain untouched for reconciliation
+PASS missing DB binding or empty legacy snapshot cannot install an empty import checkpoint
+PASS an unrelated room never reads or imports a corrupt global scenic snapshot
+(node:40564) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

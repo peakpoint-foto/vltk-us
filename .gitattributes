@@ -1,2 +1,4 @@
 # Asset/profile audit hashes depend on exact source bytes.
 * -text
+# Preserve generated audit output verbatim, including table padding.
+*.log -whitespace

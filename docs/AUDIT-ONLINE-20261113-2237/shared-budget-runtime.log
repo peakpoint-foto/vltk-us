@@ -1,0 +1,7 @@
+BUNDLE {"bytes":2596626,"sha256":"3e939c50be0a12b5c3c1f5d574c33a07655dd7b14c8bdf387e382be2c2d0a3a9"}
+PASS actual legacy D1 snapshot imports its partially damaged scenic state
+PASS forty repeated HTTP entries apply one nonfatal hit
+qc-retry-publish-pending
+PASS restarted idle scenic room publishes after D1 recovery without client traffic {"outageMs":7592,"publishedAfterMs":15150,"exp":600}
+PASS restored WS death and HTTP duplicate-hit batch credit two distinct kills once
+PASS stale legacy snapshot stays preserved and cannot override committed scenic state

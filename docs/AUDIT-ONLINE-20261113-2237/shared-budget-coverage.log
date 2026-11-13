@@ -1,0 +1,39 @@
+PASS packet spam and another socket share the same two-hit burst
+PASS server elapsed time refills hit budget; client clock cannot do it
+PASS changing target IDs cannot exceed the character total budget
+PASS a second character has its own legitimate combat budget
+PASS ordinary paced combat continues without losing hits
+PASS overkill contributes only the HP actually removed
+PASS actor budget capacity fails closed and expired actors free capacity
+PASS dead targets are pruned without resetting the total budget
+PASS missing identity or server combat stats cannot deal damage
+✔ qc-combat.mjs (114.9063ms)
+PASS SN packet spam, extra sockets and reconnects share one two-hit burst
+PASS SN refills only from server time and separates replacement waves
+PASS MCV packet spam, extra sockets and reconnects share one two-hit burst
+PASS MCV refills only from server time and separates replacement waves
+PASS SN and MCV consume one character total budget instead of separate source bursts
+PASS QC target insertion cannot erase a live SN target budget
+PASS missing identity or server stats cannot damage SN/MCV
+PASS spent SN and MCV credits survive room storage reload
+✔ shared-combat-budget.mjs (109.2587ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.2898
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------
+ℹ file                | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------
+ℹ ..                  |        |          |         | 
+ℹ  src                |        |          |         | 
+ℹ   phong             |        |          |         | 
+ℹ    combat-budget.js | 100.00 |    91.89 |  100.00 | 
+ℹ --------------------------------------------------------------------
+ℹ all files           | 100.00 |    91.89 |  100.00 | 
+ℹ --------------------------------------------------------------------
+ℹ end of coverage report

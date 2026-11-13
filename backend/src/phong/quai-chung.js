@@ -17,38 +17,10 @@ import {queueRoomRewards} from '../room-rewards.js';
 import {ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import PROFILES from '../quai-chung-config.json';
 import {sendQc} from './qc-storage.js';
+import {takeCombatCredit} from './combat-budget.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
 
-// Combat credit belongs to a character, never to a transport connection.
-function choDon(ph, q, sock, u) {
-  if (!Number.isInteger(sock.uid) || sock.uid <= 0 || !Number.isInteger(sock.o ?? 0) || (sock.o ?? 0) < 0 || (sock.o ?? 0) > 2) return false;
-  const P = GH.qc, key = sock.uid + ':' + (sock.o ?? 0), wall = Date.now();
-  const actors = ph.qcDon || (ph.qcDon = new Map());
-  let actor = actors.get(key);
-  if (!actor) {
-    for (const [k, v] of actors) if (wall - v.t >= P.nganSachMs) actors.delete(k);
-    // Do not evict live budgets: a reconnect/rotation must not mint a new burst.
-    if (actors.size >= P.nguoiToiDa) return false;
-    actor = { t: wall, tok: P.donTongBung, targets: new Map() };
-    actors.set(key, actor);
-  }
-  const now = Math.max(wall, actor.t);
-  actor.tok = Math.min(P.donTongBung, actor.tok + (now - actor.t) / 1000 * P.donTongGiay);
-  actor.t = now;
-  let target = actor.targets.get(u);
-  if (!target) {
-    for (const id of actor.targets.keys()) if (!q.mobs.has(id)) actor.targets.delete(id);
-    if (actor.targets.size >= P.toiDa) return false;
-    target = { t: now, tok: P.donMucBung };
-    actor.targets.set(u, target);
-  }
-  target.tok = Math.min(P.donMucBung, target.tok + (now - target.t) / 1000 * P.donMucGiay);
-  target.t = now;
-  if (actor.tok < 1 || target.tok < 1) return false;
-  actor.tok--; target.tok--;
-  return true;
-}
 
 export const QUAI_CHUNG = {
   lay(ph, zone) {
@@ -147,7 +119,7 @@ export const QUAI_CHUNG = {
       const account=sock.tk||sock.ten,owner=it.rewardOwners?.get(account);
       if(owner&&(owner.o!==sock.o||(owner.uid&&owner.uid!==sock.uid)||(owner.characterId&&owner.characterId!==sock.characterId))) continue;
       if(!it.dmg.has(account)&&it.dmg.size>=ROOM_REWARD_LIMITS.accounts)continue;
-      if (!choDon(ph, q, sock, u)) continue;
+      if (!takeCombatCredit(ph, sock, u)) continue;
       // SÁT THƯƠNG DO MÁY CHỦ TÍNH (như PvP/Phong Hỏa/Tống Kim): số client khai chỉ để cảnh báo,
       // không dùng để trừ máu — trước đây `min(khai, toiDa)` nên client khai 1 là chỉ mất 1 máu.
       if (khai > toiDa * GH.pvp.lechBoDon) canhBao(ph.env, sock.ten, "qc-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);

@@ -1,0 +1,7 @@
+  ok  chủ bãi sinh quái: máy chủ cấp mã u, giữ máu, gửi cả bãi qua kênh `qc`
+  ok  sát thương quái chung: khai 9.999.999 bị cắt theo chỉ số máy chủ, trừ máu đúng
+  ok  hạ quái chung: EXP chia theo % sát thương, vào `qcKq` của nhịp (không phải kênh)
+  ok  qcVao: trả đủ trạng thái; qcBo: bỏ quái; giới hạn cap 8 con thường/bãi
+  ok  luật gửi client phải bật bãi quái chung (trước đây quaiChung = {} nên client không bao giờ vào chế độ chung)
+  ok  thưởng quái chung ghi theo KHOÁ TÀI KHOẢN (WS có X-Tk), khớp `ten` của nhịp (nd.ten)
+tất cả 6 kiểm tra đạt

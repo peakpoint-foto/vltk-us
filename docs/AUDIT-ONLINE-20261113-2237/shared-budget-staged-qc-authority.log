@@ -1,0 +1,10 @@
+PASS trusted spawn profiles match the checked-in map source
+PASS host cannot choose HP/level or use unsupported template
+PASS host cannot request unearned boss/elite reward multipliers
+PASS boss requires server-counted kills and can be spawned only once per credit
+PASS duplicated hit IDs never duplicate a kill or reward
+PASS malformed message lists and invalid coordinates cannot change state
+(node:32052) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/quai-chung.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

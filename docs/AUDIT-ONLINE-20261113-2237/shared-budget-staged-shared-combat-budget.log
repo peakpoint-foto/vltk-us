@@ -1,0 +1,12 @@
+PASS SN packet spam, extra sockets and reconnects share one two-hit burst
+PASS SN refills only from server time and separates replacement waves
+PASS MCV packet spam, extra sockets and reconnects share one two-hit burst
+PASS MCV refills only from server time and separates replacement waves
+PASS SN and MCV consume one character total budget instead of separate source bursts
+PASS QC target insertion cannot erase a live SN target budget
+PASS missing identity or server stats cannot damage SN/MCV
+PASS spent SN and MCV credits survive room storage reload
+(node:44596) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/san-nhim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

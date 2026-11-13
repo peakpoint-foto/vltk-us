@@ -1,0 +1,7 @@
+  ok  mở đợt quái cảnh ở bãi 53: số con theo GH.mcv, máu = mob-hp × GH.qc.heSoMau
+  ok  sát thương quái cảnh: khai 9.999.999 bị cắt theo chiso, trừ máu đúng
+  ok  hạ quái cảnh: máy chủ xếp EXP vào nhịp (`mcvKq`), chỉ 1 lần
+  ok  bãi khác không có quái cảnh
+  ok  snapshot legacy D1 vẫn nạp được con đã hạ và thưởng còn chờ
+  ok  hạ 1 con -> thưởng ghi theo KHOÁ TÀI KHOẢN, nhịp đọc đúng (không lệch tên nhân vật)
+tất cả 6 kiểm tra đạt

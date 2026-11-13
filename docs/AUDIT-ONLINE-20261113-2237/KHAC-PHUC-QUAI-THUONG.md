@@ -1,0 +1,59 @@
+# Kiểm quyền dữ liệu quái và thưởng
+
+Tiếp nối KHAC-PHUC-MA-TRAN-QUYEN.md. Goal vẫn active; không deploy production.
+
+## F07 — Chủ bãi tự khai thuộc tính và hệ số thưởng
+
+Trước sửa, dù đã có kiểm chủ bãi, qcSinh vẫn nhận tpl/lvl/HP/boss/ta do client khai. Test RED tạo được template999999 và quái có cờ boss/elite ngay khi chưa có kill nào. Đây là đường tăng thưởng/giảm độ khó do client kiểm soát, không chỉ sai lệch hiển thị.
+
+Đã thêm backend/src/quai-chung-config.json được sinh từ map nguồn trong repo bằng tools/sinh-quai-chung.mjs,45 profile có hash SHA256 nguồn. Server quyết định template hợp lệ, cấp trung điểm của dải map, hệ ngẫu nhiên0..4 và HP chính xác từ mobhp; bỏ cấp/HP client khai. Bãi319 hiện cấp75, thay vì tin cấp60 hay1 do client gửi.
+
+Quái thường bị giới hạn cap8 hiện server yêu cầu client duy trì; cap tổng60 vẫn làm lớp chặn phụ. Thủ lĩnh cần250 lần hạ quái không phải thủ lĩnh do server đếm, chỉ có một thủ lĩnh cùng lúc và tiêu credit một lần. Tinh anh hiện chưa được cấu hình trong luật server nên request tự bật ta bị từ chối. Tọa độ phải hữu hạn và trong biên1e6; đây là kiểm định dạng/biên, chưa phải xác nhận phạm vi spawn trên bản đồ.
+
+Các test cũ dùng bãi61/62 không có profile đã chuyển sang bãi319 hợp lệ, HP assertion lấy bảng server theo hệ. Không thêm fixture cho phép dữ liệu client trở lại làm nguồn quyền quyết định.
+
+## F08 — Trùng mã đòn nhân đôi thưởng
+
+PoC local trước sửa: qcd chứa hai entry cùng mobID, đòn server đủ hạ mob; reward14054 so với7027 của một entry. Vòng lặp cũ đưa cùng object vào danh sách chết hai lần rồi thuong hai lần.
+
+Đã dedupe ID trong gói và bỏ quái HP<=0. Mỗi quái chỉ bị xóa/thuong/tăng credit một lần. Packet tiếp theo không còn thấy ID đã xóa. Không thay công thức EXP để che lỗi.
+
+## Kiểm chứng
+
+- qc-authority hiện6 ca: profile khớp nguồn; HP/level/template không theo client; boss/elite chưa đủ điều kiện bị từ chối;250kill hợp lệ cấp đúng một boss; duplicateID không nhân thưởng; malformed array/tọa độ không đổi state.
+- qc-permission đạt; quaicung6/6 đạt.
+- Mười bộ liên quan đã chạy exit0: qc-authority, qc-permission, quaicung, ws-security, session-security, vong5, boss, phonghoa, tongkim, viemde. Log authority-*.log; ca kiểm hash nguồn mới được chạy bổ sung sau lượt10bộ.
+- ws-runtime hoàn tất8nhóm/exit0, thêm assertion quái bãi319 có cấp75 dù client gửi60. Runtime đã dispose, session44732 kết thúc.
+- code-reviewer/typescript-reviewer thông qua phần F07/F08; không thấy HIGH/CRITICAL trong thay đổi đã rà. Test hash nguồn là kiểm bổ sung sau review, không đổi sản phẩm.
+
+## Việc phải tiếp tục
+
+1. Đã tiếp tục F09 trong KHAC-PHUC-BAI-PHONG.md: WS ràng buộc nhân vật + bãi kết nối; nhịp/PUT chặn tự vào bãi riêng, kill không chọn được bãi. Di chuyển giữa bãi công cộng vẫn do client đề xuất; kiểm cổng bản đồ/điều kiện dịch chuyển chưa hoàn tất.
+2. F10 trong KHAC-PHUC-NHIP-DANH.md đã thêm ngân sách đòn quái chung theo nhân vật, dùng chung socket/nối lại; không còn nhân sát thương tùy số gói. Phạm vi đánh, dữ liệu vị trí quái, mô hình chiêu/tốc đánh đầy đủ và các message khác vẫn cần xử lý. Mỗi message có rate limit không tự chứng minh tốc độ combat hợp lệ.
+3. Profile có45map nhưng chỉ319 đang được svInfo bật chung; cần giữ nguyên sự thống nhất khi bật thêm map. Sinh lại profile khi map nguồn đổi; test hash sẽ phát hiện dữ liệu không đồng bộ.
+4. Đã thêm bound hàng chờ, bỏ duyệt lại receipt đã publish và sửa race mất EXP tại KHAC-PHUC-HANG-CHO-THUONG.md. Lease đã kiểm local 330 giây với ba phòng tại KHAC-PHUC-LEASE-VA-SECRETS.md. Cửa sổ trước publish, lưu bền kill, mọi vòng đời room/timer, receipt retention và tải nhiều người/vận hành dài ngày vẫn cần hoàn tất.
+5. Assets/header/cache đã kiểm local với plugin Assets thật và sửa hai đường thiếu header tại KHAC-PHUC-ASSETS-HEADER.md. Đã có snapshot secrets che dữ liệu tại KHAC-PHUC-LEASE-VA-SECRETS.md; chưa duyệt hết ứng viên. Manifest đầu vào local 21.478 asset/158 nguồn Worker, hash và đối chiếu bốn cảnh báo văn bản ở KHAC-PHUC-MANIFEST-VA-PHAN-LOAI-SECRETS.md. Ma trận handler sâu, kiểm mọi tham chiếu asset, build/hashes cuối cùng sau mọi sửa và các gate online vẫn chưa hoàn tất.
+
+Không dùng build/dry-run trước F07 làm artifact phát hành mới. Production giữ nguyên.
+
+Tiến độ mới nhất: KHAC-PHUC-NHIP-DANH.md (F10 ngân sách combat quái chung); F09 ở KHAC-PHUC-BAI-PHONG.md. Goal tiếp tục active.
+
+Đã bổ sung schema Tống Kim, bỏ fixture và kiểm workerd tại KHAC-PHUC-SCHEMA-TONG-KIM.md. Đường thưởng phòng đang được chat kinh tế sửa đồng thời, cần kiểm chứng trạng thái cuối trước khi đóng mục qcCho/nhận thưởng.
+
+Header/cache local mới nhất: KHAC-PHUC-ASSETS-HEADER.md. Bộ thưởng hiện tại14ca đạt nhưng chưa đủ để đóng memory/budget/vòng đời hàng chờ.
+
+Hàng chờ/EXP cập nhật14/11: KHAC-PHUC-HANG-CHO-THUONG.md;15ca budget và14ca atomic đạt, runtime24kill xác nhận168.648EXP không mất/nhân khi retry. Các gate nêu trong tài liệu đó vẫn mở.
+
+Đã sửa publish thưởng QC cho người góp sát thương đã rời socket tại KHAC-PHUC-THUONG-CONG-HIEN-IM-LANG.md: hai tài khoản runtime xác nhận cả hai receipt bền trước nhịp của người rời. Cửa sổ crash trước publish vẫn mở. Manifest Worker trước sửa cần sinh lại ở gate cuối.
+
+Tiếp nối tại KHAC-PHUC-LUU-BEN-KILL-QC.md: QC commit kill, budget đòn và receipt trong cùng giao dịch DO trước broadcast; 14 nhóm storage và runtime ba lượt khởi động đạt. Mục crash trước publish ở ghi chú trước đã có ranh giới commit cho QC, chưa áp dụng đủ mọi loại quái hoặc kiểm cưỡng bức dừng tiến trình. Retry nền, retention và tải lớn vẫn mở.
+
+Retry nền QC đã bổ sung tại KHAC-PHUC-RETRY-NEN-QC.md: alarm được đặt cùng transaction receipt, có backoff bị chặn trần và hủy khi hết việc. Runtime không có traffic sau restart tự publish sau D1 recovery, không cộng EXP hai lần. Retry/outbox các loại quái khác, outage/tải dài hạn, retention và gate cuối vẫn mở.
+
+Săn Nhím đã có commit kill/counter/receipt và dùng chung retry tại KHAC-PHUC-LUU-BEN-SAN-NHIM.md; runtime restart/idle alarm và nhận EXP một lần đạt. Quota theo ngày/từng nhân vật của SN chưa được chứng minh; quái cảnh, retention và gate cuối còn mở.
+
+Quota SN đã tiếp tục tại KHAC-PHUC-QUOTA-SAN-NHIM.md: ledger ngày UTC+7 theo UID/slot/ID nhân vật, đủ ba thì chặn trước HP; runtime hai nhân vật và restart đạt. Legacy thiếu ngày chuyển đối soát, thưởng cũ vẫn nhận được. Cutover dữ liệu không có ledger, retention, chi phí admission, quái cảnh và gate cuối còn mở.
+
+Quái cảnh đã tiếp tục tại KHAC-PHUC-LUU-BEN-QUAI-CANH.md: commit kill/receipt và retry chung, nhập D1 legacy một lần riêng bãi 53, bỏ nuốt lỗi và fallback damage khi thiếu chỉ số. 11 nhóm storage và runtime legacy/restart/WS+HTTP đạt. Cutover writer cũ, cưỡng bức dừng, retention/tải, quyền combat và gate cuối vẫn mở.
+
+Ngân sách đòn đã mở rộng chung QC/SN/MCV tại KHAC-PHUC-NGAN-SACH-SN-MCV.md; thêm dedupe ID MCV HTTP cho hit không chết. Phase được chốt trên nhánh Git riêng theo yêu cầu, sau đó goal tiếp tục. Quyền skill/vị trí/phạm vi, chi phí admission SN và các gate cuối vẫn mở.
