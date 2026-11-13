@@ -7,3 +7,12 @@ for(const cash of [0,499,500,1000]){const h={...structuredClone(fresh),gold:cash
 for(const patch of [{taskPc:{10:10249}},{viTri:{z:80,x:0,y:0}},{srv:{vt:{z:162,x:0,y:0,t:1}}}]){const h={...structuredClone(fresh),gold:500,bag:[],taskPc:{10:10250},viTri:vt,...patch};await save(h);assert.equal((await talk('muaXaHuong')).status,409);assert.deepEqual(await read(),h);}
 const h={...structuredClone(fresh),gold:500,bag:[],taskPc:{10:10250},viTri:vt};await save(h);const race=await Promise.all([talk('muaXaHuong'),talk('muaXaHuong')]);assert.equal(race.filter(r=>r.status===200).length,1);assert.equal((await read()).gold,0);assert.equal((await read()).bag.reduce((n,b)=>n+b.n,0),1);
 console.log('OK Xạhương native500/phânnhánhNPC/giữtask/cash/race/khôngbánquestitem');
+
+for(const patch of [{gold:499},{bag:Array.from({length:60},(_,i)=>({k:'potion:1',u:100+i,n:99,x:i%6,y:Math.floor(i/6)}))}]){const h={...structuredClone(fresh),gold:500,bag:[],taskPc:{10:10250},viTri:vt,...patch};await save(h);assert.equal((await talk('muaXaHuong')).status,409);assert.deepEqual(await read(),h);}
+const dali=sites.find(s=>s.bai===162);await save({...structuredClone(fresh),gold:500,bag:[],taskPc:{10:10250},viTri:{z:162,x:dali.x,y:dali.y}});assert.ok(!(await talk()).j.options.some(o=>o[1]==='muaXaHuong'));assert.equal((await talk('muaXaHuong')).status,409);
+// A still-open native callback can charge for another item; it has no HaveItem gate.
+await save({...structuredClone(fresh),gold:1000,bag:[{k:'qk:142',u:1,n:1,x:0,y:0}],taskPc:{10:10250},viTri:vt});assert.equal((await talk('muaXaHuong')).status,200);assert.equal((await read()).gold,500);assert.equal((await read()).bag.reduce((n,b)=>n+b.n,0),2);
+console.log('OK túiđầyrollback, đủtiền500, ĐạiLýkhôngnhầmnhánhNgũĐộc, callbacknguồnkhôngtựthêmHaveItemgate');
+
+const {sourcePharmacy}=await import('../../tools/chuan-hoa/duoc-diem-nhiem-vu.mjs');const data=sourcePharmacy();assert.deepEqual(docJson('backend/src/duoc-diem-nhiem-vu.json'),data);assert.deepEqual(docJson('assets/data/ky-tran-cac.json').items['qk:142'],data.items['qk:142']);assert.deepEqual(data.items['qk:142'].c,[1,1]);assert.equal(data.items['qk:142'].n,'Xạ Hương');
+console.log('OK catalog nhiệm vụ và vậtphẩm142 táisinh khớp nguồn');

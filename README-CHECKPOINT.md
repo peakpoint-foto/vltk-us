@@ -65,3 +65,12 @@ node tools/kiem/duoc-diem.mjs
 ```
 
 The source currently prices potion41 at1 for purchase and yields3000 on resale; an isolated native economy probe reproduces that anomaly. Source prices are preserved. Detox and scripted pharmacy quest/services are still pending; see the implementation log.
+
+Pharmacy quest data/item142 can be rebuilt and verified with:
+
+```text
+node tools/chuan-hoa/duoc-diem-nhiem-vu.mjs --sinh
+node tools/chuan-hoa/duoc-diem-nhiem-vu.mjs --kiem
+node --import ./backend/test/register.mjs backend/test/duoc-diem-nhiem-vu.mjs
+node backend/test/duoc-diem-ui.mjs
+```

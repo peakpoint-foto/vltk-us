@@ -10,6 +10,7 @@ try{
   const nodes={ItemBox:box,LeftBtn:document.getElementById('left'),RightBtn:document.getElementById('right')},calls=[],trades=[];
   const win={def:{sec:{ItemBox:{hUnits:6,vUnits:10}}},node:k=>nodes[k],show:()=>{}};
   const gw=Object.create(GameWindows.prototype);gw.W={get:k=>k==='shop'?win:{show:()=>{}}};gw.api={doItem:b=>{calls.push(b);return Promise.resolve(true);},bought:()=>{},hero:()=>({gold:999999})};gw._shopMode=()=>{};gw._ngang=()=>{};gw.refresh=()=>{};gw._hideTip=()=>{};gw._tradeOpen=(mode,it)=>trades.push({mode,it});
+  const musk=ItemDB.item('qk:142'),muskImg=new Image();muskImg.src='/assets/web/icon/'+musk.ic;await muskImg.decode();if(musk.n!=='Xạ Hương'||!muskImg.naturalWidth)throw Error('Xạhương thiếu địnhnghĩa/ảnh');
   const opened=[];for(const z of [80,162]){const npc=extra.maps[z].find(n=>n.script.endsWith('-pharmacy'));const nd=Object.create(NpcDialog.prototype);nd.W={get:()=>({hide:()=>{}})};nd.api={hero:()=>({name:'Test'}),sale:id=>{opened.push(id);return gw.openShop(id);},msg:t=>{throw Error(t);}};nd.cur={npc,n:extra.scripts[npc.script]};nd.close=()=>{};nd.show('yes');}
   const goods=[...box.querySelectorAll('.jw-it')];for(const el of goods){el.style.border='1px solid #6e6147';el.style.position='absolute';}const images=[...box.querySelectorAll('img')];await Promise.all(images.map(img=>img.decode()));
   goods[21].dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,shiftKey:true}));goods[0].dispatchEvent(new MouseEvent('click',{bubbles:true}));await Promise.resolve();

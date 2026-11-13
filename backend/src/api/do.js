@@ -92,7 +92,7 @@ export async function doVat(c) {
       }
     };
     let msg = "";
-    if (act === "ban" && LETTER_ITEMS.has(timTrongTui()?.k)) return loi(409, "Vật phẩm thư nhiệm vụ không thể bán");
+    if (act === "ban" && (LETTER_ITEMS.has(timTrongTui()?.k) || timTrongTui()?.k === "qk:142")) return loi(409, "Vật phẩm nhiệm vụ không thể bán");
     let vut = null, them = null;
     const sql=[];
     // G1: kiểm "đứng gần cửa hàng" theo VỊ TRÍ MÁY CHỦ GIỮ (hero.srv.vt, nhip.js ghi) thay vì hero.viTri

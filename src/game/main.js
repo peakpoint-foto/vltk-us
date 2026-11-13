@@ -707,6 +707,7 @@ async function loadZone(zone, opt, L) {
     if (n.script && /seasonnpc\.lua$/i.test(n.script)) return daTau({ viec: "mo" }); // D� Tẩu (anh 27/10 ��� may-chu/da-tau.js)
     const soNhapGuide = { "s1:passerby_liunanyun": "liunanyun", "s1:passerby_aoyunzong": "aoyunzong", "s1:passerby_tuoba": "tuoba" };
     if (soNhapGuide[n.script]) return soNhapGoi(soNhapGuide[n.script]);
+    if ((zone.id === 80 && n.script === "s1:duong-chau-pharmacy") || (zone.id === 162 && n.script === "s1:dai-ly-pharmacy")) return duocDiemGoi();
     if (zone.id === 37 && n.script?.endsWith("汴京_路人11傅南冰对话.lua") && [10, 20, 30].includes(Number(hero.taskPc?.[1002]))) return longKhiGoi();
     if (zone.id === 162 && n.script === "s1:mochou" && [10, 20, 30].includes(Number(hero.taskPc?.[1001]))) return longKhiGoi("ds", undefined, "mochou", 1001);
     if (n.script?.endsWith("路人_武林盟传人.lua")) {
@@ -3410,6 +3411,23 @@ async function longKhiGoi(viec = "ds", buoc, npc = "funanbing", task = 1002) {
     NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
       if (hero === actor) longKhiGoi(action, Number(j.nv.taskPc[task]) || 0, npc, task);
     }]), ["Đóng", null]]);
+  } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
+}
+async function duocDiemGoi(viec = "ds", buoc) {
+  const actor = hero;
+  try {
+    await Net.flush();
+    if (hero !== actor) return;
+    const j = await Net.duocDiem(actor.slot | 0, { viec, ...(buoc != null ? { buoc } : {}) });
+    if (hero !== actor) return;
+    applyServer(j);
+    if (GW) GW.refresh(true);
+    if (j.msg) P.hud.msg(j.msg);
+    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
+      if (hero !== actor) return;
+      if (action === "shop99") { NPCD.close(); if (GW) GW.openShop(99); }
+      else duocDiemGoi(action, j.buoc);
+    }]), ["Kết thúc", null]]);
   } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
 }
 function soNhapGoi(npc, viec = "ds", buoc, lan) {
