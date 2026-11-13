@@ -759,7 +759,7 @@ export class GameWindows {
   }
   _potHint(x, n, act) {
     const p = (e, t) => `${e[0] * e[1]} ${t} / ${String(e[1] / 2).replace(".", ",")} giây`;
-    return [...(n != null ? [`Còn ${n} bình`] : []), "Hồi " + [x.hp && p(x.hp, "sinh lực"), x.mp && p(x.mp, "nội lực"), x.st && p(x.st, "thể lực")].filter(Boolean).join(" · "), ...(act ? [].concat(act) : [])];
+    return [...(n != null ? [`Còn ${n} bình`] : []), ...((x.hp || x.mp || x.st) ? ["Hồi " + [x.hp && p(x.hp, "sinh lực"), x.mp && p(x.mp, "nội lực"), x.st && p(x.st, "thể lực")].filter(Boolean).join(" · ")] : []), ...(x.giaiDoc ? [`Giảm ${x.giaiDoc[0]} điểm độc đang chịu`] : []), ...(act ? [].concat(act) : [])];
   }
 
   // Cửa sổ mở cùng nhau (anh 26/10: "mở lên đồng nhất, tránh lệch lạc"): khung bên trái (cửa hàng, rương) đỉnh ngang đỉnh cửa sổ Đồ dùng

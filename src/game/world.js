@@ -768,6 +768,16 @@ export class World {
   // uống thuốc x (ItemDB.item của thuốc): lần hồi đầu ngay khi uống. Trả false nếu đang trọng thương.
   drink(x) {
     const p = this.player; if (p.hp <= 0) return false;
+    // Native109 reduces the current poison amount once; distribute over the existing web layers.
+    if (x.giaiDoc && Number(x.giaiDoc[0]) > 0) {
+      let left = Number(x.giaiDoc[0]);
+      const old = p.poison;
+      const list = (old?.list || []).filter(l => l.until > this.time && l.v > 0).map(l => {
+        const cut = Math.min(left, l.v); left -= cut;
+        return { ...l, v: l.v - cut };
+      }).filter(l => l.v > 0);
+      p.poison = list.length ? { ...old, list, until: Math.max(...list.map(l => l.until)) } : null;
+    }
     if (x.hp) p.potHp = { v: x.hp[0], n: x.hp[1], t: 0.5 };
     if (x.mp) p.potMp = { v: x.mp[0], n: x.mp[1], t: 0.5 };
     if (x.st) p.potSt = { v: x.st[0], n: x.st[1], t: 0.5 };   // thể lực (PC stamina_v — Tam Hoa Tán, potion:16)

@@ -1,0 +1,542 @@
+Dump of assembler code for function KItemList::EatMecidine(int, int, int, unsigned long):
+   0x0807c830 <+0>:	push   ebp
+   0x0807c831 <+1>:	mov    ebp,esp
+   0x0807c833 <+3>:	sub    esp,0x48
+   0x0807c836 <+6>:	mov    eax,DWORD PTR [ebp+0xc]
+   0x0807c839 <+9>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x0807c83c <+12>:	mov    ebx,DWORD PTR [ebp+0x18]
+   0x0807c83f <+15>:	mov    DWORD PTR [ebp-0x8],esi
+   0x0807c842 <+18>:	mov    esi,DWORD PTR [ebp+0x8]
+   0x0807c845 <+21>:	mov    DWORD PTR [ebp-0x4],edi
+   0x0807c848 <+24>:	cmp    eax,0x3
+   0x0807c84b <+27>:	je     0x807c960 <KItemList::EatMecidine(int, int, int, unsigned long)+304>
+   0x0807c851 <+33>:	cmp    eax,0x7
+   0x0807c854 <+36>:	je     0x807c867 <KItemList::EatMecidine(int, int, int, unsigned long)+55>
+   0x0807c856 <+38>:	xor    ebx,ebx
+   0x0807c858 <+40>:	mov    eax,ebx
+   0x0807c85a <+42>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x0807c85d <+45>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x0807c860 <+48>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x0807c863 <+51>:	mov    esp,ebp
+   0x0807c865 <+53>:	pop    ebp
+   0x0807c866 <+54>:	ret
+   0x0807c867 <+55>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x0807c86a <+58>:	mov    ecx,DWORD PTR [ebp+0x14]
+   0x0807c86d <+61>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c871 <+65>:	lea    eax,[esi+0x4cb8]
+   0x0807c877 <+71>:	mov    DWORD PTR [esp+0x8],ecx
+   0x0807c87b <+75>:	mov    DWORD PTR [esp],eax
+   0x0807c87e <+78>:	call   0x82037d0 <KInventory::FindItem(int, int)>
+   0x0807c883 <+83>:	test   eax,eax
+   0x0807c885 <+85>:	jle    0x807c856 <KItemList::EatMecidine(int, int, int, unsigned long)+38>
+   0x0807c887 <+87>:	imul   edx,eax,0x278
+   0x0807c88d <+93>:	add    edx,DWORD PTR ds:0x82bbd40
+   0x0807c893 <+99>:	mov    edi,DWORD PTR [edx]
+   0x0807c895 <+101>:	cmp    edi,0x1
+   0x0807c898 <+104>:	je     0x807c8a8 <KItemList::EatMecidine(int, int, int, unsigned long)+120>
+   0x0807c89a <+106>:	cmp    edi,0x5
+   0x0807c89d <+109>:	je     0x807c8a8 <KItemList::EatMecidine(int, int, int, unsigned long)+120>
+   0x0807c89f <+111>:	cmp    edi,0x6
+   0x0807c8a2 <+114>:	jne    0x807c984 <KItemList::EatMecidine(int, int, int, unsigned long)+340>
+   0x0807c8a8 <+120>:	mov    ecx,DWORD PTR [edx+0x8]
+   0x0807c8ab <+123>:	mov    DWORD PTR [ebp-0x24],ecx
+   0x0807c8ae <+126>:	mov    ecx,DWORD PTR [edx+0xc]
+   0x0807c8b1 <+129>:	mov    DWORD PTR [ebp-0x20],ecx
+   0x0807c8b4 <+132>:	mov    ecx,DWORD PTR [edx+0x14]
+   0x0807c8b7 <+135>:	test   ecx,ecx
+   0x0807c8b9 <+137>:	je     0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c8bb <+139>:	mov    ecx,DWORD PTR [edx+0x218]
+   0x0807c8c1 <+145>:	test   ecx,ecx
+   0x0807c8c3 <+147>:	jle    0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c8c5 <+149>:	mov    edx,DWORD PTR [edx+0x21c]
+   0x0807c8cb <+155>:	test   edx,edx
+   0x0807c8cd <+157>:	jle    0x807c9a5 <KItemList::EatMecidine(int, int, int, unsigned long)+373>
+   0x0807c8d3 <+163>:	cmp    ecx,edx
+   0x0807c8d5 <+165>:	jle    0x807c99b <KItemList::EatMecidine(int, int, int, unsigned long)+363>
+   0x0807c8db <+171>:	mov    DWORD PTR [esp+0x8],ebx
+   0x0807c8df <+175>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c8e3 <+179>:	mov    DWORD PTR [esp],esi
+   0x0807c8e6 <+182>:	call   0x807c190 <KItemList::EatMecidine(int, unsigned long)>
+   0x0807c8eb <+187>:	test   eax,eax
+   0x0807c8ed <+189>:	mov    ebx,eax
+   0x0807c8ef <+191>:	je     0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c8f5 <+197>:	lea    eax,[ebp-0x18]
+   0x0807c8f8 <+200>:	mov    edx,DWORD PTR [ebp-0x24]
+   0x0807c8fb <+203>:	mov    DWORD PTR [esp+0x18],eax
+   0x0807c8ff <+207>:	lea    eax,[ebp-0x14]
+   0x0807c902 <+210>:	mov    DWORD PTR [esp+0x14],eax
+   0x0807c906 <+214>:	lea    eax,[ebp-0x10]
+   0x0807c909 <+217>:	mov    DWORD PTR [esp+0x10],eax
+   0x0807c90d <+221>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0807c910 <+224>:	mov    DWORD PTR [esp+0x8],edx
+   0x0807c914 <+228>:	mov    DWORD PTR [esp+0x4],edi
+   0x0807c918 <+232>:	mov    DWORD PTR [esp],esi
+   0x0807c91b <+235>:	mov    DWORD PTR [esp+0xc],eax
+   0x0807c91f <+239>:	call   0x8076b20 <KItemList::FindSameParticularInEquipment(int, int, int, int*, int*, int*)>
+   0x0807c924 <+244>:	test   eax,eax
+   0x0807c926 <+246>:	je     0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c92c <+252>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x0807c92f <+255>:	mov    ecx,DWORD PTR [ebp+0x14]
+   0x0807c932 <+258>:	mov    DWORD PTR [esp],esi
+   0x0807c935 <+261>:	mov    DWORD PTR [esp+0x10],eax
+   0x0807c939 <+265>:	mov    eax,DWORD PTR [ebp-0x18]
+   0x0807c93c <+268>:	mov    DWORD PTR [esp+0x14],ecx
+   0x0807c940 <+272>:	mov    DWORD PTR [esp+0xc],eax
+   0x0807c944 <+276>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x0807c947 <+279>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c94b <+283>:	mov    eax,DWORD PTR [ebp-0x10]
+   0x0807c94e <+286>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c952 <+290>:	call   0x8076190 <KItemList::AutoMoveMedicine(int, int, int, int, int)>
+   0x0807c957 <+295>:	jmp    0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c95c <+300>:	lea    esi,[esi+eiz*1+0x0]
+   0x0807c960 <+304>:	mov    eax,DWORD PTR [ebp+0x14]
+   0x0807c963 <+307>:	mov    edx,DWORD PTR [ebp+0x10]
+   0x0807c966 <+310>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c96a <+314>:	lea    eax,[esi+0x4c2c]
+   0x0807c970 <+320>:	mov    DWORD PTR [esp+0x4],edx
+   0x0807c974 <+324>:	mov    DWORD PTR [esp],eax
+   0x0807c977 <+327>:	call   0x82037d0 <KInventory::FindItem(int, int)>
+   0x0807c97c <+332>:	test   eax,eax
+   0x0807c97e <+334>:	jle    0x807c856 <KItemList::EatMecidine(int, int, int, unsigned long)+38>
+   0x0807c984 <+340>:	mov    DWORD PTR [esp+0x8],ebx
+   0x0807c988 <+344>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c98c <+348>:	mov    DWORD PTR [esp],esi
+   0x0807c98f <+351>:	call   0x807c190 <KItemList::EatMecidine(int, unsigned long)>
+   0x0807c994 <+356>:	mov    ebx,eax
+   0x0807c996 <+358>:	jmp    0x807c858 <KItemList::EatMecidine(int, int, int, unsigned long)+40>
+   0x0807c99b <+363>:	sub    ecx,0x1
+   0x0807c99e <+366>:	jne    0x807c984 <KItemList::EatMecidine(int, int, int, unsigned long)+340>
+   0x0807c9a0 <+368>:	jmp    0x807c8db <KItemList::EatMecidine(int, int, int, unsigned long)+171>
+   0x0807c9a5 <+373>:	mov    edx,0x1
+   0x0807c9aa <+378>:	lea    esi,[esi+0x0]
+   0x0807c9b0 <+384>:	jmp    0x807c8d3 <KItemList::EatMecidine(int, int, int, unsigned long)+163>
+End of assembler dump.
+Dump of assembler code for function KItemList::EatMecidine(int, unsigned long):
+   0x0807c190 <+0>:	push   ebp
+   0x0807c191 <+1>:	mov    ebp,esp
+   0x0807c193 <+3>:	sub    esp,0x78
+   0x0807c196 <+6>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x0807c199 <+9>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x0807c19c <+12>:	mov    DWORD PTR [ebp-0x8],esi
+   0x0807c19f <+15>:	mov    DWORD PTR [ebp-0x4],edi
+   0x0807c1a2 <+18>:	mov    edx,DWORD PTR [eax]
+   0x0807c1a4 <+20>:	lea    eax,[edx-0x1]
+   0x0807c1a7 <+23>:	cmp    eax,0x4ae
+   0x0807c1ac <+28>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1b2 <+34>:	mov    esi,DWORD PTR [ebp+0xc]
+   0x0807c1b5 <+37>:	test   esi,esi
+   0x0807c1b7 <+39>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1bd <+45>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x0807c1c0 <+48>:	cmp    ecx,DWORD PTR ds:0x82bb4ac
+   0x0807c1c6 <+54>:	jge    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1cc <+60>:	imul   edx,edx,0x28844
+   0x0807c1d2 <+66>:	add    edx,DWORD PTR ds:0x88a1a20
+   0x0807c1d8 <+72>:	imul   eax,DWORD PTR [edx+0x20404],0x1924
+   0x0807c1e2 <+82>:	mov    DWORD PTR [ebp-0x54],eax
+   0x0807c1e5 <+85>:	mov    eax,ds:0x8320a00
+   0x0807c1ea <+90>:	mov    ecx,DWORD PTR [ebp-0x54]
+   0x0807c1ed <+93>:	cmp    DWORD PTR [ecx+eax*1+0x214],0xa
+   0x0807c1f5 <+101>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c1fb <+107>:	imul   eax,DWORD PTR [ebp+0xc],0x278
+   0x0807c202 <+114>:	mov    DWORD PTR [ebp-0x50],eax
+   0x0807c205 <+117>:	add    eax,DWORD PTR ds:0x82bbd40
+   0x0807c20b <+123>:	mov    ebx,DWORD PTR [eax+0xc]
+   0x0807c20e <+126>:	mov    edi,DWORD PTR [eax]
+   0x0807c210 <+128>:	mov    esi,DWORD PTR [eax+0x8]
+   0x0807c213 <+131>:	mov    DWORD PTR [esp],edx
+   0x0807c216 <+134>:	mov    DWORD PTR [esp+0x4],0x4
+   0x0807c21e <+142>:	call   0x80c2f40 <KPlayer::RegisterProcessEvent(int)>
+   0x0807c223 <+147>:	mov    eax,ds:0x8320a00
+   0x0807c228 <+152>:	mov    ecx,DWORD PTR [ebp-0x54]
+   0x0807c22b <+155>:	mov    DWORD PTR [esp+0x20],ebx
+   0x0807c22f <+159>:	mov    DWORD PTR [esp+0x1c],esi
+   0x0807c233 <+163>:	mov    DWORD PTR [esp+0x18],edi
+   0x0807c237 <+167>:	imul   edx,DWORD PTR [ecx+eax*1+0x1170],0x63fc8
+   0x0807c242 <+178>:	mov    eax,ds:0x8cb7de0
+   0x0807c247 <+183>:	mov    eax,DWORD PTR [edx+eax*1+0x10]
+   0x0807c24b <+187>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0807c24e <+190>:	mov    DWORD PTR [esp+0x10],0x824cd98
+   0x0807c256 <+198>:	mov    DWORD PTR [esp+0xc],0x1
+   0x0807c25e <+206>:	mov    DWORD PTR [esp+0x14],eax
+   0x0807c262 <+210>:	mov    DWORD PTR [esp+0x8],0x824cd9d
+   0x0807c26a <+218>:	mov    DWORD PTR [esp+0x4],0x824cdae
+   0x0807c272 <+226>:	imul   eax,DWORD PTR [edx],0x28844
+   0x0807c278 <+232>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x0807c27e <+238>:	mov    DWORD PTR [esp],eax
+   0x0807c281 <+241>:	call   0x80c7760 <KPlayer::ExecuteScript(char const*, char const*, int, char const*, ...)>
+   0x0807c286 <+246>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x0807c289 <+249>:	mov    eax,DWORD PTR [ecx]
+   0x0807c28b <+251>:	imul   edx,eax,0x28844
+   0x0807c291 <+257>:	mov    ecx,edx
+   0x0807c293 <+259>:	add    ecx,DWORD PTR ds:0x88a1a20
+   0x0807c299 <+265>:	mov    ebx,DWORD PTR [ecx+0x27c00]
+   0x0807c29f <+271>:	test   ebx,ebx
+   0x0807c2a1 <+273>:	je     0x807c2cf <KItemList::EatMecidine(int, unsigned long)+319>
+   0x0807c2a3 <+275>:	cmp    edi,0x5
+   0x0807c2a6 <+278>:	je     0x807c40e <KItemList::EatMecidine(int, unsigned long)+638>
+   0x0807c2ac <+284>:	cmp    edi,0x6
+   0x0807c2af <+287>:	je     0x807c476 <KItemList::EatMecidine(int, unsigned long)+742>
+   0x0807c2b5 <+293>:	sub    edi,0x1
+   0x0807c2b8 <+296>:	je     0x807c30a <KItemList::EatMecidine(int, unsigned long)+378>
+   0x0807c2ba <+298>:	lea    esi,[esi+0x0]
+   0x0807c2c0 <+304>:	xor    eax,eax
+   0x0807c2c2 <+306>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x0807c2c5 <+309>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x0807c2c8 <+312>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x0807c2cb <+315>:	mov    esp,ebp
+   0x0807c2cd <+317>:	pop    ebp
+   0x0807c2ce <+318>:	ret
+   0x0807c2cf <+319>:	mov    eax,ds:0x82bbd40
+   0x0807c2d4 <+324>:	mov    edx,DWORD PTR [ebp-0x50]
+   0x0807c2d7 <+327>:	mov    BYTE PTR [ebp-0x1d],0x86
+   0x0807c2db <+331>:	mov    WORD PTR [ebp-0x1a],0x33
+   0x0807c2e1 <+337>:	mov    WORD PTR [ebp-0x1c],0x8
+   0x0807c2e7 <+343>:	mov    eax,DWORD PTR [edx+eax*1+0x214]
+   0x0807c2ee <+350>:	mov    DWORD PTR [esp+0x8],0x9
+   0x0807c2f6 <+358>:	mov    DWORD PTR [esp],ecx
+   0x0807c2f9 <+361>:	mov    DWORD PTR [ebp-0x18],eax
+   0x0807c2fc <+364>:	lea    eax,[ebp-0x1d]
+   0x0807c2ff <+367>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c303 <+371>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x0807c308 <+376>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c30a <+378>:	cmp    DWORD PTR ds:0x82b9d84,0x2
+   0x0807c311 <+385>:	je     0x807c6d0 <KItemList::EatMecidine(int, unsigned long)+1344>
+   0x0807c317 <+391>:	imul   ecx,eax,0x28844
+   0x0807c31d <+397>:	mov    eax,ds:0x8320a00
+   0x0807c322 <+402>:	add    ecx,DWORD PTR ds:0x88a1a20
+   0x0807c328 <+408>:	imul   edx,DWORD PTR [ecx+0x20404],0x1924
+   0x0807c332 <+418>:	cmp    BYTE PTR [edx+eax*1+0x13ca],0x0
+   0x0807c33a <+426>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c33c <+428>:	mov    esi,DWORD PTR [ecx+0x28790]
+   0x0807c342 <+434>:	test   esi,esi
+   0x0807c344 <+436>:	je     0x807c34d <KItemList::EatMecidine(int, unsigned long)+445>
+   0x0807c346 <+438>:	add    DWORD PTR [ecx+0x28794],0x1
+   0x0807c34d <+445>:	mov    ecx,DWORD PTR ds:0x8320a00
+   0x0807c353 <+451>:	add    DWORD PTR [ebp-0x54],ecx
+   0x0807c356 <+454>:	mov    eax,DWORD PTR [ebp-0x54]
+   0x0807c359 <+457>:	mov    DWORD PTR [esp+0x8],0x3
+   0x0807c361 <+465>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c365 <+469>:	mov    eax,DWORD PTR [ebp-0x50]
+   0x0807c368 <+472>:	add    eax,DWORD PTR ds:0x82bbd40
+   0x0807c36e <+478>:	mov    DWORD PTR [esp],eax
+   0x0807c371 <+481>:	call   0x806eed0 <KItem::ApplyBaseAndMagicAttribToNPC(KNpc*, int)>
+   0x0807c376 <+486>:	mov    eax,DWORD PTR [ebp-0x50]
+   0x0807c379 <+489>:	add    eax,DWORD PTR ds:0x82bbd40
+   0x0807c37f <+495>:	mov    edi,DWORD PTR [eax+0x14]
+   0x0807c382 <+498>:	test   edi,edi
+   0x0807c384 <+500>:	je     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c38a <+506>:	mov    edx,DWORD PTR [eax+0x218]
+   0x0807c390 <+512>:	test   edx,edx
+   0x0807c392 <+514>:	jle    0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c398 <+520>:	mov    eax,DWORD PTR [eax+0x21c]
+   0x0807c39e <+526>:	test   eax,eax
+   0x0807c3a0 <+528>:	jle    0x807c741 <KItemList::EatMecidine(int, unsigned long)+1457>
+   0x0807c3a6 <+534>:	cmp    edx,eax
+   0x0807c3a8 <+536>:	jg     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c3ae <+542>:	cmp    edx,0x1
+   0x0807c3b1 <+545>:	je     0x807c530 <KItemList::EatMecidine(int, unsigned long)+928>
+   0x0807c3b7 <+551>:	lea    eax,[edx-0x1]
+   0x0807c3ba <+554>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x0807c3bd <+557>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c3c1 <+561>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x0807c3c4 <+564>:	mov    DWORD PTR [esp+0x4],ecx
+   0x0807c3c8 <+568>:	mov    DWORD PTR [esp],eax
+   0x0807c3cb <+571>:	call   0x807b410 <KItemList::SetItemCount(int, int)>
+   0x0807c3d0 <+576>:	test   eax,eax
+   0x0807c3d2 <+578>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c3d8 <+584>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x0807c3db <+587>:	imul   edx,DWORD PTR [eax],0x28844
+   0x0807c3e1 <+593>:	mov    eax,ds:0x88a1a20
+   0x0807c3e6 <+598>:	imul   eax,DWORD PTR [edx+eax*1+0x20404],0x1924
+   0x0807c3f1 <+609>:	add    eax,DWORD PTR ds:0x8320a00
+   0x0807c3f7 <+615>:	cmp    DWORD PTR [eax+0x214],0x8
+   0x0807c3fe <+622>:	je     0x807c70f <KItemList::EatMecidine(int, unsigned long)+1407>
+   0x0807c404 <+628>:	mov    eax,0x1
+   0x0807c409 <+633>:	jmp    0x807c2c2 <KItemList::EatMecidine(int, unsigned long)+306>
+   0x0807c40e <+638>:	imul   edx,DWORD PTR [ecx+0x20404],0x1924
+   0x0807c418 <+648>:	mov    eax,ds:0x8320a00
+   0x0807c41d <+653>:	mov    eax,DWORD PTR [edx+eax*1+0x15a0]
+   0x0807c424 <+660>:	test   eax,eax
+   0x0807c426 <+662>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c42c <+668>:	mov    DWORD PTR [esp],ecx
+   0x0807c42f <+671>:	call   0x80c05e0 <KPlayer::GetDisabledFuncFlag()>
+   0x0807c434 <+676>:	test   eax,0x100000
+   0x0807c439 <+681>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c43f <+687>:	cmp    DWORD PTR ds:0x82b9d84,0x2
+   0x0807c446 <+694>:	je     0x807c7bf <KItemList::EatMecidine(int, unsigned long)+1583>
+   0x0807c44c <+700>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x0807c44f <+703>:	imul   eax,DWORD PTR [ecx],0x28844
+   0x0807c455 <+709>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x0807c45b <+715>:	mov    esi,DWORD PTR [eax+0x25d6c]
+   0x0807c461 <+721>:	test   esi,esi
+   0x0807c463 <+723>:	jne    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c469 <+729>:	mov    DWORD PTR [esp],eax
+   0x0807c46c <+732>:	call   0x80c6c20 <KPlayer::UseTownPortal()>
+   0x0807c471 <+737>:	jmp    0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c476 <+742>:	mov    ecx,DWORD PTR [ebp-0x50]
+   0x0807c479 <+745>:	add    ecx,DWORD PTR ds:0x82bbd40
+   0x0807c47f <+751>:	mov    ebx,DWORD PTR [ecx+0x8]
+   0x0807c482 <+754>:	cmp    ebx,0x0
+   0x0807c485 <+757>:	je     0x807c57b <KItemList::EatMecidine(int, unsigned long)+1003>
+   0x0807c48b <+763>:	jl     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c491 <+769>:	cmp    ebx,0x2
+   0x0807c494 <+772>:	jg     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c49a <+778>:	mov    ebx,DWORD PTR [ecx+0x88]
+   0x0807c4a0 <+784>:	xor    edx,edx
+   0x0807c4a2 <+786>:	mov    ecx,DWORD PTR [ebp+0x10]
+   0x0807c4a5 <+789>:	test   ecx,ecx
+   0x0807c4a7 <+791>:	je     0x807c4cb <KItemList::EatMecidine(int, unsigned long)+827>
+   0x0807c4a9 <+793>:	mov    ecx,DWORD PTR [ebp+0x10]
+   0x0807c4ac <+796>:	mov    DWORD PTR [esp],0x889f680
+   0x0807c4b3 <+803>:	mov    DWORD PTR [esp+0x4],ecx
+   0x0807c4b7 <+807>:	call   0x80b52b0 <KNpcSet::SearchID(unsigned long)>
+   0x0807c4bc <+812>:	test   eax,eax
+   0x0807c4be <+814>:	mov    edx,eax
+   0x0807c4c0 <+816>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c4c6 <+822>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x0807c4c9 <+825>:	mov    eax,DWORD PTR [ecx]
+   0x0807c4cb <+827>:	mov    DWORD PTR [esp+0x18],edx
+   0x0807c4cf <+831>:	imul   eax,eax,0x28844
+   0x0807c4d5 <+837>:	mov    edx,DWORD PTR [ebp+0xc]
+   0x0807c4d8 <+840>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x0807c4de <+846>:	mov    DWORD PTR [esp+0x10],0x825f8a2
+   0x0807c4e6 <+854>:	mov    DWORD PTR [esp+0xc],0x1
+   0x0807c4ee <+862>:	mov    DWORD PTR [esp+0x14],edx
+   0x0807c4f2 <+866>:	mov    DWORD PTR [esp+0x8],0x82657e5
+   0x0807c4fa <+874>:	mov    DWORD PTR [esp+0x4],ebx
+   0x0807c4fe <+878>:	mov    DWORD PTR [esp],eax
+   0x0807c501 <+881>:	call   0x80c7b10 <KPlayer::ExecuteScript(unsigned long, char const*, int, char const*, ...)>
+   0x0807c506 <+886>:	test   eax,eax
+   0x0807c508 <+888>:	je     0x807c404 <KItemList::EatMecidine(int, unsigned long)+628>
+   0x0807c50e <+894>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x0807c511 <+897>:	mov    eax,ds:0x88a1a20
+   0x0807c516 <+902>:	imul   edx,DWORD PTR [ecx],0x28844
+   0x0807c51c <+908>:	mov    eax,DWORD PTR [edx+eax*1+0x27c00]
+   0x0807c523 <+915>:	test   eax,eax
+   0x0807c525 <+917>:	je     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c52b <+923>:	jmp    0x807c404 <KItemList::EatMecidine(int, unsigned long)+628>
+   0x0807c530 <+928>:	mov    eax,DWORD PTR [ebp+0xc]
+   0x0807c533 <+931>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0807c536 <+934>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c53a <+938>:	mov    DWORD PTR [esp],edx
+   0x0807c53d <+941>:	call   0x807af60 <KItemList::Remove(int)>
+   0x0807c542 <+946>:	test   eax,eax
+   0x0807c544 <+948>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c54a <+954>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0807c54d <+957>:	mov    DWORD PTR [esp+0x10],0x1
+   0x0807c555 <+965>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x0807c558 <+968>:	mov    DWORD PTR [esp+0xc],0x8
+   0x0807c560 <+976>:	mov    eax,DWORD PTR [edx]
+   0x0807c562 <+978>:	mov    DWORD PTR [esp+0x4],ecx
+   0x0807c566 <+982>:	mov    DWORD PTR [esp],0x82bbe60
+   0x0807c56d <+989>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c571 <+993>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x0807c576 <+998>:	jmp    0x807c3d8 <KItemList::EatMecidine(int, unsigned long)+584>
+   0x0807c57b <+1003>:	mov    eax,DWORD PTR [ecx+0x88]
+   0x0807c581 <+1009>:	mov    ebx,DWORD PTR [ecx+0x98]
+   0x0807c587 <+1015>:	mov    edi,DWORD PTR [ecx+0x24]
+   0x0807c58a <+1018>:	mov    ecx,DWORD PTR [ecx+0xa8]
+   0x0807c590 <+1024>:	mov    DWORD PTR [ebp-0x4c],eax
+   0x0807c593 <+1027>:	mov    eax,ds:0x88a1a20
+   0x0807c598 <+1032>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x0807c59f <+1039>:	mov    DWORD PTR [ebp-0x14],0x0
+   0x0807c5a6 <+1046>:	mov    DWORD PTR [ebp-0x48],ecx
+   0x0807c5a9 <+1049>:	imul   esi,DWORD PTR [edx+eax*1+0x20404],0x1924
+   0x0807c5b4 <+1060>:	add    esi,DWORD PTR ds:0x8320a00
+   0x0807c5ba <+1066>:	cmp    ebx,0x1
+   0x0807c5bd <+1069>:	je     0x807c6f1 <KItemList::EatMecidine(int, unsigned long)+1377>
+   0x0807c5c3 <+1075>:	jle    0x807c74b <KItemList::EatMecidine(int, unsigned long)+1467>
+   0x0807c5c9 <+1081>:	cmp    ebx,0x3
+   0x0807c5cc <+1084>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5d2 <+1090>:	mov    DWORD PTR [ebp-0x44],0x0
+   0x0807c5d9 <+1097>:	mov    DWORD PTR [ebp-0x40],0x0
+   0x0807c5e0 <+1104>:	mov    eax,DWORD PTR [ebp-0x4c]
+   0x0807c5e3 <+1107>:	sub    eax,0x1
+   0x0807c5e6 <+1110>:	cmp    eax,0x7ce
+   0x0807c5eb <+1115>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5f1 <+1121>:	test   edi,edi
+   0x0807c5f3 <+1123>:	jle    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c5f9 <+1129>:	cmp    edi,0x3f
+   0x0807c5fc <+1132>:	jg     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c602 <+1138>:	mov    eax,DWORD PTR [ebp-0x4c]
+   0x0807c605 <+1141>:	shl    eax,0x6
+   0x0807c608 <+1144>:	add    eax,edi
+   0x0807c60a <+1146>:	mov    ebx,DWORD PTR [eax*4+0x89460dc]
+   0x0807c611 <+1153>:	test   ebx,ebx
+   0x0807c613 <+1155>:	je     0x807c7e9 <KItemList::EatMecidine(int, unsigned long)+1625>
+   0x0807c619 <+1161>:	mov    eax,DWORD PTR [ebx]
+   0x0807c61b <+1163>:	mov    DWORD PTR [esp],ebx
+   0x0807c61e <+1166>:	call   DWORD PTR [eax+0x10]
+   0x0807c621 <+1169>:	cmp    eax,0xe
+   0x0807c624 <+1172>:	mov    ecx,eax
+   0x0807c626 <+1174>:	ja     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c62c <+1180>:	mov    eax,0x1
+   0x0807c631 <+1185>:	shl    eax,cl
+   0x0807c633 <+1187>:	test   eax,0x400d
+   0x0807c638 <+1192>:	je     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c63e <+1198>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x0807c641 <+1201>:	mov    DWORD PTR [esp+0x18],0x0
+   0x0807c649 <+1209>:	mov    DWORD PTR [esp+0x14],0x0
+   0x0807c651 <+1217>:	mov    DWORD PTR [esp+0x10],0x0
+   0x0807c659 <+1225>:	mov    DWORD PTR [esp+0xc],eax
+   0x0807c65d <+1229>:	mov    eax,DWORD PTR [ebp-0x10]
+   0x0807c660 <+1232>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c664 <+1236>:	mov    eax,DWORD PTR [esi+0x4]
+   0x0807c667 <+1239>:	mov    DWORD PTR [esp],ebx
+   0x0807c66a <+1242>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c66e <+1246>:	call   0x8105b70 <KSkill::Cast(int, int, int, int, eSkillLauncherType, int) const>
+   0x0807c673 <+1251>:	mov    ebx,DWORD PTR [ebp-0x48]
+   0x0807c676 <+1254>:	test   ebx,ebx
+   0x0807c678 <+1256>:	je     0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c67e <+1262>:	mov    eax,DWORD PTR [esi]
+   0x0807c680 <+1264>:	mov    ecx,DWORD PTR [ebp-0x4c]
+   0x0807c683 <+1267>:	mov    edx,DWORD PTR [ebp-0x40]
+   0x0807c686 <+1270>:	mov    DWORD PTR [ebp-0x25],edi
+   0x0807c689 <+1273>:	mov    DWORD PTR [ebp-0x29],eax
+   0x0807c68c <+1276>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x0807c68f <+1279>:	mov    DWORD PTR [ebp-0x31],ecx
+   0x0807c692 <+1282>:	mov    DWORD PTR [ebp-0x2d],edx
+   0x0807c695 <+1285>:	mov    DWORD PTR [ebp-0x21],0x0
+   0x0807c69c <+1292>:	mov    DWORD PTR [ebp-0x35],eax
+   0x0807c69f <+1295>:	lea    eax,[ebp-0x36]
+   0x0807c6a2 <+1298>:	mov    BYTE PTR [ebp-0x36],0x85
+   0x0807c6a6 <+1302>:	mov    DWORD PTR [esp+0x10],0x0
+   0x0807c6ae <+1310>:	mov    DWORD PTR [esp+0xc],0x64
+   0x0807c6b6 <+1318>:	mov    DWORD PTR [esp+0x8],0x19
+   0x0807c6be <+1326>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c6c2 <+1330>:	mov    DWORD PTR [esp],esi
+   0x0807c6c5 <+1333>:	call   0x8091490 <KNpc::SendDataToNearRegion(void*, unsigned long, int, int)>
+   0x0807c6ca <+1338>:	jmp    0x807c376 <KItemList::EatMecidine(int, unsigned long)+486>
+   0x0807c6cf <+1343>:	nop
+   0x0807c6d0 <+1344>:	lea    eax,[ecx+0x25d64]
+   0x0807c6d6 <+1350>:	mov    DWORD PTR [esp],eax
+   0x0807c6d9 <+1353>:	call   0x80da5d0 <KPlayerPK::GetPKValue()>
+   0x0807c6de <+1358>:	cmp    eax,0x8
+   0x0807c6e1 <+1361>:	jg     0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c6e7 <+1367>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0807c6ea <+1370>:	mov    eax,DWORD PTR [edx]
+   0x0807c6ec <+1372>:	jmp    0x807c317 <KItemList::EatMecidine(int, unsigned long)+391>
+   0x0807c6f1 <+1377>:	mov    eax,DWORD PTR [esi+0x4]
+   0x0807c6f4 <+1380>:	mov    DWORD PTR [ebp-0x10],0xffffffff
+   0x0807c6fb <+1387>:	mov    DWORD PTR [ebp-0x44],0xffffffff
+   0x0807c702 <+1394>:	mov    DWORD PTR [ebp-0x14],eax
+   0x0807c705 <+1397>:	mov    eax,DWORD PTR [esi]
+   0x0807c707 <+1399>:	mov    DWORD PTR [ebp-0x40],eax
+   0x0807c70a <+1402>:	jmp    0x807c5e0 <KItemList::EatMecidine(int, unsigned long)+1104>
+   0x0807c70f <+1407>:	mov    DWORD PTR [esp],eax
+   0x0807c712 <+1410>:	mov    DWORD PTR [esp+0x10],0x0
+   0x0807c71a <+1418>:	mov    DWORD PTR [esp+0xc],0x0
+   0x0807c722 <+1426>:	mov    DWORD PTR [esp+0x8],0x0
+   0x0807c72a <+1434>:	mov    DWORD PTR [esp+0x4],0x1
+   0x0807c732 <+1442>:	call   0x8090380 <KNpc::SendCommand(NPCCMD, int, int, int)>
+   0x0807c737 <+1447>:	mov    eax,0x1
+   0x0807c73c <+1452>:	jmp    0x807c2c2 <KItemList::EatMecidine(int, unsigned long)+306>
+   0x0807c741 <+1457>:	mov    eax,0x1
+   0x0807c746 <+1462>:	jmp    0x807c3a6 <KItemList::EatMecidine(int, unsigned long)+534>
+   0x0807c74b <+1467>:	test   ebx,ebx
+   0x0807c74d <+1469>:	lea    esi,[esi+0x0]
+   0x0807c750 <+1472>:	jne    0x807c5d2 <KItemList::EatMecidine(int, unsigned long)+1090>
+   0x0807c756 <+1478>:	lea    eax,[ebp-0x14]
+   0x0807c759 <+1481>:	mov    DWORD PTR [esp+0x1c],eax
+   0x0807c75d <+1485>:	lea    eax,[ebp-0x10]
+   0x0807c760 <+1488>:	mov    DWORD PTR [esp+0x18],eax
+   0x0807c764 <+1492>:	mov    eax,DWORD PTR [esi+0x13ec]
+   0x0807c76a <+1498>:	mov    DWORD PTR [esp+0x14],eax
+   0x0807c76e <+1502>:	mov    eax,DWORD PTR [esi+0x13e8]
+   0x0807c774 <+1508>:	mov    DWORD PTR [esp+0x10],eax
+   0x0807c778 <+1512>:	mov    eax,DWORD PTR [esi+0x13e0]
+   0x0807c77e <+1518>:	mov    DWORD PTR [esp+0xc],eax
+   0x0807c782 <+1522>:	mov    eax,DWORD PTR [esi+0x13dc]
+   0x0807c788 <+1528>:	mov    DWORD PTR [esp+0x8],eax
+   0x0807c78c <+1532>:	mov    eax,DWORD PTR [esi+0x1174]
+   0x0807c792 <+1538>:	mov    DWORD PTR [esp+0x4],eax
+   0x0807c796 <+1542>:	imul   eax,DWORD PTR [esi+0x1170],0x63fc8
+   0x0807c7a0 <+1552>:	add    eax,DWORD PTR ds:0x8cb7de0
+   0x0807c7a6 <+1558>:	mov    DWORD PTR [esp],eax
+   0x0807c7a9 <+1561>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x0807c7ae <+1566>:	mov    edx,DWORD PTR [ebp-0x10]
+   0x0807c7b1 <+1569>:	mov    ecx,DWORD PTR [ebp-0x14]
+   0x0807c7b4 <+1572>:	mov    DWORD PTR [ebp-0x44],edx
+   0x0807c7b7 <+1575>:	mov    DWORD PTR [ebp-0x40],ecx
+   0x0807c7ba <+1578>:	jmp    0x807c5e0 <KItemList::EatMecidine(int, unsigned long)+1104>
+   0x0807c7bf <+1583>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0807c7c2 <+1586>:	imul   eax,DWORD PTR [edx],0x28844
+   0x0807c7c8 <+1592>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x0807c7ce <+1598>:	add    eax,0x25d64
+   0x0807c7d3 <+1603>:	mov    DWORD PTR [esp],eax
+   0x0807c7d6 <+1606>:	call   0x80da5d0 <KPlayerPK::GetPKValue()>
+   0x0807c7db <+1611>:	cmp    eax,0x4
+   0x0807c7de <+1614>:	jle    0x807c44c <KItemList::EatMecidine(int, unsigned long)+700>
+   0x0807c7e4 <+1620>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c7e9 <+1625>:	mov    edx,DWORD PTR [ebp-0x4c]
+   0x0807c7ec <+1628>:	mov    DWORD PTR [esp+0x8],edi
+   0x0807c7f0 <+1632>:	mov    DWORD PTR [esp],0x88bb720
+   0x0807c7f7 <+1639>:	mov    DWORD PTR [esp+0x4],edx
+   0x0807c7fb <+1643>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x0807c800 <+1648>:	test   eax,eax
+   0x0807c802 <+1650>:	mov    ebx,eax
+   0x0807c804 <+1652>:	jne    0x807c619 <KItemList::EatMecidine(int, unsigned long)+1161>
+   0x0807c80a <+1658>:	jmp    0x807c2c0 <KItemList::EatMecidine(int, unsigned long)+304>
+   0x0807c80f <+1663>:	mov    ebx,eax
+   0x0807c811 <+1665>:	mov    eax,DWORD PTR [ebp-0x18]
+   0x0807c814 <+1668>:	test   eax,eax
+   0x0807c816 <+1670>:	je     0x807c820 <KItemList::EatMecidine(int, unsigned long)+1680>
+   0x0807c818 <+1672>:	mov    DWORD PTR [esp],eax
+   0x0807c81b <+1675>:	call   0x804a848 <_ZdaPv@plt>
+   0x0807c820 <+1680>:	mov    DWORD PTR [esp],ebx
+   0x0807c823 <+1683>:	call   0x804aab8 <_Unwind_Resume@plt>
+End of assembler dump.
+Dump of assembler code for function KItem::ApplyBaseAndMagicAttribToNPC(KNpc*, int):
+   0x0806eed0 <+0>:	push   ebp
+   0x0806eed1 <+1>:	mov    ebp,esp
+   0x0806eed3 <+3>:	sub    esp,0x18
+   0x0806eed6 <+6>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x0806eed9 <+9>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x0806eedc <+12>:	mov    DWORD PTR [ebp-0x8],esi
+   0x0806eedf <+15>:	mov    esi,DWORD PTR [ebp+0xc]
+   0x0806eee2 <+18>:	mov    DWORD PTR [ebp-0x4],edi
+   0x0806eee5 <+21>:	mov    edi,DWORD PTR [ebp+0x10]
+   0x0806eee8 <+24>:	mov    DWORD PTR [esp],ebx
+   0x0806eeeb <+27>:	mov    DWORD PTR [esp+0x4],esi
+   0x0806eeef <+31>:	call   0x806ee80 <KItem::ApplyBaseAttribToNPC(KNpc*)>
+   0x0806eef4 <+36>:	mov    DWORD PTR [ebp+0x10],edi
+   0x0806eef7 <+39>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x0806eefa <+42>:	mov    DWORD PTR [ebp+0xc],esi
+   0x0806eefd <+45>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x0806ef00 <+48>:	mov    DWORD PTR [ebp+0x8],ebx
+   0x0806ef03 <+51>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x0806ef06 <+54>:	mov    esp,ebp
+   0x0806ef08 <+56>:	pop    ebp
+   0x0806ef09 <+57>:	jmp    0x806ed30 <KItem::ApplyMagicAttribToNPC(KNpc*, int)>
+End of assembler dump.
+Dump of assembler code for function KItem::ApplyBaseAttribToNPC(KNpc*):
+   0x0806ee80 <+0>:	push   ebp
+   0x0806ee81 <+1>:	mov    ebp,esp
+   0x0806ee83 <+3>:	push   edi
+   0x0806ee84 <+4>:	push   esi
+   0x0806ee85 <+5>:	xor    esi,esi
+   0x0806ee87 <+7>:	push   ebx
+   0x0806ee88 <+8>:	sub    esp,0x1c
+   0x0806ee8b <+11>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x0806ee8e <+14>:	mov    edi,DWORD PTR [ebp+0xc]
+   0x0806ee91 <+17>:	sub    ebx,0xffffff80
+   0x0806ee94 <+20>:	cmp    DWORD PTR [ebx+0x4],0xffffffff
+   0x0806ee98 <+24>:	lea    eax,[ebx+0x4]
+   0x0806ee9b <+27>:	je     0x806eeb8 <KItem::ApplyBaseAttribToNPC(KNpc*)+56>
+   0x0806ee9d <+29>:	mov    DWORD PTR [esp+0xc],0x0
+   0x0806eea5 <+37>:	mov    DWORD PTR [esp+0x8],eax
+   0x0806eea9 <+41>:	mov    eax,DWORD PTR [edi+0x4]
+   0x0806eeac <+44>:	mov    DWORD PTR [esp],edi
+   0x0806eeaf <+47>:	mov    DWORD PTR [esp+0x4],eax
+   0x0806eeb3 <+51>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x0806eeb8 <+56>:	add    esi,0x1
+   0x0806eebb <+59>:	add    ebx,0x10
+   0x0806eebe <+62>:	cmp    esi,0x7
+   0x0806eec1 <+65>:	jne    0x806ee94 <KItem::ApplyBaseAttribToNPC(KNpc*)+20>
+   0x0806eec3 <+67>:	add    esp,0x1c
+   0x0806eec6 <+70>:	pop    ebx
+   0x0806eec7 <+71>:	pop    esi
+   0x0806eec8 <+72>:	pop    edi
+   0x0806eec9 <+73>:	pop    ebp
+   0x0806eeca <+74>:	ret
+End of assembler dump.

@@ -462,3 +462,15 @@ REDAPI501chưaendpoint,REDUIchưahàm; sautriểnkhaiGREEN. TestAPI chạyLua ca
 Đối chiếu tiếp thuốcgiảiđộc: ProcessFunc109 của g_NpcAttribModify trỏ PoisonDamageReduceV, trừ nValue0 khỏi trườngđộc0x1b0 và nếu<=0 đặttrường0x1b8 về0. Vìvậy khôngđược đoán thuốc109 làxoátoànbộđộc hoặcbuffkhángđộc; evidence medicine-poison-engine.txt. Chưa nối109 vào runtime ởphaseXạhương này. Cần đối chiếuthêm quátrình dùngmedicine vàtrạngtháiđộc máy chủ trước khi hoànthiệntácdụng.
 
 Goal giữnguyên: giảiđộc,cờhiệu,cấtrượu/HỗnNguyênLinhLộ,cácshop4/16/17/NPCthànhcònthiếu,ChuTiênTrấn/VânNhi,chiếnđấuMạcSầu/NinhTướngQuân/party/chiêu120 vàdropđặcbiệt cònmở.
+
+## Dùng thuốc giải độc Sale99 (14/11/2026)
+
+Lượt trước6cf0ecb có progress nhánhXạHương. Phase này hoànthiện côngdụng5thuốcgiảiđộc21–25 đãbánởdượcđiếm, dựatrênfullitemapply native. Corpus detox-item-probe.gdb/native.txt tạo thật5medicineGen_Item004 rồi gọiKItem.ApplyBaseAndMagicAttribToNPC với33mứcđộc0..1600/món=165case; khôngstubhàmengine. Baseattrib109=[100/200/400/800/1200,200,0]. NativePoisonDamageReduceV trừvalue0 ngaymộtlần; nếuđộc<=0 xoáframecònlại, nếuđộc>0 giữframe300. Value1=200khôngtạo buff miễnđộc hoặc20lầngiảmđộc. Disassembly EatMecidine gọiApplyBaseAndMagic trực tiếp, bằngchứngmedicine-eat/consume-engine.txt.
+
+World.drink áp lượnggiảm tươngứng vào tổngcáclớpđộc đanghoạtđộng: phânbổtừlớpcũ, bỏlớpđãhết/giảmvề0, giữnhịptick/nguồngâyđộc; hếtđộc thìxoátrạngthái. KhôngđặtpotDetox/khángđộc, khônghồiHP/MP. Đây làthíchứng với môhìnhlớpđộc webhiệncó; chưa thay thuậttoán ghépđộc nativeKNpc.AddPoisonState và khôngtuyênbốcombat nativehoàntoàn. main.drink cho109đăngkýnonce rồiápdựđoán/trừtúi; queuekhôngđăngkýđược thìkhôngđổiđộc. Tooltiphiệnlượnggiảmđộc, khônghiệnHồitrống/sailệchbuff.
+
+Backenddrink lấyhiệuứng109từcatalog nguồn đểchấpnhận trừthuốc bằng cơchếnonce/sequence/CID/CAS hiệncó. Poison vẫndoWorldmôphỏng, backendchỉgiữkhotúi/ACK, khôngthêmmộttrạngtháiđộcmáychủgiả. Dùngriêng109khôngđổi srv.mau vàkhôngtrảhealth/nhipBogiảhồimáu; HP/MPthuốccũ giữcôngthứchiệncó. Thuốcthểlực16 vẫnchưanối authoritativestamina, khôngtựtiêu.
+
+TestREDmáychủtừchối109; sauđổiGREEN165nativecases quaWorld.drink thật,5loạitrừtúi/replay/khônghồimáu, đanlớp/expired/timing/dead vàtooltip. Chạyhàmmain.drink thậtquaVM xácnhậnnonce trướcđổistate vàqueuehỏngkhôngcure. API/D1tạm thật5loại qua /api/do với pendingdrink: persisttúi2->1, ACKseq1, replaykhôngtrừlại, srv.mau giữ100/50 vàkhôngnhipBohealth. Cua-hang-mua đổicasecũgiữdetox sangconsumedđúngnewcapability. ChromiumItemDB+World.drink thuốc22 giảm500->300, đồngthời2NPCvẫnmở99/22icon/giácũshop39vàmuangayđúngshop; khôngpageerror.31nhóm tập trungGREEN,5JSsyntax đạt; JS/native reviewer APPROVE tronggiớihạnmôhìnhcombat đãnêu. Khôngtuyênbốtoànsuite hoặc serverpoisonauthoritative.
+
+Goal tiếptục: shop4thợrènDươngChâu,16/17ĐạiLý,NPC/dịchvụthànhcònthiếu,cờhiệu159,cấtrượu/HỗnNguyênLinhLộ; ChuTiênTrấn/VânNhi,encounterMạcSầu/NinhTướngQuân/party/chiêu120,dropđặcbiệt vàcácgapmapluyệntheonguồn vẫn mở.

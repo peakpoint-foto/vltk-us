@@ -74,3 +74,5 @@ node tools/chuan-hoa/duoc-diem-nhiem-vu.mjs --kiem
 node --import ./backend/test/register.mjs backend/test/duoc-diem-nhiem-vu.mjs
 node backend/test/duoc-diem-ui.mjs
 ```
+
+Detox medicines21–25 now reduce current poison by their native amounts (100/200/400/800/1200) without HP healing or a timed immunity buff. Native item-application corpus: docs/CHUAN-HOA/detox-item-probe.gdb and detox-item-native.txt. Check with backend/test/thuoc-giai-doc.mjs. Poison remains simulated by the existing web combat model; inventory consumption and acknowledgements are server-owned.

@@ -2975,7 +2975,7 @@ function drink(it) {
   const x = it && ItemDB.item(it.k);
   if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false; // ��ang sắp xếp h�nh trang (xepTui): chờ m�y chủ trả t�i m��i
   if(pending.uong.add){
-    if(world.player.hp<=0||(!x.hp&&!x.mp))return false;
+    if(world.player.hp<=0||(!x.hp&&!x.mp&&!x.giaiDoc))return false;
     if(!pending.uong.add(it.u)){if(performance.now()-drinkWarnAt>5000){drinkWarnAt=performance.now();P.hud.msg('Chưa đồng bộ được thuốc. Hãy tải lại trò chơi trước khi uống tiếp.');}return false;}
     world.drink(x); // HP was checked synchronously; persist before prediction.
   }else{
