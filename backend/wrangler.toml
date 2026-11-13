@@ -31,6 +31,15 @@ class_name = "Phong"
 tag = "v1"
 new_sqlite_classes = ["Phong"]
 
+# Native shared-world preview remains disabled unless PVE_ACTOR_PREVIEW=1.
+[[durable_objects.bindings]]
+name = "PVE_WORLDS"
+class_name = "PveWorld"
+
+[[migrations]]
+tag = "v2-pve-world"
+new_sqlite_classes = ["PveWorld"]
+
 [vars]
 SESSION_TTL = "604800"
 

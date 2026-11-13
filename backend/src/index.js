@@ -78,6 +78,7 @@ import { hopLeZone } from "./zone.js";
 import { moWs, dongWs } from "./wslimit.js";
 
 export { Phong } from "./phong/index.js";
+export { PveWorld } from './phong/pve-world.js';
 
 // F1: endpoint nào thuộc tính năng có công tắc (tắt = 503 "Tính năng đang tắt").
 // Thêm tính năng mới thì thêm một dòng ở đây + một dòng ở backend/src/congtac.js.

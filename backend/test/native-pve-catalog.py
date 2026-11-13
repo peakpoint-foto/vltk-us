@@ -69,6 +69,32 @@ class NativeCatalogTests(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 parser(data, 19)
 
+    def test_compiler_reads_native_directory_when_client_path_differs(self):
+        module = load()
+        with fixture_dir() as folder:
+            module.ROOT = folder
+            server = folder / 'server'
+            for path in ['assets/web/map', 'backend/src', 'server/pak', 'server/settings']:
+                (folder / path).mkdir(parents=True)
+            maps = {'scale': .75, 'zones': [{'id': 342, 'map': '342', 'kind': 'phụ'}],
+                    'maps': {'342': {'w': 512, 'h': 512, 'jmo': '342', 'client': {'path': 'wrong-client', 'rect': [199, 129, 199, 129], 'region': [199, 129]}}}, 'jmo': {'342': {}}}
+            map_bytes = json.dumps(maps).encode()
+            (folder / 'assets/web/map/map.json').write_bytes(map_bytes)
+            (folder / 'backend/src/quai-chung-config.json').write_text(json.dumps({'sha256': module.digest(map_bytes), 'zones': {'342': {}}}))
+            (server / 'settings/npcs.txt').write_bytes(b'Name\tKind\tReviveFrame\n' + b'Fixture\t0\t85\n' * 12)
+            (server / 'settings/maplist.ini').write_bytes(b'[List]\n342=native-world\n')
+            (server / 'jx_linux_y').write_bytes(b'fixture-engine')
+            module.AUDITED_ENGINE_SHA256 = module.digest(b'fixture-engine')
+            module.engine_evidence = lambda path: {}
+            raw = region([record()])
+            ident = module.path_id('\\maps\\native-world\\v_129\\199_region_s.dat')
+            (server / 'pak/maps.pak').write_bytes(b'PACK' + struct.pack('<III', 1, 16 + len(raw), 16) + raw + struct.pack('<IIII', ident, 16, len(raw), len(raw)))
+            module.compile_catalog(server, folder / 'output')
+            result = json.loads((folder / 'output/342.json').read_bytes())
+            self.assertEqual(result['nativePath'], 'native-world')
+            self.assertEqual(result['worldPolicy']['path'], 'native-world')
+            self.assertEqual(len(result['spawns']), 1)
+
     def test_nonfield_missing_map_does_not_interfere_with_field_selection(self):
         maps = {"zones": [{"id": 37, "map": "absent-city", "kind": "thành"}, {"id": 19, "map": "19", "kind": "phụ"}], "maps": {"19": {"jmo": "19"}}, "jmo": {"19": {}}}
         profiles = {"zones": {"19": {}}}

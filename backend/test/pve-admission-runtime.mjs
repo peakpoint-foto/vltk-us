@@ -10,13 +10,27 @@ import {DatabaseSync} from 'node:sqlite';
 import {compilePveNavigation} from '../src/pve-navigation.js';
 import CATALOG from '../src/pve-catalog.json';
 import {mauQuai} from '../src/mobhp.js';
+import {nativeAssets} from './pve-fixtures.mjs';
 const modules=process.env.AUDIT_TOOL_MODULES||'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules';
 const require=createRequire(join(resolve(modules),'_pve_admission_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+// Test-only server mutation exercises real DO durability; never exported by production.
+const bundle=await build({stdin:{resolveDir:root,contents:`
+export { default, Phong } from './backend/src/index.js';
+import {PveWorld} from './backend/src/phong/pve-world.js';
+import {qcEvent} from './backend/src/phong/qc-storage.js';
+export class FixturePveWorld extends PveWorld {
+  async fetch(request){
+    if(new URL(request.url).pathname==='/_fixture/damage'){
+      await qcEvent(this.host,()=>{const q=this.host.qc.get(19);q.mobs.get([...q.mobs.keys()].sort()[0]).hp-=1;q.rev++;});
+      return new Response('committed');
+    }
+    return super.fetch(request);
+  }
+}`},bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const temp=await mkdtemp(join(tmpdir(),'vltk-pve-admission-'));let enabled=true;
-const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'pve-admission-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-pve-admission-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-pve-admission-fixture',...(enabled?{PVE_ACTOR_PREVIEW:'1'}:{})},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'pve-admission-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-pve-admission-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true},PVE_WORLDS:{className:'FixturePveWorld',useSQLite:true}},bindings:{SESSION_KEY:'isolated-pve-admission-fixture',...(enabled?{PVE_ACTOR_PREVIEW:'1'}:{})},serviceBindings:{ASSETS:nativeAssets.fetch}}]}));
 let mf=start(),cookie='',passed=0;
 const pass=name=>{passed++;console.log('PASS '+name);};
 const call=async(path,body,status=200,method='POST')=>{const r=await mf.dispatchFetch('https://pve-admission-audit.test'+path,{method,headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});assert.equal(r.status,status,await r.clone().text());return {cookie:r.headers.get('set-cookie'),j:await r.json()};};
@@ -36,12 +50,18 @@ try{
   await db.prepare("CREATE TRIGGER fail_visit_insert BEFORE INSERT ON pve_visits BEGIN SELECT RAISE(ABORT,'fixture visit registration aborted'); END").run();
   try{await call('/api/pve-world',body,500);assert.deepEqual(await read(),base);assert.equal((await db.prepare('SELECT count(*) n FROM pve_visits').first()).n,0);}finally{await db.prepare('DROP TRIGGER fail_visit_insert').run();}
   pass('failed visit registration rolls back preceding character actor snapshot');
-  const admissions=await Promise.all([call('/api/pve-world',body),call('/api/pve-world',body)]),first=admissions[0].j.pve;assert.deepEqual(first,admissions[1].j.pve);assert.equal(first.actors.length,16);assert.equal(new Set(first.actors.map(a=>a.id)).size,16);
-  for(const a of first.actors){assert.ok(nav.spawnable(a.x,a.y));assert.equal(a.hpMax,mauQuai(a.tpl,a.series,a.level));assert.equal(a.hp,a.hpMax);}
-  let hero=await read();assert.deepEqual({...hero,srv:undefined},{...base,srv:undefined});pass('competing HTTP admissions converge to one canonical native-HP roster without rewards');
-  hero.srv.pve.actors[0].hp-=1;await db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(hero)).run();const progressed=await read();
-  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const resumed=(await call('/api/pve-world',body)).j.pve;assert.equal(resumed.epoch,first.epoch);assert.equal(resumed.actors[0].hp,progressed.srv.pve.actors[0].hp);assert.deepEqual(await read(),progressed);pass('same disk survives real workerd restart without HP healing or actor reissue');
-  const forged=structuredClone(progressed);forged.srv.pve.epoch=crypto.randomUUID();forged.srv.pve.actors[0].hp=0;forged.srv.pve.visit=123;
+  const admissions=await Promise.all([call('/api/pve-world',body),call('/api/pve-world',body)]),first=admissions[0].j.pve;assert.deepEqual(first,admissions[1].j.pve);assert.equal(first.world.actors.length,828);assert.equal(new Set(first.world.actors.map(a=>a.id)).size,828);
+  const source=JSON.parse(readFileSync(join(root,'assets/data/pve-native/19.json'))),records=new Map(source.spawns.map(r=>[r.key,r]));
+  for(const a of first.world.actors){const src=records.get(a.spawn);assert.equal(a.x,src.native_x);assert.equal(a.y,src.native_y);assert.equal(a.level,25);assert.equal(a.series,src.series);assert.equal(a.hpMax,mauQuai(a.tpl,a.series,a.level));assert.equal(a.hp,a.hpMax);}
+  let hero=await read();assert.deepEqual({...hero,srv:undefined},{...base,srv:undefined});assert.equal(hero.srv.pve.actors,undefined);assert.equal(hero.srv.pve.world.actors,undefined);pass('competing HTTP admissions converge to shared native828-actor world without rewards');
+  const mainCookie=cookie;cookie=(await call('/api/dang-ky',{ten:'pvepeer',mk:'local-pve-peer-123'})).cookie.split(';')[0];const peerCookie=cookie;
+  const peerBase={...base,name:'PVEPeer',gold:789};await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(2,0,?)').bind(JSON.stringify(peerBase)).run();
+  const peerCid=(await db.prepare('SELECT id FROM characters WHERE user_id=2 AND slot=0').first()).id,peerBody={...body,cid:peerCid};
+  const peer=(await call('/api/pve-world',peerBody)).j.pve;assert.notEqual(peer.cid,first.cid);assert.notEqual(peer.epoch,first.epoch);assert.deepEqual(peer.world,first.world);pass('two production sessions and distinct CIDs share actor identity with separate admission membership');
+  const worlds=await mf.getDurableObjectNamespace('PVE_WORLDS'),world=worlds.get(worlds.idFromName('field-19'));assert.equal((await world.fetch('https://fixture/_fixture/damage',{method:'POST'})).status,200);
+  const damaged=(await call('/api/pve-world',peerBody)).j.pve;assert.equal(damaged.world.actors[0].hp,first.world.actors[0].hp-1);cookie=mainCookie;assert.deepEqual((await call('/api/pve-world',body)).j.pve.world,damaged.world);const progressed=await read();pass('committed server-side HP mutation is visible to both authenticated CIDs');
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const resumed=(await call('/api/pve-world',body)).j.pve;assert.equal(resumed.epoch,first.epoch);assert.deepEqual(resumed.world,damaged.world);assert.deepEqual(await read(),progressed);cookie=peerCookie;assert.deepEqual((await call('/api/pve-world',peerBody)).j.pve.world,resumed.world);cookie=mainCookie;pass('real workerd disk restart preserves shared actor identity and damaged HP for both CIDs');
+  const forged=structuredClone(progressed);forged.srv.pve.epoch=crypto.randomUUID();forged.srv.pve.actors=[{hp:0}];forged.srv.pve.world.epoch=crypto.randomUUID();forged.srv.pve.visit=123;
   await call('/api/nv/0',{hero:forged},200,'PUT');assert.deepEqual((await read()).srv.pve,progressed.srv.pve);const erased=await read();delete erased.srv;await call('/api/nv/0',{hero:erased},200,'PUT');assert.deepEqual((await read()).srv.pve,progressed.srv.pve);pass('authenticated character save cannot forge or erase protected actor state');
   for(const packet of [{...body,actors:[]},{...body,k:[[19,11,1,0,0,x,y]]}])await call('/api/pve-world',packet,400);assert.deepEqual((await read()).srv.pve,progressed.srv.pve);pass('client actor/death declarations cannot enter the admission contract');
   const beforeDisabled=await read();enabled=false;await mf.dispose();mf=start();db=await mf.getD1Database('DB');await call('/api/pve-world',body,404);assert.deepEqual(await read(),beforeDisabled);pass('preview is unavailable without explicit binding and cannot mutate persisted state');
@@ -49,10 +69,10 @@ try{
   await call('/api/nhip',{o:0,s:{z:319,x:100,y:100}});await call('/api/nhip',{o:0,s:{z:19,x,y}});assert.equal((await db.prepare('SELECT revision FROM pve_visits WHERE character_id=?').bind(cid).first()).revision,2);
   const beforeRotation=await read();await db.prepare("CREATE TRIGGER fail_visit_update BEFORE UPDATE ON pve_visits BEGIN SELECT RAISE(ABORT,'fixture visit rotation aborted'); END").run();
   try{await call('/api/pve-world',body,500);assert.deepEqual(await read(),beforeRotation);}finally{await db.prepare('DROP TRIGGER fail_visit_update').run();}
-  const rotated=(await call('/api/pve-world',body)).j.pve;assert.notEqual(rotated.epoch,resumed.epoch);assert.equal(rotated.visit,2);pass('legacy pulse map changes rotate world on reentry; failed visit CAS preserves the old snapshot');
+  const rotated=(await call('/api/pve-world',body)).j.pve;assert.notEqual(rotated.epoch,resumed.epoch);assert.equal(rotated.visit,2);assert.deepEqual(rotated.world,resumed.world);pass('pulse map changes rotate membership only; failed visit CAS preserves previous membership');
   const savedTypes=[];
   for(const z of ['319','19',19]){const candidate=await read();candidate.viTri={...candidate.viTri,z,x:String(x),y:String(y),facing:'preserved'};await call('/api/nv/0',{hero:candidate},200,'PUT');const stored=await read();savedTypes.push([typeof stored.viTri.z,typeof stored.viTri.x,typeof stored.viTri.y]);assert.equal(stored.viTri.facing,'preserved');}
-  const aliasReentry=(await call('/api/pve-world',body)).j.pve;assert.notEqual(aliasReentry.epoch,rotated.epoch);assert.equal(aliasReentry.visit,4);assert.ok(savedTypes.every(types=>types.every(type=>type==='number')));pass('accepted HTTP PUT numeric aliases record actual map reentry and keep extra position fields');
+  const aliasReentry=(await call('/api/pve-world',body)).j.pve;assert.notEqual(aliasReentry.epoch,rotated.epoch);assert.equal(aliasReentry.visit,4);assert.deepEqual(aliasReentry.world,resumed.world);assert.ok(savedTypes.every(types=>types.every(type=>type==='number')));pass('HTTP PUT aliases retain reentry history and cannot heal or replace shared actors');
   await db.prepare('DELETE FROM characters WHERE user_id=1').run();assert.equal((await db.prepare('SELECT count(*) n FROM pve_visits WHERE character_id=?').bind(cid).first()).n,0);const replacement={...base,name:'Replacement',gold:777};await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(replacement)).run();await call('/api/pve-world',body,409);assert.deepEqual(await read(),replacement);pass('stale CID request cannot create actors on replacement character; old visit row cascades');
   console.log(`${passed} PvE admission workerd/D1 checks passed; no combat/reward authority claim`);
 }finally{

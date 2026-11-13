@@ -19,14 +19,14 @@
 - Shared actor epoch is independent of CID, player position and visit counter. Reconnecting or another player arriving cannot heal, duplicate or reset actors. Character membership epoch can rotate on reentry without changing world identity.
 - A live world source mismatch requires reconciliation rather than automatic respawn. Legacy private v1 membership is rejected without deleting it.
 - Actor/receipt storage must commit before output. A failed or ambiguously failed storage operation reloads durable authority before retry.
-- Empty/unknown342 remains unresolved. Script/dynamic spawns, region unload, golden NPC policy, full geometry, AI/combat and native clock remain activation gates.
+- Native path mismatches must be resolved from server1 rather than interpreted as empty worlds. Review corrected342 to748records. Script/dynamic spawns, region unload, golden NPC policy, full geometry, AI/combat and native clock remain activation gates.
 
 ## Files and tasks
 
-- [ ] RED tests for native policy extraction, verified source loading, shared identity, source/corruption failures, two CID memberships, visit reentry and storage rollback/reload.
-- [ ] Extend tools/audit/native_pve_catalog.py with source-hashed settings/maplist.ini policy and audited LoadMap/GetNpcRand* evidence; regenerate/check source assets.
-- [ ] Add backend/src/pve-native-source.js for bounded fixed-path asset loading and source validation.
-- [ ] Add backend/src/phong/pve-world.js, dedicated PVE_WORLDS binding/class, using existing qcEvent storage. Native actor creation is wholly server-owned and idempotent; no client HP/spawn inputs.
-- [ ] Replace backend/src/pve-world.js private herd allocator with v2 membership binding. Update API to get the shared canonical world, then persist membership+visit with CID/version CAS. No asset/economy mutation on failed admission.
-- [ ] Replace obsolete private-preview expectations with current shared-world contracts. Preserve old logs/commits as historical evidence.
-- [ ] Run strict and real Worker/D1/DO disk-restart tests, native compiler --check, economy/QC regressions and independent review. Commit this phase while keeping E09 OPEN.
+- [x] RED tests for native policy extraction, verified source loading, shared identity, source/corruption failures, two CID memberships, visit reentry and storage rollback/reload.
+- [x] Extend tools/audit/native_pve_catalog.py with source-hashed settings/maplist.ini policy and audited LoadMap/GetNpcRand* evidence; regenerate/check source assets. Review corrected zone342 directory selection: now37zones/24504records.
+- [x] Add backend/src/pve-native-source.js for bounded fixed-path asset loading and source validation, deadlines/cancellation and a bounded pending cache.
+- [x] Add backend/src/phong/pve-world.js, dedicated PVE_WORLDS binding/class, using existing qcEvent storage. Native actor creation is wholly server-owned and idempotent; no client HP/spawn inputs.
+- [x] Replace backend/src/pve-world.js private herd allocator with v2 membership binding. Update API to get the shared canonical world, then persist membership+visit with CID/version CAS. No asset/economy mutation on failed admission.
+- [x] Replace obsolete private-preview expectations with current shared-world contracts. Preserve old logs/commits as historical evidence.
+- [x] Run strict and real Worker/D1/DO disk-restart tests, native compiler --check, economy/QC regressions and independent review. Shared16/API19/runtime14/Python20 pass. E09 remains OPEN; commit phase on the existing isolated audit branch.

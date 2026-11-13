@@ -1,0 +1,25 @@
+PASS native source loader verifies full source and rejects unsupported region
+PASS wrong asset hash, oversized body and missing source fail before actor publication
+FAIL stalled fetch or body times out, cancels and permits a recovered source retry: Expected values to be strictly equal:
++ actual - expected
+
++ 'undefined'
+- 'function'
+
+FAIL pending source loads cannot be evicted to create unbounded parallel fetches: Expected values to be strictly equal:
+
+5 !== 4
+
+PASS native world contains828 source placements, fixed level and preserved series/coordinates
+PASS two independent admissions receive the same actor identity and HP
+PASS committed damage is shared and survives heap reload without healing
+PASS durable storage key ordering cannot reorder public actor snapshots
+PASS failed storage admission publishes no canonical world and can retry once
+PASS ambiguous storage result reloads the committed generation before retry
+PASS missing actor or corrupt stored HP fails closed without respawning
+PASS changed live source metadata never resets actors or world epoch
+PASS corrupt persisted projection fails closed without changing world state
+PASS membership rejects foreign source hashes and embedded private actors
+PASS membership binds CID and visit to a shared world without owning actor HP
+PASS membership cannot silently rebind legacy, wrong CID or lost world
+14 shared native world checks passed; 2 failed

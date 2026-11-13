@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import re
 from pathlib import Path
 import struct
 
@@ -232,6 +233,49 @@ def npc_templates(data):
     return result
 
 
+def native_map_policy(data, zone):
+    """Read only the selected world's policy; defaults match audited LoadMap."""
+    if type(zone) is not int or not 0 <= zone < 100000:
+        raise ValueError("Invalid native policy world")
+    prefix = str(zone).encode("ascii")
+    fields, section = {}, b""
+    selected = {b"NpcAutoLevelFlag", b"NpcAutoLevelMin", b"NpcAutoLevelMax", b"NpcSeriesAuto",
+                *(b"NpcSeries" + name for name in (b"Metal", b"Wood", b"Water", b"Fire", b"Earth"))}
+    for line in data.splitlines():
+        line = line.strip()
+        if line.startswith(b"["):
+            section = line
+        if section != b"[List]" or b"=" not in line:
+            continue
+        key, value = (part.strip() for part in line.split(b"=", 1))
+        field = b"path" if key == prefix else key[len(prefix) + 1:] if key.startswith(prefix + b"_") else None
+        if field != b"path" and field not in selected:
+            continue
+        if field in fields and fields[field] != value:
+            raise ValueError("Conflicting native world policy")
+        fields[field] = value
+    if not fields.get(b"path"):
+        raise ValueError("Missing native world path")
+
+    def integer(name, default):
+        value = fields.get(name)
+        if value is None:
+            return default
+        if not re.fullmatch(rb"[+-]?[0-9]+", value) or not -(2**31) <= int(value) < 2**31:
+            raise ValueError("Malformed native world policy integer")
+        return int(value)
+
+    level_auto, series_auto = integer(b"NpcAutoLevelFlag", 0), integer(b"NpcSeriesAuto", 0)
+    low, high = integer(b"NpcAutoLevelMin", 1), integer(b"NpcAutoLevelMax", 1)
+    if not level_auto or low < 1 or high < low:
+        low, high = 1, 1
+    weights = [integer(b"NpcSeries" + name, 20) for name in (b"Metal", b"Wood", b"Water", b"Fire", b"Earth")]
+    if any(value < 0 for value in weights) or sum(weights) >= 2**31:
+        raise ValueError("Unsupported native series weights")
+    return {"path": fields[b"path"].decode("gbk"), "levelAuto": level_auto, "level": [low, high],
+            "seriesAuto": series_auto, "seriesWeights": weights}
+
+
 def engine_evidence(path):
     if hash_file(path) != AUDITED_ENGINE_SHA256:
         raise ValueError("Native engine is not the audited server1 build")
@@ -239,6 +283,7 @@ def engine_evidence(path):
     from elftools.elf.elffile import ELFFile
     from elftools.dwarf.dwarf_expr import DWARFExprParser
     names = ["_ZN7KRegion13LoadServerNpcEiP8KPakFilem", "_ZN7KNpcSet3AddEiPvi",
+             "_ZN9KSubWorld7LoadMapEi", "_ZN9KSubWorld15GetNpcRandLevelEv", "_ZN9KSubWorld16GetNpcRandSeriesEv",
              "_ZN9KSubWorld8ActivateEv", "_ZN4KNpc8ActivateEv", "_ZN4KNpc12WaitForFrameEv",
              "_ZN4KNpc14OnDeathProcessEv", "_ZN4KNpc8DoReviveEv", "_ZN4KNpc6ReviveEv", "_ZN4KNpc8OnReviveEv"]
     with Path(path).open("rb") as stream:
@@ -295,9 +340,9 @@ def compile_catalog(server, output, check=False):
     if ROOT not in target.parents:
         raise ValueError("Output must stay in this worktree")
     paths = {"map": ROOT / "assets/web/map/map.json", "profiles": ROOT / "backend/src/quai-chung-config.json",
-             "archive": server / "pak/maps.pak", "npcs": server / "settings/npcs.txt", "engine": server / "jx_linux_y"}
-    raw = {name: read_small(paths[name]) for name in ("map", "profiles", "npcs")}
-    sources = {name: {"file": str(path.relative_to(server if name in ("archive", "npcs", "engine") else ROOT)).replace("\\", "/"), "sha256": digest(raw[name]) if name in raw else hash_file(path)} for name, path in paths.items()}
+             "archive": server / "pak/maps.pak", "npcs": server / "settings/npcs.txt", "engine": server / "jx_linux_y", "maplist": server / "settings/maplist.ini"}
+    raw = {name: read_small(paths[name]) for name in ("map", "profiles", "npcs", "maplist")}
+    sources = {name: {"file": str(path.relative_to(server if name in ("archive", "npcs", "engine", "maplist") else ROOT)).replace("\\", "/"), "sha256": digest(raw[name]) if name in raw else hash_file(path)} for name, path in paths.items()}
     if sources["engine"]["sha256"] != AUDITED_ENGINE_SHA256:
         raise ValueError("Native engine is not the audited server1 build")
     maps, profiles = json.loads(raw["map"]), json.loads(raw["profiles"])
@@ -315,10 +360,11 @@ def compile_catalog(server, output, check=False):
             x0, y0, x1, y1 = client["rect"]
             if not all(isinstance(value, int) for value in (x0, y0, x1, y1)) or not (0 <= x1 - x0 < 256 and 0 <= y1 - y0 < 256):
                 raise ValueError("Excessive native region rectangle")
+            policy = native_map_policy(raw["maplist"], zone["id"])
             spawns, native_templates, regions = [], {}, {}
             for ry in range(y0, y1 + 1):
                 for rx in range(x0, x1 + 1):
-                    name = "\\maps\\" + client["path"] + f"\\v_{ry:03}\\{rx:03}_region_s.dat"
+                    name = "\\maps\\" + policy["path"] + f"\\v_{ry:03}\\{rx:03}_region_s.dat"
                     if not archive.has(name):
                         continue
                     data = archive.read(name)
@@ -334,7 +380,7 @@ def compile_catalog(server, output, check=False):
             counts = Counter(row["tpl"] for row in spawns)
             scale, origin_x, origin_y = maps["scale"], client["region"][0] * 512, client["region"][1] * 1024
             visible = sum(0 <= (row["native_x"] - origin_x) * scale < map_info["w"] and 0 <= (row["native_y"] - origin_y) * scale / 2 < map_info["h"] for row in spawns)
-            value = {"v": 1, "zone": zone["id"], "nativePath": client["path"], "regionRect": client["rect"],
+            value = {"v": 1, "zone": zone["id"], "nativePath": policy["path"], "regionRect": client["rect"], "worldPolicy": policy,
                      "projection": {"scale": scale, "originMps": [origin_x, origin_y], "width": map_info["w"], "height": map_info["h"]},
                      "templates": native_templates, "spawns": spawns, "regions": regions}
             filename = f"{zone['id']}.json"
@@ -342,7 +388,7 @@ def compile_catalog(server, output, check=False):
             zones[zone["id"]] = {"file": "assets/data/pve-native/" + filename, "sha256": digest(outputs[filename]), "bytes": len(outputs[filename]), "count": len(spawns), "viewportCount": visible, "counts": counts,
                                   "regions": len(regions), "status": "region-data" if regions else "missing-native-regions"}
             print(json.dumps({"zone": zone["id"], "native": len(spawns), "viewport": visible}), flush=True)
-    for name in ("archive", "engine"):
+    for name in ("archive", "engine", "npcs", "maplist"):
         if hash_file(paths[name]) != sources[name]["sha256"]:
             raise ValueError("Native input changed during compilation")
     outputs["manifest.json"] = encoded({"v": 1, "sources": sources, "zones": zones, "engine": {"file": "assets/data/pve-native/engine.json", "sha256": digest(outputs["engine.json"])}})

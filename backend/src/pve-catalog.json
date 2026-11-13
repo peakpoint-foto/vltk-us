@@ -19,7 +19,7 @@
     },
     {
       "path": "assets/data/pve-native/manifest.json",
-      "sha256": "9ac4538e956d88e927e2c1c78c6f60a8426cdc32c32759dec837af700ff1f390"
+      "sha256": "913bff6539439fd19a3e07398cbf4fe18733540307cdf005548c95709ee98bd6"
     }
   ],
   "zones": {
@@ -46,8 +46,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/2.json",
-        "sha256": "55b69f2f0258c1bc980b4bcd257f3c832f50a8c2b2be9573fd97de9634429471",
-        "bytes": 324983,
+        "sha256": "45c7102dbb0515ba2534e6e7971ed2656bf496fd2f9beaf2193d72c7c3a842f3",
+        "bytes": 325123,
         "count": 698,
         "viewportCount": 74,
         "regions": 450,
@@ -76,8 +76,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/3.json",
-        "sha256": "60982eb4d4da69498a8a7dfee6bb1429e007bfbadf2fac08b247c51ff1102e73",
-        "bytes": 198084,
+        "sha256": "9ae5e16e58bf13ab59c0acde9db93158b0b1f87a434b3b45957b491c99355f27",
+        "bytes": 198264,
         "count": 338,
         "viewportCount": 61,
         "regions": 397,
@@ -106,8 +106,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/7.json",
-        "sha256": "b725656b7288f4e5a3be4d42bff3fee717131faaf4fcb344e722f4344eded512",
-        "bytes": 133557,
+        "sha256": "5b03adfd1d00b8eecc73023333fdb7b74061a8a12e7beba61edb964e8a5ab714",
+        "bytes": 133713,
         "count": 275,
         "viewportCount": 82,
         "regions": 209,
@@ -135,8 +135,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/19.json",
-        "sha256": "de6781bae105cfda89635218a74007f89920c3e4d50882f7f00c336496f01add",
-        "bytes": 406285,
+        "sha256": "e928fd3c9a95c121537c32602a0ab35ffd3b866f8386bd36de8697bfa8987788",
+        "bytes": 406439,
         "count": 828,
         "viewportCount": 68,
         "regions": 642,
@@ -165,8 +165,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/21.json",
-        "sha256": "950697608159f047c3020b10863269d8d09ac419b1ad58ab566e6967de1e02df",
-        "bytes": 522930,
+        "sha256": "384b2d8fbdb84abd4dd578a7f39d00e7e179619de5baaa63e3db24f6a40b0291",
+        "bytes": 523095,
         "count": 813,
         "viewportCount": 56,
         "regions": 1132,
@@ -195,8 +195,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/41.json",
-        "sha256": "02b77b00a57bd38d62d4aedb1b02ad1b848d0964f74cc889a9d0a0fac64f7536",
-        "bytes": 246793,
+        "sha256": "96e5724794afc0e1285996275549529dbdfc2173dd66fbba4bd76e7141e5a1de",
+        "bytes": 246964,
         "count": 448,
         "viewportCount": 61,
         "regions": 462,
@@ -225,8 +225,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/42.json",
-        "sha256": "071c7085c6c22493555ec9eac737c0eff54183ee9a69cded74920f249445b708",
-        "bytes": 85574,
+        "sha256": "62817439a63fba844ca2c577d5d5edec2dc79c52688ed0d03390b30a19fe8f75",
+        "bytes": 85751,
         "count": 172,
         "viewportCount": 82,
         "regions": 137,
@@ -255,8 +255,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/43.json",
-        "sha256": "32d06461522ad54450197fd32e78d319778cd7b32fd8b748677e7453c95c9012",
-        "bytes": 193337,
+        "sha256": "c8a20db4d3ffc3015dae2a9e6e81050109eadf28fa352b6c1abe5f9b303ebfc7",
+        "bytes": 193491,
         "count": 363,
         "viewportCount": 80,
         "regions": 352,
@@ -285,8 +285,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/56.json",
-        "sha256": "808ec0cd073dbff8bb12c9d97d303376354901fd6aa1fc2f1f5ad8ae27cee4ab",
-        "bytes": 97702,
+        "sha256": "dd38634f81fd68dcce47100f62d75fafb5b5f1ca3ca5b00271e0a798c9337ba5",
+        "bytes": 97861,
         "count": 183,
         "viewportCount": 66,
         "regions": 169,
@@ -315,8 +315,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/68.json",
-        "sha256": "5eb7d1b397708d4dba035d7251464d1238bf16ff4a2ad492a18c425a014e119f",
-        "bytes": 66461,
+        "sha256": "fe774d58b66bec31358b222d0971f1457eec278b264f687301ac0d68ecb437bf",
+        "bytes": 66620,
         "count": 106,
         "viewportCount": 60,
         "regions": 136,
@@ -345,8 +345,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/70.json",
-        "sha256": "bd01d63af02e993dc42303f79044cac841b0dc970105b4d26c156138907d219b",
-        "bytes": 315398,
+        "sha256": "c5e00cc7734919fffc0a17bf41912924d0baf13055e6c6cc03b37fe5d5affc00",
+        "bytes": 315554,
         "count": 428,
         "viewportCount": 32,
         "regions": 791,
@@ -375,8 +375,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/74.json",
-        "sha256": "a0c9257ce8ad185b8a483006b55e7a13de20a5026e1816142e0e230053e1e1cd",
-        "bytes": 319276,
+        "sha256": "f7b0d5b2dd151721120b34510ce955ec0ba90f3e0ba7d21c1b888444c410d566",
+        "bytes": 319435,
         "count": 557,
         "viewportCount": 79,
         "regions": 591,
@@ -405,8 +405,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/75.json",
-        "sha256": "1e9a7a8b95be227ec76e190cc8fe2c622a3d32b17cb55ddf6a9ff328fac12987",
-        "bytes": 102126,
+        "sha256": "33c86f7cad65be3272de4a17c45baef169fd3e314df51b250b66da7f6e2c336a",
+        "bytes": 102298,
         "count": 216,
         "viewportCount": 83,
         "regions": 150,
@@ -435,8 +435,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/90.json",
-        "sha256": "20d7632a36f1a5b3af21e744db2a15617fb18d511c3b9f1336074849dd1910fa",
-        "bytes": 343519,
+        "sha256": "cbe68767f45a6c7e49e179069537d7155f86182804349a302c4ea3532e3653a0",
+        "bytes": 343690,
         "count": 635,
         "viewportCount": 69,
         "regions": 624,
@@ -465,8 +465,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/92.json",
-        "sha256": "3c1b0ee8a86947cf82f420cd84d54d88c20e412740b28a85294728f63ab10378",
-        "bytes": 590738,
+        "sha256": "03e39251b3bbdcd26e497ec5c02d079713a8ff26fadbceef025848b4da5cccf3",
+        "bytes": 590903,
         "count": 1219,
         "viewportCount": 69,
         "regions": 919,
@@ -495,8 +495,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/93.json",
-        "sha256": "8110ee245e57c8c05ef33ba3708ca56220dcfc1f8625f666793bea1d04bdad5b",
-        "bytes": 67581,
+        "sha256": "63762bac104c292c2b852a283522c70035b448b19cfd87965bc972a30fb2c0a8",
+        "bytes": 67759,
         "count": 135,
         "viewportCount": 77,
         "regions": 107,
@@ -525,8 +525,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/122.json",
-        "sha256": "f3367e0aeb1c79a136d14191dd6a98fd792a45d1f2a4c0ec3483341d61121519",
-        "bytes": 108877,
+        "sha256": "f5683985d9f4e8f012f97cef63ea314805bb23cfb7bc2d68c1a9c5eb9a502669",
+        "bytes": 109054,
         "count": 203,
         "viewportCount": 77,
         "regions": 193,
@@ -555,8 +555,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/123.json",
-        "sha256": "317a3fa284b78b9644b6ba50c3eeffe69e45f535f701ec679cd916d3b96c895f",
-        "bytes": 59944,
+        "sha256": "0a694f76b145e26c9edfa95a10fdd3b8e6d37964595a6f8150dbd9a7b83d9624",
+        "bytes": 60128,
         "count": 128,
         "viewportCount": 91,
         "regions": 85,
@@ -585,8 +585,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/140.json",
-        "sha256": "b5c85fefe1c0a3602603ef4bc5f05ab69d987367ea60352deffe8d3b03a5bb07",
-        "bytes": 152636,
+        "sha256": "396585fed77f217b0ead46a3f91f7ada4f060b5a8d119e01c499f4bf767d6ad7",
+        "bytes": 152804,
         "count": 314,
         "viewportCount": 72,
         "regions": 224,
@@ -614,8 +614,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/145.json",
-        "sha256": "14fdbe94c00e029e38ffb59c6a0706c2bfd5a28c74e4101362a2929cdd78b182",
-        "bytes": 20365,
+        "sha256": "916d2ae1fbc66f4b6fbc4f6069a508067fa5937ea76f9935e0a13e7f6299880a",
+        "bytes": 20540,
         "count": 28,
         "viewportCount": 25,
         "regions": 45,
@@ -644,8 +644,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/167.json",
-        "sha256": "6494632db44a3a8209249fa6c05d09c3d5ba60130d3caec557bceee99ffb27bf",
-        "bytes": 381425,
+        "sha256": "73c58041885d66a9e555f254886d30ccbc6d807a46a0e3f618b822d971ebcb1a",
+        "bytes": 381590,
         "count": 750,
         "viewportCount": 61,
         "regions": 656,
@@ -674,8 +674,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/179.json",
-        "sha256": "ec4884b8ed422d8ab3e4366bfa1e8735dd9a989cdaad2e72d27d6207951daece",
-        "bytes": 390559,
+        "sha256": "9657e8ed5c83c0c24edf6b1d65bd965112d842f0a014e75ec93a9bd33a37f54d",
+        "bytes": 390721,
         "count": 695,
         "viewportCount": 45,
         "regions": 727,
@@ -704,8 +704,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/193.json",
-        "sha256": "c75b0ca16e654522959372d1d66ef229c2cb58adfcd7d7315e866944137ca7ae",
-        "bytes": 371293,
+        "sha256": "09dca7eb586bc08c71e7f673de683ec8ecce886dcc44e1c31d28dc8f66b4aad9",
+        "bytes": 371452,
         "count": 548,
         "viewportCount": 38,
         "regions": 869,
@@ -735,8 +735,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/195.json",
-        "sha256": "919d37d6abdd9ab643ca555a29a200ce69f4bc193ef5b877b14c7f3680248540",
-        "bytes": 284255,
+        "sha256": "641e2eb49359b202fd46a251f7d933eee01d889d265c3204e609b713f97c7d3e",
+        "bytes": 284417,
         "count": 464,
         "viewportCount": 37,
         "regions": 595,
@@ -765,8 +765,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/201.json",
-        "sha256": "e81e59789012a7b14c2e6fba10be2032fafeabc25b6b982be6baa02c8e3a7478",
-        "bytes": 138649,
+        "sha256": "0a53e4e1a3389965f7b46db90b0ff2607f0f900b75a6d89eda2aea3a3c217908",
+        "bytes": 138807,
         "count": 280,
         "viewportCount": 70,
         "regions": 217,
@@ -795,8 +795,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/205.json",
-        "sha256": "16565d523a8f4d5c0b3332fc283294c45ea098af36baa2e57f635adda525b6af",
-        "bytes": 140379,
+        "sha256": "6a50fba103b84726bb0e402b3a7d8a0da0c2400fd66da60c6e1d5f87a0e30a6e",
+        "bytes": 140537,
         "count": 280,
         "viewportCount": 65,
         "regions": 229,
@@ -825,8 +825,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/224.json",
-        "sha256": "1d1bdf759f6549392ef334509ede4034636793ea08197ca88e40587f41998424",
-        "bytes": 302726,
+        "sha256": "70ee7d6f4052f346fd59ead5e46e3e01812ffb485c694020a35d1ce77133de03",
+        "bytes": 302906,
         "count": 710,
         "viewportCount": 94,
         "regions": 365,
@@ -855,8 +855,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/225.json",
-        "sha256": "489c2a1d45995d92a999f57aaed728305d0e1954030c2472a28c40b236261674",
-        "bytes": 178651,
+        "sha256": "dd22cccbeb2d58b3311c31bdb187bc1b87415dea2194b9652621893f1b7b5c0d",
+        "bytes": 178832,
         "count": 410,
         "viewportCount": 89,
         "regions": 225,
@@ -885,8 +885,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/226.json",
-        "sha256": "879cb88e5fbc8003c6447b3614785974bbe616b113bb75f60676ce29e2fa3fa1",
-        "bytes": 166248,
+        "sha256": "758a605d7cfd794c5fd35f093d69d7ec6182ce9796cf29f344de2f1cf516096d",
+        "bytes": 166429,
         "count": 390,
         "viewportCount": 109,
         "regions": 197,
@@ -917,8 +917,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/227.json",
-        "sha256": "b6787e473bc44348bc31f70aa5767be8d7d70adcb435063d6d7ef89572c094f3",
-        "bytes": 292272,
+        "sha256": "a8d112f89b1c6def785416494ad30370bb997c910306302f286395cb8455e576",
+        "bytes": 292453,
         "count": 680,
         "viewportCount": 108,
         "regions": 355,
@@ -946,8 +946,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/319.json",
-        "sha256": "e9657ac1f8f6570078e51df66fe4cdbd83c215bc406b6348e57188f63997cdf0",
-        "bytes": 526662,
+        "sha256": "c028979eb158f9453058279ee706c70d9a7c4603cf1ac8403e3ce321aac6a64b",
+        "bytes": 526804,
         "count": 1285,
         "viewportCount": 123,
         "regions": 563,
@@ -977,8 +977,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/320.json",
-        "sha256": "b4c8328e9292f7fd05f232d8cdb27c7acbcaaaa9bce3b78bd5a1297bc8a66e0b",
-        "bytes": 679273,
+        "sha256": "560f77ab756f084f5d1550a6cdf45a6ce9ee812b52637c6c6adf8f044936316e",
+        "bytes": 679441,
         "count": 1493,
         "viewportCount": 62,
         "regions": 948,
@@ -1008,8 +1008,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/321.json",
-        "sha256": "834cb1a6c7737e313925dfe9475b673524d30ff2e4e71714dbd6f2acc8fbdc32",
-        "bytes": 998205,
+        "sha256": "40754e72a8ea93020c41f53bd19507fd6e1a21ad354daabfb141b6bdd15459ae",
+        "bytes": 998373,
         "count": 2328,
         "viewportCount": 102,
         "regions": 1241,
@@ -1039,8 +1039,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/322.json",
-        "sha256": "a645981643cee9ecc4867fa755da852bbfcc430badabbebc13da0bff00663b0e",
-        "bytes": 847407,
+        "sha256": "7c2eb9386a25849e5af1f1069c72c4278db2c5352d727bc42bb74d115ceea10c",
+        "bytes": 847581,
         "count": 1943,
         "viewportCount": 80,
         "regions": 1058,
@@ -1070,8 +1070,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/340.json",
-        "sha256": "aa064f6d353df822ef3c0c64726883bcd6683a6f03ef91522fc8cf2d6962e665",
-        "bytes": 1036519,
+        "sha256": "da0b70cf02cde8222edade2d602c0ffdbef7044184849186377870b8242c1312",
+        "bytes": 1036667,
         "count": 2581,
         "viewportCount": 149,
         "regions": 1054,
@@ -1099,8 +1099,8 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/341.json",
-        "sha256": "9742468dcff4159e439cc85fac2fab0ad3d64268ef4c1aac0e7738b4ee55429d",
-        "bytes": 411026,
+        "sha256": "0bcdd8e7aa05c1e8d7fe4223e142746a74e68f366830e303229e6392ec55dcf3",
+        "bytes": 411174,
         "count": 832,
         "viewportCount": 47,
         "regions": 659,
@@ -1129,12 +1129,12 @@
       },
       "nativeSpawns": {
         "file": "assets/data/pve-native/342.json",
-        "sha256": "cc11bb0cdf91f0cc3806328f21e6fe7fe06758c9d3558fdd7fe5301544a721d0",
-        "bytes": 229,
-        "count": 0,
-        "viewportCount": 0,
-        "regions": 0,
-        "status": "missing-native-regions"
+        "sha256": "743193bebebc4f19b42ebd12230f667912add8f406210740c3b9a006dd8676b5",
+        "bytes": 407911,
+        "count": 748,
+        "viewportCount": 53,
+        "regions": 748,
+        "status": "region-data"
       }
     }
   },
@@ -1192,5 +1192,5 @@
       "reason": "missing-geometry"
     }
   ],
-  "hash": "1b6db3de2596dc74bea94c471e5842ec37413310bee37c2b8d3e9a80cd6f1f58"
+  "hash": "c7e6778d2b7f703e65131fe7cad2a5cd82680729d24ee7a063de48d5895a81c1"
 }
