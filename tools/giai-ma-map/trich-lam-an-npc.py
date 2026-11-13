@@ -1,4 +1,5 @@
-"""Đọc NPC có script của Lâm An từ region_s trong maps.pak server1."""
+"""Đọc NPC có script từ region_s trong maps.pak server1; --city 176/162/80."""
+import argparse
 import json
 from pathlib import Path
 import struct
@@ -9,8 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    folder = ROOT / "_giai-ma-map" / "ra" / "176"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--city", type=int, choices=[176, 162, 80], default=176)
+    args = parser.parse_args()
+    folder = ROOT / "_giai-ma-map" / "ra" / str(args.city)
     meta = json.loads((folder / "index-entry.json").read_text(encoding="utf-8"))["client"]
+    if meta["id"] != args.city:
+        raise ValueError("Staging không đúng bản đồ được chọn")
     archive = Pak(ROOT.parent / "server clone" / "server1" / "pak" / "maps.pak")
     x0, y0, x1, y1 = meta["rect"]
     found = {}
@@ -42,7 +48,7 @@ def main():
                 found[(tpl, x, y, script)] = {"tpl": tpl, "x": x, "y": y, "script": script}
     output = list(found.values())
     (folder / "npc-region.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("NPC region Lâm An:", len(output))
+    print("NPC region", args.city, ":", len(output))
 
 
 if __name__ == "__main__":

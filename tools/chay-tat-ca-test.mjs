@@ -18,6 +18,8 @@ const BO = [
   "npc-luck",
   "so-nhap-thu",
   "long-khi",
+  "long-khi-dai-ly",
+  "dai-ly",
   "long-khi-ui",
   "long-khi-quai",
   "quai-sinh-nguon",

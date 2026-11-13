@@ -60,7 +60,7 @@ for (const [npc, zone, faction, file, prefix] of guides) {
     }
   }
 }
-for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176], "Uworld1000_queding"], ["tientrang", [360, 370], [176], "Uworld1000_get"]]) {
+for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162], "Uworld1000_queding"], ["tientrang", [360, 370], [176], "Uworld1000_get"]]) {
   for (const zone of maps) for (const stage of stages) {
     const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: zone } }; await save(h);
     const expected = nativeReward("script/task/newtask/education/jiaoyutasknpc.lua", fn);

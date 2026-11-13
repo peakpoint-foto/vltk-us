@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
 import { docJson } from "../../tools/chuan-hoa/lib.mjs";
+import { sourceMocSau } from "../../tools/chuan-hoa/long-khi.mjs";
+assert.deepEqual(docJson("backend/src/long-khi-dai-ly.json"), sourceMocSau());
 const { default: worker } = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
@@ -23,4 +25,16 @@ for (const stage of [10, 20]) {
 }
 for (const h of [{ ...fresh, viTri: { z: 37 } }, { ...fresh, srv: { vt: { z: 37 } } }, { ...fresh, taskPc: { 1001: 0 } }]) { await save(h); assert.equal((await talk("tra", 20)).status, 409); assert.deepEqual(await read(), h); }
 await save({ ...fresh, fac: 1, bag: [], taskPc: { 1001: 20 } }); assert.equal((await talk("tra", 20)).status, 200, "nguồn không thêm điều kiện camp hay đòi còn thư ở callback");
+await save({ ...fresh, taskPc: { 1001: 0 } }); assert.ok((await talk()).j.text.includes("Giang hồ là gì"));
+// Xuyên các module: hướng dẫn viên -> túi -> thư -> NPC ở thành đích.
+const start = { ...structuredClone(fresh), fac: 0, lastFaction: 0, bag: [], taskPc: { 1000: 420 }, viTri: { z: 1 } };
+await save(start);
+assert.equal((await call("/api/so-nhap", { o: 0, npc: "aoyunzong", viec: "tra", buoc: 420 })).status, 200);
+let h = await read(), item = h.bag.find(b => b.k === "ms:131");
+assert.equal((await call("/api/do", { o: 0, act: "dung", u: item.u, k: item.k })).status, 200);
+h = await read(); item = h.bag.find(b => b.k === "ms:132");
+assert.equal((await call("/api/do", { o: 0, act: "dung", u: item.u, k: item.k })).status, 200);
+h = await read(); assert.equal(h.taskPc[1001], 10); h.viTri = { z: 162 }; await save(h);
+assert.equal((await talk()).status, 200); assert.equal((await talk("tra", 20)).status, 200);
+h = await read(); assert.equal(h.taskPc[1000], 1000); assert.equal(h.taskPc[1001], 30); assert.equal(total(h) - total(start), 25000); assert.ok(!h.bag.some(b => b.k === "qk:455"));
 console.log("Mạc Sầu: Đại Lý162, thoại/giao thư455,5000EXP/1001=30, resume/race/map/replay đạt");

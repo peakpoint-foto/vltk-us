@@ -7,9 +7,10 @@ changes in the shared working directory.
 
 Code, generated JSON catalogs, schema, focused tests, tools and source-fidelity evidence
 are versioned. Account data (`save.json`), credentials, local databases,
-dependencies, working caches and original/exported bitmap media are excluded.
+dependencies, working caches and the large existing baseline media are excluded.
 Existing local media is retained without modification. A fresh clone needs that
-media restored before the game can render fully.
+baseline media restored before the game can render fully. New Đại Lý162 map
+assets are versioned with this phase, together with selected icons and previews.
 
 Source-normalization tools read the adjacent `server clone/server1` and
 `Client_VLTK` directories. These original data directories are outside this
@@ -30,3 +31,18 @@ Progress, verified behavior, known gaps and full-suite results are recorded in
 `docs/MAP-SERVER1-IMPLEMENTATION.md`. The overall map/NPC/drop objective remains
 active after this checkpoint. Full-suite results refer to the shared workspace,
 which also contains integration fixtures belonging to the concurrent audits.
+
+Đại Lý162 can be rebuilt from the adjacent original client/server data:
+
+```text
+python -X utf8 tools/giai-ma-map/dung-lam-an.py --city 162
+python -X utf8 tools/giai-ma-map/trich-lam-an-npc.py --city 162
+python -X utf8 tools/giai-ma-map/trich-npc-lua.py "../server clone/server1/script" "_giai-ma-map/ra/162/npc-lua.json"
+node tools/giai-ma-map/phat-hanh-dai-ly.mjs
+node tools/giai-ma-map/phat-hanh-dai-ly.mjs --kiem
+```
+
+The legacy builder filename defaults to Lâm An176 and also accepts `--city 80`.
+Only the Đại Lý publication is added here. Its current five NPCs cover Mạc Sầu's
+initial letter handoff, three station NPCs and Võ Lâm Truyền Nhân. City shops,
+other NPCs and later quest steps remain in the active objective.

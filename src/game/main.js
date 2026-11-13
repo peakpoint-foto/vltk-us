@@ -708,6 +708,7 @@ async function loadZone(zone, opt, L) {
     const soNhapGuide = { "s1:passerby_liunanyun": "liunanyun", "s1:passerby_aoyunzong": "aoyunzong", "s1:passerby_tuoba": "tuoba" };
     if (soNhapGuide[n.script]) return soNhapGoi(soNhapGuide[n.script]);
     if (zone.id === 37 && n.script?.endsWith("汴京_路人11傅南冰对话.lua") && [10, 20, 30].includes(Number(hero.taskPc?.[1002]))) return longKhiGoi();
+    if (zone.id === 162 && n.script === "s1:mochou" && [10, 20, 30].includes(Number(hero.taskPc?.[1001]))) return longKhiGoi("ds", undefined, "mochou", 1001);
     if (n.script?.endsWith("路人_武林盟传人.lua")) {
       if ([340, 350].includes(Number(hero.taskPc?.[1000]))) return soNhapGoi("truyennhan");
       return phucDuyen({ viec: "mo" });
@@ -3396,18 +3397,18 @@ function chucNangFn(id) {
 }
 // l�n xe t��i b�i z (at = ch�� ��ứng: "Tr�� lại ����a ��i��m cũ"; chung = bản qu�i chung). Đ��i vi�n m� ����i trư��ng ��ang �� b�i z: v�o c�ng bản v��i ����i
 // trư��ng (anh 03/11 ��� bản kh�c th� kh�ng thấy nhau, kh�ng theo sau / chia kinh nghi��m ��ược)
-async function longKhiGoi(viec = "ds", buoc) {
+async function longKhiGoi(viec = "ds", buoc, npc = "funanbing", task = 1002) {
   const actor = hero;
   try {
     await Net.flush();
     if (hero !== actor) return;
-    const j = await Net.longKhi(actor.slot | 0, { npc: "funanbing", viec, ...(buoc != null ? { buoc } : {}) });
+    const j = await Net.longKhi(actor.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}) });
     if (hero !== actor) return;
     applyServer(j);
     if (world) world.refreshStats(false);
     if (j.msg) P.hud.msg(j.msg);
     NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
-      if (hero === actor) longKhiGoi(action, Number(j.nv.taskPc[1002]) || 0);
+      if (hero === actor) longKhiGoi(action, Number(j.nv.taskPc[task]) || 0, npc, task);
     }]), ["Đóng", null]]);
   } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
 }
