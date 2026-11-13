@@ -215,3 +215,6 @@ CREATE INDEX IF NOT EXISTS viem_de_daily ON viem_de(user_id,slot,ngay);
 -- JSON-safe daily admission and legacy reconciliation lookup.
 CREATE INDEX IF NOT EXISTS room_rewards_daily ON room_rewards(user_id,slot,character_id,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END);
 CREATE INDEX IF NOT EXISTS room_reward_quarantine_account ON room_reward_quarantine(CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END);
+
+-- Review lookups exclude valid dated history, including claimed SN grants.
+CREATE INDEX IF NOT EXISTS room_rewards_sn_review ON room_rewards(user_id,slot,character_id) WHERE CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END;

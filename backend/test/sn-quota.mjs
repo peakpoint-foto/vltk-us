@@ -47,7 +47,7 @@ await test('aggregate-only and quarantined legacy SN rewards keep the account in
  ph.snCho.set('quota',{kn:0,tin:[],_legacy:{id:'legacy-held',account:'quota',source:'snCho',kn:10}});assert.ok((await readSnQuota(ph,owner)).doiSoat);
 });
 await test('malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner',async()=>{
- DB.raw.exec('DROP INDEX IF EXISTS room_rewards_daily');DB.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,1,0,1,37,10,?)').run('bad-payload','not-json');
+ DB.raw.exec('DROP INDEX IF EXISTS room_rewards_daily; DROP INDEX IF EXISTS room_rewards_sn_review');DB.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,1,0,1,37,10,?)').run('bad-payload','not-json');
  const db={prepare:DB.prepare,batch:DB.batch};await roomRewardSchema(db);const ph=room(storage());assert.ok((await readSnQuota(ph,owner)).doiSoat);assert.ok(!(await readSnQuota(ph,{...owner,o:1,characterId:2})).doiSoat);
 });
 DB.raw.close();if(failed)process.exitCode=1;

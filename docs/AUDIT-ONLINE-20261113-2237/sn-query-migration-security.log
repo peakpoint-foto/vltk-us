@@ -1,0 +1,4 @@
+PASS migration fresh preserves data, version trigger, transaction rollback, idempotent audit table
+PASS backup/restore fresh integrity, character data, audit rows and trigger
+PASS migration legacy preserves data, version trigger, transaction rollback, idempotent audit table
+PASS backup/restore legacy integrity, character data, audit rows and trigger

@@ -1,0 +1,11 @@
+FAIL one prepared D1 read returns the full authoritative quota decision Expected values to be strictly equal:
+
+4 !== 1
+
+FAIL large valid history stays outside the legacy review index and indexed admission plan Expected values to be strictly equal:
+
+4 !== 1
+
+PASS one-read result still deduplicates published and unpublished receipt IDs
+PASS malformed and NULL-incarnation legacy rows stay owner scoped
+PASS query errors never fall back to an empty allowance

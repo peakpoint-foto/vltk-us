@@ -1,0 +1,9 @@
+PASS three pending kills exhaust one character while another slot keeps its own quota
+PASS published and claimed receipts still consume quota; pending replay IDs are deduplicated
+PASS room restart and fresh wave do not reset the daily character allowance
+PASS midnight UTC+7 resets quota without waiting for room expiry or changing old receipts
+PASS failed storage commit does not consume a daily allowance
+PASS undated legacy SN receipts block new damage without inventing a historical day
+PASS invalid or mismatched admission cannot alter HP or create a grant
+PASS aggregate-only and quarantined legacy SN rewards keep the account in reconciliation
+PASS malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner

@@ -1,0 +1,37 @@
+PASS one prepared D1 read returns the full authoritative quota decision
+PASS large valid history stays outside the legacy review index and indexed admission plan
+PASS one-read result still deduplicates published and unpublished receipt IDs
+PASS malformed and NULL-incarnation legacy rows stay owner scoped
+PASS query errors never fall back to an empty allowance
+PASS missing or malformed aggregate decisions cannot mint an empty allowance
+✔ sn-quota-query.mjs (183.3592ms)
+PASS three pending kills exhaust one character while another slot keeps its own quota
+PASS published and claimed receipts still consume quota; pending replay IDs are deduplicated
+PASS room restart and fresh wave do not reset the daily character allowance
+PASS midnight UTC+7 resets quota without waiting for room expiry or changing old receipts
+PASS failed storage commit does not consume a daily allowance
+PASS undated legacy SN receipts block new damage without inventing a historical day
+PASS invalid or mismatched admission cannot alter HP or create a grant
+PASS aggregate-only and quarantined legacy SN rewards keep the account in reconciliation
+PASS malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner
+✔ sn-quota.mjs (159.0559ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.8866
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------
+ℹ file           | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------
+ℹ ..             |        |          |         | 
+ℹ  src           |        |          |         | 
+ℹ   phong        |        |          |         | 
+ℹ    sn-quota.js | 100.00 |    90.00 |  100.00 | 
+ℹ ---------------------------------------------------------------
+ℹ all files      | 100.00 |    90.00 |  100.00 | 
+ℹ ---------------------------------------------------------------
+ℹ end of coverage report

@@ -6,6 +6,8 @@ const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
 export const ROOM_REWARD_DAY_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END";
 export const ROOM_REWARD_ACCOUNT_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END";
+// Valid dated history is deliberately absent from the reconciliation index.
+export const ROOM_REWARD_REVIEW_SQL="CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END";
 export async function roomRewardSchema(db) {
   let ready=initialized.get(db);
   if(!ready) {
@@ -21,6 +23,7 @@ export async function roomRewardSchema(db) {
       }
       await db.prepare(`CREATE INDEX IF NOT EXISTS room_rewards_daily ON room_rewards(user_id,slot,character_id,${ROOM_REWARD_KIND_SQL},${ROOM_REWARD_DAY_SQL})`).run();
       await db.prepare(`CREATE INDEX IF NOT EXISTS room_reward_quarantine_account ON room_reward_quarantine(${ROOM_REWARD_ACCOUNT_SQL})`).run();
+      await db.prepare(`CREATE INDEX IF NOT EXISTS room_rewards_sn_review ON room_rewards(user_id,slot,character_id) WHERE ${ROOM_REWARD_REVIEW_SQL}`).run();
     }).catch(e=>{initialized.delete(db);throw e;});initialized.set(db,ready);
   }
   await ready;

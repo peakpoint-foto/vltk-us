@@ -1,0 +1,10 @@
+PASS one prepared D1 read returns the full authoritative quota decision
+PASS large valid history stays outside the legacy review index and indexed admission plan
+PASS one-read result still deduplicates published and unpublished receipt IDs
+PASS malformed and NULL-incarnation legacy rows stay owner scoped
+PASS query errors never fall back to an empty allowance
+PASS missing or malformed aggregate decisions cannot mint an empty allowance
+(node:25092) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/sn-quota.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

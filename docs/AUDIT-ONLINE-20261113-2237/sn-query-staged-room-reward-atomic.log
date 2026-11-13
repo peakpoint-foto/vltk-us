@@ -1,0 +1,19 @@
+PASS failed character credit does not consume room reward
+PASS published reward survives a fresh room after credit failure
+PASS replayed source receipt never awards twice
+PASS failed publication retains source queue for retry
+PASS claim marker failure rolls back character credit
+PASS a different character slot cannot take the reward
+(node:10248) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/schema.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS concurrent polls claim one reward exactly once
+PASS transient room numbers without durable receipt cannot grant EXP
+PASS replacement character cannot inherit published old receipts
+PASS normal character deletion is blocked while a receipt is pending
+PASS second slot cannot take over same-account combat contribution
+PASS hedgehog receipt preserves counters needed by client
+PASS unpublished stale incarnation is quarantined without blocking new character
+PASS legacy aggregate is retained for reconciliation when a new grant arrives
+14 room reward checks passed; 0 failed

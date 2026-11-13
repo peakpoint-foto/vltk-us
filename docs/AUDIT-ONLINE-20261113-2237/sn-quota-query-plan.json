@@ -1,0 +1,18 @@
+{
+  "scope": "Local SQLite plan, not production D1 billing",
+  "validHistoricalRows": 15000,
+  "preparedReads": 1,
+  "plan": [
+    "SCAN CONSTANT ROW",
+    "SCALAR SUBQUERY 2",
+    "CO-ROUTINE (subquery-1)",
+    "SEARCH room_rewards USING INDEX room_rewards_daily (user_id=? AND slot=? AND character_id=? AND <expr>=? AND <expr>=?)",
+    "SCAN (subquery-1)",
+    "SCALAR SUBQUERY 3",
+    "SEARCH room_rewards USING INDEX room_rewards_sn_review (user_id=? AND slot=? AND character_id=?)",
+    "SCALAR SUBQUERY 4",
+    "SEARCH room_rewards USING INDEX room_rewards_sn_review (user_id=? AND slot=? AND character_id=?)",
+    "SCALAR SUBQUERY 5",
+    "SEARCH room_reward_quarantine USING INDEX room_reward_quarantine_account (<expr>=?)"
+  ]
+}

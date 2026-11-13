@@ -57,3 +57,5 @@ Quota SN đã tiếp tục tại KHAC-PHUC-QUOTA-SAN-NHIM.md: ledger ngày UTC+7
 Quái cảnh đã tiếp tục tại KHAC-PHUC-LUU-BEN-QUAI-CANH.md: commit kill/receipt và retry chung, nhập D1 legacy một lần riêng bãi 53, bỏ nuốt lỗi và fallback damage khi thiếu chỉ số. 11 nhóm storage và runtime legacy/restart/WS+HTTP đạt. Cutover writer cũ, cưỡng bức dừng, retention/tải, quyền combat và gate cuối vẫn mở.
 
 Ngân sách đòn đã mở rộng chung QC/SN/MCV tại KHAC-PHUC-NGAN-SACH-SN-MCV.md; thêm dedupe ID MCV HTTP cho hit không chết. Phase được chốt trên nhánh Git riêng theo yêu cầu, sau đó goal tiếp tục. Quyền skill/vị trí/phạm vi, chi phí admission SN và các gate cuối vẫn mở.
+
+Tiếp tục giảm lời gọi quota SN từ bốn xuống một sau bootstrap tại KHAC-PHUC-TRUY-VAN-QUOTA-SN.md. Partial index chỉ giữ dữ liệu cần đối soát, hai probe đúng ID/NULL không quét lịch sử hợp lệ. Các ca legacy/quota và runtime vẫn đạt; chưa chứng minh chi phí D1 production hoặc đóng gate spam admission.
