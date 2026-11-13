@@ -410,3 +410,15 @@ Chromium đọc chínhworktree, không tàikhoản:GameMap.load c162,5SPR NPC de
 REDd8db6a7 yêu cầumapĐạiLý,RED7c3658f yêu cầuMạcSầuAPI. Sau triểnkhai:23nhóm tập trung đềuđạt(dai-ly,long-khi-dai-ly,long-khi,long-khi-ui,so-nhap-thanh,so-nhap-thu,npc-luck,nhapphai,npc-join-ui,chuanhoa58,quai-sinh-nguon,quai-chung-he,quai-chung-cap,quai-chung-migrate,map-cap-nguon,drop-cap-do,drop-weighted,drop-catalog,trang-bi-native,so-nhap-skill,so-nhap-ao,so-nhap-sua-ao,so-nhap-trang-bi). Python AST/compile vàJSsyntax đạt, publisher--kiem đạt. Pythonreviewer và2reviewerJS/native APPROVE;JSreview bổsungidleText/browsertool cũng khôngfinding. Khôngtuyênbốtoànsuiteđãđạt.
 
 Goaltiếptục:cửa hàngĐạiLý(Sale99 thuốc/16thợrèn/17tạphóa theo nguồn mới),cácNPCcònthiếu,DươngChâu80/ChuTiênTrấn,tuyếnchiếnđấuMạcSầu/NinhTướngQuân,tổđội/EXPchiêu120,cácnhánhdropđặcbiệt. Mapluyệngiữ hìnhhọc gọn,ưu tiêncấp/template/droprate;không chuyển sangphụctạotoàn bộhìnhhọc bãiluyện.
+
+## Dương Châu80 và Sơ nhập tại thợ rèn (14/11/2026)
+
+Dựng map80 từ đường native 中原南区\扬州, rect[82,86,127,109],17664x9216,771region,208tile,5277ground overlays,4543objects,lưới736x768. Còn1frame RegionTileDefault.spr thiếu nhưĐạiLý; không tuyên bố pixel tuyệt đối. Version 903file mapmới,48364263byte; mediaNPCbaseline khôi phục riêng,khôngstage. Snapshot79NPCscript từmaps.pak vàLuaautoexec đãlưu để bổsung tiếp.
+
+Phát hành6NPC:4XaPhu,VõLâmTruyềnNhân308,thợrèn387 đúngscript nguồn (khôngnhầm họcviệc201). Station lấytitle native,3chức năng đi lại hiện có. Thợrèn main gọi global tiejiang_city có education_tiejiang: mở Sơnhập380/390 thưởngáo, sửaáo và400/410 thưởngluck441 ởmap80 giống176. Khônggán giáo dục cho tiềntrang80 vì root main_proc nguồn khôngcó nhánh đó. Sale4/99 vàcác dịchvụrènkhác chưa nối; chưa coi đủ79NPC/chức năng.
+
+Tách publisher dùngchung thanh-publisher.mjs, giữ nguyên đầu raĐạiLý; upsertzone tại chỗ để chạy2publisher không đổi thứtự lẫnnhau. --kiem cả2 đối chiếuJSON vàmọifilemedia đềuđạt. soNhapGoi chụp actor trướcrequest, chặnresponse/callback/error cũ sau đổinhânvật; testUI RED8cf42a8 rồiGREEN. RED159b215 yêu cầumap/NPC80.
+
+Chromium đọc worktree khôngtàikhoản:6SPR decode, thợrèn vẽđược,4đường tớiXaPhu có11/12/7/6waypoint,4543objects,2tilekhungnhìn,khôngpageerror; ảnhduong-chau-browser.png đãxem. Chạy lạiĐạiLý5SPR/3đường vẫnđạt.25nhóm tập trung đềuGREEN:dai-ly,long-khi-dai-ly,long-khi,long-khi-ui,so-nhap-thanh,so-nhap-thu,npc-luck,nhapphai,npc-join-ui,chuanhoa,quai-sinh-nguon,quai-chung-he,quai-chung-cap,quai-chung-migrate,map-cap-nguon,drop-cap-do,drop-weighted,drop-catalog,trang-bi-native,so-nhap-skill,so-nhap-ao,so-nhap-sua-ao,so-nhap-trang-bi,duong-chau,so-nhap-ui.2reviewerJS/native APPROVE, reviewbrowsertool khôngfinding. Đây chưa phải kiểmtoànsuite hoặc hànhtrình tàikhoản thật.
+
+Goal tiếp tục:cửa hàngSale99/4/16/17 đúngstock/giá; sourceSale99,1 dùng ngânlượng và22goods theoID1-based. Giáshop khácgiávậtphẩm (potion41 giá1,ms159 giá5000), phảiđối chiếu enginebuy/sell để không tự tạoarbitrage bằnggiábán web. Khôngthay bằngshop39. CácNPCthànhcònthiếu,ChuTiênTrấn,VânNhi,chiếnđấuMạcSầu/NinhTướngQuân,thưởngtổđội/chiêu120 vàdropđặcbiệt vẫn mở.

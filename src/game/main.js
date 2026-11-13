@@ -3413,12 +3413,16 @@ async function longKhiGoi(viec = "ds", buoc, npc = "funanbing", task = 1002) {
   } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
 }
 function soNhapGoi(npc, viec = "ds", buoc, lan) {
-  Net.soNhap(hero.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}), ...(lan != null ? { lan } : {}) }).then((j) => {
+  const actor = hero;
+  return Net.soNhap(actor.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}), ...(lan != null ? { lan } : {}) }).then((j) => {
+    if (hero !== actor) return;
     applyServer(j);
     if (j.nv?.skills) { if (world) world.refreshStats(false); skillHud(); quickHud(); }
     if (j.msg) P.hud.msg(j.msg);
-    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => soNhapGoi(npc, action, Number(j.nv.taskPc[1000]) || 0, Number(j.nv.taskPc.meatSeq) || 0)]), ["Kết thúc", null]]);
-  }).catch((e) => P.hud.msg(e.loi || e.message));
+    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
+      if (hero === actor) soNhapGoi(npc, action, Number(j.nv.taskPc[1000]) || 0, Number(j.nv.taskPc.meatSeq) || 0);
+    }]), ["Kết thúc", null]]);
+  }).catch((e) => { if (hero === actor) P.hud.msg(e.loi || e.message); });
 }
 function xeToi(z, at, chung) {
   if (!moBai(z)) return P.hud.msg(chuaMo(z));

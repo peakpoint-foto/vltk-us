@@ -20,6 +20,8 @@ const BO = [
   "long-khi",
   "long-khi-dai-ly",
   "dai-ly",
+  "duong-chau",
+  "so-nhap-ui",
   "long-khi-ui",
   "long-khi-quai",
   "quai-sinh-nguon",

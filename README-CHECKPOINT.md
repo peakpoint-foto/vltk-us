@@ -9,7 +9,7 @@ Code, generated JSON catalogs, schema, focused tests, tools and source-fidelity 
 are versioned. Account data (`save.json`), credentials, local databases,
 dependencies, working caches and the large existing baseline media are excluded.
 Existing local media is retained without modification. A fresh clone needs that
-baseline media restored before the game can render fully. New Đại Lý162 map
+baseline media restored before the game can render fully. New Đại Lý162 and Dương Châu80 map
 assets are versioned with this phase, together with selected icons and previews.
 
 Source-normalization tools read the adjacent `server clone/server1` and
@@ -43,6 +43,14 @@ node tools/giai-ma-map/phat-hanh-dai-ly.mjs --kiem
 ```
 
 The legacy builder filename defaults to Lâm An176 and also accepts `--city 80`.
-Only the Đại Lý publication is added here. Its current five NPCs cover Mạc Sầu's
+Both city publications are included. Its current five NPCs cover Mạc Sầu's
 initial letter handoff, three station NPCs and Võ Lâm Truyền Nhân. City shops,
-other NPCs and later quest steps remain in the active objective.
+other NPCs and later quest steps remain in the active objective. Dương Châu80 currently publishes four station NPCs, Võ Lâm Truyền Nhân and the smith’s Sơ nhập quest/repair options. Native shops remain pending.
+
+Rebuild Dương Châu using the same three Python commands with city/output80, then run:
+
+```text
+node tools/giai-ma-map/phat-hanh-duong-chau.mjs
+node tools/giai-ma-map/phat-hanh-duong-chau.mjs --kiem
+node tools/kiem/duong-chau.mjs
+```
