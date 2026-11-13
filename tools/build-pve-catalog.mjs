@@ -1,5 +1,5 @@
 // Deterministic source compiler; reads local source data only, never a service or client request.
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {compilePveNavigation} from '../backend/src/pve-navigation.js';
@@ -8,6 +8,9 @@ const paths=['assets/web/map/map.json','backend/src/quai-chung-config.json','bac
 const files=paths.map(path=>{const bytes=readFileSync(new URL(path,root));return {path,sha256:hash(bytes),data:JSON.parse(bytes.toString('utf8'))};});
 const [meta,profiles,levels,hp]=files.map(f=>f.data),zones={},skipped=[];
 if(profiles.sha256!==files[0].sha256)throw new Error('Shared profile map source hash differs; regenerate and audit source profiles first');
+const nativePath='assets/data/pve-native/manifest.json',nativeBytes=readFileSync(new URL(nativePath,root)),native=JSON.parse(nativeBytes);
+if(native.v!==1||native.sources?.map?.sha256!==files[0].sha256||native.sources?.profiles?.sha256!==files[1].sha256||native.sources?.engine?.sha256!=='0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900')throw new Error('Native NPC sources do not match the audited source profile');
+files.push({path:nativePath,sha256:hash(nativeBytes),data:native});
 for(const zone of [...meta.zones].sort((a,b)=>a.id-b.id)){
   const skip=reason=>skipped.push({zone:zone.id,reason});
   if(!['chính','phụ'].includes(zone.kind)){skip('non-field-context');continue;}
@@ -24,7 +27,15 @@ for(const zone of [...meta.zones].sort((a,b)=>a.id-b.id)){
   if(!known){skip('missing-native-hp');continue;}
   const navigation={w:map.w,h:map.h,gw:j.gw,gh:j.gh,cw:j.cw,ch:j.ch,obs:j.obs,...(j.an!==undefined?{an:j.an}:{}),...(map.giu!==undefined?{giu:map.giu}:{})};
   try{if(compilePveNavigation(navigation).spawnCells.length<16){skip('insufficient-spawn-cells');continue;}}catch{skip('invalid-geometry');continue;}
-  zones[zone.id]={map:String(zone.map),templates,level,navigation};
+  const ref=native.zones?.[zone.id],file=`assets/data/pve-native/${zone.id}.json`;
+  if(!ref||ref.file!==file||!/^[0-9a-f]{64}$/.test(ref.sha256)||!Number.isSafeInteger(ref.bytes)||ref.bytes<=0||ref.bytes>4*1024*1024||!Number.isSafeInteger(ref.count)||ref.count<0||!Number.isSafeInteger(ref.viewportCount)||ref.viewportCount<0||ref.viewportCount>ref.count||!Number.isSafeInteger(ref.regions)||ref.regions<0||!['region-data','missing-native-regions'].includes(ref.status)||(ref.regions===0)!==(ref.status==='missing-native-regions')||(ref.regions===0&&ref.count!==0))throw new Error(`Missing or invalid native NPC source reference for zone${zone.id}`);
+  const location=new URL(file,root);
+  if(statSync(location).size!==ref.bytes)throw new Error(`Native NPC source size differs for zone${zone.id}`);
+  const bytes=readFileSync(location);
+  if(hash(bytes)!==ref.sha256)throw new Error(`Native NPC source hash differs for zone${zone.id}`);
+  const data=JSON.parse(bytes);
+  if(data.v!==1||data.zone!==zone.id||!Array.isArray(data.spawns)||data.spawns.length!==ref.count||Object.keys(data.regions||{}).length!==ref.regions)throw new Error(`Native NPC source count or identity differs for zone${zone.id}`);
+  zones[zone.id]={map:String(zone.map),templates,level,navigation,nativeSpawns:{file,sha256:ref.sha256,bytes:ref.bytes,count:ref.count,viewportCount:ref.viewportCount,regions:ref.regions,status:ref.status}};
 }
 const data={v:1,sources:files.map(({path,sha256})=>({path,sha256})),zones,skipped},output=JSON.stringify({...data,hash:hash(JSON.stringify(data))},null,2)+'\n',target=new URL('backend/src/pve-catalog.json',root);
 if(process.argv.includes('--check')){

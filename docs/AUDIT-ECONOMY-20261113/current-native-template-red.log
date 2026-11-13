@@ -1,0 +1,31 @@
+test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected (__main__.NativeCatalogTests.test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected) ... ok
+test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload (__main__.NativeCatalogTests.test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload) ... ok
+test_empty_native_template_cells_remain_unknown_without_guessed_defaults (__main__.NativeCatalogTests.test_empty_native_template_cells_remain_unknown_without_guessed_defaults) ... ERROR
+test_empty_script_monsters_are_not_lost (__main__.NativeCatalogTests.test_empty_script_monsters_are_not_lost) ... ok
+test_excessive_count_and_script_length_are_rejected (__main__.NativeCatalogTests.test_excessive_count_and_script_length_are_rejected) ... ok
+test_hash_matches_independent_legacy_reader_known_path (__main__.NativeCatalogTests.test_hash_matches_independent_legacy_reader_known_path) ... ok
+test_invalid_archive_header_index_and_payload_are_rejected (__main__.NativeCatalogTests.test_invalid_archive_header_index_and_payload_are_rejected) ... ok
+test_npc_offset_is_relative_to_section_table_end (__main__.NativeCatalogTests.test_npc_offset_is_relative_to_section_table_end) ... ok
+test_raw_archive_reads_exactly_and_rejects_unsupported_codec (__main__.NativeCatalogTests.test_raw_archive_reads_exactly_and_rejects_unsupported_codec) ... ok
+test_real_native_compressed_vector_has_exact_output_and_complete_npcs (__main__.NativeCatalogTests.test_real_native_compressed_vector_has_exact_output_and_complete_npcs) ... ok
+test_scripted_npc_and_unknown_record_bytes_are_preserved (__main__.NativeCatalogTests.test_scripted_npc_and_unknown_record_bytes_are_preserved) ... ok
+test_section_overflow_overlap_and_trailing_record_bytes_are_rejected (__main__.NativeCatalogTests.test_section_overflow_overlap_and_trailing_record_bytes_are_rejected) ... ok
+test_truncated_or_bomb_ucl_never_returns_partial_success (__main__.NativeCatalogTests.test_truncated_or_bomb_ucl_never_returns_partial_success) ... ok
+test_truncated_records_scripts_and_section_table_fail_closed (__main__.NativeCatalogTests.test_truncated_records_scripts_and_section_table_fail_closed) ... ok
+
+======================================================================
+ERROR: test_empty_native_template_cells_remain_unknown_without_guessed_defaults (__main__.NativeCatalogTests.test_empty_native_template_cells_remain_unknown_without_guessed_defaults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 55, in test_empty_native_template_cells_remain_unknown_without_guessed_defaults
+    values = load().npc_templates(b"Name\tKind\tReviveFrame\nUnknown\t0\t\n")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\tools\audit\native_pve_catalog.py", line 208, in npc_templates
+    result[tpl] = {"kind": int(cells[kind]), "reviveFrames": int(cells[revive]), "nameHex": cells[0].hex()}
+                                                             ^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: b''
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.031s
+
+FAILED (errors=1)

@@ -51,12 +51,38 @@ class NativeCatalogTests(unittest.TestCase):
         self.assertEqual(rows[0]["level"], 24)
         self.assertEqual(rows[0]["series"], 5)
 
+    def test_empty_native_template_cells_remain_unknown_without_guessed_defaults(self):
+        values = load().npc_templates(b"Name\tKind\tReviveFrame\nUnknown\t0\t\n")
+        self.assertEqual(values[0]["kind"], 0)
+        self.assertIsNone(values[0]["reviveFrames"])
+
+    def test_nonfield_missing_map_does_not_interfere_with_field_selection(self):
+        maps = {"zones": [{"id": 37, "map": "absent-city", "kind": "thành"}, {"id": 19, "map": "19", "kind": "phụ"}], "maps": {"19": {"jmo": "19"}}, "jmo": {"19": {}}}
+        profiles = {"zones": {"19": {}}}
+        self.assertEqual([zone["id"] for zone, _ in load().eligible_fields(maps, profiles)], [19])
+
+    def test_unaudited_native_engine_is_rejected_before_elf_interpretation(self):
+        with fixture_dir() as folder:
+            path = folder / "unreviewed-engine"
+            path.write_bytes(b"not the audited server1 binary")
+            with self.assertRaisesRegex(ValueError, "audited"):
+                load().engine_evidence(path)
+
     def test_scripted_npc_and_unknown_record_bytes_are_preserved(self):
         raw = bytearray(record(script=b"\\script\\npc.lua\0"))
         struct.pack_into("<I", raw, 12, 123)
         rows = load().parse_server_region(region([raw]))
         self.assertEqual(rows[0]["script"], "\\script\\npc.lua")
         self.assertEqual(bytes.fromhex(rows[0]["record_hex"])[12:16], struct.pack("<I", 123))
+
+    def test_unknown_section_and_npc_header_bytes_are_retained_exactly(self):
+        raw = bytearray(region([record()]))
+        struct.pack_into("<II", raw, 2104, 123, 456)
+        evidence = {}
+        rows = load().parse_server_region(raw, evidence=evidence)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(evidence["sectionTableHex"], raw[:52].hex())
+        self.assertEqual(evidence["npcHeaderHex"], raw[2100:2112].hex())
 
     def test_npc_offset_is_relative_to_section_table_end(self):
         rows = load().parse_server_region(region([record()]))

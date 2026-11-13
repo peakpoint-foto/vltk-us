@@ -1,0 +1,6 @@
+PASS trusted spawn profiles match the checked-in map source
+PASS host cannot choose HP/level or use unsupported template
+PASS host cannot request unearned boss/elite reward multipliers
+PASS boss requires server-counted kills and can be spawned only once per credit
+PASS duplicated hit IDs never duplicate a kill or reward
+PASS malformed message lists and invalid coordinates cannot change state

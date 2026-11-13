@@ -32,6 +32,7 @@
 ## B. Server action admission
 
 - [ ] Verify native world/instance ownership, shared normal-world lifecycle and placed-NPC coordinates. The per-character private preview is transitional test machinery, not an approved native world model; adapt ownership before activation.
+  Evidence progress: B1 reads the actual ELF world/NPC call/member relationships and37 static-region catalogs (23.756 records, map19:828/68viewport). Sources are bound by hash; source342, overrides/dynamic spawns, runtime world ownership, clock and activation remain gates. See E09-B1-NATIVE-SOURCES.md.
 - [ ] Server-issued action streams and durable sequence ACKs; request intent survives CAS retries and reconnect; retired streams fail closed.
 - [ ] Validate actor/generation/context, learned skill, resource costs, cast interval, range/line of sight, actor/player states. Compute damage, hit/crit/RNG and effects on server from owned stats/native tables.
 - [ ] Model normal hits, multi-target attacks, projectiles, DoT, pets/companions and interruption explicitly. Do not treat one fabricated `hit` field as proof.

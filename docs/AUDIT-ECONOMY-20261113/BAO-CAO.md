@@ -12,6 +12,8 @@ Vòng NPC E44–E45: đã sửa cấp/chế đồ vượt chồng/lưới và gh
 
 E09/A đã có nền preview actor do server cấp và lưu bền, mặc định tắt: catalog37 vùng đủ dữ liệu, counter đổi bãi gắn CID, kiểm19/19 và Worker/D1 restart12/12. Đã sửa các lỗi rotation/alias được reviewer tái hiện. Chưa nối combat/client hoặc phát thưởng; private preview chưa thay thế world/lifecycle native. E09 vẫn OPEN vì legacy kill còn cấp195EXP+118lượng. Chi tiết: E09-A-ACTOR-ADMISSION.md; kế hoạch đầy đủ giữ các gate combat, native world, economics và client migration.
 
+E09/B1 đã trích offline nguồn đặt NPC native và bằng chứng engine world/lifecycle:23.756 bản ghi cho37 vùng, map19 có828 bản ghi/68 trong viewport thay vì đàn16con của preview.36 vùng có region nguồn;342 thiếu mapping/data, chưa được coi là world trống. Compiler/binding kiểm hash và không đoán các trường chưa rõ. Python17/17, refs37, admission19/19 +workerd12/12, QC/SN/MCV đạt; chi tiết E09-B1-NATIVE-SOURCES.md. Chưa nối shared actor/attack/death/reward, E09 tiếp tục OPEN.
+
 ## Bằng chứng mới
 
 `probe-before.log` ghi 8 lỗi tái hiện bằng handler thật + SQLite strict không tự chữa schema. Bản thử đầu E09 bị chặn vì nhân vật cấp 1 ở bãi cấp 25, không được tính là chứng cứ lỗi. Bản thử sau dùng cấp 30 và tái hiện cấp EXP không có hit. Các handler đi qua `chayCoThu`, nhưng không qua HTTP auth/edge. Không dùng TEST_MODE. Probe là characterization: dòng REPRODUCED với FIXED là assertion hành vi đã sửa; E06/E09 vẫn là assertion hành vi lỗi còn tồn tại.

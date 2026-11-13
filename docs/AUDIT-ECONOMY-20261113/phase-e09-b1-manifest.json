@@ -1,0 +1,67 @@
+{
+  "branch": "audit/online-economy-replay",
+  "baseline": "ccb5d52",
+  "redCheckpoint": "23f751e",
+  "scope": "Offline native source/evidence extraction and hash binding only; E09 remains OPEN",
+  "nativeRecords": 23756,
+  "zoneReferences": 37,
+  "regionsFoundZones": 36,
+  "unresolvedZones": [
+    342
+  ],
+  "case19": {
+    "native": 828,
+    "template11": 284,
+    "template12": 544,
+    "viewport": 68,
+    "reviveFrames": 85
+  },
+  "checks": {
+    "python": 17,
+    "nativeBindings": 37,
+    "admission": 19,
+    "workerdD1": 12,
+    "nativeReproducibility": "Full corpus --check passed",
+    "sourceIntegrity": "Archive, NPC table and ELF hashes verified unchanged"
+  },
+  "toolchain": {
+    "python": "3.12.10",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "review": "Independent Python and JS review approved after reported issues were fixed",
+  "files": [
+    {
+      "path": "tools/audit/native_pve_catalog.py",
+      "sha256": "b3d534484d9ab51e6ad1707f10e6e7de9014467bc660345c363c4f299f84d418"
+    },
+    {
+      "path": "tools/build-pve-catalog.mjs",
+      "sha256": "bc1269c99031db6cadd83c9f61d9f0b00de9efa59661883b6b82014e7c1e820f"
+    },
+    {
+      "path": "backend/src/pve-catalog.json",
+      "sha256": "9a57da55384429c323387b1ed05290bab6ae3517e6bd458503add9dc68cb92fe"
+    },
+    {
+      "path": "assets/data/pve-native/manifest.json",
+      "sha256": "9ac4538e956d88e927e2c1c78c6f60a8426cdc32c32759dec837af700ff1f390"
+    },
+    {
+      "path": "assets/data/pve-native/engine.json",
+      "sha256": "bc789415f8d0d24d0fb734f4f4b147cb0fae34d2d6a8a84436cf7e7e0d7da077"
+    },
+    {
+      "path": "backend/test/native-pve-catalog.py",
+      "sha256": "5eca122b5f5e2d52d4a93dc6b2bed3427fc08c24f276e59bf2026901f849ff6a"
+    },
+    {
+      "path": "backend/test/pve-native-binding.mjs",
+      "sha256": "94326191c9557418ed8cf78fdb71629b1136b1f1b5218755aae9c44f550f764f"
+    },
+    {
+      "path": "backend/test/pve-native-region-fixture.json",
+      "sha256": "2a1c54fe321f01edfe998de18a7712cdb0e0f61d32fec5a117159cbfaa3853b4"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+PASS wave, remaining HP and contribution survive reload without resetting its deadline
+PASS death, counter and immutable reward commit together before D1 publication
+PASS failed kill commit leaves living mob and no pending reward
+PASS D1 failure and room reload retain SN receipt for the shared background alarm
+PASS consuming an SN notice never drops a durable pending grant
+PASS restored completed wave stays resting until its recorded deadline
+PASS queued damage from a socket closed while waiting cannot kill a hedgehog
+PASS new contributors cannot grow an SN monster beyond the bounded storage budget

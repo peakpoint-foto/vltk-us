@@ -23,11 +23,11 @@
 
 ## Tasks
 
-- [ ] Add RED tests for complete empty-script records, section-relative offsets, bounds/truncation, PAK lookup/codec limits and native reference binding.
-- [ ] Implement a deterministic read-only compiler and capture ELF call/member evidence. No native execution.
-- [ ] Compile all eligible field catalogs; compare map19 with the independent source probe; verify output reproducibility with --check.
-- [ ] Bind native asset hashes/counts to existing backend field profiles. Preserve existing gameplay and reward tables; no activation.
-- [ ] Run strict/real-worker regressions, independent Python/JS review, report remaining gates and commit this phase.
+- [x] RED tests at23f751e; subsequent real compressed oracle, malformed inputs, audited engine identity and unknown header regressions verified before fixes.
+- [x] Deterministic read-only compiler captures ELF calls/members; audited engine hash enforced; no native execution.
+- [x] Compile/check37 field source catalogs,23.756 NPCs; map19 matches independent828/68 probe.342 marked missing native regions, not an empty-world assertion.
+- [x] Bind native asset hashes/counts/status to37 backend profiles. No gameplay/reward activation or table changes.
+- [x] Python17/17, binding37, admission19/19, workerd12/12 and QC/SN/MCV regressions pass. Independent Python/JS review approved; report E09-B1-NATIVE-SOURCES.md records remaining gates for the phase commit.
 
 ## Following authority work (still required)
 

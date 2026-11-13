@@ -1,0 +1,49 @@
+test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected (__main__.NativeCatalogTests.test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected) ... ok
+test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload (__main__.NativeCatalogTests.test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload) ... ok
+test_empty_native_template_cells_remain_unknown_without_guessed_defaults (__main__.NativeCatalogTests.test_empty_native_template_cells_remain_unknown_without_guessed_defaults) ... ok
+test_empty_script_monsters_are_not_lost (__main__.NativeCatalogTests.test_empty_script_monsters_are_not_lost) ... ok
+test_excessive_count_and_script_length_are_rejected (__main__.NativeCatalogTests.test_excessive_count_and_script_length_are_rejected) ... ok
+test_hash_matches_independent_legacy_reader_known_path (__main__.NativeCatalogTests.test_hash_matches_independent_legacy_reader_known_path) ... ok
+test_invalid_archive_header_index_and_payload_are_rejected (__main__.NativeCatalogTests.test_invalid_archive_header_index_and_payload_are_rejected) ... ok
+test_nonfield_missing_map_does_not_interfere_with_field_selection (__main__.NativeCatalogTests.test_nonfield_missing_map_does_not_interfere_with_field_selection) ... ERROR
+test_npc_offset_is_relative_to_section_table_end (__main__.NativeCatalogTests.test_npc_offset_is_relative_to_section_table_end) ... ok
+test_raw_archive_reads_exactly_and_rejects_unsupported_codec (__main__.NativeCatalogTests.test_raw_archive_reads_exactly_and_rejects_unsupported_codec) ... ok
+test_real_native_compressed_vector_has_exact_output_and_complete_npcs (__main__.NativeCatalogTests.test_real_native_compressed_vector_has_exact_output_and_complete_npcs) ... ok
+test_scripted_npc_and_unknown_record_bytes_are_preserved (__main__.NativeCatalogTests.test_scripted_npc_and_unknown_record_bytes_are_preserved) ... ok
+test_section_overflow_overlap_and_trailing_record_bytes_are_rejected (__main__.NativeCatalogTests.test_section_overflow_overlap_and_trailing_record_bytes_are_rejected) ... ok
+test_truncated_or_bomb_ucl_never_returns_partial_success (__main__.NativeCatalogTests.test_truncated_or_bomb_ucl_never_returns_partial_success) ... ok
+test_truncated_records_scripts_and_section_table_fail_closed (__main__.NativeCatalogTests.test_truncated_records_scripts_and_section_table_fail_closed) ... ok
+test_unaudited_native_engine_is_rejected_before_elf_interpretation (__main__.NativeCatalogTests.test_unaudited_native_engine_is_rejected_before_elf_interpretation) ... ERROR
+
+======================================================================
+ERROR: test_nonfield_missing_map_does_not_interfere_with_field_selection (__main__.NativeCatalogTests.test_nonfield_missing_map_does_not_interfere_with_field_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 62, in test_nonfield_missing_map_does_not_interfere_with_field_selection
+    self.assertEqual([zone["id"] for zone, _ in load().eligible_fields(maps, profiles)], [19])
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'native_pve_catalog' has no attribute 'eligible_fields'
+
+======================================================================
+ERROR: test_unaudited_native_engine_is_rejected_before_elf_interpretation (__main__.NativeCatalogTests.test_unaudited_native_engine_is_rejected_before_elf_interpretation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 69, in test_unaudited_native_engine_is_rejected_before_elf_interpretation
+    load().engine_evidence(path)
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\tools\audit\native_pve_catalog.py", line 222, in engine_evidence
+    elf = ELFFile(stream)
+          ^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\site-packages\elftools\elf\elffile.py", line 91, in __init__
+    self._identify_file()
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\site-packages\elftools\elf\elffile.py", line 659, in _identify_file
+    elf_assert(magic == b'\x7fELF', 'Magic number does not match')
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\site-packages\elftools\common\utils.py", line 88, in elf_assert
+    _assert_with_exception(cond, msg, ELFError)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\site-packages\elftools\common\utils.py", line 132, in _assert_with_exception
+    raise exception_type(msg)
+elftools.common.exceptions.ELFError: Magic number does not match
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.142s
+
+FAILED (errors=2)
