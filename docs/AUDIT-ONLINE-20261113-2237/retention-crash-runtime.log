@@ -1,0 +1,20 @@
+BUNDLE production {"bytes":2619553,"sha256":"f73712a5ac803822f2ee176e53a84255a5acc2158a9395c41a335db219f6e431"}
+BUNDLE instrumented {"bytes":2621209,"sha256":"ea8fd582f99e441451395132c23781eff5d62897fcc5b2b6eace562e5a0d64c0"}
+PASS cursor force-terminated a paused live scheduler tree without dispose
+PASS delete force-terminated a paused live scheduler tree without dispose
+room-reward-retention {"status":"busy","pages":0,"scanned":0,"deleted":0,"cycleCompleted":false}
+room-reward-retention {"status":"busy","pages":0,"scanned":0,"deleted":0,"cycleCompleted":false}
+PROGRESS {"type":"progress","point":"delete","phase":"recover","stage":"busy-before-real-expiry","remainingMs":118830}
+PROGRESS {"type":"progress","point":"cursor","phase":"recover","stage":"busy-before-real-expiry","remainingMs":118846}
+PROGRESS {"type":"progress","point":"delete","phase":"recover","stage":"waiting-real-lease","remainingMs":88524}
+PROGRESS {"type":"progress","point":"cursor","phase":"recover","stage":"waiting-real-lease","remainingMs":88544}
+PROGRESS {"type":"progress","point":"cursor","phase":"recover","stage":"waiting-real-lease","remainingMs":58265}
+PROGRESS {"type":"progress","point":"delete","phase":"recover","stage":"waiting-real-lease","remainingMs":58244}
+PROGRESS {"type":"progress","point":"cursor","phase":"recover","stage":"waiting-real-lease","remainingMs":27960}
+PROGRESS {"type":"progress","point":"delete","phase":"recover","stage":"waiting-real-lease","remainingMs":27939}
+room-reward-retention {"status":"completed","pages":1,"scanned":50,"deleted":50,"cycleCompleted":true}
+room-reward-retention {"status":"completed","pages":1,"scanned":50,"deleted":50,"cycleCompleted":true}
+room-reward-retention {"status":"completed","pages":1,"scanned":0,"deleted":0,"cycleCompleted":true}
+room-reward-retention {"status":"completed","pages":1,"scanned":0,"deleted":0,"cycleCompleted":true}
+PASS delete recovers after real lease expiry and preserves EXP/checkpoint across another cold restart
+PASS cursor recovers after real lease expiry and preserves EXP/checkpoint across another cold restart

@@ -1,0 +1,11 @@
+{
+  "runId": "d66ad8f2-677c-4baa-85b6-357ea786d02b",
+  "status": "passed",
+  "cases": 2,
+  "allFingerprintsMatch": true,
+  "logEvidenceMatches": true,
+  "monotonicWaitChecks": true,
+  "reportSha256": "42c46d7993dee2b7d64d18faabcb75d58584db7727bc07c1ca4811bc40f147d5",
+  "logSha256": "4488d2aa41bbd3e31635804a48c71a13d061649d4d39030b0500a05bbba300d7",
+  "runtimeExitCode": 0
+}

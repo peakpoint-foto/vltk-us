@@ -1,0 +1,50 @@
+{
+  "runId": "d66ad8f2-677c-4baa-85b6-357ea786d02b",
+  "startedAt": "2026-11-13T20:56:12.389Z",
+  "status": "passed",
+  "scope": "Paused after acknowledged statements, not during SQLite commit or power loss. Production bundle recovery uses real lease clock. Require process exit 0 and the current run ID.",
+  "fingerprints": {
+    "backend/test/room-reward-retention-crash-runtime.mjs": "fa34a26e662a3957054d7812316500515ad73f9901130ee3a2611f852ce54f38",
+    "backend/test/retention-crash-entry.mjs": "87e10d4df2077f117fb5aa5adbe6eb5bbe751277bc5f372e80cbdc2f7297f0fd",
+    "backend/schema.sql": "e671f35b393b0e7d0f5fb545ddaacb019a951f680127a4329d3493093783d899"
+  },
+  "cases": [
+    {
+      "point": "delete",
+      "leaseUntil": 1794603494693,
+      "version": 1,
+      "cursor": null,
+      "totalDeleted": 0,
+      "pauseAt": 1794603374705,
+      "busyObserved": true,
+      "remainingAtStartMs": 118904,
+      "waitedMs": 119002,
+      "monotonicWaitMs": 119001.6028,
+      "leaseDeadlinePassed": true,
+      "recoveredTotalDeleted": 50
+    },
+    {
+      "point": "cursor",
+      "leaseUntil": 1794603494714,
+      "version": 2,
+      "cursor": "c00100",
+      "totalDeleted": 100,
+      "pauseAt": 1794603374716,
+      "busyObserved": true,
+      "remainingAtStartMs": 118924,
+      "waitedMs": 119033,
+      "monotonicWaitMs": 119033.3424,
+      "leaseDeadlinePassed": true,
+      "recoveredTotalDeleted": 150
+    }
+  ],
+  "production": {
+    "bytes": 2619553,
+    "sha256": "f73712a5ac803822f2ee176e53a84255a5acc2158a9395c41a335db219f6e431"
+  },
+  "instrumented": {
+    "bytes": 2621209,
+    "sha256": "ea8fd582f99e441451395132c23781eff5d62897fcc5b2b6eace562e5a0d64c0"
+  },
+  "finishedAt": "2026-11-13T20:58:15.797Z"
+}

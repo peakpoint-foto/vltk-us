@@ -75,3 +75,5 @@ Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md:
 Đã nối scheduled handler/cursor bền/lease ở KHAC-PHUC-LICH-DON-RECEIPT.md: tối đa 500 ứng viên mỗi lượt, retry an toàn khi mất xác nhận và không ghi đè chủ mới. Cron cấu hình mười phút, công tắc mặc định tắt; chưa bật online. Tải/outage dài/cost/cutover và các gate còn lại vẫn mở.
 
 Áp lực retention tại KIEM-CHUNG-AP-LUC-RETENTION.md: ba profile local xác nhận tải vừa phục hồi, tải vượt ngân sách tăng backlog/không vòng lại cursor, và lỗi acquire không phản ánh đủ trong counter D1. Đây là slot mô phỏng, không phải CCU hoặc soak nhiều giờ; chưa được bật online hoặc đóng gate tải/cost.
+
+Hai điểm kill scheduler đã kiểm ở KIEM-CHUNG-DUNG-DOT-NGOT-SCHEDULER.md: sau DELETE/trước cursor và sau cursor/trước finish. Recovery bằng bundle sản phẩm chờ lease 120 giây thật hết hạn, giữ EXP/checkpoint và không bù sai bộ đếm sau mất acknowledgement. Không thay thế kiểm giữa SQLite commit, mất điện, outage dài hoặc gate tải/cost/cutover còn mở.
