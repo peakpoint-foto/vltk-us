@@ -61,3 +61,5 @@ Ngân sách đòn đã mở rộng chung QC/SN/MCV tại KHAC-PHUC-NGAN-SACH-SN-
 Tiếp tục giảm lời gọi quota SN từ bốn xuống một sau bootstrap tại KHAC-PHUC-TRUY-VAN-QUOTA-SN.md. Partial index chỉ giữ dữ liệu cần đối soát, hai probe đúng ID/NULL không quét lịch sử hợp lệ. Các ca legacy/quota và runtime vẫn đạt; chưa chứng minh chi phí D1 production hoặc đóng gate spam admission.
 
 Admission SN tiếp tục tại KHAC-PHUC-ADMISSION-SN.md: commit credit trước truy vấn quota, gói bị budget từ chối không đọc quota; lỗi truy vấn/nối lại không hoàn credit. Chín nhóm admission, 11 bộ hồi quy và sáu nhóm runtime đạt. Chưa đóng tải/chi phí tổng, quyền combat, retention hay gate phát hành.
+
+Đã kiểm SN bị dừng cả cây tiến trình tại ba mốc đã lưu (kill trước publish, receipt trước claim, EXP sau claim) tại KIEM-CHUNG-DUNG-DOT-NGOT-SN.md; khởi động lại vẫn một receipt/EXP. Chưa kiểm dừng giữa transaction hoặc QC/MCV tương đương; các gate còn lại giữ mở.
