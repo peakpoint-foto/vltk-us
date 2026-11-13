@@ -56,6 +56,19 @@ class NativeCatalogTests(unittest.TestCase):
         self.assertEqual(values[0]["kind"], 0)
         self.assertIsNone(values[0]["reviveFrames"])
 
+    def test_native_map_policy_uses_verified_flag_and_weight_defaults(self):
+        policy = load().native_map_policy(b"[List]\n19=field\\path\n19_NpcAutoLevelFlag=1\n19_NpcAutoLevelMin=25\n19_NpcAutoLevelMax=25\n", 19)
+        self.assertEqual(policy["levelAuto"], 1)
+        self.assertEqual(policy["level"], [25, 25])
+        self.assertEqual(policy["seriesAuto"], 0)
+        self.assertEqual(policy["seriesWeights"], [20] * 5)
+
+    def test_native_map_policy_rejects_conflicting_or_malformed_source(self):
+        parser = load().native_map_policy
+        for data in [b"[List]\n19=x\n19_NpcAutoLevelFlag=1\n19_NpcAutoLevelFlag=0\n", b"[List]\n19=x\n19_NpcSeriesAuto=oops\n", b"[List]\n20=x\n"]:
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                parser(data, 19)
+
     def test_nonfield_missing_map_does_not_interfere_with_field_selection(self):
         maps = {"zones": [{"id": 37, "map": "absent-city", "kind": "thành"}, {"id": 19, "map": "19", "kind": "phụ"}], "maps": {"19": {"jmo": "19"}}, "jmo": {"19": {}}}
         profiles = {"zones": {"19": {}}}

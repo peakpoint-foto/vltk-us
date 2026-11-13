@@ -1,0 +1,22 @@
+FAIL native source loader verifies full source and rejects unsupported region: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\pve-native-source.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL wrong asset hash, oversized body and missing source fail before actor publication: The validation function is expected to return "true". Received false
+
+Caught error:
+
+Error: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL native world contains828 source placements, fixed level and preserved series/coordinates: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL two independent admissions receive the same actor identity and HP: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL committed damage is shared and survives heap reload without healing: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL failed storage admission publishes no canonical world and can retry once: The input did not match the regular expression /fixture world write failed/. Input:
+
+"Error: Cannot find module 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\backend\\src\\phong\\pve-world.js' imported from E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\backend\\test\\pve-shared-world.mjs"
+
+FAIL ambiguous storage result reloads the committed generation before retry: The input did not match the regular expression /ambiguous/. Input:
+
+"Error: Cannot find module 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\backend\\src\\phong\\pve-world.js' imported from E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\backend\\test\\pve-shared-world.mjs"
+
+FAIL missing actor or corrupt stored HP fails closed without respawning: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL changed live source metadata never resets actors or world epoch: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL membership binds CID and visit to a shared world without owning actor HP: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+FAIL membership cannot silently rebind legacy, wrong CID or lost world: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\phong\pve-world.js' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-shared-world.mjs
+0 shared native world checks passed; 11 failed
