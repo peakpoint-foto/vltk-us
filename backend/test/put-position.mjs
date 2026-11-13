@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {hopNhat,nhanVat} from '../src/api/nv.js';
+import {nhip} from '../src/api/nhip.js';
+import {chayCoThu} from '../src/nguyentu.js';
+import {makeStrictDB} from './strict-db.mjs';
+import {damBaoBang} from '../src/schema.js';
+
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
+await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'positionuser','fixture','fixture')");
+const hero=()=>({name:'PositionHero',lvl:75,exp:0,gold:0,bag:[],equip:{},skills:{},attr:{},viTri:{z:319,x:100,y:100},srv:{vt:{z:319,x:100,y:100,t:Date.now()}}});
+const save=h=>DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').run(JSON.stringify(h));
+const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
+const call=(fn,body,method='PUT')=>chayCoThu({env,nd:{id:1,ten:'positionuser'},goc:'nv/0',phuong:method,
+  request:new Request('https://local.test/api/nv/0',{method,body:JSON.stringify(body)})},fn);
+let failed=0;
+async function check(name,fn){try{save(hero());await fn();console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.message);}}
+
+await check('PUT merge cannot move public/private zones or coordinates, or remove the stored position',()=>{
+  const h=hero();
+  for(const viTri of [{z:319,x:999999,y:-999999},{z:11,x:20,y:20},{z:380,x:1,y:1},null,[],{},undefined]){
+    const merged=hopNhat(env,'positionuser',{...h,viTri},h);
+    assert.deepEqual(merged.viTri,h.viTri);assert.deepEqual(merged.srv,h.srv);
+  }
+});
+await check('PUT cannot invent a missing position or repair legacy data from client coordinates',()=>{
+  for(const old of [undefined,null]){
+    const h={...hero(),viTri:old};const merged=hopNhat(env,'positionuser',{...h,viTri:{z:319,x:1,y:1}},h);
+    assert.equal(merged.viTri,old);
+  }
+});
+await check('shared-mode preference remains editable only for the stored zone without moving coordinates',()=>{
+  const h=hero(),original=structuredClone(h);
+  const shared=hopNhat(env,'positionuser',{...h,viTri:{z:319,x:500,y:500,c:1}},h);
+  assert.deepEqual(shared.viTri,{...h.viTri,c:1});assert.deepEqual(h,original);
+  const normal=hopNhat(env,'positionuser',{...shared,viTri:{z:319,x:500,y:500}},shared);
+  assert.deepEqual(normal.viTri,h.viTri);
+  for(const c of ['1',true,{},2])assert.deepEqual(hopNhat(env,'positionuser',{...h,viTri:{...h.viTri,c}},h).viTri,h.viTri);
+  assert.deepEqual(hopNhat(env,'positionuser',{...h,viTri:{z:11,x:0,y:0,c:1}},h).viTri,h.viTri);
+});
+await check('actual PUT preserves the latest server position while saving ordinary UI preferences',async()=>{
+  const stale=hero();save({...hero(),viTri:{z:37,x:5000,y:5000}});
+  const result=await call(nhanVat,{hero:{...stale,auto:{volume:0.5},viTri:{z:11,x:1,y:1,c:1}}});
+  assert.equal(result.status,200);assert.deepEqual(read().viTri,{z:37,x:5000,y:5000});assert.deepEqual(read().auto,{volume:0.5});
+});
+await check('accepted movement pulse can still establish the next position and PUT cannot overwrite it',async()=>{
+  assert.equal((await call(nhip,{o:0,s:{z:11,x:20,y:20}},'POST')).status,200);
+  const accepted=read().viTri;assert.deepEqual(accepted,{z:11,x:20,y:20});
+  assert.equal((await call(nhanVat,{hero:{...hero(),viTri:{z:319,x:999,y:999}}})).status,200);
+  assert.deepEqual(read().viTri,accepted);
+});
+DB.raw.close();process.exitCode=failed?1:0;
