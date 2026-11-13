@@ -1,0 +1,96 @@
+// Endpoint /api/dang-nhap, /api/dang-ky, /api/tai-nguyen, /api/trang-thai, /api/anh-cho, /api/dang-xuat, /api/toi  (tách từ index.js)
+import { b64u, unb64u, json, loi, bamMatKhau, ky, docCookie, danhSachNv, svInfo, lenhThuHoiPhien } from "../util.js";
+import { baoTriDangMo } from "../cauhinh.js";
+import { ghiIp, ipCua } from "../ip.js";
+
+export async function dangNhap(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+  // ---- tài khoản
+    const { ten, mk } = await request.json().catch(() => ({}));
+    if (typeof ten !== 'string' || typeof mk !== 'string' || ten.length>64 || mk.length>64) return loi(400, 'Thông tin đăng nhập chưa hợp lệ');
+    if (!ten || !mk) return loi(400, "Thiếu tên hoặc mật khẩu");
+    // Chặn dò mật khẩu theo từng tài khoản (IP đã bị giới hạn riêng ở authRateLimit).
+    // Khoá băm tên tài khoản để bảng giới hạn không lưu tên dạng đọc được.
+    const maxFail = Number(env.LOGIN_FAIL_MAX || 10);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const failKey = 'loginfail:' + b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(ten).toLowerCase())))
+      + ':' + Math.floor(nowSec / 900);
+    const fail = await env.DB.prepare('SELECT count FROM portal_rate_limits WHERE key=?').bind(failKey).first();
+    if (fail && Number(fail.count) >= maxFail) return loi(429, 'Nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.', 'qua-nhieu-lan');
+    // Snapshot credentials and version together so a concurrent password reset
+    // cannot lend its new session version to a login using the old password.
+    const row = await env.DB.prepare("SELECT u.id, u.ten, u.admin, u.muoi, u.bam, COALESCE(v.version,0) AS phien_version FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id WHERE u.ten = ?").bind(String(ten)).first();
+    if (!row) return loi(401, "Sai tên hoặc mật khẩu");
+    const bam = await bamMatKhau(String(mk), unb64u(row.muoi));
+    if (bam !== row.bam) {
+      await env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1')
+        .bind(failKey, nowSec + 900).run().catch(() => {});
+      return loi(401, "Sai tên hoặc mật khẩu");
+    }
+    await env.DB.prepare('DELETE FROM portal_rate_limits WHERE key=?').bind(failKey).run().catch(() => {});
+    // bảo trì: chỉ tài khoản quản trị vào được
+    if (!row.admin) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
+    // tài khoản bị khoá (bảng khoa_tk do quản trị đặt)
+    const khoa = await env.DB.prepare("SELECT den, ly_do FROM khoa_tk WHERE user_id = ?").bind(row.id).first();
+    if (khoa) {
+      const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+      if (!khoa.den || String(khoa.den) > now) {
+        return loi(403, "Tài khoản đang bị khoá" + (khoa.den ? " tới " + khoa.den : " vĩnh viễn") +
+                        (khoa.ly_do ? ": " + khoa.ly_do : ""), "bi-khoa");
+      }
+      await env.DB.prepare("DELETE FROM khoa_tk WHERE user_id = ?").bind(row.id).run();
+    }
+    const cookie = await ky(env, { u: row.id, t: Date.now() + Number(env.SESSION_TTL || 604800) * 1000, v: row.phien_version });
+    await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm (chỉ khi bật `luu_ip`)
+    return json({ ten: row.ten, admin: !!row.admin, nv: await danhSachNv(env, row.id), sv: svInfo(env) },
+                200, { "Set-Cookie": docCookie(cookie) });
+}
+
+export async function dangKy(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    const { ten, mk } = await request.json().catch(() => ({}));
+    if (typeof ten !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(ten) || typeof mk !== 'string' || mk.length < 6 || mk.length > 64) return loi(400, "Tên cần 3–20 chữ/số/gạch dưới, mật khẩu cần 6–64 ký tự");
+    { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
+    const da = await env.DB.prepare("SELECT id FROM users WHERE ten = ?").bind(String(ten)).first();
+    if (da) return loi(409, "Tên đã dùng");
+    const muoi = crypto.getRandomValues(new Uint8Array(16));
+    const bam = await bamMatKhau(String(mk), muoi);
+    try {
+      await env.DB.prepare("INSERT INTO users (ten, muoi, bam, admin) VALUES (?, ?, ?, 0)")
+        .bind(String(ten), b64u(muoi), bam).run();
+    } catch(e) { if (String(e.message).includes('UNIQUE')) return loi(409, 'Tên đã dùng'); throw e; }
+    const row = await env.DB.prepare("SELECT id, ten, admin FROM users WHERE ten = ?").bind(String(ten)).first();
+    const cookie = await ky(env, { u: row.id, t: Date.now() + 604800000 });
+    await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm khi đăng ký (nếu bật)
+    return json({ ten: row.ten, admin: false, nv: [null, null, null], sv: svInfo(env) }, 200, { "Set-Cookie": docCookie(cookie) });
+}
+
+export async function taiNguyen(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+  // ---- endpoint công khai (client gọi trước khi đăng nhập)
+    // Phiên bản thư mục assets cho service worker (src/sw.js hỏi mỗi lần mở trang).
+    // Bản tự chủ: mọi tệp assets/ đều mới khi deploy -> dùng mốc deploy cố định trong ngày.
+    return json({ thu: "2026-11-12c", ds: [] });
+}
+
+export async function trangThai(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    const bt = await baoTriDangMo(env);
+    return json({ baoTri: bt ? { den: bt.den, cau: bt.cau } : false, ok: true, phienBan: "cloudflare-1" });
+}
+
+export async function anhCho(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    return json({ anh: [] });   // danh sách ảnh tải trước (client tự dùng ảnh mặc định nếu rỗng)
+}
+
+export async function dangXuat(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    await lenhThuHoiPhien(env, nd.id).run();
+    return json({ ok: true }, 200, { "Set-Cookie": docCookie("", 0) });
+}
+
+export async function toi(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    return json({ ten: nd.ten, admin: !!nd.admin, nv: await danhSachNv(env, nd.id), sv: svInfo(env) });
+}

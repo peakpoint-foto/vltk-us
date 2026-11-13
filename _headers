@@ -1,0 +1,12 @@
+# Header cho Workers Assets (chỉ áp cho file tĩnh, không áp cho phản hồi của Worker).
+# Lưu ý: Cloudflare gộp mọi quy tắc khớp nhau, nên chỉ đặt Cache-Control ở đúng một quy tắc
+# cho mỗi đường dẫn — portal.css / app.js / font dùng ?v=<hash> để phá cache khi cần.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/portal/public/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

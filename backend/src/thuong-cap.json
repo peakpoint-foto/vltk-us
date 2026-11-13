@@ -1,0 +1,11 @@
+{
+  "_nguon": "PC: script/global/npchotrotanthu.lua (tbReward) — mốc 30,50,60,70,80,90,100,120. Bỏ mốc 30 và 90 (thưởng là trang bị Hoàng Kim, web không có). Phần còn lại giữ nguyên số lượng.",
+  "moc": [
+    { "cap": 50, "mon": [["ms:5118", 10]] },
+    { "cap": 60, "mon": [["ms:5118", 20]] },
+    { "cap": 70, "mon": [["ms:5119", 10]] },
+    { "cap": 80, "mon": [["ms:5118", 40], ["ms:5119", 20], ["ms:5120", 10]] },
+    { "cap": 100, "mon": [["ms:5118", 80], ["ms:5119", 40], ["ms:5120", 20]] },
+    { "cap": 120, "mon": [["ms:1125", 1]] }
+  ]
+}

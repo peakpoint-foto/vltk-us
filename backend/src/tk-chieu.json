@@ -1,0 +1,356 @@
+{
+ "shaolin": {
+  "kieu": "ngoai",
+  "chieu": [
+   {
+    "id": 10,
+    "req": 10,
+    "lv": 20,
+    "r": 90,
+    "tan": true,
+    "n": "Kim Cang Phục Ma"
+   },
+   {
+    "id": 19,
+    "req": 50,
+    "lv": 20,
+    "r": 200,
+    "tan": true,
+    "n": "Ma Ha Vô Lượng"
+   },
+   {
+    "id": 321,
+    "req": 80,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Vô Tướng Trảm"
+   }
+  ]
+ },
+ "tianwang": {
+  "kieu": "ngoai",
+  "chieu": [
+   {
+    "id": 30,
+    "req": 10,
+    "lv": 20,
+    "r": 90,
+    "tan": true,
+    "n": "Hồi Phong Lạc Nhạn"
+   },
+   {
+    "id": 35,
+    "req": 30,
+    "lv": 20,
+    "r": 90,
+    "tan": true,
+    "n": "Dương Quan Tam Điệp"
+   },
+   {
+    "id": 41,
+    "req": 60,
+    "lv": 20,
+    "r": 90,
+    "tan": true,
+    "n": "Huyết Chiến Bát Phương"
+   },
+   {
+    "id": 323,
+    "req": 80,
+    "lv": 20,
+    "r": 90,
+    "tan": true,
+    "n": "Truy Tinh Trục Nguyệt"
+   }
+  ]
+ },
+ "tangmen": {
+  "kieu": "xa",
+  "chieu": [
+   {
+    "id": 45,
+    "req": 10,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Tích Lịch đơn"
+   },
+   {
+    "id": 50,
+    "req": 30,
+    "lv": 20,
+    "r": 360,
+    "tan": true,
+    "n": "Truy Tâm Tiễn"
+   },
+   {
+    "id": 249,
+    "req": 60,
+    "lv": 20,
+    "r": 480,
+    "tan": true,
+    "n": "Tiểu Lý Phi Đao"
+   },
+   {
+    "id": 339,
+    "req": 80,
+    "lv": 20,
+    "r": 360,
+    "tan": true,
+    "n": "Nhiếp Hồn Nguyệt ảnh"
+   }
+  ]
+ },
+ "wudu": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 63,
+    "req": 10,
+    "lv": 20,
+    "r": 180,
+    "tan": true,
+    "n": "Độc Sa chưởng"
+   },
+   {
+    "id": 68,
+    "req": 30,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "U Minh Khô Lâu"
+   },
+   {
+    "id": 71,
+    "req": 60,
+    "lv": 20,
+    "r": 420,
+    "tan": true,
+    "n": "Thiên Cương Địa Sát"
+   },
+   {
+    "id": 353,
+    "req": 80,
+    "lv": 20,
+    "r": 420,
+    "tan": true,
+    "n": "Âm Phong Thực Cốt"
+   }
+  ]
+ },
+ "emei": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 80,
+    "req": 10,
+    "lv": 20,
+    "r": 240,
+    "tan": true,
+    "n": "Phiêu Tuyết Xuyên Vân"
+   },
+   {
+    "id": 82,
+    "req": 30,
+    "lv": 20,
+    "r": 570,
+    "tan": true,
+    "n": "Tứ Tượng Đồng Quy"
+   },
+   {
+    "id": 91,
+    "req": 60,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Phật Quang Phổ Chiếu"
+   },
+   {
+    "id": 380,
+    "req": 80,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Phong Sương Toái ảnh"
+   }
+  ]
+ },
+ "cuiyan": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 102,
+    "req": 10,
+    "lv": 20,
+    "r": 360,
+    "tan": true,
+    "n": "Phong Quyển Tàn Tuyết"
+   },
+   {
+    "id": 113,
+    "req": 30,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Phù Vân Tán Tuyết"
+   },
+   {
+    "id": 111,
+    "req": 60,
+    "lv": 20,
+    "r": 72,
+    "tan": true,
+    "n": "Bích Hải Triều Sinh"
+   },
+   {
+    "id": 337,
+    "req": 80,
+    "lv": 20,
+    "r": 240,
+    "tan": true,
+    "n": "Băng Tâm Tiên Tử"
+   }
+  ]
+ },
+ "gaibang": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 122,
+    "req": 10,
+    "lv": 20,
+    "r": 300,
+    "tan": true,
+    "n": "Kiến Nhân Thần Thủ"
+   },
+   {
+    "id": 128,
+    "req": 50,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Kháng Long Hữu Hối"
+   },
+   {
+    "id": 357,
+    "req": 80,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Phi Long Tại Thiên"
+   }
+  ]
+ },
+ "tianren": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 145,
+    "req": 10,
+    "lv": 20,
+    "r": 280,
+    "tan": true,
+    "n": "Đơn Chỉ Liệt Diệm"
+   },
+   {
+    "id": 138,
+    "req": 30,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Thôi sơn  Điền Hải"
+   },
+   {
+    "id": 148,
+    "req": 60,
+    "lv": 20,
+    "r": 570,
+    "tan": true,
+    "n": "Ma Diệm Thất Sát"
+   },
+   {
+    "id": 362,
+    "req": 80,
+    "lv": 20,
+    "r": 420,
+    "tan": true,
+    "n": "Thiên Ngoại Lưu Tinh"
+   }
+  ]
+ },
+ "wudang": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 153,
+    "req": 10,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Nộ Lôi Chỉ"
+   },
+   {
+    "id": 164,
+    "req": 30,
+    "lv": 20,
+    "r": 470,
+    "tan": true,
+    "n": "Bác Cấp Nhi Phục"
+   },
+   {
+    "id": 165,
+    "req": 60,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Vô Ngã Vô Kiếm"
+   },
+   {
+    "id": 365,
+    "req": 80,
+    "lv": 20,
+    "r": 470,
+    "tan": true,
+    "n": "Thiên Địa Vô Cực"
+   }
+  ]
+ },
+ "kunlun": {
+  "kieu": "noi",
+  "chieu": [
+   {
+    "id": 179,
+    "req": 10,
+    "lv": 20,
+    "r": 400,
+    "tan": true,
+    "n": "Cuồng Lôi Chấn Địa"
+   },
+   {
+    "id": 172,
+    "req": 30,
+    "lv": 20,
+    "r": 360,
+    "tan": true,
+    "n": "Thiên Tế Tấn Lôi"
+   },
+   {
+    "id": 182,
+    "req": 60,
+    "lv": 20,
+    "r": 470,
+    "tan": true,
+    "n": "Ngũ Lôi Chánh Pháp"
+   },
+   {
+    "id": 375,
+    "req": 80,
+    "lv": 20,
+    "r": 470,
+    "tan": true,
+    "n": "Lôi động Cửu Thiên"
+   }
+  ]
+ }
+}

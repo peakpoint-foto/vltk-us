@@ -1,0 +1,150 @@
+// /api/sat-thu (G4): Nhiếp Thí Trần — nhiệm vụ săn boss sát thủ theo bậc cấp.
+// Luật PC: script/task/tollgate/killer/*.lua + settings/task/tollgate/killer/killer.txt,
+// dữ liệu boss/bậc/bảng rơi: backend/src/sat-thu.json (sinh từ assets/data/sat-thu.json).
+// Client đã có sẵn phần dựng boss (main.js datBossSat, world.spawnMob opt.sat) và báo kill loại 3;
+// máy chủ ở đây giữ nhiệm vụ (hero.satThu), xác nhận kill trong /api/nhip và phát thưởng khi nộp.
+import { SO_O, json, loi } from "../util.js";
+import { GH } from "../gioihan.js";
+import { themMon, themMonRieng } from "../tui.js";
+import { roiTrangBiTuBang } from "../trangbi.js";
+import { BAC, ROI, bossCua, bacCua } from "../satthu-luat.js";
+import TRANG from "../sat-thu-trang.json";
+import { congNangDong } from "./npccongtrang.js";   // cụm 3: Năng Động (+2 / Sát Thủ — chaoco.lua)
+
+const luu = (env, nd, slot, hero) => env.DB.prepare(
+  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
+).bind(JSON.stringify(hero), nd.id, slot).run();
+
+const tenBac = (cap) => `bậc ${cap}`;
+
+export async function satThu(c) {
+  const { request, env, nd } = c;
+  const body = await request.json().catch(() => ({}));
+  const slot = Number(body.o) | 0;
+  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+  const lvl = Math.max(1, Number(hero.lvl) || 1);
+  const st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
+  const task = st && Number(st.nv) ? bossCua(st.nv) : null;
+
+  // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
+  // settings/droprate/boss/bosstask_lev*.ini — chọn món cùng loại gần cấp boss như roiTrangBi)
+  const trao = () => {
+    const bang = ROI[String(st.cap)] || ROI[st.cap] || {};
+    const mon = bang.mon || {};
+    const nhan = [];
+    for (let lan = 0; lan < GH.satThu.soLanRoi; lan++) {
+      for (const [k, p] of Object.entries(mon)) {
+        if (Math.random() < Number(p)) { themMon(hero, k, 1); nhan.push(k); }
+      }
+    }
+    // trang bị: bảng Genre 0 của máy chủ PC (settings/droprate/boss/bosstask_lev*.ini)
+    const bangTrang = (TRANG.bac || {})[String(st.cap)] || (TRANG.bac || {})["90"];
+    for (let lan = 0; lan < GH.satThu.soLanTrang; lan++) {
+      const r = roiTrangBiTuBang(bangTrang, task && task.lv ? task.lv : 30, task && task.he);
+      if (!r) continue;
+      if (Array.isArray(r.d) && r.d.length) themMonRieng(hero, r.k, r.d, r.m);
+      else themMon(hero, r.k, 1);
+      nhan.push(r.k);
+    }
+    return nhan;
+  };
+
+  const viec = body.viec || "mo";
+  if (viec === "mo" || viec === "xem") {
+    if (task) {
+      const xong = !!st.xong;
+      return json({
+        say: {
+          text: `Nhiệm vụ ${tenBac(task.cap)}: hạ <color=yellow>${task.ten}<color> ở bãi ${task.bai}.`,
+          opts: [
+            [xong ? "Nộp nhiệm vụ" : "Chưa hạ được boss", "nhan"],
+            ["Bỏ nhiệm vụ", "huy"],
+            ["Thôi", null],
+          ],
+        },
+        talk: [
+          xong ? `Ngươi đã hạ ${task.ten}. Nộp nhiệm vụ để nhận thưởng.` : `Boss đang ở bãi ${task.bai} (toạ độ ${task.x}, ${task.y}). Giết nó rồi quay lại.`,
+          `Cấp nhận bậc này: ${task.cap - 10}..${task.cap - 1} — ngươi cấp ${lvl}.`,
+        ],
+        satThu: { nv: st.nv, cap: st.cap, xong: !!st.xong },
+        nv: hero,
+      });
+    }
+    const bac = bacCua(lvl);
+    return json({
+      say: {
+        text: "Ta là Nhiếp Thí Trần. Ngươi muốn nhận nhiệm vụ săn boss sát thủ?",
+        opts: [
+          [bac ? `Nhận nhiệm vụ ${tenBac(bac.cap)}` : "Cấp này chưa có nhiệm vụ", bac ? "nhan" : null],
+          ["Xem cách chơi", "about"],
+          ["Thôi", null],
+        ],
+      },
+      talk: bac
+        ? [`Bậc ${bac.cap}: boss cấp ${bac.lv}, bãi ${bac.bai.join(", ")}.`, "Mỗi lần hạ boss được 8 lượt rơi theo bảng PC."]
+        : ["Cấp của ngươi chưa nằm trong bậc nào (20..200)."],
+      nv: hero,
+    });
+  }
+
+  if (viec === "about") {
+    return json({
+      talk: [
+        "Nhiệm vụ chia theo bậc cấp 20, 30, …, 200; mỗi bậc có danh sách boss riêng.",
+        "Nhận nhiệm vụ rồi tới đúng bãi, hạ boss; xong thì quay lại nộp.",
+        "Thưởng: 8 lượt rơi theo bảng PC của bậc (trang bị PC chưa có bảng trong repo nên chưa phát).",
+        "Bỏ nhiệm vụ được bất cứ lúc nào, không mất gì.",
+      ],
+      nv: hero,
+    });
+  }
+
+  if (viec === "huy") {
+    if (!st) return loi(409, "Đang không có nhiệm vụ sát thủ");
+    delete hero.satThu;
+    await luu(env, nd, slot, hero);
+    return json({ talk: ["Đã bỏ nhiệm vụ sát thủ."], tin: ["Sát thủ: đã bỏ nhiệm vụ"], nv: hero });
+  }
+
+  if (viec !== "nhan") return loi(400, "việc chưa hỗ trợ: " + viec);
+
+  // nộp
+  if (task) {
+    if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
+    const mon = trao();
+    const cap = st.cap;
+    delete hero.satThu;
+    congNangDong(hero, 2);
+    await luu(env, nd, slot, hero);
+    return json({
+      talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (mon.length ? ` Nhận: ${mon.join(", ")}.` : " Lần này không rơi món nào.")],
+      tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (mon.length ? ` (+${mon.length} món)` : "")],
+      nv: hero,
+    });
+  }
+
+  // nhận mới
+  const bac = bacCua(lvl);
+  if (!bac) return loi(409, "Cấp này chưa có nhiệm vụ sát thủ (20..200)", "ngoai-bac");
+  const ds = (bac.ids || []).map((id) => bossCua(id)).filter(Boolean);
+  if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
+  const b = ds[Math.floor(Math.random() * ds.length)];
+  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
+  await luu(env, nd, slot, hero);
+  // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
+  const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};
+  return json({
+    talk: [
+      `Nhiệm vụ ${tenBac(bac.cap)}: hạ ${b.ten} ở bãi ${b.bai}.`,
+      `Toạ độ: ${b.x}, ${b.y}. Đi tới đó rồi giết nó.`,
+    ],
+    tin: [`Sát thủ: nhận nhiệm vụ ${b.ten} (bãi ${b.bai})`],
+    di: { z: Number(b.bai) | 0, at: [b.x, b.y], ...chung },
+    satThu: { nv: b.id, cap: bac.cap, xong: false },
+    nv: hero,
+  });
+}

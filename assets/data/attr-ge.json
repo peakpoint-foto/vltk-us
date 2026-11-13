@@ -1,0 +1,55 @@
+{
+  "_nguon": "server clone/server1/settings/item/magicattrib_ge.txt + goldequip.txt",
+  "_ngay": "2026-11-12",
+  "_ghi_chu": "Bảng ánh xạ RIÊNG cho trang bị Hoàng Kim. Chỉ khai các mã lệch với attr.json của đồ xanh; mã khác dùng attr.json. Đơn vị: diem = trừ thẳng điểm, frame = số khung hình engine (18 frame/giây), % = phần trăm.",
+  "attrs": [
+    {
+      "id": 218,
+      "pc": "抵消伤害",
+      "key": "sorbdamage_v",
+      "vi": "Giảm sát thương: #d1+ điểm",
+      "unit": "diem",
+      "dung": "Sơn Hoàng Kim Ti (áo), Vô Danh/Càn Khôn/Vô Song Truy Hồn Kim Ti (slot 5)"
+    },
+    {
+      "id": 219,
+      "pc": "造成受伤动作时间",
+      "key": "do_hurt_time_v",
+      "vi": "Tăng thời gian chịu đòn: #d1+ frame",
+      "unit": "frame",
+      "dung": "Sơn Hoàng Kim Hài (giày), Truy Hồn Uyển (hộ uyển)"
+    },
+    {
+      "id": 220,
+      "pc": "造成眩晕时间",
+      "key": "stun_time_v",
+      "vi": "Tăng thời gian choáng: #d1+ frame",
+      "unit": "frame",
+      "dung": "Không có món Hoàng Kim nào trong goldequip.txt dùng mã này"
+    },
+    {
+      "id": 222,
+      "pc": "忽略对方火防",
+      "key": "anti_fireres_yan_p",
+      "vi": "Bỏ qua Hỏa kháng: #d1-%",
+      "unit": "%",
+      "dung": "Ma Phệ Hồn Diễm Xung Thiên Liên (dây chuyền)"
+    },
+    {
+      "id": 255,
+      "pc": "对黄金boss攻击伤害",
+      "key": "add_boss_damage",
+      "vi": "Tăng sát thương lên Boss Hoàng Kim: #d1+%",
+      "unit": "%",
+      "dung": "Ma Hoàng Ủng (giày), Ma Hoàng Dung Kim (áo)"
+    },
+    {
+      "id": 263,
+      "pc": "忽略对方普防",
+      "key": "anti_physicsres_p",
+      "vi": "Bỏ qua Phòng thủ vật lý: #d1-%",
+      "unit": "%",
+      "dung": "Lăng Nhạn Vô Ngân (áo), Lăng Nhạn Thuần Dương (hộ uyển)"
+    }
+  ]
+}

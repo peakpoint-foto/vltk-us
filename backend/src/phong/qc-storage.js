@@ -1,0 +1,138 @@
+// QC/SN/scenic actor state and pending grants commit together before output.
+// Separate bounded rows avoid rewriting every mob/contributor on each hit.
+import {flushRoomRewards} from '../room-rewards.js';
+import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
+import {QUAI_CANH} from './quai-canh.js';
+const storageOf=ph=>ph.state?.storage;
+const FIELDS=['qc','qcDon','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry'];
+const REWARD_MAPS=['qcCho','snCho','mcvCho'];
+export const QC_RETRY_LIMITS=Object.freeze({baseMs:5000,maxMs:300000,maxAttempt:16});
+const pendingCombat=ph=>REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
+const seal=ph=>{for(const key of REWARD_MAPS)sealRoomRewardSnapshot(ph,key);};
+function capture(ph){return structuredClone(Object.fromEntries(FIELDS.map(key=>[key,ph[key]])));}
+function restore(ph,before){
+  for(const key of FIELDS)if(before[key]===undefined)delete ph[key];else ph[key]=before[key];
+  // Socket cleanup is synchronous and can run while a storage await yields.
+  for(const [zone,q] of ph.qc||[])if(q.chu&&![...(ph.socks||[])].some(s=>!s.closed&&s.ten===q.chu&&(s.zone|0)===(zone|0)))q.chu='';
+}
+function rowsOf(ph){
+  const rows=new Map(),put=(key,type,value,zone)=>rows.set(key,{v:1,type,...(zone===undefined?{}:{zone}),value});
+  for(const [zone,q] of ph.qc||[]){
+    const meta={...q};delete meta.mobs;delete meta.chu;
+    put('qc:meta:'+zone,'meta',meta,zone);
+    for(const [id,mob] of q.mobs)put('qc:mob:'+zone+':'+id,'mob',{...mob,dmg:[...(mob.dmg||[])],rewardOwners:[...(mob.rewardOwners||[])]},zone);
+  }
+  for(const [id,actor] of ph.qcDon||[])put('qc:actor:'+id,'actor',{...actor,targets:[...actor.targets],id});
+  for(const [account,entry] of ph.qcCho||[])put('qc:reward:'+encodeURIComponent(account),'reward',{account,entry});
+  if(ph.snh){
+    const meta={...ph.snh};delete meta.ds;put('qc:snMeta:37','snMeta',meta);
+    for(const [id,mob] of ph.snh.ds)put('qc:snMob:'+id,'snMob',{...mob,nhan:[...mob.nhan]});
+  }
+  for(const [account,entry] of ph.snCho||[])put('qc:snReward:'+encodeURIComponent(account),'snReward',{account,entry});
+  if(ph.mcv||ph.mcvImported){
+    const meta=ph.mcv?{...ph.mcv}:{u:0,v:0,seq:0,het:0};delete meta.ds;put('qc:mcMeta:53','mcMeta',meta);
+    for(const [id,mob] of ph.mcv?.ds||[])put('qc:mcMob:'+id,'mcMob',{...mob,nhan:[...mob.nhan]});
+  }
+  for(const [account,entry] of ph.mcvCho||[])put('qc:mcReward:'+encodeURIComponent(account),'mcReward',{account,entry});
+  if(ph.qcRetry)put('qc:retry:state','retry',ph.qcRetry);
+  return rows;
+}
+export async function loadQc(ph){
+  const storage=storageOf(ph);if(!storage)return;
+  if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
+    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv;
+    for(const [key,row] of rows){
+      if(row?.v!==1)throw Error('qc-storage-version');
+      if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      known.set(key,JSON.stringify(row));
+      if(row.type==='meta')qc.set(row.zone,{...row.value,mobs:new Map()});
+      if(row.type==='snMeta')snh={...row.value,ds:new Map()};
+      if(row.type==='mcMeta')mcv={...row.value,ds:new Map()};
+    }
+    for(const [,row] of rows){
+      const value=structuredClone(row.value);
+      if(row.type==='mob'){
+        const q=qc.get(row.zone);if(!q)throw Error('qc-storage-parent');
+        q.mobs.set(value.u,{...value,dmg:new Map(value.dmg),rewardOwners:new Map(value.rewardOwners)});
+      }else if(row.type==='actor'){const {id,...actor}=value;actors.set(id,{...actor,targets:new Map(actor.targets)});}
+      else if(row.type==='reward')rewards.set(value.account,value.entry);
+      else if(row.type==='snMob'){
+        if(!snh)throw Error('qc-storage-sn-parent');snh.ds.set(value.u,{...value,nhan:new Map(value.nhan)});
+      }
+      else if(row.type==='snReward')snRewards.set(value.account,value.entry);
+      else if(row.type==='mcMob'){
+        if(!mcv)throw Error('qc-storage-mc-parent');mcv.ds.set(value.u,{...value,nhan:new Map(value.nhan)});
+      }
+      else if(row.type==='mcReward')mcRewards.set(value.account,value.entry);
+      else if(row.type==='retry'){
+        if(!Number.isInteger(value.attempt)||value.attempt<0||value.attempt>QC_RETRY_LIMITS.maxAttempt||!Number.isSafeInteger(value.at)||value.at<=0)throw Error('qc-storage-retry');
+        retry=value;
+      }
+    }
+    ph.qc=qc;ph.qcDon=actors;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
+    ph.qcRetry=retry;ph.qcStored=known;seal(ph);
+    // Upgrade older durable pending queues and remove obsolete retry markers.
+    if(pendingCombat(ph)!==!!retry)await save(ph);
+  })().catch(error=>{ph.qcLoaded=null;throw error;});
+  await ph.qcLoaded;
+}
+async function save(ph){
+  seal(ph);
+  if(pendingCombat(ph)){if(!ph.qcRetry)ph.qcRetry={attempt:0,at:Date.now()+QC_RETRY_LIMITS.baseMs};}
+  else delete ph.qcRetry;
+  const rows=rowsOf(ph),known=ph.qcStored||new Map(),changed=[];
+  for(const [key,value] of rows){
+    const encoded=JSON.stringify(value);if(new TextEncoder().encode(encoded).byteLength>96*1024)throw Error('qc-storage-row-too-large');
+    if(known.get(key)!==encoded)changed.push([key,value,encoded]);
+  }
+  const removed=[...known.keys()].filter(key=>!rows.has(key));
+  if(changed.length||removed.length)await storageOf(ph).transaction(async txn=>{
+    for(const [key,value] of changed)await txn.put(key,value);
+    for(const key of removed)await txn.delete(key);
+    if(changed.some(([key])=>key==='qc:retry:state'))await txn.setAlarm(ph.qcRetry.at);
+    else if(removed.includes('qc:retry:state'))await txn.deleteAlarm();
+  });
+  for(const [key,,encoded] of changed)known.set(key,encoded);
+  for(const key of removed)known.delete(key);ph.qcStored=known;
+}
+export function sendQc(ph,sock,message){
+  if(ph.qcOutbox){ph.qcOutbox.push([sock,message]);return;}
+  sock.ws.send(message);
+}
+export function qcEvent(ph,action,{publish=false,retry=false}={}){
+  const work=(ph.qcQueue||Promise.resolve()).catch(()=>{}).then(async()=>{
+    const storage=storageOf(ph);
+    if(!storage){const result=await action();if(publish)await flushRoomRewards(ph);return result;}
+    await loadQc(ph);const before=capture(ph);let committed=false,retryDeadline=0;ph.qcOutbox=[];
+    try{
+      if(retry){
+        if(!pendingCombat(ph)){await save(ph);ph.qcOutbox=null;return;}
+        if(ph.qcRetry.at>Date.now()){
+          // At-least-once delivery can include a stale callback after new work.
+          await storage.transaction(txn=>txn.setAlarm(ph.qcRetry.at));ph.qcOutbox=null;return;
+        }
+        const attempt=Math.min(ph.qcRetry.attempt+1,QC_RETRY_LIMITS.maxAttempt);
+        ph.qcRetry={attempt,at:Date.now()+Math.min(QC_RETRY_LIMITS.maxMs,QC_RETRY_LIMITS.baseMs*2**attempt)};
+      }
+      const result=await action();await save(ph);committed=true;retryDeadline=ph.qcRetry?.at||0;
+      const output=ph.qcOutbox;ph.qcOutbox=null;
+      for(const [sock,message] of output)if(!sock.closed&&ph.socks?.has(sock))try{sock.ws.send(message);}catch{}
+      if(publish){await flushRoomRewards(ph);await save(ph);}
+      return result;
+    }catch(error){
+      ph.qcOutbox=null;if(!committed)restore(ph,before);
+      // A rejected storage promise may have committed. Reload authoritative
+      // rows before the next action instead of guessing from the old heap.
+      ph.qcLoaded=null;
+      // Only absorb a downstream failure after the next wake-up is durably
+      // acknowledged. Storage/scheduling failures still use platform retries.
+      if(retry&&committed&&retryDeadline>Date.now()){console.error('qc-retry-publish-pending');return;}
+      throw error;
+    }
+  });
+  ph.qcQueue=work;return work;
+}
+export function qcAlarm(ph){return qcEvent(ph,()=>{},{publish:true,retry:true});}
+// Only call for zone 53. Persist the import marker even when D1 has no row,
+// so later stale legacy snapshots cannot replace live committed room state.
+export function migrateMcv(ph){return qcEvent(ph,async()=>{if(ph.mcvImported)return;await QUAI_CANH.nap(ph);ph.mcvImported=true;});}

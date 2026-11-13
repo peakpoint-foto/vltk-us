@@ -1,0 +1,117 @@
+/*
+ * Trang phụ (đăng nhập, đăng ký, tài khoản, tin tức, bài viết, quản trị, điều khoản).
+ * Dùng chung ngôn ngữ thị giác với trang chủ: header khung đồng, nền lụa mực, nút nine-slice
+ * (đến từ reference.css + asset-overrides.css vì trang được bọc trong .reference-home).
+ * Nội dung nằm trên một tấm giấy cổ viền vàng kép — đây là chỗ DUY NHẤT dùng nền sáng.
+ *
+ * Bảng màu: mực #211103 · giấy #f1e2b6 · giấy sáng #fbf3d9 · nâu viền #a47b34 · đỏ sơn #8b1e12 · chữ #3a2410
+ */
+.reference-inner{background:none;min-height:60vh}
+
+.reference-inner .page{
+  --paper:#f1e2b6;--paper-lift:#fbf3d9;--paper-deep:#e7d39a;--line:#cdb273;
+  --ink:#3a2410;--ink-soft:#6b5636;--seal:#8b1e12;--seal-deep:#5b1a0e;--brass:#a47b34;
+  box-sizing:border-box;position:relative;
+  width:calc(100% - 32px);
+  margin:clamp(104px,11vw,132px) auto 72px;
+  padding:clamp(26px,5vw,52px);
+  min-height:0;
+  background:var(--paper);color:var(--ink);
+  border:2px solid var(--brass);
+  outline:1px solid #e9c97a;outline-offset:-9px;
+  box-shadow:0 22px 60px #0009,0 0 0 4px #211103,0 0 0 5px #6d4a1f;
+}
+.reference-inner .page.narrow{max-width:560px}
+.reference-inner .page.reading{max-width:860px}
+.reference-inner .page.admin{max-width:1280px}
+
+/* Nhãn chữ hoa phía trên tiêu đề chỉ lặp lại tên game / tên trang → bỏ. */
+.reference-inner .page .eyebrow{display:none}
+
+.reference-inner .page :is(h1,h2,h3){font-family:var(--serif);font-weight:700;color:var(--seal-deep);letter-spacing:0}
+.reference-inner .page h1{font-size:clamp(30px,4.6vw,46px);margin-bottom:26px}
+.reference-inner .page h1::after{content:'';display:block;width:72px;height:3px;margin-top:14px;background:var(--seal)}
+.reference-inner .page h2{font-size:clamp(22px,2.6vw,28px)}
+.reference-inner .page h3{font-size:20px}
+.reference-inner .page p{max-width:68ch}
+.reference-inner .page .muted{color:var(--ink-soft);font-size:14px}
+.reference-inner .page .lead{color:var(--ink-soft);font-size:clamp(17px,2vw,20px);line-height:1.6}
+.reference-inner .page a:not(.play-button):not(.outline-button){color:var(--seal)}
+.reference-inner .page a:not(.play-button):not(.outline-button):hover{color:#b3401f}
+.reference-inner .page :is(.article-content,.pagination,.narrow>p:last-child,.admin-nav) a:not(.play-button):not(.outline-button){text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* ---- Biểu mẫu ---- */
+.reference-inner .page label{font-size:14px;font-weight:600;color:#4a2f17;margin-bottom:18px}
+.reference-inner .page :is(input,textarea,select){
+  margin-top:7px;padding:12px 14px;font-size:16px;
+  background:var(--paper-lift);color:var(--ink);
+  border:1px solid #b79a5a;border-radius:2px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.reference-inner .page :is(input,textarea,select)::placeholder{color:#9a8660}
+.reference-inner .page :is(input,textarea,select):focus{outline:0;border-color:var(--seal);box-shadow:0 0 0 3px #c99b5188}
+.reference-inner .page .checkbox{font-weight:500}
+.reference-inner .page .form-error{color:#a32e25;font-size:14px;font-weight:600;min-height:0}
+.reference-inner .page .form-error:empty{display:none}
+.reference-inner .page form .play-button{min-width:200px}
+.reference-inner .narrow form .play-button{width:100%}
+.reference-inner .page .button-row{gap:12px;align-items:center}
+
+/* ---- Khối nội dung phụ (tài khoản, quản trị) ---- */
+.reference-inner .page .panel{background:#f8ecc8;border:1px solid var(--line);box-shadow:inset 0 0 0 3px #f1e2b6;padding:clamp(20px,3vw,32px)}
+.reference-inner .page .account-grid{gap:24px}
+.reference-inner .page .text-button{border:0;border-bottom:1px solid var(--brass);color:var(--ink-soft);font-size:14px}
+.reference-inner .page .text-button:hover{color:var(--seal)}
+.reference-inner .page .admin-nav{padding-bottom:18px;border-bottom:1px solid var(--line);font-size:15px}
+.reference-inner .page :is(.post-manager button,.search button){
+  background:transparent;color:var(--seal-deep);border:1px solid var(--brass);border-radius:2px;
+  padding:6px 14px;font-size:14px;transition:background .15s,color .15s;
+}
+.reference-inner .page :is(.post-manager button,.search button):hover{background:var(--seal);color:#ffedbf;border-color:var(--seal)}
+.reference-inner .page .search button{padding:0 22px}
+.reference-inner .page .post-manager article{border-color:var(--line)}
+.reference-inner .page .user-list>div{border-color:var(--line);font-size:14px}
+
+/* ---- Danh sách tin / bài viết ---- */
+.reference-inner .page .listing .news-row{padding:22px 10px;font-size:17px;border-color:var(--line);transition:background .15s}
+.reference-inner .page .listing .news-row:hover{background:#f7e9bd;color:var(--ink)}
+.reference-inner .page .news-row strong{font-weight:600;color:var(--ink)}
+.reference-inner .page .news-row .tag{color:var(--seal);font-size:12px;font-weight:700;text-transform:none;letter-spacing:.02em;width:auto;min-width:64px}
+.reference-inner .page .news-row time{color:var(--ink-soft);font-size:13px}
+.reference-inner .page .empty{color:var(--ink-soft);font-size:16px;padding:40px 0}
+.reference-inner .page .pagination{color:var(--ink-soft);font-size:15px}
+.reference-inner .page .article-image{border:2px solid var(--brass);box-shadow:0 8px 24px #3a241033}
+.reference-inner .page .article-content{font-size:clamp(17px,1.9vw,19px);line-height:1.85;color:var(--ink)}
+.reference-inner .page .article-content h2{margin-top:2em}
+.reference-inner .page.reading>a:first-child{display:inline-block;margin-bottom:18px;font-size:15px}
+
+/* ---- Hộp thoại + thông báo ---- */
+.reference-inner dialog,body:has(.reference-inner) dialog{background:#f1e2b6;color:#3a2410;border:2px solid #a47b34;outline:1px solid #e9c97a;outline-offset:-8px}
+body:has(.reference-inner) #toast{background:#211103;color:#f8dda3;border:1px solid #a47b34}
+
+@media(max-width:680px){
+  .reference-inner .page{width:calc(100% - 24px);margin-top:92px;outline-offset:-7px}
+  .reference-inner .page .listing .news-row{padding:18px 6px;font-size:16px;flex-wrap:wrap}
+  .reference-inner .page .listing .news-row strong{flex-basis:100%;order:2}
+  .reference-inner .page .listing .news-row .tag{order:1}
+  .reference-inner .page .listing .news-row time{order:1;margin-left:auto}
+  .reference-inner .page .listing .news-row>span[aria-hidden]{display:none}
+  .reference-inner .page .search{flex-direction:column}
+  .reference-inner .page .search button{padding:12px}
+}
+
+/* ---- Chi tiết bổ sung ---- */
+.reference-inner .page .post-manager .tag{font-size:12px;font-weight:700;text-transform:none;letter-spacing:.02em;color:var(--seal)}
+.reference-inner .page .user-list button{
+  background:transparent;color:var(--seal-deep);border:1px solid var(--brass);border-radius:2px;
+  padding:4px 12px;font-size:13px;margin-left:6px;transition:background .15s,color .15s;
+}
+.reference-inner .page .user-list button:hover{background:var(--seal);color:#ffedbf;border-color:var(--seal)}
+body:has(.reference-inner) .header nav a[aria-current]{color:#ffc66b;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
+/* ---- CMS: khối SEO + tải ảnh ---- */
+.reference-inner .page .seo-fields{margin:0 0 18px;padding:10px 14px;border:1px solid #c9b797;background:#f8ecc8}
+.reference-inner .page .seo-fields>summary{cursor:pointer;font-weight:600;font-size:14px;color:#4a2f17}
+.reference-inner .page .seo-fields[open]>summary{margin-bottom:10px}
+.reference-inner .page .upload-field>span{display:block;margin-top:6px;font-size:12px}
+.reference-inner .page input[type=file]{padding:8px;font-size:13px;background:#fbf3d9}

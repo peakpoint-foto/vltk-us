@@ -1,0 +1,30 @@
+{
+  "_nguon": "Bảng hàng 4 NPC Tương Dương lấy từ script PC (npcbanthattinhthao.lua, npcdoiruou.lua, npcdoidiemtk.lua, npcdoiphucduyen.lua). Giá/điểm ghi đúng theo script; riêng nguyên liệu nấu rượu bán thêm là 'web chọn' (PC không bán).",
+  "_ngay": "2026-11-12",
+  "_ghiChu": "Vật phẩm 9001–9008 là món MỚI của web (PC dùng id khác: 5118, 400, 2010–2013, 5119, 5120). Không có trong PC nên ghi rõ nguồn gốc ở item-catalog.",
+  "thao-duoc": {
+    "map": 78, "ten": "Thảo Dược Tỷ Tỷ", "script": "npcbanthattinhthao.lua",
+    "ban": [{ "k": "ms:9001", "gia": 100000 }],
+    "mua": [{ "k": "ms:9002", "gia": 100000 }]
+  },
+  "tuy-tien": {
+    "map": 78, "ten": "Túy Tiên", "script": "npcdoiruou.lua",
+    "ban": [
+      { "k": "ms:9003", "gia": 2000, "webChon": true },
+      { "k": "ms:9004", "gia": 3000, "webChon": true },
+      { "k": "ms:9005", "gia": 1000, "webChon": true }
+    ],
+    "ghep": [{
+      "id": "bau-ruou", "ra": "ms:9006", "n": 100, "ten": "100 Bầu Rượu",
+      "can": [{ "k": "ms:9003", "n": 200 }, { "k": "ms:9004", "n": 300 }, { "k": "ms:9005", "n": 100 }]
+    }]
+  },
+  "duoc-su": {
+    "map": 78, "ten": "Dược Sư Thần Bí", "script": "npcdoidiemtk.lua", "diem": "tk",
+    "doi": [{ "ra": "ms:9007", "n": 1, "diem": 500 }]
+  },
+  "nong-dan": {
+    "map": 78, "ten": "Nông Dân Đảo Đào Hoa", "script": "npcdoiphucduyen.lua", "diem": "pd",
+    "doi": [{ "ra": "ms:9008", "n": 1, "diem": 3000 }]
+  }
+}

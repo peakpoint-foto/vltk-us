@@ -1,0 +1,54 @@
+import HEAL from './thuoc-heal.json';
+import {tinhChiso} from './chiso.js';
+import {drinkState,validDrinkStream} from './drink-stream.js';
+
+// Both pulse and sort must debit pending drinks before changing stack UIDs.
+// Preserve the current web HP/MP formula here; timed native effects are separate.
+function consumeKnownDrinks(hero,entries,stats){
+  const health=hero.srv?.mau;
+  let count=0;
+  if(!Array.isArray(entries)||!entries.length)return {count,health:null};
+  if(!health||hero.srv.chet||!Number.isFinite(Number(health.hp))||Number(health.hp)<=0||!Number.isFinite(Number(health.mp)))return {count,health:null};
+  stats=stats||tinhChiso(hero);
+  const hpMax=Math.max(1,Number(stats.hpMax)||1),mpMax=Math.max(1,Number(stats.mpMax)||1);
+  for(const entry of (Array.isArray(entries)?entries:[]).slice(0,30)){
+    const uid=Number(Array.isArray(entry)?entry[0]:entry),requested=Number(Array.isArray(entry)?entry[1]??1:1);
+    if(!Number.isSafeInteger(uid)||uid<1||!Number.isSafeInteger(requested)||requested<1||requested>99)continue;
+    const item=(hero.bag||[]).find(b=>b&&Number(b.u)===uid),available=Number(item?.n);
+    if(!Number.isSafeInteger(available)||available<1)continue;
+    const effect=Object.hasOwn(HEAL.heal,item.k)?HEAL.heal[item.k]:null;
+    // Stamina has no authoritative state yet: retain those items until ported.
+    if(!effect||(!effect.hp&&!effect.mp))continue;
+    const used=Math.min(requested,available);
+    item.n=available-used;count+=used;
+    if(item.n===0)hero.bag.splice(hero.bag.indexOf(item),1);
+    if(effect.hp)health.hp=Math.min(hpMax,Math.round(Number(health.hp))+(Number(effect.hp[0])||0)*(Number(effect.hp[1])||1)*used);
+    if(effect.mp)health.mp=Math.min(mpMax,Math.round(Number(health.mp))+(Number(effect.mp[0])||0)*(Number(effect.mp[1])||1)*used);
+  }
+  if(!count)return {count,health:null};
+  return {count,health:{hp:Math.round(health.hp),hpMax,mp:Math.round(health.mp),mpMax}};
+}
+
+// [localUID, quantity, serverNonce, sequence, characterCID]. The cursor lives
+// beside inventory under the same character CAS; retired nonces stay retired.
+export function consumeDrinks(hero,entries,stats,cid){
+  let count=0,health=null;
+  const rows=Array.isArray(entries)?entries:[];
+  if(rows.length>256)return {error:'Quá nhiều lượt uống chờ đồng bộ',code:'thuoc-thu-tu'};
+  for(const row of rows){
+    if(!Array.isArray(row)||row.length!==5||!validDrinkStream(row[2])||!Number.isSafeInteger(row[3])||row[3]<1||row[4]!==cid)
+      return {error:'Dữ liệu uống thuốc đã cũ — hãy tải lại trò chơi',code:'thuoc-phien'};
+  }
+  const state=drinkState(hero,cid);
+  for(const [uid,n,stream,seq] of rows){
+    if(!state||!Object.hasOwn(state.streams,stream))continue;
+    const ack=state.streams[stream];
+    if(!Number.isSafeInteger(ack)||ack<0)continue;
+    if(seq<=ack)continue;
+    if(seq!==ack+1)return {error:'Lượt uống thuốc chưa đồng bộ đủ — hãy tải lại trò chơi',code:'thuoc-thu-tu'};
+    state.streams[stream]=seq;
+    const result=consumeKnownDrinks(hero,[[uid,n]],stats);
+    count+=result.count;health=result.health||health;
+  }
+  return {count,health};
+}

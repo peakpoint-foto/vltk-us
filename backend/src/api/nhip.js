@@ -1,0 +1,518 @@
+// Endpoint /api/nhip, /api/chat  (tách từ index.js)
+import { ghiNhip } from "../thongke.js";
+import { dropLuck, npcStateView } from "../npc-luck.js";
+import { tradeSnapshot } from "../trade-contract.js";
+import {claimRoomRewards} from '../room-rewards.js';
+import BAI from "../bai-cap.json";
+import { json, loi } from "../util.js";
+import { GH, canhBao, killCanThiet } from "../gioihan.js";
+import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
+import { thongBaoGanDay } from "../thongbao.js";
+import { docCauHinh } from "../cauhinh.js";
+import EXP_TABLE from "../exp-table.json";
+import DROPS from "../drops.json";
+import { mauQuai, quaiDaBiet } from "../mobhp.js";
+import {consumeDrinks} from '../drink.js';
+import {drinkSnapshot} from '../drink-stream.js';
+import { tinhChiso } from "../chiso.js";
+import { congLuyen, diemKyNang } from "../luyen.js";
+import { congTienDo } from "./nhiemvu.js";
+import { themMon, themMonRieng, nhanMon } from "../tui.js";
+import { groundDB } from "../dat-ben.js";
+import { chanNT } from "../nguyentu.js";
+import {activityOwner} from '../activity-schema.js';
+import { laHiem, phatRoiHiem } from "../roi-hiem.js";   // M7: thông báo toàn server khi rơi đồ hiếm
+import { roiTrangBi, roiTrangBiNguon } from "../trangbi.js";
+import { normalDropRewards, eliteDropRewards, dropItemKey } from "../drop-weighted.js";
+import { pickTaskItem } from "../task-pickup.js";
+import { roiSuKien } from "../sukien-nam.js";   // cụm 4: nguyên liệu sự kiện tháng rơi từ quái thường
+import { bossDangLam } from "../satthu-luat.js";
+import VA_DATA from "../vuot-ai.json";
+import RUONG from "../ruong.json";
+import { ZONE_RIENG, zoneNhanVat } from "../zone.js";
+
+const BAI_CAP = BAI.bai || {};   // { bãi: [cấp quái nhỏ nhất, lớn nhất] }
+
+export async function nhip(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+  // ---- nhịp (hiện diện + chat) qua Durable Object
+    const body = await request.json().catch(() => ({}));
+    const slotNhip = Number(body.o ?? 0);
+    if (!Number.isInteger(slotNhip) || slotNhip < 0 || slotNhip > 2) return loi(400, "Ô nhân vật không hợp lệ");
+    const raw=env.DB.raw;
+    const rowNhip = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slotNhip).first();
+    if (!rowNhip) return loi(409, "Chưa có nhân vật ở ô này");
+    if(!activityOwner(c,rowNhip,slotNhip))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
+    const heroNhip = JSON.parse(rowNhip.data);
+    const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false};
+    const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
+    if (!Number.isInteger(zone) || zone < 0 || zone >= 100000) return loi(400, "Bãi không hợp lệ");
+    if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");
+    // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
+    // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
+    const khoa = await biKhoa(env, nd.id);
+    if (khoa) return loi(403, "Tài khoản đang bị khoá" + (khoa.den ? " tới " + khoa.den : " vĩnh viễn") + (khoa.lyDo ? ": " + khoa.lyDo : ""), "bi-khoa");
+    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip });
+
+    // Quái đã giết (client gửi k: [[zone, mobId, lvl, kind, series, x, y], …]):
+    // bản gốc để máy chủ tính EXP/rơi đồ; bản Cloudflare tính tại đây và trả `tui`
+    // để client cập nhật (main.js: Object.assign(hero, j.tui)).
+    let tui = null;
+    let nhipBo = null;
+    let chisoDmg = null;   // dmg trung bình chiso (gửi kèm nhịp cho phòng khi có đòn quái cảnh)   // số kill/món bị máy chủ bỏ trong nhịp (bãi khác, vượt ngân sách sát thương, nhặt láo)
+    let datGui = null;   // món đang nằm trên đất ở bãi này (client vẽ; vào bãi thì gửi cả danh sách)
+    let kills = Array.isArray(body.k) ? body.k.slice(0, 200).filter(k=>Array.isArray(k)&&k.length>=7) : [];
+    // Không suy ra bãi từ kill: bãi phòng riêng chỉ do API vào phòng cấp.
+    // Nhặt đồ trên đất + uống thuốc: client gửi lên, MÁY CHỦ là bên cộng/trừ túi (từ 11/11/2026
+    // `PUT /api/nv` không còn nhận thay đổi túi nữa, nên hai đường này phải xử lý ở đây).
+    const nhat = Array.isArray(body.nhat) ? body.nhat.slice(0, 60) : [];
+    const pickupResult = { nhan: [], mat: [], day: [], vang: [] };
+    const uong = Array.isArray(body.uong) ? body.uong.slice(0, 30) : [];
+    if (zone !== zoneNhanVat(heroNhip) || body.s != null || kills.length || nhat.length || uong.length || body.bai != null || body.hp != null || body.mp != null || (Array.isArray(body.hit) && body.hit.length) || (Array.isArray(body.mcv) && body.mcv.length) || (Array.isArray(body.luyen) && body.luyen.length)) {
+      const slot = Number(body.o) | 0;
+      const row = rowNhip;
+      if (row) {
+        const hero = JSON.parse(row.data);
+        const groundClaims = [];
+        let exp = Math.max(0, Number(hero.exp) || 0);
+        let lvl = Math.max(1, Number(hero.lvl) || 1);
+        const exp0 = exp, lvl0 = lvl;
+        // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
+        const G = GH.nhip, bay = Date.now();
+        const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+        const stBoss = bossDangLam(hero);   // G4: boss của nhiệm vụ Sát thủ (nếu có)
+        const giay = srv.nk ? Math.min(G.giayToiDa, Math.max(0, (bay - srv.nk) / 1000)) : G.giayLanDau;
+        const choPhep = Math.min(200, Math.floor(G.killNen + G.killMoiGiay * giay));
+        const dacBietToiDa = Math.floor(G.dacBietNen + G.tiLeDacBiet * choPhep);
+        srv.nk = bay;
+        const soGoc = kills.length;
+        if (kills.length > choPhep) {
+          canhBao(env, nd.ten, "nhip-kill", `${kills.length} kill > ${choPhep} (cách nhịp trước ${Math.round(giay)} s)`);
+          kills = kills.slice(0, choPhep);
+        }
+        // mẫu tốc độ giết ghi SAU vòng lặp (cần biết tiền rơi trong nhịp)
+        let dacBiet = 0;
+        let vang = 0;      // tiền rơi trong nhịp này (GH.roi) — ghi kèm so_nhip để đo tuần sau
+        const baiNay = zone;   // bãi của nhịp này (body), dùng để xác thực kill
+        const need = (l) => EXP_TABLE[Math.min(Math.max(l - 1, 0), EXP_TABLE.length - 1)] || 1e9;
+        // ---- DI CHUYỂN (11/11/2026): vị trí vẫn do client gửi, nhưng máy chủ giữ mốc riêng (srv.vt)
+        // và KÉO VỀ nếu quãng đường/ thời gian vượt tốc độ tối đa (GH.diChuyen). Đổi bãi = dịch chuyển
+        // hợp lệ nên không kiểm. Trả `vt` để client đặt lại vị trí.
+        let vtKeo = null;
+        {
+          const D = GH.diChuyen, S = body.s || {}, xMoi = Number(S.x), yMoi = Number(S.y);
+          const cu = srv.vt;
+          if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
+            if (cu && Number(cu.z) === baiNay) {
+              const dt = Math.max(0.25, (Date.now() - (Number(cu.t) || 0)) / 1000);
+              const d = Math.hypot(xMoi - Number(cu.x), yMoi - Number(cu.y));
+              const toiDa = D.pxGiay * D.bien * dt + D.dungSai;
+              if (d > toiDa) {
+                const k = toiDa / d;
+                // SIẾT: không cho "đi bù" quãng đường — giữ nguyên chỗ cũ, đếm vi phạm; tái phạm nhiều thì cảnh báo nặng
+                vtKeo = { x: Math.round(Number(cu.x)), y: Math.round(Number(cu.y)) };
+                srv.vtVi = (Number(srv.vtVi) || 0) + 1;
+                if (srv.vtVi === 5) canhBao(env, nd.ten, "di-chuyen-nang", `${srv.vtVi} lần nhảy quá tốc độ trong phiên`);
+                canhBao(env, nd.ten, "di-chuyen", `nhảy ${Math.round(d)} px trong ${dt.toFixed(1)} s (tối đa ${Math.round(toiDa)}) — kéo về`);
+              }
+            }
+            srv.vt = { z: baiNay, x: vtKeo ? vtKeo.x : Math.round(xMoi), y: vtKeo ? vtKeo.y : Math.round(yMoi), t: Date.now() };
+          }
+          hero.viTri = { ...(hero.viTri || {}), z: baiNay,
+            ...(srv.vt && srv.vt.z === baiNay ? { x: srv.vt.x, y: srv.vt.y } : {}) };
+        }
+        if (!Array.isArray(hero.bag)) hero.bag = [];
+        const P = GH.pve, chiso = tinhChiso(hero);
+        chisoDmg = chiso.dmg;
+        const hpMaxNv = Math.max(1, Number(chiso.hpMax) || 1), mpMaxNv = Math.max(1, Number(chiso.mpMax) || 1);
+        // ---- MÁU / NỘI LỰC (11/11/2026): client báo % máu/nội lực mỗi nhịp. Máy chủ giữ mốc tuyệt đối
+        // trong hero.srv.mau và CHẶN HỒI ẢO (tối đa GH.hp.hoiToiDa mỗi giây); mất máu nhanh hơn
+        // GH.hp.matToiDa mỗi giây cũng bị kẹp. Khi phải sửa, trả `mau` để client đặt lại thanh máu.
+        let mauVe = null, phat = null;
+        {
+          const hpMax = hpMaxNv, mpMax = mpMaxNv;
+          const pct = (x) => Math.max(0, Math.min(100, Number(x) || 0));
+          if (body.hp != null || body.mp != null) {
+            const hpK = Math.round(pct(body.hp) / 100 * hpMax), mpK = Math.round(pct(body.mp) / 100 * mpMax);
+            const now = Date.now(), truoc = srv.mau;
+            if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
+            else if ((srv.chet || Number(truoc.hp) <= 0) && hpK > 0) {
+              // ---- HỒI SINH (11/11/2026, sửa lỗi "chết rồi về thành bị đen màn hình"): client đã đưa
+              // nhân vật về thành và đặt lại máu > 0 -> máy chủ NHẬN NGAY, bỏ trạng thái chết, không kẹp
+              // trần hồi máu và không ép hp = 0 nữa (trước đây ép 0 nên client kẹt ở trạng thái chết).
+              if (srv.chet) delete srv.chet;
+              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
+              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
+            } else {
+              const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
+              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt));
+              const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
+              let hpM = hpK, mpM = mpK, sua = false;
+              if (hpK > Number(truoc.hp) + hoi) {
+                hpM = Math.min(hpMax, Number(truoc.hp) + hoi); sua = true;
+                canhBao(env, nd.ten, "hp-ao", `hồi ${Math.round(truoc.hp)} -> ${hpK} trong ${dt.toFixed(1)} s (tối đa +${hoi})`);
+              } else if (hpK < Number(truoc.hp) - xuong) {
+                hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
+              }
+              if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
+              srv.mau = { hp: Math.round(hpM), mp: Math.round(Math.min(mpMax, mpM)), t: now };
+              // ---- CHẾT: máu về 0 -> phạt EXP MỘT LẦN (không giam hồi sinh; hồi sinh do client + nhịp sau)
+              if (hpM <= 0 && !srv.chet) {
+                srv.chet = { luc: now };
+                const mat = Math.round(need(lvl) * GH.chet.matExp);
+                exp = Math.max(0, exp - mat);
+                phat = { exp: mat };
+                canhBao(env, nd.ten, "chet", `máu 0 — phạt ${mat} EXP`);
+              }
+            }
+          }
+        }
+        // ---- RƠI XUỐNG ĐẤT (11/11/2026): món rơi KHÔNG còn cộng thẳng vào túi — máy chủ ghi vào
+        // hero.dat (mã g + toạ độ + hệ/cấp) rồi trả cho client vẽ; client nhặt thì gửi lại mã g
+        // (`nhat`) và máy chủ mới cho vào túi. Nhờ vậy mọi món trong túi đều có nguồn gốc kiểm được.
+        if (!Array.isArray(hero.dat)) hero.dat = [];
+        let datSeq = Number(hero.datSeq) || 0;
+        const hetDat = Date.now() - P.datPhut * 60000;
+        hero.dat = hero.dat.filter((d) => d && d.g && d.k && (!d.t || d.t >= hetDat));
+        const datRoi = [];                       // món rơi trong nhịp này (client vẽ ngay)
+        const themDat = (khoa, n, d, m, x, y, native) => {
+          const e = { g: "d" + (++datSeq), k: String(khoa), n: Math.max(1, Number(n) || 1), sl: Math.max(1, Number(n) || 1), z: baiNay,
+            x: Math.round(Number(x) || 0), y: Math.round(Number(y) || 0), t: Date.now() };
+          if (Array.isArray(d) && d.length) e.d = d;
+          if (m) e.m = Number(m) || 0;
+          if (native) { e.s = native.s; e.pcNative = native.pcNative; }
+          hero.dat.push(e);
+          datRoi.push(e);
+        };
+        // ---- SÁT THƯƠNG PvE DO MÁY CHỦ ƯỚC LƯỢNG (11/11/2026): trước đây client khai kill nào
+        // máy chủ tin kill đó (chỉ kẹp số kill/giây). Nay máy chủ tính sát thương nó TIN được trong
+        // nhịp = trung bình chiso.dmg × số đòn/giây × hệ số chiêu (GH.pve) và chỉ nhận số quái có
+        // TỔNG MÁU nằm trong ngân sách đó; quái vượt = "chưa chết theo số máy chủ" -> bỏ, không EXP/đồ.
+        const dmgTb = Array.isArray(chiso.dmg) ? (chiso.dmg[0] + chiso.dmg[1]) / 2 : 1;
+        const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
+        let daTieu = 0;
+        // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
+        const hits = Array.isArray(body.hit) ? body.hit.slice(0, 300) : [];
+        const coHit = hits.length > 0;
+        if (coHit) {
+          srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
+          const per = (sk, crit) => Math.max(1, Math.round(dmgTb * (sk ? GH.pvp.heSoChieu : GH.pvp.heSoThuong) * (crit ? GH.pvp.crit : 1)));
+          for (const h of hits) {
+            const id = String(Number(Array.isArray(h) ? h[0] : h) | 0);
+            if (!id || id === "0") continue;
+            const sk = Number(Array.isArray(h) ? h[1] : 0) | 0, crit = Array.isArray(h) ? Number(h[2]) : 0;
+            srv.dmg[id] = Math.min(5_000_000, (Number(srv.dmg[id]) || 0) + per(sk, crit));
+          }
+        }
+        // món rơi: khoá kho đồ client (ms:/qk:) — tui.js; drops.json sinh bởi tools/chuan-hoa/roi.mjs (tỉ lệ mỗi con theo bảng máy chủ PC)
+        const hiem = [];   // M7: món hiếm rơi trong nhịp này -> phát thông báo toàn server (1 tin/10 giây, gộp)
+        let boQuaBai = 0;
+        let boQuaMau = 0;
+        for (const k of kills) {
+          const zone = Number(k[0]) | 0;
+          // XÁC THỰC BÃI (11/11/2026): kill phải khai đúng bãi của nhịp này — client khai bãi khác
+          // (để ăn bảng rơi của bãi khác cấp) bị bỏ, không tính EXP/đồ, có cảnh báo.
+          // Nhịp thiếu bãi đã lấy bãi nhân vật phía trên; kill không được chọn thêm bãi khác.
+          if (zone !== baiNay) { boQuaBai++; continue; }
+          const mobId = String(Number(k[1]));
+          // Estimated fallback HP supports display, not authority to mint rewards.
+          if(!quaiDaBiet(mobId)) { boQuaBai++; continue; }
+          // KIỂM PHÁT HÀNH 11/11/2026: bãi có cấp quái cố định (maplist autoLevel) → cấp THẬT của con quái do máy chủ đặt; máu quái
+          // tính theo cấp thật (trước đây bị kẹp theo cấp nhân vật + 10 nên nhân vật cấp 3 hạ quái bãi cấp 95 "rẻ" và ăn bảng rơi bãi đó).
+          // EXP/rơi dùng cấp đã đối chiếu bãi, rồi mới áp giới hạn chênh cấp của web.
+          const capBai = BAI_CAP[String(zone)];
+          const lvKhai = Math.max(1, Number(k[2]) || lvl);
+          const lvThat = capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai;
+          // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
+          // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
+          const loaiThuong = Number(k[3]) || 0;
+          const lvThuong = loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai;
+          const mobLvl = Math.min(lvThuong, lvl + G.vuotCapQuai);
+          const mobLvlMau = capBai ? lvThat : mobLvl;
+          // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
+          const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
+          const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
+          if (!laBossSt && !laThuyenBai && capBai && lvThat > lvl + G.chenhCapBai) { boQuaBai++; canhBao(env, nd.ten, "nhip-bai-cao", `cấp ${lvl} đánh quái bãi ${zone} cấp ${lvThat} (> +${G.chenhCapBai})`); continue; }
+          // ---- quái phải "đủ máu" theo số máy chủ: mỗi kill tiêu máu quái (mob-hp.json) trong ngân sách
+          const mauQ = mauQuai(mobId, k[4], mobLvlMau);
+          if (daTieu + mauQ > nganSach) { boQuaMau++; continue; }
+          // ---- SÁT THƯƠNG PvE MÁY CHỦ CỘNG DỒN (11/11/2026): `hit` = từng đòn (mã quái, mã chiêu, crit).
+          // Máy chủ tự tính sát thương từng đòn từ chiso rồi cộng vào `srv.dmg[mã quái]`; kill chỉ được
+          // nhận khi sổ đó đủ máu một con. Client cũ (không gửi `hit`) đi đường kiểm `k[9]` như trước.
+          // Boss Sát thủ: máu client dựng theo mẫu boss (khác mob-hp.json) nên chỉ đòi đã đánh được một nửa
+          // máu nền (hoặc đủ theo `k[9]`) — không đòi khớp tuyệt đối, tránh oan mà vẫn cần công thật.
+          const coSo = Number((srv.dmg || {})[mobId]) || 0;
+          const dmgKhai0 = Number(k[9]) || 0;
+          const kindK = Number(k[3]) || 0;             // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ, 4 võ công
+          // 255: add_boss_damage chỉ nhân cho boss (kind 1) — máu boss coi như giảm theo hệ số
+          const bossK = kindK === 1 && chiso.bossDmg > 0 ? 1 + chiso.bossDmg / 100 : 1;
+          if (coHit) {
+            const duSt = laBossSt && (coSo >= stBoss.mau * 0.5 || dmgKhai0 >= stBoss.mau * P.dmgMin);
+            if (coSo * bossK < mauQ && !duSt) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `máy chủ mới cộng ${Math.round(coSo)}/${mauQ} — bỏ kill`); continue; }
+            srv.dmg[mobId] = Math.max(0, coSo - mauQ / bossK);
+          }
+          let kind = kindK;
+          const kindGoc = kind;
+          // ---- client mới gửi kèm m.hpMax (k[8]): lệch quá GH.pve.hpMin..hpMax so với bảng máy chủ
+          // = client đang hạ máu quái -> bỏ. Boss/sát thủ/vượt ải do máy chủ đặt máu nên miễn kiểm này.
+          const hpKhai = Number(k[8]) || 0;
+          if (kind === 0 && hpKhai > 0 && (hpKhai < mauQ * P.hpMin || hpKhai > mauQ * P.hpMax)) { boQuaMau++; continue; }
+          // ---- SÁT THƯƠNG PvE DO MÁY CHỦ TÍNH (11/11/2026): client gửi kèm `k[9]` = tổng sát thương đã đánh
+          // con đó, `k[10]` = mã chiêu (0 = đòn thường), `k[11]` = 1 nếu chí mạng. Máy chủ đối chiếu với
+          // sát thương nó tin (chiso × hệ số chiêu/crit): không đủ máu để giết hoặc khai khống quá
+          // GH.pvp.lechBoDon lần thì BỎ kill. Client cũ (không gửi) chỉ bị kiểm ngân sách như trước.
+          const dmgKhai = Number(k[9]) || 0;
+          if (!laBossSt && dmgKhai > 0) {
+            const per = Math.max(1, Math.round(dmgTb * (Number(k[10]) ? GH.pvp.heSoChieu : GH.pvp.heSoThuong) * (k[11] ? GH.pvp.crit : 1) * bossK));
+            if (dmgKhai < mauQ * P.dmgMin) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `khai ${Math.round(dmgKhai)} < máu ${mauQ} — bỏ kill`); continue; }
+            if (dmgKhai > mauQ + per * GH.pvp.lechBoDon) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `khai ${Math.round(dmgKhai)} > ${mauQ}+${per}×${GH.pvp.lechBoDon} — bỏ kill`); continue; }
+          }
+          daTieu += mauQ;
+          if (laBossSt && !hero.satThu.xong) { hero.satThu.xong = 1; hero.satThu.lucXong = Date.now(); }
+          // G5: thưởng trên thuyền Phong Lăng Độ (shuizeideath.lua: 1% ms:2015; bossdeath.lua: 2× ms:1094 + 0,5% ms:2115)
+          if (laThuyenBai) {
+            if (kindGoc === 1) {
+              hero.pld.dl = (Number(hero.pld.dl) || 0) + 1;
+              themMon(hero, "ms:1094", 2);
+              if (Math.random() < 0.005) themMon(hero, "ms:2115", 1);
+            } else if (kindGoc === 0 && Math.random() < 0.01) themMon(hero, "ms:2015", 1);
+          }
+          if (kind >= 1 && kind <= 3 && ++dacBiet > dacBietToiDa) kind = 0;
+          const mult = kind === 1 ? 6 : kind === 2 ? 2 : kind === 3 ? 8 : 1;
+          // mỗi quái = 1/killCanThiet(cấp quái) thanh EXP của cấp đó (gioihan.js GH.exp); trước đây cố định 2% = 50 quái/cấp
+          if (kind === 0) congTienDo(hero, 1);   // nhiệm vụ ngày: đếm quái thường máy chủ đã nhận
+          exp += Math.max(1, Math.round((need(mobLvl) / killCanThiet(mobLvl)) * mult));
+          while (lvl < EXP_TABLE.length && exp >= need(lvl)) { exp -= need(lvl); lvl += 1; }
+          // Rơi đồ: bảng roi-dac-biet (settings/droprate) theo bãi + id quái — rơi XUỐNG ĐẤT tại chỗ quái chết
+          const bai = DROPS[String(zone)];
+          const kx = Number(k[5]) || 0, ky = Number(k[6]) || 0;
+          const dropKind = Number(k[3]) || 0;
+          const weighted = dropKind === 0 ? normalDropRewards(zone, mobId, lvThat, k[4])
+            : dropKind === 2 && kind === 2 ? eliteDropRewards(zone, mobId, lvThat, k[4]) : null;
+          if (weighted !== null) {
+            vang += weighted.money;
+            for (const row of weighted.rows) {
+              const [genre, detail, particular] = row;
+              if (genre === 0) {
+                const tb = roiTrangBiNguon(zone, mobId, lvThat, row, dropKind === 2, dropLuck(hero, giay));
+                if (tb) themDat(tb.k, 1, tb.d, mobLvl, kx, ky, tb);
+              } else {
+                const iid = dropItemKey(genre, detail, particular);
+                if (iid) themDat(iid, 1, null, 0, kx, ky);
+              }
+            }
+          } else if (bai) {
+            const bang = (bai.m && bai.m[mobId]) || [];
+            for (const [iid, prob] of bang) if (Math.random() < prob * mult) themDat(iid, 1, null, 0, kx, ky);
+            if (kind === 2 || kind === 1) for (const [iid, prob] of (bai.e || [])) if (Math.random() < prob * 20) themDat(iid, 1, null, 0, kx, ky);
+          }
+          // Sự kiện 12 tháng (g_npcdeath.lua SKN_RoiMot): quái thường cấp ≥ 30 ở bãi cấp ≥ 50, 7%, rơi đúng một món của tháng đang mở
+          {
+            const sk = roiSuKien(env, { kind: kindGoc, mobLvl: lvThat, capBaiNho: capBai ? capBai[0] : lvThat });
+            if (sk) themDat(sk, 1, null, 0, kx, ky);
+          }
+          // Tiền rơi: PC settings/droprate/npcdroprate*.ini [Main] MoneyRate=4, MoneyScale=50.
+          // Cách engine chia lượt giữa tiền và đồ nằm trong jx_linux_y (không có trong script) nên hệ số
+          // dưới đây là web chọn — xem GH.roi và docs/CHUAN-HOA/BAO-CAO.md §6-A.
+          if (weighted === null && Math.random() < GH.roi.tiLe) {
+            vang += Math.round(mobLvl * GH.roi.heSo * (1 - GH.roi.bien + Math.random() * 2 * GH.roi.bien));
+          }
+          // Trang bị (Genre 0) theo bảng PC — tỉ lệ trong drops-tb.json, dòng xanh theo bảng client
+          if (weighted === null) {
+            const tb = roiTrangBi(zone, mobId, mobLvl);
+            if (tb) themDat(tb.k, 1, tb.d, mobLvl, kx, ky);
+          }
+          // Vượt Ải: quái ải do client sinh (m.va -> kind 4); máy chủ đếm để chuyển đợt như bản gốc
+          if (kind === 4 && hero.va && hero.va.dang && !hero.va.dang.ket && Number(hero.va.dang.bai) === zone) {
+            const D = hero.va.dang, B = VA_DATA.cap.find((x) => x.cap === D.cap);
+            if (B) {
+              D.dem = (Number(D.dem) || 0) + 1;
+              const dot = B.dot[Math.min(D.dot - 1, B.dot.length - 1)] || { kn: 0, tong: 1 };
+              if (D.dem >= (dot.tong || 1)) {
+                D.dem = 0;
+                exp += Number(dot.kn) || 0;      // kinh nghiệm mỗi đợt (award.lua)
+                D.dot = (Number(D.dot) || 1) + 1;
+                if (D.dot > B.dot.length) { D.ket = 1; D.dot = B.dot.length; }
+              }
+            }
+          }
+        }
+        // ---- NHẶT ĐỒ TRÊN ĐẤT (11/11/2026): chỉ nhận món máy chủ đã tung xuống đất cho nhân vật này
+        // (hero.dat). Trước đây client tự cộng túi nên nhặt được món không hề tồn tại.
+        let nhatOk = 0, nhatLa = 0;
+        if (nhat.length) {
+          const con = new Map(hero.dat.map((d) => [String(d && d.g), d]));
+          for (const gRaw of nhat) {
+            const g = String(gRaw == null ? "" : gRaw);
+            const d = con.get(g);
+            if (!d || !d.k) {
+              // món của người khác vứt xuống đất (cả bãi thấy): hỏi phòng
+              if (g) {
+                const raw = await groundDB(env);
+                const found = groundClaims.some(it => it.id === g) ? null : await raw.prepare("SELECT id, item FROM ground_items WHERE id = ? AND zone = ? AND expires > ?").bind(g, baiNay, Date.now()).first();
+                if (found) {
+                  const item = JSON.parse(found.item);
+                  if (pickTaskItem(hero, item) || nhanMon(hero, item)) { groundClaims.push(found); pickupResult.mat.push(g); nhatOk++; continue; }
+                  pickupResult.day.push(g); continue;
+                }
+              }
+              pickupResult.mat.push(g); nhatLa++; continue;
+            }
+            if (!pickTaskItem(hero, d) && !nhanMon(hero, { ...d, n: Math.max(1, Number(d.n) || 1) })) { pickupResult.day.push(g); continue; }
+            con.delete(g);
+            pickupResult.mat.push(g);
+            if (laHiem(d.k)) hiem.push(String(d.k));
+            nhatOk++;
+          }
+          hero.dat = [...con.values()].slice(-GH.pve.datToiDa);
+        // M7: rơi đồ hiếm -> 1 dòng toàn server (máy chủ tự phát, không tin client)
+        if (hiem.length) await phatRoiHiem(env, hero, baiNay, hiem).catch(() => {});
+        }
+        // ---- UỐNG THUỐC: máy chủ trừ đúng món trong túi nó đang giữ (client chỉ báo "uống món u")
+        const consumed=consumeDrinks(hero,uong,chiso,rowNhip.id);
+        if(consumed.error)return loi(409,consumed.error,consumed.code);
+        const uongOk=consumed.count,suaMau=!!consumed.health;
+        hero.bag = hero.bag.filter((b) => b && (b.n == null || Number(b.n) > 0));
+        hero.exp = exp;
+        hero.lvl = lvl;
+        // Never truncate already-owned items; full inventory must reject a claim.
+        if (vang > 0) hero.gold = (Number(hero.gold) || 0) + vang;
+        {   // thống kê + đồng hồ online (thongke.js): EXP nhận được tính cả phần đã đổi thành cấp
+          let expNhan = exp - exp0;
+          for (let l = lvl0; l < lvl; l++) expNhan += EXP_TABLE[Math.min(l - 1, EXP_TABLE.length - 1)] || 0;
+          ghiNhip(srv, { bay, giay, kill: kills.length, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
+        }
+        if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
+        if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
+        if (nhatLa > 0) canhBao(env, nd.ten, "nhat-la", `${nhatLa} món nhặt không có trên đất — đã bỏ`);
+        nhipBo = { bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
+        // ---- CHIÊU DÙNG MÀ CHƯA HỌC (11/11/2026): client gửi `luyen` = số lần trúng của từng chiêu.
+        // Máy chủ đối chiếu hero.skills (máy chủ giữ) — chiêu không có trong danh sách đã học thì cảnh báo.
+        let chieuLa = 0;
+        if (Array.isArray(body.luyen)) {
+          for (const e of body.luyen.slice(0, 40)) {
+            const id = String(Number(Array.isArray(e) ? e[0] : e) | 0);
+            if (!(Number((hero.skills || {})[id]) > 0)) chieuLa++;
+          }
+          if (chieuLa) canhBao(env, nd.ten, "chieu-la", `${chieuLa} chiêu dùng mà chưa học (nhịp)`);
+          // NÂNG CHIÊU do MÁY CHỦ quyết (GH.luyen.soLan lần trúng mỗi cấp, có trần + quỹ điểm)
+          const lenChieu = congLuyen(hero, body.luyen);
+          if (lenChieu > 0) {
+            nhipBo.luyen = lenChieu;
+            nhipBo.skills = hero.skills;
+            nhipBo.skPts = diemKyNang(hero).con;
+          }
+        }
+        // thuốc vừa uống: trả máu/nội lực mới để client áp ngay (không bị nhịp sau kẹp lại)
+        if (suaMau && srv.mau) {
+          mauVe = { hp: Math.round(srv.mau.hp), hpMax: hpMaxNv, mp: Math.round(srv.mau.mp), mpMax: mpMaxNv };
+          srv.mau.t = Date.now();
+        }
+        nhipBo.chieuLa = chieuLa;
+        // ---- VÒNG SÁNG (`vs` = [[mã chiêu, cấp], …]) phải là chiêu nhân vật đã học; báo chết khi
+        // máu máy chủ còn > 0 là khai ảo -> bỏ (máy chủ không ghi nhận).
+        let buffLa = 0;
+        if (Array.isArray(body.vs)) {
+          for (const e of body.vs.slice(0, 12)) {
+            const id = String(Number(Array.isArray(e) ? e[0] : e) | 0);
+            if (!(Number((hero.skills || {})[id]) > 0)) buffLa++;
+          }
+          if (buffLa) canhBao(env, nd.ten, "buff-la", `${buffLa} vòng sáng từ chiêu chưa học`);
+        }
+        nhipBo.buffLa = buffLa;
+        // BỎ (không chỉ cảnh báo) vòng sáng/bùa từ chiêu chưa học trước khi gửi cho người cùng bãi:
+        // client khác không còn thấy hiệu ứng ảo; vào đây ghi đè bản `s` sẽ phát đi.
+        if (body.s && typeof body.s === "object") {
+          const hoc = (x) => { const id = Number(x); return !Number.isFinite(id) || id <= 0 || Number((hero.skills || {})[String(id)]) > 0; };
+          if (Array.isArray(body.s.vs)) body.s = { ...body.s, vs: body.s.vs.filter((e) => hoc(Array.isArray(e) ? e[0] : e)) };
+          if (Array.isArray(body.s.bl)) body.s = { ...body.s, bl: body.s.bl.filter((x) => typeof x === "string" || hoc(x)) };
+        }
+        // ---- BÙA (`bl` = mã hiệu ứng đang bật): mã dạng số phải là chiêu nhân vật đã học
+        let buaLa = 0;
+        if (Array.isArray(body.bl)) {
+          for (const x of body.bl.slice(0, 8)) {
+            const id = Number(x);
+            if (Number.isFinite(id) && id > 0 && !(Number((hero.skills || {})[String(id)]) > 0)) buaLa++;
+          }
+          if (buaLa) canhBao(env, nd.ten, "bua-la", `${buaLa} bùa từ chiêu chưa học`);
+        }
+        nhipBo.buaLa = buaLa;
+        if (Number(body.chet) > 0 && srv.mau && Number(srv.mau.hp) > 0) {
+          canhBao(env, nd.ten, "chet-ao", `báo chết ${body.chet} lần khi máu máy chủ còn ${Math.round(srv.mau.hp)}`);
+        }
+        nhipBo.vt = vtKeo;   // null = vị trí hợp lệ; có số = client phải đặt lại vị trí
+        nhipBo.hp = mauVe;
+        if (phat) nhipBo.phat = phat;  // null = máu client báo hợp lệ; có số = máy chủ sửa (hồi ảo / tụt quá nhanh)
+        // chốt danh sách trên đất: cắt bớt món cũ, lưu lại mã kế tiếp; vào bãi thì gửi cả danh sách
+        hero.dat = hero.dat.slice(-P.datToiDa);
+        hero.datSeq = datSeq;
+        datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
+        // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
+        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length, cap: lvl, vang });
+        if (groundClaims.length) {
+          await groundDB(env);
+          const commands = mutation.commands;
+          for (const item of groundClaims) commands.push(raw.prepare("DELETE FROM ground_items WHERE id = ? AND item = ?").bind(item.id, item.item), chanNT(raw));
+        }
+        mutation.hero=hero;mutation.persist=true;
+        tui = { exp, lvl, gold: hero.gold, bag: hero.bag, ...(hero.taskPc ? { taskPc: hero.taskPc } : {}), ...(hero.npcStates ? npcStateView(hero) : {}) };
+      }
+    }
+
+  // Rương Thần Bí đang có ở bãi của người chơi (client vẽ NPC từ j.rtb — main.js applyServer)
+  let rtb = null;
+  {
+    const slotRt = Number(body.o) | 0;
+    const ds = RUONG.cho[String(zone)];
+    if (ds && ds.length) {
+      const ngayRt = new Date().toISOString().slice(0, 10);
+      const daMo = await env.DB.prepare("SELECT ma FROM ruong_tb WHERE user_id = ? AND slot = ? AND ngay = ?")
+        .bind(nd.id, slotRt, ngayRt).all();
+      const moRoi = new Set((daMo.results || []).map((r) => Number(r.ma)));
+      rtb = ds.map((p, i) => [zone * 100 + i, zone, p[0], p[1]]).filter((c) => !moRoi.has(c[0]));
+    }
+  }
+
+    const id = env.PHONG.idFromName("zone-" + zone);
+    const phong = env.PHONG.get(id);
+    const sourceIdentity=await env.DB.raw.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slotNhip).first();
+    if(!sourceIdentity||sourceIdentity.id!==rowNhip.id)return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
+    const memoKey='nhip-room:'+slotNhip+':'+rowNhip.id;
+    let roomReply=c.requestMemo?.get(memoKey);
+    if(!roomReply){const r = await phong.fetch("https://phong/nhip", {
+      method: "POST",
+      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, s: body.s, zone, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
+    });
+      if(!r.ok)throw new Error('room pulse unavailable: '+r.status);
+      roomReply=await r.json();c.requestMemo?.set(memoKey,roomReply);
+    }
+    const j = structuredClone(roomReply);
+    // quái chung / Săn Nhím: EXP do MÁY CHỦ cộng (client chỉ hiện tin) — kẹp 5.000/nhịp
+    // Transient room responses are display data, never an authority to credit.
+    delete j.qcKq;delete j.snThuong;delete j.mcvKq;
+    const claimed=await claimRoomRewards(env,nd.id,slotNhip,mutation);
+    if(claimed) {
+      const h=claimed.hero;tui={exp:h.exp,lvl:h.lvl,gold:h.gold,bag:h.bag,...(h.taskPc?{taskPc:h.taskPc}:{}),...(h.npcStates?npcStateView(h):{})};
+      if(claimed.output.qcKq) j.qcKq=claimed.output.qcKq;
+      if(claimed.output.mcvKq) j.mcvKq=claimed.output.mcvKq;
+      if(claimed.output.snThuong) j.snThuong=claimed.output.snThuong.events.map(event=>({...event,len:0,mon:[],bai:37,tenBai:'Săn Nhím'}));
+    }
+    // ghim của quản trị: chỉ gửi khi mã khác mã client đang có (net.js ghId); bỏ ghim = mã mới với t rỗng
+    const gh = await docCauHinh(env, "ghim");
+    const ghOut = gh && gh.id && gh.id !== (Number(body.gh) || 0) ? { gh: { id: gh.id, t: gh.t || "" } } : {};
+    const {hero:current,gd} = await tradeSnapshot(env,nd.id,slotNhip);
+    if (current && (gd.id || body.tradeId)) tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
+    return json({ ...j, gd, drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+}
+
+export async function chat(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    const body = await request.json().catch(() => ({}));
+    const zone = Number(body.zone ?? 0) | 0;
+    const phong = env.PHONG.get(env.PHONG.idFromName("zone-" + zone));
+    const r = await phong.fetch("https://phong/chat", {
+      method: "POST",
+      body: JSON.stringify({ ten: nd.ten, ch: String(body.ch || "").slice(0, 20), chu: String(body.t || "").slice(0, 200), zone }),
+    });
+    return json(await r.json());
+}

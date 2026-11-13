@@ -1,0 +1,79 @@
+// Endpoint /api/tu-lam  (tách từ index.js)
+import { json, loi, mo } from "../util.js";
+import DA_TAU from "../da-tau.json";
+
+export async function tuLam(c) {
+  const { request, env, url, p, goc, phuong, nd } = c;
+    // Tự làm nhiệm vụ ngày — Trợ Thủ "Nhiệm vụ ngày" (net.js tuLam(o,b): {viec: "mo" | "dt" | "st"}).
+    // Client đọc {nv, tin, tiep: "danh"|"cho"|"tui"|"het"|"dung"|"lai", ly, giay} rồi tự đi đánh.
+    const body = await request.json().catch(() => ({}));
+    const viec = String(body.viec || "mo");
+    const slot = Number(body.o) | 0;
+    const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+    if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+    const hero = JSON.parse(row.data);
+    const ngay = new Date().toISOString().slice(0, 10);
+    const GIA = { dt: 10, st: 5 };
+    const luuHero = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
+      .bind(JSON.stringify(hero), nd.id, slot).run();
+    const tl = () => {
+      const t = hero.tl && hero.tl.ngay === ngay ? hero.tl : { ngay, dt: 0, st: 0 };
+      t.gia = t.gia || { ...GIA };
+      hero.tl = t;
+      return t;
+    };
+
+    if (viec === "mo") {
+      const loai = String(body.loai || "dt") === "st" ? "st" : "dt";
+      const t = tl();
+      if (t[loai]) return json({ nv: hero, msg: "Hôm nay đã mở khoá rồi" });
+      const gia = Number(GIA[loai]);
+      if ((Number(hero.xu) || 0) < gia) return loi(409, `Cần ${gia} Xu để mở khoá (trên người có ${Number(hero.xu) || 0} Xu)`);
+      hero.xu = (Number(hero.xu) || 0) - gia;
+      t[loai] = 1;
+      await luuHero();
+      await env.DB.prepare(
+        "INSERT INTO tu_lam (user_id, slot, ngay, loai, gia, luc) VALUES (?,?,?,?,?,datetime('now')) " +
+        "ON CONFLICT(user_id, slot, loai, ngay) DO UPDATE SET gia = excluded.gia, luc = datetime('now')")
+        .bind(nd.id, slot, ngay, loai, gia).run();
+      return json({ nv: hero, msg: `Đã mở khoá ${loai === "st" ? "tự săn Boss Sát thủ" : "tự làm Dã Tẩu"} (−${gia} Xu)` });
+    }
+
+    if (viec === "dt") {
+      if (!tl().dt) return json({ nv: hero, tiep: "dung", ly: "chưa mở khoá tự làm Dã Tẩu hôm nay" });
+      const bag = Array.isArray(hero.bag) ? hero.bag : [];
+      if (bag.length >= 110) return json({ nv: hero, tiep: "tui", ly: "hành trang gần đầy", tin: ["Trợ Thủ: hành trang sắp đầy"] });
+      const dem = await env.DB.prepare("SELECT COUNT(*) AS n FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 2")
+        .bind(nd.id, slot, ngay).first();
+      const daTra = (dem && dem.n) || 0;
+      if (daTra >= 50) return json({ nv: hero, tiep: "het", ly: "hôm nay đã trả đủ 50 nhiệm vụ Dã Tẩu" });
+      const dang = await env.DB.prepare("SELECT id, id_nv, loai, ten FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 1 ORDER BY id LIMIT 1")
+        .bind(nd.id, slot, ngay).first();
+      if (dang) {
+        return json({ nv: hero, tiep: "danh", nvDt: { khoa: dang.id, id: dang.id_nv, loai: dang.loai, ten: dang.ten },
+                      tin: [`Trợ Thủ: làm nhiệm vụ Dã Tẩu ${dang.ten} (đã trả ${daTra}/50 hôm nay)`] });
+      }
+      // chưa có nhiệm vụ đang làm: nhận hộ một nhiệm vụ như /api/da-tau viec "nhan"
+      const lvl = Math.max(1, Number(hero.lvl) || 1);
+      let bac = DA_TAU.bac[0];
+      for (const b of DA_TAU.bac) if (lvl >= b[0]) bac = b;
+      const link = bac[1] + Math.floor(Math.random() * (bac[2] - bac[1] + 1));
+      const loai = Object.keys(DA_TAU.nv)[Math.floor(Math.random() * 6)];
+      const pool = DA_TAU.nv[loai].filter((q) => (q.r[Math.min(link - 1, 19)] || 0) > 0);
+      if (!pool.length) return json({ nv: hero, tiep: "het", ly: "không có nhiệm vụ phù hợp cấp" });
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      const r = await env.DB.prepare(
+        "INSERT INTO da_tau (user_id, slot, id_nv, loai, ten, link, ngay, trang_thai, tao_luc) VALUES (?,?,?,?,?,?,?,1,datetime('now'))")
+        .bind(nd.id, slot, q.id, Number(loai), String(q.ten || ("Nhiệm vụ " + q.id)), link, ngay).run();
+      const khoa = (r.meta && r.meta.last_row_id) || null;
+      return json({ nv: hero, tiep: "danh", nvDt: { khoa, id: q.id, loai: Number(loai), ten: q.ten },
+                    tin: [`Trợ Thủ: đã nhận nhiệm vụ Dã Tẩu ${q.ten || q.id} (đã trả ${daTra}/50 hôm nay)`] });
+    }
+
+    if (viec === "st") {
+      if (!tl().st) return json({ nv: hero, tiep: "dung", ly: "chưa mở khoá tự săn Boss Sát thủ hôm nay" });
+      return json({ nv: hero, tiep: "het", ly: "Nhiếp Thí Trần (Boss Sát thủ) chưa có trên bản Cloudflare" });
+    }
+
+    return loi(400, "viec chưa hỗ trợ: " + viec);
+}

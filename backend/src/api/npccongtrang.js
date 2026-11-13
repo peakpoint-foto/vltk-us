@@ -1,0 +1,191 @@
+// /api/npc-cong-trang — cụm 3 (12/11/2026): hai NPC hoạt động hằng ngày ở Tương Dương
+//   tin-su   Công Trạng Quan (tpl 373, npctinsu.lua): điểm Tín Sứ (hero.tinSu, PC task 1205) — đổi Võ Lâm Mật Tịch / Tẩy Tủy Kinh (400 điểm/cái) lấy điểm;
+//            đổi điểm lấy Thiên Kỳ Thảo (400) / Hoàng Phượng Nhất Ngọc (600) / Càn Khôn Nhất Thạch (6000) / Càn Khôn Liên Hoa (10000), mỗi lần 1 hoặc 2 cái;
+//            ghép Bàn Cổ Thạch = 20 Nhất Thạch + 10 Liên Hoa. => nguồn nguyên liệu cho Thợ Kim Hoàng / Thợ Rèn Vô Song (cụm 1-2).
+//   cot-co   Cột Cờ (tpl 1866, chaoco.lua): Chào Cờ (trước 12h) / Hạ Cờ (sau 18h) — trả lời đúng 5 câu điền lời bài hát, +20 điểm Năng Động và 200.000 EXP mỗi lần;
+//            mốc 50 / 100 điểm Năng Động nhận 300.000 EXP + 2 / 3 Tiền Đồng (hero.xu). Giờ theo giờ Việt Nam (máy chủ).
+//            Chưa làm: 5 Dã Tẩu Chi Bảo (web chưa có vật phẩm này), Bách Chân Đơn Tiêu Dao (hệ chưa có).
+// Mọi con số do MÁY CHỦ quyết; hero.tinSu / hero.cotCo là trường máy chủ giữ (nv.js bỏ qua giá trị client gửi lên).
+import { SO_O, json, loi } from "../util.js";
+import { conCho } from "../luoi.js";
+import { themMon } from "../tui.js";
+import { congExp } from "../thuong.js";
+import { ymdVN, gioVN } from "../gio.js";
+import { coMon, truMon } from "./npchang.js";
+
+export const TIN_SU = {
+  moiVatPham: 400,                                    // điểm / vật phẩm đổi vào
+  nhan: { "ms:26": "Võ Lâm Mật Tịch", "ms:22": "Tẩy Tủy Kinh", "ms:127": "Phụng Nguyệt Quả Dung", "ms:128": "Cống Nguyệt Phù Dung" },
+  hang: [
+    { id: "thienky", k: "ms:9106", ten: "Thiên Kỳ Thảo", gia: 400 },
+    { id: "hoangphuong", k: "ms:9108", ten: "Hoàng Phượng Nhất Ngọc", gia: 600 },
+    { id: "nhatthach", k: "ms:9104", ten: "Càn Khôn Nhất Thạch", gia: 6000 },
+    { id: "lienhoa", k: "ms:9103", ten: "Càn Khôn Liên Hoa", gia: 10000 },
+  ],
+  banCo: { k: "ms:9105", ten: "Bàn Cổ Thạch", nhatThach: 20, lienHoa: 10 },
+};
+export const CO = {
+  chaoTruoc: 12, haSau: 18, exp: 200000, so: 5,
+  moc: { 50: { exp: 300000, xu: 2 }, 100: { exp: 300000, xu: 3 } },
+  // (đáp án đúng luôn là phương án đầu của bảng PC; máy chủ xáo trộn khi hỏi)
+  cau: [
+    ["Đoàn quân Việt Nam đi, chung lòng", "", ["cứu quốc", "dựng nước", "giữ nước", "chiến đấu"]],
+    ["Cờ in máu chiến thắng", "hồn nước", ["mang", "vang", "giữ", "rạng"]],
+    ["Súng ngoài xa chen khúc", "", ["quân hành ca", "khải hoàn ca", "chiến thắng ca", "tiến quân ca"]],
+    ["Vì", "chiến đấu không ngừng", ["nhân dân", "non sông", "tổ quốc", "đồng bào"]],
+    ["Nước non Việt Nam ta", "", ["vững bền", "bền vững", "vững vàng", "muôn năm"]],
+  ],
+};
+const luu = (env, nd, slot, hero) => env.DB.prepare(
+  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
+).bind(JSON.stringify(hero), nd.id, slot).run();
+const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
+
+// Năng Động hôm nay: đặt lại khi sang ngày (giờ VN). Trả hero.cotCo đã chuẩn hoá.
+export function cotCoHomNay(hero, ngay = ymdVN()) {
+  const c = hero.cotCo && typeof hero.cotCo === "object" ? hero.cotCo : (hero.cotCo = {});
+  if (c.ngay !== ngay) { c.ngay = ngay; c.chao = 0; c.ha = 0; c.diem = 0; c.n50 = 0; c.n100 = 0; delete c.quiz; }
+  c.tich = Math.max(0, Number(c.tich) || 0); c.diem = Math.max(0, Number(c.diem) || 0);
+  return c;
+}
+// cộng điểm Năng Động từ nơi khác (Dã Tẩu +1, Sát Thủ +2 — PC chaoco.lua)
+export function congNangDong(hero, n, ngay = ymdVN()) { const c = cotCoHomNay(hero, ngay); c.diem += n; return c.diem; }
+
+export async function npcCongTrang(c) {
+  const { request, env, nd } = c;
+  const body = await request.json().catch(() => ({}));
+  const slot = Number(body.o) | 0;
+  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const npcK = String(body.npc || "");
+  const viec = String(body.viec || "ds");
+  const bag = () => hero.bag || (hero.bag = []);
+  const diemTS = () => Math.max(0, Number(hero.tinSu) || 0);
+
+  // ================= Công Trạng Quan =================
+  if (npcK === "tin-su") {
+    const tra = (msg, extra = {}) => json({ ok: true, msg, tinSu: diemTS(), nv: { bag: hero.bag, tinSu: hero.tinSu }, ...extra });
+    if (viec === "ds") {
+      const dem = {};
+      for (const k of Object.keys(TIN_SU.nhan)) dem[k] = coMon(hero, k);
+      for (const h of TIN_SU.hang) dem[h.k] = coMon(hero, h.k);
+      dem[TIN_SU.banCo.k] = coMon(hero, TIN_SU.banCo.k);
+      return json({ tinSu: diemTS(), hang: TIN_SU.hang, banCo: TIN_SU.banCo, nhan: TIN_SU.nhan, moi: TIN_SU.moiVatPham, dem });
+    }
+    if (viec === "mua") {
+      const h = TIN_SU.hang.find((x) => x.id === String(body.id || ""));
+      const n = Number(body.n) | 0;
+      if (!h) return loi(400, "NPC không bán món này");
+      if (n !== 1 && n !== 2) return loi(400, "Mỗi lần đổi 1 hoặc 2 cái");
+      const tong = h.gia * n;
+      if (diemTS() < tong) return loi(409, `Ngươi không đủ điểm Tín Sứ! Cần ${nf(tong)} điểm để đổi ${n} ${h.ten}.`, "thieu-diem");
+      if (!conCho(bag(), h.k) && !coMon(hero, h.k)) return loi(409, `Hành trang của ngươi cần tối thiểu 1 ô trống!`, "het-o");
+      hero.tinSu = diemTS() - tong;
+      themMon(hero, h.k, n);
+      await luu(env, nd, slot, hero);
+      return tra(`Đổi thành công ${n} ${h.ten}!`, { nhan: { k: h.k, ten: h.ten, n } });
+    }
+    if (viec === "doi-vat") {   // đổi vật phẩm lấy điểm: body.k = khoá, body.n = số lượng (0/thiếu = tất cả)
+      const k = String(body.k || "");
+      if (!TIN_SU.nhan[k]) return loi(409, "Vật phẩm không hợp lệ! Ta chỉ nhận Võ Lâm Mật Tịch, Tẩy Tủy Kinh, Cống Nguyệt Phù Dung và Phụng Nguyệt Quả Dung.");
+      const co = coMon(hero, k);
+      const n = Math.min(co, Number(body.n) > 0 ? Number(body.n) | 0 : co);
+      if (n < 1) return loi(409, "Trong hành trang không có vật phẩm này", "khong-co-mon");
+      truMon(hero, k, n);
+      hero.tinSu = diemTS() + n * TIN_SU.moiVatPham;
+      await luu(env, nd, slot, hero);
+      return tra(`Giao dịch thành công! Bạn nhận được ${nf(n * TIN_SU.moiVatPham)} điểm Tín Sứ.`);
+    }
+    if (viec === "ban-co") {
+      const b = TIN_SU.banCo, nt = TIN_SU.hang.find((x) => x.id === "nhatthach").k, lh = TIN_SU.hang.find((x) => x.id === "lienhoa").k;
+      if (coMon(hero, nt) < b.nhatThach || coMon(hero, lh) < b.lienHoa) {
+        return loi(409, `Số lượng không đúng! Cần ${b.nhatThach} Càn Khôn Nhất Thạch (đang có ${coMon(hero, nt)}) và ${b.lienHoa} Càn Khôn Liên Hoa (đang có ${coMon(hero, lh)}).`, "thieu-nguyen-lieu");
+      }
+      truMon(hero, nt, b.nhatThach); truMon(hero, lh, b.lienHoa);
+      themMon(hero, b.k, 1);
+      await luu(env, nd, slot, hero);
+      return tra("Chế tạo thành công 1 Bàn Cổ Thạch!", { nhan: { k: b.k, ten: b.ten, n: 1 } });
+    }
+    return loi(400, "việc chưa hỗ trợ: " + viec);
+  }
+
+  // ================= Cột Cờ =================
+  if (npcK === "cot-co") {
+    const co = cotCoHomNay(hero);
+    const gio = env.TEST_MODE === "1" && Number.isInteger(body.gio) ? body.gio : gioVN();   // body.gio chỉ nhận ở staging/local (bộ test) — như tongkim.js body.test
+    const tra = (msg, extra = {}) => json({ ok: true, msg, ...trangThai(), nv: { bag: hero.bag, xu: hero.xu, exp: hero.exp, lvl: hero.lvl, cotCo: hero.cotCo }, ...extra });
+    const trangThai = () => ({ tich: co.tich, diem: co.diem, chao: co.chao, ha: co.ha, n50: co.n50, n100: co.n100, gio });
+    const dieuKien = (loai) => {   // loai 1 = Chào Cờ, 2 = Hạ Cờ
+      if (loai === 2) {
+        if (gio < CO.haSau) return "Chưa đến giờ Hạ Cờ! Nghi thức chỉ được thực hiện sau 18h00 tối.";
+        if (co.ha === 1) return "Tối nay ngươi đã thực hiện Hạ Cờ rồi, nghỉ ngơi sớm đi!";
+      } else {
+        if (gio >= CO.chaoTruoc) return "Đã quá giờ Chào Cờ! Nghi thức chỉ diễn ra trước 12h00 trưa mỗi ngày.";
+        if (co.chao === 1) return "Sáng nay ngươi đã thực hiện Chào Cờ rồi, hãy quay lại Hạ Cờ vào chiều tối.";
+      }
+      return "";
+    };
+    const hoi = (rnd = Math.random) => {   // câu hỏi hiện tại co.quiz = { loai, n, dap }
+      const q = co.quiz, cau = CO.cau[q.n - 1];
+      const thuTu = [0, 1, 2, 3];
+      for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [thuTu[i], thuTu[j]] = [thuTu[j], thuTu[i]]; }
+      q.dap = thuTu.indexOf(0);   // vị trí hiển thị của đáp án đúng
+      return { cau: cau[0], sau: cau[1], dsp: thuTu.map((i) => cau[2][i]), n: q.n, tong: CO.cau.length, loai: q.loai };
+    };
+    if (viec === "ds") return json({ ...trangThai(), moc: CO.moc, exp: CO.exp, dangHoi: !!co.quiz, ...(co.quiz ? { hoi: { n: co.quiz.n, loai: co.quiz.loai } } : {}) });
+    if (viec === "bat-dau") {
+      const loai = Number(body.loai) === 2 ? 2 : 1;
+      const e = dieuKien(loai);
+      if (e) return loi(409, e);
+      co.quiz = { loai, n: 1, dap: 0 };
+      const q = hoi();
+      await luu(env, nd, slot, hero);
+      return json({ ok: true, hoi: q, ...trangThai() });
+    }
+    if (viec === "tra-loi") {
+      const q = co.quiz;
+      if (!q) return loi(409, "Chưa bắt đầu nghi thức");
+      const k = Number(body.k) | 0;
+      if (k !== q.dap) {
+        delete co.quiz;
+        await luu(env, nd, slot, hero);
+        return json({ ok: true, sai: true, msg: `Sai rồi! Ngươi đã trả lời sai câu ${q.n}/${CO.cau.length}. Nghi thức ${q.loai === 2 ? "Hạ Cờ" : "Chào Cờ"} thất bại, phải làm lại từ câu 1.`, ...trangThai() });
+      }
+      if (q.n < CO.cau.length) {
+        q.n += 1;
+        const h = hoi();
+        await luu(env, nd, slot, hero);
+        return json({ ok: true, dung: true, hoi: h, ...trangThai() });
+      }
+      // đủ 5 câu -> trao thưởng (kiểm lại điều kiện giờ/ngày như PC cc_hoan_thanh)
+      const loai = q.loai;
+      delete co.quiz;
+      const e = dieuKien(loai);
+      if (e) { await luu(env, nd, slot, hero); return loi(409, e); }
+      co.diem += 20;
+      let dayCount = co.tich;
+      if (co.chao === 0 && co.ha === 0) { dayCount += 1; if (dayCount > 7) dayCount = 1; co.tich = dayCount; }
+      congExp(hero, CO.exp);
+      if (loai === 2) co.ha = 1; else co.chao = 1;
+      await luu(env, nd, slot, hero);
+      return tra(`Ngươi đã trả lời đúng cả ${CO.cau.length} câu, hoàn thành nghi thức ${loai === 2 ? "Hạ Cờ" : "Chào Cờ"}! Năng động +20. Ngày tham gia công dồn thứ ${dayCount}. Nhận ${nf(CO.exp)} EXP.`, { xong: true, loai });
+    }
+    if (viec === "bo-do") { delete co.quiz; await luu(env, nd, slot, hero); return json({ ok: true, ...trangThai() }); }
+    if (viec === "nhan-moc") {
+      const moc = Number(body.moc) | 0, cf = CO.moc[moc];
+      if (!cf) return loi(400, "Mốc không có");
+      const cuaMoc = moc === 50 ? "n50" : "n100";
+      if (co.diem < moc) return loi(409, `Ngươi chưa tích đủ ${moc} điểm Năng Động! Hãy làm thêm Dã Tẩu hoặc Sát thủ để tích lũy.`, "thieu-diem");
+      if (co[cuaMoc] === 1) return loi(409, `Ngươi đã nhận phần thưởng Năng Động mốc ${moc} điểm của hôm nay rồi!`);
+      co[cuaMoc] = 1;
+      congExp(hero, cf.exp);
+      hero.xu = Math.max(0, Number(hero.xu) || 0) + cf.xu;
+      await luu(env, nd, slot, hero);
+      return tra(`Nhận thưởng Năng Động thành công! Bạn nhận được ${nf(cf.exp)} EXP và ${cf.xu} Tiền Đồng.`);
+    }
+    return loi(400, "việc chưa hỗ trợ: " + viec);
+  }
+  return loi(400, "NPC không có hệ này");
+}

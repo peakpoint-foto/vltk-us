@@ -1,0 +1,199 @@
+/* Pixel coordinates measured in the 1600 × 900 PC game viewport.
+   Keep the desktop controls in their existing DOM so the same input handlers
+   and game state drive both layouts. */
+@media (min-width: 1024px) {
+  body:not(.dt) #jxhud .jx-top,
+  body:not(.dt) #jxhud .jx-bot {
+    background-image: none !important;
+    pointer-events: none;
+  }
+
+  body:not(.dt) #jxhud .jx-top::before {
+    content: "";
+    position: absolute;
+    left: 104px;
+    top: 0;
+    width: 816px;
+    height: 26px;
+    background: url("../../assets/ui/hud/pc/top-frame.png") 0 0 / 816px 100px no-repeat;
+  }
+
+  body:not(.dt) #jxhud .jx-logo { left: max(-273px, calc((1024px - 100vw) / 2 + 12px)) !important; }
+  body:not(.dt) #jxhud .jx-lv { left: 182px !important; color: #7bff57; }
+  body:not(.dt) #jxhud .jx-rank { left: 859px !important; color: #7bff57; }
+
+  body:not(.dt) #jxhud .jx-bar {
+    top: 1px !important;
+    width: 136.5px !important;
+    height: 10px !important;
+    overflow: visible;
+  }
+  body:not(.dt) #jxhud .jx-bar.stamina { left: 228.5px !important; }
+  body:not(.dt) #jxhud .jx-bar.life { left: 371px !important; }
+  body:not(.dt) #jxhud .jx-bar.mana { left: 513.5px !important; }
+  body:not(.dt) #jxhud .jx-bar.exp { left: 656px !important; }
+  body:not(.dt) #jxhud .jx-bar i { width: var(--pc-fill) !important; background-size: 136.5px 10px !important; background-repeat: no-repeat !important; }
+  body:not(.dt) #jxhud .jx-bar.stamina i { background-image: url("../../assets/ui/hud/pc/top-stamina.png") !important; }
+  body:not(.dt) #jxhud .jx-bar.life i { background-image: url("../../assets/ui/hud/pc/top-life.png") !important; }
+  body:not(.dt) #jxhud .jx-bar.mana i { background-image: url("../../assets/ui/hud/pc/top-mana.png") !important; }
+  body:not(.dt) #jxhud .jx-bar.exp i { background-image: url("../../assets/ui/hud/pc/top-exp.png") !important; }
+  body:not(.dt) #jxhud .jx-bar span { top: 13px; bottom: auto; }
+
+  body:not(.dt) #jxhud .jx-bot::before {
+    content: "";
+    position: absolute;
+    left: 114px;
+    bottom: 0;
+    width: 797px;
+    height: 58px;
+    background: url("../../assets/ui/hud/pc/bottom.png") no-repeat;
+  }
+
+  body:not(.dt) #jxhud .jx-bot [data-slot] {
+    left: calc(162px + var(--pc-slot) * 38px) !important;
+    top: 52px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  body:not(.dt) #jxhud .jx-bot [data-slot="0"] { --pc-slot: 0; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="1"] { --pc-slot: 1; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="2"] { --pc-slot: 2; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="3"] { --pc-slot: 3; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="4"] { --pc-slot: 4; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="5"] { --pc-slot: 5; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="6"] { --pc-slot: 6; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="7"] { --pc-slot: 7; }
+  body:not(.dt) #jxhud .jx-bot [data-slot="8"] { --pc-slot: 8; }
+  body:not(.dt) #jxhud .jx-bot .jx-skill {
+    top: 47px !important;
+    width: 38px !important;
+    height: 39px !important;
+  }
+  body:not(.dt) #jxhud .jx-bot [data-skill="left"] { left: 795px !important; }
+  body:not(.dt) #jxhud .jx-bot [data-skill="right"] { left: 832px !important; }
+
+  body:not(.dt) #jxhud .jx-bot .jx-inback {
+    left: 180px !important; top: 27px !important; width: 304px !important;
+    height: 24px !important;
+    background-image: url("../../assets/ui/hud/pc/chat-input.png") !important;
+  }
+  body:not(.dt) #jxhud .jx-bot .jx-input { left: 205px !important; top: 30px !important; width: 232px !important; }
+  body:not(.dt) #jxhud .jx-bot .jx-chbtn { left: 182px !important; top: 29px !important; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Face"] { left: 439px !important; top: 29px !important; }
+  body:not(.dt) #jxhud .jx-bot [data-k="SendBtn"] {
+    left: 461px !important; top: 29px !important;
+    background-image: url("../../assets/ui/hud/pc/send.png") !important;
+  }
+  body:not(.dt) #jxhud .jx-bot .jx-pc-sprite {
+    background-image: var(--pc-button-image) !important;
+    background-size: var(--pc-button-size) !important;
+    background-position-x: var(--pc-button-frame) !important;
+  }
+
+  body:not(.dt) #jxhud .jx-bot :is([data-k="Status"], [data-k="Items"], [data-k="ItemEx"], [data-k="Skills"], [data-k="Task"], [data-k="Friend"], [data-k="Team"], [data-k="Faction"], [data-k="ChatRoom"], [data-k="Options"]) {
+    left: calc(522px + var(--pc-button) * 25px) !important;
+    top: 62px !important;
+    transform: scale(0.86);
+    transform-origin: top left;
+  }
+  body:not(.dt) #jxhud .jx-bot [data-k="Status"] { --pc-button: 0; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Items"] { --pc-button: 1; }
+  body:not(.dt) #jxhud .jx-bot [data-k="ItemEx"] { --pc-button: 2; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Skills"] { --pc-button: 3; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Task"] { --pc-button: 4; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Friend"] { --pc-button: 5; }
+  body:not(.dt) #jxhud .jx-bot [data-k="ChatRoom"] { --pc-button: 6; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Faction"] { --pc-button: 7; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Team"] { --pc-button: 8; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Options"] { --pc-button: 9; }
+
+  body:not(.dt) #jxhud .jx-bot :is([data-k="Sit"], [data-k="ChoTroi"], [data-k="Horse"], [data-k="Exchange"], [data-k="Rec"], [data-k="PK"]) {
+    left: calc(552px + var(--pc-action) * 31px) !important;
+    top: 29px !important;
+    transform: scale(0.84);
+    transform-origin: top left;
+  }
+  body:not(.dt) #jxhud .jx-bot [data-k="Sit"] { --pc-action: 0; }
+  body:not(.dt) #jxhud .jx-bot [data-k="ChoTroi"] { --pc-action: 1; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Horse"] { --pc-action: 2; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Exchange"] { --pc-action: 3; }
+  body:not(.dt) #jxhud .jx-bot [data-k="Rec"] { --pc-action: 4; }
+  body:not(.dt) #jxhud .jx-bot [data-k="PK"] { --pc-action: 5; }
+
+  body:not(.dt) #jxhud .jx-bot [data-k="Market"] {
+    left: auto !important;
+    right: calc((1024px - 100vw) / 2 + 134px);
+    top: calc(109px - 100vh) !important;
+    transform: scale(0.56, 0.875);
+    transform-origin: top right;
+    background-image: url("../../assets/ui/hud/pc/market-button.png") !important;
+  }
+  body:not(.dt) #jxhud .jx-bot .jx-tinic,
+  body:not(.dt) #jxhud .jx-bot .jx-moip { translate: 0 23px; }
+  body:not(.dt) #jxhud .jx-mm,
+  body:not(.dt) #jxhud .jx-mm-pos,
+  body:not(.dt) #jxhud .jx-mm-input,
+  body:not(.dt) #jxhud .jx-mmbtn,
+  body:not(.dt) #jxhud .jx-auto { translate: 0 14px; }
+  body:not(.dt) #jxhud .jx-chatbox :is(.jx-sys, [data-c^="sys"]) { translate: 0 86px; }
+  body:not(.dt) #jxhud .jx-chat { width: 288px !important; translate: 0 -2px; }
+  body:not(.dt) #jxhud .jx-sys { width: 287px !important; }
+  body:not(.dt) #jxhud .jx-mmbox:not(.jx-mm-big) {
+    background: url("../../assets/ui/hud/pc/minimap.png") right 15px no-repeat;
+  }
+  body:not(.dt) #jxhud .jx-mmbox > :is(.jx-lpbtn, .jx-ttbtn, .jx-hdbtn, .jx-display) {
+    left: auto !important;
+    right: 143px;
+  }
+  body:not(.dt) #jxhud .jx-mmbox > .jx-lpbtn { top: 65px !important; }
+  body:not(.dt) #jxhud .jx-mmbox > .jx-ttbtn { top: 92px !important; }
+  body:not(.dt) #jxhud .jx-mmbox > .jx-hdbtn { top: 119px !important; right: 142px; }
+  body:not(.dt) #jxhud .jx-mmbox > .jx-display { top: 147px !important; }
+  body:not(.dt) #jxhud .jx-mm-big > :is(.jx-lpbtn, .jx-ttbtn, .jx-hdbtn, .jx-display),
+  body:not(.dt) #jxhud:has(.jx-mm-big) .jx-bot [data-k="Market"] { translate: -128px 0; }
+
+  body:not(.dt) #jxwin .jw[data-pc-window] { transform-origin: top left; scale: var(--pc-window-scale); }
+  body:not(.dt) #jxwin .jw[data-win="status"] { background-image: url("../../assets/ui/hud/pc/status.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="items"] { background-image: url("../../assets/ui/hud/pc/items.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="skills"] { background-image: url("../../assets/ui/hud/pc/skills.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="team"] { background-image: url("../../assets/ui/hud/pc/team.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="faction"] { background-image: url("../../assets/ui/hud/pc/faction.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="market"] { background-image: url("../../assets/ui/hud/pc/market.png") !important; }
+  body:not(.dt) #jxwin .jw[data-win="system"] { height: 181px !important; }
+
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="ItemBox"] {
+    left: 26.26px !important;
+    top: 48.64px !important;
+    scale: 0.972727 1.131265;
+    transform-origin: top left;
+  }
+  body:not(.dt) #jxwin [data-win="items"] > :is([data-n="Money"], [data-n="MoneyIcon"]) { top: 386px !important; }
+  body:not(.dt) #jxwin [data-win="items"] > :is([data-n="GoldCoin"], [data-n="Energy"], [data-n="EnergyIcon"]) {
+    top: 386px !important;
+    translate: 48px 0;
+  }
+  body:not(.dt) #jxwin [data-win="items"] > :is([data-n="MakeAdvBtn"], [data-n="MarkPriceBtn"], [data-n="MakeStallBtn"]) {
+    top: 408px !important;
+    scale: 0.8 1;
+    transform-origin: top left;
+  }
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="MakeAdvBtn"] { left: 22px !important; }
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="MarkPriceBtn"] { left: 82px !important; }
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="MakeStallBtn"] { left: 142px !important; }
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="GetMoneyBtn"] { left: 34px !important; top: 438px !important; }
+  body:not(.dt) #jxwin [data-win="items"] > [data-n="OpenStatus"] { left: 115px !important; top: 438px !important; }
+  body:not(.dt) #jxwin :is([data-win="items"], [data-win="skills"], [data-win="status"], [data-win="market"]) > :is([data-n="CloseBtn"], [data-n="Close"]) {
+    left: auto !important;
+    right: 5px;
+    top: 4px !important;
+    width: 22px !important;
+    height: 22px !important;
+    background: url("../../assets/ui/hud/pc/close.png") 0 0 !important;
+  }
+  body:not(.dt) #jxwin :is([data-win="items"], [data-win="skills"], [data-win="status"], [data-win="market"]) > :is([data-n="CloseBtn"], [data-n="Close"]):hover {
+    background-position-x: -22px !important;
+  }
+  body:not(.dt) #jxwin :is([data-win="items"], [data-win="skills"], [data-win="status"], [data-win="market"]) > :is([data-n="CloseBtn"], [data-n="Close"]):active {
+    background-position-x: -44px !important;
+  }
+}

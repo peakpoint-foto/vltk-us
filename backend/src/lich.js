@@ -1,0 +1,30 @@
+// LỊCH HOẠT ĐỘNG dùng chung (F11): đọc bảng lich_hd (quản trị đặt), tính "đang diễn ra" / "mấy phút nữa".
+// Giờ tính theo giờ Việt Nam (UTC+7) như client; mỗi hoạt động có thể có nhiều mốc "HH:MM,HH:MM".
+import { LICH_MAC } from "./util.js";
+
+export async function dsLich(env, now = Date.now()) {
+  const gioVN = new Date(now + 7 * 3600e3);
+  const ngay = gioVN.toISOString().slice(0, 10);
+  let ds = [];
+  try {
+    const rows = await env.DB.prepare("SELECT id, ten, gio, bat FROM lich_hd ORDER BY id").all();
+    ds = rows.results || [];
+  } catch { ds = []; }
+  if (!ds.length) ds = LICH_MAC.map((m) => ({ id: m.id, ten: m.ten, gio: m.gio, bat: 1 }));
+  const phutNay = gioVN.getUTCHours() * 60 + gioVN.getUTCMinutes();
+  const dsOut = ds.map((r) => {
+    const moc = String(r.gio || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
+      const [h, m] = s.split(":").map(Number);
+      return Number.isFinite(h) ? h * 60 + (Number.isFinite(m) ? m : 0) : null;
+    }).filter((x) => x != null).sort((a, b) => a - b);
+    let toi = null, dang = false;
+    if (r.bat && moc.length) {
+      const ke = moc.find((x) => x >= phutNay);
+      if (moc.some((x) => phutNay >= x && phutNay < x + 10)) dang = true;
+      const p = ke != null ? ke : moc[0] + 1440;
+      toi = now + (p - phutNay) * 60000;
+    }
+    return { id: r.id, ten: r.ten, gio: r.gio, bat: !!r.bat, toi, dang };
+  });
+  return { ds: dsOut, ngay, phutNay, luc: now };
+}

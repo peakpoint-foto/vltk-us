@@ -1,0 +1,52 @@
+# Credentials and local services
+.env*
+.dev.vars*
+.npmrc
+**/.env*
+**/.dev.vars*
+node_modules/
+.wrangler/
+**/.wrangler/
+test-results/
+*.log
+*.sqlite*
+*.db
+*.pem
+*.key
+
+# Historical snapshots and scripts may contain private operational data.
+_round2_lab/
+_bak_truoc_sua/
+_giai-ma-map/
+_to_delete/
+backups/
+Backups/
+BACKUP/
+docs/
+portal/docs/
+backend/_test*
+*.py
+
+# Large media stays in the existing asset store, outside this source baseline.
+assets/*
+!assets/data/
+*.spr
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp3
+*.wav
+*.woff*
+*.ttf
+*.vhdx
+*.pak
+*.zip
+*.rar
+*.7z
+*.bak*
+
+# Test files are added explicitly after review.
+backend/test/*
+portal/test/*
+tools/*

@@ -1,0 +1,17 @@
+{
+  "name": "Huyền Thiết Khai Phong",
+  "short_name": "Huyền Thiết",
+  "description": "Cổng thông tin và game Võ Lâm Truyền Kỳ trên trình duyệt.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#19150f",
+  "theme_color": "#211103",
+  "icons": [
+    { "src": "/portal/public/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/portal/public/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/portal/public/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
