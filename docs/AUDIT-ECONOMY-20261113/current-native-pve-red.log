@@ -1,0 +1,200 @@
+test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected (__main__.NativeCatalogTests.test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected) ... ERROR
+test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload (__main__.NativeCatalogTests.test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload) ... ERROR
+test_empty_script_monsters_are_not_lost (__main__.NativeCatalogTests.test_empty_script_monsters_are_not_lost) ... ERROR
+test_excessive_count_and_script_length_are_rejected (__main__.NativeCatalogTests.test_excessive_count_and_script_length_are_rejected) ... ERROR
+test_hash_matches_independent_legacy_reader_known_path (__main__.NativeCatalogTests.test_hash_matches_independent_legacy_reader_known_path) ... ERROR
+test_invalid_archive_header_index_and_payload_are_rejected (__main__.NativeCatalogTests.test_invalid_archive_header_index_and_payload_are_rejected) ... ERROR
+test_npc_offset_is_relative_to_section_table_end (__main__.NativeCatalogTests.test_npc_offset_is_relative_to_section_table_end) ... ERROR
+test_raw_archive_reads_exactly_and_rejects_unsupported_codec (__main__.NativeCatalogTests.test_raw_archive_reads_exactly_and_rejects_unsupported_codec) ... ERROR
+test_real_native_compressed_vector_has_exact_output_and_complete_npcs (__main__.NativeCatalogTests.test_real_native_compressed_vector_has_exact_output_and_complete_npcs) ... ERROR
+test_scripted_npc_and_unknown_record_bytes_are_preserved (__main__.NativeCatalogTests.test_scripted_npc_and_unknown_record_bytes_are_preserved) ... ERROR
+test_section_overflow_overlap_and_trailing_record_bytes_are_rejected (__main__.NativeCatalogTests.test_section_overflow_overlap_and_trailing_record_bytes_are_rejected) ... ERROR
+test_truncated_or_bomb_ucl_never_returns_partial_success (__main__.NativeCatalogTests.test_truncated_or_bomb_ucl_never_returns_partial_success) ... ERROR
+test_truncated_records_scripts_and_section_table_fail_closed (__main__.NativeCatalogTests.test_truncated_records_scripts_and_section_table_fail_closed) ... ERROR
+
+======================================================================
+ERROR: test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected (__main__.NativeCatalogTests.test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 150, in test_archive_payload_eof_and_metadata_or_payload_overlaps_are_rejected
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload (__main__.NativeCatalogTests.test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 125, in test_duplicate_archive_ids_fail_instead_of_selecting_arbitrary_payload
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_empty_script_monsters_are_not_lost (__main__.NativeCatalogTests.test_empty_script_monsters_are_not_lost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 48, in test_empty_script_monsters_are_not_lost
+    rows = load().parse_server_region(region([record(), record(12)]))
+           ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_excessive_count_and_script_length_are_rejected (__main__.NativeCatalogTests.test_excessive_count_and_script_length_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 87, in test_excessive_count_and_script_length_are_rejected
+    parser = load().parse_server_region
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_hash_matches_independent_legacy_reader_known_path (__main__.NativeCatalogTests.test_hash_matches_independent_legacy_reader_known_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 98, in test_hash_matches_independent_legacy_reader_known_path
+    self.assertEqual(load().path_id("\\maps\\\u897f\u5357\u5317\u533a\\\u5251\u9601\u897f\u5357\\v_108\\208_region_s.dat"), 0x90760385)
+                     ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_invalid_archive_header_index_and_payload_are_rejected (__main__.NativeCatalogTests.test_invalid_archive_header_index_and_payload_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 101, in test_invalid_archive_header_index_and_payload_are_rejected
+    cls = load().PakReader
+          ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_npc_offset_is_relative_to_section_table_end (__main__.NativeCatalogTests.test_npc_offset_is_relative_to_section_table_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 62, in test_npc_offset_is_relative_to_section_table_end
+    rows = load().parse_server_region(region([record()]))
+           ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_raw_archive_reads_exactly_and_rejects_unsupported_codec (__main__.NativeCatalogTests.test_raw_archive_reads_exactly_and_rejects_unsupported_codec)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 112, in test_raw_archive_reads_exactly_and_rejects_unsupported_codec
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_real_native_compressed_vector_has_exact_output_and_complete_npcs (__main__.NativeCatalogTests.test_real_native_compressed_vector_has_exact_output_and_complete_npcs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 134, in test_real_native_compressed_vector_has_exact_output_and_complete_npcs
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_scripted_npc_and_unknown_record_bytes_are_preserved (__main__.NativeCatalogTests.test_scripted_npc_and_unknown_record_bytes_are_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 57, in test_scripted_npc_and_unknown_record_bytes_are_preserved
+    rows = load().parse_server_region(region([raw]))
+           ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_section_overflow_overlap_and_trailing_record_bytes_are_rejected (__main__.NativeCatalogTests.test_section_overflow_overlap_and_trailing_record_bytes_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 74, in test_section_overflow_overlap_and_trailing_record_bytes_are_rejected
+    parser = load().parse_server_region
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_truncated_or_bomb_ucl_never_returns_partial_success (__main__.NativeCatalogTests.test_truncated_or_bomb_ucl_never_returns_partial_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 166, in test_truncated_or_bomb_ucl_never_returns_partial_success
+    decoder = load().unpack_nrv2b
+              ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+======================================================================
+ERROR: test_truncated_records_scripts_and_section_table_fail_closed (__main__.NativeCatalogTests.test_truncated_records_scripts_and_section_table_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 67, in test_truncated_records_scripts_and_section_table_fail_closed
+    parser = load().parse_server_region
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-catalog.py", line 27, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_catalog.py'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.005s
+
+FAILED (errors=13)
