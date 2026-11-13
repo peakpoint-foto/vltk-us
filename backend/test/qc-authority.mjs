@@ -68,4 +68,28 @@ await check('malformed message lists and invalid coordinates cannot change state
   QC.sinh(ph,319,[[588,75,0,1,1e999,0,0,0]],sock);
   assert.equal(q.mobs.size,0);
 });
+await check('spawn rejects coordinates outside the trusted image without spending IDs or boss credit', () => {
+  for (const [x,y] of [[-1,100],[100,-1],[2688,100],[100,2688],[999999,100],['100',100],[null,100],[true,100],[100.5,100]]) {
+    const {ph,sock,q}=setup(); q.bossCredit=250;
+    QC.sinh(ph,319,[[588,75,0,1,x,y,0,0],[589,75,0,1,x,y,1,0]],sock);
+    assert.equal(q.mobs.size,0,`accepted ${JSON.stringify([x,y])}`);
+    assert.equal(q.seq,0); assert.equal(q.bossCredit,250);
+  }
+});
+await check('integer coordinates inside the image are preserved exactly', () => {
+  for (const [x,y] of [[0,0],[2687,2687],[100,100]]) {
+    const {ph,sock,q}=setup(); QC.sinh(ph,319,[[588,75,0,1,x,y,0,0]],sock);
+    assert.equal(q.mobs.size,1);
+    const mob=[...q.mobs.values()][0]; assert.equal(mob.x,x); assert.equal(mob.y,y);
+  }
+});
+await check('all spawn bounds match the client map overlay and both source hashes', () => {
+  const source=readFileSync(new URL('../../assets/web/map/full/index.json',import.meta.url));
+  assert.equal(PROFILES.fullSha256,createHash('sha256').update(source).digest('hex'));
+  const base=JSON.parse(readFileSync(new URL('../../assets/web/map/map.json',import.meta.url)));
+  const maps={...base.maps,...JSON.parse(source).maps};
+  for(const z of base.zones.filter(z=>z.m?.length)) {
+    assert.deepEqual(PROFILES.zones[z.id].bounds,{width:maps[z.map].w,height:maps[z.map].h},`zone ${z.id}`);
+  }
+});
 process.exitCode=failed?1:0;
