@@ -1,0 +1,119 @@
+FAIL Kim Hoang fragments split at99 and conserve all108 fragments: stack
+FAIL Kim Hoang fragments cannot inherit owned metadata: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    bound: true,
+    d: [
+      [
+        'hpMax',
+...
+    k: 'ms:9101',
++   n: 11,
+-   n: 1,
+    origin: 'old',
+    u: 1000003,
+    x: 1,
+    y: 0
+  }
+
+FAIL unplaceable old item prevents dismantling from consuming gold equipment: {"ok":true,"msg":"Rã thành công! Nhận được 10 Mảnh Trang Bị Hoàng Kim.","nv":{"bag":[{"u":1000005,"k":"ms:9106","n":1,"m":1,"x":1,"y":0},{"u":1000006,"k":"ms:9106","n":1,"m":1,"x":2,"y":0},{"u":1000007,"k":"ms:9106","n":1,"m":1,"x":3,"y":0},{"u":1000008,"k":"ms:9106","n":1,"m":1,"x":4,"y":0},{"u":1000009,"k":"ms:9106","n":1,"m":1,"x":5,"y":0},{"u":1000010,"k":"ms:9106","n":1,"m":1,"x":0,"y":1},{"u":1000011,"k":"ms:9106","n":1,"m":1,"x":1,"y":1},{"u":1000012,"k":"ms:9106","n":1,"m":1,"x":2,"y":1},{"u":1000013,"k":"ms:9106","n":1,"m":1,"x":3,"y":1},{"u":1000014,"k":"ms:9106","n":1,"m":1,"x":4,"y":1},{"u":1000015,"k":"ms:9106","n":1,"m":1,"x":5,"y":1},{"u":1000016,"k":"ms:9106","n":1,"m":1,"x":0,"y":2},{"u":1000017,"k":"ms:9106","n":1,"m":1,"x":1,"y":2},{"u":1000018,"k":"ms:9106","n":1,"m":1,"x":2,"y":2},{"u":1000019,"k":"ms:9106","n":1,"m":1,"x":3,"y":2},{"u":1000020,"k":"ms:9106","n":1,"m":1,"x":4,"y":2},{"u":1000021,"k":"ms:9106","n":1,"m":1,"x":5,"y":2},{"u":1000022,"k":"ms:9106","n":1,"m":1,"x":0,"y":3},{"u":1000023,"k":"ms:9106","n":1,"m":1,"x":1,"y":3},{"u":1000024,"k":"ms:9106","n":1,"m":1,"x":2,"y":3},{"u":1000025,"k":"ms:9106","n":1,"m":1,"x":3,"y":3},{"u":1000026,"k":"ms:9106","n":1,"m":1,"x":4,"y":3},{"u":1000027,"k":"ms:9106","n":1,"m":1,"x":5,"y":3},{"u":1000028,"k":"ms:9106","n":1,"m":1,"x":0,"y":4},{"u":1000029,"k":"ms:9106","n":1,"m":1,"x":1,"y":4},{"u":1000030,"k":"ms:9106","n":1,"m":1,"x":2,"y":4},{"u":1000031,"k":"ms:9106","n":1,"m":1,"x":3,"y":4},{"u":1000032,"k":"ms:9106","n":1,"m":1,"x":4,"y":4},{"u":1000033,"k":"ms:9106","n":1,"m":1,"x":5,"y":4},{"u":1000034,"k":"ms:9106","n":1,"m":1,"x":0,"y":5},{"u":1000035,"k":"ms:9106","n":1,"m":1,"x":1,"y":5},{"u":1000036,"k":"ms:9106","n":1,"m":1,"x":2,"y":5},{"u":1000037,"k":"ms:9106","n":1,"m":1,"x":3,"y":5},{"u":1000038,"k":"ms:9106","n":1,"m":1,"x":4,"y":5},{"u":1000039,"k":"ms:9106","n":1,"m":1,"x":5,"y":5},{"u":1000040,"k":"ms:9106","n":1,"m":1,"x":0,"y":6},{"u":1000041,"k":"ms:9106","n":1,"m":1,"x":1,"y":6},{"u":1000042,"k":"ms:9106","n":1,"m":1,"x":2,"y":6},{"u":1000043,"k":"ms:9106","n":1,"m":1,"x":3,"y":6},{"u":1000044,"k":"ms:9106","n":1,"m":1,"x":4,"y":6},{"u":1000045,"k":"ms:9106","n":1,"m":1,"x":5,"y":6},{"u":1000046,"k":"ms:9106","n":1,"m":1,"x":0,"y":7},{"u":1000047,"k":"ms:9106","n":1,"m":1,"x":1,"y":7},{"u":1000048,"k":"ms:9106","n":1,"m":1,"x":2,"y":7},{"u":1000049,"k":"ms:9106","n":1,"m":1,"x":3,"y":7},{"u":1000050,"k":"ms:9106","n":1,"m":1,"x":4,"y":7},{"u":1000051,"k":"ms:9106","n":1,"m":1,"x":5,"y":7},{"u":1000052,"k":"ms:9106","n":1,"m":1,"x":0,"y":8},{"u":1000053,"k":"ms:9106","n":1,"m":1,"x":1,"y":8},{"u":1000054,"k":"ms:9106","n":1,"m":1,"x":2,"y":8},{"u":1000055,"k":"ms:9106","n":1,"m":1,"x":3,"y":8},{"u":1000056,"k":"ms:9106","n":1,"m":1,"x":4,"y":8},{"u":1000057,"k":"ms:9106","n":1,"m":1,"x":5,"y":8},{"u":1000058,"k":"ms:9106","n":1,"m":1,"x":0,"y":9},{"u":1000059,"k":"ms:9106","n":1,"m":1,"x":1,"y":9},{"u":1000060,"k":"ms:9106","n":1,"m":1,"x":2,"y":9},{"u":1000061,"k":"ms:9106","n":1,"m":1,"x":3,"y":9},{"u":1000062,"k":"ms:9106","n":1,"m":1,"x":4,"y":9},{"u":1000063,"k":"ms:9106","n":1,"m":1,"x":5,"y":9},{"u":1000065,"k":"ms:9106","n":1},{"u":1000066,"k":"ms:9106","n":1},{"u":1000067,"k":"ms:9106","n":1},{"u":1000068,"k":"ms:9106","n":1},{"u":1000069,"k":"ms:9106","n":1},{"u":1000070,"k":"ms:9106","n":1},{"u":1000071,"k":"ms:9106","n":1},{"u":1000072,"k":"ms:9106","n":1},{"u":1000073,"k":"ms:9106","n":1},{"u":1000074,"k":"ms:9106","n":1},{"u":1000075,"n":10,"k":"ms:9101","x":0,"y":0}],"xu":50},"nhan":{"k":"ms:9101","ten":"Mảnh Trang Bị Hoàng Kim","n":10}}
+
+200 !== 409
+
+PASS dismantling into coins preserves native10 output and consumes one item
+PASS jewelry upgrade preserves exact native ingredients and complete gold attributes
+PASS Can Khon ring craft consumes two different native level10 jewelry pieces
+PASS Vo Song craft consumes exact10/5/1 native materials and one Can Khon
+FAIL Sat Thu full bag cannot consume completed task or increment activity: {"talk":["Xong nhiệm vụ bậc 20. Nhận: meleeweapon:4."],"tin":["Sát thủ bậc 20: hoàn thành (+1 món)"],"nv":{"name":"Original","lvl":25,"exp":12,"gold":100000,"xu":50,"bag":[{"u":1000084,"k":"ms:9106","n":1,"m":1,"x":0,"y":0},{"u":1000085,"k":"ms:9106","n":1,"m":1,"x":1,"y":0},{"u":1000086,"k":"ms:9106","n":1,"m":1,"x":2,"y":0},{"u":1000087,"k":"ms:9106","n":1,"m":1,"x":3,"y":0},{"u":1000088,"k":"ms:9106","n":1,"m":1,"x":4,"y":0},{"u":1000089,"k":"ms:9106","n":1,"m":1,"x":5,"y":0},{"u":1000090,"k":"ms:9106","n":1,"m":1,"x":0,"y":1},{"u":1000091,"k":"ms:9106","n":1,"m":1,"x":1,"y":1},{"u":1000092,"k":"ms:9106","n":1,"m":1,"x":2,"y":1},{"u":1000093,"k":"ms:9106","n":1,"m":1,"x":3,"y":1},{"u":1000094,"k":"ms:9106","n":1,"m":1,"x":4,"y":1},{"u":1000095,"k":"ms:9106","n":1,"m":1,"x":5,"y":1},{"u":1000096,"k":"ms:9106","n":1,"m":1,"x":0,"y":2},{"u":1000097,"k":"ms:9106","n":1,"m":1,"x":1,"y":2},{"u":1000098,"k":"ms:9106","n":1,"m":1,"x":2,"y":2},{"u":1000099,"k":"ms:9106","n":1,"m":1,"x":3,"y":2},{"u":1000100,"k":"ms:9106","n":1,"m":1,"x":4,"y":2},{"u":1000101,"k":"ms:9106","n":1,"m":1,"x":5,"y":2},{"u":1000102,"k":"ms:9106","n":1,"m":1,"x":0,"y":3},{"u":1000103,"k":"ms:9106","n":1,"m":1,"x":1,"y":3},{"u":1000104,"k":"ms:9106","n":1,"m":1,"x":2,"y":3},{"u":1000105,"k":"ms:9106","n":1,"m":1,"x":3,"y":3},{"u":1000106,"k":"ms:9106","n":1,"m":1,"x":4,"y":3},{"u":1000107,"k":"ms:9106","n":1,"m":1,"x":5,"y":3},{"u":1000108,"k":"ms:9106","n":1,"m":1,"x":0,"y":4},{"u":1000109,"k":"ms:9106","n":1,"m":1,"x":1,"y":4},{"u":1000110,"k":"ms:9106","n":1,"m":1,"x":2,"y":4},{"u":1000111,"k":"ms:9106","n":1,"m":1,"x":3,"y":4},{"u":1000112,"k":"ms:9106","n":1,"m":1,"x":4,"y":4},{"u":1000113,"k":"ms:9106","n":1,"m":1,"x":5,"y":4},{"u":1000114,"k":"ms:9106","n":1,"m":1,"x":0,"y":5},{"u":1000115,"k":"ms:9106","n":1,"m":1,"x":1,"y":5},{"u":1000116,"k":"ms:9106","n":1,"m":1,"x":2,"y":5},{"u":1000117,"k":"ms:9106","n":1,"m":1,"x":3,"y":5},{"u":1000118,"k":"ms:9106","n":1,"m":1,"x":4,"y":5},{"u":1000119,"k":"ms:9106","n":1,"m":1,"x":5,"y":5},{"u":1000120,"k":"ms:9106","n":1,"m":1,"x":0,"y":6},{"u":1000121,"k":"ms:9106","n":1,"m":1,"x":1,"y":6},{"u":1000122,"k":"ms:9106","n":1,"m":1,"x":2,"y":6},{"u":1000123,"k":"ms:9106","n":1,"m":1,"x":3,"y":6},{"u":1000124,"k":"ms:9106","n":1,"m":1,"x":4,"y":6},{"u":1000125,"k":"ms:9106","n":1,"m":1,"x":5,"y":6},{"u":1000126,"k":"ms:9106","n":1,"m":1,"x":0,"y":7},{"u":1000127,"k":"ms:9106","n":1,"m":1,"x":1,"y":7},{"u":1000128,"k":"ms:9106","n":1,"m":1,"x":2,"y":7},{"u":1000129,"k":"ms:9106","n":1,"m":1,"x":3,"y":7},{"u":1000130,"k":"ms:9106","n":1,"m":1,"x":4,"y":7},{"u":1000131,"k":"ms:9106","n":1,"m":1,"x":5,"y":7},{"u":1000132,"k":"ms:9106","n":1,"m":1,"x":0,"y":8},{"u":1000133,"k":"ms:9106","n":1,"m":1,"x":1,"y":8},{"u":1000134,"k":"ms:9106","n":1,"m":1,"x":2,"y":8},{"u":1000135,"k":"ms:9106","n":1,"m":1,"x":3,"y":8},{"u":1000136,"k":"ms:9106","n":1,"m":1,"x":4,"y":8},{"u":1000137,"k":"ms:9106","n":1,"m":1,"x":5,"y":8},{"u":1000138,"k":"ms:9106","n":1,"m":1,"x":0,"y":9},{"u":1000139,"k":"ms:9106","n":1,"m":1,"x":1,"y":9},{"u":1000140,"k":"ms:9106","n":1,"m":1,"x":2,"y":9},{"u":1000141,"k":"ms:9106","n":1,"m":1,"x":3,"y":9},{"u":1000142,"k":"ms:9106","n":1,"m":1,"x":4,"y":9},{"u":1000143,"k":"ms:9106","n":1,"m":1,"x":5,"y":9},{"u":1000144,"n":1,"k":"meleeweapon:4","d":[["addphysicsdamage_p",90]],"m":25}],"equip":{},"skills":{},"attr":{},"viTri":{"z":78,"x":100,"y":100},"srv":{},"cotCo":{"ngay":20261114,"chao":0,"ha":0,"diem":2,"n50":0,"n100":0,"tich":0}}}
+
+200 !== 409
+
+PASS Sat Thu reward keeps complete rolled equipment and atomically consumes task
+FAIL Sat Thu plain reward never inherits same-key owned metadata: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    bound: true,
+    d: [
+      [
+        'hpMax',
+...
+    m: 1,
++   n: 2,
+-   n: 1,
+    u: 1000145,
+    x: 0,
+    y: 0
+  }
+
+FAIL Kim dismantle pins CID with matching version: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Kim dismantle pins CID across retry: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS Kim dismantle write failure preserves all assets and task flags
+FAIL Kim upgrade pins CID with matching version: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Kim upgrade pins CID across retry: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS Kim upgrade write failure preserves all assets and task flags
+FAIL Sat Thu claim pins CID with matching version: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Sat Thu claim pins CID across retry: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS Sat Thu claim write failure preserves all assets and task flags
+FAIL Sat Thu cancel pins CID with matching version: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Sat Thu cancel pins CID across retry: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS Sat Thu cancel write failure preserves all assets and task flags
+FAIL Sat Thu accept pins CID with matching version: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Sat Thu accept pins CID across retry: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS Sat Thu accept write failure preserves all assets and task flags
+FAIL Sat Thu nhan cannot mutate a different task after CAS conflict: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Sat Thu huy cannot mutate a different task after CAS conflict: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL concurrent Sat Thu submissions complete the task only once: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    200,
++   200
+-   409
+  ]
+
+PASS concurrent dismantling consumes one input and grants exactly10 fragments
+FAIL slots and item UIDs reject fractions and32bit aliases without writes: {"ok":true,"msg":"Rã thành công! Nhận được 10 Mảnh Trang Bị Hoàng Kim.","nv":{"bag":[{"u":1000000,"n":10,"k":"ms:9101","x":0,"y":0}],"xu":50},"nhan":{"k":"ms:9101","ten":"Mảnh Trang Bị Hoàng Kim","n":10}}
+
+200 !== 400
+
+11 remaining NPC checks passed; 19 failed
