@@ -1,0 +1,973 @@
+Dump of assembler code for function KBuySell::LoadDataFromFile():
+   0x081fd380 <+0>:	push   ebp
+   0x081fd381 <+1>:	mov    ebp,esp
+   0x081fd383 <+3>:	push   edi
+   0x081fd384 <+4>:	push   esi
+   0x081fd385 <+5>:	push   ebx
+   0x081fd386 <+6>:	sub    esp,0x24c
+   0x081fd38c <+12>:	lea    eax,[ebp-0xb0]
+   0x081fd392 <+18>:	mov    DWORD PTR [esp],eax
+   0x081fd395 <+21>:	call   0x8221f90 <KTabFile::KTabFile()>
+   0x081fd39a <+26>:	lea    edx,[ebp-0xd0]
+   0x081fd3a0 <+32>:	mov    DWORD PTR [esp],edx
+   0x081fd3a3 <+35>:	call   0x8221f90 <KTabFile::KTabFile()>
+   0x081fd3a8 <+40>:	mov    DWORD PTR [esp+0x4],0x82632b6
+   0x081fd3b0 <+48>:	mov    DWORD PTR [esp],0x949b460
+   0x081fd3b7 <+55>:	call   0x8221bc0 <KTabFile::Load(char const*)>
+   0x081fd3bc <+60>:	test   eax,eax
+   0x081fd3be <+62>:	jne    0x81fd3d4 <KBuySell::LoadDataFromFile()+84>
+   0x081fd3c0 <+64>:	mov    DWORD PTR [esp+0x4],0x82632b6
+   0x081fd3c8 <+72>:	mov    DWORD PTR [esp],0x82630d8
+   0x081fd3cf <+79>:	call   0x804a8f8 <printf@plt>
+   0x081fd3d4 <+84>:	lea    ecx,[ebp-0xd0]
+   0x081fd3da <+90>:	mov    DWORD PTR [esp+0x4],0x82632ce
+   0x081fd3e2 <+98>:	mov    DWORD PTR [esp],ecx
+   0x081fd3e5 <+101>:	call   0x8221bc0 <KTabFile::Load(char const*)>
+   0x081fd3ea <+106>:	test   eax,eax
+   0x081fd3ec <+108>:	jne    0x81fd416 <KBuySell::LoadDataFromFile()+150>
+   0x081fd3ee <+110>:	xor    ebx,ebx
+   0x081fd3f0 <+112>:	lea    edx,[ebp-0xd0]
+   0x081fd3f6 <+118>:	mov    DWORD PTR [esp],edx
+   0x081fd3f9 <+121>:	call   0x82220f0 <KTabFile::~KTabFile()>
+   0x081fd3fe <+126>:	lea    eax,[ebp-0xb0]
+   0x081fd404 <+132>:	mov    DWORD PTR [esp],eax
+   0x081fd407 <+135>:	call   0x82220f0 <KTabFile::~KTabFile()>
+   0x081fd40c <+140>:	lea    esp,[ebp-0xc]
+   0x081fd40f <+143>:	mov    eax,ebx
+   0x081fd411 <+145>:	pop    ebx
+   0x081fd412 <+146>:	pop    esi
+   0x081fd413 <+147>:	pop    edi
+   0x081fd414 <+148>:	pop    ebp
+   0x081fd415 <+149>:	ret    
+   0x081fd416 <+150>:	lea    ebx,[ebp-0xb0]
+   0x081fd41c <+156>:	mov    DWORD PTR [esp+0x4],0x82632e4
+   0x081fd424 <+164>:	mov    DWORD PTR [esp],ebx
+   0x081fd427 <+167>:	call   0x8221bc0 <KTabFile::Load(char const*)>
+   0x081fd42c <+172>:	test   eax,eax
+   0x081fd42e <+174>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fd430 <+176>:	mov    ebx,DWORD PTR [ebp-0xa8]
+   0x081fd436 <+182>:	mov    ecx,DWORD PTR [ebp-0xac]
+   0x081fd43c <+188>:	lea    eax,[ebx-0x1]
+   0x081fd43f <+191>:	test   ecx,ecx
+   0x081fd441 <+193>:	mov    DWORD PTR [ebp-0x21c],eax
+   0x081fd447 <+199>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fd449 <+201>:	test   eax,eax
+   0x081fd44b <+203>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fd44d <+205>:	imul   eax,DWORD PTR [ebp-0x21c],0x384
+   0x081fd457 <+215>:	add    eax,0x4
+   0x081fd45a <+218>:	mov    DWORD PTR [esp],eax
+   0x081fd45d <+221>:	call   0x804a578 <_Znaj@plt>
+   0x081fd462 <+226>:	mov    DWORD PTR [ebp-0x210],eax
+   0x081fd468 <+232>:	add    eax,0x4
+   0x081fd46b <+235>:	mov    edx,DWORD PTR [ebp-0x21c]
+   0x081fd471 <+241>:	mov    DWORD PTR [ebp-0x20c],eax
+   0x081fd477 <+247>:	mov    eax,DWORD PTR [ebp-0x210]
+   0x081fd47d <+253>:	mov    DWORD PTR [eax],edx
+   0x081fd47f <+255>:	sub    edx,0x1
+   0x081fd482 <+258>:	cmp    edx,0xffffffff
+   0x081fd485 <+261>:	mov    DWORD PTR [ebp-0x208],edx
+   0x081fd48b <+267>:	je     0x81fd4b0 <KBuySell::LoadDataFromFile()+304>
+   0x081fd48d <+269>:	mov    esi,DWORD PTR [ebp-0x20c]
+   0x081fd493 <+275>:	sub    ebx,0x3
+   0x081fd496 <+278>:	mov    edi,edx
+   0x081fd498 <+280>:	mov    DWORD PTR [esp],esi
+   0x081fd49b <+283>:	call   0x8204da0 <KGoods::KGoods()>
+   0x081fd4a0 <+288>:	mov    edi,ebx
+   0x081fd4a2 <+290>:	add    esi,0x384
+   0x081fd4a8 <+296>:	lea    ebx,[ebx-0x1]
+   0x081fd4ab <+299>:	cmp    ebx,0xfffffffe
+   0x081fd4ae <+302>:	jne    0x81fd498 <KBuySell::LoadDataFromFile()+280>
+   0x081fd4b0 <+304>:	mov    eax,DWORD PTR [ebp-0x20c]
+   0x081fd4b6 <+310>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x081fd4b9 <+313>:	test   eax,eax
+   0x081fd4bb <+315>:	mov    DWORD PTR [ebx+0x10],eax
+   0x081fd4be <+318>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fd4c4 <+324>:	imul   ecx,DWORD PTR ds:0x9467b34,0x572c
+   0x081fd4ce <+334>:	mov    ebx,DWORD PTR ds:0x82bbe30
+   0x081fd4d4 <+340>:	mov    eax,DWORD PTR [ebp-0x21c]
+   0x081fd4da <+346>:	add    ecx,ebx
+   0x081fd4dc <+348>:	test   eax,eax
+   0x081fd4de <+350>:	mov    DWORD PTR [ebp-0x204],ecx
+   0x081fd4e4 <+356>:	jle    0x81fdd1d <KBuySell::LoadDataFromFile()+2461>
+   0x081fd4ea <+362>:	mov    DWORD PTR [ebp-0x200],0x0
+   0x081fd4f4 <+372>:	mov    DWORD PTR [ebp-0x1ec],0x0
+   0x081fd4fe <+382>:	xchg   ax,ax
+   0x081fd500 <+384>:	mov    esi,DWORD PTR [ebp-0x200]
+   0x081fd506 <+390>:	lea    eax,[ebp-0x90]
+   0x081fd50c <+396>:	lea    edx,[ebp-0xb0]
+   0x081fd512 <+402>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd516 <+406>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd51e <+414>:	add    esi,0x2
+   0x081fd521 <+417>:	mov    DWORD PTR [esp+0x8],0x1
+   0x081fd529 <+425>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd52d <+429>:	mov    DWORD PTR [esp],edx
+   0x081fd530 <+432>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd535 <+437>:	lea    eax,[ebp-0x8c]
+   0x081fd53b <+443>:	lea    ecx,[ebp-0xb0]
+   0x081fd541 <+449>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd545 <+453>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd54d <+461>:	mov    DWORD PTR [esp+0x8],0x2
+   0x081fd555 <+469>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd559 <+473>:	mov    DWORD PTR [esp],ecx
+   0x081fd55c <+476>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd561 <+481>:	lea    eax,[ebp-0x88]
+   0x081fd567 <+487>:	lea    ebx,[ebp-0xb0]
+   0x081fd56d <+493>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd571 <+497>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd579 <+505>:	mov    DWORD PTR [esp+0x8],0x3
+   0x081fd581 <+513>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd585 <+517>:	mov    DWORD PTR [esp],ebx
+   0x081fd588 <+520>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd58d <+525>:	lea    eax,[ebp-0x84]
+   0x081fd593 <+531>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd597 <+535>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd59f <+543>:	mov    DWORD PTR [esp+0x8],0x4
+   0x081fd5a7 <+551>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd5ab <+555>:	mov    DWORD PTR [esp],ebx
+   0x081fd5ae <+558>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd5b3 <+563>:	lea    eax,[ebp-0x80]
+   0x081fd5b6 <+566>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd5ba <+570>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd5c2 <+578>:	mov    DWORD PTR [esp+0x8],0x5
+   0x081fd5ca <+586>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd5ce <+590>:	mov    DWORD PTR [esp],ebx
+   0x081fd5d1 <+593>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd5d6 <+598>:	mov    eax,DWORD PTR [ebp-0x90]
+   0x081fd5dc <+604>:	and    eax,0xf0
+   0x081fd5e1 <+609>:	sar    eax,0x4
+   0x081fd5e4 <+612>:	cmp    eax,0x1
+   0x081fd5e7 <+615>:	je     0x81fde48 <KBuySell::LoadDataFromFile()+2760>
+   0x081fd5ed <+621>:	cmp    eax,0x4
+   0x081fd5f0 <+624>:	je     0x81fde48 <KBuySell::LoadDataFromFile()+2760>
+   0x081fd5f6 <+630>:	mov    eax,DWORD PTR [ebp-0x80]
+   0x081fd5f9 <+633>:	mov    edx,DWORD PTR [ebp-0x90]
+   0x081fd5ff <+639>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x081fd602 <+642>:	mov    ebx,DWORD PTR [ebp-0x204]
+   0x081fd608 <+648>:	mov    DWORD PTR [esp+0x1c],eax
+   0x081fd60c <+652>:	mov    eax,DWORD PTR [ebp-0x84]
+   0x081fd612 <+658>:	mov    DWORD PTR [esp+0x28],0x1
+   0x081fd61a <+666>:	mov    DWORD PTR [esp+0x24],0x0
+   0x081fd622 <+674>:	mov    DWORD PTR [esp+0x20],0x0
+   0x081fd62a <+682>:	mov    DWORD PTR [esp+0x18],eax
+   0x081fd62e <+686>:	mov    eax,DWORD PTR [ebp-0x88]
+   0x081fd634 <+692>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fd638 <+696>:	mov    eax,DWORD PTR [ebp-0x8c]
+   0x081fd63e <+702>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd642 <+706>:	mov    eax,edx
+   0x081fd644 <+708>:	and    edx,0xf
+   0x081fd647 <+711>:	and    eax,0xf0
+   0x081fd64c <+716>:	sar    eax,0x4
+   0x081fd64f <+719>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fd653 <+723>:	mov    eax,DWORD PTR [ebp-0x1ec]
+   0x081fd659 <+729>:	mov    DWORD PTR [esp+0x8],edx
+   0x081fd65d <+733>:	add    eax,DWORD PTR [ecx+0x10]
+   0x081fd660 <+736>:	mov    DWORD PTR [esp],ebx
+   0x081fd663 <+739>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fd667 <+743>:	call   0x80734b0 <KItemGenerator::Gen_Item(KItem*, int, int, int, int, int, int, int const*, int, int)>
+   0x081fd66c <+748>:	lea    eax,[ebp-0x1c]
+   0x081fd66f <+751>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd673 <+755>:	lea    eax,[ebp-0xb0]
+   0x081fd679 <+761>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd681 <+769>:	mov    DWORD PTR [esp+0x8],0x6
+   0x081fd689 <+777>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd68d <+781>:	mov    DWORD PTR [esp],eax
+   0x081fd690 <+784>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd695 <+789>:	lea    eax,[ebp-0x20]
+   0x081fd698 <+792>:	lea    edx,[ebp-0xb0]
+   0x081fd69e <+798>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd6a2 <+802>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd6aa <+810>:	mov    DWORD PTR [esp+0x8],0x7
+   0x081fd6b2 <+818>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd6b6 <+822>:	mov    DWORD PTR [esp],edx
+   0x081fd6b9 <+825>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd6be <+830>:	lea    eax,[ebp-0x2c]
+   0x081fd6c1 <+833>:	lea    ecx,[ebp-0xb0]
+   0x081fd6c7 <+839>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd6cb <+843>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd6d3 <+851>:	mov    DWORD PTR [esp+0x8],0x8
+   0x081fd6db <+859>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd6df <+863>:	mov    DWORD PTR [esp],ecx
+   0x081fd6e2 <+866>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd6e7 <+871>:	lea    eax,[ebp-0x28]
+   0x081fd6ea <+874>:	lea    ebx,[ebp-0xb0]
+   0x081fd6f0 <+880>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd6f4 <+884>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd6fc <+892>:	mov    DWORD PTR [esp+0x8],0x9
+   0x081fd704 <+900>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd708 <+904>:	mov    DWORD PTR [esp],ebx
+   0x081fd70b <+907>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd710 <+912>:	lea    eax,[ebp-0x48]
+   0x081fd713 <+915>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd717 <+919>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd71f <+927>:	mov    DWORD PTR [esp+0x8],0xa
+   0x081fd727 <+935>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd72b <+939>:	mov    DWORD PTR [esp],ebx
+   0x081fd72e <+942>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd733 <+947>:	lea    eax,[ebp-0x4c]
+   0x081fd736 <+950>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd73a <+954>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd742 <+962>:	mov    DWORD PTR [esp+0x8],0xb
+   0x081fd74a <+970>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd74e <+974>:	mov    DWORD PTR [esp],ebx
+   0x081fd751 <+977>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd756 <+982>:	lea    eax,[ebp-0x50]
+   0x081fd759 <+985>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd75d <+989>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd765 <+997>:	mov    DWORD PTR [esp+0x8],0xc
+   0x081fd76d <+1005>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd771 <+1009>:	mov    DWORD PTR [esp],ebx
+   0x081fd774 <+1012>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd779 <+1017>:	lea    eax,[ebp-0x38]
+   0x081fd77c <+1020>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd780 <+1024>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd788 <+1032>:	mov    DWORD PTR [esp+0x8],0xd
+   0x081fd790 <+1040>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd794 <+1044>:	mov    DWORD PTR [esp],ebx
+   0x081fd797 <+1047>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd79c <+1052>:	lea    eax,[ebp-0x3c]
+   0x081fd79f <+1055>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd7a3 <+1059>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd7ab <+1067>:	mov    DWORD PTR [esp+0x8],0xe
+   0x081fd7b3 <+1075>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd7b7 <+1079>:	mov    DWORD PTR [esp],ebx
+   0x081fd7ba <+1082>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd7bf <+1087>:	lea    eax,[ebp-0x64]
+   0x081fd7c2 <+1090>:	mov    DWORD PTR [ebp-0x64],0x0
+   0x081fd7c9 <+1097>:	mov    DWORD PTR [ebp-0x68],0x0
+   0x081fd7d0 <+1104>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd7d4 <+1108>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd7dc <+1116>:	mov    DWORD PTR [esp+0x8],0xf
+   0x081fd7e4 <+1124>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd7e8 <+1128>:	mov    DWORD PTR [esp],ebx
+   0x081fd7eb <+1131>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd7f0 <+1136>:	lea    eax,[ebp-0x68]
+   0x081fd7f3 <+1139>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd7f7 <+1143>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd7ff <+1151>:	mov    DWORD PTR [esp+0x8],0x10
+   0x081fd807 <+1159>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd80b <+1163>:	mov    DWORD PTR [esp],ebx
+   0x081fd80e <+1166>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd813 <+1171>:	lea    eax,[ebp-0x54]
+   0x081fd816 <+1174>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd81a <+1178>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd822 <+1186>:	mov    DWORD PTR [esp+0x8],0x11
+   0x081fd82a <+1194>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd82e <+1198>:	mov    DWORD PTR [esp],ebx
+   0x081fd831 <+1201>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd836 <+1206>:	lea    eax,[ebp-0x24]
+   0x081fd839 <+1209>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd83d <+1213>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fd845 <+1221>:	mov    DWORD PTR [esp+0x8],0x12
+   0x081fd84d <+1229>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd851 <+1233>:	mov    DWORD PTR [esp],ebx
+   0x081fd854 <+1236>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd859 <+1241>:	lea    eax,[ebp-0x30]
+   0x081fd85c <+1244>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd860 <+1248>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd868 <+1256>:	mov    DWORD PTR [esp+0x8],0x13
+   0x081fd870 <+1264>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd874 <+1268>:	mov    DWORD PTR [esp],ebx
+   0x081fd877 <+1271>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd87c <+1276>:	lea    eax,[ebp-0x34]
+   0x081fd87f <+1279>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd883 <+1283>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd88b <+1291>:	mov    DWORD PTR [esp+0x8],0x14
+   0x081fd893 <+1299>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd897 <+1303>:	mov    DWORD PTR [esp],ebx
+   0x081fd89a <+1306>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd89f <+1311>:	lea    eax,[ebp-0x40]
+   0x081fd8a2 <+1314>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd8a6 <+1318>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd8ae <+1326>:	mov    DWORD PTR [esp+0x8],0x15
+   0x081fd8b6 <+1334>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd8ba <+1338>:	mov    DWORD PTR [esp],ebx
+   0x081fd8bd <+1341>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd8c2 <+1346>:	lea    eax,[ebp-0x44]
+   0x081fd8c5 <+1349>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd8c9 <+1353>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd8d1 <+1361>:	mov    DWORD PTR [esp+0x8],0x16
+   0x081fd8d9 <+1369>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd8dd <+1373>:	mov    DWORD PTR [esp],ebx
+   0x081fd8e0 <+1376>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd8e5 <+1381>:	lea    eax,[ebp-0x58]
+   0x081fd8e8 <+1384>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd8ec <+1388>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd8f4 <+1396>:	mov    DWORD PTR [esp+0x8],0x17
+   0x081fd8fc <+1404>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd900 <+1408>:	mov    DWORD PTR [esp],ebx
+   0x081fd903 <+1411>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd908 <+1416>:	lea    eax,[ebp-0x5c]
+   0x081fd90b <+1419>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd90f <+1423>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd917 <+1431>:	mov    DWORD PTR [esp+0x8],0x18
+   0x081fd91f <+1439>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd923 <+1443>:	mov    DWORD PTR [esp],ebx
+   0x081fd926 <+1446>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd92b <+1451>:	lea    eax,[ebp-0x60]
+   0x081fd92e <+1454>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fd932 <+1458>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fd93a <+1466>:	mov    DWORD PTR [esp+0x8],0x19
+   0x081fd942 <+1474>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fd946 <+1478>:	mov    DWORD PTR [esp],ebx
+   0x081fd949 <+1481>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fd94e <+1486>:	mov    eax,DWORD PTR [ebp-0x64]
+   0x081fd951 <+1489>:	test   eax,eax
+   0x081fd953 <+1491>:	jle    0x81fdef0 <KBuySell::LoadDataFromFile()+2928>
+   0x081fd959 <+1497>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x081fd95c <+1500>:	cmp    eax,0x10
+   0x081fd95f <+1503>:	mov    ebx,DWORD PTR [ebp-0x68]
+   0x081fd962 <+1506>:	mov    ecx,DWORD PTR [edx+0x10]
+   0x081fd965 <+1509>:	ja     0x81fd983 <KBuySell::LoadDataFromFile()+1539>
+   0x081fd967 <+1511>:	mov    edx,DWORD PTR [ebp-0x1ec]
+   0x081fd96d <+1517>:	add    edx,ecx
+   0x081fd96f <+1519>:	test   ebx,ebx
+   0x081fd971 <+1521>:	mov    DWORD PTR [edx+0x2bc],eax
+   0x081fd977 <+1527>:	js     0x81fe04e <KBuySell::LoadDataFromFile()+3278>
+   0x081fd97d <+1533>:	mov    DWORD PTR [edx+0x2c0],ebx
+   0x081fd983 <+1539>:	mov    eax,DWORD PTR [ebp-0x24]
+   0x081fd986 <+1542>:	mov    edx,DWORD PTR [ebp-0x1ec]
+   0x081fd98c <+1548>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x081fd98f <+1551>:	mov    DWORD PTR [edx+ecx*1+0x2c4],eax
+   0x081fd996 <+1558>:	mov    eax,DWORD PTR [ebp-0x3c]
+   0x081fd999 <+1561>:	mov    esi,edx
+   0x081fd99b <+1563>:	add    esi,DWORD PTR [ebx+0x10]
+   0x081fd99e <+1566>:	mov    DWORD PTR [edx+ecx*1+0x2d0],eax
+   0x081fd9a5 <+1573>:	mov    eax,DWORD PTR [ebp-0x54]
+   0x081fd9a8 <+1576>:	lea    edi,[esi+0x37c]
+   0x081fd9ae <+1582>:	mov    DWORD PTR [edx+ecx*1+0x2d4],eax
+   0x081fd9b5 <+1589>:	mov    eax,DWORD PTR [ebp-0x30]
+   0x081fd9b8 <+1592>:	mov    DWORD PTR [esi+0x2e0],eax
+   0x081fd9be <+1598>:	mov    eax,DWORD PTR [ebp-0x34]
+   0x081fd9c1 <+1601>:	mov    DWORD PTR [esi+0x2e4],eax
+   0x081fd9c7 <+1607>:	mov    eax,DWORD PTR [ebp-0x40]
+   0x081fd9ca <+1610>:	mov    DWORD PTR [esi+0x2d8],eax
+   0x081fd9d0 <+1616>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x081fd9d3 <+1619>:	mov    DWORD PTR [esi+0x2dc],eax
+   0x081fd9d9 <+1625>:	mov    eax,DWORD PTR [ebp-0x60]
+   0x081fd9dc <+1628>:	mov    DWORD PTR [edx+ecx*1+0x2f0],eax
+   0x081fd9e3 <+1635>:	lea    edx,[esi+0x2d8]
+   0x081fd9e9 <+1641>:	imul   eax,DWORD PTR [ebp-0x58],0x3c
+   0x081fd9ed <+1645>:	mov    DWORD PTR [edx+0x10],eax
+   0x081fd9f0 <+1648>:	imul   eax,DWORD PTR [ebp-0x5c],0x3c
+   0x081fd9f4 <+1652>:	mov    DWORD PTR [edx+0x14],eax
+   0x081fd9f7 <+1655>:	mov    eax,DWORD PTR [esi+0x37c]
+   0x081fd9fd <+1661>:	mov    edx,eax
+   0x081fd9ff <+1663>:	mov    eax,DWORD PTR [eax-0xc]
+   0x081fda02 <+1666>:	test   eax,eax
+   0x081fda04 <+1668>:	jne    0x81fdbc2 <KBuySell::LoadDataFromFile()+2114>
+   0x081fda0a <+1674>:	mov    ecx,DWORD PTR [esi+0x2e8]
+   0x081fda10 <+1680>:	cmp    ecx,0x47868c00
+   0x081fda16 <+1686>:	jle    0x81fde54 <KBuySell::LoadDataFromFile()+2772>
+   0x081fda1c <+1692>:	mov    eax,0x88888889
+   0x081fda21 <+1697>:	mul    ecx
+   0x081fda23 <+1699>:	mov    ebx,edx
+   0x081fda25 <+1701>:	shr    ebx,0x5
+   0x081fda28 <+1704>:	mov    ecx,DWORD PTR [esi+0x2ec]
+   0x081fda2e <+1710>:	mov    DWORD PTR [ebp-0x1f8],ecx
+   0x081fda34 <+1716>:	mov    ecx,DWORD PTR [esi+0x4]
+   0x081fda37 <+1719>:	cmp    ecx,0x1
+   0x081fda3a <+1722>:	je     0x81fdfa0 <KBuySell::LoadDataFromFile()+3104>
+   0x081fda40 <+1728>:	mov    edx,DWORD PTR [esi]
+   0x081fda42 <+1730>:	test   edx,edx
+   0x081fda44 <+1732>:	jne    0x81fdea0 <KBuySell::LoadDataFromFile()+2848>
+   0x081fda4a <+1738>:	mov    eax,DWORD PTR [esi+0xc]
+   0x081fda4d <+1741>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fda51 <+1745>:	mov    eax,DWORD PTR [esi+0x8]
+   0x081fda54 <+1748>:	mov    DWORD PTR [esp+0x8],0x825a40c
+   0x081fda5c <+1756>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fda64 <+1764>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fda68 <+1768>:	movzx  eax,cl
+   0x081fda6b <+1771>:	shl    eax,0x4
+   0x081fda6e <+1774>:	lea    ecx,[ebp-0x1d4]
+   0x081fda74 <+1780>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fda78 <+1784>:	mov    DWORD PTR [ebp-0x220],ecx
+   0x081fda7e <+1790>:	mov    DWORD PTR [esp],ecx
+   0x081fda81 <+1793>:	call   0x804aa78 <snprintf@plt>
+   0x081fda86 <+1798>:	lea    ecx,[ebp-0x1d4]
+   0x081fda8c <+1804>:	mov    eax,DWORD PTR [ecx]
+   0x081fda8e <+1806>:	add    ecx,0x4
+   0x081fda91 <+1809>:	lea    edx,[eax-0x1010101]
+   0x081fda97 <+1815>:	not    eax
+   0x081fda99 <+1817>:	and    edx,eax
+   0x081fda9b <+1819>:	and    edx,0x80808080
+   0x081fdaa1 <+1825>:	je     0x81fda8c <KBuySell::LoadDataFromFile()+1804>
+   0x081fdaa3 <+1827>:	test   edx,0x8080
+   0x081fdaa9 <+1833>:	jne    0x81fdab1 <KBuySell::LoadDataFromFile()+1841>
+   0x081fdaab <+1835>:	shr    edx,0x10
+   0x081fdaae <+1838>:	add    ecx,0x2
+   0x081fdab1 <+1841>:	add    dl,dl
+   0x081fdab3 <+1843>:	sbb    ecx,0x3
+   0x081fdab6 <+1846>:	sub    ecx,DWORD PTR [ebp-0x220]
+   0x081fdabc <+1852>:	lea    eax,[ebp-0x1d4]
+   0x081fdac2 <+1858>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fdac6 <+1862>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081fdaca <+1866>:	mov    DWORD PTR [esp],edi
+   0x081fdacd <+1869>:	call   0x804a2c8 <_ZNSs6assignEPKcj@plt>
+   0x081fdad2 <+1874>:	mov    eax,0x91a2b3c5
+   0x081fdad7 <+1879>:	mul    DWORD PTR [ebp-0x1f8]
+   0x081fdadd <+1885>:	mov    ecx,edx
+   0x081fdadf <+1887>:	shr    ecx,0xb
+   0x081fdae2 <+1890>:	test   ebx,ebx
+   0x081fdae4 <+1892>:	setne  al
+   0x081fdae7 <+1895>:	test   ecx,ecx
+   0x081fdae9 <+1897>:	setne  dl
+   0x081fdaec <+1900>:	test   al,al
+   0x081fdaee <+1902>:	je     0x81fde65 <KBuySell::LoadDataFromFile()+2789>
+   0x081fdaf4 <+1908>:	test   dl,dl
+   0x081fdaf6 <+1910>:	je     0x81fe010 <KBuySell::LoadDataFromFile()+3216>
+   0x081fdafc <+1916>:	cmp    DWORD PTR [esi+0x2e8],0x47868c00
+   0x081fdb06 <+1926>:	jg     0x81fe0af <KBuySell::LoadDataFromFile()+3375>
+   0x081fdb0c <+1932>:	lea    eax,[esi+0x2c]
+   0x081fdb0f <+1935>:	mov    DWORD PTR [esp+0x10],ecx
+   0x081fdb13 <+1939>:	lea    ecx,[ebp-0x1d4]
+   0x081fdb19 <+1945>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fdb1d <+1949>:	mov    DWORD PTR [esp+0xc],ebx
+   0x081fdb21 <+1953>:	mov    DWORD PTR [esp+0x8],0x825a439
+   0x081fdb29 <+1961>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fdb31 <+1969>:	mov    DWORD PTR [esp],ecx
+   0x081fdb34 <+1972>:	call   0x804aa78 <snprintf@plt>
+   0x081fdb39 <+1977>:	lea    esi,[esi+eiz*1+0x0]
+   0x081fdb40 <+1984>:	mov    BYTE PTR [ebp-0xd1],0x0
+   0x081fdb47 <+1991>:	lea    ecx,[ebp-0x1d4]
+   0x081fdb4d <+1997>:	mov    eax,DWORD PTR [ecx]
+   0x081fdb4f <+1999>:	add    ecx,0x4
+   0x081fdb52 <+2002>:	lea    edx,[eax-0x1010101]
+   0x081fdb58 <+2008>:	not    eax
+   0x081fdb5a <+2010>:	and    edx,eax
+   0x081fdb5c <+2012>:	and    edx,0x80808080
+   0x081fdb62 <+2018>:	je     0x81fdb4d <KBuySell::LoadDataFromFile()+1997>
+   0x081fdb64 <+2020>:	test   edx,0x8080
+   0x081fdb6a <+2026>:	jne    0x81fdb72 <KBuySell::LoadDataFromFile()+2034>
+   0x081fdb6c <+2028>:	shr    edx,0x10
+   0x081fdb6f <+2031>:	add    ecx,0x2
+   0x081fdb72 <+2034>:	add    dl,dl
+   0x081fdb74 <+2036>:	sbb    ecx,0x3
+   0x081fdb77 <+2039>:	sub    ecx,DWORD PTR [ebp-0x220]
+   0x081fdb7d <+2045>:	mov    DWORD PTR [esp],edi
+   0x081fdb80 <+2048>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081fdb84 <+2052>:	lea    ecx,[ebp-0x1d4]
+   0x081fdb8a <+2058>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081fdb8e <+2062>:	call   0x804a7b8 <_ZNSs6appendEPKcj@plt>
+   0x081fdb93 <+2067>:	lea    eax,[esi+0x380]
+   0x081fdb99 <+2073>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fdb9d <+2077>:	mov    DWORD PTR [esp],eax
+   0x081fdba0 <+2080>:	call   0x804a858 <_ZNSs6assignERKSs@plt>
+   0x081fdba5 <+2085>:	mov    eax,DWORD PTR [edi]
+   0x081fdba7 <+2087>:	sub    eax,0xc
+   0x081fdbaa <+2090>:	cmp    DWORD PTR [eax],0x1f
+   0x081fdbad <+2093>:	jbe    0x81fdbc0 <KBuySell::LoadDataFromFile()+2112>
+   0x081fdbaf <+2095>:	mov    eax,DWORD PTR [eax+0x8]
+   0x081fdbb2 <+2098>:	test   eax,eax
+   0x081fdbb4 <+2100>:	jns    0x81fe05d <KBuySell::LoadDataFromFile()+3293>
+   0x081fdbba <+2106>:	mov    eax,DWORD PTR [edi]
+   0x081fdbbc <+2108>:	mov    BYTE PTR [eax+0x1f],0x0
+   0x081fdbc0 <+2112>:	mov    edx,DWORD PTR [edi]
+   0x081fdbc2 <+2114>:	lea    eax,[ebp-0x14]
+   0x081fdbc5 <+2117>:	lea    ebx,[ebp-0x18]
+   0x081fdbc8 <+2120>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fdbcc <+2124>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fdbd0 <+2128>:	mov    DWORD PTR [esp],ebx
+   0x081fdbd3 <+2131>:	call   0x804a7f8 <_ZNSsC1EPKcRKSaIcE@plt>
+   0x081fdbd8 <+2136>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x081fdbdb <+2139>:	mov    DWORD PTR [esp+0x8],ebx
+   0x081fdbdf <+2143>:	add    eax,0x20
+   0x081fdbe2 <+2146>:	mov    DWORD PTR [ebp-0x1f4],eax
+   0x081fdbe8 <+2152>:	mov    ecx,DWORD PTR [ebp-0x1f4]
+   0x081fdbee <+2158>:	lea    eax,[ebp-0x1e0]
+   0x081fdbf4 <+2164>:	mov    DWORD PTR [esp],eax
+   0x081fdbf7 <+2167>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081fdbfb <+2171>:	call   0x8063770 <std::_Rb_tree<std::string, std::pair<std::string const, int>, std::_Select1st<std::pair<std::string const, int> >, std::less<std::string>, std::allocator<std::pair<std::string const, int> > >::lower_bound(std::string const&)>
+   0x081fdc00 <+2176>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x081fdc03 <+2179>:	mov    ebx,DWORD PTR [ebp-0x1e0]
+   0x081fdc09 <+2185>:	add    eax,0x24
+   0x081fdc0c <+2188>:	mov    DWORD PTR [ebp-0x1e8],ebx
+   0x081fdc12 <+2194>:	sub    esp,0x4
+   0x081fdc15 <+2197>:	cmp    eax,ebx
+   0x081fdc17 <+2199>:	je     0x81fdc75 <KBuySell::LoadDataFromFile()+2293>
+   0x081fdc19 <+2201>:	mov    edx,DWORD PTR [ebp-0x18]
+   0x081fdc1c <+2204>:	mov    ecx,ebx
+   0x081fdc1e <+2206>:	mov    DWORD PTR [ebp-0x1f0],ebx
+   0x081fdc24 <+2212>:	add    ecx,0x10
+   0x081fdc27 <+2215>:	mov    eax,DWORD PTR [edx-0xc]
+   0x081fdc2a <+2218>:	mov    DWORD PTR [ebp-0x218],eax
+   0x081fdc30 <+2224>:	mov    DWORD PTR [ebp-0x6c],eax
+   0x081fdc33 <+2227>:	mov    eax,DWORD PTR [ebx+0x10]
+   0x081fdc36 <+2230>:	mov    ebx,DWORD PTR [eax-0xc]
+   0x081fdc39 <+2233>:	lea    eax,[ebp-0x6c]
+   0x081fdc3c <+2236>:	cmp    ebx,DWORD PTR [ebp-0x218]
+   0x081fdc42 <+2242>:	mov    DWORD PTR [ebp-0x70],ebx
+   0x081fdc45 <+2245>:	jae    0x81fdc4a <KBuySell::LoadDataFromFile()+2250>
+   0x081fdc47 <+2247>:	lea    eax,[ebp-0x70]
+   0x081fdc4a <+2250>:	mov    edi,DWORD PTR [ecx]
+   0x081fdc4c <+2252>:	mov    esi,edx
+   0x081fdc4e <+2254>:	mov    ecx,DWORD PTR [eax]
+   0x081fdc50 <+2256>:	cld    
+   0x081fdc51 <+2257>:	cmp    ecx,ecx
+   0x081fdc53 <+2259>:	repz cmps BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   0x081fdc55 <+2261>:	setb   al
+   0x081fdc58 <+2264>:	seta   dl
+   0x081fdc5b <+2267>:	sub    dl,al
+   0x081fdc5d <+2269>:	movsx  eax,dl
+   0x081fdc60 <+2272>:	test   eax,eax
+   0x081fdc62 <+2274>:	jne    0x81fdc6c <KBuySell::LoadDataFromFile()+2284>
+   0x081fdc64 <+2276>:	mov    eax,DWORD PTR [ebp-0x218]
+   0x081fdc6a <+2282>:	sub    eax,ebx
+   0x081fdc6c <+2284>:	test   eax,eax
+   0x081fdc6e <+2286>:	mov    edi,0x82b85c0
+   0x081fdc73 <+2291>:	jns    0x81fdcd6 <KBuySell::LoadDataFromFile()+2390>
+   0x081fdc75 <+2293>:	lea    edx,[ebp-0x18]
+   0x081fdc78 <+2296>:	lea    ebx,[ebp-0x78]
+   0x081fdc7b <+2299>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fdc7f <+2303>:	mov    DWORD PTR [esp],ebx
+   0x081fdc82 <+2306>:	call   0x804a3f8 <_ZNSsC1ERKSs@plt>
+   0x081fdc87 <+2311>:	mov    DWORD PTR [esp+0xc],ebx
+   0x081fdc8b <+2315>:	mov    ecx,DWORD PTR [ebp-0x1e8]
+   0x081fdc91 <+2321>:	lea    eax,[ebp-0x1e4]
+   0x081fdc97 <+2327>:	mov    ebx,DWORD PTR [ebp-0x1f4]
+   0x081fdc9d <+2333>:	mov    DWORD PTR [ebp-0x74],0x0
+   0x081fdca4 <+2340>:	mov    DWORD PTR [esp],eax
+   0x081fdca7 <+2343>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081fdcab <+2347>:	mov    DWORD PTR [esp+0x4],ebx
+   0x081fdcaf <+2351>:	call   0x8064500 <std::_Rb_tree<std::string, std::pair<std::string const, int>, std::_Select1st<std::pair<std::string const, int> >, std::less<std::string>, std::allocator<std::pair<std::string const, int> > >::insert_unique(std::_Rb_tree_iterator<std::pair<std::string const, int> >, std::pair<std::string const, int> const&)>
+   0x081fdcb4 <+2356>:	mov    ebx,DWORD PTR [ebp-0x78]
+   0x081fdcb7 <+2359>:	mov    edi,0x82b85c0
+   0x081fdcbc <+2364>:	sub    esp,0x4
+   0x081fdcbf <+2367>:	mov    esi,DWORD PTR [ebp-0x1e4]
+   0x081fdcc5 <+2373>:	sub    ebx,0xc
+   0x081fdcc8 <+2376>:	cmp    ebx,edi
+   0x081fdcca <+2378>:	mov    DWORD PTR [ebp-0x1f0],esi
+   0x081fdcd0 <+2384>:	jne    0x81fe13e <KBuySell::LoadDataFromFile()+3518>
+   0x081fdcd6 <+2390>:	mov    esi,DWORD PTR [ebp-0x18]
+   0x081fdcd9 <+2393>:	mov    edx,DWORD PTR [ebp-0x200]
+   0x081fdcdf <+2399>:	mov    eax,DWORD PTR [ebp-0x1f0]
+   0x081fdce5 <+2405>:	sub    esi,0xc
+   0x081fdce8 <+2408>:	cmp    edi,esi
+   0x081fdcea <+2410>:	mov    DWORD PTR [eax+0x14],edx
+   0x081fdced <+2413>:	jne    0x81fe10f <KBuySell::LoadDataFromFile()+3471>
+   0x081fdcf3 <+2419>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x081fdcf6 <+2422>:	add    DWORD PTR [ebp-0x200],0x1
+   0x081fdcfd <+2429>:	mov    ebx,DWORD PTR [ebp-0x21c]
+   0x081fdd03 <+2435>:	add    DWORD PTR [ebp-0x1ec],0x384
+   0x081fdd0d <+2445>:	add    DWORD PTR [ecx+0x1c],0x1
+   0x081fdd11 <+2449>:	cmp    DWORD PTR [ebp-0x200],ebx
+   0x081fdd17 <+2455>:	jne    0x81fd500 <KBuySell::LoadDataFromFile()+384>
+   0x081fdd1d <+2461>:	mov    edx,DWORD PTR [ebp-0xc8]
+   0x081fdd23 <+2467>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x081fdd26 <+2470>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x081fdd29 <+2473>:	sub    edx,0x1
+   0x081fdd2c <+2476>:	mov    DWORD PTR [eax+0x18],edx
+   0x081fdd2f <+2479>:	mov    eax,DWORD PTR [ebp-0xcc]
+   0x081fdd35 <+2485>:	test   eax,eax
+   0x081fdd37 <+2487>:	mov    DWORD PTR [ecx+0x14],eax
+   0x081fdd3a <+2490>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fdd40 <+2496>:	test   edx,edx
+   0x081fdd42 <+2498>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fdd48 <+2504>:	lea    eax,[edx*4+0x0]
+   0x081fdd4f <+2511>:	mov    DWORD PTR [esp],eax
+   0x081fdd52 <+2514>:	call   0x804a578 <_Znaj@plt>
+   0x081fdd57 <+2519>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x081fdd5a <+2522>:	test   eax,eax
+   0x081fdd5c <+2524>:	mov    DWORD PTR [ebx+0xc],eax
+   0x081fdd5f <+2527>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fdd65 <+2533>:	mov    esi,DWORD PTR [ebx+0x18]
+   0x081fdd68 <+2536>:	test   esi,esi
+   0x081fdd6a <+2538>:	jle    0x81fde3e <KBuySell::LoadDataFromFile()+2750>
+   0x081fdd70 <+2544>:	mov    DWORD PTR [ebp-0x1fc],0x0
+   0x081fdd7a <+2554>:	mov    ecx,eax
+   0x081fdd7c <+2556>:	mov    eax,DWORD PTR [ebp-0x1fc]
+   0x081fdd82 <+2562>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x081fdd85 <+2565>:	mov    edi,DWORD PTR [ebp-0x1fc]
+   0x081fdd8b <+2571>:	mov    DWORD PTR [ecx+eax*4],0x0
+   0x081fdd92 <+2578>:	mov    eax,DWORD PTR [edx+0x14]
+   0x081fdd95 <+2581>:	shl    edi,0x2
+   0x081fdd98 <+2584>:	mov    ebx,edi
+   0x081fdd9a <+2586>:	add    ebx,DWORD PTR [edx+0xc]
+   0x081fdd9d <+2589>:	shl    eax,0x2
+   0x081fdda0 <+2592>:	mov    DWORD PTR [esp],eax
+   0x081fdda3 <+2595>:	call   0x804a578 <_Znaj@plt>
+   0x081fdda8 <+2600>:	mov    DWORD PTR [ebx],eax
+   0x081fddaa <+2602>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x081fddad <+2605>:	mov    eax,DWORD PTR [ebp-0x1fc]
+   0x081fddb3 <+2611>:	mov    ecx,DWORD PTR [ebx+0xc]
+   0x081fddb6 <+2614>:	mov    ebx,DWORD PTR [ecx+eax*4]
+   0x081fddb9 <+2617>:	test   ebx,ebx
+   0x081fddbb <+2619>:	je     0x81fd3ee <KBuySell::LoadDataFromFile()+110>
+   0x081fddc1 <+2625>:	xor    esi,esi
+   0x081fddc3 <+2627>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x081fddc6 <+2630>:	cmp    esi,DWORD PTR [edx+0x14]
+   0x081fddc9 <+2633>:	jge    0x81fde28 <KBuySell::LoadDataFromFile()+2728>
+   0x081fddcb <+2635>:	lea    ebx,[esi*4+0x0]
+   0x081fddd2 <+2642>:	add    esi,0x1
+   0x081fddd5 <+2645>:	mov    eax,ebx
+   0x081fddd7 <+2647>:	add    eax,DWORD PTR [edi+ecx*1]
+   0x081fddda <+2650>:	lea    edx,[ebp-0xd0]
+   0x081fdde0 <+2656>:	mov    DWORD PTR [esp+0xc],0xffffffff
+   0x081fdde8 <+2664>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fddec <+2668>:	mov    eax,DWORD PTR [ebp-0x1fc]
+   0x081fddf2 <+2674>:	mov    DWORD PTR [esp+0x8],esi
+   0x081fddf6 <+2678>:	mov    DWORD PTR [esp],edx
+   0x081fddf9 <+2681>:	add    eax,0x2
+   0x081fddfc <+2684>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fde00 <+2688>:	call   0x8221e90 <KTabFile::GetInteger(int, int, int, int*)>
+   0x081fde05 <+2693>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x081fde08 <+2696>:	mov    edx,ebx
+   0x081fde0a <+2698>:	mov    ecx,DWORD PTR [eax+0xc]
+   0x081fde0d <+2701>:	add    edx,DWORD PTR [edi+ecx*1]
+   0x081fde10 <+2704>:	mov    eax,DWORD PTR [edx]
+   0x081fde12 <+2706>:	cmp    eax,0xffffffff
+   0x081fde15 <+2709>:	je     0x81fddc3 <KBuySell::LoadDataFromFile()+2627>
+   0x081fde17 <+2711>:	test   eax,eax
+   0x081fde19 <+2713>:	jle    0x81fddc3 <KBuySell::LoadDataFromFile()+2627>
+   0x081fde1b <+2715>:	sub    eax,0x1
+   0x081fde1e <+2718>:	mov    DWORD PTR [edx],eax
+   0x081fde20 <+2720>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x081fde23 <+2723>:	cmp    esi,DWORD PTR [edx+0x14]
+   0x081fde26 <+2726>:	jl     0x81fddcb <KBuySell::LoadDataFromFile()+2635>
+   0x081fde28 <+2728>:	add    DWORD PTR [ebp-0x1fc],0x1
+   0x081fde2f <+2735>:	mov    ebx,DWORD PTR [ebp-0x1fc]
+   0x081fde35 <+2741>:	cmp    DWORD PTR [edx+0x18],ebx
+   0x081fde38 <+2744>:	jg     0x81fdd7c <KBuySell::LoadDataFromFile()+2556>
+   0x081fde3e <+2750>:	mov    ebx,0x1
+   0x081fde43 <+2755>:	jmp    0x81fd3f0 <KBuySell::LoadDataFromFile()+112>
+   0x081fde48 <+2760>:	sub    DWORD PTR [ebp-0x8c],0x1
+   0x081fde4f <+2767>:	jmp    0x81fd5f6 <KBuySell::LoadDataFromFile()+630>
+   0x081fde54 <+2772>:	mov    eax,0x91a2b3c5
+   0x081fde59 <+2777>:	mul    ecx
+   0x081fde5b <+2779>:	mov    ebx,edx
+   0x081fde5d <+2781>:	shr    ebx,0xb
+   0x081fde60 <+2784>:	jmp    0x81fda28 <KBuySell::LoadDataFromFile()+1704>
+   0x081fde65 <+2789>:	test   dl,dl
+   0x081fde67 <+2791>:	je     0x81fdfe5 <KBuySell::LoadDataFromFile()+3173>
+   0x081fde6d <+2797>:	lea    eax,[esi+0x2c]
+   0x081fde70 <+2800>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fde74 <+2804>:	lea    eax,[ebp-0x1d4]
+   0x081fde7a <+2810>:	mov    DWORD PTR [esp+0xc],ecx
+   0x081fde7e <+2814>:	mov    DWORD PTR [esp+0x8],0x825a428
+   0x081fde86 <+2822>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fde8e <+2830>:	mov    DWORD PTR [esp],eax
+   0x081fde91 <+2833>:	call   0x804aa78 <snprintf@plt>
+   0x081fde96 <+2838>:	jmp    0x81fdb40 <KBuySell::LoadDataFromFile()+1984>
+   0x081fde9b <+2843>:	nop
+   0x081fde9c <+2844>:	lea    esi,[esi+eiz*1+0x0]
+   0x081fdea0 <+2848>:	mov    eax,DWORD PTR [esi+0x24]
+   0x081fdea3 <+2851>:	movzx  edx,dl
+   0x081fdea6 <+2854>:	mov    DWORD PTR [esp+0x18],eax
+   0x081fdeaa <+2858>:	mov    eax,DWORD PTR [esi+0xc]
+   0x081fdead <+2861>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fdeb1 <+2865>:	mov    eax,DWORD PTR [esi+0x8]
+   0x081fdeb4 <+2868>:	mov    DWORD PTR [esp+0x8],0x825a416
+   0x081fdebc <+2876>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fdec4 <+2884>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fdec8 <+2888>:	movzx  eax,cl
+   0x081fdecb <+2891>:	shl    eax,0x4
+   0x081fdece <+2894>:	add    eax,edx
+   0x081fded0 <+2896>:	lea    edx,[ebp-0x1d4]
+   0x081fded6 <+2902>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fdeda <+2906>:	mov    DWORD PTR [ebp-0x220],edx
+   0x081fdee0 <+2912>:	mov    DWORD PTR [esp],edx
+   0x081fdee3 <+2915>:	call   0x804aa78 <snprintf@plt>
+   0x081fdee8 <+2920>:	jmp    0x81fda86 <KBuySell::LoadDataFromFile()+1798>
+   0x081fdeed <+2925>:	lea    esi,[esi+0x0]
+   0x081fdef0 <+2928>:	mov    eax,DWORD PTR [ebp-0x1c]
+   0x081fdef3 <+2931>:	mov    ebx,DWORD PTR [ebp+0x8]
+   0x081fdef6 <+2934>:	test   eax,eax
+   0x081fdef8 <+2936>:	mov    ecx,DWORD PTR [ebx+0x10]
+   0x081fdefb <+2939>:	js     0x81fe0a5 <KBuySell::LoadDataFromFile()+3365>
+   0x081fdf01 <+2945>:	mov    edx,DWORD PTR [ebp-0x1ec]
+   0x081fdf07 <+2951>:	mov    DWORD PTR [edx+ecx*1+0x27c],eax
+   0x081fdf0e <+2958>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x081fdf11 <+2961>:	test   eax,eax
+   0x081fdf13 <+2963>:	js     0x81fe099 <KBuySell::LoadDataFromFile()+3353>
+   0x081fdf19 <+2969>:	mov    ebx,DWORD PTR [ebp-0x1ec]
+   0x081fdf1f <+2975>:	mov    DWORD PTR [ebx+ecx*1+0x280],eax
+   0x081fdf26 <+2982>:	mov    eax,DWORD PTR [ebp-0x28]
+   0x081fdf29 <+2985>:	test   eax,eax
+   0x081fdf2b <+2987>:	js     0x81fe08f <KBuySell::LoadDataFromFile()+3343>
+   0x081fdf31 <+2993>:	mov    edx,DWORD PTR [ebp-0x1ec]
+   0x081fdf37 <+2999>:	mov    DWORD PTR [edx+ecx*1+0x288],eax
+   0x081fdf3e <+3006>:	mov    eax,DWORD PTR [ebp-0x4c]
+   0x081fdf41 <+3009>:	test   eax,eax
+   0x081fdf43 <+3011>:	js     0x81fe085 <KBuySell::LoadDataFromFile()+3333>
+   0x081fdf49 <+3017>:	mov    ebx,DWORD PTR [ebp-0x1ec]
+   0x081fdf4f <+3023>:	mov    DWORD PTR [ebx+ecx*1+0x2a0],eax
+   0x081fdf56 <+3030>:	mov    eax,DWORD PTR [ebp-0x50]
+   0x081fdf59 <+3033>:	test   eax,eax
+   0x081fdf5b <+3035>:	js     0x81fe075 <KBuySell::LoadDataFromFile()+3317>
+   0x081fdf61 <+3041>:	mov    edx,DWORD PTR [ebp-0x1ec]
+   0x081fdf67 <+3047>:	mov    DWORD PTR [edx+ecx*1+0x2a4],eax
+   0x081fdf6e <+3054>:	mov    eax,DWORD PTR [ebp-0x38]
+   0x081fdf71 <+3057>:	test   eax,eax
+   0x081fdf73 <+3059>:	js     0x81fe06a <KBuySell::LoadDataFromFile()+3306>
+   0x081fdf79 <+3065>:	mov    ebx,DWORD PTR [ebp-0x1ec]
+   0x081fdf7f <+3071>:	mov    DWORD PTR [ebx+ecx*1+0x2a8],eax
+   0x081fdf86 <+3078>:	mov    eax,DWORD PTR [ebp-0x2c]
+   0x081fdf89 <+3081>:	mov    DWORD PTR [ebx+ecx*1+0x2c8],eax
+   0x081fdf90 <+3088>:	mov    eax,DWORD PTR [ebp-0x48]
+   0x081fdf93 <+3091>:	mov    DWORD PTR [ebx+ecx*1+0x2cc],eax
+   0x081fdf9a <+3098>:	jmp    0x81fd983 <KBuySell::LoadDataFromFile()+1539>
+   0x081fdf9f <+3103>:	nop
+   0x081fdfa0 <+3104>:	mov    eax,DWORD PTR [esi]
+   0x081fdfa2 <+3106>:	test   eax,eax
+   0x081fdfa4 <+3108>:	jne    0x81fda40 <KBuySell::LoadDataFromFile()+1728>
+   0x081fdfaa <+3114>:	mov    eax,DWORD PTR [esi+0x80]
+   0x081fdfb0 <+3120>:	mov    DWORD PTR [esp+0xc],0x10
+   0x081fdfb8 <+3128>:	mov    DWORD PTR [esp+0x8],0x825a405
+   0x081fdfc0 <+3136>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fdfc8 <+3144>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fdfcc <+3148>:	lea    eax,[ebp-0x1d4]
+   0x081fdfd2 <+3154>:	mov    DWORD PTR [ebp-0x220],eax
+   0x081fdfd8 <+3160>:	mov    DWORD PTR [esp],eax
+   0x081fdfdb <+3163>:	call   0x804aa78 <snprintf@plt>
+   0x081fdfe0 <+3168>:	jmp    0x81fda86 <KBuySell::LoadDataFromFile()+1798>
+   0x081fdfe5 <+3173>:	lea    eax,[esi+0x2c]
+   0x081fdfe8 <+3176>:	lea    edx,[ebp-0x1d4]
+   0x081fdfee <+3182>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fdff2 <+3186>:	mov    DWORD PTR [esp+0x8],0x825a435
+   0x081fdffa <+3194>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fe002 <+3202>:	mov    DWORD PTR [esp],edx
+   0x081fe005 <+3205>:	call   0x804aa78 <snprintf@plt>
+   0x081fe00a <+3210>:	jmp    0x81fdb40 <KBuySell::LoadDataFromFile()+1984>
+   0x081fe00f <+3215>:	nop
+   0x081fe010 <+3216>:	cmp    DWORD PTR [esi+0x2e8],0x47868c00
+   0x081fe01a <+3226>:	jg     0x81fe0e1 <KBuySell::LoadDataFromFile()+3425>
+   0x081fe020 <+3232>:	lea    eax,[esi+0x2c]
+   0x081fe023 <+3235>:	mov    DWORD PTR [esp+0xc],ebx
+   0x081fe027 <+3239>:	lea    ebx,[ebp-0x1d4]
+   0x081fe02d <+3245>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fe031 <+3249>:	mov    DWORD PTR [esp+0x8],0x825a445
+   0x081fe039 <+3257>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fe041 <+3265>:	mov    DWORD PTR [esp],ebx
+   0x081fe044 <+3268>:	call   0x804aa78 <snprintf@plt>
+   0x081fe049 <+3273>:	jmp    0x81fdb40 <KBuySell::LoadDataFromFile()+1984>
+   0x081fe04e <+3278>:	mov    DWORD PTR [edx+0x2c0],0x3b9aca00
+   0x081fe058 <+3288>:	jmp    0x81fd983 <KBuySell::LoadDataFromFile()+1539>
+   0x081fe05d <+3293>:	mov    DWORD PTR [esp],edi
+   0x081fe060 <+3296>:	call   0x804a228 <_ZNSs12_M_leak_hardEv@plt>
+   0x081fe065 <+3301>:	jmp    0x81fdbba <KBuySell::LoadDataFromFile()+2106>
+   0x081fe06a <+3306>:	mov    eax,0x3b9aca00
+   0x081fe06f <+3311>:	nop
+   0x081fe070 <+3312>:	jmp    0x81fdf79 <KBuySell::LoadDataFromFile()+3065>
+   0x081fe075 <+3317>:	mov    eax,0x3b9aca00
+   0x081fe07a <+3322>:	lea    esi,[esi+0x0]
+   0x081fe080 <+3328>:	jmp    0x81fdf61 <KBuySell::LoadDataFromFile()+3041>
+   0x081fe085 <+3333>:	mov    eax,0x3b9aca00
+   0x081fe08a <+3338>:	jmp    0x81fdf49 <KBuySell::LoadDataFromFile()+3017>
+   0x081fe08f <+3343>:	mov    eax,0x3b9aca00
+   0x081fe094 <+3348>:	jmp    0x81fdf31 <KBuySell::LoadDataFromFile()+2993>
+   0x081fe099 <+3353>:	mov    eax,0x3b9aca00
+   0x081fe09e <+3358>:	xchg   ax,ax
+   0x081fe0a0 <+3360>:	jmp    0x81fdf19 <KBuySell::LoadDataFromFile()+2969>
+   0x081fe0a5 <+3365>:	mov    eax,0x3b9aca00
+   0x081fe0aa <+3370>:	jmp    0x81fdf01 <KBuySell::LoadDataFromFile()+2945>
+   0x081fe0af <+3375>:	lea    eax,[esi+0x2c]
+   0x081fe0b2 <+3378>:	mov    DWORD PTR [esp+0x10],ecx
+   0x081fe0b6 <+3382>:	lea    ecx,[ebp-0x1d4]
+   0x081fe0bc <+3388>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fe0c0 <+3392>:	mov    DWORD PTR [esp+0xc],ebx
+   0x081fe0c4 <+3396>:	mov    DWORD PTR [esp+0x8],0x825a423
+   0x081fe0cc <+3404>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fe0d4 <+3412>:	mov    DWORD PTR [esp],ecx
+   0x081fe0d7 <+3415>:	call   0x804aa78 <snprintf@plt>
+   0x081fe0dc <+3420>:	jmp    0x81fdb40 <KBuySell::LoadDataFromFile()+1984>
+   0x081fe0e1 <+3425>:	lea    eax,[esi+0x2c]
+   0x081fe0e4 <+3428>:	mov    DWORD PTR [esp+0xc],ebx
+   0x081fe0e8 <+3432>:	lea    ebx,[ebp-0x1d4]
+   0x081fe0ee <+3438>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fe0f2 <+3442>:	mov    DWORD PTR [esp+0x8],0x825a430
+   0x081fe0fa <+3450>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fe102 <+3458>:	mov    DWORD PTR [esp],ebx
+   0x081fe105 <+3461>:	call   0x804aa78 <snprintf@plt>
+   0x081fe10a <+3466>:	jmp    0x81fdb40 <KBuySell::LoadDataFromFile()+1984>
+   0x081fe10f <+3471>:	lea    eax,[esi+0x8]
+   0x081fe112 <+3474>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe11a <+3482>:	mov    DWORD PTR [esp],eax
+   0x081fe11d <+3485>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe122 <+3490>:	test   eax,eax
+   0x081fe124 <+3492>:	jg     0x81fdcf3 <KBuySell::LoadDataFromFile()+2419>
+   0x081fe12a <+3498>:	lea    eax,[ebp-0xe]
+   0x081fe12d <+3501>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe131 <+3505>:	mov    DWORD PTR [esp],esi
+   0x081fe134 <+3508>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe139 <+3513>:	jmp    0x81fdcf3 <KBuySell::LoadDataFromFile()+2419>
+   0x081fe13e <+3518>:	lea    eax,[ebx+0x8]
+   0x081fe141 <+3521>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe149 <+3529>:	mov    DWORD PTR [esp],eax
+   0x081fe14c <+3532>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe151 <+3537>:	test   eax,eax
+   0x081fe153 <+3539>:	mov    DWORD PTR [ebp-0x1f0],esi
+   0x081fe159 <+3545>:	jg     0x81fdcd6 <KBuySell::LoadDataFromFile()+2390>
+   0x081fe15f <+3551>:	lea    eax,[ebp-0x10]
+   0x081fe162 <+3554>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe166 <+3558>:	mov    DWORD PTR [esp],ebx
+   0x081fe169 <+3561>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe16e <+3566>:	mov    DWORD PTR [ebp-0x1f0],esi
+   0x081fe174 <+3572>:	jmp    0x81fdcd6 <KBuySell::LoadDataFromFile()+2390>
+   0x081fe179 <+3577>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe17f <+3583>:	lea    eax,[ebp-0xd0]
+   0x081fe185 <+3589>:	mov    DWORD PTR [esp],eax
+   0x081fe188 <+3592>:	call   0x82220f0 <KTabFile::~KTabFile()>
+   0x081fe18d <+3597>:	lea    ecx,[ebp-0xb0]
+   0x081fe193 <+3603>:	mov    DWORD PTR [esp],ecx
+   0x081fe196 <+3606>:	call   0x82220f0 <KTabFile::~KTabFile()>
+   0x081fe19b <+3611>:	mov    ebx,DWORD PTR [ebp-0x214]
+   0x081fe1a1 <+3617>:	mov    DWORD PTR [esp],ebx
+   0x081fe1a4 <+3620>:	call   0x804aab8 <_Unwind_Resume@plt>
+   0x081fe1a9 <+3625>:	mov    ebx,DWORD PTR [ebp-0x78]
+   0x081fe1ac <+3628>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe1b2 <+3634>:	sub    ebx,0xc
+   0x081fe1b5 <+3637>:	cmp    ebx,0x82b85c0
+   0x081fe1bb <+3643>:	jne    0x81fe205 <KBuySell::LoadDataFromFile()+3717>
+   0x081fe1bd <+3645>:	mov    ebx,DWORD PTR [ebp-0x18]
+   0x081fe1c0 <+3648>:	sub    ebx,0xc
+   0x081fe1c3 <+3651>:	cmp    ebx,0x82b85c0
+   0x081fe1c9 <+3657>:	je     0x81fe17f <KBuySell::LoadDataFromFile()+3583>
+   0x081fe1cb <+3659>:	lea    eax,[ebx+0x8]
+   0x081fe1ce <+3662>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe1d6 <+3670>:	mov    DWORD PTR [esp],eax
+   0x081fe1d9 <+3673>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe1de <+3678>:	test   eax,eax
+   0x081fe1e0 <+3680>:	jg     0x81fe17f <KBuySell::LoadDataFromFile()+3583>
+   0x081fe1e2 <+3682>:	lea    eax,[ebp-0xd]
+   0x081fe1e5 <+3685>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe1e9 <+3689>:	mov    DWORD PTR [esp],ebx
+   0x081fe1ec <+3692>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe1f1 <+3697>:	jmp    0x81fe17f <KBuySell::LoadDataFromFile()+3583>
+   0x081fe1f3 <+3699>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe1f9 <+3705>:	jmp    0x81fe1bd <KBuySell::LoadDataFromFile()+3645>
+   0x081fe1fb <+3707>:	nop
+   0x081fe1fc <+3708>:	lea    esi,[esi+eiz*1+0x0]
+   0x081fe200 <+3712>:	jmp    0x81fe179 <KBuySell::LoadDataFromFile()+3577>
+   0x081fe205 <+3717>:	lea    eax,[ebx+0x8]
+   0x081fe208 <+3720>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe210 <+3728>:	mov    DWORD PTR [esp],eax
+   0x081fe213 <+3731>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe218 <+3736>:	test   eax,eax
+   0x081fe21a <+3738>:	jg     0x81fe1bd <KBuySell::LoadDataFromFile()+3645>
+   0x081fe21c <+3740>:	lea    eax,[ebp-0xf]
+   0x081fe21f <+3743>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe223 <+3747>:	mov    DWORD PTR [esp],ebx
+   0x081fe226 <+3750>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe22b <+3755>:	jmp    0x81fe1bd <KBuySell::LoadDataFromFile()+3645>
+   0x081fe22d <+3757>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe233 <+3763>:	mov    eax,DWORD PTR [ebp-0x20c]
+   0x081fe239 <+3769>:	test   eax,eax
+   0x081fe23b <+3771>:	je     0x81fe28f <KBuySell::LoadDataFromFile()+3855>
+   0x081fe23d <+3773>:	sub    DWORD PTR [ebp-0x208],edi
+   0x081fe243 <+3779>:	imul   eax,DWORD PTR [ebp-0x208],0x384
+   0x081fe24d <+3789>:	mov    ecx,DWORD PTR [ebp-0x20c]
+   0x081fe253 <+3795>:	lea    esi,[eax+ecx*1]
+   0x081fe256 <+3798>:	cmp    ecx,esi
+   0x081fe258 <+3800>:	je     0x81fe28f <KBuySell::LoadDataFromFile()+3855>
+   0x081fe25a <+3802>:	sub    esi,0x384
+   0x081fe260 <+3808>:	mov    edi,0x82b85c0
+   0x081fe265 <+3813>:	mov    ebx,DWORD PTR [esi+0x380]
+   0x081fe26b <+3819>:	sub    ebx,0xc
+   0x081fe26e <+3822>:	cmp    ebx,edi
+   0x081fe270 <+3824>:	jne    0x81fe2cf <KBuySell::LoadDataFromFile()+3919>
+   0x081fe272 <+3826>:	mov    ebx,DWORD PTR [esi+0x37c]
+   0x081fe278 <+3832>:	sub    ebx,0xc
+   0x081fe27b <+3835>:	cmp    edi,ebx
+   0x081fe27d <+3837>:	jne    0x81fe2a7 <KBuySell::LoadDataFromFile()+3879>
+   0x081fe27f <+3839>:	mov    DWORD PTR [esp],esi
+   0x081fe282 <+3842>:	call   0x806e680 <KItem::~KItem()>
+   0x081fe287 <+3847>:	cmp    DWORD PTR [ebp-0x20c],esi
+   0x081fe28d <+3853>:	jne    0x81fe25a <KBuySell::LoadDataFromFile()+3802>
+   0x081fe28f <+3855>:	mov    edx,DWORD PTR [ebp-0x210]
+   0x081fe295 <+3861>:	mov    DWORD PTR [esp],edx
+   0x081fe298 <+3864>:	call   0x804a848 <_ZdaPv@plt>
+   0x081fe29d <+3869>:	jmp    0x81fe17f <KBuySell::LoadDataFromFile()+3583>
+   0x081fe2a2 <+3874>:	jmp    0x81fe179 <KBuySell::LoadDataFromFile()+3577>
+   0x081fe2a7 <+3879>:	lea    eax,[ebx+0x8]
+   0x081fe2aa <+3882>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe2b2 <+3890>:	mov    DWORD PTR [esp],eax
+   0x081fe2b5 <+3893>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe2ba <+3898>:	test   eax,eax
+   0x081fe2bc <+3900>:	jg     0x81fe27f <KBuySell::LoadDataFromFile()+3839>
+   0x081fe2be <+3902>:	lea    eax,[ebp-0x11]
+   0x081fe2c1 <+3905>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe2c5 <+3909>:	mov    DWORD PTR [esp],ebx
+   0x081fe2c8 <+3912>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe2cd <+3917>:	jmp    0x81fe27f <KBuySell::LoadDataFromFile()+3839>
+   0x081fe2cf <+3919>:	lea    eax,[ebx+0x8]
+   0x081fe2d2 <+3922>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe2da <+3930>:	mov    DWORD PTR [esp],eax
+   0x081fe2dd <+3933>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe2e2 <+3938>:	test   eax,eax
+   0x081fe2e4 <+3940>:	jg     0x81fe272 <KBuySell::LoadDataFromFile()+3826>
+   0x081fe2e6 <+3942>:	lea    eax,[ebp-0x13]
+   0x081fe2e9 <+3945>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe2ed <+3949>:	mov    DWORD PTR [esp],ebx
+   0x081fe2f0 <+3952>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe2f5 <+3957>:	jmp    0x81fe272 <KBuySell::LoadDataFromFile()+3826>
+   0x081fe2fa <+3962>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe300 <+3968>:	jmp    0x81fe18d <KBuySell::LoadDataFromFile()+3597>
+   0x081fe305 <+3973>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe30b <+3979>:	mov    DWORD PTR [esp],esi
+   0x081fe30e <+3982>:	call   0x806e680 <KItem::~KItem()>
+   0x081fe313 <+3987>:	jmp    0x81fe28f <KBuySell::LoadDataFromFile()+3855>
+   0x081fe318 <+3992>:	jmp    0x81fe1f3 <KBuySell::LoadDataFromFile()+3699>
+   0x081fe31d <+3997>:	mov    ebx,DWORD PTR [esi+0x37c]
+   0x081fe323 <+4003>:	mov    DWORD PTR [ebp-0x214],eax
+   0x081fe329 <+4009>:	sub    ebx,0xc
+   0x081fe32c <+4012>:	cmp    edi,ebx
+   0x081fe32e <+4014>:	je     0x81fe30b <KBuySell::LoadDataFromFile()+3979>
+   0x081fe330 <+4016>:	lea    eax,[ebx+0x8]
+   0x081fe333 <+4019>:	mov    DWORD PTR [esp+0x4],0xffffffff
+   0x081fe33b <+4027>:	mov    DWORD PTR [esp],eax
+   0x081fe33e <+4030>:	call   0x804a248 <_ZN9__gnu_cxx18__exchange_and_addEPVii@plt>
+   0x081fe343 <+4035>:	test   eax,eax
+   0x081fe345 <+4037>:	jg     0x81fe30b <KBuySell::LoadDataFromFile()+3979>
+   0x081fe347 <+4039>:	lea    eax,[ebp-0x12]
+   0x081fe34a <+4042>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe34e <+4046>:	mov    DWORD PTR [esp],ebx
+   0x081fe351 <+4049>:	call   0x804a5b8 <_ZNSs4_Rep10_M_destroyERKSaIcE@plt>
+   0x081fe356 <+4054>:	jmp    0x81fe30b <KBuySell::LoadDataFromFile()+3979>
+End of assembler dump.
+type = struct KGoods : public KItem {
+  private:
+    int m_pnPriceList[17];
+    CurrencyType m_nUniPriceType;
+    int m_nUniPriceAmount;
+    int m_nCurrentPrice;
+    int m_nGoodsPrice_OrginCoin;
+    int m_nGoodsPrice_OrginGoldCoin;
+    int m_nRetScore_GoldCoin;
+    BOOL m_bSaleLogRequired;
+    KGoods::TPromotionSaleDate m_PromotionData;
+    int m_nConsumeType;
+    DWORD m_dwSaleStats[17][2];
+    KTaskTimer::string m_strGoodsName;
+    KTaskTimer::string m_strGoodsFullName;
+
+    int _GetGoodsRealPrice(int, int) const;
+  public:
+    KGoods(void);
+    BOOL CheckSaleDate(void) const;
+    CurrencyType GetUniPriceType(void) const;
+    int GetUniPriceAmount(void) const;
+    int GetPrice(CurrencyType) const;
+    int GetOriginalPrice(CurrencyType) const;
+    int GetRetScore_GoldCoin(void);
+    KGoods::TPromotionSaleDate * GetGoods_PromotionDate(void);
+    void SetCurrentPrice(int);
+    int GetCurrentPrice(void) const;
+    void SetGoodsPrice_OrginCoin(int);
+    void SetGoodsPrice_OrginGoldCoin(int);
+    void SetGoodsPrice_GoldCoinScore(int);
+    void SetUniPrice(int, int);
+    void SetPrice(CurrencyType, int);
+    void SetRetScore_GoldCoin(int);
+    BOOL IsSaleLogRequired(void);
+    void SetIfSaleLog(BOOL);
+    void SetGoods_SaleDate(int, int);
+    void SetGoods_AbateDate(int, int);
+    enumIB_ItemUseType GetUseConsumeType(void);
+    void SetConsumeType(int);
+    BOOL OnSale(CurrencyType, DWORD);
+    DWORD GetSaleStat(CurrencyType, KGoods::._216);
+    void CleanSaleStat(CurrencyType, KGoods::._216);
+    void SetGoodsUsedTimeInfo(DWORD);
+    DWORD GetGoodsUsedTimeInfo(void);
+    LPCSTR GetName(void);
+    LPCSTR GetGoodsName(void);
+}

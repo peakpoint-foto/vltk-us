@@ -1,0 +1,327 @@
+Dump of assembler code for function KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*):
+   0x0820aeb0 <+0>:	push   ebp
+   0x0820aeb1 <+1>:	mov    ebp,esp
+   0x0820aeb3 <+3>:	push   edi
+   0x0820aeb4 <+4>:	push   esi
+   0x0820aeb5 <+5>:	push   ebx
+   0x0820aeb6 <+6>:	sub    esp,0xec
+   0x0820aebc <+12>:	mov    eax,DWORD PTR [ebp+0x14]
+   0x0820aebf <+15>:	mov    edi,DWORD PTR [ebp+0xc]
+   0x0820aec2 <+18>:	mov    ecx,DWORD PTR [eax+0x18]
+   0x0820aec5 <+21>:	mov    ebx,DWORD PTR [edi+0x2523c]
+   0x0820aecb <+27>:	push   ecx
+   0x0820aecc <+28>:	fild   DWORD PTR [esp]
+   0x0820aecf <+31>:	mov    DWORD PTR [esp],ebx
+   0x0820aed2 <+34>:	sub    ebx,0x64
+   0x0820aed5 <+37>:	fild   DWORD PTR [esp]
+   0x0820aed8 <+40>:	imul   ecx,ebx
+   0x0820aedb <+43>:	add    esp,0x4
+   0x0820aede <+46>:	fdiv   DWORD PTR ds:0x824fc08
+   0x0820aee4 <+52>:	fnstcw WORD PTR [ebp-0x1e]
+   0x0820aee7 <+55>:	mov    DWORD PTR [ebp-0x7c],ecx
+   0x0820aeea <+58>:	movzx  eax,WORD PTR [ebp-0x1e]
+   0x0820aeee <+62>:	sar    DWORD PTR [ebp-0x7c],0x1f
+   0x0820aef2 <+66>:	mov    ah,0xc
+   0x0820aef4 <+68>:	mov    WORD PTR [ebp-0x20],ax
+   0x0820aef8 <+72>:	mov    eax,0x51eb851f
+   0x0820aefd <+77>:	imul   ecx
+   0x0820aeff <+79>:	sar    edx,0x5
+   0x0820af02 <+82>:	sub    edx,DWORD PTR [ebp-0x7c]
+   0x0820af05 <+85>:	test   edx,edx
+   0x0820af07 <+87>:	fmulp  st(1),st
+   0x0820af09 <+89>:	fldcw  WORD PTR [ebp-0x20]
+   0x0820af0c <+92>:	fistp  DWORD PTR [ebp-0x44]
+   0x0820af0f <+95>:	fldcw  WORD PTR [ebp-0x1e]
+   0x0820af12 <+98>:	jle    0x820af2e <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+126>
+   0x0820af14 <+100>:	mov    DWORD PTR [esp+0x8],edx
+   0x0820af18 <+104>:	mov    eax,DWORD PTR [edi+0xc0]
+   0x0820af1e <+110>:	mov    DWORD PTR [esp],0x82b8f80
+   0x0820af25 <+117>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820af29 <+121>:	call   0x8060e50 <KCityWarDataGS::ColletCityTax(int, int)>
+   0x0820af2e <+126>:	lea    ebx,[edi+0x2040c]
+   0x0820af34 <+132>:	mov    DWORD PTR [esp],ebx
+   0x0820af37 <+135>:	call   0x8075840 <KItemList::GetEquipmentMoney()>
+   0x0820af3c <+140>:	cmp    eax,DWORD PTR [ebp-0x44]
+   0x0820af3f <+143>:	jae    0x820af50 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+160>
+   0x0820af41 <+145>:	add    esp,0xec
+   0x0820af47 <+151>:	xor    eax,eax
+   0x0820af49 <+153>:	pop    ebx
+   0x0820af4a <+154>:	pop    esi
+   0x0820af4b <+155>:	pop    edi
+   0x0820af4c <+156>:	pop    ebp
+   0x0820af4d <+157>:	ret    
+   0x0820af4e <+158>:	xchg   ax,ax
+   0x0820af50 <+160>:	mov    edx,DWORD PTR [ebp+0x14]
+   0x0820af53 <+163>:	mov    eax,DWORD PTR [edx+0x8]
+   0x0820af56 <+166>:	mov    DWORD PTR [esp+0x24],eax
+   0x0820af5a <+170>:	mov    eax,DWORD PTR [edx+0x4]
+   0x0820af5d <+173>:	mov    DWORD PTR [esp+0x20],eax
+   0x0820af61 <+177>:	mov    eax,DWORD PTR [edx]
+   0x0820af63 <+179>:	mov    DWORD PTR [esp+0x14],0x0
+   0x0820af6b <+187>:	mov    DWORD PTR [esp+0x18],0x0
+   0x0820af73 <+195>:	mov    DWORD PTR [esp+0x1c],eax
+   0x0820af77 <+199>:	mov    eax,DWORD PTR [edi+0x2524c]
+   0x0820af7d <+205>:	mov    DWORD PTR [esp+0xc],0x1
+   0x0820af85 <+213>:	mov    DWORD PTR [esp+0x10],eax
+   0x0820af89 <+217>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x0820af8c <+220>:	mov    DWORD PTR [esp+0x8],eax
+   0x0820af90 <+224>:	mov    eax,DWORD PTR [edi+0xc0]
+   0x0820af96 <+230>:	mov    DWORD PTR [esp],0x949b1a0
+   0x0820af9d <+237>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820afa1 <+241>:	call   0x81fc3c0 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)>
+   0x0820afa6 <+246>:	test   eax,eax
+   0x0820afa8 <+248>:	mov    DWORD PTR [ebp-0x40],eax
+   0x0820afab <+251>:	jle    0x820af41 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+145>
+   0x0820afad <+253>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x0820afb0 <+256>:	mov    DWORD PTR [esp+0xc],eax
+   0x0820afb4 <+260>:	mov    edx,DWORD PTR [ebp-0x40]
+   0x0820afb7 <+263>:	mov    DWORD PTR [esp+0x8],edx
+   0x0820afbb <+267>:	mov    eax,DWORD PTR [edi+0xc0]
+   0x0820afc1 <+273>:	mov    DWORD PTR [esp],0x949b1a0
+   0x0820afc8 <+280>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820afcc <+284>:	call   0x81fb9d0 <KBuySell::BuyCallBack(int, int, int)>
+   0x0820afd1 <+289>:	test   eax,eax
+   0x0820afd3 <+291>:	je     0x820b033 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+387>
+   0x0820afd5 <+293>:	mov    edx,DWORD PTR [ebp-0x44]
+   0x0820afd8 <+296>:	mov    DWORD PTR [esp],edi
+   0x0820afdb <+299>:	mov    DWORD PTR [esp+0x4],edx
+   0x0820afdf <+303>:	call   0x80c0830 <KPlayer::Pay(int)>
+   0x0820afe4 <+308>:	test   eax,eax
+   0x0820afe6 <+310>:	je     0x820b033 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+387>
+   0x0820afe8 <+312>:	mov    eax,ds:0x82bbb54
+   0x0820afed <+317>:	cmp    eax,0x1
+   0x0820aff0 <+320>:	je     0x820b39d <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+1261>
+   0x0820aff6 <+326>:	cmp    eax,0x2
+   0x0820aff9 <+329>:	je     0x820b05a <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+426>
+   0x0820affb <+331>:	cmp    eax,0x3
+   0x0820affe <+334>:	je     0x820b04f <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+415>
+   0x0820b000 <+336>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x0820b003 <+339>:	mov    edx,eax
+   0x0820b005 <+341>:	sar    edx,0x1f
+   0x0820b008 <+344>:	add    DWORD PTR ds:0x949b418,eax
+   0x0820b00e <+350>:	adc    DWORD PTR ds:0x949b41c,edx
+   0x0820b014 <+356>:	mov    eax,DWORD PTR [ebp-0x40]
+   0x0820b017 <+359>:	mov    edx,DWORD PTR [ebp+0x14]
+   0x0820b01a <+362>:	mov    DWORD PTR [edx+0x14],eax
+   0x0820b01d <+365>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x0820b020 <+368>:	mov    DWORD PTR [edx+0x18],eax
+   0x0820b023 <+371>:	add    esp,0xec
+   0x0820b029 <+377>:	mov    eax,0x1
+   0x0820b02e <+382>:	pop    ebx
+   0x0820b02f <+383>:	pop    esi
+   0x0820b030 <+384>:	pop    edi
+   0x0820b031 <+385>:	pop    ebp
+   0x0820b032 <+386>:	ret    
+   0x0820b033 <+387>:	mov    eax,DWORD PTR [ebp-0x40]
+   0x0820b036 <+390>:	mov    DWORD PTR [esp],ebx
+   0x0820b039 <+393>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820b03d <+397>:	call   0x807af60 <KItemList::Remove(int)>
+   0x0820b042 <+402>:	add    esp,0xec
+   0x0820b048 <+408>:	xor    eax,eax
+   0x0820b04a <+410>:	pop    ebx
+   0x0820b04b <+411>:	pop    esi
+   0x0820b04c <+412>:	pop    edi
+   0x0820b04d <+413>:	pop    ebp
+   0x0820b04e <+414>:	ret    
+   0x0820b04f <+415>:	mov    edx,DWORD PTR [ebp-0x44]
+   0x0820b052 <+418>:	cmp    edx,DWORD PTR ds:0x82bbb58
+   0x0820b058 <+424>:	jl     0x820b000 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+336>
+   0x0820b05a <+426>:	imul   edx,DWORD PTR [ebp-0x40],0x278
+   0x0820b061 <+433>:	mov    esi,edx
+   0x0820b063 <+435>:	add    esi,DWORD PTR ds:0x82bbd40
+   0x0820b069 <+441>:	mov    eax,DWORD PTR [esi+0x4]
+   0x0820b06c <+444>:	mov    DWORD PTR [ebp-0x3c],eax
+   0x0820b06f <+447>:	sub    eax,0x1
+   0x0820b072 <+450>:	je     0x820b3b8 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+1288>
+   0x0820b078 <+456>:	mov    eax,DWORD PTR [esi+0x8]
+   0x0820b07b <+459>:	mov    DWORD PTR [ebp-0x38],eax
+   0x0820b07e <+462>:	mov    ebx,DWORD PTR [esi+0x14]
+   0x0820b081 <+465>:	test   ebx,ebx
+   0x0820b083 <+467>:	je     0x820b0a5 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+501>
+   0x0820b085 <+469>:	mov    edx,DWORD PTR [esi+0x218]
+   0x0820b08b <+475>:	test   edx,edx
+   0x0820b08d <+477>:	mov    DWORD PTR [ebp-0x34],edx
+   0x0820b090 <+480>:	jle    0x820b0a5 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+501>
+   0x0820b092 <+482>:	mov    eax,DWORD PTR [esi+0x21c]
+   0x0820b098 <+488>:	test   eax,eax
+   0x0820b09a <+490>:	jle    0x820b3c6 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+1302>
+   0x0820b0a0 <+496>:	cmp    DWORD PTR [ebp-0x34],eax
+   0x0820b0a3 <+499>:	jle    0x820b0ac <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+508>
+   0x0820b0a5 <+501>:	mov    DWORD PTR [ebp-0x34],0x1
+   0x0820b0ac <+508>:	movzx  eax,BYTE PTR [esi+0x254]
+   0x0820b0b3 <+515>:	lea    ebx,[ebp-0x14]
+   0x0820b0b6 <+518>:	mov    edx,DWORD PTR [esi+0x1f8]
+   0x0820b0bc <+524>:	imul   ecx,DWORD PTR [edi+0xc0],0x28844
+   0x0820b0c6 <+534>:	mov    BYTE PTR [ebp-0x2d],al
+   0x0820b0c9 <+537>:	mov    eax,DWORD PTR [esi+0x1f4]
+   0x0820b0cf <+543>:	mov    DWORD PTR [ebp-0x78],edx
+   0x0820b0d2 <+546>:	mov    edx,DWORD PTR [esi+0x1f0]
+   0x0820b0d8 <+552>:	mov    DWORD PTR [ebp-0x74],eax
+   0x0820b0db <+555>:	mov    eax,DWORD PTR [esi+0x1ec]
+   0x0820b0e1 <+561>:	mov    DWORD PTR [ebp-0x70],edx
+   0x0820b0e4 <+564>:	mov    edx,DWORD PTR [esi+0x1e8]
+   0x0820b0ea <+570>:	mov    DWORD PTR [ebp-0x6c],eax
+   0x0820b0ed <+573>:	mov    eax,DWORD PTR [esi+0x1e4]
+   0x0820b0f3 <+579>:	mov    DWORD PTR [ebp-0x68],edx
+   0x0820b0f6 <+582>:	mov    edx,DWORD PTR [esi+0x200]
+   0x0820b0fc <+588>:	mov    DWORD PTR [ebp-0x64],eax
+   0x0820b0ff <+591>:	mov    eax,DWORD PTR [esi+0x28]
+   0x0820b102 <+594>:	mov    DWORD PTR [ebp-0x60],edx
+   0x0820b105 <+597>:	mov    edx,DWORD PTR [esi+0x24]
+   0x0820b108 <+600>:	mov    DWORD PTR [ebp-0x5c],eax
+   0x0820b10b <+603>:	mov    eax,DWORD PTR [esi+0xc]
+   0x0820b10e <+606>:	mov    DWORD PTR [ebp-0x58],edx
+   0x0820b111 <+609>:	mov    edx,DWORD PTR [esi]
+   0x0820b113 <+611>:	mov    DWORD PTR [ebp-0x54],eax
+   0x0820b116 <+614>:	mov    eax,DWORD PTR [esi+0x1e0]
+   0x0820b11c <+620>:	mov    DWORD PTR [ebp-0x50],edx
+   0x0820b11f <+623>:	mov    edx,DWORD PTR [esi+0x1fc]
+   0x0820b125 <+629>:	mov    DWORD PTR [ebp-0x4c],eax
+   0x0820b128 <+632>:	mov    eax,ds:0x88a1a20
+   0x0820b12d <+637>:	mov    DWORD PTR [ebp-0x48],edx
+   0x0820b130 <+640>:	imul   ecx,DWORD PTR [ecx+eax*1+0x20404],0x1924
+   0x0820b13b <+651>:	add    ecx,DWORD PTR ds:0x8320a00
+   0x0820b141 <+657>:	lea    eax,[ebp-0x10]
+   0x0820b144 <+660>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x0820b14b <+667>:	mov    DWORD PTR [esp+0x1c],eax
+   0x0820b14f <+671>:	mov    DWORD PTR [esp+0x18],ebx
+   0x0820b153 <+675>:	mov    eax,DWORD PTR [ecx+0x13ec]
+   0x0820b159 <+681>:	mov    DWORD PTR [esp+0x14],eax
+   0x0820b15d <+685>:	mov    eax,DWORD PTR [ecx+0x13e8]
+   0x0820b163 <+691>:	mov    DWORD PTR [esp+0x10],eax
+   0x0820b167 <+695>:	mov    eax,DWORD PTR [ecx+0x13e0]
+   0x0820b16d <+701>:	mov    DWORD PTR [esp+0xc],eax
+   0x0820b171 <+705>:	mov    eax,DWORD PTR [ecx+0x13dc]
+   0x0820b177 <+711>:	mov    DWORD PTR [esp+0x8],eax
+   0x0820b17b <+715>:	mov    eax,DWORD PTR [ecx+0x1174]
+   0x0820b181 <+721>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820b185 <+725>:	imul   eax,DWORD PTR [ecx+0x1170],0x63fc8
+   0x0820b18f <+735>:	add    eax,DWORD PTR ds:0x8cb7de0
+   0x0820b195 <+741>:	mov    DWORD PTR [esp],eax
+   0x0820b198 <+744>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x0820b19d <+749>:	mov    eax,ds:0x88a1a20
+   0x0820b1a2 <+754>:	imul   ecx,DWORD PTR [edi+0xc0],0x28844
+   0x0820b1ac <+764>:	mov    edx,DWORD PTR [ebp-0x10]
+   0x0820b1af <+767>:	imul   ecx,DWORD PTR [ecx+eax*1+0x20404],0x1924
+   0x0820b1ba <+778>:	add    ecx,DWORD PTR ds:0x8320a00
+   0x0820b1c0 <+784>:	lea    eax,[ebp-0x10]
+   0x0820b1c3 <+787>:	mov    DWORD PTR [ebp-0x2c],edx
+   0x0820b1c6 <+790>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x0820b1cd <+797>:	mov    DWORD PTR [esp+0x1c],ebx
+   0x0820b1d1 <+801>:	mov    DWORD PTR [esp+0x18],eax
+   0x0820b1d5 <+805>:	mov    eax,DWORD PTR [ecx+0x13ec]
+   0x0820b1db <+811>:	mov    DWORD PTR [esp+0x14],eax
+   0x0820b1df <+815>:	mov    eax,DWORD PTR [ecx+0x13e8]
+   0x0820b1e5 <+821>:	mov    DWORD PTR [esp+0x10],eax
+   0x0820b1e9 <+825>:	mov    eax,DWORD PTR [ecx+0x13e0]
+   0x0820b1ef <+831>:	mov    DWORD PTR [esp+0xc],eax
+   0x0820b1f3 <+835>:	mov    eax,DWORD PTR [ecx+0x13dc]
+   0x0820b1f9 <+841>:	mov    DWORD PTR [esp+0x8],eax
+   0x0820b1fd <+845>:	mov    eax,DWORD PTR [ecx+0x1174]
+   0x0820b203 <+851>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820b207 <+855>:	imul   eax,DWORD PTR [ecx+0x1170],0x63fc8
+   0x0820b211 <+865>:	add    eax,DWORD PTR ds:0x8cb7de0
+   0x0820b217 <+871>:	mov    DWORD PTR [esp],eax
+   0x0820b21a <+874>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x0820b21f <+879>:	mov    eax,ds:0x8320a00
+   0x0820b224 <+884>:	imul   ebx,DWORD PTR [edi+0xc0],0x28844
+   0x0820b22e <+894>:	add    ebx,DWORD PTR ds:0x88a1a20
+   0x0820b234 <+900>:	mov    edx,DWORD PTR [ebp-0x10]
+   0x0820b237 <+903>:	imul   ecx,DWORD PTR [ebx+0x20404],0x1924
+   0x0820b241 <+913>:	mov    DWORD PTR [ebp-0x28],edx
+   0x0820b244 <+916>:	mov    eax,DWORD PTR [ecx+eax*1+0x1170]
+   0x0820b24b <+923>:	test   eax,eax
+   0x0820b24d <+925>:	js     0x820b396 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+1254>
+   0x0820b253 <+931>:	cmp    eax,DWORD PTR ds:0x82bb4a0
+   0x0820b259 <+937>:	jge    0x820b396 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+1254>
+   0x0820b25f <+943>:	imul   ecx,eax,0x63fc8
+   0x0820b265 <+949>:	mov    eax,ds:0x8cb7de0
+   0x0820b26a <+954>:	mov    edx,DWORD PTR [ecx+eax*1+0xc]
+   0x0820b26e <+958>:	mov    eax,DWORD PTR [ebp-0x34]
+   0x0820b271 <+961>:	mov    DWORD PTR [esp+0x78],eax
+   0x0820b275 <+965>:	movzx  eax,BYTE PTR [ebp-0x2d]
+   0x0820b279 <+969>:	mov    DWORD PTR [esp+0x74],eax
+   0x0820b27d <+973>:	mov    eax,DWORD PTR [ebp-0x78]
+   0x0820b280 <+976>:	mov    DWORD PTR [esp+0x70],eax
+   0x0820b284 <+980>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x0820b287 <+983>:	mov    DWORD PTR [esp+0x6c],eax
+   0x0820b28b <+987>:	mov    eax,DWORD PTR [ebp-0x70]
+   0x0820b28e <+990>:	mov    DWORD PTR [esp+0x68],eax
+   0x0820b292 <+994>:	mov    eax,DWORD PTR [ebp-0x6c]
+   0x0820b295 <+997>:	mov    DWORD PTR [esp+0x64],eax
+   0x0820b299 <+1001>:	mov    eax,DWORD PTR [ebp-0x68]
+   0x0820b29c <+1004>:	mov    DWORD PTR [esp+0x60],eax
+   0x0820b2a0 <+1008>:	mov    eax,DWORD PTR [ebp-0x64]
+   0x0820b2a3 <+1011>:	mov    DWORD PTR [esp+0x5c],eax
+   0x0820b2a7 <+1015>:	mov    eax,DWORD PTR [ebp-0x60]
+   0x0820b2aa <+1018>:	mov    DWORD PTR [esp+0x58],eax
+   0x0820b2ae <+1022>:	mov    eax,DWORD PTR [ebp-0x5c]
+   0x0820b2b1 <+1025>:	mov    DWORD PTR [esp+0x54],eax
+   0x0820b2b5 <+1029>:	mov    eax,DWORD PTR [ebp-0x58]
+   0x0820b2b8 <+1032>:	mov    DWORD PTR [esp+0x50],eax
+   0x0820b2bc <+1036>:	mov    eax,DWORD PTR [ebp-0x54]
+   0x0820b2bf <+1039>:	mov    DWORD PTR [esp+0x4c],eax
+   0x0820b2c3 <+1043>:	mov    eax,DWORD PTR [ebp-0x38]
+   0x0820b2c6 <+1046>:	mov    DWORD PTR [esp+0x48],eax
+   0x0820b2ca <+1050>:	mov    eax,DWORD PTR [ebp-0x50]
+   0x0820b2cd <+1053>:	mov    DWORD PTR [esp+0x44],eax
+   0x0820b2d1 <+1057>:	mov    eax,DWORD PTR [ebp-0x3c]
+   0x0820b2d4 <+1060>:	mov    DWORD PTR [esp+0x40],eax
+   0x0820b2d8 <+1064>:	mov    eax,DWORD PTR [ebp-0x4c]
+   0x0820b2db <+1067>:	mov    DWORD PTR [esp+0x3c],eax
+   0x0820b2df <+1071>:	mov    eax,DWORD PTR [ebp-0x48]
+   0x0820b2e2 <+1074>:	mov    DWORD PTR [esp+0x38],eax
+   0x0820b2e6 <+1078>:	lea    eax,[esi+0x2c]
+   0x0820b2e9 <+1081>:	mov    DWORD PTR [esp+0x34],eax
+   0x0820b2ed <+1085>:	mov    eax,DWORD PTR [ebp-0x2c]
+   0x0820b2f0 <+1088>:	sar    eax,0x1f
+   0x0820b2f3 <+1091>:	shr    eax,0x1b
+   0x0820b2f6 <+1094>:	add    eax,DWORD PTR [ebp-0x2c]
+   0x0820b2f9 <+1097>:	sar    eax,0x5
+   0x0820b2fc <+1100>:	mov    DWORD PTR [esp+0x30],eax
+   0x0820b300 <+1104>:	mov    eax,DWORD PTR [ebp-0x28]
+   0x0820b303 <+1107>:	sar    eax,0x1f
+   0x0820b306 <+1110>:	shr    eax,0x1b
+   0x0820b309 <+1113>:	add    eax,DWORD PTR [ebp-0x28]
+   0x0820b30c <+1116>:	mov    DWORD PTR [esp+0x28],edx
+   0x0820b310 <+1120>:	mov    DWORD PTR [esp+0x4],0x824cf94
+   0x0820b318 <+1128>:	sar    eax,0x5
+   0x0820b31b <+1131>:	mov    DWORD PTR [esp+0x2c],eax
+   0x0820b31f <+1135>:	mov    eax,ds:0x9467b08
+   0x0820b324 <+1140>:	mov    DWORD PTR [esp],0x88a4d80
+   0x0820b32b <+1147>:	mov    DWORD PTR [esp+0x24],eax
+   0x0820b32f <+1151>:	mov    eax,ds:0x9467b0c
+   0x0820b334 <+1156>:	mov    DWORD PTR [esp+0x20],eax
+   0x0820b338 <+1160>:	mov    eax,ds:0x9467b10
+   0x0820b33d <+1165>:	mov    DWORD PTR [esp+0x1c],eax
+   0x0820b341 <+1169>:	mov    eax,ds:0x9467b14
+   0x0820b346 <+1174>:	mov    DWORD PTR [esp+0x18],eax
+   0x0820b34a <+1178>:	mov    eax,ds:0x9467b18
+   0x0820b34f <+1183>:	mov    DWORD PTR [esp+0x14],eax
+   0x0820b353 <+1187>:	mov    eax,ds:0x9467b1c
+   0x0820b358 <+1192>:	mov    DWORD PTR [esp+0x10],eax
+   0x0820b35c <+1196>:	lea    eax,[ebx+0x25c88]
+   0x0820b362 <+1202>:	mov    DWORD PTR [esp+0xc],eax
+   0x0820b366 <+1206>:	lea    eax,[ebx+0x264]
+   0x0820b36c <+1212>:	mov    DWORD PTR [esp+0x8],eax
+   0x0820b370 <+1216>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x0820b375 <+1221>:	mov    edx,DWORD PTR [ebp-0x44]
+   0x0820b378 <+1224>:	mov    eax,ds:0x9479bd8
+   0x0820b37d <+1229>:	mov    DWORD PTR [esp],0x88a4d80
+   0x0820b384 <+1236>:	mov    DWORD PTR [esp+0x8],edx
+   0x0820b388 <+1240>:	mov    DWORD PTR [esp+0x4],eax
+   0x0820b38c <+1244>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x0820b391 <+1249>:	jmp    0x820b000 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+336>
+   0x0820b396 <+1254>:	xor    edx,edx
+   0x0820b398 <+1256>:	jmp    0x820b26e <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+958>
+   0x0820b39d <+1261>:	imul   edx,DWORD PTR [ebp-0x40],0x278
+   0x0820b3a4 <+1268>:	mov    eax,ds:0x82bbd40
+   0x0820b3a9 <+1273>:	cmp    DWORD PTR [edx+eax*1],0x1
+   0x0820b3ad <+1277>:	jne    0x820b061 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+433>
+   0x0820b3b3 <+1283>:	jmp    0x820b000 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+336>
+   0x0820b3b8 <+1288>:	mov    edx,DWORD PTR [esi+0x80]
+   0x0820b3be <+1294>:	mov    DWORD PTR [ebp-0x38],edx
+   0x0820b3c1 <+1297>:	jmp    0x820b07e <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+462>
+   0x0820b3c6 <+1302>:	mov    eax,0x1
+   0x0820b3cb <+1307>:	jmp    0x820b0a0 <KCurrency_T<(CurrencyType)1>::BuyGoods(KPlayer*, KGoods*, KBUYINF*)+496>
+End of assembler dump.

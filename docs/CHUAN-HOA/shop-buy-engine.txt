@@ -1,0 +1,581 @@
+Dump of assembler code for function KBuySell::Buy(int, int, int, int, int, int):
+   0x081fe950 <+0>:	push   ebp
+   0x081fe951 <+1>:	mov    ebp,esp
+   0x081fe953 <+3>:	sub    esp,0x1b8
+   0x081fe959 <+9>:	imul   eax,DWORD PTR [ebp+0xc],0x28844
+   0x081fe960 <+16>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x081fe963 <+19>:	mov    ebx,DWORD PTR [ebp+0x14]
+   0x081fe966 <+22>:	mov    DWORD PTR [ebp-0x8],esi
+   0x081fe969 <+25>:	mov    esi,DWORD PTR [ebp+0x10]
+   0x081fe96c <+28>:	mov    DWORD PTR [ebp-0x4],edi
+   0x081fe96f <+31>:	mov    edi,DWORD PTR [ebp+0x8]
+   0x081fe972 <+34>:	mov    ecx,eax
+   0x081fe974 <+36>:	add    ecx,DWORD PTR ds:0x88a1a20
+   0x081fe97a <+42>:	mov    DWORD PTR [ebp-0x174],eax
+   0x081fe980 <+48>:	imul   eax,DWORD PTR [ecx+0x20404],0x1924
+   0x081fe98a <+58>:	add    eax,DWORD PTR ds:0x8320a00
+   0x081fe990 <+64>:	mov    edx,DWORD PTR [eax+0x15a0]
+   0x081fe996 <+70>:	test   edx,edx
+   0x081fe998 <+72>:	jne    0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fe99a <+74>:	test   esi,esi
+   0x081fe99c <+76>:	js     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fe99e <+78>:	cmp    esi,DWORD PTR [edi+0x18]
+   0x081fe9a1 <+81>:	jge    0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fe9a3 <+83>:	mov    edx,DWORD PTR [ecx+0x25240]
+   0x081fe9a9 <+89>:	cmp    edx,0x3
+   0x081fe9ac <+92>:	mov    DWORD PTR [ebp-0x168],edx
+   0x081fe9b2 <+98>:	je     0x81fe9d6 <KBuySell::Buy(int, int, int, int, int, int)+134>
+   0x081fe9b4 <+100>:	cmp    esi,DWORD PTR [ecx+0x2522c]
+   0x081fe9ba <+106>:	je     0x81fe9e1 <KBuySell::Buy(int, int, int, int, int, int)+145>
+   0x081fe9bc <+108>:	add    eax,0x1441
+   0x081fe9c1 <+113>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fe9c5 <+117>:	mov    eax,ds:0x9479bd0
+   0x081fe9ca <+122>:	mov    DWORD PTR [esp],eax
+   0x081fe9cd <+125>:	call   0x8216c70 <g_DebugLog(char const*, ...)>
+   0x081fe9d2 <+130>:	xor    eax,eax
+   0x081fe9d4 <+132>:	jmp    0x81fe9f2 <KBuySell::Buy(int, int, int, int, int, int)+162>
+   0x081fe9d6 <+134>:	mov    esi,ebx
+   0x081fe9d8 <+136>:	shl    ebx,0xc
+   0x081fe9db <+139>:	sar    esi,0x14
+   0x081fe9de <+142>:	sar    ebx,0xc
+   0x081fe9e1 <+145>:	test   ebx,ebx
+   0x081fe9e3 <+147>:	js     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fe9e5 <+149>:	cmp    DWORD PTR [edi+0x14],ebx
+   0x081fe9e8 <+152>:	jg     0x81fea00 <KBuySell::Buy(int, int, int, int, int, int)+176>
+   0x081fe9ea <+154>:	lea    esi,[esi+0x0]
+   0x081fe9f0 <+160>:	xor    eax,eax
+   0x081fe9f2 <+162>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x081fe9f5 <+165>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x081fe9f8 <+168>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x081fe9fb <+171>:	mov    esp,ebp
+   0x081fe9fd <+173>:	pop    ebp
+   0x081fe9fe <+174>:	ret    
+   0x081fe9ff <+175>:	nop
+   0x081fea00 <+176>:	mov    eax,DWORD PTR [edi+0xc]
+   0x081fea03 <+179>:	mov    eax,DWORD PTR [eax+esi*4]
+   0x081fea06 <+182>:	mov    eax,DWORD PTR [eax+ebx*4]
+   0x081fea09 <+185>:	test   eax,eax
+   0x081fea0b <+187>:	js     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fea0d <+189>:	cmp    eax,DWORD PTR [edi+0x1c]
+   0x081fea10 <+192>:	jge    0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fea12 <+194>:	cmp    DWORD PTR [ebp-0x168],0x3
+   0x081fea19 <+201>:	sete   BYTE PTR [ebp-0x16d]
+   0x081fea20 <+208>:	cmp    BYTE PTR [ebp-0x16d],0x0
+   0x081fea27 <+215>:	jne    0x81fec43 <KBuySell::Buy(int, int, int, int, int, int)+755>
+   0x081fea2d <+221>:	cmp    DWORD PTR [ebp-0x168],0x5
+   0x081fea34 <+228>:	je     0x81fec43 <KBuySell::Buy(int, int, int, int, int, int)+755>
+   0x081fea3a <+234>:	cmp    DWORD PTR [ebp-0x168],0x9
+   0x081fea41 <+241>:	je     0x81fec43 <KBuySell::Buy(int, int, int, int, int, int)+755>
+   0x081fea47 <+247>:	cmp    DWORD PTR [ebp-0x168],0xc
+   0x081fea4e <+254>:	je     0x81fec43 <KBuySell::Buy(int, int, int, int, int, int)+755>
+   0x081fea54 <+260>:	imul   eax,eax,0x384
+   0x081fea5a <+266>:	mov    ecx,DWORD PTR [ebp+0x18]
+   0x081fea5d <+269>:	mov    edx,DWORD PTR [ebp+0x1c]
+   0x081fea60 <+272>:	mov    DWORD PTR [ebp-0x158],eax
+   0x081fea66 <+278>:	mov    eax,DWORD PTR [ebp+0x20]
+   0x081fea69 <+281>:	mov    DWORD PTR [ebp-0x154],eax
+   0x081fea6f <+287>:	mov    eax,DWORD PTR [ebp-0x158]
+   0x081fea75 <+293>:	add    eax,DWORD PTR [edi+0x10]
+   0x081fea78 <+296>:	mov    DWORD PTR [ebp-0x164],eax
+   0x081fea7e <+302>:	mov    eax,DWORD PTR [eax+0x2bc]
+   0x081fea84 <+308>:	test   eax,eax
+   0x081fea86 <+310>:	mov    DWORD PTR [ebp-0x180],eax
+   0x081fea8c <+316>:	je     0x81fea9a <KBuySell::Buy(int, int, int, int, int, int)+330>
+   0x081fea8e <+318>:	cmp    DWORD PTR [ebp-0x168],eax
+   0x081fea94 <+324>:	jne    0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081fea9a <+330>:	mov    DWORD PTR [ebp-0x3c],ecx
+   0x081fea9d <+333>:	mov    eax,DWORD PTR [ebp-0x164]
+   0x081feaa3 <+339>:	mov    DWORD PTR [ebp-0x38],edx
+   0x081feaa6 <+342>:	mov    ecx,DWORD PTR [ebp-0x168]
+   0x081feaac <+348>:	mov    edx,DWORD PTR [ebp-0x154]
+   0x081feab2 <+354>:	mov    DWORD PTR [ebp-0x30],esi
+   0x081feab5 <+357>:	mov    DWORD PTR [ebp-0x2c],ebx
+   0x081feab8 <+360>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081feabc <+364>:	mov    DWORD PTR [ebp-0x34],edx
+   0x081feabf <+367>:	mov    DWORD PTR [esp],eax
+   0x081feac2 <+370>:	call   0x82050e0 <KGoods::GetPrice(CurrencyType) const>
+   0x081feac7 <+375>:	mov    DWORD PTR [ebp-0x28],0x0
+   0x081feace <+382>:	mov    DWORD PTR [ebp-0x20],0x0
+   0x081fead5 <+389>:	cmp    eax,0x3b9aca00
+   0x081feada <+394>:	mov    DWORD PTR [ebp-0x24],eax
+   0x081feadd <+397>:	je     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081feae3 <+403>:	cmp    DWORD PTR [ebp-0x168],0x10
+   0x081feaea <+410>:	ja     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081feaf0 <+416>:	mov    edx,DWORD PTR [ebp-0x168]
+   0x081feaf6 <+422>:	lea    eax,[ebp-0x10]
+   0x081feaf9 <+425>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x081feb00 <+432>:	mov    DWORD PTR [esp+0x4],eax
+   0x081feb04 <+436>:	mov    DWORD PTR [esp],edx
+   0x081feb07 <+439>:	call   0x820a2d0 <KCurrency::Query(CurrencyType, ICurrency**)>
+   0x081feb0c <+444>:	test   eax,eax
+   0x081feb0e <+446>:	je     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081feb14 <+452>:	mov    ecx,DWORD PTR [ebp-0x10]
+   0x081feb17 <+455>:	test   ecx,ecx
+   0x081feb19 <+457>:	je     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081feb1f <+463>:	lea    eax,[ebp-0x3c]
+   0x081feb22 <+466>:	mov    edx,DWORD PTR [ecx]
+   0x081feb24 <+468>:	mov    DWORD PTR [esp+0xc],eax
+   0x081feb28 <+472>:	mov    eax,DWORD PTR [ebp-0x164]
+   0x081feb2e <+478>:	mov    DWORD PTR [esp],ecx
+   0x081feb31 <+481>:	mov    DWORD PTR [esp+0x8],eax
+   0x081feb35 <+485>:	mov    eax,DWORD PTR [ebp-0x174]
+   0x081feb3b <+491>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x081feb41 <+497>:	mov    DWORD PTR [esp+0x4],eax
+   0x081feb45 <+501>:	call   DWORD PTR [edx]
+   0x081feb47 <+503>:	test   eax,eax
+   0x081feb49 <+505>:	je     0x81fe9f0 <KBuySell::Buy(int, int, int, int, int, int)+160>
+   0x081feb4f <+511>:	mov    ecx,DWORD PTR [ebp-0x20]
+   0x081feb52 <+514>:	mov    eax,0x1
+   0x081feb57 <+519>:	test   ecx,ecx
+   0x081feb59 <+521>:	jne    0x81fe9f2 <KBuySell::Buy(int, int, int, int, int, int)+162>
+   0x081feb5f <+527>:	mov    eax,DWORD PTR [ebp-0x168]
+   0x081feb65 <+533>:	add    esi,0x1
+   0x081feb68 <+536>:	mov    edx,DWORD PTR [ebp-0x164]
+   0x081feb6e <+542>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x081feb71 <+545>:	mov    DWORD PTR [ebp-0x16c],esi
+   0x081feb77 <+551>:	mov    DWORD PTR [esp+0x10],eax
+   0x081feb7b <+555>:	mov    eax,DWORD PTR [ebp-0x24]
+   0x081feb7e <+558>:	mov    DWORD PTR [esp+0x1c],0x0
+   0x081feb86 <+566>:	mov    DWORD PTR [esp+0x18],0x0
+   0x081feb8e <+574>:	mov    DWORD PTR [esp+0x14],esi
+   0x081feb92 <+578>:	mov    DWORD PTR [esp+0xc],eax
+   0x081feb96 <+582>:	mov    DWORD PTR [esp+0x8],edx
+   0x081feb9a <+586>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081feb9e <+590>:	mov    DWORD PTR [esp],edi
+   0x081feba1 <+593>:	call   0x81fe3b0 <KBuySell::WriteLog(int, KGoods*, int, CurrencyType, int, KBuySell::SALE_BEHAVIOR, int)>
+   0x081feba6 <+598>:	cmp    BYTE PTR [ebp-0x16d],0x0
+   0x081febad <+605>:	jne    0x81fedb5 <KBuySell::Buy(int, int, int, int, int, int)+1125>
+   0x081febb3 <+611>:	cmp    DWORD PTR [ebp-0x168],0xc
+   0x081febba <+618>:	je     0x81fedb5 <KBuySell::Buy(int, int, int, int, int, int)+1125>
+   0x081febc0 <+624>:	mov    ecx,DWORD PTR ds:0x88a1a20
+   0x081febc6 <+630>:	add    DWORD PTR [ebp-0x174],ecx
+   0x081febcc <+636>:	mov    eax,DWORD PTR [ebp-0x174]
+   0x081febd2 <+642>:	mov    DWORD PTR [esp+0x8],0xffffffff
+   0x081febda <+650>:	mov    DWORD PTR [esp+0x4],0x0
+   0x081febe2 <+658>:	add    eax,0x25a08
+   0x081febe7 <+663>:	mov    DWORD PTR [esp],eax
+   0x081febea <+666>:	call   0x80bfa30 <KPlayer::KSaveAction::SetLastActionTime(KPlayer::KSaveAction::KE_SAVEACTION, int)>
+   0x081febef <+671>:	mov    eax,DWORD PTR [ebp-0x164]
+   0x081febf5 <+677>:	mov    ebx,DWORD PTR [eax+0x14]
+   0x081febf8 <+680>:	test   ebx,ebx
+   0x081febfa <+682>:	je     0x81fec1a <KBuySell::Buy(int, int, int, int, int, int)+714>
+   0x081febfc <+684>:	mov    edx,eax
+   0x081febfe <+686>:	mov    eax,DWORD PTR [eax+0x218]
+   0x081fec04 <+692>:	test   eax,eax
+   0x081fec06 <+694>:	jle    0x81fec1a <KBuySell::Buy(int, int, int, int, int, int)+714>
+   0x081fec08 <+696>:	mov    edx,DWORD PTR [edx+0x21c]
+   0x081fec0e <+702>:	test   edx,edx
+   0x081fec10 <+704>:	jle    0x81ff15c <KBuySell::Buy(int, int, int, int, int, int)+2060>
+   0x081fec16 <+710>:	cmp    eax,edx
+   0x081fec18 <+712>:	jle    0x81fec1f <KBuySell::Buy(int, int, int, int, int, int)+719>
+   0x081fec1a <+714>:	mov    eax,0x1
+   0x081fec1f <+719>:	mov    edx,DWORD PTR [ebp-0x168]
+   0x081fec25 <+725>:	mov    ecx,DWORD PTR [ebp-0x164]
+   0x081fec2b <+731>:	add    DWORD PTR [ecx+edx*8+0x2f4],eax
+   0x081fec32 <+738>:	add    DWORD PTR [ecx+edx*8+0x2f8],eax
+   0x081fec39 <+745>:	mov    eax,0x1
+   0x081fec3e <+750>:	jmp    0x81fe9f2 <KBuySell::Buy(int, int, int, int, int, int)+162>
+   0x081fec43 <+755>:	imul   eax,eax,0x384
+   0x081fec49 <+761>:	mov    edx,eax
+   0x081fec4b <+763>:	add    edx,DWORD PTR [edi+0x10]
+   0x081fec4e <+766>:	mov    DWORD PTR [ebp-0x158],eax
+   0x081fec54 <+772>:	lea    eax,[ebp-0x1c]
+   0x081fec57 <+775>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fec5b <+779>:	mov    eax,DWORD PTR [edx+0x1c]
+   0x081fec5e <+782>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fec62 <+786>:	mov    eax,DWORD PTR [edx+0x18]
+   0x081fec65 <+789>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fec69 <+793>:	lea    eax,[ecx+0x2040c]
+   0x081fec6f <+799>:	mov    DWORD PTR [esp],eax
+   0x081fec72 <+802>:	call   0x8076740 <KItemList::SearchPosition(int, int, ItemPos*)>
+   0x081fec77 <+807>:	test   eax,eax
+   0x081fec79 <+809>:	je     0x81fed38 <KBuySell::Buy(int, int, int, int, int, int)+1000>
+   0x081fec7f <+815>:	mov    ecx,DWORD PTR [ebp-0x1c]
+   0x081fec82 <+818>:	cmp    ecx,DWORD PTR [ebp+0x18]
+   0x081fec85 <+821>:	je     0x81fed1c <KBuySell::Buy(int, int, int, int, int, int)+972>
+   0x081fec8b <+827>:	mov    edx,DWORD PTR [ebp-0x18]
+   0x081fec8e <+830>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x081fec91 <+833>:	mov    DWORD PTR [ebp-0x178],edx
+   0x081fec97 <+839>:	mov    DWORD PTR [ebp-0x180],eax
+   0x081fec9d <+845>:	mov    eax,DWORD PTR [ebp-0x180]
+   0x081feca3 <+851>:	mov    DWORD PTR [esp+0x20],ecx
+   0x081feca7 <+855>:	mov    ecx,DWORD PTR [ebp+0x20]
+   0x081fecaa <+858>:	mov    edx,DWORD PTR [ebp-0x174]
+   0x081fecb0 <+864>:	add    edx,DWORD PTR ds:0x88a1a20
+   0x081fecb6 <+870>:	mov    DWORD PTR [esp+0x28],eax
+   0x081fecba <+874>:	mov    eax,DWORD PTR [ebp-0x178]
+   0x081fecc0 <+880>:	mov    DWORD PTR [esp+0x1c],ecx
+   0x081fecc4 <+884>:	mov    ecx,DWORD PTR [ebp+0x18]
+   0x081fecc7 <+887>:	mov    DWORD PTR [esp+0x4],0x8263158
+   0x081feccf <+895>:	mov    DWORD PTR [esp],0x88a4d80
+   0x081fecd6 <+902>:	mov    DWORD PTR [esp+0x24],eax
+   0x081fecda <+906>:	mov    eax,DWORD PTR [ebp+0x1c]
+   0x081fecdd <+909>:	mov    DWORD PTR [esp+0x14],ecx
+   0x081fece1 <+913>:	mov    DWORD PTR [esp+0x18],eax
+   0x081fece5 <+917>:	mov    eax,DWORD PTR [ebp-0x168]
+   0x081feceb <+923>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fecef <+927>:	lea    eax,[edx+0x25c88]
+   0x081fecf5 <+933>:	add    edx,0x264
+   0x081fecfb <+939>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fecff <+943>:	mov    DWORD PTR [esp+0x8],edx
+   0x081fed03 <+947>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x081fed08 <+952>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x081fed0b <+955>:	mov    ecx,DWORD PTR [ebp-0x1c]
+   0x081fed0e <+958>:	mov    edx,DWORD PTR [ebp-0x18]
+   0x081fed11 <+961>:	mov    DWORD PTR [ebp-0x154],eax
+   0x081fed17 <+967>:	jmp    0x81fea6f <KBuySell::Buy(int, int, int, int, int, int)+287>
+   0x081fed1c <+972>:	mov    edx,DWORD PTR [ebp-0x18]
+   0x081fed1f <+975>:	cmp    edx,DWORD PTR [ebp+0x1c]
+   0x081fed22 <+978>:	mov    DWORD PTR [ebp-0x178],edx
+   0x081fed28 <+984>:	je     0x81fed92 <KBuySell::Buy(int, int, int, int, int, int)+1090>
+   0x081fed2a <+986>:	mov    edx,DWORD PTR [ebp-0x14]
+   0x081fed2d <+989>:	mov    DWORD PTR [ebp-0x180],edx
+   0x081fed33 <+995>:	jmp    0x81fec9d <KBuySell::Buy(int, int, int, int, int, int)+845>
+   0x081fed38 <+1000>:	mov    eax,DWORD PTR [ebp+0x1c]
+   0x081fed3b <+1003>:	mov    ecx,DWORD PTR [ebp+0x20]
+   0x081fed3e <+1006>:	mov    edx,DWORD PTR [ebp-0x174]
+   0x081fed44 <+1012>:	add    edx,DWORD PTR ds:0x88a1a20
+   0x081fed4a <+1018>:	mov    DWORD PTR [esp+0x18],eax
+   0x081fed4e <+1022>:	mov    eax,DWORD PTR [ebp-0x168]
+   0x081fed54 <+1028>:	mov    DWORD PTR [esp+0x1c],ecx
+   0x081fed58 <+1032>:	mov    ecx,DWORD PTR [ebp+0x18]
+   0x081fed5b <+1035>:	mov    DWORD PTR [esp+0x4],0x826310c
+   0x081fed63 <+1043>:	mov    DWORD PTR [esp],0x88a4d80
+   0x081fed6a <+1050>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fed6e <+1054>:	lea    eax,[edx+0x25c88]
+   0x081fed74 <+1060>:	add    edx,0x264
+   0x081fed7a <+1066>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fed7e <+1070>:	mov    DWORD PTR [esp+0x14],ecx
+   0x081fed82 <+1074>:	mov    DWORD PTR [esp+0x8],edx
+   0x081fed86 <+1078>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x081fed8b <+1083>:	xor    eax,eax
+   0x081fed8d <+1085>:	jmp    0x81fe9f2 <KBuySell::Buy(int, int, int, int, int, int)+162>
+   0x081fed92 <+1090>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x081fed95 <+1093>:	mov    DWORD PTR [ebp-0x154],eax
+   0x081fed9b <+1099>:	mov    DWORD PTR [ebp-0x180],eax
+   0x081feda1 <+1105>:	mov    eax,DWORD PTR [ebp+0x20]
+   0x081feda4 <+1108>:	cmp    DWORD PTR [ebp-0x154],eax
+   0x081fedaa <+1114>:	jne    0x81fec9d <KBuySell::Buy(int, int, int, int, int, int)+845>
+   0x081fedb0 <+1120>:	jmp    0x81fea6f <KBuySell::Buy(int, int, int, int, int, int)+287>
+   0x081fedb5 <+1125>:	mov    eax,DWORD PTR [edi+0x10]
+   0x081fedb8 <+1128>:	mov    edx,DWORD PTR [eax+0x14]
+   0x081fedbb <+1131>:	test   edx,edx
+   0x081fedbd <+1133>:	je     0x81fede5 <KBuySell::Buy(int, int, int, int, int, int)+1173>
+   0x081fedbf <+1135>:	mov    edx,DWORD PTR [eax+0x218]
+   0x081fedc5 <+1141>:	test   edx,edx
+   0x081fedc7 <+1143>:	mov    DWORD PTR [ebp-0x160],edx
+   0x081fedcd <+1149>:	jle    0x81fede5 <KBuySell::Buy(int, int, int, int, int, int)+1173>
+   0x081fedcf <+1151>:	mov    ecx,DWORD PTR [eax+0x21c]
+   0x081fedd5 <+1157>:	test   ecx,ecx
+   0x081fedd7 <+1159>:	jle    0x81ff166 <KBuySell::Buy(int, int, int, int, int, int)+2070>
+   0x081feddd <+1165>:	cmp    DWORD PTR [ebp-0x160],ecx
+   0x081fede3 <+1171>:	jle    0x81fedef <KBuySell::Buy(int, int, int, int, int, int)+1183>
+   0x081fede5 <+1173>:	mov    DWORD PTR [ebp-0x160],0x1
+   0x081fedef <+1183>:	mov    ebx,DWORD PTR [ebp-0x158]
+   0x081fedf5 <+1189>:	mov    ecx,DWORD PTR [ebp-0x24]
+   0x081fedf8 <+1192>:	add    ebx,eax
+   0x081fedfa <+1194>:	lea    eax,[ebx+0x37c]
+   0x081fee00 <+1200>:	mov    DWORD PTR [ebp-0x15c],eax
+   0x081fee06 <+1206>:	mov    eax,DWORD PTR [ebx+0x37c]
+   0x081fee0c <+1212>:	mov    DWORD PTR [ebp-0x150],ecx
+   0x081fee12 <+1218>:	mov    eax,DWORD PTR [eax-0xc]
+   0x081fee15 <+1221>:	test   eax,eax
+   0x081fee17 <+1223>:	jne    0x81fefdf <KBuySell::Buy(int, int, int, int, int, int)+1679>
+   0x081fee1d <+1229>:	mov    ecx,DWORD PTR [ebx+0x2e8]
+   0x081fee23 <+1235>:	cmp    ecx,0x47868c00
+   0x081fee29 <+1241>:	jle    0x81ff059 <KBuySell::Buy(int, int, int, int, int, int)+1801>
+   0x081fee2f <+1247>:	mov    eax,0x88888889
+   0x081fee34 <+1252>:	mul    ecx
+   0x081fee36 <+1254>:	mov    esi,edx
+   0x081fee38 <+1256>:	shr    esi,0x5
+   0x081fee3b <+1259>:	mov    eax,0x91a2b3c5
+   0x081fee40 <+1264>:	mov    ecx,DWORD PTR [ebx+0x4]
+   0x081fee43 <+1267>:	mul    DWORD PTR [ebx+0x2ec]
+   0x081fee49 <+1273>:	mov    edi,edx
+   0x081fee4b <+1275>:	shr    edi,0xb
+   0x081fee4e <+1278>:	cmp    ecx,0x1
+   0x081fee51 <+1281>:	je     0x81ff0ed <KBuySell::Buy(int, int, int, int, int, int)+1949>
+   0x081fee57 <+1287>:	mov    edx,DWORD PTR [ebx]
+   0x081fee59 <+1289>:	test   edx,edx
+   0x081fee5b <+1291>:	jne    0x81ff0a0 <KBuySell::Buy(int, int, int, int, int, int)+1872>
+   0x081fee61 <+1297>:	mov    eax,DWORD PTR [ebx+0xc]
+   0x081fee64 <+1300>:	lea    edx,[ebp-0x140]
+   0x081fee6a <+1306>:	mov    DWORD PTR [ebp-0x17c],edx
+   0x081fee70 <+1312>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fee74 <+1316>:	mov    eax,DWORD PTR [ebx+0x8]
+   0x081fee77 <+1319>:	mov    DWORD PTR [esp+0x8],0x825a40c
+   0x081fee7f <+1327>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fee87 <+1335>:	mov    DWORD PTR [esp],edx
+   0x081fee8a <+1338>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fee8e <+1342>:	movzx  eax,cl
+   0x081fee91 <+1345>:	shl    eax,0x4
+   0x081fee94 <+1348>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fee98 <+1352>:	call   0x804aa78 <snprintf@plt>
+   0x081fee9d <+1357>:	lea    ecx,[ebp-0x140]
+   0x081feea3 <+1363>:	mov    eax,DWORD PTR [ecx]
+   0x081feea5 <+1365>:	add    ecx,0x4
+   0x081feea8 <+1368>:	lea    edx,[eax-0x1010101]
+   0x081feeae <+1374>:	not    eax
+   0x081feeb0 <+1376>:	and    edx,eax
+   0x081feeb2 <+1378>:	and    edx,0x80808080
+   0x081feeb8 <+1384>:	je     0x81feea3 <KBuySell::Buy(int, int, int, int, int, int)+1363>
+   0x081feeba <+1386>:	test   edx,0x8080
+   0x081feec0 <+1392>:	jne    0x81feec8 <KBuySell::Buy(int, int, int, int, int, int)+1400>
+   0x081feec2 <+1394>:	shr    edx,0x10
+   0x081feec5 <+1397>:	add    ecx,0x2
+   0x081feec8 <+1400>:	add    dl,dl
+   0x081feeca <+1402>:	mov    eax,DWORD PTR [ebp-0x15c]
+   0x081feed0 <+1408>:	sbb    ecx,0x3
+   0x081feed3 <+1411>:	sub    ecx,DWORD PTR [ebp-0x17c]
+   0x081feed9 <+1417>:	mov    DWORD PTR [esp],eax
+   0x081feedc <+1420>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081feee0 <+1424>:	lea    ecx,[ebp-0x140]
+   0x081feee6 <+1430>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081feeea <+1434>:	call   0x804a2c8 <_ZNSs6assignEPKcj@plt>
+   0x081feeef <+1439>:	test   esi,esi
+   0x081feef1 <+1441>:	setne  al
+   0x081feef4 <+1444>:	test   edi,edi
+   0x081feef6 <+1446>:	setne  dl
+   0x081feef9 <+1449>:	test   al,al
+   0x081feefb <+1451>:	je     0x81ff06a <KBuySell::Buy(int, int, int, int, int, int)+1818>
+   0x081fef01 <+1457>:	test   dl,dl
+   0x081fef03 <+1459>:	je     0x81ff175 <KBuySell::Buy(int, int, int, int, int, int)+2085>
+   0x081fef09 <+1465>:	cmp    DWORD PTR [ebx+0x2e8],0x47868c00
+   0x081fef13 <+1475>:	jg     0x81ff1b0 <KBuySell::Buy(int, int, int, int, int, int)+2144>
+   0x081fef19 <+1481>:	lea    eax,[ebx+0x2c]
+   0x081fef1c <+1484>:	lea    ecx,[ebp-0x140]
+   0x081fef22 <+1490>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fef26 <+1494>:	mov    DWORD PTR [esp+0x10],edi
+   0x081fef2a <+1498>:	mov    DWORD PTR [esp+0xc],esi
+   0x081fef2e <+1502>:	mov    DWORD PTR [esp+0x8],0x825a439
+   0x081fef36 <+1510>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081fef3e <+1518>:	mov    DWORD PTR [esp],ecx
+   0x081fef41 <+1521>:	call   0x804aa78 <snprintf@plt>
+   0x081fef46 <+1526>:	mov    BYTE PTR [ebp-0x3d],0x0
+   0x081fef4a <+1530>:	lea    ecx,[ebp-0x140]
+   0x081fef50 <+1536>:	mov    eax,DWORD PTR [ecx]
+   0x081fef52 <+1538>:	add    ecx,0x4
+   0x081fef55 <+1541>:	lea    edx,[eax-0x1010101]
+   0x081fef5b <+1547>:	not    eax
+   0x081fef5d <+1549>:	and    edx,eax
+   0x081fef5f <+1551>:	and    edx,0x80808080
+   0x081fef65 <+1557>:	je     0x81fef50 <KBuySell::Buy(int, int, int, int, int, int)+1536>
+   0x081fef67 <+1559>:	test   edx,0x8080
+   0x081fef6d <+1565>:	jne    0x81fef75 <KBuySell::Buy(int, int, int, int, int, int)+1573>
+   0x081fef6f <+1567>:	shr    edx,0x10
+   0x081fef72 <+1570>:	add    ecx,0x2
+   0x081fef75 <+1573>:	add    dl,dl
+   0x081fef77 <+1575>:	mov    eax,DWORD PTR [ebp-0x15c]
+   0x081fef7d <+1581>:	sbb    ecx,0x3
+   0x081fef80 <+1584>:	sub    ecx,DWORD PTR [ebp-0x17c]
+   0x081fef86 <+1590>:	mov    DWORD PTR [esp],eax
+   0x081fef89 <+1593>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081fef8d <+1597>:	lea    ecx,[ebp-0x140]
+   0x081fef93 <+1603>:	mov    DWORD PTR [esp+0x4],ecx
+   0x081fef97 <+1607>:	call   0x804a7b8 <_ZNSs6appendEPKcj@plt>
+   0x081fef9c <+1612>:	mov    edx,DWORD PTR [ebp-0x15c]
+   0x081fefa2 <+1618>:	lea    eax,[ebx+0x380]
+   0x081fefa8 <+1624>:	mov    DWORD PTR [esp],eax
+   0x081fefab <+1627>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fefaf <+1631>:	call   0x804a858 <_ZNSs6assignERKSs@plt>
+   0x081fefb4 <+1636>:	mov    ecx,DWORD PTR [ebp-0x15c]
+   0x081fefba <+1642>:	mov    eax,DWORD PTR [ecx]
+   0x081fefbc <+1644>:	sub    eax,0xc
+   0x081fefbf <+1647>:	cmp    DWORD PTR [eax],0x1f
+   0x081fefc2 <+1650>:	jbe    0x81fefdf <KBuySell::Buy(int, int, int, int, int, int)+1679>
+   0x081fefc4 <+1652>:	mov    esi,DWORD PTR [eax+0x8]
+   0x081fefc7 <+1655>:	test   esi,esi
+   0x081fefc9 <+1657>:	js     0x81fefd3 <KBuySell::Buy(int, int, int, int, int, int)+1667>
+   0x081fefcb <+1659>:	mov    DWORD PTR [esp],ecx
+   0x081fefce <+1662>:	call   0x804a228 <_ZNSs12_M_leak_hardEv@plt>
+   0x081fefd3 <+1667>:	mov    edx,DWORD PTR [ebp-0x15c]
+   0x081fefd9 <+1673>:	mov    eax,DWORD PTR [edx]
+   0x081fefdb <+1675>:	mov    BYTE PTR [eax+0x1f],0x0
+   0x081fefdf <+1679>:	mov    ecx,DWORD PTR [ebp-0x16c]
+   0x081fefe5 <+1685>:	mov    edx,DWORD PTR [ebp-0x160]
+   0x081fefeb <+1691>:	mov    eax,DWORD PTR [ebp-0x174]
+   0x081feff1 <+1697>:	mov    DWORD PTR [esp+0x28],0x0
+   0x081feff9 <+1705>:	mov    DWORD PTR [esp+0x20],ecx
+   0x081feffd <+1709>:	mov    ecx,DWORD PTR [ebp-0x150]
+   0x081ff003 <+1715>:	mov    DWORD PTR [esp+0x1c],edx
+   0x081ff007 <+1719>:	mov    edx,DWORD PTR [ebp-0x168]
+   0x081ff00d <+1725>:	mov    DWORD PTR [esp+0x24],0x1
+   0x081ff015 <+1733>:	mov    DWORD PTR [esp+0x10],0x824bfde
+   0x081ff01d <+1741>:	mov    DWORD PTR [esp+0x18],ecx
+   0x081ff021 <+1745>:	mov    DWORD PTR [esp+0x14],edx
+   0x081ff025 <+1749>:	mov    edx,DWORD PTR [ebx+0x380]
+   0x081ff02b <+1755>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x081ff031 <+1761>:	mov    DWORD PTR [esp],0x9470c20
+   0x081ff038 <+1768>:	mov    DWORD PTR [esp+0xc],edx
+   0x081ff03c <+1772>:	lea    edx,[eax+0x25c88]
+   0x081ff042 <+1778>:	add    eax,0x264
+   0x081ff047 <+1783>:	mov    DWORD PTR [esp+0x8],edx
+   0x081ff04b <+1787>:	mov    DWORD PTR [esp+0x4],eax
+   0x081ff04f <+1791>:	call   0x8157a90 <KCurrencyManager::ReportCurrencyStatChanged(char const*, char const*, char const*, char const*, CurrencyType, int, int, int, int, int)>
+   0x081ff054 <+1796>:	jmp    0x81febc0 <KBuySell::Buy(int, int, int, int, int, int)+624>
+   0x081ff059 <+1801>:	mov    eax,0x91a2b3c5
+   0x081ff05e <+1806>:	mul    ecx
+   0x081ff060 <+1808>:	mov    esi,edx
+   0x081ff062 <+1810>:	shr    esi,0xb
+   0x081ff065 <+1813>:	jmp    0x81fee3b <KBuySell::Buy(int, int, int, int, int, int)+1259>
+   0x081ff06a <+1818>:	test   dl,dl
+   0x081ff06c <+1820>:	je     0x81ff132 <KBuySell::Buy(int, int, int, int, int, int)+2018>
+   0x081ff072 <+1826>:	lea    eax,[ebx+0x2c]
+   0x081ff075 <+1829>:	mov    DWORD PTR [esp+0x10],eax
+   0x081ff079 <+1833>:	lea    eax,[ebp-0x140]
+   0x081ff07f <+1839>:	mov    DWORD PTR [esp+0xc],edi
+   0x081ff083 <+1843>:	mov    DWORD PTR [esp+0x8],0x825a428
+   0x081ff08b <+1851>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff093 <+1859>:	mov    DWORD PTR [esp],eax
+   0x081ff096 <+1862>:	call   0x804aa78 <snprintf@plt>
+   0x081ff09b <+1867>:	jmp    0x81fef46 <KBuySell::Buy(int, int, int, int, int, int)+1526>
+   0x081ff0a0 <+1872>:	mov    eax,DWORD PTR [ebx+0x24]
+   0x081ff0a3 <+1875>:	movzx  edx,dl
+   0x081ff0a6 <+1878>:	mov    DWORD PTR [esp+0x18],eax
+   0x081ff0aa <+1882>:	mov    eax,DWORD PTR [ebx+0xc]
+   0x081ff0ad <+1885>:	mov    DWORD PTR [esp+0x14],eax
+   0x081ff0b1 <+1889>:	mov    eax,DWORD PTR [ebx+0x8]
+   0x081ff0b4 <+1892>:	mov    DWORD PTR [esp+0x8],0x825a416
+   0x081ff0bc <+1900>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff0c4 <+1908>:	mov    DWORD PTR [esp+0x10],eax
+   0x081ff0c8 <+1912>:	movzx  eax,cl
+   0x081ff0cb <+1915>:	shl    eax,0x4
+   0x081ff0ce <+1918>:	add    eax,edx
+   0x081ff0d0 <+1920>:	mov    DWORD PTR [esp+0xc],eax
+   0x081ff0d4 <+1924>:	lea    eax,[ebp-0x140]
+   0x081ff0da <+1930>:	mov    DWORD PTR [ebp-0x17c],eax
+   0x081ff0e0 <+1936>:	mov    DWORD PTR [esp],eax
+   0x081ff0e3 <+1939>:	call   0x804aa78 <snprintf@plt>
+   0x081ff0e8 <+1944>:	jmp    0x81fee9d <KBuySell::Buy(int, int, int, int, int, int)+1357>
+   0x081ff0ed <+1949>:	mov    eax,DWORD PTR [ebx]
+   0x081ff0ef <+1951>:	test   eax,eax
+   0x081ff0f1 <+1953>:	jne    0x81fee57 <KBuySell::Buy(int, int, int, int, int, int)+1287>
+   0x081ff0f7 <+1959>:	mov    eax,DWORD PTR [ebx+0x80]
+   0x081ff0fd <+1965>:	lea    ecx,[ebp-0x140]
+   0x081ff103 <+1971>:	mov    DWORD PTR [esp+0xc],0x10
+   0x081ff10b <+1979>:	mov    DWORD PTR [esp+0x8],0x825a405
+   0x081ff113 <+1987>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff11b <+1995>:	mov    DWORD PTR [esp+0x10],eax
+   0x081ff11f <+1999>:	mov    DWORD PTR [ebp-0x17c],ecx
+   0x081ff125 <+2005>:	mov    DWORD PTR [esp],ecx
+   0x081ff128 <+2008>:	call   0x804aa78 <snprintf@plt>
+   0x081ff12d <+2013>:	jmp    0x81fee9d <KBuySell::Buy(int, int, int, int, int, int)+1357>
+   0x081ff132 <+2018>:	lea    eax,[ebx+0x2c]
+   0x081ff135 <+2021>:	lea    edx,[ebp-0x140]
+   0x081ff13b <+2027>:	mov    DWORD PTR [esp+0xc],eax
+   0x081ff13f <+2031>:	mov    DWORD PTR [esp+0x8],0x825a435
+   0x081ff147 <+2039>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff14f <+2047>:	mov    DWORD PTR [esp],edx
+   0x081ff152 <+2050>:	call   0x804aa78 <snprintf@plt>
+   0x081ff157 <+2055>:	jmp    0x81fef46 <KBuySell::Buy(int, int, int, int, int, int)+1526>
+   0x081ff15c <+2060>:	mov    edx,0x1
+   0x081ff161 <+2065>:	jmp    0x81fec16 <KBuySell::Buy(int, int, int, int, int, int)+710>
+   0x081ff166 <+2070>:	mov    ecx,0x1
+   0x081ff16b <+2075>:	nop
+   0x081ff16c <+2076>:	lea    esi,[esi+eiz*1+0x0]
+   0x081ff170 <+2080>:	jmp    0x81feddd <KBuySell::Buy(int, int, int, int, int, int)+1165>
+   0x081ff175 <+2085>:	cmp    DWORD PTR [ebx+0x2e8],0x47868c00
+   0x081ff17f <+2095>:	nop
+   0x081ff180 <+2096>:	jg     0x81ff1e2 <KBuySell::Buy(int, int, int, int, int, int)+2194>
+   0x081ff182 <+2098>:	lea    eax,[ebx+0x2c]
+   0x081ff185 <+2101>:	mov    DWORD PTR [esp+0x10],eax
+   0x081ff189 <+2105>:	lea    eax,[ebp-0x140]
+   0x081ff18f <+2111>:	mov    DWORD PTR [esp+0xc],esi
+   0x081ff193 <+2115>:	mov    DWORD PTR [esp+0x8],0x825a445
+   0x081ff19b <+2123>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff1a3 <+2131>:	mov    DWORD PTR [esp],eax
+   0x081ff1a6 <+2134>:	call   0x804aa78 <snprintf@plt>
+   0x081ff1ab <+2139>:	jmp    0x81fef46 <KBuySell::Buy(int, int, int, int, int, int)+1526>
+   0x081ff1b0 <+2144>:	lea    eax,[ebx+0x2c]
+   0x081ff1b3 <+2147>:	lea    edx,[ebp-0x140]
+   0x081ff1b9 <+2153>:	mov    DWORD PTR [esp+0x14],eax
+   0x081ff1bd <+2157>:	mov    DWORD PTR [esp+0x10],edi
+   0x081ff1c1 <+2161>:	mov    DWORD PTR [esp+0xc],esi
+   0x081ff1c5 <+2165>:	mov    DWORD PTR [esp+0x8],0x825a423
+   0x081ff1cd <+2173>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff1d5 <+2181>:	mov    DWORD PTR [esp],edx
+   0x081ff1d8 <+2184>:	call   0x804aa78 <snprintf@plt>
+   0x081ff1dd <+2189>:	jmp    0x81fef46 <KBuySell::Buy(int, int, int, int, int, int)+1526>
+   0x081ff1e2 <+2194>:	lea    eax,[ebx+0x2c]
+   0x081ff1e5 <+2197>:	lea    ecx,[ebp-0x140]
+   0x081ff1eb <+2203>:	mov    DWORD PTR [esp+0x10],eax
+   0x081ff1ef <+2207>:	mov    DWORD PTR [esp+0xc],esi
+   0x081ff1f3 <+2211>:	mov    DWORD PTR [esp+0x8],0x825a430
+   0x081ff1fb <+2219>:	mov    DWORD PTR [esp+0x4],0x103
+   0x081ff203 <+2227>:	mov    DWORD PTR [esp],ecx
+   0x081ff206 <+2230>:	call   0x804aa78 <snprintf@plt>
+   0x081ff20b <+2235>:	jmp    0x81fef46 <KBuySell::Buy(int, int, int, int, int, int)+1526>
+End of assembler dump.
+Dump of assembler code for function KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*):
+   0x08083670 <+0>:	push   ebp
+   0x08083671 <+1>:	mov    ebp,esp
+   0x08083673 <+3>:	sub    esp,0x38
+   0x08083676 <+6>:	mov    eax,DWORD PTR [ebp+0x18]
+   0x08083679 <+9>:	mov    DWORD PTR [ebp-0x4],edi
+   0x0808367c <+12>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x0808367f <+15>:	mov    DWORD PTR [ebp-0x8],esi
+   0x08083682 <+18>:	mov    DWORD PTR [esp+0x10],eax
+   0x08083686 <+22>:	mov    eax,DWORD PTR [ebp+0x14]
+   0x08083689 <+25>:	mov    DWORD PTR [esp+0xc],eax
+   0x0808368d <+29>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x08083690 <+32>:	mov    DWORD PTR [esp+0x8],eax
+   0x08083694 <+36>:	mov    eax,DWORD PTR [ebp+0xc]
+   0x08083697 <+39>:	mov    DWORD PTR [esp+0x4],eax
+   0x0808369b <+43>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x0808369e <+46>:	mov    DWORD PTR [esp],eax
+   0x080836a1 <+49>:	call   0x8082340 <KItemSet::Add_Impl(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&)>
+   0x080836a6 <+54>:	test   eax,eax
+   0x080836a8 <+56>:	mov    edi,eax
+   0x080836aa <+58>:	jle    0x8083700 <KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*)+144>
+   0x080836ac <+60>:	mov    edx,DWORD PTR [ebp+0x1c]
+   0x080836af <+63>:	imul   esi,eax,0x278
+   0x080836b5 <+69>:	mov    eax,ds:0x82bbd40
+   0x080836ba <+74>:	test   edx,edx
+   0x080836bc <+76>:	je     0x80836d4 <KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*)+100>
+   0x080836be <+78>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x080836c1 <+81>:	lea    ebx,[esi+eax*1]
+   0x080836c4 <+84>:	mov    DWORD PTR [esp+0x4],ebx
+   0x080836c8 <+88>:	mov    DWORD PTR [esp],edx
+   0x080836cb <+91>:	call   0x8082660 <KItemSet::CanLogThisItem(KItem*)>
+   0x080836d0 <+96>:	test   eax,eax
+   0x080836d2 <+98>:	jne    0x8083710 <KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*)+160>
+   0x080836d4 <+100>:	mov    ebx,esi
+   0x080836d6 <+102>:	add    ebx,DWORD PTR ds:0x82bbd40
+   0x080836dc <+108>:	mov    DWORD PTR [esp],ebx
+   0x080836df <+111>:	call   0x80820d0 <gCalcItemExchangeValue(KItem const*)>
+   0x080836e4 <+116>:	mov    DWORD PTR [ebx+0x208],eax
+   0x080836ea <+122>:	mov    ebx,esi
+   0x080836ec <+124>:	add    ebx,DWORD PTR ds:0x82bbd40
+   0x080836f2 <+130>:	mov    DWORD PTR [esp],ebx
+   0x080836f5 <+133>:	call   0x8081ec0 <gCalcItemFortuneValue(KItem const*)>
+   0x080836fa <+138>:	mov    DWORD PTR [ebx+0x20c],eax
+   0x08083700 <+144>:	mov    eax,edi
+   0x08083702 <+146>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x08083705 <+149>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x08083708 <+152>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x0808370b <+155>:	mov    esp,ebp
+   0x0808370d <+157>:	pop    ebp
+   0x0808370e <+158>:	ret    
+   0x0808370f <+159>:	nop
+   0x08083710 <+160>:	mov    edx,DWORD PTR [ebp+0x1c]
+   0x08083713 <+163>:	mov    eax,DWORD PTR [edx]
+   0x08083715 <+165>:	mov    DWORD PTR [esp],edx
+   0x08083718 <+168>:	call   DWORD PTR [eax]
+   0x0808371a <+170>:	mov    DWORD PTR [esp+0x20],eax
+   0x0808371e <+174>:	mov    eax,DWORD PTR [ebx+0x264]
+   0x08083724 <+180>:	mov    DWORD PTR [esp+0x1c],eax
+   0x08083728 <+184>:	mov    eax,DWORD PTR [ebx+0x1e0]
+   0x0808372e <+190>:	mov    DWORD PTR [esp+0x18],eax
+   0x08083732 <+194>:	mov    eax,DWORD PTR [ebx+0xc]
+   0x08083735 <+197>:	mov    DWORD PTR [esp+0x14],eax
+   0x08083739 <+201>:	mov    eax,DWORD PTR [ebx+0x8]
+   0x0808373c <+204>:	mov    DWORD PTR [esp+0x10],eax
+   0x08083740 <+208>:	mov    eax,DWORD PTR [ebx]
+   0x08083742 <+210>:	mov    DWORD PTR [esp+0x4],0x824d128
+   0x0808374a <+218>:	mov    DWORD PTR [esp],0x82bcb60
+   0x08083751 <+225>:	mov    DWORD PTR [esp+0xc],eax
+   0x08083755 <+229>:	lea    eax,[ebx+0x2c]
+   0x08083758 <+232>:	mov    DWORD PTR [esp+0x8],eax
+   0x0808375c <+236>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x08083761 <+241>:	jmp    0x80836d4 <KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*)+100>
+End of assembler dump.
