@@ -60,7 +60,7 @@ for (const [npc, zone, faction, file, prefix] of guides) {
     }
   }
 }
-for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162], "Uworld1000_queding"], ["tientrang", [360, 370], [176], "Uworld1000_get"]]) {
+for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162, 80], "Uworld1000_queding"], ["tientrang", [360, 370], [176], "Uworld1000_get"]]) {
   for (const zone of maps) for (const stage of stages) {
     const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: zone } }; await save(h);
     const expected = nativeReward("script/task/newtask/education/jiaoyutasknpc.lua", fn);
@@ -76,7 +76,7 @@ for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162]
 const concurrent = { ...structuredClone(fresh), lvl: 20, exp: 0, fac: 1, lastFaction: 1, taskPc: { 1000: 300 }, viTri: { z: 176 } }; await save(concurrent);
 const results = await Promise.all([talk("liunanyun", 300), talk("liunanyun", 300)]);
 assert.equal(results.filter((r) => r.status === 200).length, 1); assert.equal(total(await read()) - total(concurrent), 1000);
-for (const sex of ["m", "f"]) for (let series = 0; series < 5; series++) for (const stage of [380, 390]) {
+for (const smithZone of [176, 80]) for (const sex of ["m", "f"]) for (let series = 0; series < 5; series++) for (const stage of [380, 390]) {
   const L = new Lua(), tasks = { 1000: 390 }; let args, durability;
   const bind = (name, fn) => L.G.set(name, { js: fn });
   bind("Include", () => {}); bind("nt_getTask", (id) => tasks[id] || 0);
@@ -85,7 +85,7 @@ for (const sex of ["m", "f"]) for (let series = 0; series < 5; series++) for (co
   bind("AddItem", (...a) => { args = a; return 123; });
   bind("SetCurDurability", (id, value) => { assert.equal(id, 123); durability = value; }); bind("Msg2Player", () => {});
   L.run(docPc("script/task/newtask/education/jiaoyutasknpc.lua")); L.call("Uworld1000_repair", []);
-  const h = { ...structuredClone(fresh), sex, series, lvl: 20, exp: 0, bag: [], taskPc: { 1000: stage }, viTri: { z: 176 } }; await save(h);
+  const h = { ...structuredClone(fresh), sex, series, lvl: 20, exp: 0, bag: [], taskPc: { 1000: stage }, viTri: { z: smithZone } }; await save(h);
   const r = await talk("thoren", stage); assert.equal(r.status, 200);
   const after = await read(), item = after.bag[0];
   assert.equal(after.taskPc[1000], tasks[1000]); assert.equal(total(after), total(h)); assert.equal(after.bag.length, 1);
@@ -102,10 +102,10 @@ for (const stage of [360, 420]) { const h = { ...structuredClone(full), bag: [],
 const armorRace = { ...structuredClone(full), bag: [] }; await save(armorRace);
 const raceArmor = await Promise.all([talk("thoren", 380), talk("thoren", 380)]);
 assert.equal(raceArmor.filter((r) => r.status === 200).length, 1); assert.equal((await read()).bag.length, 1);
-for (const sex of ["m", "f"]) for (const equipped of [false, true]) {
+for (const smithZone of [176, 80]) for (const sex of ["m", "f"]) for (const equipped of [false, true]) {
   const armor = { ...taoThuongSoNhap(sex === "f" ? "armor:91" : "armor:1", 2, 255, [7], 3), ben: 14, u: 123 };
   const expected = thongTinSuaAo(armor);
-  const h = { ...structuredClone(fresh), sex, lvl: 20, exp: 0, gold: 100, viTri: { z: 176 }, taskPc: { 1000: 400 },
+  const h = { ...structuredClone(fresh), sex, lvl: 20, exp: 0, gold: 100, viTri: { z: smithZone }, taskPc: { 1000: 400 },
     bag: equipped ? [] : [armor], equip: equipped ? { Cloth: armor } : {} }; await save(h);
   const ds = await talk("thoren", 400, "ds"); assert.ok(ds.j.options.some((o) => o[1] === "sua:123")); assert.deepEqual(await read(), h);
   const r = await talk("thoren", 400, "sua:123"); assert.equal(r.status, 200);
@@ -120,8 +120,8 @@ for (const sex of ["m", "f"]) for (const equipped of [false, true]) {
   const repairRace = await Promise.all([talk("thoren", 400, "sua:123"), talk("thoren", 400, "sua:123")]);
   assert.equal(repairRace.filter((r) => r.status === 200).length, 1); assert.equal((await read()).gold, h.gold - expected.price);
 }
-for (const stage of [400, 410]) {
-  const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: 176 }, srv: { totalOnlineSeconds: 100 } }; await save(h);
+for (const smithZone of [176, 80]) for (const stage of [400, 410]) {
+  const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: smithZone }, srv: { totalOnlineSeconds: 100 } }; await save(h);
   const r = await talk("thoren", stage); assert.equal(r.status, 200);
   const after = await read(); assert.equal(after.taskPc[1000], 420); assert.equal(total(after) - total(h), 2000);
   assert.deepEqual(after.npcStates[441], { level: 1, value: 10, untilOnline: 3700 }); assert.equal(r.j.nv.npcOnlineSeconds, 100);
