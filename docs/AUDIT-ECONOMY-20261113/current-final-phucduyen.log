@@ -1,0 +1,10 @@
+  ok  công thức PC: quá 4 giờ thì mỗi 2 giờ thêm mất 1 giờ hợp lệ
+  ok  mở: chưa đủ 2 giờ -> không cho đổi, có menu say + talk
+  ok  about: 5 dòng giải thích; shop: 93 + điểm hiện có
+  ok  1 giờ 59 phút: chưa đủ -> 409 chua-du-gio
+  ok  đủ 2 giờ -> +2 điểm, trừ 2 giờ tích luỹ, ghi ngày/số lần
+  ok  lần thứ 2 trong ngày: +2 điểm thưởng
+  ok  tối đa 100 điểm mỗi lần (tích 400 giờ)
+  ok  sang ngày mới: lần nhận không còn +2
+  ok  điểm dùng được ở cửa hàng 93 (muaPd trừ đúng giá KTC.pd)
+tất cả 9 kiểm tra đạt

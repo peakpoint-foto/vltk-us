@@ -1,0 +1,19 @@
+  ok  túi: mọi món có ô (x, y) hợp lệ sau thao tác đầu; không chồng nhau
+  ok  dat: kéo-thả trong túi đổi ô; ô bị chiếm → 409; ra ngoài lưới → 409 (không bị hiểu thành vứt đất)
+  ok  cất vào rương → lấy ra; client PUT ruong giả không có tác dụng
+  ok  hai yêu cầu `lay` song song cùng một món: chỉ MỘT bản trong túi (không nhân đôi)
+  ok  rương mở rộng: thiếu Xu / mua đủ giá 50-100-200; cất vào rương phụ chưa mua → 409
+  ok  mật mã rương: chưa đặt không khoá được; mật mã không hợp lệ bị từ chối; khoá chặn lấy đồ/rút tiền/mặc/tháo
+  ok  mở khoá: sai → 409, đúng → mở; sai 5 lần thì khoá thử, đúng cũng bị chặn
+  ok  đổi mật mã cần mật mã cũ; xóa pass: đăng ký → chưa tới ngày → 409; hủy
+  ok  gửi/rút tiền: không rút quá, không gửi quá số mang theo; số âm/0 bị từ chối
+  ok  tách chồng: tách 3 từ 10 thuốc; tách hết; không tách món lẻ; tổng số lượng giữ nguyên
+  ok  mặc đồ giữ dòng xanh `d`; tháo về lại có ô; mặc vào ô sai bị từ chối
+  ok  huỷ vật phẩm: đúng khoá/số lượng → mất; sai số lượng hoặc khoá → 409 (không mất)
+  ok  Tiền trang: đổi Xu theo 5.000.000/Xu, không đủ thì 409, số âm bị từ chối
+  ok  Kỳ Trân Các + phúc duyên: trừ đúng giá bảng; món ngoài bảng / thiếu tiền bị từ chối
+  ok  về thành: bán đồ ít dòng theo bộ lọc, mua thuốc theo bảng PC; xa cửa hàng → 409; bộ lọc ngoài 0–4 bị kẹp
+  ok  catDo: cất đồ đủ dòng vào rương; Thổ Địa Phù trừ 1; luat gửi giá rương
+  ok  sửa đồ: chưa có hao mòn do máy chủ ghi → 409 (client không tự khai được độ bền)
+
+kho: 17 kiểm tra đạt

@@ -1,0 +1,9 @@
+  ok  nhip: kill giả 200 liên tiếp bị cắt về giới hạn
+  ok  nhip: cấp quái giả 999 chỉ tính tối đa cấp nhân vật + 10
+  ok  nhip: kill hệ số cao (kind 3) vượt tỉ lệ bị tính như quái thường
+  ok  PUT: nâng cấp giả 30 -> 150 bị chặn, trả kep, giữ cấp cũ
+  ok  PUT: cấp/EXP do máy chủ giữ — client tự tăng +3 cấp cũng bị bỏ, trả kep (kiểm phát hành 11/11)
+  ok  PUT: giữ dấu thời gian srv do máy chủ lưu
+  ok  PUT: tài khoản quản trị không bị giới hạn
+  ok  Viêm Đế: sát thương giả 1e12 bị cắt theo máu mục tiêu và tốc độ
+tất cả 8 kiểm tra đạt

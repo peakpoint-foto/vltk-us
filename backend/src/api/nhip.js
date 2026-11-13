@@ -1,6 +1,6 @@
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
-import { dropLuck, npcStateView } from "../npc-luck.js";
+import { dropLuck, npcStateView, clearNpcLuck } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import BAI from "../bai-cap.json";
@@ -141,6 +141,7 @@ export async function nhip(c) {
               // nhân vật về thành và đặt lại máu > 0 -> máy chủ NHẬN NGAY, bỏ trạng thái chết, không kẹp
               // trần hồi máu và không ép hp = 0 nữa (trước đây ép 0 nên client kẹt ở trạng thái chết).
               if (srv.chet) delete srv.chet;
+              clearNpcLuck(hero); // Preserve the existing server1 ClearStateSkillEffect parity fix.
               srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
             } else {
@@ -500,9 +501,14 @@ export async function nhip(c) {
     // ghim của quản trị: chỉ gửi khi mã khác mã client đang có (net.js ghId); bỏ ghim = mã mới với t rỗng
     const gh = await docCauHinh(env, "ghim");
     const ghOut = gh && gh.id && gh.id !== (Number(body.gh) || 0) ? { gh: { id: gh.id, t: gh.t || "" } } : {};
-    const {hero:current,gd} = await tradeSnapshot(env,nd.id,slotNhip);
-    if (current && (gd.id || body.tradeId)) tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
-    return json({ ...j, gd, drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    const {hero:current,cid:currentCid,gd} = await tradeSnapshot(env,nd.id,slotNhip);
+    if(currentCid!==rowNhip.id)return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
+    let drinkHero=mutation.hero;
+    if (current && (gd.id || body.tradeId)) {
+      drinkHero=current;tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
+      if(nhipBo&&current.srv?.mau){const stats=tinhChiso(current),m=current.srv.mau;nhipBo.hp={hp:m.hp,mp:m.mp,hpMax:stats.hpMax,mpMax:stats.mpMax};}
+    }
+    return json({ ...j, gd, drinks:drinkSnapshot(drinkHero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

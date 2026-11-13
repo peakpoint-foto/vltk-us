@@ -1,0 +1,15 @@
+PASS pulse replay after lost response consumes exactly once
+PASS sort replay after lost response consumes exactly once
+PASS pulse then sort share the same durable drink cursor
+PASS two real identical drinks have distinct sequence numbers and both consume
+PASS concurrent replay debits one item total
+PASS out-of-order future sequence cannot skip a missing intent
+PASS retired server nonce can never be revived by a replay packet
+PASS old character packet cannot spend a replacement character item
+PASS cursor and consumption roll back together on failed save
+PASS legacy drink packet fails without consuming an unidentifiable intent
+10 drink replay checks passed; 1 failed
+FAIL trade refresh returns inventory, health and ACK from one canonical snapshot Expected values to be strictly equal:
+
+1 !== 2
+

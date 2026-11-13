@@ -1,0 +1,15 @@
+PASS persisted drink has immutable wire identity until ACK, including cross-route retry
+PASS new drink while an older batch is in flight keeps both intents and only ACKed intent is removed
+PASS reload preserves unacknowledged old stream and allocates new drinks on a fresh stream
+PASS reload after lost successful response removes already committed intent
+PASS character replacement drops old intents and cannot reuse their UID
+PASS retired stream is terminal and its prediction is removed during reconciliation
+PASS storage failure prevents a new local consumption intent
+PASS batches are bounded and retaining in-flight rows survives pagehide without a response
+PASS cloned tabs each allocate a fresh stream for new intents
+PASS late reply from before a new stream admission cannot retire that new stream
+PASS same-revision ACK cannot move an observed cursor backwards or accept its stale assets
+PASS failed ACK persistence removes committed prediction in RAM without losing safe reload recovery
+PASS a later successful ACK write restores drinking after a transient storage failure
+PASS production Net.doItem attaches all pending intents before inventory changes
+13 drink queue checks passed; production Net integration passed

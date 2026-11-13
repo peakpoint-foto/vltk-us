@@ -1,0 +1,40 @@
+FAIL drink packet cannot consume armor or unsupported valuable items Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   {
+-     d: [
+-       [
+-         'life',
+-         50
+-       ]
+-     ],
+-     k: 'armor:1',
+-     n: 1,
+-     u: 1
+-   },
+-   {
+-     k: 'ms:2527',
+-     n: 1,
+-     u: 2
+-   }
+- ]
+
+FAIL fractional, negative and excessive drink quantities cannot remove items Cannot read properties of undefined (reading 'n')
+FAIL large local UID cannot wrap onto another potion UID Expected values to be strictly equal:
+
+9 !== 10
+
+FAIL sort acknowledges pending drinks before merging potion stacks Expected values to be strictly equal:
+
+10 !== 8
+
+PASS known health potion consumes whole count and applies existing heal formula
+PASS failed save preserves pending drink quantity and server health
+PASS two simultaneous drink requests conserve both legitimate consumptions
+FAIL in-flight drink cannot overwrite a replacement character in the same slot Expected values to be strictly equal:
+
+200 !== 409
+
+3 drink conservation checks passed; 5 failed

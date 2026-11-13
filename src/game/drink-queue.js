@@ -40,8 +40,8 @@ export class DrinkQueue{
     // ACK is already committed server-side. Remove its prediction in RAM even
     // if persistence fails; old on-disk intents remain safe to replay on reload.
     this.rows=remaining;this.rev=reply.rev;this.acks={...reply.acks};
-    const persisted=this.save(remaining);if(!persisted)this.ready=false;
-    if(!Object.hasOwn(reply.acks||{},this.stream))this.ready=false;
+    const persisted=this.save(remaining);
+    this.ready=persisted&&Object.hasOwn(reply.acks||{},this.stream);
     return persisted;
   }
   add(uid){

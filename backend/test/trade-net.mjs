@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+const listener = globalThis.addEventListener;
+globalThis.addEventListener = () => {};
+const { Net } = await import('../../src/game/net.js');
+globalThis.addEventListener = listener;
+const requests=[];
+let response={gd:{id:10,rev:0}};
+Net.call=async(method,url,body)=>{requests.push(structuredClone(body));return structuredClone(response);};
+await Net.giaoDich(0,{viec:'xin',ten:'peer'});
+await Net.giaoDich(0,{viec:'khoa'});
+assert.equal(requests[1].id,10);assert.equal(requests[1].rev,0);
+Net.call=async(method,url,body)=>{requests.push(structuredClone(body));throw new Error('stale offer');};
+await assert.rejects(()=>Net.giaoDich(0,{viec:'xn'}),/stale offer/);
+assert.equal(Net._tradeViews.get(0).rev,0);
+const sequence=[];
+Net.call=async(method,url,body)=>{
+  sequence.push(body.viec);
+  if(body.viec==='xem') return {gd:{id:10,rev:1}};
+  throw Object.assign(new Error('stale offer'),{status:409});
+};
+await assert.rejects(()=>Net.giaoDich(0,{viec:'xn'}),e=>e.gd?.rev===1);
+assert.deepEqual(sequence,['xn','xem']);assert.equal(Net._tradeViews.get(0).rev,1);
+Net.call=async()=>({gd:{id:10,rev:2}});
+await Net.giaoDich(0,{viec:'xem'});
+assert.equal(Net._tradeViews.get(0).rev,2);
+Net.call=async()=>({gd:null});await Net.giaoDich(0,{viec:'huy'});
+assert.equal(Net._tradeViews.has(0),false);
+console.log('PASS client sends the viewed trade ID/revision, preserves rejected snapshots, refreshes explicitly, clears completed state');

@@ -1,0 +1,1 @@
+PASS client sends the viewed trade ID/revision, preserves rejected snapshots, refreshes explicitly, clears completed state

@@ -1,0 +1,14 @@
+PASS confirmation without both locks preserves escrow
+PASS trade preserves attributes and receiver-local ID uniqueness
+PASS full receiver retains escrow and gold, cancellation returns exact item
+PASS missing refund character cannot destroy escrow
+PASS offer change clears both locks and confirmations
+PASS unlock honors client on=0 and clears confirmations
+PASS fractional item counts and nonfinite money are rejected
+PASS escrow refunds original slot and rejects funding from a different slot
+PASS DELETE character with active escrow is blocked atomically
+PASS concurrent invitations share at most one account trade
+PASS stale confirmation after an offer changes is rejected
+PASS old cancel cannot cancel a replacement trade
+PASS withdrawing confirmation invalidates replayed positive consent
+13 trade checks passed; 0 failed

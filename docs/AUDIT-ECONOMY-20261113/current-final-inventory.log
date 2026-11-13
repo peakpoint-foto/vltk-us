@@ -1,0 +1,18 @@
+Game API failed npc-hang D1_ERROR: fixture character aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 failed character credit preserves separately stored TK points
+Game API failed npc-hang D1_ERROR: fixture points aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 failed point debit rolls back preceding character item credit
+PASS production concurrent exchanges preserve both successful debits and item credits
+PASS production concurrent permanent-bag activation consumes one command only
+PASS production authenticated character save cannot forge or erase permanent-bag authorization
+PASS production split and sort conserve quantity and complete restriction metadata
+PASS production sort consumes pending potions before returning merged inventory
+Game API failed nhip D1_ERROR: fixture claim aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 mixed drink, ground claim and reward marker fail and retry as one atomic mutation
+PASS production competing pulses consume two distinct intents and claim one room reward total
+Game API failed do D1_ERROR: fixture character aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 aborted password creation preserves both hash table and character flags
+Game API failed do D1_ERROR: fixture character aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 aborted password change preserves the old credential and lock
+PASS real D1 concurrent rejected password attempts commit distinct counters and lockout
+12 local workerd/D1 inventory checks passed

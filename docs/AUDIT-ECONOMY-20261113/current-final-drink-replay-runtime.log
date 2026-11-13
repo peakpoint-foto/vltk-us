@@ -1,0 +1,7 @@
+PASS persisted drink cursor survives real workerd restart and exact replay cannot debit twice
+PASS post-restart cross-route replay skips old sequence and accepts one new intended drink
+PASS bounded server streams retire old nonce permanently and never register a client-supplied old nonce
+Game API failed drink-stream D1_ERROR: fixture stream aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS failed stream admission does not publish a nonce or modify inventory/cursors
+PASS old character and unidentified legacy drink packets cannot spend replacement inventory
+5 real local workerd/D1 drink replay checks passed

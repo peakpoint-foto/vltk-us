@@ -1,0 +1,10 @@
+PASS fresh room sees durable equipment with attributes
+PASS two characters racing receive exactly one item total
+PASS full grid rejects new item but accepts matching stack
+PASS numeric string count normalizes without multiplying items
+PASS ground insert failure rolls back debit
+PASS ground delete failure rolls back credit
+PASS expiry cleanup keeps live rows
+PASS two accounts racing last gift quota award exactly once
+PASS same account concurrent gift replay awards once
+9 transaction regression checks passed

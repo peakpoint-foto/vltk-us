@@ -1,0 +1,59 @@
+  ok  drops.json: mọi món là khoá kho đồ client (ms:/qk:) có trong ky-tran-cac.json
+  ok  Treasure=0: không tự đổi thành một lượt rơi vật phẩm/trang bị
+  ok  tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộng bảng thường
+  ok  nhịp giết quái: món rơi nằm TRÊN ĐẤT (j.dat kèm mã g), nhặt bằng mã mới vào túi; món srv: cũ giữ nguyên
+  ok  tui.themMon: số trần = ms:<số>, chồng theo khoá, u không đụng trang bị
+  ok  mobstats.json: quái bãi luyện theo npcs.txt máy chủ (588 Lâm Du Quan: máu 18000, EXP 1200 — newnpc.lua LifeParam1/ExpParam1)
+  ok  tiền quái thường theo EXP gốc × MoneyScale và hệ số server1
+  ok  skills.json: MaxLevel chiêu 150 hạ theo PC (20, không phải 27)
+  ok  trang bị: tỉ lệ khớp bảng PC (bãi 319/quái 588 = 1,33%/con), khoá client hiểu, dòng xanh không trùng
+  ok  nhịp: quái rơi trang bị XUỐNG ĐẤT (có d và m), nhặt mới vào túi — cấp quái bị kẹp = cấp nhân vật + 10
+  ok  bán đồ cho NPC: giá PC × 25% (meleeweapon:1 = 100 -> 25), món ngoài bảng giữ 20
+  ok  monsters.json: võ công quái theo npcs.txt Skill1..4 + tầm nhìn VisionRadius (588 Bôn Lôi, 1026 Vượt ải)
+  ok  hội thoại NPC: MỌI NPC có script trong mapnpcs đều có thoại (npcdialog + npc-them), không còn NPC câm
+  ok  npcdialog.json: 5 NPC trước đây câm đã có hội thoại (Võ Lâm Truyền Nhân + 4 NPC Tống Kim)
+  ok  do-goc.json: yêu cầu + sát thương theo tệp PC (Triền thủ 61: Thân pháp 25, 1–1, −30% AR; ngựa 1: cấp 10)
+  ok  ky-tran-cac.json: 16 mã món bảng rơi PC đã có định nghĩa; drops.json không còn mã lạ
+  ok  thuoc.json: potion:16 (Tam Hoa Tán) hồi thể lực 50×20 = 1000, có trong cửa hàng 39; world.drink áp st
+  ok  nhặt đồ trên đất: chỉ nhận món MÁY CHỦ đã tung (hero.dat); món lạ bị bỏ + cảnh báo
+  ok  uống thuốc: máy chủ trừ đúng món trong túi nó giữ (2 chai), món không có thì bỏ qua
+  ok  PvE: máy chủ tính ngân sách sát thương — kill quái 18.000 máu vượt ngân sách bị bỏ
+  ok  PvE: client khai máu quái 1 (thay vì 162 theo bảng máy chủ) thì kill bị bỏ
+  ok  mua ở cửa hàng NPC: máy chủ lấy giá PC (potion:1 = 50), trừ lượng, cộng túi; món ngoài bảng 409; đứng xa thì 409
+  ok  mua: chỉ món PC bán (hang-ban.json); thuốc PC không bán / ngựa ngoài cửa hàng PC / món lạ → 409, không trừ lượng
+  ok  lưu nhân vật: attr vượt điểm / chiêu lạ / điểm Tống Kim tự thêm — máy chủ giữ bản DB + cảnh báo; attr hợp lệ vẫn nhận
+  ok  chiêu chưa học: nhịp báo luyen của chiêu lạ -> nhipBo.chieuLa; chiêu đã học -> 0
+  ok  di chuyển: nhảy 5.000 px trong 1 nhịp bị kéo về (~700 px), đi 50 px bình thường không sao
+  ok  vứt đồ xuống đất: món rời túi, trả `vut` (mã g) cho client vẽ; món lạ vẫn 409
+  ok  máu/nội lực: máy chủ giữ mốc, chặn hồi ảo (2%/giây); hồi trong mức thì không sửa
+  ok  uống thuốc hồi máu: máy chủ cộng theo bảng thuốc (potion:1 = 10×10), trả máu mới cho client
+  ok  quái chung: chỉ biên nhận lưu bền được cộng EXP, không tin qcKq lặp
+  ok  lưu nhân vật: `start`/`series` do máy chủ giữ; pts/skPts tính lại từ cấp (client không tự đặt)
+  ok  vòng sáng / báo chết: chiêu chưa học -> cảnh báo; báo chết khi máu máy chủ còn -> cảnh báo
+  ok  nâng chiêu do máy chủ: 240 lần trúng -> +1 cấp (GH.luyen.soLan), trả skills/skPts trong nhịp
+  ok  nâng chiêu bằng điểm: `act:"nang"` tăng 1 cấp và trừ điểm; quá trần / thiếu điểm bị từ chối
+  ok  client không còn tự đặt cấp chiêu: PUT gửi skills khác DB bị giữ nguyên; sách mới học thì nhận cấp 1
+  ok  chết/hồi sinh: máu 0 -> phạt EXP một lần; client s��ng lại (về thành) thì máy chủ nhận ngay (không giam)
+  ok  client nâng chiêu qua máy chủ: windows.js gọi act:"nang", không tự tăng cấp chiêu; bùa `bl` kiểm chiêu đã học
+  ok  đánh quái vẫn có EXP khi nhịp không khai bãi: lấy bãi đã lưu của nhân vật
+  ok  EXP mỗi kill đúng bảng PC: need(cấp quái) / killCanThiet(cấp quái), không phụ thuộc cấp nhân vật
+  ok  map 19 cấp 25: EXP không đổi khi client khai cấp quái ngoài khoảng map
+  ok  bãi thiếu dữ liệu điểm đặt quái: client sinh 48 điểm quanh chỗ vào (không còn bãi trống)
+  ok  lên cấp khi đủ EXP: kill làm đầy thanh -> +1 cấp, EXP dư giữ lại
+  ok  uống thuốc khi máu đầy: không vượt máu tối đa, vẫn trừ chai
+  ok  hook kiểm thử hồi sinh: chỉ bật khi ?test=1 và gọi đúng nút OK hộp trọng thương
+  ok  PvE sát thương do máy chủ tính: khai thiếu máu hoặc khai khống thì bỏ kill, khai đúng thì nhận
+  ok  PvE máy chủ cộng dồn từng đòn: chưa đủ sát thương thì bỏ kill, đủ thì nhận
+  ok  bùa/vòng sáng chiêu chưa học bị BỎ khỏi bản phát cho người khác (không chỉ cảnh báo)
+  ok  nhịp khai bãi0 không được dùng kill để tự chuyển sang bãi2 nhận thưởng
+  ok  bùa/vòng sáng không làm tăng sát thương máy chủ tính: cùng chiso, có buff vs hay không đều như nhau
+  ok  nhiệm vụ ngày: đánh đủ số quái -> nhận EXP đúng 1 lần/ngày; chưa đủ thì từ chối
+  ok  bãi 37 Biện Kinh là THÀNH (kind 'thành') nên 0 quái là đúng PC; bãi luyện thiếu zone.m thì lấy mẫu quái từ mapnpcs
+  ok  Thịt tươi: nhặt tăng task1065, tiêu món; replay và PUT không giả tiến độ
+  ok  Sơ nhập: nhận Long Ngũ, giao3 thịt cho Võ sư, học võ và trả Long Ngũ đúng một lần
+  ok  Sơ nhập cửa hàng: đúng thứ tự, cấp3, thuốc/giày/phù và rollback khi túi thiếu chỗ
+  ok  Võ sư bán thịt: thưởng theo số lượng, giới hạn danh vọng bằng giờ online, chặn replay
+  ok  Sơ nhập cấp5: Long Ngũ thưởng800EXP, giao Võ sư và không nhận lặp
+  ok  Sơ nhập Võ sư cấp5: đúng2món/hệ/giới, đổiquyền/hoànđiểm, rollback và chống nhậnlặp
+  ok  Long Ngũ sau Võsư: +400EXP, cấp10+3000EXP, hướngdẫn nhậpphái một lần
+tất cả 58 kiểm tra đạt

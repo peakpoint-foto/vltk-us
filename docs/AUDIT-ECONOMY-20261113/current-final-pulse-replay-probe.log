@@ -1,0 +1,2 @@
+FIXED E43 pulse: replay preserves the committed quantity (5 -> 4 -> 4)
+FIXED E43 sort: replay preserves the committed quantity (5 -> 4 -> 4)

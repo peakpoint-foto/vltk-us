@@ -1,0 +1,158 @@
+PASS drink packet cannot consume armor or unsupported valuable items
+PASS fractional, negative and excessive drink quantities cannot remove items
+PASS large local UID cannot wrap onto another potion UID
+PASS sort acknowledges pending drinks before merging potion stacks
+PASS known health potion consumes whole count and applies existing heal formula
+PASS failed save preserves pending drink quantity and server health
+PASS two simultaneous drink requests conserve both legitimate consumptions
+PASS in-flight drink cannot overwrite a replacement character in the same slot
+FAIL claim CAS retry cannot consume a drink twice in one request Expected values to be strictly equal:
+
+1 !== 3
+
+FAIL room communication failure cannot consume pending drinks before response Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'potion:1',
++       n: 3,
+-       n: 5,
+        u: 1
+      }
+    ],
++   dat: [],
++   datSeq: 0,
+    equip: {},
++   exp: 0,
+    gold: 1000,
+    lvl: 30,
+    name: 'Actor',
+    skills: {},
+    srv: {
++     fy: {
++       ln: 0,
++       ng: 0,
++       s: 10
++     },
+      mau: {
++       hp: 120,
+-       hp: 1,
+        mp: 1,
+        t: 1794593950090
+      },
++     nk: 1794593950090,
++     onl: {
++       da: 0,
++       ng: 20261114,
++       nhan: 0,
++       s: 10
++     },
++     pt: {
++       bd: 1794593950090,
++       chet: 0,
++       exp: 0,
++       kill: 0,
++       roi: 0,
++       s: 10,
++       t: 1794593950090,
++       vang: 0
++     },
++     tk: [
++       {
++         exp: 0,
++         kill: 0,
++         ng: 20261114,
++         s: 10,
++         vang: 0
++       }
++     ],
++     totalOnlineSeconds: 10,
++     vt: {
++       t: 1794593950090,
++       x: 1,
++       y: 1,
++       z: 37
++     }
+    },
+    viTri: {
+      x: 1,
+      y: 1,
+      z: 37
+
+FAIL receipt marker failure rolls back drink debit and room reward together Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'potion:1',
++       n: 3,
+-       n: 5,
+        u: 1
+      }
+    ],
++   dat: [],
++   datSeq: 0,
+    equip: {},
++   exp: 0,
+    gold: 1000,
+    lvl: 30,
+    name: 'Actor',
+    skills: {},
+    srv: {
++     fy: {
++       ln: 0,
++       ng: 0,
++       s: 10
++     },
+      mau: {
++       hp: 120,
+-       hp: 1,
+        mp: 1,
++       t: 1794593950092
+-       t: 1794593950091
+      },
++     nk: 1794593950092,
++     onl: {
++       da: 0,
++       ng: 20261114,
++       nhan: 0,
++       s: 10
++     },
++     pt: {
++       bd: 1794593950092,
++       chet: 0,
++       exp: 0,
++       kill: 0,
++       roi: 0,
++       s: 10,
++       t: 1794593950092,
++       vang: 0
++     },
++     tk: [
++       {
++         exp: 0,
++         kill: 0,
++         ng: 20261114,
++         s: 10,
++         vang: 0
++       }
++     ],
++     totalOnlineSeconds: 10,
++     vt: {
++       t: 1794593950092,
++       x: 1,
++       y: 1,
++       z: 37
++     }
+    },
+    viTri: {
+      x: 1,
+      y: 1,
+      z: 37
+
+8 drink conservation checks passed; 3 failed

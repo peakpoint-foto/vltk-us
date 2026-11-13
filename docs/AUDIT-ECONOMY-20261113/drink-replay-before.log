@@ -1,0 +1,38 @@
+FAIL pulse replay after lost response consumes exactly once Expected values to be strictly equal:
+
+8 !== 9
+
+FAIL sort replay after lost response consumes exactly once Expected values to be strictly equal:
+
+8 !== 9
+
+FAIL pulse then sort share the same durable drink cursor Expected values to be strictly equal:
+
+8 !== 9
+
+PASS two real identical drinks have distinct sequence numbers and both consume
+FAIL concurrent replay debits one item total Expected values to be strictly equal:
+
+8 !== 9
+
+FAIL out-of-order future sequence cannot skip a missing intent Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL retired server nonce can never be revived by a replay packet Expected values to be strictly equal:
+
+9 !== 10
+
+FAIL old character packet cannot spend a replacement character item Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL cursor and consumption roll back together on failed save Expected values to be strictly equal:
+
+8 !== 9
+
+FAIL legacy drink packet fails without consuming an unidentifiable intent Expected values to be strictly equal:
+
+200 !== 409
+
+1 drink replay checks passed; 9 failed
