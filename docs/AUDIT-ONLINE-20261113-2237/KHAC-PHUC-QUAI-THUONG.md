@@ -81,3 +81,5 @@ Hai điểm kill scheduler đã kiểm ở KIEM-CHUNG-DUNG-DOT-NGOT-SCHEDULER.md
 Biên sinh QC tiếp tục tại KHAC-PHUC-BIEN-SINH-QUAI.md: tọa độ nguyên nằm trong kích thước ảnh do server sinh từ hai nguồn bản đồ; từ chối điểm âm/ngoài ảnh và ép kiểu trước khi cấp ID hoặc tiêu credit thủ lĩnh. Đây chưa phải kiểm vật cản, vùng spawn, AI/vị trí hay tầm đánh; các gate còn lại giữ mở.
 
 Ô sinh QC tiếp tục tại KHAC-PHUC-O-SINH-QUAI.md: bitset do server sinh theo GameMap loại ô vật cản và thành phần liên thông bị bỏ, kiểm toàn bộ 2.459.648 ô/45 profile. Chỉ áp dụng đề xuất mới; khu an toàn/vùng spawn riêng, AI/vị trí và tầm đánh vẫn mở.
+
+F11 tại KHAC-PHUC-XOA-QUAI-CO-CONG-HIEN.md: chủ bãi không còn dùng qcBo xóa quái đã có sát thương/người góp công hoặc thủ lĩnh đã tiêu credit. Dọn hợp lệ chỉ giữ cho quái thường nguyên trạng; client tránh gửi lặp yêu cầu dọn quái đã đánh. Lifecycle/AI/tầm đánh và các gate khác vẫn mở.

@@ -101,7 +101,16 @@ export const QUAI_CHUNG = {
     if (!this.laChu(ph, zone, sock)) return;
     const q = this.lay(ph, zone);
     if (!Array.isArray(ds)) return;
-    for (const u of ds.slice(0, 60)) q.mobs.delete(Number(u) | 0);
+    for (const u of ds.slice(0, 60)) {
+      if (!Number.isSafeInteger(u) || u <= 0) continue;
+      const mob = q.mobs.get(u);
+      // qcBo is only idle normal-mob cleanup. Never erase combat progress,
+      // contributors or a boss whose spawn already consumed earned credit.
+      if (!mob || mob.boss || mob.ta || mob.sat || !Number.isFinite(mob.hpMax) || mob.hpMax <= 0
+        || mob.hp !== mob.hpMax || !(mob.dmg instanceof Map) || mob.dmg.size
+        || (mob.rewardOwners !== undefined && (!(mob.rewardOwners instanceof Map) || mob.rewardOwners.size))) continue;
+      q.mobs.delete(u);
+    }
     this.gui(ph, zone);
   },
 

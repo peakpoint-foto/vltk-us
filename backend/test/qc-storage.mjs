@@ -78,4 +78,22 @@ await test('oversized legacy row cannot partially commit or send output',async()
 await test('lightweight fixtures without DO storage retain explicit in-memory publishing contract',async()=>{
  const ph=room(undefined);assert.equal(await qcEvent(ph,()=>5),5);await qcEvent(ph,()=>kill(ph),{publish:true});assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,10);
 });
+await test('cleanup preserves damaged contributions and earned boss across cold restores',async()=>{
+ const store=storage(),ph=room(store);ph.sock.chiso={dmg:[100,100]};
+ await qcEvent(ph,()=>{
+  QUAI_CHUNG.vao(ph,ph.sock,319);const q=ph.qc.get(319);q.bossCredit=250;
+  QUAI_CHUNG.sinh(ph,319,[[588,75,0,1,100,100,0,0],[589,75,0,1,100,100,1,0]],ph.sock);
+  QUAI_CHUNG.dam(ph,ph.sock,319,{d:[[1,100]]});
+ });
+ const next=room(store);
+ await qcEvent(next,()=>{QUAI_CHUNG.vao(next,next.sock,319);QUAI_CHUNG.bo(next,319,[1,2],next.sock);});
+ const cold=room(store);await loadQc(cold);const q=cold.qc.get(319),mob=q.mobs.get(1);
+ assert.equal(q.mobs.size,2);assert.equal(q.bossCredit,0);assert.equal(mob.hp,mob.hpMax-100);
+ assert.equal(mob.dmg.get('durableqc'),100);assert.equal(mob.rewardOwners.get('durableqc').characterId,1);assert.equal(q.mobs.get(2).boss,1);
+ cold.sock.chiso={dmg:[1e9,1e9]};
+ await qcEvent(cold,()=>QUAI_CHUNG.dam(cold,cold.sock,319,{d:[[1,1]]}),{publish:true});
+ assert.equal(q.mobs.has(1),false);assert.equal(q.mobs.has(2),true);assert.equal(q.bossCredit,1);
+ assert.equal(DB.raw.prepare('SELECT COUNT(*) n FROM room_rewards').get().n,1);
+ assert.ok(DB.raw.prepare('SELECT exp FROM room_rewards').get().exp>0);
+});
 DB.raw.close();if(failed)process.exitCode=1;

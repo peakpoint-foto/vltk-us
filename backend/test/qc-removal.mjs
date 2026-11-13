@@ -12,13 +12,14 @@ async function check(name,fn){try{await fn();console.log('PASS',name);}catch(e){
 
 await check('owner cleanup preserves a damaged mob and its contribution until the real kill',()=>{
   const {ph,sock,q}=setup(),mob=[...q.mobs.values()][0];
-  QC.dam(ph,sock,319,{d:[[mob.u,100]]});
-  assert.ok(mob.hp<mob.hpMax&&mob.hp>0);const damage=mob.dmg.get('account');assert.ok(damage>0);
+  const contributor={...sock,uid:2,characterId:2,ten:'visitor',tk:'contributor'};
+  ph.socks.add(contributor);QC.dam(ph,contributor,319,{d:[[mob.u,100]]});
+  assert.ok(mob.hp<mob.hpMax&&mob.hp>0);const damage=mob.dmg.get('contributor');assert.ok(damage>0);
   QC.bo(ph,319,[mob.u],sock);
-  assert.equal(q.mobs.get(mob.u),mob);assert.equal(mob.dmg.get('account'),damage);
+  assert.equal(q.mobs.get(mob.u),mob);assert.equal(mob.dmg.get('contributor'),damage);
   assert.equal(ph.qcCho?.size||0,0,'cleanup must not fabricate a kill reward');
   sock.chiso.dmg=[1e9,1e9];QC.dam(ph,sock,319,{d:[[mob.u,1]]});
-  assert.equal(q.mobs.size,0);assert.ok(ph.qcCho.get('account').kn>0);assert.equal(q.bossCredit,1);
+  assert.equal(q.mobs.size,0);assert.ok(ph.qcCho.get('account').kn>0);assert.ok(ph.qcCho.get('contributor').kn>0);assert.equal(q.bossCredit,1);
 });
 await check('owner cannot discard an earned boss and lose its spent credit',()=>{
   const {ph,sock,q}=setup();q.bossCredit=250;

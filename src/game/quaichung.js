@@ -144,10 +144,13 @@ export const QuaiChung = {
     for (let i = 0; i < thieu; i++) { const s = this.thu(false, {}); if (s) ds.push(s); }
     if (ds.length) Net.wsGui({ t: "qcSinh", ds });
   },
-  // chủ bãi, bản đồ dựng nguyên: con thường chưa có mục tiêu đứng xa mọi người trong bãi quá XA_R -> xin máy chủ bỏ (boSung sinh lại quanh người)
+  // Chủ bãi chỉ xin dọn con thường chưa giao chiến ở xa. Giữ quái có công hiến
+  // và tránh lặp yêu cầu mà máy chủ phải từ chối mỗi XA_MS.
   boXa() {
     const w = this.w, ds = [w.player, ...w.others.values()], u = [];
-    for (const m of this.mob.values()) if (m.alive && !m.boss && !m.ta && !m.sat && !m.mucTen && !ds.some((o) => ldist(m.x, m.y, o.x, o.y) <= XA_R)) u.push(m.vaDoi);
+    for (const m of this.mob.values()) if (m.alive && !m.boss && !m.ta && !m.sat && !m.mucTen
+      && m.hp === m.hpMax && this.hpSv.get(m.vaDoi) === m.hpMax && this.doan(m.vaDoi) === 0
+      && !ds.some((o) => ldist(m.x, m.y, o.x, o.y) <= XA_R)) u.push(m.vaDoi);
     if (u.length) Net.wsGui({ t: "qcBo", u });
   },
 

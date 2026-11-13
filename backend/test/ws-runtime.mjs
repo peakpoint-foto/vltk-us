@@ -92,6 +92,10 @@ try {
   assert.ok(damage <= 2 * budget, `damage=${damage}, budget=${budget}`); // fixture basic damage=2
   assert.ok(damage > 0);
   console.log('PASS workerd QCD damage stays inside server-time combat budget', JSON.stringify({damage,budget,packets:6}));
+  const afterCleanup=await qcSend(sockets[0],{t:'qcBo',u:[target]});
+  assert.equal(afterCleanup.q.length,1,'owner cleanup must preserve damaged mob');
+  assert.deepEqual(afterCleanup.hp,combatAfter.hp,'owner cleanup must preserve combat progress');
+  console.log('PASS workerd owner cleanup preserves a damaged shared mob');
   const waitClose = (ws, timeout = 5000) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('socket did not close')), timeout);
     ws.addEventListener('close', e => { clearTimeout(timer); resolve(e.code); }, { once: true });
