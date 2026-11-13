@@ -77,3 +77,5 @@ Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md:
 Áp lực retention tại KIEM-CHUNG-AP-LUC-RETENTION.md: ba profile local xác nhận tải vừa phục hồi, tải vượt ngân sách tăng backlog/không vòng lại cursor, và lỗi acquire không phản ánh đủ trong counter D1. Đây là slot mô phỏng, không phải CCU hoặc soak nhiều giờ; chưa được bật online hoặc đóng gate tải/cost.
 
 Hai điểm kill scheduler đã kiểm ở KIEM-CHUNG-DUNG-DOT-NGOT-SCHEDULER.md: sau DELETE/trước cursor và sau cursor/trước finish. Recovery bằng bundle sản phẩm chờ lease 120 giây thật hết hạn, giữ EXP/checkpoint và không bù sai bộ đếm sau mất acknowledgement. Không thay thế kiểm giữa SQLite commit, mất điện, outage dài hoặc gate tải/cost/cutover còn mở.
+
+Biên sinh QC tiếp tục tại KHAC-PHUC-BIEN-SINH-QUAI.md: tọa độ nguyên nằm trong kích thước ảnh do server sinh từ hai nguồn bản đồ; từ chối điểm âm/ngoài ảnh và ép kiểu trước khi cấp ID hoặc tiêu credit thủ lĩnh. Đây chưa phải kiểm vật cản, vùng spawn, AI/vị trí hay tầm đánh; các gate còn lại giữ mở.

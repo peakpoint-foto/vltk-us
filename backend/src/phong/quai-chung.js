@@ -76,8 +76,11 @@ export const QUAI_CHUNG = {
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
       const tpl = Number(r[0]), lvl = profile.level, se = Math.floor(Math.random() * 5);
-      const x = Number(r[4]), y = Number(r[5]);
-      if (!Number.isInteger(tpl) || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1000000 || Math.abs(y) > 1000000) continue;
+      const x = r[4], y = r[5], bounds = profile.bounds;
+      // Coordinates are image pixels, already rounded by the client. Reject instead
+      // of coercing/clamping: invalid proposals must not consume IDs or boss credit.
+      if (!Number.isInteger(tpl) || !bounds || !Number.isSafeInteger(x) || !Number.isSafeInteger(y)
+        || x < 0 || y < 0 || x >= bounds.width || y >= bounds.height) continue;
       const boss = r[6] ? 1 : 0, ta = 0;
       // Elite spawning is not enabled in the server's current shared-zone rules.
       if (r[7]) continue;
@@ -89,7 +92,7 @@ export const QUAI_CHUNG = {
       const hpMax = Math.max(1, Math.min(5_000_000, goc));
       if (boss) q.bossCredit -= profile.bossEvery;
       q.mobs.set(++q.seq, { u: q.seq, tpl, lvl, se, hpMax, hp: hpMax,
-        x: Number(r[4]) | 0, y: Number(r[5]) | 0, boss, ta, dmg: new Map() });
+        x, y, boss, ta, dmg: new Map() });
     }
     this.gui(ph, zone);
   },
