@@ -1,0 +1,16 @@
+BUNDLE {"bytes":2619553,"sha256":"f73712a5ac803822f2ee176e53a84255a5acc2158a9395c41a335db219f6e431"}
+room-reward-retention {"status":"disabled","pages":0,"scanned":0,"deleted":0,"cycleCompleted":false}
+room-reward-retention {"status":"completed","pages":5,"scanned":500,"deleted":500,"cycleCompleted":false}
+PASS actual scheduled handler honors disabled and unknown-cron gates and the 500-position budget
+room-reward-retention {"status":"completed","pages":2,"scanned":100,"deleted":100,"cycleCompleted":true}
+PASS a cold Worker resumes its persisted cursor and completes the previous cycle
+room-reward-retention-failed
+room-reward-retention {"status":"completed","pages":1,"scanned":50,"deleted":50,"cycleCompleted":true}
+PASS scheduled failure after deletion surfaces and recovers without inventing deletion totals
+room-reward-retention-failed
+room-reward-retention {"status":"completed","pages":1,"scanned":1,"deleted":1,"cycleCompleted":true}
+PASS an acquisition outage does not strand a lease and the next scheduled event recovers
+room-reward-retention {"status":"busy","pages":0,"scanned":0,"deleted":0,"cycleCompleted":false}
+room-reward-retention {"status":"busy","pages":0,"scanned":0,"deleted":0,"cycleCompleted":false}
+room-reward-retention {"status":"completed","pages":1,"scanned":1,"deleted":1,"cycleCompleted":true}
+PASS real D1 lease exclusion and expired takeover preserve source checkpoints and character EXP

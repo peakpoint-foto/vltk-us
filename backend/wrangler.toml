@@ -31,8 +31,12 @@ class_name = "Phong"
 tag = "v1"
 new_sqlite_classes = ["Phong"]
 
+[triggers]
+crons = ["*/10 * * * *"]
+
 [vars]
 SESSION_TTL = "604800"
+ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates
 
 
 

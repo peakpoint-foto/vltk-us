@@ -18,6 +18,7 @@
  */
 
 import { chayCoThu, XungDot } from "./nguyentu.js";
+import {runRoomRewardRetention,ROOM_REWARD_RETENTION_JOB} from './room-reward-retention-job.js';
 import { json, loi, nguoiDung } from "./util.js";
 import { dangNhap, dangKy, taiNguyen, trangThai, anhCho, dangXuat, toi } from "./api/taikhoan.js";
 import { nhanVat } from "./api/nv.js";
@@ -308,6 +309,11 @@ const worker = {
 // Apply the same policy to HTTP early returns (including API errors).
 // Upgrade responses retain their original WebSocket and lease lifecycle.
 export default {
+  async scheduled(controller,env){
+    if(controller.cron!==ROOM_REWARD_RETENTION_JOB.cron)return;
+    try{const result=await runRoomRewardRetention(env);console.log('room-reward-retention',JSON.stringify(result));}
+    catch(error){console.error('room-reward-retention-failed');throw error;}
+  },
   async fetch(request, env, ctx) {
     const response = await worker.fetch(request, env, ctx);
     return response.status === 101 ? response : baoMat(response);

@@ -1,0 +1,39 @@
+PASS disabled job performs no SQL and requires explicit string enablement
+PASS a cold schema outage cannot leave a rejected initialization cached forever
+PASS five-page work budget persists its cursor and a later invocation finishes the cycle
+METRIC {"coldCalls":23,"maxBinds":12,"maxSqlBytes":1609,"scanned":500,"deleted":500}
+PASS a cold full-budget run stays inside D1 query and parameter budgets
+PASS retained prefixes do not reset persisted progress or starve later eligible rows
+PASS overlapping invocations share one D1 lease
+PASS an expired old runner cannot overwrite the new owner cursor or metrics
+PASS lease renews across a run longer than its initial lease
+PASS failure between deletion and cursor commit leaves replay-safe progress
+PASS lost cursor acknowledgement preserves committed position and counters
+PASS lost delete acknowledgement does not claim exact deleted totals or lose the next page
+PASS lost acquire acknowledgement releases only its own token
+PASS failed finalization surfaces both errors and lease expiry permits recovery
+PASS empty cycles and repeated migration preserve durable telemetry and enforce cursor pairs
+(node:42744) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/room-rewards.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ room-reward-retention-job.mjs (232.7383ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.8711
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------------------
+ℹ file                           | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------------------
+ℹ ..                             |        |          |         | 
+ℹ  src                           |        |          |         | 
+ℹ   room-reward-retention-job.js | 100.00 |    91.07 |  100.00 | 
+ℹ -------------------------------------------------------------------------------
+ℹ all files                      | 100.00 |    91.07 |  100.00 | 
+ℹ -------------------------------------------------------------------------------
+ℹ end of coverage report

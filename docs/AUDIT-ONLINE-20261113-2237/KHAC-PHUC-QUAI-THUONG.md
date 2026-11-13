@@ -71,3 +71,5 @@ Chuẩn bị retention tại KHAC-PHUC-SO-THU-TU-RECEIPT.md: nguồn DO cấp se
 Checkpoint/replay guard tiếp tục tại KHAC-PHUC-CHECKPOINT-RECEIPT.md: chỉ tiến sau commit DO bỏ pending, giữ trước lỗ sequence; alarm retry cả khi chỉ còn checkpoint cần ghi. SQL atomic chặn receipt đã nghỉ hưu được tạo lại. Chưa triển khai batch/thời hạn/lịch dọn hoặc đóng gate retention.
 
 Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md: giữ bảy ngày, quét tối đa 100 vị trí/lượt qua cursor, chỉ xóa claimed có checkpoint; giữ SN ngày hiện tại/legacy/pending/quarantine. Chưa nối scheduler/cursor bền hoặc chứng minh tốc độ dọn/tải/cost; gate retention và các gate khác vẫn mở.
+
+Đã nối scheduled handler/cursor bền/lease ở KHAC-PHUC-LICH-DON-RECEIPT.md: tối đa 500 ứng viên mỗi lượt, retry an toàn khi mất xác nhận và không ghi đè chủ mới. Cron cấu hình mười phút, công tắc mặc định tắt; chưa bật online. Tải/outage dài/cost/cutover và các gate còn lại vẫn mở.

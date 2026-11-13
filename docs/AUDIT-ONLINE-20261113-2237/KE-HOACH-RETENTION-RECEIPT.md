@@ -22,6 +22,6 @@ Goal: dọn được receipt đã hết thời hạn giữ mà không phát thư
 - [x] Phase A: producer/counter bền, gắn vị trí D1 nguyên tử, migration additive; kiểm rollback, mất acknowledgement, reload, duplicate sequence/receipt và legacy. Bằng chứng tại KHAC-PHUC-SO-THU-TU-RECEIPT.md.
 - [x] Phase B: checkpoint sau commit bỏ pending, replay guard; kiểm giữ watermark trước lỗ pending, publish theo tài khoản và crash. Bằng chứng cuối và guard nguồn không nhất quán tại KHAC-PHUC-CHECKPOINT-RECEIPT.md.
 - [x] Phase C: retention có batch/thời hạn và chỉ mục, giữ quota/legacy; kiểm truy vấn trên lịch sử lớn và runtime. Helper bảy ngày/tối đa 100 vị trí mỗi trang có bằng chứng snapshot cuối tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md.
-- [ ] Phase D: lịch dọn, outage/tải, bằng chứng vận hành và cutover. Chỉ đóng gate khi có kiểm chứng đủ phạm vi.
+- [ ] Phase D: lịch dọn, outage/tải, bằng chứng vận hành và cutover. Cron/cursor/lease và runtime local đã tiếp tục ở KHAC-PHUC-LICH-DON-RECEIPT.md; outage dài/tải/cost/cutover còn mở. Chỉ đóng gate khi có kiểm chứng đủ phạm vi.
 
 Phase A dùng bảng phụ `room_reward_positions` để không viết lại các cột baseline đang chia sẻ; receipt cũ không bị backfill hoặc xóa. Đổi lại thêm ghi/đọc D1 ở đường publish mới; chi phí phải đo ở phase kiểm tải. Bộ fixture không có ID DO tiếp tục đường legacy và không đủ điều kiện thu gọn; runtime DO thật luôn có ID do nền tảng cấp.
