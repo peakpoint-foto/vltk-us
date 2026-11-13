@@ -1,0 +1,73 @@
+// Full production Worker, HTTP auth and local workerd/D1. No production services.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {dat,kichO} from '../src/luoi.js';
+import {ymdVN} from '../src/gio.js';
+import V from '../src/do-vang.json';
+const modules=process.env.AUDIT_TOOL_MODULES||'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules';
+const require=createRequire(join(resolve(modules),'_npc_audit.cjs'));
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:'11'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+let passed=0;
+const base=()=>({name:'NPCRuntime',lvl:200,exp:0,gold:3_000_000_000,xu:100000,vinhDu:100000,tinSu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}});
+let uid=1_000_000;
+const add=(h,k,n=1,extra={})=>assert.ok(dat(h.bag,{u:uid++,k,n,...extra}));
+const fill=(h,empty=0)=>{assert.deepEqual(kichO('ms:9106'),[1,1]);while(h.bag.length<60-empty)add(h,'ms:9106',1,{m:1});};
+const count=(h,k)=>h.bag.filter(b=>b.k===k).reduce((n,b)=>n+b.n,0);
+const valid=h=>{
+  const cells=new Set(),uids=new Set();
+  for(const b of h.bag){assert.ok(Number.isSafeInteger(b.n)&&b.n>0&&b.n<=99);assert.ok(!uids.has(b.u));uids.add(b.u);const[w,height]=kichO(b.k);assert.ok(Number.isInteger(b.x)&&Number.isInteger(b.y)&&b.x>=0&&b.y>=0&&b.x+w<=6&&b.y+height<=10);for(let y=b.y;y<b.y+height;y++)for(let x=b.x;x<b.x+w;x++){const c=y*6+x;assert.ok(!cells.has(c));cells.add(c);}}
+};
+const passedCase=name=>{passed++;console.log('PASS '+name);};
+try{
+  const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
+  try{
+    for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,path),'utf8'));
+    for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();
+  }finally{schema.close();}
+  let cookie='';
+  const call=async(path,body)=>{const r=await mf.dispatchFetch('https://npc-assets-audit.test'+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({o:0,...body})});return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};};
+  const actions=[
+    ['/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hlc',n:1}],
+    ['/api/npc-cong-trang',{npc:'tin-su',viec:'mua',id:'nhatthach',n:1}],
+    ['/api/npc-huyen-tinh',{viec:'antoan'}],
+    ['/api/npc-vang',{npc:'vo-danh',viec:'mua',id:'kt'}],
+    ['/api/thuong-cap',{viec:'nhan',cap:50}],
+  ];
+  for(const[path,body]of actions)assert.equal((await call(path,body)).status,401,path);
+  passedCase('all five asset routes require authenticated session');
+  const registration=await call('/api/dang-ky',{ten:'npcfixture',mk:'local-npc-fixture-123'});assert.equal(registration.status,200);cookie=registration.cookie.split(';')[0];
+  await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(base())).run();
+  const write=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(h)).run();
+  const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data);
+  for(const[path,body]of actions){
+    const hero=base();add(hero,'ms:9110',2);await write(hero);
+    await db.prepare("CREATE TRIGGER fail_npc BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'fixture NPC save aborted'); END").run();
+    try{assert.equal((await call(path,body)).status,500,path);assert.deepEqual(await read(),hero);}finally{await db.prepare('DROP TRIGGER fail_npc').run();}
+    passedCase(path+' failed D1 write preserves currency, materials and reward flags');
+  }
+  await write(base());
+  const purchases=await Promise.all([call('/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hc',n:75}),call('/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hc',n:75})]);assert.ok(purchases.every(r=>r.status===200),JSON.stringify(purchases));let hero=await read();assert.equal(hero.xu,100000-150);assert.equal(count(hero,'ms:9202'),150);valid(hero);
+  passedCase('concurrent HTTP event purchases conserve both debits and 150 outputs');
+  hero=base();fill(hero,1);await write(hero);
+  assert.equal((await call('/api/thuong-cap',{viec:'nhan',cap:80})).status,409);assert.deepEqual(await read(),hero);
+  passedCase('multi-item level reward cannot consume claim flag when only one cell remains');
+  await write(base());const rewards=await Promise.all([call('/api/thuong-cap',{viec:'nhan',cap:80}),call('/api/thuong-cap',{viec:'nhan',cap:80})]);assert.deepEqual(rewards.map(r=>r.status).sort(),[200,409]);hero=await read();assert.equal(hero.srv.tc,8);assert.equal(count(hero,'ms:5118'),40);assert.equal(count(hero,'ms:5119'),20);assert.equal(count(hero,'ms:5120'),10);valid(hero);
+  passedCase('concurrent HTTP level claim grants all outputs and marker once');
+  hero=base();add(hero,'ms:9118',20);await write(hero);
+  const craft=await call('/api/npc-huyen-tinh',{viec:'cap10',n:10});assert.equal(craft.status,200,JSON.stringify(craft));const result=craft.j.dong[0];assert.equal(result.ok+result.xit,10);hero=await read();assert.equal(count(hero,'ms:9118'),20-result.ok*2-result.xit);assert.equal(count(hero,'ms:9119'),result.ok);valid(hero);
+  passedCase('native level10 recipe conserves inputs across actual server success/failure rolls');
+  hero=base();add(hero,'ms:9104',21);add(hero,'ms:9103',11);fill(hero);await write(hero);assert.equal((await call('/api/npc-cong-trang',{npc:'tin-su',viec:'ban-co'})).status,409);assert.deepEqual(await read(),hero);
+  passedCase('full-grid Ban Co craft retains both ingredient stacks');
+  hero=base();const bo=V.shopDong.bo[0];await write(hero);const bought=await call('/api/npc-vang',{npc:'tien-dong',viec:'mua',bo:0,id:bo.mon[0]});assert.equal(bought.status,200,JSON.stringify(bought));hero=await read();assert.equal(hero.xu,100000-bo.gia);assert.equal(count(hero,'hk:'+bo.mon[0]),1);assert.ok(hero.bag[0].d.length>0);valid(hero);
+  passedCase('gold equipment shop commits exact coin debit and complete rolled attributes');
+  hero=base();hero.cotCo={ngay:ymdVN(),diem:100,tich:1,chao:1,ha:0,n50:0,n100:0};await write(hero);const flags=await Promise.all([call('/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50}),call('/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50})]);assert.deepEqual(flags.map(r=>r.status).sort(),[200,409]);hero=await read();assert.equal(hero.xu,100002);assert.equal(hero.exp,300000);assert.equal(hero.cotCo.n50,1);
+  passedCase('Cot Co milestone still commits EXP, coins and claim flag exactly once');
+  console.log(`${passed} NPC workerd/D1 checks passed`);
+}finally{await mf.dispose();}

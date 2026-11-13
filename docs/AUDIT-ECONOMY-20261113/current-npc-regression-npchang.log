@@ -1,0 +1,14 @@
+  ok  chưa đăng nhập -> 401
+  ok  sai bản đồ -> 409 (phải tới đúng thành của NPC)
+  ok  xem bảng hàng: có món bán/mua đúng giá PC (Thảo Dược 100.000)
+  ok  mua 2 Thảo Dược: trừ 200.000 lượng, +2 món
+  ok  thiếu tiền -> 409
+  ok  bán 1 Sát Thủ Giản: +100.000 lượng, -1 món
+  ok  bán nhiều hơn số đang có -> chỉ bán số đang có (2), không báo lỗi
+  ok  bán món không có trong túi -> 409
+  ok  ghép 100 Bầu Rượu: thiếu nguyên liệu -> 409
+  ok  ghép 100 Bầu Rượu: đủ 200 Gạo + 300 Nước + 100 Men -> -nguyên liệu, +100 rượu
+  ok  đổi điểm Tống Kim 500 -> 1 Vân Niên (trừ điểm trong bảng tong_kim)
+  ok  thiếu điểm Tống Kim -> 409
+  ok  đổi 3.000 điểm Phúc Duyên -> 1 Cà rốt tiên
+npchang: 13 ca đạt

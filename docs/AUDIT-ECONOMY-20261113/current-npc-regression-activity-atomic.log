@@ -1,0 +1,17 @@
+PASS Phu Quy stats failure rolls back charged gold
+PASS Phu Quy concurrent paid turns preserve every debit and counter
+PASS Viem De history failure rolls back reward and active entry
+PASS Viem De room communication failure retains unclaimed entry
+PASS Viem De missing room cannot silently forfeit reward
+PASS Viem De repeated entry cannot reset an active run
+PASS Viem De simultaneous exit settles once
+PASS malformed room result never closes or credits an entry
+PASS in-flight paid turn cannot overwrite a replacement character, including retry
+PASS new Viem De run cannot collect completed old room before admission
+PASS teammate can claim old completed room after another member starts the next
+PASS exit retry cannot silently settle a replacement run on the same character
+PASS reconnect resumes the same unfinished room after its last player left
+PASS old completed room cleanup cannot remove a newer room with the same key
+PASS runtime activity schema creates declared tables without SQL healing
+PASS upgrade rejects duplicate legacy statistics without deleting evidence
+16 activity checks passed; 0 failed

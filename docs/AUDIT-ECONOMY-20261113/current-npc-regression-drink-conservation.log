@@ -1,0 +1,16 @@
+PASS drink packet cannot consume armor or unsupported valuable items
+PASS fractional, negative and excessive drink quantities cannot remove items
+PASS large local UID cannot wrap onto another potion UID
+PASS sort acknowledges pending drinks before merging potion stacks
+PASS known health potion consumes whole count and applies existing heal formula
+PASS failed save preserves pending drink quantity and server health
+PASS two simultaneous drink requests conserve both legitimate consumptions
+PASS in-flight drink cannot overwrite a replacement character in the same slot
+PASS claim CAS retry cannot consume a drink twice in one request
+PASS room communication failure cannot consume pending drinks before response
+PASS receipt marker failure rolls back drink debit and room reward together
+PASS stamina-only item is retained until its server effect exists
+PASS dead character cannot consume a potion as a resurrection
+PASS rejected sort preserves pending drinks and health
+PASS committed wrong-password counter cannot also consume rejected pending drinks
+15 drink conservation checks passed; 0 failed

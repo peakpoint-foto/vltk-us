@@ -23,10 +23,10 @@
 
 - [x] Add strict handler tests for bulk purchases, stack boundaries, metadata isolation, full bags, success/failure crafting, reward flags and replacement during read/retry.
 - [x] Execute RED: 9 PASS / 26 RED. Reviewed test checkpoint precedes source fixes on this branch.
-- [ ] Replace unsafe grants with atomic capacity-aware grants; preserve native recipe constants; validate numeric inputs before coercion.
-- [ ] Pin CID and write with `activityWrite`/`chayNT` in each scoped handler.
-- [ ] Execute the same tests GREEN, targeted economy regressions and independent code review. Resolve important findings before the fix commit.
-- [ ] Update the audit report with reproduction, fixed scope, exact test evidence and remaining gaps. Commit the phase and continue the goal.
+- [x] Replace unsafe grants with atomic capacity-aware grants; preserve native recipe constants; validate numeric inputs before coercion.
+- [x] Pin CID and write with `activityWrite`/`chayNT` in each scoped handler.
+- [x] Execute the same tests GREEN: 35/35, Worker/D1 13/13, inventory-runtime 12/12 and nine targeted regression suites. Independent reviewer reran 35/35 and 13/13; no actionable findings.
+- [x] Update the audit report with reproduction, fixed scope, exact test evidence and remaining gaps. Commit E44–E45 on the dedicated branch; keep the overall goal active.
 
 ## Verification limits
 

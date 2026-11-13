@@ -1,0 +1,45 @@
+{
+  "branch": "audit/online-economy-replay",
+  "baseline": "1bf0416",
+  "redCheckpoint": "5309545",
+  "files": [
+    {
+      "path": "backend/src/api/npccongtrang.js",
+      "sha256": "eaa0384ebd57bd596849f18c449460b12493673b65cce74ceaa28a88c1c3b012"
+    },
+    {
+      "path": "backend/src/api/npchuyentinh.js",
+      "sha256": "468feea41a00e5e84cbefd563fe0262f434017cd052b4016936323aaf8cd41d1"
+    },
+    {
+      "path": "backend/src/api/npcsukien.js",
+      "sha256": "387e8d3ac6c6801081ebb824f3c62c306f544120b0a058d7a63a6d39611a2bb3"
+    },
+    {
+      "path": "backend/src/api/npcvang.js",
+      "sha256": "6a5c3ff5ac1ddeed1f71c9e63cba333315362dcb176c3450505c4af97555cdb5"
+    },
+    {
+      "path": "backend/src/api/thuongcap.js",
+      "sha256": "ac9988bf5a9ab9637999f6ef7382cd984d12c79bea6bc114cd0e10552be7fe1d"
+    },
+    {
+      "path": "backend/src/tui.js",
+      "sha256": "1eed4300f01a0edeb96e8828588d3cdc4ebc0c5ca581ea8d3bfbc44b27a89101"
+    }
+  ],
+  "strict": {
+    "passed": 35,
+    "failed": 0
+  },
+  "workerdD1": {
+    "passed": 13,
+    "failed": 0
+  },
+  "inventoryRuntime": {
+    "passed": 12,
+    "failed": 0
+  },
+  "review": "Independent reviewer: no actionable findings; reran strict 35/35 and runtime 13/13",
+  "remaining": "E09 OPEN; no deployment"
+}

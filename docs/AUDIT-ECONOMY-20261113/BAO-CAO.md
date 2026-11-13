@@ -8,6 +8,8 @@ Vòng bổ sung: đã chặn các lỗi bảo toàn túi/kho và đổi điểm,
 
 Vòng nhịp E40–E43: đã sửa tiêu nhầm đồ khi uống, số lượng không nguyên, Sắp xếp quên trừ thuốc chờ gửi, retry nội bộ trừ thuốc hai lần và nhịp cũ ghi đè nhân vật mới. E43 đã sửa trên nhánh audit/online-economy-replay bằng nonce do máy chủ cấp, sequence/CID bền cùng túi và hàng chờ client tồn tại qua reload. Chi tiết phase, giới hạn và lệnh kiểm chứng trong PHASE-E43-REPLAY.md. E09 vẫn OPEN; mục tiêu audit tổng thể chưa hoàn tất.
 
+Vòng NPC E44–E45: đã sửa cấp/chế đồ vượt chồng/lưới và ghi đè nhân vật thay thế trong năm handler NPC/thưởng cấp. Kiểm mới35/35 và HTTP/workerd/D1 13/13; bằng chứng RED trước sửa9PASS/26RED ở checkpoint5309545. Chi tiết và giới hạn ở PHASE-E44-NPC.md. E09 được đo thêm tác động tài chính: map19/template11/cấp30 không actor, không hit vẫn được195EXP+118lượng; tiếp tục OPEN.
+
 ## Bằng chứng mới
 
 `probe-before.log` ghi 8 lỗi tái hiện bằng handler thật + SQLite strict không tự chữa schema. Bản thử đầu E09 bị chặn vì nhân vật cấp 1 ở bãi cấp 25, không được tính là chứng cứ lỗi. Bản thử sau dùng cấp 30 và tái hiện cấp EXP không có hit. Các handler đi qua `chayCoThu`, nhưng không qua HTTP auth/edge. Không dùng TEST_MODE. Probe là characterization: dòng REPRODUCED với FIXED là assertion hành vi đã sửa; E06/E09 vẫn là assertion hành vi lỗi còn tồn tại.
@@ -22,7 +24,7 @@ Vòng nhịp E40–E43: đã sửa tiêu nhầm đồ khi uống, số lượng 
 | E06 | P2 | Hai bên xác nhận giao dịch không cần khóa | Sửa local: bắt buộc hai khóa, thay offer xóa khóa/xác nhận, hỗ trợ bỏ khóa; revision client còn cần audit |
 | E07 | P1 | Mã quà ghi nhận đã dùng trước CAS; xung đột khiến mất thưởng | Sửa local: quota + marker + thưởng cùng batch; replay không cộng thêm |
 | E08 | P1 | Người bán xóa nhân vật cuối, giao dịch vẫn trừ tiền mua nhưng không cộng bên bán | Sửa local: kiểm người nhận tiền và guard số dòng cập nhật trong batch |
-| E09 | P1 | Đường legacy /api/nhip cấp EXP theo khai báo kill không có hit | OPEN: probe lvl30, map19, template11 nhận 1 EXP; chưa đo khai thác tiền/drop hàng loạt |
+| E09 | P1 | Đường legacy /api/nhip cấp EXP/tiền theo khai báo kill không có actor/hit | OPEN: phép đo hiện tại lvl30, map19, template11 nhận 195 EXP +118 lượng; chưa đo quy mô hàng loạt |
 
 E04/E07 là fault injection có kiểm soát; không phải phép đo race production. Trigger version được thay trong transaction thử nên rollback cùng transaction; kiểm retry nhưng không chứng minh bảo toàn một writer độc lập đã commit.
 
