@@ -16,6 +16,7 @@ import { mauQuai } from "../mobhp.js";
 import {queueRoomRewards} from '../room-rewards.js';
 import {ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import PROFILES from '../quai-chung-config.json';
+import {validQcSpawn} from '../quai-chung-spawn.js';
 import {sendQc} from './qc-storage.js';
 import {takeCombatCredit} from './combat-budget.js';
 
@@ -76,11 +77,10 @@ export const QUAI_CHUNG = {
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
       const tpl = Number(r[0]), lvl = profile.level, se = Math.floor(Math.random() * 5);
-      const x = r[4], y = r[5], bounds = profile.bounds;
+      const x = r[4], y = r[5];
       // Coordinates are image pixels, already rounded by the client. Reject instead
       // of coercing/clamping: invalid proposals must not consume IDs or boss credit.
-      if (!Number.isInteger(tpl) || !bounds || !Number.isSafeInteger(x) || !Number.isSafeInteger(y)
-        || x < 0 || y < 0 || x >= bounds.width || y >= bounds.height) continue;
+      if (!Number.isInteger(tpl) || !validQcSpawn(profile,x,y)) continue;
       const boss = r[6] ? 1 : 0, ta = 0;
       // Elite spawning is not enabled in the server's current shared-zone rules.
       if (r[7]) continue;

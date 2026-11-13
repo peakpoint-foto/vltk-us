@@ -79,3 +79,5 @@ Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md:
 Hai điểm kill scheduler đã kiểm ở KIEM-CHUNG-DUNG-DOT-NGOT-SCHEDULER.md: sau DELETE/trước cursor và sau cursor/trước finish. Recovery bằng bundle sản phẩm chờ lease 120 giây thật hết hạn, giữ EXP/checkpoint và không bù sai bộ đếm sau mất acknowledgement. Không thay thế kiểm giữa SQLite commit, mất điện, outage dài hoặc gate tải/cost/cutover còn mở.
 
 Biên sinh QC tiếp tục tại KHAC-PHUC-BIEN-SINH-QUAI.md: tọa độ nguyên nằm trong kích thước ảnh do server sinh từ hai nguồn bản đồ; từ chối điểm âm/ngoài ảnh và ép kiểu trước khi cấp ID hoặc tiêu credit thủ lĩnh. Đây chưa phải kiểm vật cản, vùng spawn, AI/vị trí hay tầm đánh; các gate còn lại giữ mở.
+
+Ô sinh QC tiếp tục tại KHAC-PHUC-O-SINH-QUAI.md: bitset do server sinh theo GameMap loại ô vật cản và thành phần liên thông bị bỏ, kiểm toàn bộ 2.459.648 ô/45 profile. Chỉ áp dụng đề xuất mới; khu an toàn/vùng spawn riêng, AI/vị trí và tầm đánh vẫn mở.

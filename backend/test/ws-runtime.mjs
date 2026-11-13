@@ -67,9 +67,10 @@ try {
   sockets[1].send(JSON.stringify({ t: 'vao', o: 1, zone: 319 }));
   assert.equal((await qcSend(sockets[1], { t: 'qcVao' })).chu, 'RuntimeOwner');
   const rejected = await qcSend(sockets[0], { t: 'qcSinh', ds:
-    [[588,60,0,1,-1,100,0,0],[588,60,0,1,2688,100,0,0],[588,60,0,1,'100',100,0,0]] });
-  assert.equal(rejected.q.length,0,'owner cannot create outside image or with coerced coordinates');
-  console.log('PASS workerd rejects owner spawn outside trusted image bounds');
+    [[588,60,0,1,-1,100,0,0],[588,60,0,1,2688,100,0,0],[588,60,0,1,'100',100,0,0],
+      [588,60,0,1,132,6,0,0],[588,60,0,1,180,6,0,0]] });
+  assert.equal(rejected.q.length,0,'owner cannot create outside image, on blocked/discarded cells or with coerced coordinates');
+  console.log('PASS workerd rejects owner spawn outside trusted image and walkable cells');
   const spawn = { t: 'qcSinh', ds: [[588, 60, 0, 180000, 1, 1, 0, 0]] };
   sockets[1].send(JSON.stringify(spawn));
   assert.equal((await qcSend(sockets[1], { t: 'qcVao' })).q.length, 0, 'visitor spawn must not change shared state');

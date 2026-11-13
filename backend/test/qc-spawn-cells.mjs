@@ -40,4 +40,15 @@ await check('compiled cells and server decisions equal GameMap for every cell of
   }
   console.log('Compared source cells:',cells);
 });
+await check('missing geometry is closed and exact cell edges follow source flooring',async()=>{
+  const {validQcSpawn}=await import('../src/quai-chung-spawn.js');
+  assert.equal(validQcSpawn(undefined,100,100),false);
+  assert.equal(validQcSpawn({bounds:{width:2688,height:2688}},100,100),false);
+  const profile=PROFILES.zones[319];
+  const base=JSON.parse(readFileSync(new URL('../../assets/web/map/map.json',import.meta.url)));
+  const p=base.maps[319],g=new GameMap('319',p,base.jmo[p.jmo],null,base);
+  for(const x of [119,120,143,144,167,168,191,192])for(const y of [0,11,12,23,24]){
+    assert.equal(validQcSpawn(profile,x,y),g.walkable(x,y),`edge ${x},${y}`);
+  }
+});
 process.exitCode=failed?1:0;
