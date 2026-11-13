@@ -73,3 +73,5 @@ Checkpoint/replay guard tiếp tục tại KHAC-PHUC-CHECKPOINT-RECEIPT.md: ch�
 Helper thu gọn theo trang tiếp tục tại KHAC-PHUC-DON-RECEIPT-THEO-LO.md: giữ bảy ngày, quét tối đa 100 vị trí/lượt qua cursor, chỉ xóa claimed có checkpoint; giữ SN ngày hiện tại/legacy/pending/quarantine. Chưa nối scheduler/cursor bền hoặc chứng minh tốc độ dọn/tải/cost; gate retention và các gate khác vẫn mở.
 
 Đã nối scheduled handler/cursor bền/lease ở KHAC-PHUC-LICH-DON-RECEIPT.md: tối đa 500 ứng viên mỗi lượt, retry an toàn khi mất xác nhận và không ghi đè chủ mới. Cron cấu hình mười phút, công tắc mặc định tắt; chưa bật online. Tải/outage dài/cost/cutover và các gate còn lại vẫn mở.
+
+Áp lực retention tại KIEM-CHUNG-AP-LUC-RETENTION.md: ba profile local xác nhận tải vừa phục hồi, tải vượt ngân sách tăng backlog/không vòng lại cursor, và lỗi acquire không phản ánh đủ trong counter D1. Đây là slot mô phỏng, không phải CCU hoặc soak nhiều giờ; chưa được bật online hoặc đóng gate tải/cost.

@@ -1,0 +1,10 @@
+{
+  "runId": "aecff932-400b-4839-ae6e-65bd5e9e7bda",
+  "status": "profiles-passed",
+  "profiles": 3,
+  "logSummariesMatch": true,
+  "allFingerprintsMatch": true,
+  "reportSha256": "5b5484f50a31e55ce8dd67a8753b543b897572117f4ed0c60b5bbef64582cdde",
+  "logSha256": "54292cfbc951be5b82d4fb389b3110f9a5216e7fd4f24c0dd406287fea2d3557",
+  "runtimeExitCode": 0
+}

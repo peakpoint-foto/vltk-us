@@ -22,6 +22,8 @@ Log thành công/busy/disabled/lease-lost chỉ có status, pages, scanned, dele
 
 `last_deleted/total_deleted` là số xóa của các trang đã xác nhận lưu cursor, **không phải kiểm kê tuyệt đối mọi DELETE vật lý**. DELETE đã commit nhưng mất phản hồi hoặc cursor commit lỗi có thể làm tổng này thấp hơn số thực. Bộ thử cố ý chứng minh trường hợp đó, không sửa số liệu bằng suy đoán. `failures` và lỗi scheduled phải được xem cùng các tổng.
 
+`failures` cũng chỉ tăng khi finish còn sở hữu token. Lỗi schema/acquire hoặc không thể ghi metadata có thể xuất hiện ở scheduled/log mà không tăng bộ đếm này. Phép đo áp lực tiếp theo đã xác nhận sáu lỗi acquire với counter 0; không dùng `failures=0` làm tín hiệu khỏe duy nhất. Chi tiết tại KIEM-CHUNG-AP-LUC-RETENTION.md.
+
 Truy vấn quan sát chỉ đọc:
 
 ```sql
