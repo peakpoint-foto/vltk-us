@@ -1,0 +1,15 @@
+PASS failed character credit does not consume room reward
+PASS published reward survives a fresh room after credit failure
+PASS replayed source receipt never awards twice
+PASS failed publication retains source queue for retry
+PASS claim marker failure rolls back character credit
+PASS a different character slot cannot take the reward
+PASS concurrent polls claim one reward exactly once
+PASS transient room numbers without durable receipt cannot grant EXP
+PASS replacement character cannot inherit published old receipts
+PASS normal character deletion is blocked while a receipt is pending
+PASS second slot cannot take over same-account combat contribution
+PASS hedgehog receipt preserves counters needed by client
+PASS unpublished stale incarnation is quarantined without blocking new character
+PASS legacy aggregate is retained for reconciliation when a new grant arrives
+14 room reward checks passed; 0 failed

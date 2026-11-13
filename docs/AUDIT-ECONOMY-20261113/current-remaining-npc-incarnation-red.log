@@ -1,0 +1,50 @@
+PASS Kim Hoang fragments split at99 and conserve all108 fragments
+PASS Kim Hoang fragments cannot inherit owned metadata
+PASS unplaceable old item prevents dismantling from consuming gold equipment
+PASS dismantling into coins preserves native10 output and consumes one item
+PASS jewelry upgrade preserves exact native ingredients and complete gold attributes
+PASS Can Khon ring craft consumes two different native level10 jewelry pieces
+PASS Vo Song craft consumes exact10/5/1 native materials and one Can Khon
+PASS Sat Thu full bag cannot consume completed task or increment activity
+PASS Sat Thu reward keeps complete rolled equipment and atomically consumes task
+PASS Sat Thu plain reward never inherits same-key owned metadata
+PASS Kim dismantle pins CID with matching version
+PASS Kim dismantle pins CID across retry
+PASS Kim dismantle write failure preserves all assets and task flags
+PASS Kim upgrade pins CID with matching version
+PASS Kim upgrade pins CID across retry
+PASS Kim upgrade write failure preserves all assets and task flags
+PASS Sat Thu claim pins CID with matching version
+PASS Sat Thu claim pins CID across retry
+PASS Sat Thu claim write failure preserves all assets and task flags
+PASS Sat Thu cancel pins CID with matching version
+PASS Sat Thu cancel pins CID across retry
+PASS Sat Thu cancel write failure preserves all assets and task flags
+PASS Sat Thu accept pins CID with matching version
+PASS Sat Thu accept pins CID across retry
+PASS Sat Thu accept write failure preserves all assets and task flags
+PASS Sat Thu nhan cannot mutate a different task after CAS conflict
+PASS Sat Thu huy cannot mutate a different task after CAS conflict
+PASS concurrent Sat Thu submissions complete the task only once
+PASS concurrent dismantling consumes one input and grants exactly10 fragments
+PASS slots and item UIDs reject fractions and32bit aliases without writes
+PASS safe item UID above32bits selects exact owned item without truncation
+FAIL competing upgrades cannot upgrade a reused output UID a second time during retry: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    200,
++   200
+-   409
+  ]
+
+FAIL Kim nang cannot consume changed item metadata at same UID after CAS conflict: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL Kim phantach cannot consume changed item metadata at same UID after CAS conflict: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS craft UID fractions and aliases cannot consume selected inputs
+32 remaining NPC checks passed; 3 failed

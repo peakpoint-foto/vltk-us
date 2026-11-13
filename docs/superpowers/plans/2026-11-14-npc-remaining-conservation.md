@@ -6,7 +6,7 @@
 
 **Evidence:** Both current handlers select/write by slot; envNT guards version only. Both use legacy item writers, Kim Hoang fragment output can overstack, Sat Thu can append outside grid and consume quest. Native `npctachdo.lua` validates gold item/prefix and pays1/10; keep these rules. This phase does not certify source-derived kill proof or introduce new balance values.
 
-- [ ] Add strict RED cases for stack/metadata/grid, task preservation, CID replacement at matching version/across retries, save failures, invalid numbers, concurrency and task intent rotation.
-- [ ] Commit RED checkpoint; change only participating handlers with established shared helpers.
-- [ ] Run GREEN strict and authenticated workerd/D1 cases for positive recipes/output and injected save failures; run relevant regression suites and independent JS review.
-- [ ] Commit phase on audit/online-economy-replay; continue full goal with E09/source HP/combat gates open.
+- [x] Add strict RED cases for stack/metadata/grid, task preservation, CID replacement at matching version/across retries, save failures, invalid numbers, concurrency and task intent rotation. Initial11PASS/19FAIL; review added same-UID incarnation regressions.
+- [x] Commit RED checkpoint4b3c8fc; change only participating handlers with established shared helpers and per-request input pinning.
+- [x] Run GREEN35strict and21authenticated workerd/D1 cases for positive recipes/output and injected save failures; relevant regression suites and independent JS review pass.
+- [x] Commit phase on audit/online-economy-replay; continue full goal with E09/source HP/combat and cross-request NPC replay gates open. See PHASE-E45-NPC-REMAINING.md for the observed overloaded nhan behavior and limits of requestMemo.

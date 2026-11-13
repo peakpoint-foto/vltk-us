@@ -1,0 +1,29 @@
+PASS all seven asset routes require authenticated session
+Game API failed npc-su-kien D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-su-kien failed D1 write preserves currency, materials and reward flags
+Game API failed npc-cong-trang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-cong-trang failed D1 write preserves currency, materials and reward flags
+Game API failed npc-huyen-tinh D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-huyen-tinh failed D1 write preserves currency, materials and reward flags
+Game API failed npc-vang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-vang failed D1 write preserves currency, materials and reward flags
+Game API failed thuong-cap D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/thuong-cap failed D1 write preserves currency, materials and reward flags
+Game API failed npc-kim-hoang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-kim-hoang failed D1 write preserves currency, materials and reward flags
+Game API failed sat-thu D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/sat-thu failed D1 write preserves currency, materials and reward flags
+PASS concurrent HTTP event purchases conserve both debits and 150 outputs
+PASS multi-item level reward cannot consume claim flag when only one cell remains
+PASS concurrent HTTP level claim grants all outputs and marker once
+PASS native level10 recipe conserves inputs across actual server success/failure rolls
+PASS full-grid Ban Co craft retains both ingredient stacks
+PASS gold equipment shop commits exact coin debit and complete rolled attributes
+PASS Cot Co milestone still commits EXP, coins and claim flag exactly once
+PASS HTTP dismantle splits108 fragments into valid stacks and consumes exact input
+PASS competing HTTP dismantles cannot sell the same gold item twice
+PASS HTTP jewelry upgrade conserves native ingredients and rolled output attributes
+PASS full-grid Sat Thu submission preserves task, activity and all assets
+PASS HTTP Sat Thu requests grant one reward and activity; legacy sequential next-task behavior remains explicit
+PASS authenticated task acceptance and cancellation remain playable without economic grants
+21 NPC workerd/D1 checks passed

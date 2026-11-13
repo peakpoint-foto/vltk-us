@@ -17,7 +17,7 @@
 - Preview normal-actor admission is disabled by default (`PVE_ACTOR_PREVIEW=1` enables only the new authenticated endpoint). Existing gameplay continues until both client and complete server combat are ready.
 - Admission has no reward, attack, death or spawn input supplied by client. It accepts only slot, expected CID and expected current zone. No network operation can grant authority by providing a template or quantity.
 - First catalog includes normal field zones (`chính`/`phụ`) with complete obstacle and known HP data. Missing geometry/HP fails closed and is reported; no free-walking or guessed-HP fallback. Special rooms, cities, ships, elites and bosses require their own verified context.
-- Reuse the web's existing 16-normal-mob population limit initially. Random walkable-cell placement and uniform series are explicitly a web proposal/current behavior, not native placed-NPC parity. Native coordinates and map ecology remain an activation gate.
+- Phase A's16-private-mob preview was transitional. B2 replaces it with source-derived shared native placements, world ownership and separate CID membership; no activation of unfinished combat. Full native lifecycle/geometry/map ecology remain gates.
 - Current evidence: map19/template11/level30 kill-only mints195EXP+118gold with no actor/attack; map319 probe did not reproduce. E09 remains a release blocker throughout unfinished stages.
 
 ## A. Durable actor admission (current phase)
@@ -32,7 +32,7 @@
 ## B. Server action admission
 
 - [ ] Verify native world/instance ownership, shared normal-world lifecycle and placed-NPC coordinates. The per-character private preview is transitional test machinery, not an approved native world model; adapt ownership before activation.
-  Evidence progress: B1 reads the actual ELF world/NPC call/member relationships and37 static-region catalogs (23.756 records, map19:828/68viewport). Sources are bound by hash; source342, overrides/dynamic spawns, runtime world ownership, clock and activation remain gates. See E09-B1-NATIVE-SOURCES.md.
+  Evidence progress: B1 reads the actual ELF world/NPC call/member relationships. B2 native maplist resolves342, yielding37source catalogs/24504records, map19:828/68viewport. Dedicated shared DO survives two CID admissions and real workerd restart; character JSON stores membership only. Native level/series policies are source-bound. See E09-B2-SHARED-NATIVE-WORLD.md; lifecycle/clock/region activation, full geometry, dynamic spawn/gold and missing HP remain gates.
 - [ ] Server-issued action streams and durable sequence ACKs; request intent survives CAS retries and reconnect; retired streams fail closed.
 - [ ] Validate actor/generation/context, learned skill, resource costs, cast interval, range/line of sight, actor/player states. Compute damage, hit/crit/RNG and effects on server from owned stats/native tables.
 - [ ] Model normal hits, multi-target attacks, projectiles, DoT, pets/companions and interruption explicitly. Do not treat one fabricated `hit` field as proof.
@@ -43,6 +43,7 @@
 - [ ] Derive death exclusively from committed HP crossing to zero. Consume each actor death once; replay, stale epoch, respawn, multi-tab and process restart cannot create another reward.
 - [ ] Feed trusted actor facts to native weighted loot/EXP, money, ground items and special progress. Preserve full item metadata and capacity/claim invariants.
 - [ ] Migrate Sat Thu, Phong Lang Do, Vuot Ai, elites/bosses and room contexts. Audit remaining `themMon` writers including Sat Thu reward and Kim Hoang dismantling.
+  E45 completed capacity/metadata/CID/CAS conservation and selected input/task pinning for Sat Thu and Kim Hoang (35strict/21runtime). Kill authority, cross-request expected generation/receipt and overloaded Sat Thu nhan remain OPEN; see PHASE-E45-NPC-REMAINING.md.
 
 ## D. Client migration and release verification
 

@@ -85,6 +85,21 @@ await test('concurrent dismantling consumes one input and grants exactly10 fragm
   const body=dismantle(),responses=await Promise.all([call(npcKimHoang,body),call(npcKimHoang,body)]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);assert.equal(coMon(read(),TS.phanTach.manh),10);valid(read());
 });
 await test('slots and item UIDs reject fractions and32bit aliases without writes',async()=>{
-  const body=dismantle();for(const o of [.5,4294967296]){await noWrite(npcKimHoang,{...body,o},400);await noWrite(satThu,{viec:'nhan',o},400);}for(const u of [.5,body.u+4294967296,-1,0])await noWrite(npcKimHoang,{...body,u},400);
+  const body=dismantle();for(const o of [.5,4294967296]){await noWrite(npcKimHoang,{...body,o},400);await noWrite(satThu,{viec:'nhan',o},400);}for(const u of [.5,-1,0])await noWrite(npcKimHoang,{...body,u},400);await noWrite(npcKimHoang,{...body,u:body.u+4294967296});
+});
+await test('safe item UID above32bits selects exact owned item without truncation',async()=>{
+  const h=read(),b=add(h,'hk:5443');b.u=4294967296+123;save(h);assert.equal((await call(npcKimHoang,{viec:'phantach',u:b.u,kieu:'manh'})).status,200);assert.equal(coMon(read(),TS.phanTach.manh),10);
+});
+await test('competing upgrades cannot upgrade a reused output UID a second time during retry',async()=>{
+  const h=read();assert.ok(dat(h.bag,{u:999998,k:TS.nl.vd[0],n:99}));assert.ok(dat(h.bag,{u:999999,k:TS.nl.vd[1],n:99}));assert.ok(dat(h.bag,{u:1000000,k:'hk:5443',n:1}));save(h);
+  const result=await Promise.all([call(npcKimHoang,{viec:'nang',u:1000000}),call(npcKimHoang,{viec:'nang',u:1000000})]);assert.deepEqual(result.map(r=>r.status).sort(),[200,409]);const after=read();assert.equal(coMon(after,'hk:5444'),1);assert.equal(coMon(after,'hk:5445'),0);assert.equal(coMon(after,TS.nl.vd[0]),98);assert.equal(coMon(after,TS.nl.vd[1]),99);
+});
+for(const viec of ['nang','phantach'])await test('Kim '+viec+' cannot consume changed item metadata at same UID after CAS conflict',async()=>{
+  const h=read(),b=add(h,'hk:5443',1,{d:[['hpMax',7]]});add(h,TS.nl.vd[0],2);save(h);const prepare=DB.prepare;let changed=false,concurrent;
+  DB.prepare=query=>{const st=prepare(query);return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async(...cols)=>{const row=await bound.first(...cols);if(!changed&&/^SELECT id, data, ver FROM characters WHERE user_id = \? AND slot = \?$/.test(query)){changed=true;concurrent=read();concurrent.bag.find(x=>x.u===b.u).d=[['hpMax',99]];save(concurrent);}return row;}};}};};
+  try{assert.equal((await call(npcKimHoang,{viec,u:b.u,kieu:'manh'})).status,409);assert.deepEqual(read(),concurrent);}finally{DB.prepare=prepare;}
+});
+await test('craft UID fractions and aliases cannot consume selected inputs',async()=>{
+  const h=read(),one=add(h,'hk:'+idTS('chihoan','vd',10)),two=add(h,'hk:'+idTS('gioichi','vd',10));save(h);const body={viec:'chetao',dich:'ck',loai:'gioichi',u1:one.u,u2:two.u};await noWrite(npcKimHoang,{...body,u1:one.u+.5},400);await noWrite(npcKimHoang,{...body,u2:two.u+4294967296});
 });
 DB.raw.close();console.log(`${passed} remaining NPC checks passed; ${failed} failed`);process.exitCode=failed?1:0;

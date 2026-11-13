@@ -39,15 +39,19 @@ try{
     ['/api/npc-huyen-tinh',{viec:'antoan'}],
     ['/api/npc-vang',{npc:'vo-danh',viec:'mua',id:'kt'}],
     ['/api/thuong-cap',{viec:'nhan',cap:50}],
+    ['/api/npc-kim-hoang',{viec:'phantach',u:7000000,kieu:'manh'}],
+    ['/api/sat-thu',{viec:'nhan'}],
   ];
   for(const[path,body]of actions)assert.equal((await call(path,body)).status,401,path);
-  passedCase('all five asset routes require authenticated session');
+  passedCase('all seven asset routes require authenticated session');
   const registration=await call('/api/dang-ky',{ten:'npcfixture',mk:'local-npc-fixture-123'});assert.equal(registration.status,200);cookie=registration.cookie.split(';')[0];
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(base())).run();
   const write=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(h)).run();
   const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data);
   for(const[path,body]of actions){
     const hero=base();add(hero,'ms:9110',2);await write(hero);
+    if(path==='/api/npc-kim-hoang'){assert.ok(dat(hero.bag,{u:7000000,k:'hk:5443',n:1}));await write(hero);}
+    if(path==='/api/sat-thu'){hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);}
     await db.prepare("CREATE TRIGGER fail_npc BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'fixture NPC save aborted'); END").run();
     try{assert.equal((await call(path,body)).status,500,path);assert.deepEqual(await read(),hero);}finally{await db.prepare('DROP TRIGGER fail_npc').run();}
     passedCase(path+' failed D1 write preserves currency, materials and reward flags');
@@ -69,5 +73,15 @@ try{
   passedCase('gold equipment shop commits exact coin debit and complete rolled attributes');
   hero=base();hero.cotCo={ngay:ymdVN(),diem:100,tich:1,chao:1,ha:0,n50:0,n100:0};await write(hero);const flags=await Promise.all([call('/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50}),call('/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50})]);assert.deepEqual(flags.map(r=>r.status).sort(),[200,409]);hero=await read();assert.equal(hero.xu,100002);assert.equal(hero.exp,300000);assert.equal(hero.cotCo.n50,1);
   passedCase('Cot Co milestone still commits EXP, coins and claim flag exactly once');
+  hero=base();add(hero,'hk:5443',1,{d:[['hpMax',7]]});const goldUID=hero.bag[0].u;add(hero,V.trangSuc.phanTach.manh,98);await write(hero);
+  const shards=await call('/api/npc-kim-hoang',{viec:'phantach',u:goldUID,kieu:'manh'});assert.equal(shards.status,200,JSON.stringify(shards));hero=await read();assert.equal(count(hero,V.trangSuc.phanTach.manh),108);assert.equal(count(hero,'hk:5443'),0);valid(hero);passedCase('HTTP dismantle splits108 fragments into valid stacks and consumes exact input');
+  hero=base();add(hero,'hk:5443');const concurrentUID=hero.bag[0].u;await write(hero);const dismantles=await Promise.all([call('/api/npc-kim-hoang',{viec:'phantach',u:concurrentUID,kieu:'tiendong'}),call('/api/npc-kim-hoang',{viec:'phantach',u:concurrentUID,kieu:'tiendong'})]);assert.deepEqual(dismantles.map(r=>r.status).sort(),[200,409]);hero=await read();assert.equal(hero.xu,100010);assert.equal(count(hero,'hk:5443'),0);passedCase('competing HTTP dismantles cannot sell the same gold item twice');
+  hero=base();add(hero,'hk:5443');const upgradeUID=hero.bag[0].u;add(hero,V.trangSuc.nl.vd[0],2);await write(hero);const upgraded=await call('/api/npc-kim-hoang',{viec:'nang',u:upgradeUID});assert.equal(upgraded.status,200,JSON.stringify(upgraded));hero=await read();assert.equal(count(hero,V.trangSuc.nl.vd[0]),1);assert.equal(count(hero,'hk:5443'),0);assert.ok(hero.bag.find(b=>b.k==='hk:5444').d.length>0);valid(hero);passedCase('HTTP jewelry upgrade conserves native ingredients and rolled output attributes');
+  hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};fill(hero);await write(hero);const fullTask=await call('/api/sat-thu',{viec:'nhan'});assert.equal(fullTask.status,409,JSON.stringify(fullTask));assert.deepEqual(await read(),hero);passedCase('full-grid Sat Thu submission preserves task, activity and all assets');
+  hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);const submissions=await Promise.all([call('/api/sat-thu',{viec:'nhan'}),call('/api/sat-thu',{viec:'nhan'})]);
+  // Legacy nhan also accepts a new task if its first read follows completion.
+  // Check economic conservation without pretending that contract is replay-safe.
+  assert.ok(submissions.every(r=>[200,409].includes(r.status)));const completed=submissions.filter(r=>r.status===200&&!r.j.nv.satThu);assert.equal(completed.length,1);hero=await read();assert.equal(hero.cotCo.diem,2);assert.deepEqual(hero.bag,completed[0].j.nv.bag);assert.ok(hero.bag.length>0);if(hero.satThu)assert.equal(hero.satThu.xong,undefined);valid(hero);passedCase('HTTP Sat Thu requests grant one reward and activity; legacy sequential next-task behavior remains explicit');
+  hero=base();hero.lvl=25;await write(hero);const accepted=await call('/api/sat-thu',{viec:'nhan'});assert.equal(accepted.status,200);hero=await read();assert.ok(hero.satThu.nv);assert.equal(hero.satThu.xong,undefined);assert.equal(hero.bag.length,0);assert.equal((await call('/api/sat-thu',{viec:'huy'})).status,200);assert.equal((await read()).satThu,undefined);passedCase('authenticated task acceptance and cancellation remain playable without economic grants');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();}
