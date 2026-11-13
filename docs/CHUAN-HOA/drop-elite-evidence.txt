@@ -1,0 +1,57 @@
+0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900  /home/jxser/server1/jx_linux_y
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080b48f5 <KNpcGold::RandChangeGold(int, int)+0x65>:
+ 80b48f5:	8b 55 08             	mov    0x8(%ebp),%edx
+ 80b48f8:	8d 47 ff             	lea    -0x1(%edi),%eax
+ 80b48fb:	89 42 0c             	mov    %eax,0xc(%edx)
+ 80b48fe:	8b 45 08             	mov    0x8(%ebp),%eax
+ 80b4901:	b9 1f 85 eb 51       	mov    $0x51eb851f,%ecx
+ 80b4906:	c7 40 08 01 00 00 00 	movl   $0x1,0x8(%eax)
+ 80b490d:	69 40 0c ac 00 00 00 	imul   $0xac,0xc(%eax),%eax
+ 80b4914:	8d b0 80 f6 89 08    	lea    0x889f680(%eax),%esi
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080b4abb <KNpcGold::RandChangeGold(int, int)+0x22b>:
+ 80b4abb:	8b 3e                	mov    (%esi),%edi
+ 80b4abd:	b9 1f 85 eb 51       	mov    $0x51eb851f,%ecx
+ 80b4ac2:	0f af bb e4 14 00 00 	imul   0x14e4(%ebx),%edi
+ 80b4ac9:	89 f8                	mov    %edi,%eax
+ 80b4acb:	f7 e9                	imul   %ecx
+ 80b4acd:	c1 ff 1f             	sar    $0x1f,%edi
+ 80b4ad0:	c1 fa 05             	sar    $0x5,%edx
+ 80b4ad3:	29 fa                	sub    %edi,%edx
+ 80b4ad5:	89 93 e4 14 00 00    	mov    %edx,0x14e4(%ebx)
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080b4d93 <KNpcGold::RandChangeGold(int, int)+0x503>:
+ 80b4d93:	8b 46 1c             	mov    0x1c(%esi),%eax
+ 80b4d96:	8b 93 f0 18 00 00    	mov    0x18f0(%ebx),%edx
+ 80b4d9c:	89 83 f4 12 00 00    	mov    %eax,0x12f4(%ebx)
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080a0fde <KNpc::Revive()+0x1ce>:
+ 80a0fde:	69 93 70 11 00 00 c8 	imul   $0x63fc8,0x1170(%ebx),%edx
+ 80a0fe5:	3f 06 00
+ 80a0fe8:	a1 e0 7d cb 08       	mov    0x8cb7de0,%eax
+ 80a0fed:	8b 84 02 80 3e 06 00 	mov    0x63e80(%edx,%eax,1),%eax
+ 80a0ff4:	85 c0                	test   %eax,%eax
+ 80a0ff6:	74 08                	je     80a1000 <KNpc::Revive()+0x1f0>
+ 80a0ff8:	89 83 60 16 00 00    	mov    %eax,0x1660(%ebx)
+ 80a0ffe:	66 90                	xchg   %ax,%ax

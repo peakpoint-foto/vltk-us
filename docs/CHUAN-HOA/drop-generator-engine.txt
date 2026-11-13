@@ -1,0 +1,346 @@
+All functions matching regular expression "gGenRandomItem":
+
+File ./swordonline/gameworld/core/src/KNpc.cpp:
+int gGenRandomItem(int, KItemDropRate*, int, int, int);
+Dump of assembler code for function gGenRandomItem(int, KItemDropRate*, int, int, int):
+   0x08094c40 <+0>:	push   %ebp
+   0x08094c41 <+1>:	mov    $0xffffffff,%eax
+   0x08094c46 <+6>:	mov    %esp,%ebp
+   0x08094c48 <+8>:	sub    $0x4c8,%esp
+   0x08094c4e <+14>:	mov    %ebx,-0xc(%ebp)
+   0x08094c51 <+17>:	mov    0xc(%ebp),%ebx
+   0x08094c54 <+20>:	mov    %esi,-0x8(%ebp)
+   0x08094c57 <+23>:	mov    0x8(%ebp),%esi
+   0x08094c5a <+26>:	mov    %edi,-0x4(%ebp)
+   0x08094c5d <+29>:	test   %ebx,%ebx
+   0x08094c5f <+31>:	jne    0x8094c70 <gGenRandomItem(int, KItemDropRate*, int, int, int)+48>
+   0x08094c61 <+33>:	mov    -0xc(%ebp),%ebx
+   0x08094c64 <+36>:	mov    -0x8(%ebp),%esi
+   0x08094c67 <+39>:	mov    -0x4(%ebp),%edi
+   0x08094c6a <+42>:	mov    %ebp,%esp
+   0x08094c6c <+44>:	pop    %ebp
+   0x08094c6d <+45>:	ret
+   0x08094c6e <+46>:	xchg   %ax,%ax
+   0x08094c70 <+48>:	mov    0x18(%ebx),%eax
+   0x08094c73 <+51>:	test   %eax,%eax
+   0x08094c75 <+53>:	jg     0x8094c7e <gGenRandomItem(int, KItemDropRate*, int, int, int)+62>
+   0x08094c77 <+55>:	mov    $0xffffffff,%eax
+   0x08094c7c <+60>:	jmp    0x8094c61 <gGenRandomItem(int, KItemDropRate*, int, int, int)+33>
+   0x08094c7e <+62>:	mov    0x14(%ebx),%eax
+   0x08094c81 <+65>:	test   %eax,%eax
+   0x08094c83 <+67>:	jle    0x8094c77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+55>
+   0x08094c85 <+69>:	mov    0x8(%ebx),%eax
+   0x08094c88 <+72>:	mov    %eax,(%esp)
+   0x08094c8b <+75>:	call   0x8220470 <g_Random(unsigned int)>
+   0x08094c90 <+80>:	mov    $0xffffffff,%edx
+   0x08094c95 <+85>:	movl   $0x0,-0x46c(%ebp)
+   0x08094c9f <+95>:	mov    %eax,-0x470(%ebp)
+   0x08094ca5 <+101>:	mov    (%ebx),%eax
+   0x08094ca7 <+103>:	test   %eax,%eax
+   0x08094ca9 <+105>:	mov    %eax,-0x478(%ebp)
+   0x08094caf <+111>:	jle    0x8094d06 <gGenRandomItem(int, KItemDropRate*, int, int, int)+198>
+   0x08094cb1 <+113>:	mov    0x3c(%ebx),%edi
+   0x08094cb4 <+116>:	xor    %ecx,%ecx
+   0x08094cb6 <+118>:	xor    %edx,%edx
+   0x08094cb8 <+120>:	mov    %edi,-0x480(%ebp)
+   0x08094cbe <+126>:	jmp    0x8094ce4 <gGenRandomItem(int, KItemDropRate*, int, int, int)+164>
+   0x08094cc0 <+128>:	mov    -0x480(%ebp),%edi
+   0x08094cc6 <+134>:	addl   $0x1,-0x46c(%ebp)
+   0x08094ccd <+141>:	mov    0x10(%edi,%edx,1),%eax
+   0x08094cd1 <+145>:	add    $0x44,%edx
+   0x08094cd4 <+148>:	mov    -0x478(%ebp),%edi
+   0x08094cda <+154>:	cmp    %edi,-0x46c(%ebp)
+   0x08094ce0 <+160>:	je     0x8094c77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+55>
+   0x08094ce2 <+162>:	add    %eax,%ecx
+   0x08094ce4 <+164>:	cmp    -0x470(%ebp),%ecx
+   0x08094cea <+170>:	jg     0x8094cc0 <gGenRandomItem(int, KItemDropRate*, int, int, int)+128>
+   0x08094cec <+172>:	mov    -0x480(%ebp),%edi
+   0x08094cf2 <+178>:	mov    %ecx,%eax
+   0x08094cf4 <+180>:	add    0x10(%edx,%edi,1),%eax
+   0x08094cf8 <+184>:	cmp    %eax,-0x470(%ebp)
+   0x08094cfe <+190>:	jge    0x8094cc0 <gGenRandomItem(int, KItemDropRate*, int, int, int)+128>
+   0x08094d00 <+192>:	mov    -0x46c(%ebp),%edx
+   0x08094d06 <+198>:	mov    -0x46c(%ebp),%eax
+   0x08094d0c <+204>:	cmp    %eax,-0x478(%ebp)
+   0x08094d12 <+210>:	je     0x8094c77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+55>
+   0x08094d18 <+216>:	mov    %edx,%eax
+   0x08094d1a <+218>:	shl    $0x6,%eax
+   0x08094d1d <+221>:	lea    (%eax,%edx,4),%edx
+   0x08094d20 <+224>:	mov    %edx,%eax
+   0x08094d22 <+226>:	add    0x3c(%ebx),%eax
+   0x08094d25 <+229>:	mov    %edx,-0x47c(%ebp)
+   0x08094d2b <+235>:	mov    (%eax),%edx
+   0x08094d2d <+237>:	mov    0x4(%eax),%edi
+   0x08094d30 <+240>:	mov    %edx,-0x468(%ebp)
+   0x08094d36 <+246>:	mov    0x8(%eax),%edx
+   0x08094d39 <+249>:	mov    %edi,-0x464(%ebp)
+   0x08094d3f <+255>:	mov    0xc(%eax),%edi
+   0x08094d42 <+258>:	mov    %edx,-0x458(%ebp)
+   0x08094d48 <+264>:	mov    0x14(%eax),%edx
+   0x08094d4b <+267>:	mov    %edi,-0x454(%ebp)
+   0x08094d51 <+273>:	mov    0x18(%eax),%edi
+   0x08094d54 <+276>:	mov    %edx,-0x450(%ebp)
+   0x08094d5a <+282>:	mov    0x1c(%eax),%edx
+   0x08094d5d <+285>:	mov    %edi,-0x44c(%ebp)
+   0x08094d63 <+291>:	test   %edx,%edx
+   0x08094d65 <+293>:	mov    %edx,-0x460(%ebp)
+   0x08094d6b <+299>:	js     0x80950d7 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1175>
+   0x08094d71 <+305>:	mov    0x20(%eax),%edx
+   0x08094d74 <+308>:	test   %edx,%edx
+   0x08094d76 <+310>:	mov    %edx,-0x448(%ebp)
+   0x08094d7c <+316>:	js     0x80950c9 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1161>
+   0x08094d82 <+322>:	mov    0x24(%eax),%edx
+   0x08094d85 <+325>:	mov    0x28(%eax),%eax
+   0x08094d88 <+328>:	test   %edx,%edx
+   0x08094d8a <+330>:	mov    %edx,-0x444(%ebp)
+   0x08094d90 <+336>:	mov    %eax,-0x440(%ebp)
+   0x08094d96 <+342>:	js     0x8095081 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1089>
+   0x08094d9c <+348>:	test   %eax,%eax
+   0x08094d9e <+350>:	js     0x8095081 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1089>
+   0x08094da4 <+356>:	mov    -0x460(%ebp),%eax
+   0x08094daa <+362>:	test   %eax,%eax
+   0x08094dac <+364>:	js     0x8095186 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1350>
+   0x08094db2 <+370>:	mov    -0x468(%ebp),%edi
+   0x08094db8 <+376>:	test   %edi,%edi
+   0x08094dba <+378>:	jne    0x8094dd6 <gGenRandomItem(int, KItemDropRate*, int, int, int)+406>
+   0x08094dbc <+380>:	cmpl   $0x1,-0x464(%ebp)
+   0x08094dc3 <+387>:	je     0x80950e5 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1189>
+   0x08094dc9 <+393>:	cmpl   $0x4,-0x464(%ebp)
+   0x08094dd0 <+400>:	je     0x80950e5 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1189>
+   0x08094dd6 <+406>:	mov    0x14(%ebp),%ecx
+   0x08094dd9 <+409>:	test   %ecx,%ecx
+   0x08094ddb <+411>:	jne    0x8094fed <gGenRandomItem(int, KItemDropRate*, int, int, int)+941>
+   0x08094de1 <+417>:	test   %esi,%esi
+   0x08094de3 <+419>:	jle    0x8094fed <gGenRandomItem(int, KItemDropRate*, int, int, int)+941>
+   0x08094de9 <+425>:	imul   $0x28844,%esi,%edi
+   0x08094def <+431>:	mov    %edi,%eax
+   0x08094df1 <+433>:	add    0x88a1a20,%eax
+   0x08094df7 <+439>:	mov    0x25ca8(%eax),%edx
+   0x08094dfd <+445>:	test   %edx,%edx
+   0x08094dff <+447>:	je     0x80950c2 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1154>
+   0x08094e05 <+453>:	mov    0x25cac(%eax),%eax
+   0x08094e0b <+459>:	test   %eax,%eax
+   0x08094e0d <+461>:	js     0x80950c2 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1154>
+   0x08094e13 <+467>:	lea    (%eax,%eax,2),%eax
+   0x08094e16 <+470>:	shl    $0x4,%eax
+   0x08094e19 <+473>:	add    $0x88aa620,%eax
+   0x08094e1e <+478>:	mov    %esi,0x4(%esp)
+   0x08094e22 <+482>:	mov    %eax,(%esp)
+   0x08094e25 <+485>:	call   0x80e4ee0 <KTeam::GetAroundTeammateNum(int)>
+   0x08094e2a <+490>:	mov    %eax,%edx
+   0x08094e2c <+492>:	mov    0x88a1a20,%eax
+   0x08094e31 <+497>:	add    0x25c6c(%edi,%eax,1),%edx
+   0x08094e38 <+504>:	mov    %edx,-0x45c(%ebp)
+   0x08094e3e <+510>:	mov    -0x450(%ebp),%eax
+   0x08094e44 <+516>:	test   %eax,%eax
+   0x08094e46 <+518>:	js     0x8094ffc <gGenRandomItem(int, KItemDropRate*, int, int, int)+956>
+   0x08094e4c <+524>:	mov    -0x44c(%ebp),%eax
+   0x08094e52 <+530>:	test   %eax,%eax
+   0x08094e54 <+532>:	js     0x8094ffc <gGenRandomItem(int, KItemDropRate*, int, int, int)+956>
+   0x08094e5a <+538>:	mov    -0x44c(%ebp),%eax
+   0x08094e60 <+544>:	add    $0x1,%eax
+   0x08094e63 <+547>:	sub    -0x450(%ebp),%eax
+   0x08094e69 <+553>:	mov    %eax,(%esp)
+   0x08094e6c <+556>:	call   0x8220470 <g_Random(unsigned int)>
+   0x08094e71 <+561>:	add    -0x450(%ebp),%eax
+   0x08094e77 <+567>:	test   %eax,%eax
+   0x08094e79 <+569>:	mov    $0x1,%edi
+   0x08094e7e <+574>:	jle    0x8094e8c <gGenRandomItem(int, KItemDropRate*, int, int, int)+588>
+   0x08094e80 <+576>:	cmp    $0xa,%eax
+   0x08094e83 <+579>:	mov    %eax,%edi
+   0x08094e85 <+581>:	jle    0x8094e8c <gGenRandomItem(int, KItemDropRate*, int, int, int)+588>
+   0x08094e87 <+583>:	mov    $0xa,%edi
+   0x08094e8c <+588>:	mov    -0x468(%ebp),%eax
+   0x08094e92 <+594>:	movl   $0x0,-0x24(%ebp)
+   0x08094e99 <+601>:	movl   $0x0,-0x20(%ebp)
+   0x08094ea0 <+608>:	movl   $0x0,-0x1c(%ebp)
+   0x08094ea7 <+615>:	test   %eax,%eax
+   0x08094ea9 <+617>:	movl   $0x0,-0x18(%ebp)
+   0x08094eb0 <+624>:	movl   $0x0,-0x14(%ebp)
+   0x08094eb7 <+631>:	movl   $0x0,-0x10(%ebp)
+   0x08094ebe <+638>:	jne    0x8094edb <gGenRandomItem(int, KItemDropRate*, int, int, int)+667>
+   0x08094ec0 <+640>:	mov    -0x464(%ebp),%eax
+   0x08094ec6 <+646>:	test   %eax,%eax
+   0x08094ec8 <+648>:	je     0x80950f1 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1201>
+   0x08094ece <+654>:	cmpl   $0x2,-0x464(%ebp)
+   0x08094ed5 <+661>:	je     0x8095109 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1225>
+   0x08094edb <+667>:	movl   $0x4,(%esp)
+   0x08094ee2 <+674>:	call   0x8220470 <g_Random(unsigned int)>
+   0x08094ee7 <+679>:	xor    %edx,%edx
+   0x08094ee9 <+681>:	lea    0x3(%eax),%ecx
+   0x08094eec <+684>:	xor    %eax,%eax
+   0x08094eee <+686>:	cmp    %edx,%ecx
+   0x08094ef0 <+688>:	setl   %al
+   0x08094ef3 <+691>:	sub    $0x1,%eax
+   0x08094ef6 <+694>:	and    %edi,%eax
+   0x08094ef8 <+696>:	mov    %eax,-0x24(%ebp,%edx,4)
+   0x08094efc <+700>:	add    $0x1,%edx
+   0x08094eff <+703>:	cmp    $0x6,%edx
+   0x08094f02 <+706>:	jne    0x8094eec <gGenRandomItem(int, KItemDropRate*, int, int, int)+684>
+   0x08094f04 <+708>:	mov    -0x47c(%ebp),%edx
+   0x08094f0a <+714>:	add    0x3c(%ebx),%edx
+   0x08094f0d <+717>:	mov    0x2c(%edx),%eax
+   0x08094f10 <+720>:	test   %eax,%eax
+   0x08094f12 <+722>:	jle    0x809514a <gGenRandomItem(int, KItemDropRate*, int, int, int)+1290>
+   0x08094f18 <+728>:	mov    %eax,-0x24(%ebp)
+   0x08094f1b <+731>:	mov    0x30(%edx),%eax
+   0x08094f1e <+734>:	mov    %eax,-0x20(%ebp)
+   0x08094f21 <+737>:	mov    0x34(%edx),%eax
+   0x08094f24 <+740>:	mov    %eax,-0x1c(%ebp)
+   0x08094f27 <+743>:	mov    0x38(%edx),%eax
+   0x08094f2a <+746>:	mov    %eax,-0x18(%ebp)
+   0x08094f2d <+749>:	mov    0x3c(%edx),%eax
+   0x08094f30 <+752>:	mov    %eax,-0x14(%ebp)
+   0x08094f33 <+755>:	mov    0x40(%edx),%eax
+   0x08094f36 <+758>:	mov    %eax,-0x10(%ebp)
+   0x08094f39 <+761>:	xor    %eax,%eax
+   0x08094f3b <+763>:	test   %esi,%esi
+   0x08094f3d <+765>:	jle    0x8094f4b <gGenRandomItem(int, KItemDropRate*, int, int, int)+779>
+   0x08094f3f <+767>:	imul   $0x28844,%esi,%eax
+   0x08094f45 <+773>:	add    0x88a1a20,%eax
+   0x08094f4b <+779>:	mov    %eax,-0x42c(%ebp)
+   0x08094f51 <+785>:	lea    -0x430(%ebp),%eax
+   0x08094f57 <+791>:	mov    %eax,0x2c(%esp)
+   0x08094f5b <+795>:	mov    0x9467b34,%eax
+   0x08094f60 <+800>:	lea    -0x24(%ebp),%edx
+   0x08094f63 <+803>:	mov    %edx,0x20(%esp)
+   0x08094f67 <+807>:	mov    -0x458(%ebp),%edx
+   0x08094f6d <+813>:	mov    %edi,0x10(%esp)
+   0x08094f71 <+817>:	mov    -0x464(%ebp),%edi
+   0x08094f77 <+823>:	movl   $0x824d070,-0x430(%ebp)
+   0x08094f81 <+833>:	mov    %eax,0x24(%esp)
+   0x08094f85 <+837>:	mov    -0x454(%ebp),%eax
+   0x08094f8b <+843>:	mov    %edx,0x18(%esp)
+   0x08094f8f <+847>:	mov    -0x460(%ebp),%edx
+   0x08094f95 <+853>:	movl   $0x824eaaa,-0x28(%ebp)
+   0x08094f9c <+860>:	movl   $0x0,0x38(%esp)
+   0x08094fa4 <+868>:	mov    %eax,0x1c(%esp)
+   0x08094fa8 <+872>:	mov    -0x45c(%ebp),%eax
+   0x08094fae <+878>:	movl   $0x0,0x34(%esp)
+   0x08094fb6 <+886>:	movl   $0x0,0x30(%esp)
+   0x08094fbe <+894>:	movl   $0x0,0x28(%esp)
+   0x08094fc6 <+902>:	mov    %eax,0x14(%esp)
+   0x08094fca <+906>:	mov    -0x468(%ebp),%eax
+   0x08094fd0 <+912>:	mov    %edx,0xc(%esp)
+   0x08094fd4 <+916>:	mov    %edi,0x8(%esp)
+   0x08094fd8 <+920>:	movl   $0x82bbe60,(%esp)
+   0x08094fdf <+927>:	mov    %eax,0x4(%esp)
+   0x08094fe3 <+931>:	call   0x8083e80 <KItemSet::Add(int, int, int, int, int, int, int, int*, int, unsigned int, IItemEnv*, unsigned char, unsigned char, int)>
+   0x08094fe8 <+936>:	jmp    0x8094c61 <gGenRandomItem(int, KItemDropRate*, int, int, int)+33>
+   0x08094fed <+941>:	movl   $0x0,-0x45c(%ebp)
+   0x08094ff7 <+951>:	jmp    0x8094e3e <gGenRandomItem(int, KItemDropRate*, int, int, int)+510>
+   0x08094ffc <+956>:	mov    0x10(%ebp),%edi
+   0x08094fff <+959>:	sub    $0x1,%edi
+   0x08095002 <+962>:	mov    %edi,%edx
+   0x08095004 <+964>:	mov    %edi,%eax
+   0x08095006 <+966>:	sar    $0x1f,%edx
+   0x08095009 <+969>:	idivl  0x18(%ebx)
+   0x0809500c <+972>:	mov    %edi,%edx
+   0x0809500e <+974>:	sar    $0x1f,%edx
+   0x08095011 <+977>:	lea    0x1(%eax),%ecx
+   0x08095014 <+980>:	mov    %edi,%eax
+   0x08095016 <+982>:	idivl  0x14(%ebx)
+   0x08095019 <+985>:	lea    0x1(%eax),%edi
+   0x0809501c <+988>:	cmp    %edi,%ecx
+   0x0809501e <+990>:	jge    0x8095026 <gGenRandomItem(int, KItemDropRate*, int, int, int)+998>
+   0x08095020 <+992>:	mov    %edi,%eax
+   0x08095022 <+994>:	mov    %ecx,%edi
+   0x08095024 <+996>:	mov    %eax,%ecx
+   0x08095026 <+998>:	mov    0x20(%ebx),%eax
+   0x08095029 <+1001>:	mov    %eax,-0x474(%ebp)
+   0x0809502f <+1007>:	mov    %ecx,%eax
+   0x08095031 <+1009>:	cmp    -0x474(%ebp),%ecx
+   0x08095037 <+1015>:	jle    0x809503f <gGenRandomItem(int, KItemDropRate*, int, int, int)+1023>
+   0x08095039 <+1017>:	mov    -0x474(%ebp),%eax
+   0x0809503f <+1023>:	mov    0x1c(%ebx),%edx
+   0x08095042 <+1026>:	mov    %eax,%ecx
+   0x08095044 <+1028>:	cmp    %edx,%eax
+   0x08095046 <+1030>:	jge    0x809504a <gGenRandomItem(int, KItemDropRate*, int, int, int)+1034>
+   0x08095048 <+1032>:	mov    %edx,%ecx
+   0x0809504a <+1034>:	cmp    %edx,%edi
+   0x0809504c <+1036>:	mov    %edi,%eax
+   0x0809504e <+1038>:	jge    0x8095052 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1042>
+   0x08095050 <+1040>:	mov    %edx,%eax
+   0x08095052 <+1042>:	cmp    -0x474(%ebp),%eax
+   0x08095058 <+1048>:	mov    %eax,%edi
+   0x0809505a <+1050>:	jle    0x8095062 <gGenRandomItem(int, KItemDropRate*, int, int, int)+1058>
+   0x0809505c <+1052>:	mov    -0x474(%ebp),%edi
+   0x08095062 <+1058>:	cmp    %ecx,%edi
+   0x08095064 <+1060>:	jle    0x809506c <gGenRandomItem(int, KItemDropRate*, int, int, int)+1068>
+   0x08095066 <+1062>:	mov    %edi,%eax
+   0x08095068 <+1064>:	mov    %ecx,%edi
+   0x0809506a <+1066>:	mov    %eax,%ecx
+   0x0809506c <+1068>:	lea    0x1(%ecx),%eax
+   0x0809506f <+1071>:	sub    %edi,%eax
+   0x08095071 <+1073>:	mov    %eax,(%esp)
+   0x08095074 <+1076>:	call   0x8220470 <g_Random(unsigned int)>
+   0x08095079 <+1081>:	lea    (%edi,%eax,1),%eax
+   0x0809507c <+1084>:	jmp    0x8094e77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+567>
+   0x08095081 <+1089>:	mov    0x2c(%ebx),%edi
+   0x08095084 <+1092>:	mov    %edi,%eax
+   0x08095086 <+1094>:	sub    $0x1,%eax
+   0x08095089 <+1097>:	cmp    $0x5,%eax
+   0x0809508c <+1100>:	mov    %edi,-0x444(%ebp)
+   0x08095092 <+1106>:	jbe    0x809509e <gGenRandomItem(int, KItemDropRate*, int, int, int)+1118>
+   0x08095094 <+1108>:	movl   $0x1,-0x444(%ebp)
+   0x0809509e <+1118>:	mov    0x30(%ebx),%eax
+   0x080950a1 <+1121>:	mov    %eax,-0x440(%ebp)
+   0x080950a7 <+1127>:	sub    $0x1,%eax
+   0x080950aa <+1130>:	cmp    $0x5,%eax
+   0x080950ad <+1133>:	jbe    0x8094da4 <gGenRandomItem(int, KItemDropRate*, int, int, int)+356>
+   0x080950b3 <+1139>:	movl   $0x1,-0x440(%ebp)
+   0x080950bd <+1149>:	jmp    0x8094da4 <gGenRandomItem(int, KItemDropRate*, int, int, int)+356>
+   0x080950c2 <+1154>:	xor    %edx,%edx
+   0x080950c4 <+1156>:	jmp    0x8094e2c <gGenRandomItem(int, KItemDropRate*, int, int, int)+492>
+   0x080950c9 <+1161>:	mov    0x28(%ebx),%edi
+   0x080950cc <+1164>:	mov    %edi,-0x448(%ebp)
+   0x080950d2 <+1170>:	jmp    0x8094d82 <gGenRandomItem(int, KItemDropRate*, int, int, int)+322>
+   0x080950d7 <+1175>:	mov    0x24(%ebx),%edi
+   0x080950da <+1178>:	mov    %edi,-0x460(%ebp)
+   0x080950e0 <+1184>:	jmp    0x8094d71 <gGenRandomItem(int, KItemDropRate*, int, int, int)+305>
+   0x080950e5 <+1189>:	subl   $0x1,-0x458(%ebp)
+   0x080950ec <+1196>:	jmp    0x8094dd6 <gGenRandomItem(int, KItemDropRate*, int, int, int)+406>
+   0x080950f1 <+1201>:	movl   $0x64,(%esp)
+   0x080950f8 <+1208>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080950fd <+1213>:	cmp    %eax,-0x448(%ebp)
+   0x08095103 <+1219>:	jle    0x8094edb <gGenRandomItem(int, KItemDropRate*, int, int, int)+667>
+   0x08095109 <+1225>:	mov    -0x440(%ebp),%eax
+   0x0809510f <+1231>:	add    $0x1,%eax
+   0x08095112 <+1234>:	sub    -0x444(%ebp),%eax
+   0x08095118 <+1240>:	mov    %eax,(%esp)
+   0x0809511b <+1243>:	call   0x8220470 <g_Random(unsigned int)>
+   0x08095120 <+1248>:	add    -0x444(%ebp),%eax
+   0x08095126 <+1254>:	test   %eax,%eax
+   0x08095128 <+1256>:	jle    0x809513b <gGenRandomItem(int, KItemDropRate*, int, int, int)+1275>
+   0x0809512a <+1258>:	xor    %edx,%edx
+   0x0809512c <+1260>:	movl   $0xffffffff,-0x24(%ebp,%edx,4)
+   0x08095134 <+1268>:	add    $0x1,%edx
+   0x08095137 <+1271>:	cmp    %edx,%eax
+   0x08095139 <+1273>:	jne    0x809512c <gGenRandomItem(int, KItemDropRate*, int, int, int)+1260>
+   0x0809513b <+1275>:	movl   $0x2,-0x464(%ebp)
+   0x08095145 <+1285>:	jmp    0x8094f04 <gGenRandomItem(int, KItemDropRate*, int, int, int)+708>
+   0x0809514a <+1290>:	mov    0x30(%edx),%ecx
+   0x0809514d <+1293>:	test   %ecx,%ecx
+   0x0809514f <+1295>:	jg     0x8094f18 <gGenRandomItem(int, KItemDropRate*, int, int, int)+728>
+   0x08095155 <+1301>:	mov    0x34(%edx),%ebx
+   0x08095158 <+1304>:	test   %ebx,%ebx
+   0x0809515a <+1306>:	jg     0x8094f18 <gGenRandomItem(int, KItemDropRate*, int, int, int)+728>
+   0x08095160 <+1312>:	mov    0x38(%edx),%ecx
+   0x08095163 <+1315>:	test   %ecx,%ecx
+   0x08095165 <+1317>:	jg     0x8094f18 <gGenRandomItem(int, KItemDropRate*, int, int, int)+728>
+   0x0809516b <+1323>:	mov    0x3c(%edx),%ebx
+   0x0809516e <+1326>:	test   %ebx,%ebx
+   0x08095170 <+1328>:	jg     0x8094f18 <gGenRandomItem(int, KItemDropRate*, int, int, int)+728>
+   0x08095176 <+1334>:	mov    0x40(%edx),%ecx
+   0x08095179 <+1337>:	test   %ecx,%ecx
+   0x0809517b <+1339>:	jg     0x8094f18 <gGenRandomItem(int, KItemDropRate*, int, int, int)+728>
+   0x08095181 <+1345>:	jmp    0x8094f39 <gGenRandomItem(int, KItemDropRate*, int, int, int)+761>
+   0x08095186 <+1350>:	mov    0x18(%ebp),%edx
+   0x08095189 <+1353>:	cmp    $0x4,%edx
+   0x0809518c <+1356>:	mov    %edx,-0x460(%ebp)
+   0x08095192 <+1362>:	jbe    0x8094db2 <gGenRandomItem(int, KItemDropRate*, int, int, int)+370>
+   0x08095198 <+1368>:	movl   $0x5,(%esp)
+   0x0809519f <+1375>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080951a4 <+1380>:	mov    %eax,-0x460(%ebp)
+   0x080951aa <+1386>:	jmp    0x8094db2 <gGenRandomItem(int, KItemDropRate*, int, int, int)+370>
+End of assembler dump.

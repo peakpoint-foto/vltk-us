@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Kiểm bản đồ 3 thành</title>
+<body style="background:#111;margin:0">
+<script type="module">
+// Kiểm: assets/web/map/full/index.json -> GameMap.load -> lưới vật cản + tìm đường + vẽ nền.
+// Chạy qua server tĩnh ở gốc repo (tools/bat-dau-server.mjs) rồi mở http://localhost:PORT/tools/kiem/map-3-thanh.html
+import { GameMap } from "/src/game/map.js";
+const IDS = ["c78", "c1", "c11"];
+const kq = [];
+try {
+  const meta = await (await fetch("/assets/web/map/full/index.json", { cache: "no-store" })).json();
+  for (const k of IDS) {
+    const m = await GameMap.load(meta, k, "/assets/web/map/"); // base tuyệt đối: trang kiểm nằm ở /tools/kiem/
+    let free = 0;
+    for (let i = 0; i < m.grid.length; i++) free += m.grid[i];
+    // tìm 2 ô đi được xa nhau để thử A*
+    const c = m.cells, a = c[0], b = c[c.length - 1];
+    const [ax, ay] = m.center(a), [bx, by] = m.center(b);
+    const t0 = performance.now();
+    const p = m.path(ax, ay, bx, by, 400000);
+    kq.push({ k, gw: m.gw, gh: m.gh, free, tong: m.grid.length,
+      tiLeDiDuoc: +(100 * free / m.grid.length).toFixed(1),
+      coLuoi: !!m.grid, anToan: !!m.anBits, cong: (m.cong || []).length,
+      duongDi: p ? p.length : -1, msTimDuong: Math.round(performance.now() - t0),
+      oAn: (() => { let n = 0; for (let y = 0; y < m.h; y += 12) for (let x = 0; x < m.w; x += 24) n += m.an(x, y) ? 1 : 0; return n; })() });
+    // vẽ thử nền quanh tâm bản đồ
+    const cv = document.createElement("canvas");
+    cv.width = 900; cv.height = 600; cv.style.cssText = "display:block;border-bottom:1px solid #333";
+    document.body.appendChild(cv);
+    const cam = { x: m.w / 2 - 450, y: m.h / 2 - 300 };
+    await Promise.all(m.warm(cam, 900, 600));      // tải sẵn ô ảnh + hình vật trong khung nhìn
+    m.drawBg(cv.getContext("2d"), cam, 900, 600);
+    const ctx = cv.getContext("2d");
+    for (const o of m.objectsIn(cam, 900, 600)) m.drawObj(ctx, o);
+    cv.dataset.map = k;
+    // đếm ô ảnh đã tải được (bằng chứng WebP đọc được trong trình duyệt)
+    let oTai = 0, oHong = 0;
+    for (const im of m.tiles.cache.values()) { if (im.complete && im.naturalWidth) oTai++; else if (im.complete) oHong++; }
+    kq[kq.length - 1].oTai = oTai; kq[kq.length - 1].oHong = oHong;
+  }
+  window.__kq = kq;
+} catch (e) {
+  window.__kq = [{ loi: String(e && e.stack || e) }];
+}
+</script>
+</body>
+</html>

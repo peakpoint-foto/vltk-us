@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Kiểm nạp module</title>
+<body style="background:#111;color:#ddd;font:13px monospace">
+<pre id="kq">đang nạp…</pre>
+<script type="module">
+const ds = ["/src/game/huongdan.js", "/src/game/map.js", "/src/game/npcdlg.js", "/src/game/tienich.js",
+  "/src/game/itemdb.js", "/src/game/rules.js", "/src/game/world.js", "/src/game/vocong.js"];
+const kq = [];
+for (const m of ds) {
+  try { const x = await import(m); kq.push({ m, ok: true, exports: Object.keys(x) }); }
+  catch (e) { kq.push({ m, ok: false, loi: String(e && e.message || e) }); }
+}
+document.getElementById("kq").textContent = JSON.stringify(kq, null, 1);
+window.__kq = kq;
+</script>
+</body>
+</html>

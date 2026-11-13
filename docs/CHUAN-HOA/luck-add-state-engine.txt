@@ -1,0 +1,289 @@
+Dump of assembler code for function g_AddSkillState(int, int, int, int, int, int):
+   0x08144980 <+0>:	push   %ebp
+   0x08144981 <+1>:	mov    $0xffffffff,%eax
+   0x08144986 <+6>:	mov    %esp,%ebp
+   0x08144988 <+8>:	sub    $0x1c8,%esp
+   0x0814498e <+14>:	mov    %esi,-0x8(%ebp)
+   0x08144991 <+17>:	mov    0x8(%ebp),%esi
+   0x08144994 <+20>:	mov    %ebx,-0xc(%ebp)
+   0x08144997 <+23>:	mov    0x14(%ebp),%ebx
+   0x0814499a <+26>:	mov    %edi,-0x4(%ebp)
+   0x0814499d <+29>:	test   %esi,%esi
+   0x0814499f <+31>:	jg     0x81449b0 <g_AddSkillState(int, int, int, int, int, int)+48>
+   0x081449a1 <+33>:	mov    -0xc(%ebp),%ebx
+   0x081449a4 <+36>:	mov    -0x8(%ebp),%esi
+   0x081449a7 <+39>:	mov    -0x4(%ebp),%edi
+   0x081449aa <+42>:	mov    %ebp,%esp
+   0x081449ac <+44>:	pop    %ebp
+   0x081449ad <+45>:	ret
+   0x081449ae <+46>:	xchg   %ax,%ax
+   0x081449b0 <+48>:	cmp    $0x2,%ebx
+   0x081449b3 <+51>:	ja     0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x081449b9 <+57>:	mov    0x18(%ebp),%eax
+   0x081449bc <+60>:	test   %eax,%eax
+   0x081449be <+62>:	js     0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x081449c4 <+68>:	mov    0xc(%ebp),%eax
+   0x081449c7 <+71>:	sub    $0x1,%eax
+   0x081449ca <+74>:	cmp    $0x7ce,%eax
+   0x081449cf <+79>:	ja     0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x081449d5 <+85>:	mov    0x10(%ebp),%eax
+   0x081449d8 <+88>:	test   %eax,%eax
+   0x081449da <+90>:	jle    0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x081449e0 <+96>:	cmpl   $0x3f,0x10(%ebp)
+   0x081449e4 <+100>:	jg     0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x081449ea <+106>:	mov    0xc(%ebp),%eax
+   0x081449ed <+109>:	shl    $0x6,%eax
+   0x081449f0 <+112>:	add    0x10(%ebp),%eax
+   0x081449f3 <+115>:	mov    0x89460dc(,%eax,4),%eax
+   0x081449fa <+122>:	test   %eax,%eax
+   0x081449fc <+124>:	mov    %eax,%edi
+   0x081449fe <+126>:	je     0x8144aca <g_AddSkillState(int, int, int, int, int, int)+330>
+   0x08144a04 <+132>:	mov    (%edi),%eax
+   0x08144a06 <+134>:	mov    %edi,(%esp)
+   0x08144a09 <+137>:	call   *0x10(%eax)
+   0x08144a0c <+140>:	cmp    $0x2,%eax
+   0x08144a0f <+143>:	je     0x8144a22 <g_AddSkillState(int, int, int, int, int, int)+162>
+   0x08144a11 <+145>:	mov    (%edi),%eax
+   0x08144a13 <+147>:	mov    %edi,(%esp)
+   0x08144a16 <+150>:	call   *0x10(%eax)
+   0x08144a19 <+153>:	cmp    $0x3,%eax
+   0x08144a1c <+156>:	jne    0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x08144a22 <+162>:	mov    0x67c(%edi),%edx
+   0x08144a28 <+168>:	add    $0x53c,%edi
+   0x08144a2e <+174>:	cmp    $0x1,%ebx
+   0x08144a31 <+177>:	mov    %edi,-0x188(%ebp)
+   0x08144a37 <+183>:	mov    %edx,-0x18c(%ebp)
+   0x08144a3d <+189>:	je     0x8144aef <g_AddSkillState(int, int, int, int, int, int)+367>
+   0x08144a43 <+195>:	cmp    $0x2,%ebx
+   0x08144a46 <+198>:	je     0x8144bad <g_AddSkillState(int, int, int, int, int, int)+557>
+   0x08144a4c <+204>:	test   %ebx,%ebx
+   0x08144a4e <+206>:	jne    0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x08144a50 <+208>:	mov    0x1c(%ebp),%ecx
+   0x08144a53 <+211>:	mov    0x18(%ebp),%eax
+   0x08144a56 <+214>:	mov    -0x18c(%ebp),%edx
+   0x08144a5c <+220>:	movl   $0x0,0x28(%esp)
+   0x08144a64 <+228>:	mov    %ecx,0x2c(%esp)
+   0x08144a68 <+232>:	mov    -0x188(%ebp),%ecx
+   0x08144a6e <+238>:	mov    %eax,0x18(%esp)
+   0x08144a72 <+242>:	mov    0x10(%ebp),%eax
+   0x08144a75 <+245>:	mov    %edx,0x14(%esp)
+   0x08144a79 <+249>:	mov    0xc(%ebp),%edx
+   0x08144a7c <+252>:	movl   $0x0,0x24(%esp)
+   0x08144a84 <+260>:	movl   $0x0,0x20(%esp)
+   0x08144a8c <+268>:	movl   $0x0,0x1c(%esp)
+   0x08144a94 <+276>:	mov    %ecx,0x10(%esp)
+   0x08144a98 <+280>:	mov    %eax,0xc(%esp)
+   0x08144a9c <+284>:	mov    %edx,0x8(%esp)
+   0x08144aa0 <+288>:	imul   $0x1924,%esi,%eax
+   0x08144aa6 <+294>:	add    0x8320a00,%eax
+   0x08144aac <+300>:	mov    %esi,0x4(%esp)
+   0x08144ab0 <+304>:	mov    %eax,(%esp)
+   0x08144ab3 <+307>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x08144ab8 <+312>:	jmp    0x81449a1 <g_AddSkillState(int, int, int, int, int, int)+33>
+   0x08144abd <+317>:	lea    0x0(%esi),%esi
+   0x08144ac0 <+320>:	mov    $0xffffffff,%eax
+   0x08144ac5 <+325>:	jmp    0x81449a1 <g_AddSkillState(int, int, int, int, int, int)+33>
+   0x08144aca <+330>:	mov    0x10(%ebp),%eax
+   0x08144acd <+333>:	mov    0xc(%ebp),%edx
+   0x08144ad0 <+336>:	movl   $0x88bb720,(%esp)
+   0x08144ad7 <+343>:	mov    %eax,0x8(%esp)
+   0x08144adb <+347>:	mov    %edx,0x4(%esp)
+   0x08144adf <+351>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x08144ae4 <+356>:	test   %eax,%eax
+   0x08144ae6 <+358>:	je     0x8144ac0 <g_AddSkillState(int, int, int, int, int, int)+320>
+   0x08144ae8 <+360>:	mov    %eax,%edi
+   0x08144aea <+362>:	jmp    0x8144a04 <g_AddSkillState(int, int, int, int, int, int)+132>
+   0x08144aef <+367>:	lea    -0x16c(%ebp),%eax
+   0x08144af5 <+373>:	lea    -0x17c(%ebp),%ebx
+   0x08144afb <+379>:	lea    -0x2c(%ebp),%edx
+   0x08144afe <+382>:	movl   $0x0,-0x10(%eax)
+   0x08144b05 <+389>:	movl   $0x0,-0x4(%eax)
+   0x08144b0c <+396>:	movl   $0x0,-0x8(%eax)
+   0x08144b13 <+403>:	movl   $0x0,-0xc(%eax)
+   0x08144b1a <+410>:	add    $0x10,%eax
+   0x08144b1d <+413>:	cmp    %edx,%eax
+   0x08144b1f <+415>:	jne    0x8144afe <g_AddSkillState(int, int, int, int, int, int)+382>
+   0x08144b21 <+417>:	mov    -0x188(%ebp),%ecx
+   0x08144b27 <+423>:	movl   $0x140,0x8(%esp)
+   0x08144b2f <+431>:	mov    %ebx,(%esp)
+   0x08144b32 <+434>:	mov    %ecx,0x4(%esp)
+   0x08144b36 <+438>:	call   0x804a388 <memcpy@plt>
+   0x08144b3b <+443>:	mov    -0x18c(%ebp),%edi
+   0x08144b41 <+449>:	test   %edi,%edi
+   0x08144b43 <+451>:	jle    0x8144b5e <g_AddSkillState(int, int, int, int, int, int)+478>
+   0x08144b45 <+453>:	xor    %edx,%edx
+   0x08144b47 <+455>:	mov    %edx,%eax
+   0x08144b49 <+457>:	mov    0x18(%ebp),%ecx
+   0x08144b4c <+460>:	add    $0x1,%edx
+   0x08144b4f <+463>:	shl    $0x4,%eax
+   0x08144b52 <+466>:	cmp    -0x18c(%ebp),%edx
+   0x08144b58 <+472>:	mov    %ecx,0x8(%eax,%ebx,1)
+   0x08144b5c <+476>:	jne    0x8144b47 <g_AddSkillState(int, int, int, int, int, int)+455>
+   0x08144b5e <+478>:	mov    0x1c(%ebp),%eax
+   0x08144b61 <+481>:	mov    0x18(%ebp),%edx
+   0x08144b64 <+484>:	mov    -0x18c(%ebp),%ecx
+   0x08144b6a <+490>:	movl   $0x0,0x28(%esp)
+   0x08144b72 <+498>:	mov    %eax,0x2c(%esp)
+   0x08144b76 <+502>:	mov    0x10(%ebp),%eax
+   0x08144b79 <+505>:	mov    %edx,0x18(%esp)
+   0x08144b7d <+509>:	mov    0xc(%ebp),%edx
+   0x08144b80 <+512>:	movl   $0x0,0x24(%esp)
+   0x08144b88 <+520>:	movl   $0x1,0x20(%esp)
+   0x08144b90 <+528>:	movl   $0x0,0x1c(%esp)
+   0x08144b98 <+536>:	mov    %ecx,0x14(%esp)
+   0x08144b9c <+540>:	mov    %ebx,0x10(%esp)
+   0x08144ba0 <+544>:	mov    %eax,0xc(%esp)
+   0x08144ba4 <+548>:	mov    %edx,0x8(%esp)
+   0x08144ba8 <+552>:	jmp    0x8144aa0 <g_AddSkillState(int, int, int, int, int, int)+288>
+   0x08144bad <+557>:	lea    -0x10(%ebp),%ebx
+   0x08144bb0 <+560>:	mov    $0x51eb851f,%edi
+   0x08144bb5 <+565>:	mov    %ebx,(%esp)
+   0x08144bb8 <+568>:	call   0x804a538 <time@plt>
+   0x08144bbd <+573>:	mov    %ebx,(%esp)
+   0x08144bc0 <+576>:	call   0x804abc8 <localtime@plt>
+   0x08144bc5 <+581>:	mov    0x18(%ebp),%ebx
+   0x08144bc8 <+584>:	sar    $0x1f,%ebx
+   0x08144bcb <+587>:	mov    (%eax),%edx
+   0x08144bcd <+589>:	mov    %edx,-0x3c(%ebp)
+   0x08144bd0 <+592>:	mov    0x4(%eax),%edx
+   0x08144bd3 <+595>:	mov    %edx,-0x38(%ebp)
+   0x08144bd6 <+598>:	mov    0x8(%eax),%edx
+   0x08144bd9 <+601>:	mov    %edx,-0x34(%ebp)
+   0x08144bdc <+604>:	mov    0xc(%eax),%edx
+   0x08144bdf <+607>:	mov    %edx,-0x30(%ebp)
+   0x08144be2 <+610>:	mov    0x10(%eax),%edx
+   0x08144be5 <+613>:	mov    %edx,-0x2c(%ebp)
+   0x08144be8 <+616>:	mov    0x14(%eax),%edx
+   0x08144beb <+619>:	mov    %edx,-0x28(%ebp)
+   0x08144bee <+622>:	mov    0x18(%eax),%edx
+   0x08144bf1 <+625>:	mov    %edx,-0x24(%ebp)
+   0x08144bf4 <+628>:	mov    0x1c(%eax),%edx
+   0x08144bf7 <+631>:	mov    %edx,-0x20(%ebp)
+   0x08144bfa <+634>:	mov    0x20(%eax),%edx
+   0x08144bfd <+637>:	mov    %edx,-0x1c(%ebp)
+   0x08144c00 <+640>:	mov    0x24(%eax),%edx
+   0x08144c03 <+643>:	mov    %edx,-0x18(%ebp)
+   0x08144c06 <+646>:	mov    0x28(%eax),%eax
+   0x08144c09 <+649>:	mov    %eax,-0x14(%ebp)
+   0x08144c0c <+652>:	mov    $0x431bde83,%eax
+   0x08144c11 <+657>:	imull  0x18(%ebp)
+   0x08144c14 <+660>:	mov    %edx,%ecx
+   0x08144c16 <+662>:	sar    $0x12,%ecx
+   0x08144c19 <+665>:	sub    %ebx,%ecx
+   0x08144c1b <+667>:	mov    %ecx,%eax
+   0x08144c1d <+669>:	imul   %edi
+   0x08144c1f <+671>:	mov    %ecx,%eax
+   0x08144c21 <+673>:	sar    $0x1f,%eax
+   0x08144c24 <+676>:	sar    $0x5,%edx
+   0x08144c27 <+679>:	sub    %eax,%edx
+   0x08144c29 <+681>:	imul   $0x64,%edx,%edx
+   0x08144c2c <+684>:	sub    %edx,%ecx
+   0x08144c2e <+686>:	cmp    $0xc,%ecx
+   0x08144c31 <+689>:	mov    %ecx,-0x180(%ebp)
+   0x08144c37 <+695>:	jg     0x8144da0 <g_AddSkillState(int, int, int, int, int, int)+1056>
+   0x08144c3d <+701>:	mov    0x18(%ebp),%eax
+   0x08144c40 <+704>:	mov    $0x68db8bad,%ecx
+   0x08144c45 <+709>:	imul   %ecx
+   0x08144c47 <+711>:	sar    $0xc,%edx
+   0x08144c4a <+714>:	sub    %ebx,%edx
+   0x08144c4c <+716>:	mov    %edx,%eax
+   0x08144c4e <+718>:	mov    %edx,-0x190(%ebp)
+   0x08144c54 <+724>:	imul   %edi
+   0x08144c56 <+726>:	mov    -0x190(%ebp),%eax
+   0x08144c5c <+732>:	mov    %edx,%ecx
+   0x08144c5e <+734>:	sar    $0x1f,%eax
+   0x08144c61 <+737>:	sar    $0x5,%ecx
+   0x08144c64 <+740>:	sub    %eax,%ecx
+   0x08144c66 <+742>:	imul   $0x64,%ecx,%eax
+   0x08144c69 <+745>:	mov    -0x190(%ebp),%ecx
+   0x08144c6f <+751>:	sub    %eax,%ecx
+   0x08144c71 <+753>:	cmp    $0x1f,%ecx
+   0x08144c74 <+756>:	mov    %ecx,-0x184(%ebp)
+   0x08144c7a <+762>:	jg     0x8144da0 <g_AddSkillState(int, int, int, int, int, int)+1056>
+   0x08144c80 <+768>:	mov    0x18(%ebp),%eax
+   0x08144c83 <+771>:	imul   %edi
+   0x08144c85 <+773>:	mov    %edx,%ecx
+   0x08144c87 <+775>:	sar    $0x5,%ecx
+   0x08144c8a <+778>:	sub    %ebx,%ecx
+   0x08144c8c <+780>:	mov    %ecx,%eax
+   0x08144c8e <+782>:	imul   %edi
+   0x08144c90 <+784>:	mov    %ecx,%eax
+   0x08144c92 <+786>:	sar    $0x1f,%eax
+   0x08144c95 <+789>:	mov    %ecx,%edi
+   0x08144c97 <+791>:	sar    $0x5,%edx
+   0x08144c9a <+794>:	sub    %eax,%edx
+   0x08144c9c <+796>:	imul   $0x64,%edx,%edx
+   0x08144c9f <+799>:	sub    %edx,%edi
+   0x08144ca1 <+801>:	cmp    $0x17,%edi
+   0x08144ca4 <+804>:	jg     0x8144da0 <g_AddSkillState(int, int, int, int, int, int)+1056>
+   0x08144caa <+810>:	imul   $0x64,%ecx,%eax
+   0x08144cad <+813>:	mov    0x18(%ebp),%ecx
+   0x08144cb0 <+816>:	sub    %eax,%ecx
+   0x08144cb2 <+818>:	cmp    $0x3b,%ecx
+   0x08144cb5 <+821>:	jg     0x8144da0 <g_AddSkillState(int, int, int, int, int, int)+1056>
+   0x08144cbb <+827>:	mov    $0x55e63b89,%eax
+   0x08144cc0 <+832>:	imull  0x18(%ebp)
+   0x08144cc3 <+835>:	sar    $0x19,%edx
+   0x08144cc6 <+838>:	sub    %ebx,%edx
+   0x08144cc8 <+840>:	test   %edx,%edx
+   0x08144cca <+842>:	jle    0x8144cd5 <g_AddSkillState(int, int, int, int, int, int)+853>
+   0x08144ccc <+844>:	lea    0x7d0(%edx),%eax
+   0x08144cd2 <+850>:	mov    %eax,-0x28(%ebp)
+   0x08144cd5 <+853>:	mov    -0x180(%ebp),%eax
+   0x08144cdb <+859>:	mov    -0x184(%ebp),%edx
+   0x08144ce1 <+865>:	mov    %edi,-0x34(%ebp)
+   0x08144ce4 <+868>:	lea    -0x3c(%ebp),%edi
+   0x08144ce7 <+871>:	mov    %ecx,-0x38(%ebp)
+   0x08144cea <+874>:	sub    $0x1,%eax
+   0x08144ced <+877>:	mov    %edx,-0x30(%ebp)
+   0x08144cf0 <+880>:	mov    %eax,-0x2c(%ebp)
+   0x08144cf3 <+883>:	mov    %edi,(%esp)
+   0x08144cf6 <+886>:	call   0x804a6b8 <mktime@plt>
+   0x08144cfb <+891>:	movl   $0x0,(%esp)
+   0x08144d02 <+898>:	mov    %eax,%ebx
+   0x08144d04 <+900>:	call   0x804a538 <time@plt>
+   0x08144d09 <+905>:	cmp    %eax,%ebx
+   0x08144d0b <+907>:	jge    0x8144d1b <g_AddSkillState(int, int, int, int, int, int)+923>
+   0x08144d0d <+909>:	addl   $0x1,-0x28(%ebp)
+   0x08144d11 <+913>:	mov    %edi,(%esp)
+   0x08144d14 <+916>:	call   0x804a6b8 <mktime@plt>
+   0x08144d19 <+921>:	mov    %eax,%ebx
+   0x08144d1b <+923>:	movl   $0x0,(%esp)
+   0x08144d22 <+930>:	call   0x804a538 <time@plt>
+   0x08144d27 <+935>:	sub    %eax,%ebx
+   0x08144d29 <+937>:	lea    (%ebx,%ebx,8),%eax
+   0x08144d2c <+940>:	add    %eax,%eax
+   0x08144d2e <+942>:	mov    %eax,%edi
+   0x08144d30 <+944>:	mov    $0x38e38e39,%eax
+   0x08144d35 <+949>:	imul   %edi
+   0x08144d37 <+951>:	mov    %edi,%eax
+   0x08144d39 <+953>:	sar    $0x1f,%eax
+   0x08144d3c <+956>:	mov    %edx,%ebx
+   0x08144d3e <+958>:	sar    $0x2,%ebx
+   0x08144d41 <+961>:	sub    %eax,%ebx
+   0x08144d43 <+963>:	movl   $0x0,(%esp)
+   0x08144d4a <+970>:	call   0x804a538 <time@plt>
+   0x08144d4f <+975>:	mov    0x1c(%ebp),%ecx
+   0x08144d52 <+978>:	mov    -0x188(%ebp),%edx
+   0x08144d58 <+984>:	movl   $0x0,0x28(%esp)
+   0x08144d60 <+992>:	movl   $0x2,0x20(%esp)
+   0x08144d68 <+1000>:	mov    %ecx,0x2c(%esp)
+   0x08144d6c <+1004>:	mov    0x10(%ebp),%ecx
+   0x08144d6f <+1007>:	movl   $0x0,0x1c(%esp)
+   0x08144d77 <+1015>:	lea    (%ebx,%eax,1),%eax
+   0x08144d7a <+1018>:	mov    %eax,0x24(%esp)
+   0x08144d7e <+1022>:	mov    -0x18c(%ebp),%eax
+   0x08144d84 <+1028>:	mov    %edi,0x18(%esp)
+   0x08144d88 <+1032>:	mov    %edx,0x10(%esp)
+   0x08144d8c <+1036>:	mov    %ecx,0xc(%esp)
+   0x08144d90 <+1040>:	mov    %eax,0x14(%esp)
+   0x08144d94 <+1044>:	mov    0xc(%ebp),%eax
+   0x08144d97 <+1047>:	mov    %eax,0x8(%esp)
+   0x08144d9b <+1051>:	jmp    0x8144aa0 <g_AddSkillState(int, int, int, int, int, int)+288>
+   0x08144da0 <+1056>:	mov    $0xffffffff,%edi
+   0x08144da5 <+1061>:	xor    %ebx,%ebx
+   0x08144da7 <+1063>:	jmp    0x8144d43 <g_AddSkillState(int, int, int, int, int, int)+963>
+End of assembler dump.
+type = struct KStateNode {
+    <no data fields>
+}

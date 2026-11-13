@@ -1,0 +1,185 @@
+0x824c46b:	"\\script\\item\\repairitem.lua"
+0x824c494:	"get_repair_price"
+Dump of assembler code for function KItem::GetRepairPrice():
+   0x0806f0a0 <+0>:	push   %ebp
+   0x0806f0a1 <+1>:	mov    %esp,%ebp
+   0x0806f0a3 <+3>:	sub    $0x18,%esp
+   0x0806f0a6 <+6>:	mov    %edi,-0x4(%ebp)
+   0x0806f0a9 <+9>:	mov    0x8(%ebp),%edi
+   0x0806f0ac <+12>:	mov    %ebx,-0xc(%ebp)
+   0x0806f0af <+15>:	mov    %esi,-0x8(%ebp)
+   0x0806f0b2 <+18>:	mov    %edi,(%esp)
+   0x0806f0b5 <+21>:	call   0x806ef10 <KItem::Script_GetRepairPrice()>
+   0x0806f0ba <+26>:	test   %eax,%eax
+   0x0806f0bc <+28>:	js     0x806f0d0 <KItem::GetRepairPrice()+48>
+   0x0806f0be <+30>:	mov    -0xc(%ebp),%ebx
+   0x0806f0c1 <+33>:	mov    -0x8(%ebp),%esi
+   0x0806f0c4 <+36>:	mov    -0x4(%ebp),%edi
+   0x0806f0c7 <+39>:	mov    %ebp,%esp
+   0x0806f0c9 <+41>:	pop    %ebp
+   0x0806f0ca <+42>:	ret
+   0x0806f0cb <+43>:	nop
+   0x0806f0cc <+44>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0806f0d0 <+48>:	mov    0x82bbfec,%eax
+   0x0806f0d5 <+53>:	test   %eax,%eax
+   0x0806f0d7 <+55>:	je     0x806f150 <KItem::GetRepairPrice()+176>
+   0x0806f0d9 <+57>:	mov    (%edi),%eax
+   0x0806f0db <+59>:	test   %eax,%eax
+   0x0806f0dd <+61>:	jne    0x806f150 <KItem::GetRepairPrice()+176>
+   0x0806f0df <+63>:	cmpl   $0xffffffff,0x218(%edi)
+   0x0806f0e6 <+70>:	je     0x806f150 <KItem::GetRepairPrice()+176>
+   0x0806f0e8 <+72>:	mov    0x21c(%edi),%esi
+   0x0806f0ee <+78>:	mov    %edi,(%esp)
+   0x0806f0f1 <+81>:	call   0x806e9b0 <KItem::GetTotalMagicLevel()>
+   0x0806f0f6 <+86>:	test   %esi,%esi
+   0x0806f0f8 <+88>:	jle    0x806f150 <KItem::GetRepairPrice()+176>
+   0x0806f0fa <+90>:	mov    0x82bbfec,%edx
+   0x0806f100 <+96>:	mov    %edi,(%esp)
+   0x0806f103 <+99>:	lea    (%eax,%edx,1),%ebx
+   0x0806f106 <+102>:	call   0x806ea30 <KItem::GetPrice()>
+   0x0806f10b <+107>:	mov    $0x51eb851f,%edx
+   0x0806f110 <+112>:	mov    %eax,%ecx
+   0x0806f112 <+114>:	imul   0x82bbfe8,%ecx
+   0x0806f119 <+121>:	mov    %ecx,%eax
+   0x0806f11b <+123>:	imul   %edx
+   0x0806f11d <+125>:	mov    %esi,%eax
+   0x0806f11f <+127>:	sub    0x218(%edi),%eax
+   0x0806f125 <+133>:	sar    $0x1f,%ecx
+   0x0806f128 <+136>:	sar    $0x5,%edx
+   0x0806f12b <+139>:	sub    %ecx,%edx
+   0x0806f12d <+141>:	imul   %eax,%edx
+   0x0806f130 <+144>:	mov    %edx,%eax
+   0x0806f132 <+146>:	sar    $0x1f,%edx
+   0x0806f135 <+149>:	idiv   %esi
+   0x0806f137 <+151>:	imul   %eax,%ebx
+   0x0806f13a <+154>:	mov    %ebx,%edx
+   0x0806f13c <+156>:	mov    %ebx,%eax
+   0x0806f13e <+158>:	sar    $0x1f,%edx
+   0x0806f141 <+161>:	idivl  0x82bbfec
+   0x0806f147 <+167>:	jmp    0x806f0be <KItem::GetRepairPrice()+30>
+   0x0806f14c <+172>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0806f150 <+176>:	xor    %eax,%eax
+   0x0806f152 <+178>:	jmp    0x806f0be <KItem::GetRepairPrice()+30>
+End of assembler dump.
+Dump of assembler code for function KItem::Script_GetRepairPrice():
+   0x0806ef10 <+0>:	push   %ebp
+   0x0806ef11 <+1>:	mov    %esp,%ebp
+   0x0806ef13 <+3>:	sub    $0x88,%esp
+   0x0806ef19 <+9>:	mov    %edi,-0x4(%ebp)
+   0x0806ef1c <+12>:	mov    0x8(%ebp),%edi
+   0x0806ef1f <+15>:	mov    %ebx,-0xc(%ebp)
+   0x0806ef22 <+18>:	mov    %esi,-0x8(%ebp)
+   0x0806ef25 <+21>:	mov    %edi,(%esp)
+   0x0806ef28 <+24>:	call   0x806e9e0 <KItem::CanBeRepaired()>
+   0x0806ef2d <+29>:	mov    $0xffffffff,%edx
+   0x0806ef32 <+34>:	test   %eax,%eax
+   0x0806ef34 <+36>:	jne    0x806ef45 <KItem::Script_GetRepairPrice()+53>
+   0x0806ef36 <+38>:	mov    -0xc(%ebp),%ebx
+   0x0806ef39 <+41>:	mov    %edx,%eax
+   0x0806ef3b <+43>:	mov    -0x8(%ebp),%esi
+   0x0806ef3e <+46>:	mov    -0x4(%ebp),%edi
+   0x0806ef41 <+49>:	mov    %ebp,%esp
+   0x0806ef43 <+51>:	pop    %ebp
+   0x0806ef44 <+52>:	ret
+   0x0806ef45 <+53>:	movl   $0x824c46b,(%esp)
+   0x0806ef4c <+60>:	call   0x8067030 <g_GetScript(char const*)>
+   0x0806ef51 <+65>:	mov    $0xffffffff,%edx
+   0x0806ef56 <+70>:	test   %eax,%eax
+   0x0806ef58 <+72>:	mov    %eax,%esi
+   0x0806ef5a <+74>:	je     0x806ef36 <KItem::Script_GetRepairPrice()+38>
+   0x0806ef5c <+76>:	lea    -0x10(%ebp),%eax
+   0x0806ef5f <+79>:	mov    %eax,0x4(%esp)
+   0x0806ef63 <+83>:	mov    %esi,(%esp)
+   0x0806ef66 <+86>:	call   0x821aae0 <KLuaScript::SafeCallBegin(int*)>
+   0x0806ef6b <+91>:	mov    (%esi),%eax
+   0x0806ef6d <+93>:	mov    0x1c(%eax),%eax
+   0x0806ef70 <+96>:	mov    %edi,(%esp)
+   0x0806ef73 <+99>:	mov    %eax,-0x48(%ebp)
+   0x0806ef76 <+102>:	call   0x806e9b0 <KItem::GetTotalMagicLevel()>
+   0x0806ef7b <+107>:	mov    0x82bbfe8,%edx
+   0x0806ef81 <+113>:	mov    %edi,(%esp)
+   0x0806ef84 <+116>:	mov    %edx,-0x3c(%ebp)
+   0x0806ef87 <+119>:	mov    %eax,-0x44(%ebp)
+   0x0806ef8a <+122>:	mov    0x82bbfec,%eax
+   0x0806ef8f <+127>:	mov    %eax,-0x40(%ebp)
+   0x0806ef92 <+130>:	call   0x806ea30 <KItem::GetPrice()>
+   0x0806ef97 <+135>:	mov    0x21c(%edi),%edx
+   0x0806ef9d <+141>:	mov    %edx,-0x30(%ebp)
+   0x0806efa0 <+144>:	mov    %eax,-0x38(%ebp)
+   0x0806efa3 <+147>:	mov    0x218(%edi),%eax
+   0x0806efa9 <+153>:	mov    %edi,(%esp)
+   0x0806efac <+156>:	mov    %eax,-0x34(%ebp)
+   0x0806efaf <+159>:	call   0x806e970 <KItem::GetOrgMaxDurability()>
+   0x0806efb4 <+164>:	mov    0x8(%edi),%edx
+   0x0806efb7 <+167>:	mov    %edx,-0x28(%ebp)
+   0x0806efba <+170>:	mov    (%edi),%edx
+   0x0806efbc <+172>:	mov    %eax,%ebx
+   0x0806efbe <+174>:	mov    0xc(%edi),%eax
+   0x0806efc1 <+177>:	mov    %edx,-0x20(%ebp)
+   0x0806efc4 <+180>:	mov    %eax,-0x2c(%ebp)
+   0x0806efc7 <+183>:	mov    0x4(%edi),%eax
+   0x0806efca <+186>:	mov    %eax,-0x24(%ebp)
+   0x0806efcd <+189>:	mov    0x214(%edi),%eax
+   0x0806efd3 <+195>:	movl   $0x82bbe60,(%esp)
+   0x0806efda <+202>:	mov    %eax,0x4(%esp)
+   0x0806efde <+206>:	call   0x8081d20 <KItemSet::SearchID(unsigned long)>
+   0x0806efe3 <+211>:	mov    -0x44(%ebp),%edx
+   0x0806efe6 <+214>:	mov    %ebx,0x24(%esp)
+   0x0806efea <+218>:	movl   $0x824c487,0xc(%esp)
+   0x0806eff2 <+226>:	movl   $0x1,0x8(%esp)
+   0x0806effa <+234>:	mov    %edx,0x3c(%esp)
+   0x0806effe <+238>:	mov    -0x40(%ebp),%edx
+   0x0806f001 <+241>:	movl   $0x824c494,0x4(%esp)
+   0x0806f009 <+249>:	mov    %eax,0x10(%esp)
+   0x0806f00d <+253>:	mov    %esi,(%esp)
+   0x0806f010 <+256>:	mov    %edx,0x38(%esp)
+   0x0806f014 <+260>:	mov    -0x3c(%ebp),%edx
+   0x0806f017 <+263>:	mov    %edx,0x34(%esp)
+   0x0806f01b <+267>:	mov    -0x38(%ebp),%edx
+   0x0806f01e <+270>:	mov    %edx,0x30(%esp)
+   0x0806f022 <+274>:	mov    -0x34(%ebp),%edx
+   0x0806f025 <+277>:	mov    %edx,0x2c(%esp)
+   0x0806f029 <+281>:	mov    -0x30(%ebp),%edx
+   0x0806f02c <+284>:	mov    %edx,0x28(%esp)
+   0x0806f030 <+288>:	mov    -0x2c(%ebp),%edx
+   0x0806f033 <+291>:	mov    %edx,0x20(%esp)
+   0x0806f037 <+295>:	mov    -0x28(%ebp),%edx
+   0x0806f03a <+298>:	mov    %edx,0x1c(%esp)
+   0x0806f03e <+302>:	mov    -0x24(%ebp),%edx
+   0x0806f041 <+305>:	mov    %edx,0x18(%esp)
+   0x0806f045 <+309>:	mov    -0x20(%ebp),%edx
+   0x0806f048 <+312>:	mov    %edx,0x14(%esp)
+   0x0806f04c <+316>:	call   *-0x48(%ebp)
+   0x0806f04f <+319>:	test   %eax,%eax
+   0x0806f051 <+321>:	je     0x806f081 <KItem::Script_GetRepairPrice()+369>
+   0x0806f053 <+323>:	lea    -0x14(%ebp),%eax
+   0x0806f056 <+326>:	mov    %eax,0x8(%esp)
+   0x0806f05a <+330>:	movl   $0x825781a,0x4(%esp)
+   0x0806f062 <+338>:	mov    %esi,(%esp)
+   0x0806f065 <+341>:	call   0x821ad80 <KLuaScript::GetValuesFromStack(char const*, ...)>
+   0x0806f06a <+346>:	mov    -0x10(%ebp),%eax
+   0x0806f06d <+349>:	mov    %esi,(%esp)
+   0x0806f070 <+352>:	mov    %eax,0x4(%esp)
+   0x0806f074 <+356>:	call   0x821aab0 <KLuaScript::SafeCallEnd(int)>
+   0x0806f079 <+361>:	mov    -0x14(%ebp),%edx
+   0x0806f07c <+364>:	jmp    0x806ef36 <KItem::Script_GetRepairPrice()+38>
+   0x0806f081 <+369>:	mov    -0x10(%ebp),%eax
+   0x0806f084 <+372>:	mov    %esi,(%esp)
+   0x0806f087 <+375>:	mov    %eax,0x4(%esp)
+   0x0806f08b <+379>:	call   0x821aab0 <KLuaScript::SafeCallEnd(int)>
+   0x0806f090 <+384>:	mov    $0xffffffff,%edx
+   0x0806f095 <+389>:	jmp    0x806ef36 <KItem::Script_GetRepairPrice()+38>
+End of assembler dump.
+Dump of assembler code for function KItem::GetTotalMagicLevel():
+   0x0806e9b0 <+0>:	push   %ebp
+   0x0806e9b1 <+1>:	mov    %esp,%ebp
+   0x0806e9b3 <+3>:	mov    0x8(%ebp),%edx
+   0x0806e9b6 <+6>:	pop    %ebp
+   0x0806e9b7 <+7>:	mov    0x1e8(%edx),%eax
+   0x0806e9bd <+13>:	add    0x1e4(%edx),%eax
+   0x0806e9c3 <+19>:	add    0x1ec(%edx),%eax
+   0x0806e9c9 <+25>:	add    0x1f0(%edx),%eax
+   0x0806e9cf <+31>:	add    0x1f4(%edx),%eax
+   0x0806e9d5 <+37>:	add    0x1f8(%edx),%eax
+   0x0806e9db <+43>:	ret
+End of assembler dump.

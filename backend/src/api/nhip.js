@@ -1,6 +1,6 @@
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
-import { dropLuck, npcStateView } from "../npc-luck.js";
+import { dropLuck, npcStateView, clearNpcLuck } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import BAI from "../bai-cap.json";
@@ -141,6 +141,7 @@ export async function nhip(c) {
               // nhân vật về thành và đặt lại máu > 0 -> máy chủ NHẬN NGAY, bỏ trạng thái chết, không kẹp
               // trần hồi máu và không ép hp = 0 nữa (trước đây ép 0 nên client kẹt ở trạng thái chết).
               if (srv.chet) delete srv.chet;
+              clearNpcLuck(hero); // DoRevive->ClearStateSkillEffect:441 không có keep-on-revive flag.
               srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
             } else {

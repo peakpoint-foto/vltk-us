@@ -1,0 +1,88 @@
+{
+ "ngay": "2026-11-11",
+ "kinh-nghiem": {
+  "capPC": 200,
+  "expTable": "200/200",
+  "charExp": "200/200",
+  "phatChet": "3/3",
+  "quaiDen90_PC": 205991,
+  "quaiDen90_web": 61410,
+  "_giay": "0.5"
+ },
+ "quai": {
+  "mau": 339,
+  "kiemTra": 4388068,
+  "khop": "100.0%",
+  "mauBai": 78,
+  "khopBai": "100.0%",
+  "mauLech": 11,
+  "loiScript": 0,
+  "bai": 50,
+  "thanhCoQuai": 0,
+  "baiThieu": 0,
+  "_giay": "21.6"
+ },
+ "roi": {
+  "bai": 42,
+  "monSo": 506,
+  "khop": "100.0%",
+  "thieuWeb": 0,
+  "thuaWeb": 0,
+  "lechTl": 0,
+  "lechLuot": 5,
+  "webCoTienTuQuai": 1,
+  "webCoTrangBiTuQuai": 1,
+  "_giay": "0.5"
+ },
+ "vat-pham": {
+  "trangBi": 721,
+  "khopTrangBi": "81.0%",
+  "monPcThieuWeb": 1115,
+  "thuoc": 16,
+  "khopThuoc": "97.5%",
+  "cuaHang": 4,
+  "hangPc": 68,
+  "hangKhop": 64,
+  "hangGia": 0,
+  "hangThieu": 4,
+  "hangThua": 0,
+  "banGiaCoDinh20": 0,
+  "_giay": "0.2"
+ },
+ "ky-nang": {
+  "kyNang": 301,
+  "phepSo": 7404,
+  "khop": "99.8%",
+  "capKhop": "99.8%",
+  "phaiKhop": "100.0%",
+  "loiLua": 0,
+  "_giay": "0.9"
+ },
+ "chien-dau": {
+  "phepSo": 173,
+  "khop": "100.0%",
+  "caThu": "25/25",
+  "_giay": "0.1"
+ },
+ "npc": {
+  "scriptThoai": 86,
+  "coTep": 86,
+  "dongThoai": 456,
+  "dongKhop": "22.6%",
+  "npcBanDo": 143,
+  "npcCoScript": 143,
+  "scriptCoMayChu": "99.3%",
+  "npcThem": 6,
+  "_giay": "0.7"
+ },
+ "tinh-nang": {
+  "hoiSinh": "239/239",
+  "hoiSinhThuaWeb": 3,
+  "phu_mang8": "25.0%",
+  "phu_mang9": "64.3%",
+  "phu_mang10": "66.7%",
+  "phu_mang11": "35.7%",
+  "timerTaskPC": 114,
+  "_giay": "0.1"
+ }
+}

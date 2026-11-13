@@ -1,0 +1,405 @@
+{
+ "format": "vl-dn-jx",
+ "built": "2026-11-11",
+ "note": "SPR của client PC (Spr\\Ui3\\登入界面) đổi sang PNG, nhiều khung xếp ngang. Layout gốc: ui_ctc_v2\\UiNewLogin\\*.ini (nền 800x600)",
+ "files": {
+  "thongbao-khung": {
+   "w": 308,
+   "h": 282,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆界面_3_边框.spr"
+  },
+  "login-khung": {
+   "w": 308,
+   "h": 197,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆界面_6_边框.spr"
+  },
+  "taonv-thanh": {
+   "w": 800,
+   "h": 104,
+   "n": 1,
+   "ox": 0,
+   "oy": 496,
+   "from": "client PC Spr\\登入界面\\登陆界面_7_角色名.spr"
+  },
+  "tanthu-chon": {
+   "w": 570,
+   "h": 423,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆界面_8_选择新手村.spr"
+  },
+  "chonnv-thanh": {
+   "w": 800,
+   "h": 104,
+   "n": 1,
+   "ox": 0,
+   "oy": 496,
+   "from": "client PC Spr\\登入界面\\登陆界面_9_长边框.spr"
+  },
+  "nv-phai": {
+   "w": 28,
+   "h": 28,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\人物选择向右.spr"
+  },
+  "nv-trai": {
+   "w": 28,
+   "h": 28,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\人物选择向左.spr"
+  },
+  "tip-quaylai": {
+   "w": 268,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆提示\\返回.spr"
+  },
+  "tip-nhapmk": {
+   "w": 282,
+   "h": 175,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆提示\\请输入游戏密码.spr"
+  },
+  "tip-huy": {
+   "w": 131,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆提示\\取消.spr"
+  },
+  "tip-dongy": {
+   "w": 131,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆提示\\确定.spr"
+  },
+  "tip-hethong": {
+   "w": 282,
+   "h": 175,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登陆提示\\系统提示.spr"
+  },
+  "login-tick": {
+   "w": 28,
+   "h": 20,
+   "n": 1,
+   "ox": 1,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入-填账号-锁定按钮\\登陆界面_6_对勾.spr"
+  },
+  "login-huy": {
+   "w": 144,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入-填账号-锁定按钮\\登陆界面_6_取消.spr"
+  },
+  "login-ok": {
+   "w": 144,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入-填账号-锁定按钮\\登陆界面_6_确定.spr"
+  },
+  "sv-huy2": {
+   "w": 140,
+   "h": 28,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入-选服务器－按钮\\登入-选服务器－取消2.spr"
+  },
+  "banquyen": {
+   "w": 800,
+   "h": 25,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_版权所有.spr"
+  },
+  "start-vien": {
+   "w": 269,
+   "h": 38,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_边框.spr"
+  },
+  "start-video": {
+   "w": 254,
+   "h": 22,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_播放录像.spr"
+  },
+  "start-batdau": {
+   "w": 254,
+   "h": 22,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_开始游戏.spr"
+  },
+  "start-thoat": {
+   "w": 254,
+   "h": 22,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_退出游戏.spr"
+  },
+  "start-tuychon": {
+   "w": 254,
+   "h": 22,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\登入开始游戏按钮\\登陆界面_2_系统选项.spr"
+  },
+  "tin-cam": {
+   "w": 64,
+   "h": 13,
+   "n": 11,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器网络状态按钮\\登陆界面_5_信号_橙.spr"
+  },
+  "tin-do": {
+   "w": 64,
+   "h": 13,
+   "n": 11,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器网络状态按钮\\登陆界面_5_信号_红.spr"
+  },
+  "tin-vang": {
+   "w": 64,
+   "h": 13,
+   "n": 11,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器网络状态按钮\\登陆界面_5_信号_黄.spr"
+  },
+  "tin-luc": {
+   "w": 64,
+   "h": 13,
+   "n": 11,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器网络状态按钮\\登陆界面_5_信号_绿.spr"
+  },
+  "sv-khung": {
+   "w": 574,
+   "h": 396,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器选择对话框\\大框架.spr"
+  },
+  "sv-dong": {
+   "w": 159,
+   "h": 17,
+   "n": 2,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器选择对话框\\空按钮_黑.spr"
+  },
+  "sv-huy-vang": {
+   "w": 276,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器选择对话框\\取消_黄色.spr"
+  },
+  "sv-ok-vang": {
+   "w": 278,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\服务器选择对话框\\确定_黄色.spr"
+  },
+  "ct-ok3": {
+   "w": 294,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\健康游戏公告按钮\\登陆界面_3_确定.spr"
+  },
+  "ct-ok2": {
+   "w": 278,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\健康游戏公告按钮\\登入-健康游戏公告－确定.spr"
+  },
+  "he-hoa": {
+   "w": 117,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_火.spr"
+  },
+  "he-kim": {
+   "w": 117,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_金.spr"
+  },
+  "he-moc": {
+   "w": 117,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_木.spr"
+  },
+  "taonv-huy": {
+   "w": 90,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_取消.spr"
+  },
+  "taonv-ok": {
+   "w": 90,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_确定.spr"
+  },
+  "he-thuy": {
+   "w": 117,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_水.spr"
+  },
+  "he-tho": {
+   "w": 117,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_土.spr"
+  },
+  "taonv-chon": {
+   "w": 167,
+   "h": 299,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\新建角色按钮\\登陆界面_7_选择人物.spr"
+  },
+  "chon8-huy": {
+   "w": 71,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_8_取消.spr"
+  },
+  "chon8-ok": {
+   "w": 71,
+   "h": 23,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_8_确定.spr"
+  },
+  "chonnv-huy": {
+   "w": 90,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_9_取消.spr"
+  },
+  "chonnv-ok": {
+   "w": 90,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_9_确定.spr"
+  },
+  "chonnv-xoa": {
+   "w": 119,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_9_删除角色.spr"
+  },
+  "chonnv-moi": {
+   "w": 119,
+   "h": 26,
+   "n": 3,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\选存档角色按钮\\登陆界面_9_新建角色.spr"
+  },
+  "cuon-xuong": {
+   "w": 13,
+   "h": 13,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\游戏提示框\\登陆界面_4_倒三角.spr"
+  },
+  "cuon-thanh": {
+   "w": 11,
+   "h": 27,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\游戏提示框\\登陆界面_4_滑动条.spr"
+  },
+  "cuon-len": {
+   "w": 13,
+   "h": 13,
+   "n": 1,
+   "ox": 0,
+   "oy": 0,
+   "from": "client PC Spr\\登入界面\\游戏提示框\\登陆界面_4_正三角.spr"
+  },
+  "login-khung-sach": {
+   "w": 308,
+   "h": 197,
+   "n": 1,
+   "from": "login-khung.png, xóa mục Phím Ảo + Đăng nhập ẩn (x 9..184, y 119..151) để chỗ đó hiện tên máy chủ"
+  }
+ }
+}

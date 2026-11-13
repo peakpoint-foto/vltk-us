@@ -1,0 +1,475 @@
+Dump of assembler code for function KNpc::DoDeath(int, int):
+   0x0809def0 <+0>:	push   %ebp
+   0x0809def1 <+1>:	mov    %esp,%ebp
+   0x0809def3 <+3>:	push   %edi
+   0x0809def4 <+4>:	push   %esi
+   0x0809def5 <+5>:	push   %ebx
+   0x0809def6 <+6>:	sub    $0x3c,%esp
+   0x0809def9 <+9>:	mov    0x10(%ebp),%edi
+   0x0809defc <+12>:	mov    0x8(%ebp),%esi
+   0x0809deff <+15>:	test   %edi,%edi
+   0x0809df01 <+17>:	jle    0x809df19 <KNpc::DoDeath(int, int)+41>
+   0x0809df03 <+19>:	imul   $0x1924,%edi,%eax
+   0x0809df09 <+25>:	add    0x8320a00,%eax
+   0x0809df0f <+31>:	cmpl   $0x2,0x24(%eax)
+   0x0809df13 <+35>:	je     0x809e288 <KNpc::DoDeath(int, int)+920>
+   0x0809df19 <+41>:	mov    0x1174(%esi),%ebx
+   0x0809df1f <+47>:	test   %ebx,%ebx
+   0x0809df21 <+49>:	js     0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809df27 <+55>:	cmpl   $0xa,0x214(%esi)
+   0x0809df2e <+62>:	je     0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809df34 <+68>:	mov    0x24(%esi),%eax
+   0x0809df37 <+71>:	cmp    $0x1,%eax
+   0x0809df3a <+74>:	je     0x809e2d0 <KNpc::DoDeath(int, int)+992>
+   0x0809df40 <+80>:	cmp    $0x2,%eax
+   0x0809df43 <+83>:	je     0x809e2b0 <KNpc::DoDeath(int, int)+960>
+   0x0809df49 <+89>:	movl   $0x0,-0x24(%ebp)
+   0x0809df50 <+96>:	mov    0x4(%esi),%eax
+   0x0809df53 <+99>:	mov    %eax,0x4(%esp)
+   0x0809df57 <+103>:	lea    0x17ac(%esi),%eax
+   0x0809df5d <+109>:	mov    %eax,(%esp)
+   0x0809df60 <+112>:	call   0x819d4a0 <KSkillAutoCast::AutoCast(int)>
+   0x0809df65 <+117>:	mov    0x1878(%esi),%eax
+   0x0809df6b <+123>:	test   %eax,%eax
+   0x0809df6d <+125>:	jle    0x809df77 <KNpc::DoDeath(int, int)+135>
+   0x0809df6f <+127>:	mov    %esi,(%esp)
+   0x0809df72 <+130>:	call   0x80947d0 <KNpc::ClearHideState()>
+   0x0809df77 <+135>:	cmpl   $0x12,0x214(%esi)
+   0x0809df7e <+142>:	je     0x809e414 <KNpc::DoDeath(int, int)+1316>
+   0x0809df84 <+148>:	movl   $0xa,0x214(%esi)
+   0x0809df8e <+158>:	mov    %esi,(%esp)
+   0x0809df91 <+161>:	call   0x8090cf0 <KNpc::ClearProcessAI()>
+   0x0809df96 <+166>:	mov    0x17e4(%esi),%eax
+   0x0809df9c <+172>:	lea    0x21c(%esi),%edx
+   0x0809dfa2 <+178>:	movl   $0x0,0x1828(%esi)
+   0x0809dfac <+188>:	test   %eax,%eax
+   0x0809dfae <+190>:	jle    0x809e3f8 <KNpc::DoDeath(int, int)+1288>
+   0x0809dfb4 <+196>:	mov    %eax,0x21c(%esi)
+   0x0809dfba <+202>:	mov    0x24(%esi),%eax
+   0x0809dfbd <+205>:	movl   $0x0,0x4(%edx)
+   0x0809dfc4 <+212>:	movl   $0x0,0x2c(%esi)
+   0x0809dfcb <+219>:	sub    $0x1,%eax
+   0x0809dfce <+222>:	cmp    $0x1,%eax
+   0x0809dfd1 <+225>:	jbe    0x809e3e2 <KNpc::DoDeath(int, int)+1266>
+   0x0809dfd7 <+231>:	imul   $0x1924,%edi,%edx
+   0x0809dfdd <+237>:	xor    %eax,%eax
+   0x0809dfdf <+239>:	lea    0x1638(%esi),%ebx
+   0x0809dfe5 <+245>:	mov    %edx,-0x20(%ebp)
+   0x0809dfe8 <+248>:	add    0x8320a00,%edx
+   0x0809dfee <+254>:	cmpl   $0x1,0x24(%edx)
+   0x0809dff2 <+258>:	jne    0x809e030 <KNpc::DoDeath(int, int)+320>
+   0x0809dff4 <+260>:	mov    0x17e0(%edx),%eax
+   0x0809dffa <+266>:	test   %eax,%eax
+   0x0809dffc <+268>:	jle    0x809e407 <KNpc::DoDeath(int, int)+1303>
+   0x0809e002 <+274>:	mov    %eax,0x4(%esp)
+   0x0809e006 <+278>:	mov    %ebx,(%esp)
+   0x0809e009 <+281>:	call   0x80b28c0 <KNpcDeathCalcExp::CalcExp(int)>
+   0x0809e00e <+286>:	mov    -0x20(%ebp),%edx
+   0x0809e011 <+289>:	add    0x8320a00,%edx
+   0x0809e017 <+295>:	cmpl   $0x1,0x24(%edx)
+   0x0809e01b <+299>:	jne    0x809e030 <KNpc::DoDeath(int, int)+320>
+   0x0809e01d <+301>:	mov    0x17e0(%edx),%edx
+   0x0809e023 <+307>:	test   %edx,%edx
+   0x0809e025 <+309>:	jle    0x809e030 <KNpc::DoDeath(int, int)+320>
+   0x0809e027 <+311>:	mov    %edx,0xc(%esp)
+   0x0809e02b <+315>:	jmp    0x809e038 <KNpc::DoDeath(int, int)+328>
+   0x0809e02d <+317>:	lea    0x0(%esi),%esi
+   0x0809e030 <+320>:	movl   $0x0,0xc(%esp)
+   0x0809e038 <+328>:	mov    %eax,0x8(%esp)
+   0x0809e03c <+332>:	mov    0xc(%ebp),%eax
+   0x0809e03f <+335>:	mov    %esi,(%esp)
+   0x0809e042 <+338>:	mov    %eax,0x4(%esp)
+   0x0809e046 <+342>:	call   0x8098140 <KNpc::DeathPunish(int, int, int)>
+   0x0809e04b <+347>:	mov    %ebx,(%esp)
+   0x0809e04e <+350>:	call   0x80b2870 <KNpcDeathCalcExp::Clear()>
+   0x0809e053 <+355>:	cmpl   $0x1,0x24(%esi)
+   0x0809e057 <+359>:	jne    0x809e090 <KNpc::DoDeath(int, int)+416>
+   0x0809e059 <+361>:	mov    0x17e0(%esi),%ecx
+   0x0809e05f <+367>:	mov    0x88a1a20,%eax
+   0x0809e064 <+372>:	imul   $0x28844,%ecx,%edx
+   0x0809e06a <+378>:	mov    0xe4(%edx,%eax,1),%eax
+   0x0809e071 <+385>:	test   %eax,%eax
+   0x0809e073 <+387>:	jne    0x809e0cc <KNpc::DoDeath(int, int)+476>
+   0x0809e075 <+389>:	mov    -0x24(%ebp),%eax
+   0x0809e078 <+392>:	test   %eax,%eax
+   0x0809e07a <+394>:	je     0x809e090 <KNpc::DoDeath(int, int)+416>
+   0x0809e07c <+396>:	mov    0x8320a00,%eax
+   0x0809e081 <+401>:	mov    -0x20(%ebp),%edx
+   0x0809e084 <+404>:	cmpl   $0x1,0x24(%edx,%eax,1)
+   0x0809e089 <+409>:	je     0x809e0cc <KNpc::DoDeath(int, int)+476>
+   0x0809e08b <+411>:	nop
+   0x0809e08c <+412>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0809e090 <+416>:	movb   $0x57,-0x11(%ebp)
+   0x0809e094 <+420>:	mov    (%esi),%eax
+   0x0809e096 <+422>:	mov    %eax,-0x10(%ebp)
+   0x0809e099 <+425>:	lea    -0x11(%ebp),%eax
+   0x0809e09c <+428>:	movl   $0x0,0x10(%esp)
+   0x0809e0a4 <+436>:	movl   $0x64,0xc(%esp)
+   0x0809e0ac <+444>:	movl   $0x5,0x8(%esp)
+   0x0809e0b4 <+452>:	mov    %eax,0x4(%esp)
+   0x0809e0b8 <+456>:	mov    %esi,(%esp)
+   0x0809e0bb <+459>:	call   0x8091490 <KNpc::SendDataToNearRegion(void*, unsigned long, int, int)>
+   0x0809e0c0 <+464>:	cmpl   $0x1,0x24(%esi)
+   0x0809e0c4 <+468>:	jne    0x809e112 <KNpc::DoDeath(int, int)+546>
+   0x0809e0c6 <+470>:	mov    0x17e0(%esi),%ecx
+   0x0809e0cc <+476>:	test   %ecx,%ecx
+   0x0809e0ce <+478>:	je     0x809e112 <KNpc::DoDeath(int, int)+546>
+   0x0809e0d0 <+480>:	imul   $0x28844,%ecx,%edx
+   0x0809e0d6 <+486>:	add    0x88a1a20,%edx
+   0x0809e0dc <+492>:	mov    0x25ca8(%edx),%eax
+   0x0809e0e2 <+498>:	test   %eax,%eax
+   0x0809e0e4 <+500>:	je     0x809e112 <KNpc::DoDeath(int, int)+546>
+   0x0809e0e6 <+502>:	mov    0x25cac(%edx),%eax
+   0x0809e0ec <+508>:	lea    (%eax,%eax,2),%eax
+   0x0809e0ef <+511>:	shl    $0x4,%eax
+   0x0809e0f2 <+514>:	mov    0x88aa64c(%eax),%eax
+   0x0809e0f8 <+520>:	test   %eax,%eax
+   0x0809e0fa <+522>:	je     0x809e112 <KNpc::DoDeath(int, int)+546>
+   0x0809e0fc <+524>:	mov    0x25cb0(%edx),%eax
+   0x0809e102 <+530>:	test   %eax,%eax
+   0x0809e104 <+532>:	jne    0x809e437 <KNpc::DoDeath(int, int)+1351>
+   0x0809e10a <+538>:	mov    %edx,(%esp)
+   0x0809e10d <+541>:	call   0x80c4850 <KPlayer::TeamAutoChangeCaption()>
+   0x0809e112 <+546>:	cmpl   $0x1,0x24(%esi)
+   0x0809e116 <+550>:	jne    0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809e11c <+556>:	cmpl   $0x4,0xc(%ebp)
+   0x0809e120 <+560>:	jne    0x809e168 <KNpc::DoDeath(int, int)+632>
+   0x0809e122 <+562>:	mov    %edi,0x14(%esp)
+   0x0809e126 <+566>:	movl   $0x825781a,0x10(%esp)
+   0x0809e12e <+574>:	movl   $0x0,0xc(%esp)
+   0x0809e136 <+582>:	movl   $0x824eaff,0x8(%esp)
+   0x0809e13e <+590>:	movl   $0x824eb16,0x4(%esp)
+   0x0809e146 <+598>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e150 <+608>:	add    0x88a1a20,%eax
+   0x0809e156 <+614>:	mov    %eax,(%esp)
+   0x0809e159 <+617>:	call   0x80c7760 <KPlayer::ExecuteScript(char const*, char const*, int, char const*, ...)>
+   0x0809e15e <+622>:	cmpl   $0x1,0x24(%esi)
+   0x0809e162 <+626>:	jne    0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809e168 <+632>:	imul   $0x28844,0x17e0(%esi),%edx
+   0x0809e172 <+642>:	add    0x88a1a20,%edx
+   0x0809e178 <+648>:	mov    0xe4(%edx),%eax
+   0x0809e17e <+654>:	test   %eax,%eax
+   0x0809e180 <+656>:	jne    0x809e360 <KNpc::DoDeath(int, int)+1136>
+   0x0809e186 <+662>:	mov    -0x24(%ebp),%ebx
+   0x0809e189 <+665>:	test   %ebx,%ebx
+   0x0809e18b <+667>:	je     0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809e191 <+673>:	mov    0x8320a00,%eax
+   0x0809e196 <+678>:	mov    -0x20(%ebp),%edx
+   0x0809e199 <+681>:	cmpl   $0x1,0x24(%edx,%eax,1)
+   0x0809e19e <+686>:	jne    0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809e1a4 <+692>:	mov    %esi,(%esp)
+   0x0809e1a7 <+695>:	call   0x809dad0 <KNpc::OnDeathProcess()>
+   0x0809e1ac <+700>:	mov    0x18f0(%esi),%edx
+   0x0809e1b2 <+706>:	mov    0x18ec(%esi),%eax
+   0x0809e1b8 <+712>:	cmp    %edx,%eax
+   0x0809e1ba <+714>:	jge    0x809e1be <KNpc::DoDeath(int, int)+718>
+   0x0809e1bc <+716>:	mov    %edx,%eax
+   0x0809e1be <+718>:	mov    %eax,0x117c(%esi)
+   0x0809e1c4 <+724>:	mov    0x18f8(%esi),%edx
+   0x0809e1ca <+730>:	mov    0x18f4(%esi),%eax
+   0x0809e1d0 <+736>:	cmp    %edx,%eax
+   0x0809e1d2 <+738>:	jge    0x809e1d6 <KNpc::DoDeath(int, int)+742>
+   0x0809e1d4 <+740>:	mov    %edx,%eax
+   0x0809e1d6 <+742>:	mov    %eax,0x118c(%esi)
+   0x0809e1dc <+748>:	mov    0x947939c,%ebx
+   0x0809e1e2 <+754>:	mov    0x1198(%esi),%eax
+   0x0809e1e8 <+760>:	mov    %eax,0x1194(%esi)
+   0x0809e1ee <+766>:	mov    %ebx,(%esp)
+   0x0809e1f1 <+769>:	call   0x804a3e8 <strlen@plt>
+   0x0809e1f6 <+774>:	mov    %ebx,0xc(%esp)
+   0x0809e1fa <+778>:	mov    %eax,0x10(%esp)
+   0x0809e1fe <+782>:	mov    0x9479864,%eax
+   0x0809e203 <+787>:	mov    %eax,0x8(%esp)
+   0x0809e207 <+791>:	mov    0x17e0(%esi),%eax
+   0x0809e20d <+797>:	movl   $0x1,(%esp)
+   0x0809e214 <+804>:	mov    %eax,0x4(%esp)
+   0x0809e218 <+808>:	call   0x81df070 <KPlayerChat::SendSystemInfo(int, int, char const*, char const*, int)>
+   0x0809e21d <+813>:	movl   $0x0,0x8(%esp)
+   0x0809e225 <+821>:	movl   $0x2,0x4(%esp)
+   0x0809e22d <+829>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e237 <+839>:	add    0x88a1a20,%eax
+   0x0809e23d <+845>:	mov    %eax,(%esp)
+   0x0809e240 <+848>:	call   0x80c7890 <KPlayer::Revive(int, int)>
+   0x0809e245 <+853>:	movl   $0x82498fa,0x10(%esp)
+   0x0809e24d <+861>:	movl   $0x0,0xc(%esp)
+   0x0809e255 <+869>:	movl   $0x82657e5,0x8(%esp)
+   0x0809e25d <+877>:	movl   $0x824ed58,0x4(%esp)
+   0x0809e265 <+885>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e26f <+895>:	add    0x88a1a20,%eax
+   0x0809e275 <+901>:	mov    %eax,(%esp)
+   0x0809e278 <+904>:	call   0x80c7760 <KPlayer::ExecuteScript(char const*, char const*, int, char const*, ...)>
+   0x0809e27d <+909>:	lea    0x0(%esi),%esi
+   0x0809e280 <+912>:	add    $0x3c,%esp
+   0x0809e283 <+915>:	pop    %ebx
+   0x0809e284 <+916>:	pop    %esi
+   0x0809e285 <+917>:	pop    %edi
+   0x0809e286 <+918>:	pop    %ebp
+   0x0809e287 <+919>:	ret
+   0x0809e288 <+920>:	mov    0x15ac(%eax),%eax
+   0x0809e28e <+926>:	test   %eax,%eax
+   0x0809e290 <+928>:	je     0x809df19 <KNpc::DoDeath(int, int)+41>
+   0x0809e296 <+934>:	mov    0x8(%eax),%eax
+   0x0809e299 <+937>:	test   %eax,%eax
+   0x0809e29b <+939>:	je     0x809df19 <KNpc::DoDeath(int, int)+41>
+   0x0809e2a1 <+945>:	mov    0x20404(%eax),%edi
+   0x0809e2a7 <+951>:	jmp    0x809df19 <KNpc::DoDeath(int, int)+41>
+   0x0809e2ac <+956>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0809e2b0 <+960>:	mov    0x15a0(%esi),%edx
+   0x0809e2b6 <+966>:	test   %edx,%edx
+   0x0809e2b8 <+968>:	jne    0x809df49 <KNpc::DoDeath(int, int)+89>
+   0x0809e2be <+974>:	movl   $0x1,0x117c(%esi)
+   0x0809e2c8 <+984>:	add    $0x3c,%esp
+   0x0809e2cb <+987>:	pop    %ebx
+   0x0809e2cc <+988>:	pop    %esi
+   0x0809e2cd <+989>:	pop    %edi
+   0x0809e2ce <+990>:	pop    %ebp
+   0x0809e2cf <+991>:	ret
+   0x0809e2d0 <+992>:	movl   $0xb,0x4(%esp)
+   0x0809e2d8 <+1000>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e2e2 <+1010>:	add    0x88a1a20,%eax
+   0x0809e2e8 <+1016>:	mov    %eax,(%esp)
+   0x0809e2eb <+1019>:	call   0x80c2f40 <KPlayer::RegisterProcessEvent(int)>
+   0x0809e2f0 <+1024>:	mov    0x15a0(%esi),%ecx
+   0x0809e2f6 <+1030>:	test   %ecx,%ecx
+   0x0809e2f8 <+1032>:	je     0x809e2be <KNpc::DoDeath(int, int)+974>
+   0x0809e2fa <+1034>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e304 <+1044>:	add    0x88a1a20,%eax
+   0x0809e30a <+1050>:	mov    %eax,(%esp)
+   0x0809e30d <+1053>:	call   0x80c2870 <KPlayer::CancelTrade()>
+   0x0809e312 <+1058>:	mov    0x9467b00,%eax
+   0x0809e317 <+1063>:	mov    %eax,0x4(%esp)
+   0x0809e31b <+1067>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e325 <+1077>:	add    0x88a1a20,%eax
+   0x0809e32b <+1083>:	mov    %eax,(%esp)
+   0x0809e32e <+1086>:	call   0x80c1f10 <KPlayer::SetLastNetOperationTime(int)>
+   0x0809e333 <+1091>:	mov    %esi,(%esp)
+   0x0809e336 <+1094>:	call   0x80b26c0 <KNpc::CmdListClear()>
+   0x0809e33b <+1099>:	mov    0x88a1a20,%eax
+   0x0809e340 <+1104>:	imul   $0x28844,0x17e0(%esi),%edx
+   0x0809e34a <+1114>:	mov    0x20384(%edx,%eax,1),%edx
+   0x0809e351 <+1121>:	mov    %edx,-0x24(%ebp)
+   0x0809e354 <+1124>:	jmp    0x809df50 <KNpc::DoDeath(int, int)+96>
+   0x0809e359 <+1129>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0809e360 <+1136>:	mov    -0x24(%ebp),%ecx
+   0x0809e363 <+1139>:	test   %ecx,%ecx
+   0x0809e365 <+1141>:	jne    0x809e1a4 <KNpc::DoDeath(int, int)+692>
+   0x0809e36b <+1147>:	test   %eax,%eax
+   0x0809e36d <+1149>:	jle    0x809e378 <KNpc::DoDeath(int, int)+1160>
+   0x0809e36f <+1151>:	sub    $0x1,%eax
+   0x0809e372 <+1154>:	mov    %eax,0xe4(%edx)
+   0x0809e378 <+1160>:	mov    %esi,(%esp)
+   0x0809e37b <+1163>:	call   0x809dad0 <KNpc::OnDeathProcess()>
+   0x0809e380 <+1168>:	mov    0x947939c,%ebx
+   0x0809e386 <+1174>:	mov    %ebx,(%esp)
+   0x0809e389 <+1177>:	call   0x804a3e8 <strlen@plt>
+   0x0809e38e <+1182>:	mov    %ebx,0xc(%esp)
+   0x0809e392 <+1186>:	mov    %eax,0x10(%esp)
+   0x0809e396 <+1190>:	mov    0x9479864,%eax
+   0x0809e39b <+1195>:	mov    %eax,0x8(%esp)
+   0x0809e39f <+1199>:	mov    0x17e0(%esi),%eax
+   0x0809e3a5 <+1205>:	movl   $0x1,(%esp)
+   0x0809e3ac <+1212>:	mov    %eax,0x4(%esp)
+   0x0809e3b0 <+1216>:	call   0x81df070 <KPlayerChat::SendSystemInfo(int, int, char const*, char const*, int)>
+   0x0809e3b5 <+1221>:	movl   $0x0,0x8(%esp)
+   0x0809e3bd <+1229>:	movl   $0x0,0x4(%esp)
+   0x0809e3c5 <+1237>:	imul   $0x28844,0x17e0(%esi),%eax
+   0x0809e3cf <+1247>:	add    0x88a1a20,%eax
+   0x0809e3d5 <+1253>:	mov    %eax,(%esp)
+   0x0809e3d8 <+1256>:	call   0x80c7890 <KPlayer::Revive(int, int)>
+   0x0809e3dd <+1261>:	jmp    0x809e280 <KNpc::DoDeath(int, int)+912>
+   0x0809e3e2 <+1266>:	imul   $0x1924,%edi,%eax
+   0x0809e3e8 <+1272>:	lea    0x1638(%esi),%ebx
+   0x0809e3ee <+1278>:	mov    %eax,-0x20(%ebp)
+   0x0809e3f1 <+1281>:	xor    %eax,%eax
+   0x0809e3f3 <+1283>:	jmp    0x809e00e <KNpc::DoDeath(int, int)+286>
+   0x0809e3f8 <+1288>:	movl   $0x1,0x21c(%esi)
+   0x0809e402 <+1298>:	jmp    0x809dfba <KNpc::DoDeath(int, int)+202>
+   0x0809e407 <+1303>:	xor    %eax,%eax
+   0x0809e409 <+1305>:	lea    0x1638(%esi),%ebx
+   0x0809e40f <+1311>:	jmp    0x809e01d <KNpc::DoDeath(int, int)+301>
+   0x0809e414 <+1316>:	mov    %esi,(%esp)
+   0x0809e417 <+1319>:	call   0x8090d40 <KNpc::SetProcessAI()>
+   0x0809e41c <+1324>:	mov    0x1400(%esi),%eax
+   0x0809e422 <+1330>:	sub    %eax,0x1270(%esi)
+   0x0809e428 <+1336>:	movl   $0x0,0x1400(%esi)
+   0x0809e432 <+1346>:	jmp    0x809df84 <KNpc::DoDeath(int, int)+148>
+   0x0809e437 <+1351>:	movb   $0x53,-0x19(%ebp)
+   0x0809e43b <+1355>:	lea    -0x19(%ebp),%eax
+   0x0809e43e <+1358>:	movw   $0x7,-0x18(%ebp)
+   0x0809e444 <+1364>:	movb   $0x6,-0x16(%ebp)
+   0x0809e448 <+1368>:	movl   $0x0,-0x15(%ebp)
+   0x0809e44f <+1375>:	mov    %eax,0x4(%esp)
+   0x0809e453 <+1379>:	mov    %edx,(%esp)
+   0x0809e456 <+1382>:	call   0x80d2580 <KPlayer::LeaveTeam(C2S_APPLY_LEAVE_TEAM*)>
+   0x0809e45b <+1387>:	jmp    0x809e112 <KNpc::DoDeath(int, int)+546>
+End of assembler dump.
+Dump of assembler code for function KNpc::ClearStateSkillEffect(int, int, int, int):
+   0x0809cdd0 <+0>:	push   %ebp
+   0x0809cdd1 <+1>:	mov    %esp,%ebp
+   0x0809cdd3 <+3>:	push   %edi
+   0x0809cdd4 <+4>:	push   %esi
+   0x0809cdd5 <+5>:	push   %ebx
+   0x0809cdd6 <+6>:	sub    $0x17c,%esp
+   0x0809cddc <+12>:	mov    0x8(%ebp),%edx
+   0x0809cddf <+15>:	mov    0x224(%edx),%eax
+   0x0809cde5 <+21>:	test   %eax,%eax
+   0x0809cde7 <+23>:	je     0x809cfef <KNpc::ClearStateSkillEffect(int, int, int, int)+543>
+   0x0809cded <+29>:	mov    %eax,%edi
+   0x0809cdef <+31>:	mov    0xc(%ebp),%eax
+   0x0809cdf2 <+34>:	lea    0x4(%ebp),%ecx
+   0x0809cdf5 <+37>:	mov    %ecx,-0x178(%ebp)
+   0x0809cdfb <+43>:	test   %eax,%eax
+   0x0809cdfd <+45>:	mov    0x4(%edi),%eax
+   0x0809ce00 <+48>:	sete   -0x171(%ebp)
+   0x0809ce07 <+55>:	xor    %esi,%esi
+   0x0809ce09 <+57>:	cmpl   $0xffffffff,0x18(%edi)
+   0x0809ce0d <+61>:	mov    %eax,-0x170(%ebp)
+   0x0809ce13 <+67>:	je     0x809cfca <KNpc::ClearStateSkillEffect(int, int, int, int)+506>
+   0x0809ce19 <+73>:	mov    0x18(%ebp),%eax
+   0x0809ce1c <+76>:	test   %eax,%eax
+   0x0809ce1e <+78>:	je     0x809ce2d <KNpc::ClearStateSkillEffect(int, int, int, int)+93>
+   0x0809ce20 <+80>:	cmpl   $0x1,0x16c(%edi)
+   0x0809ce27 <+87>:	je     0x809cfa7 <KNpc::ClearStateSkillEffect(int, int, int, int)+471>
+   0x0809ce2d <+93>:	mov    0x14(%ebp),%eax
+   0x0809ce30 <+96>:	test   %eax,%eax
+   0x0809ce32 <+98>:	je     0x809ce73 <KNpc::ClearStateSkillEffect(int, int, int, int)+163>
+   0x0809ce34 <+100>:	mov    0x10(%edi),%edx
+   0x0809ce37 <+103>:	mov    0x14(%edi),%ecx
+   0x0809ce3a <+106>:	lea    -0x1(%edx),%eax
+   0x0809ce3d <+109>:	cmp    $0x7ce,%eax
+   0x0809ce42 <+114>:	ja     0x809ce73 <KNpc::ClearStateSkillEffect(int, int, int, int)+163>
+   0x0809ce44 <+116>:	test   %ecx,%ecx
+   0x0809ce46 <+118>:	jle    0x809ce73 <KNpc::ClearStateSkillEffect(int, int, int, int)+163>
+   0x0809ce48 <+120>:	cmp    $0x3f,%ecx
+   0x0809ce4b <+123>:	jg     0x809ce73 <KNpc::ClearStateSkillEffect(int, int, int, int)+163>
+   0x0809ce4d <+125>:	mov    %edx,%eax
+   0x0809ce4f <+127>:	shl    $0x6,%eax
+   0x0809ce52 <+130>:	add    %ecx,%eax
+   0x0809ce54 <+132>:	mov    0x89460dc(,%eax,4),%ebx
+   0x0809ce5b <+139>:	test   %ebx,%ebx
+   0x0809ce5d <+141>:	je     0x809d033 <KNpc::ClearStateSkillEffect(int, int, int, int)+611>
+   0x0809ce63 <+147>:	mov    (%ebx),%eax
+   0x0809ce65 <+149>:	mov    %ebx,(%esp)
+   0x0809ce68 <+152>:	call   *0x2c(%eax)
+   0x0809ce6b <+155>:	test   %eax,%eax
+   0x0809ce6d <+157>:	je     0x809cfa7 <KNpc::ClearStateSkillEffect(int, int, int, int)+471>
+   0x0809ce73 <+163>:	mov    0x18(%edi),%eax
+   0x0809ce76 <+166>:	test   %eax,%eax
+   0x0809ce78 <+168>:	jle    0x809cffa <KNpc::ClearStateSkillEffect(int, int, int, int)+554>
+   0x0809ce7e <+174>:	xor    %esi,%esi
+   0x0809ce80 <+176>:	lea    0x20(%edi),%ebx
+   0x0809ce83 <+179>:	jmp    0x809ce90 <KNpc::ClearStateSkillEffect(int, int, int, int)+192>
+   0x0809ce85 <+181>:	add    $0x1,%esi
+   0x0809ce88 <+184>:	add    $0x10,%ebx
+   0x0809ce8b <+187>:	cmp    $0x14,%esi
+   0x0809ce8e <+190>:	je     0x809cec9 <KNpc::ClearStateSkillEffect(int, int, int, int)+249>
+   0x0809ce90 <+192>:	mov    %esi,%eax
+   0x0809ce92 <+194>:	shl    $0x4,%eax
+   0x0809ce95 <+197>:	mov    0x24(%eax,%edi,1),%eax
+   0x0809ce99 <+201>:	test   %eax,%eax
+   0x0809ce9b <+203>:	je     0x809ce85 <KNpc::ClearStateSkillEffect(int, int, int, int)+181>
+   0x0809ce9d <+205>:	mov    0x8(%ebp),%edx
+   0x0809cea0 <+208>:	lea    0x4(%ebx),%eax
+   0x0809cea3 <+211>:	add    $0x1,%esi
+   0x0809cea6 <+214>:	movl   $0x1,0xc(%esp)
+   0x0809ceae <+222>:	add    $0x10,%ebx
+   0x0809ceb1 <+225>:	mov    %eax,0x8(%esp)
+   0x0809ceb5 <+229>:	mov    0x4(%edx),%eax
+   0x0809ceb8 <+232>:	mov    %edx,(%esp)
+   0x0809cebb <+235>:	mov    %eax,0x4(%esp)
+   0x0809cebf <+239>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x0809cec4 <+244>:	cmp    $0x14,%esi
+   0x0809cec7 <+247>:	jne    0x809ce90 <KNpc::ClearStateSkillEffect(int, int, int, int)+192>
+   0x0809cec9 <+249>:	mov    0x10(%ebp),%ebx
+   0x0809cecc <+252>:	test   %ebx,%ebx
+   0x0809cece <+254>:	je     0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809ced4 <+260>:	mov    0x8(%ebp),%ecx
+   0x0809ced7 <+263>:	mov    0x24(%ecx),%edx
+   0x0809ceda <+266>:	cmp    $0x1,%edx
+   0x0809cedd <+269>:	je     0x809cee8 <KNpc::ClearStateSkillEffect(int, int, int, int)+280>
+   0x0809cedf <+271>:	cmp    $0x2,%edx
+   0x0809cee2 <+274>:	jne    0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809cee8 <+280>:	lea    -0x13c(%ebp),%eax
+   0x0809ceee <+286>:	xchg   %ax,%ax
+   0x0809cef0 <+288>:	movl   $0x0,-0x10(%eax)
+   0x0809cef7 <+295>:	movl   $0x0,-0x4(%eax)
+   0x0809cefe <+302>:	movl   $0x0,-0x8(%eax)
+   0x0809cf05 <+309>:	movl   $0x0,-0xc(%eax)
+   0x0809cf0c <+316>:	add    $0x10,%eax
+   0x0809cf0f <+319>:	cmp    -0x178(%ebp),%eax
+   0x0809cf15 <+325>:	jne    0x809cef0 <KNpc::ClearStateSkillEffect(int, int, int, int)+288>
+   0x0809cf17 <+327>:	mov    0x8(%ebp),%ecx
+   0x0809cf1a <+330>:	cmp    $0x1,%edx
+   0x0809cf1d <+333>:	movb   $0x87,-0x160(%ebp)
+   0x0809cf24 <+340>:	movw   $0x13,-0x15f(%ebp)
+   0x0809cf2d <+349>:	mov    (%ecx),%eax
+   0x0809cf2f <+351>:	mov    %eax,-0x15d(%ebp)
+   0x0809cf35 <+357>:	mov    0x10(%edi),%eax
+   0x0809cf38 <+360>:	movl   $0x3f,-0x155(%ebp)
+   0x0809cf42 <+370>:	movl   $0x0,-0x151(%ebp)
+   0x0809cf4c <+380>:	movb   $0x0,-0x14d(%ebp)
+   0x0809cf53 <+387>:	mov    %eax,-0x159(%ebp)
+   0x0809cf59 <+393>:	je     0x809d004 <KNpc::ClearStateSkillEffect(int, int, int, int)+564>
+   0x0809cf5f <+399>:	cmp    $0x2,%edx
+   0x0809cf62 <+402>:	jne    0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809cf64 <+404>:	mov    0x8(%ebp),%edx
+   0x0809cf67 <+407>:	mov    0x15ac(%edx),%eax
+   0x0809cf6d <+413>:	test   %eax,%eax
+   0x0809cf6f <+415>:	je     0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809cf71 <+417>:	mov    0x8(%eax),%eax
+   0x0809cf74 <+420>:	test   %eax,%eax
+   0x0809cf76 <+422>:	je     0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809cf78 <+424>:	lea    -0x160(%ebp),%ecx
+   0x0809cf7e <+430>:	movl   $0x14,0x8(%esp)
+   0x0809cf86 <+438>:	mov    %ecx,0x4(%esp)
+   0x0809cf8a <+442>:	mov    %eax,(%esp)
+   0x0809cf8d <+445>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x0809cf92 <+450>:	mov    %edi,(%esp)
+   0x0809cf95 <+453>:	mov    $0x1,%esi
+   0x0809cf9a <+458>:	call   0x821ec90 <KNode::Remove()>
+   0x0809cf9f <+463>:	mov    (%edi),%eax
+   0x0809cfa1 <+465>:	mov    %edi,(%esp)
+   0x0809cfa4 <+468>:	call   *0x4(%eax)
+   0x0809cfa7 <+471>:	mov    -0x170(%ebp),%ecx
+   0x0809cfad <+477>:	test   %ecx,%ecx
+   0x0809cfaf <+479>:	je     0x809cfe1 <KNpc::ClearStateSkillEffect(int, int, int, int)+529>
+   0x0809cfb1 <+481>:	mov    -0x170(%ebp),%edi
+   0x0809cfb7 <+487>:	mov    0x4(%edi),%eax
+   0x0809cfba <+490>:	cmpl   $0xffffffff,0x18(%edi)
+   0x0809cfbe <+494>:	mov    %eax,-0x170(%ebp)
+   0x0809cfc4 <+500>:	jne    0x809ce19 <KNpc::ClearStateSkillEffect(int, int, int, int)+73>
+   0x0809cfca <+506>:	cmpb   $0x0,-0x171(%ebp)
+   0x0809cfd1 <+513>:	je     0x809ce19 <KNpc::ClearStateSkillEffect(int, int, int, int)+73>
+   0x0809cfd7 <+519>:	mov    -0x170(%ebp),%ecx
+   0x0809cfdd <+525>:	test   %ecx,%ecx
+   0x0809cfdf <+527>:	jne    0x809cfb1 <KNpc::ClearStateSkillEffect(int, int, int, int)+481>
+   0x0809cfe1 <+529>:	test   %esi,%esi
+   0x0809cfe3 <+531>:	je     0x809cfef <KNpc::ClearStateSkillEffect(int, int, int, int)+543>
+   0x0809cfe5 <+533>:	mov    0x8(%ebp),%eax
+   0x0809cfe8 <+536>:	movl   $0x2,0x3c(%eax)
+   0x0809cfef <+543>:	add    $0x17c,%esp
+   0x0809cff5 <+549>:	pop    %ebx
+   0x0809cff6 <+550>:	pop    %esi
+   0x0809cff7 <+551>:	pop    %edi
+   0x0809cff8 <+552>:	pop    %ebp
+   0x0809cff9 <+553>:	ret
+   0x0809cffa <+554>:	add    $0x1,%eax
+   0x0809cffd <+557>:	jne    0x809cfa7 <KNpc::ClearStateSkillEffect(int, int, int, int)+471>
+   0x0809cfff <+559>:	jmp    0x809ce7e <KNpc::ClearStateSkillEffect(int, int, int, int)+174>
+   0x0809d004 <+564>:	lea    -0x160(%ebp),%eax
+   0x0809d00a <+570>:	movl   $0x14,0x8(%esp)
+   0x0809d012 <+578>:	mov    %eax,0x4(%esp)
+   0x0809d016 <+582>:	imul   $0x28844,0x17e0(%ecx),%eax
+   0x0809d020 <+592>:	add    0x88a1a20,%eax
+   0x0809d026 <+598>:	mov    %eax,(%esp)
+   0x0809d029 <+601>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x0809d02e <+606>:	jmp    0x809cf92 <KNpc::ClearStateSkillEffect(int, int, int, int)+450>
+   0x0809d033 <+611>:	mov    %ecx,0x8(%esp)
+   0x0809d037 <+615>:	mov    %edx,0x4(%esp)
+   0x0809d03b <+619>:	movl   $0x88bb720,(%esp)
+   0x0809d042 <+626>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x0809d047 <+631>:	test   %eax,%eax
+   0x0809d049 <+633>:	mov    %eax,%ebx
+   0x0809d04b <+635>:	jne    0x809ce63 <KNpc::ClearStateSkillEffect(int, int, int, int)+147>
+   0x0809d051 <+641>:	jmp    0x809ce73 <KNpc::ClearStateSkillEffect(int, int, int, int)+163>
+End of assembler dump.

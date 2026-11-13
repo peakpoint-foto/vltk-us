@@ -2759,7 +2759,8 @@ function trangThaiHud() {
   ttAt = performance.now();
   const T = P.trangThai.ds, L = [], co = new Set(), them = (k, t) => { const e = T[k]; if (e && !co.has(k)) { co.add(k); L.push({ img: e[2], t, n: e[0], d: e[1], xau: e[3] }); } };
   const lucky = npcLuckView(hero);
-  if (lucky && T[67]) L.push({ img: T[67][2], t: lucky.remaining, n: "Thiên Sơn Bảo Lộ", d: `May mắn +${lucky.value}; thời hạn tính theo giờ online.`, xau: 0 });
+  const luckyIcon = ItemDB.item("ms:72")?.ic;
+  if (lucky && luckyIcon) L.push({ img: "../web/icon/" + luckyIcon, t: lucky.remaining, n: "Thiên Sơn Bảo Lộ", d: `May mắn +${lucky.value}; thời hạn tính theo giờ online.`, xau: 0 });
   const au = hero.oChieu && hero.oChieu.phai, a = au && world.skLv(au) > 0 && P.skillDb[au];
   if (a && a.aura && !a.target.enemy) { them(iconVong(au), null); for (const [id] of auraGhep(a, world.skLv(au), hero.skills || {})) them(iconVong(id), null); }
   for (const id of world.vongHan ? world.vongHan.keys() : []) them(iconVong(id), null); // v�ng vừa ����i / xoay (Nga My) c�n t�c dụng ��� World.vongCapNhat

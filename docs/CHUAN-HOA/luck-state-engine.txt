@@ -1,0 +1,377 @@
+Dump of assembler code for function LuaAddSkillState(lua_State*):
+   0x08144f00 <+0>:	push   %ebp
+   0x08144f01 <+1>:	mov    %esp,%ebp
+   0x08144f03 <+3>:	sub    $0x58,%esp
+   0x08144f06 <+6>:	mov    %ebx,-0xc(%ebp)
+   0x08144f09 <+9>:	mov    0x8(%ebp),%ebx
+   0x08144f0c <+12>:	mov    %esi,-0x8(%ebp)
+   0x08144f0f <+15>:	mov    %edi,-0x4(%ebp)
+   0x08144f12 <+18>:	mov    %ebx,(%esp)
+   0x08144f15 <+21>:	call   0x822c420 <lua_gettop>
+   0x08144f1a <+26>:	cmp    $0x3,%eax
+   0x08144f1d <+29>:	mov    %eax,%esi
+   0x08144f1f <+31>:	jle    0x8145040 <LuaAddSkillState(lua_State*)+320>
+   0x08144f25 <+37>:	mov    %ebx,(%esp)
+   0x08144f28 <+40>:	call   0x811db20 <GetPlayerIndex(lua_State*)>
+   0x08144f2d <+45>:	test   %eax,%eax
+   0x08144f2f <+47>:	mov    %eax,%edi
+   0x08144f31 <+49>:	jle    0x8145040 <LuaAddSkillState(lua_State*)+320>
+   0x08144f37 <+55>:	movl   $0x1,0x4(%esp)
+   0x08144f3f <+63>:	mov    %ebx,(%esp)
+   0x08144f42 <+66>:	call   0x822d4f0 <lua_tonumber>
+   0x08144f47 <+71>:	movl   $0x2,0x4(%esp)
+   0x08144f4f <+79>:	mov    %ebx,(%esp)
+   0x08144f52 <+82>:	fstpl  -0x40(%ebp)
+   0x08144f55 <+85>:	call   0x822d4f0 <lua_tonumber>
+   0x08144f5a <+90>:	movl   $0x3,0x4(%esp)
+   0x08144f62 <+98>:	mov    %ebx,(%esp)
+   0x08144f65 <+101>:	fstpl  -0x38(%ebp)
+   0x08144f68 <+104>:	call   0x822d4f0 <lua_tonumber>
+   0x08144f6d <+109>:	movl   $0x4,0x4(%esp)
+   0x08144f75 <+117>:	mov    %ebx,(%esp)
+   0x08144f78 <+120>:	fstpl  -0x30(%ebp)
+   0x08144f7b <+123>:	call   0x822d4f0 <lua_tonumber>
+   0x08144f80 <+128>:	xor    %edx,%edx
+   0x08144f82 <+130>:	cmp    $0x4,%esi
+   0x08144f85 <+133>:	fstpl  -0x28(%ebp)
+   0x08144f88 <+136>:	je     0x8145070 <LuaAddSkillState(lua_State*)+368>
+   0x08144f8e <+142>:	movl   $0x5,0x4(%esp)
+   0x08144f96 <+150>:	mov    %ebx,(%esp)
+   0x08144f99 <+153>:	call   0x822d4f0 <lua_tonumber>
+   0x08144f9e <+158>:	xor    %edx,%edx
+   0x08144fa0 <+160>:	fnstcw -0x12(%ebp)
+   0x08144fa3 <+163>:	movzwl -0x12(%ebp),%eax
+   0x08144fa7 <+167>:	mov    $0xc,%ah
+   0x08144fa9 <+169>:	mov    %ax,-0x14(%ebp)
+   0x08144fad <+173>:	fldcw  -0x14(%ebp)
+   0x08144fb0 <+176>:	fistpll -0x20(%ebp)
+   0x08144fb3 <+179>:	fldcw  -0x12(%ebp)
+   0x08144fb6 <+182>:	mov    -0x20(%ebp),%eax
+   0x08144fb9 <+185>:	test   %eax,%eax
+   0x08144fbb <+187>:	setne  %dl
+   0x08144fbe <+190>:	fldl   -0x28(%ebp)
+   0x08144fc1 <+193>:	fldcw  -0x14(%ebp)
+   0x08144fc4 <+196>:	fistpll -0x20(%ebp)
+   0x08144fc7 <+199>:	fldcw  -0x12(%ebp)
+   0x08144fca <+202>:	mov    %edx,0x14(%esp)
+   0x08144fce <+206>:	mov    -0x20(%ebp),%eax
+   0x08144fd1 <+209>:	imul   $0x28844,%edi,%edx
+   0x08144fd7 <+215>:	fldl   -0x30(%ebp)
+   0x08144fda <+218>:	fldcw  -0x14(%ebp)
+   0x08144fdd <+221>:	fistpll -0x20(%ebp)
+   0x08144fe0 <+224>:	fldcw  -0x12(%ebp)
+   0x08144fe3 <+227>:	mov    %eax,0x10(%esp)
+   0x08144fe7 <+231>:	mov    -0x20(%ebp),%eax
+   0x08144fea <+234>:	fldl   -0x38(%ebp)
+   0x08144fed <+237>:	fldcw  -0x14(%ebp)
+   0x08144ff0 <+240>:	fistpll -0x20(%ebp)
+   0x08144ff3 <+243>:	fldcw  -0x12(%ebp)
+   0x08144ff6 <+246>:	mov    %eax,0xc(%esp)
+   0x08144ffa <+250>:	mov    -0x20(%ebp),%eax
+   0x08144ffd <+253>:	fldl   -0x40(%ebp)
+   0x08145000 <+256>:	fldcw  -0x14(%ebp)
+   0x08145003 <+259>:	fistpll -0x20(%ebp)
+   0x08145006 <+262>:	fldcw  -0x12(%ebp)
+   0x08145009 <+265>:	mov    %eax,0x8(%esp)
+   0x0814500d <+269>:	mov    -0x20(%ebp),%eax
+   0x08145010 <+272>:	mov    %eax,0x4(%esp)
+   0x08145014 <+276>:	mov    0x88a1a20,%eax
+   0x08145019 <+281>:	mov    0x20404(%edx,%eax,1),%eax
+   0x08145020 <+288>:	mov    %eax,(%esp)
+   0x08145023 <+291>:	call   0x8144980 <g_AddSkillState(int, int, int, int, int, int)>
+   0x08145028 <+296>:	push   %eax
+   0x08145029 <+297>:	fildl  (%esp)
+   0x0814502c <+300>:	add    $0x4,%esp
+   0x0814502f <+303>:	fstpl  0x4(%esp)
+   0x08145033 <+307>:	mov    %ebx,(%esp)
+   0x08145036 <+310>:	call   0x822cba0 <lua_pushnumber>
+   0x0814503b <+315>:	jmp    0x8145058 <LuaAddSkillState(lua_State*)+344>
+   0x0814503d <+317>:	lea    0x0(%esi),%esi
+   0x08145040 <+320>:	movl   $0x0,0x4(%esp)
+   0x08145048 <+328>:	movl   $0xbff00000,0x8(%esp)
+   0x08145050 <+336>:	mov    %ebx,(%esp)
+   0x08145053 <+339>:	call   0x822cba0 <lua_pushnumber>
+   0x08145058 <+344>:	mov    -0xc(%ebp),%ebx
+   0x0814505b <+347>:	mov    $0x1,%eax
+   0x08145060 <+352>:	mov    -0x8(%ebp),%esi
+   0x08145063 <+355>:	mov    -0x4(%ebp),%edi
+   0x08145066 <+358>:	mov    %ebp,%esp
+   0x08145068 <+360>:	pop    %ebp
+   0x08145069 <+361>:	ret
+   0x0814506a <+362>:	lea    0x0(%esi),%esi
+   0x08145070 <+368>:	fnstcw -0x12(%ebp)
+   0x08145073 <+371>:	movzwl -0x12(%ebp),%eax
+   0x08145077 <+375>:	mov    $0xc,%ah
+   0x08145079 <+377>:	mov    %ax,-0x14(%ebp)
+   0x0814507d <+381>:	jmp    0x8144fbe <LuaAddSkillState(lua_State*)+190>
+End of assembler dump.
+Dump of assembler code for function KPlayer::SavePlayerStateList(unsigned char*):
+   0x080d81c0 <+0>:	push   %ebp
+   0x080d81c1 <+1>:	mov    %esp,%ebp
+   0x080d81c3 <+3>:	push   %edi
+   0x080d81c4 <+4>:	push   %esi
+   0x080d81c5 <+5>:	push   %ebx
+   0x080d81c6 <+6>:	sub    $0x2c,%esp
+   0x080d81c9 <+9>:	mov    0x8(%ebp),%edx
+   0x080d81cc <+12>:	mov    0xc(%ebp),%eax
+   0x080d81cf <+15>:	movl   $0x0,-0x20(%ebp)
+   0x080d81d6 <+22>:	mov    0x20404(%edx),%ecx
+   0x080d81dc <+28>:	add    0x18f(%eax),%eax
+   0x080d81e2 <+34>:	imul   $0x1924,%ecx,%edx
+   0x080d81e8 <+40>:	mov    %eax,-0x1c(%ebp)
+   0x080d81eb <+43>:	mov    0x8320a00,%eax
+   0x080d81f0 <+48>:	mov    0x224(%edx,%eax,1),%eax
+   0x080d81f7 <+55>:	test   %eax,%eax
+   0x080d81f9 <+57>:	je     0x80d822b <KPlayer::SavePlayerStateList(unsigned char*)+107>
+   0x080d81fb <+59>:	nop
+   0x080d81fc <+60>:	lea    0x0(%esi,%eiz,1),%esi
+   0x080d8200 <+64>:	mov    %eax,%ecx
+   0x080d8202 <+66>:	movzbl 0x1c(%eax),%eax
+   0x080d8206 <+70>:	test   %al,%al
+   0x080d8208 <+72>:	je     0x80d821a <KPlayer::SavePlayerStateList(unsigned char*)+90>
+   0x080d820a <+74>:	cmp    $0x1,%al
+   0x080d820c <+76>:	je     0x80d84c4 <KPlayer::SavePlayerStateList(unsigned char*)+772>
+   0x080d8212 <+82>:	cmp    $0x2,%al
+   0x080d8214 <+84>:	je     0x80d851c <KPlayer::SavePlayerStateList(unsigned char*)+860>
+   0x080d821a <+90>:	mov    0x4(%ecx),%eax
+   0x080d821d <+93>:	test   %eax,%eax
+   0x080d821f <+95>:	nop
+   0x080d8220 <+96>:	jne    0x80d8200 <KPlayer::SavePlayerStateList(unsigned char*)+64>
+   0x080d8222 <+98>:	mov    0x8(%ebp),%eax
+   0x080d8225 <+101>:	mov    0x20404(%eax),%ecx
+   0x080d822b <+107>:	imul   $0x1924,%ecx,%eax
+   0x080d8231 <+113>:	add    0x8320a00,%eax
+   0x080d8237 <+119>:	mov    %eax,(%esp)
+   0x080d823a <+122>:	call   0x80908c0 <KNpc::IsFeatureChanged()>
+   0x080d823f <+127>:	test   %eax,%eax
+   0x080d8241 <+129>:	je     0x80d8307 <KPlayer::SavePlayerStateList(unsigned char*)+327>
+   0x080d8247 <+135>:	mov    0x8(%ebp),%ebx
+   0x080d824a <+138>:	mov    0x8320a00,%eax
+   0x080d824f <+143>:	imul   $0x1924,0x20404(%ebx),%edx
+   0x080d8259 <+153>:	mov    0x1424(%edx,%eax,1),%esi
+   0x080d8260 <+160>:	test   %esi,%esi
+   0x080d8262 <+162>:	jle    0x80d8307 <KPlayer::SavePlayerStateList(unsigned char*)+327>
+   0x080d8268 <+168>:	mov    -0x1c(%ebp),%eax
+   0x080d826b <+171>:	movb   $0x3,(%eax)
+   0x080d826e <+174>:	mov    %eax,%esi
+   0x080d8270 <+176>:	movb   $0x0,0x13(%eax)
+   0x080d8274 <+180>:	add    $0x1,%esi
+   0x080d8277 <+183>:	movl   $0x0,0x1(%eax)
+   0x080d827e <+190>:	movl   $0x0,0x5(%eax)
+   0x080d8285 <+197>:	movl   $0x0,0x9(%eax)
+   0x080d828c <+204>:	movl   $0x0,0xd(%eax)
+   0x080d8293 <+211>:	movw   $0x0,0x11(%eax)
+   0x080d8299 <+217>:	mov    -0x1c(%ebp),%edx
+   0x080d829c <+220>:	imul   $0x1924,0x20404(%ebx),%eax
+   0x080d82a6 <+230>:	add    0x8320a00,%eax
+   0x080d82ac <+236>:	lea    0x1418(%eax),%ebx
+   0x080d82b2 <+242>:	mov    0x1418(%eax),%eax
+   0x080d82b8 <+248>:	mov    %al,0x1(%edx)
+   0x080d82bb <+251>:	mov    0x4(%ebx),%eax
+   0x080d82be <+254>:	mov    %al,0x1(%esi)
+   0x080d82c1 <+257>:	mov    0x8(%ebx),%eax
+   0x080d82c4 <+260>:	mov    %al,0x2(%esi)
+   0x080d82c7 <+263>:	mov    0x8(%ebx),%eax
+   0x080d82ca <+266>:	test   %eax,%eax
+   0x080d82cc <+268>:	js     0x80d82dd <KPlayer::SavePlayerStateList(unsigned char*)+285>
+   0x080d82ce <+270>:	cmp    $0x1,%eax
+   0x080d82d1 <+273>:	jg     0x80d8558 <KPlayer::SavePlayerStateList(unsigned char*)+920>
+   0x080d82d7 <+279>:	mov    0xc(%ebx),%eax
+   0x080d82da <+282>:	mov    %eax,0x3(%esi)
+   0x080d82dd <+285>:	mov    0x10(%ebx),%eax
+   0x080d82e0 <+288>:	addl   $0x1,-0x20(%ebp)
+   0x080d82e4 <+292>:	addl   $0x21,-0x1c(%ebp)
+   0x080d82e8 <+296>:	mov    %eax,0x7(%esi)
+   0x080d82eb <+299>:	mov    0x14(%ebx),%eax
+   0x080d82ee <+302>:	mov    %ax,0xb(%esi)
+   0x080d82f2 <+306>:	mov    0x18(%ebx),%eax
+   0x080d82f5 <+309>:	mov    %ax,0xd(%esi)
+   0x080d82f9 <+313>:	mov    0x1c(%ebx),%eax
+   0x080d82fc <+316>:	mov    %ax,0xf(%esi)
+   0x080d8300 <+320>:	mov    0x20(%ebx),%eax
+   0x080d8303 <+323>:	mov    %ax,0x11(%esi)
+   0x080d8307 <+327>:	mov    0x8(%ebp),%edx
+   0x080d830a <+330>:	mov    0x8(%ebp),%ebx
+   0x080d830d <+333>:	add    $0x28150,%edx
+   0x080d8313 <+339>:	mov    %edx,-0x14(%ebp)
+   0x080d8316 <+342>:	mov    0x8(%ebp),%edx
+   0x080d8319 <+345>:	add    $0x28154,%ebx
+   0x080d831f <+351>:	mov    0x4(%ebx),%eax
+   0x080d8322 <+354>:	mov    %ebx,-0x10(%ebp)
+   0x080d8325 <+357>:	sub    0x28154(%edx),%eax
+   0x080d832b <+363>:	sar    $0x2,%eax
+   0x080d832e <+366>:	test   %eax,%eax
+   0x080d8330 <+368>:	jle    0x80d845e <KPlayer::SavePlayerStateList(unsigned char*)+670>
+   0x080d8336 <+374>:	mov    -0x1c(%ebp),%ebx
+   0x080d8339 <+377>:	xor    %eax,%eax
+   0x080d833b <+379>:	mov    $0x8,%ecx
+   0x080d8340 <+384>:	cld
+   0x080d8341 <+385>:	xor    %esi,%esi
+   0x080d8343 <+387>:	movb   $0x4,(%ebx)
+   0x080d8346 <+390>:	mov    -0x1c(%ebp),%ebx
+   0x080d8349 <+393>:	add    $0x1,%ebx
+   0x080d834c <+396>:	mov    %ebx,%edi
+   0x080d834e <+398>:	rep stos %eax,%es:(%edi)
+   0x080d8350 <+400>:	movl   $0x0,-0x18(%ebp)
+   0x080d8357 <+407>:	mov    -0x1c(%ebp),%eax
+   0x080d835a <+410>:	mov    -0x10(%ebp),%edx
+   0x080d835d <+413>:	movw   $0x0,0x1(%eax)
+   0x080d8363 <+419>:	mov    0x8(%ebp),%eax
+   0x080d8366 <+422>:	mov    0x4(%edx),%edx
+   0x080d8369 <+425>:	mov    0x28154(%eax),%eax
+   0x080d836f <+431>:	mov    %edx,-0x24(%ebp)
+   0x080d8372 <+434>:	mov    %eax,-0x28(%ebp)
+   0x080d8375 <+437>:	jmp    0x80d8395 <KPlayer::SavePlayerStateList(unsigned char*)+469>
+   0x080d8377 <+439>:	mov    -0x18(%ebp),%edx
+   0x080d837a <+442>:	xor    %eax,%eax
+   0x080d837c <+444>:	movw   $0xffff,0x6(%ebx,%edx,4)
+   0x080d8383 <+451>:	mov    -0x18(%ebp),%edx
+   0x080d8386 <+454>:	add    $0x1,%esi
+   0x080d8389 <+457>:	mov    %edi,-0x18(%ebp)
+   0x080d838c <+460>:	mov    %ax,0x4(%ebx,%edx,4)
+   0x080d8391 <+465>:	addw   $0x1,(%ebx)
+   0x080d8395 <+469>:	mov    -0x24(%ebp),%eax
+   0x080d8398 <+472>:	sub    -0x28(%ebp),%eax
+   0x080d839b <+475>:	sar    $0x2,%eax
+   0x080d839e <+478>:	cmp    %eax,%esi
+   0x080d83a0 <+480>:	jge    0x80d8456 <KPlayer::SavePlayerStateList(unsigned char*)+662>
+   0x080d83a6 <+486>:	test   %esi,%esi
+   0x080d83a8 <+488>:	jle    0x80d83d0 <KPlayer::SavePlayerStateList(unsigned char*)+528>
+   0x080d83aa <+490>:	mov    %esi,%eax
+   0x080d83ac <+492>:	mov    $0x92492493,%edx
+   0x080d83b1 <+497>:	imul   %edx
+   0x080d83b3 <+499>:	mov    %esi,%eax
+   0x080d83b5 <+501>:	sar    $0x1f,%eax
+   0x080d83b8 <+504>:	add    %esi,%edx
+   0x080d83ba <+506>:	sar    $0x2,%edx
+   0x080d83bd <+509>:	sub    %eax,%edx
+   0x080d83bf <+511>:	lea    0x0(,%edx,8),%eax
+   0x080d83c6 <+518>:	sub    %edx,%eax
+   0x080d83c8 <+520>:	mov    %esi,%edx
+   0x080d83ca <+522>:	sub    %eax,%edx
+   0x080d83cc <+524>:	mov    %edx,%eax
+   0x080d83ce <+526>:	je     0x80d8410 <KPlayer::SavePlayerStateList(unsigned char*)+592>
+   0x080d83d0 <+528>:	mov    -0x18(%ebp),%edi
+   0x080d83d3 <+531>:	add    $0x1,%edi
+   0x080d83d6 <+534>:	mov    -0x24(%ebp),%eax
+   0x080d83d9 <+537>:	sub    -0x28(%ebp),%eax
+   0x080d83dc <+540>:	sar    $0x2,%eax
+   0x080d83df <+543>:	cmp    %eax,%esi
+   0x080d83e1 <+545>:	jge    0x80d8377 <KPlayer::SavePlayerStateList(unsigned char*)+439>
+   0x080d83e3 <+547>:	mov    -0x14(%ebp),%eax
+   0x080d83e6 <+550>:	lea    0x0(,%esi,4),%ecx
+   0x080d83ed <+557>:	mov    0x4(%eax),%eax
+   0x080d83f0 <+560>:	movzwl (%eax,%ecx,1),%edx
+   0x080d83f4 <+564>:	mov    %eax,-0x30(%ebp)
+   0x080d83f7 <+567>:	mov    -0x18(%ebp),%eax
+   0x080d83fa <+570>:	mov    %dx,0x6(%ebx,%eax,4)
+   0x080d83ff <+575>:	mov    -0x30(%ebp),%edx
+   0x080d8402 <+578>:	movzwl 0x2(%edx,%ecx,1),%eax
+   0x080d8407 <+583>:	jmp    0x80d8383 <KPlayer::SavePlayerStateList(unsigned char*)+451>
+   0x080d840c <+588>:	lea    0x0(%esi,%eiz,1),%esi
+   0x080d8410 <+592>:	addl   $0x21,-0x1c(%ebp)
+   0x080d8414 <+596>:	mov    $0x8,%ecx
+   0x080d8419 <+601>:	mov    -0x1c(%ebp),%ebx
+   0x080d841c <+604>:	addl   $0x1,-0x20(%ebp)
+   0x080d8420 <+608>:	cld
+   0x080d8421 <+609>:	movb   $0x4,(%ebx)
+   0x080d8424 <+612>:	mov    -0x1c(%ebp),%ebx
+   0x080d8427 <+615>:	add    $0x1,%ebx
+   0x080d842a <+618>:	mov    %ebx,%edi
+   0x080d842c <+620>:	rep stos %eax,%es:(%edi)
+   0x080d842e <+622>:	mov    $0x1,%edi
+   0x080d8433 <+627>:	movl   $0x0,-0x18(%ebp)
+   0x080d843a <+634>:	mov    -0x1c(%ebp),%eax
+   0x080d843d <+637>:	mov    -0x10(%ebp),%edx
+   0x080d8440 <+640>:	movw   $0x0,0x1(%eax)
+   0x080d8446 <+646>:	mov    -0x10(%ebp),%eax
+   0x080d8449 <+649>:	mov    0x4(%edx),%edx
+   0x080d844c <+652>:	mov    (%eax),%eax
+   0x080d844e <+654>:	mov    %edx,-0x24(%ebp)
+   0x080d8451 <+657>:	mov    %eax,-0x28(%ebp)
+   0x080d8454 <+660>:	jmp    0x80d83d6 <KPlayer::SavePlayerStateList(unsigned char*)+534>
+   0x080d8456 <+662>:	addl   $0x1,-0x20(%ebp)
+   0x080d845a <+666>:	addl   $0x21,-0x1c(%ebp)
+   0x080d845e <+670>:	mov    0x8(%ebp),%eax
+   0x080d8461 <+673>:	mov    -0x1c(%ebp),%ebx
+   0x080d8464 <+676>:	add    $0x280cc,%eax
+   0x080d8469 <+681>:	mov    %ebx,0x4(%esp)
+   0x080d846d <+685>:	mov    %eax,(%esp)
+   0x080d8470 <+688>:	call   0x816ef50 <KPlayerTitle::SaveTitles(TDBStateData*)>
+   0x080d8475 <+693>:	mov    %eax,%ebx
+   0x080d8477 <+695>:	mov    %eax,%esi
+   0x080d8479 <+697>:	shl    $0x5,%ebx
+   0x080d847c <+700>:	add    %eax,%ebx
+   0x080d847e <+702>:	add    -0x1c(%ebp),%ebx
+   0x080d8481 <+705>:	movb   $0x7,(%ebx)
+   0x080d8484 <+708>:	mov    0x8(%ebp),%eax
+   0x080d8487 <+711>:	add    $0x1,%ebx
+   0x080d848a <+714>:	mov    %ebx,0x4(%esp)
+   0x080d848e <+718>:	add    $0x28164,%eax
+   0x080d8493 <+723>:	mov    %eax,(%esp)
+   0x080d8496 <+726>:	call   0x81785d0 <KPlayerPartnerCtrl::Save(TPlayerPartnerData*)>
+   0x080d849b <+731>:	mov    -0x20(%ebp),%edx
+   0x080d849e <+734>:	add    0x1(%ebx),%ebx
+   0x080d84a1 <+737>:	lea    0x1(%edx,%esi,1),%eax
+   0x080d84a5 <+741>:	mov    0xc(%ebp),%edx
+   0x080d84a8 <+744>:	sub    %edx,%ebx
+   0x080d84aa <+746>:	mov    %ax,0x17d(%edx)
+   0x080d84b1 <+753>:	mov    $0x1,%eax
+   0x080d84b6 <+758>:	mov    %ebx,0x193(%edx)
+   0x080d84bc <+764>:	add    $0x2c,%esp
+   0x080d84bf <+767>:	pop    %ebx
+   0x080d84c0 <+768>:	pop    %esi
+   0x080d84c1 <+769>:	pop    %edi
+   0x080d84c2 <+770>:	pop    %ebp
+   0x080d84c3 <+771>:	ret
+   0x080d84c4 <+772>:	mov    -0x1c(%ebp),%ebx
+   0x080d84c7 <+775>:	mov    %ebx,%edx
+   0x080d84c9 <+777>:	add    $0x1,%edx
+   0x080d84cc <+780>:	movb   $0x1,(%ebx)
+   0x080d84cf <+783>:	movl   $0x0,0x1(%ebx)
+   0x080d84d6 <+790>:	movl   $0x0,0x4(%edx)
+   0x080d84dd <+797>:	movl   $0x0,0x8(%edx)
+   0x080d84e4 <+804>:	movl   $0x0,0x10(%edx)
+   0x080d84eb <+811>:	mov    0x18(%ecx),%eax
+   0x080d84ee <+814>:	movl   $0x1,0x4(%edx)
+   0x080d84f5 <+821>:	mov    %eax,0xc(%edx)
+   0x080d84f8 <+824>:	mov    0x10(%ecx),%eax
+   0x080d84fb <+827>:	mov    %eax,0x1(%ebx)
+   0x080d84fe <+830>:	mov    0x14(%ecx),%eax
+   0x080d8501 <+833>:	add    $0x21,%ebx
+   0x080d8504 <+836>:	mov    %eax,0x8(%edx)
+   0x080d8507 <+839>:	mov    0x16c(%ecx),%eax
+   0x080d850d <+845>:	mov    %al,0x10(%edx)
+   0x080d8510 <+848>:	addl   $0x1,-0x20(%ebp)
+   0x080d8514 <+852>:	mov    %ebx,-0x1c(%ebp)
+   0x080d8517 <+855>:	jmp    0x80d821a <KPlayer::SavePlayerStateList(unsigned char*)+90>
+   0x080d851c <+860>:	mov    -0x1c(%ebp),%eax
+   0x080d851f <+863>:	mov    %eax,%edx
+   0x080d8521 <+865>:	add    $0x1,%edx
+   0x080d8524 <+868>:	movb   $0x1,(%eax)
+   0x080d8527 <+871>:	movl   $0x0,0x1(%eax)
+   0x080d852e <+878>:	movl   $0x0,0x4(%edx)
+   0x080d8535 <+885>:	movl   $0x0,0x8(%edx)
+   0x080d853c <+892>:	movl   $0x0,0x10(%edx)
+   0x080d8543 <+899>:	mov    0x20(%ecx),%eax
+   0x080d8546 <+902>:	mov    -0x1c(%ebp),%ebx
+   0x080d8549 <+905>:	movl   $0x2,0x4(%edx)
+   0x080d8550 <+912>:	mov    %eax,0xc(%edx)
+   0x080d8553 <+915>:	mov    0x10(%ecx),%eax
+   0x080d8556 <+918>:	jmp    0x80d84fb <KPlayer::SavePlayerStateList(unsigned char*)+827>
+   0x080d8558 <+920>:	cmp    $0x2,%eax
+   0x080d855b <+923>:	jne    0x80d82dd <KPlayer::SavePlayerStateList(unsigned char*)+285>
+   0x080d8561 <+929>:	movl   $0x0,(%esp)
+   0x080d8568 <+936>:	call   0x804a538 <time@plt>
+   0x080d856d <+941>:	mov    0xc(%ebx),%ecx
+   0x080d8570 <+944>:	mov    $0x38e38e39,%edx
+   0x080d8575 <+949>:	mov    %eax,%edi
+   0x080d8577 <+951>:	mov    %ecx,%eax
+   0x080d8579 <+953>:	imul   %edx
+   0x080d857b <+955>:	sar    $0x1f,%ecx
+   0x080d857e <+958>:	sar    $0x2,%edx
+   0x080d8581 <+961>:	sub    %ecx,%edx
+   0x080d8583 <+963>:	lea    (%edi,%edx,1),%eax
+   0x080d8586 <+966>:	mov    %eax,0x3(%esi)
+   0x080d8589 <+969>:	jmp    0x80d82dd <KPlayer::SavePlayerStateList(unsigned char*)+285>
+End of assembler dump.

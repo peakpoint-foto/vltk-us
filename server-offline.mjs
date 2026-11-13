@@ -1,0 +1,417 @@
+﻿import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PORT = process.env.PORT || 3000;
+const SAVE_FILE = path.join(__dirname, "save.json");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".spr": "application/octet-stream",
+  ".fon": "application/octet-stream",
+  ".ttf": "font/ttf",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2"
+};
+
+function loadSave() {
+  try {
+    if (fs.existsSync(SAVE_FILE)) {
+      return JSON.parse(fs.readFileSync(SAVE_FILE, "utf8"));
+    }
+  } catch (e) {
+    console.error("Lỗi đọc save.json:", e.message);
+  }
+  return {
+    ten: "NguoiChoi",
+    admin: 1,
+    nv: [null, null, null],
+    sv: 1
+  };
+}
+
+function writeSave(data) {
+  try {
+    fs.writeFileSync(SAVE_FILE, JSON.stringify(data, null, 2), "utf8");
+  } catch (e) {
+    console.error("Lỗi ghi save.json:", e.message);
+  }
+}
+
+let db = loadSave();
+
+function parseBody(req) {
+  return new Promise((resolve) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch {
+        resolve({});
+      }
+    });
+  });
+}
+
+function sendJson(res, statusCode, data) {
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*"
+  });
+  res.end(JSON.stringify(data));
+}
+
+const server = http.createServer(async (req, res) => {
+  const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
+  let pathname = decodeURIComponent(parsedUrl.pathname);
+
+  // CORS preflight
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, x-tai-truoc"
+    });
+    return res.end();
+  }
+
+  // API MOCK FOR OFFLINE PLAY
+  if (pathname.startsWith("/api/")) {
+    const apiPath = pathname.slice(5);
+    console.log(`[API ${req.method}] ${apiPath}`);
+
+    if (apiPath === "toi" && req.method === "GET") {
+      return sendJson(res, 200, db);
+    }
+
+    if (apiPath === "dang-nhap" && req.method === "POST") {
+      const b = await parseBody(req);
+      db.ten = b.ten || db.ten || "NguoiChoi";
+      writeSave(db);
+      return sendJson(res, 200, db);
+    }
+
+    if (apiPath === "dang-xuat" && req.method === "POST") {
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (apiPath.startsWith("nv/") && req.method === "POST") {
+      const slot = parseInt(apiPath.slice(3), 10);
+      const b = await parseBody(req);
+      db.nv[slot] = b.hero;
+      writeSave(db);
+      return sendJson(res, 200, { hero: b.hero });
+    }
+
+    if (apiPath.startsWith("nv/") && req.method === "PUT") {
+      const slot = parseInt(apiPath.slice(3), 10);
+      const b = await parseBody(req);
+      db.nv[slot] = b.hero;
+      writeSave(db);
+      return sendJson(res, 200, { ok: true, online: 1 });
+    }
+
+    // M3: hàng 4 NPC Tương Dương — bản offline giả lập cùng luật với backend/src/api/npchang.js
+    if (apiPath === "npc-hang" && req.method === "POST") {
+      const b = await parseBody(req);
+      const slot = Number(b.o) | 0, h = db.nv[slot];
+      if (!h) return sendJson(res, 409, { loi: "Chưa có nhân vật ở ô này" });
+      const HANG = JSON.parse(fs.readFileSync(new URL("./backend/src/npc-hang.json", import.meta.url), "utf8"));
+      const CAT = JSON.parse(fs.readFileSync(new URL("./backend/src/item-catalog.json", import.meta.url), "utf8"));
+      const ten = (k) => CAT[String(k).replace(/^ms:/, "")] || String(k);
+      const cfg = HANG[b.npc];
+      if (!cfg || String(b.npc).startsWith("_")) return sendJson(res, 400, { loi: "NPC không có bảng hàng" });
+      const z = Number((h.srv && h.srv.vt && h.srv.vt.z) || (h.viTri && h.viTri.z) || 0) | 0;
+      if (z !== (cfg.map | 0)) return sendJson(res, 409, { loi: `Phải tới ${cfg.ten} mới giao dịch được`, ma: "sai-ban-do" });
+      const bag = () => (Array.isArray(h.bag) ? h.bag : (h.bag = []));
+      const co = (k) => { const x = bag().find((y) => y && y.k === k); return x ? Number(x.n) || 0 : 0; };
+      const tru = (k, n) => { const i = bag().findIndex((y) => y && y.k === k); if (i < 0 || (Number(bag()[i].n) || 0) < n) return false; bag()[i].n -= n; if (bag()[i].n <= 0) bag().splice(i, 1); return true; };
+      const them = (k, n) => { const x = bag().find((y) => y && y.k === k); if (x) x.n = (Number(x.n) || 0) + n; else bag().push({ u: 1 + bag().reduce((m, y) => Math.max(m, Number(y.u) || 0), 999999), n, k }); };
+      const gold = () => Math.max(0, Number(h.gold) || 0);
+      const diem = () => cfg.diem === "pd" ? Math.max(0, Number(h.pd && h.pd.diem) || 0) : 500;   // offline: điểm Tống Kim giả lập 500
+      const viec = String(b.viec || "ds");
+      if (viec === "ds") {
+        writeSave(db);
+        return sendJson(res, 200, { npc: b.npc, ten: cfg.ten, gold: gold(), diem: cfg.diem ? diem() : null, donViDiem: cfg.diem || null,
+          ban: (cfg.ban || []).map((x) => ({ k: x.k, ten: ten(x.k), gia: x.gia, webChon: !!x.webChon })),
+          mua: (cfg.mua || []).map((x) => ({ k: x.k, ten: ten(x.k), gia: x.gia })),
+          ghep: (cfg.ghep || []).map((x) => ({ id: x.id, ten: x.ten, ra: x.ra, n: x.n, can: x.can.map((y) => ({ k: y.k, ten: ten(y.k), n: y.n })) })),
+          doi: (cfg.doi || []).map((x) => ({ ra: x.ra, ten: ten(x.ra), n: x.n, diem: x.diem })) });
+      }
+      if (viec === "mua") {
+        const muc = (cfg.ban || []).find((x) => x.k === b.k);
+        if (!muc) return sendJson(res, 409, { loi: "NPC không bán món này" });
+        const n = Math.max(1, Math.min(999, Number(b.n) | 0 || 1)), tong = muc.gia * n;
+        if (gold() < tong) return sendJson(res, 409, { loi: `Không đủ ngôn lượng (cần ${tong})`, ma: "thieu-tien" });
+        h.gold = gold() - tong; them(b.k, n); writeSave(db);
+        return sendJson(res, 200, { ok: true, msg: `Mua ${n} ${ten(b.k)} — trả ${tong} lượng`, gold: h.gold, nv: { bag: h.bag, gold: h.gold } });
+      }
+      if (viec === "ban") {
+        const muc = (cfg.mua || []).find((x) => x.k === b.k);
+        if (!muc) return sendJson(res, 409, { loi: "NPC không thu mua món này" });
+        const n = Math.min(Math.max(1, Number(b.n) | 0 || 1), co(b.k));
+        if (n < 1) return sendJson(res, 409, { loi: "Trong hành trang không có món này", ma: "khong-co-mon" });
+        tru(b.k, n); h.gold = gold() + muc.gia * n; writeSave(db);
+        return sendJson(res, 200, { ok: true, msg: `Bán ${n} ${ten(b.k)} — nhận ${muc.gia * n} lượng`, gold: h.gold, nv: { bag: h.bag, gold: h.gold } });
+      }
+      if (viec === "ghep") {
+        const ct = (cfg.ghep || []).find((x) => x.id === b.id);
+        if (!ct) return sendJson(res, 409, { loi: "Không có công thức này" });
+        for (const y of ct.can) if (co(y.k) < y.n) return sendJson(res, 409, { loi: `Thiếu ${ten(y.k)} (cần ${y.n})`, ma: "thieu-nguyen-lieu" });
+        for (const y of ct.can) tru(y.k, y.n);
+        them(ct.ra, ct.n); writeSave(db);
+        return sendJson(res, 200, { ok: true, msg: `Ghép xong ${ct.ten}`, nv: { bag: h.bag } });
+      }
+      if (viec === "doi") {
+        const muc = (cfg.doi || []).find((x) => x.ra === b.ra);
+        if (!muc) return sendJson(res, 409, { loi: "Không có mức đổi này" });
+        if (cfg.diem === "pd") {
+          h.pd = h.pd || {};
+          const cur = Math.max(0, Number(h.pd.diem) || 0);
+          if (cur < muc.diem) return sendJson(res, 409, { loi: `Không đủ điểm Phúc Duyên (cần ${muc.diem})`, ma: "thieu-diem" });
+          h.pd.diem = cur - muc.diem; them(muc.ra, muc.n); writeSave(db);
+          return sendJson(res, 200, { ok: true, msg: `Đổi ${muc.n} ${ten(muc.ra)} — trả ${muc.diem} điểm Phúc Duyên`, diem: h.pd.diem, nv: { bag: h.bag, pd: h.pd } });
+        }
+        them(muc.ra, muc.n); writeSave(db);   // offline: điểm Tống Kim giả lập, không trừ
+        return sendJson(res, 200, { ok: true, msg: `Đổi ${muc.n} ${ten(muc.ra)} — trả ${muc.diem} điểm Tống Kim`, nv: { bag: h.bag } });
+      }
+      return sendJson(res, 400, { loi: "việc chưa hỗ trợ: " + viec });
+    }
+
+    // cụm 1: trang bị vàng — luật thật ở backend/src/api/npcvang.js (cần D1); bản offline không giả lập
+    if (apiPath === "npc-su-kien" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập NPC sự kiện tháng (xem backend/test/sukien.mjs)" });
+    if ((apiPath === "bang" || apiPath === "cong-thanh") && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập bang hội / Công Thành (xem backend/test/bang.mjs)" });
+    if (apiPath === "npc-cong-trang" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập Công Trạng Quan / Cột Cờ (xem backend/test/npccongtrang.mjs)" });
+    if (apiPath === "npc-kim-hoang" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập Thợ Kim Hoàng (xem backend/test/npckimhoang.mjs)" });
+    if (apiPath === "npc-tay-luyen" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập hệ tẩy luyện (xem backend/test/npctayluyen.mjs)" });
+    if (apiPath === "npc-huyen-tinh" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập hệ Huyền Tinh (xem backend/test/npchuyentinh.mjs)" });
+    if (apiPath === "npc-vang" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập hệ trang bị vàng (chạy bằng máy chủ thật / backend/test/npcvang.mjs)" });
+
+    if (apiPath.startsWith("nv/") && req.method === "DELETE") {      const slot = parseInt(apiPath.slice(3), 10);
+      db.nv[slot] = null;
+      writeSave(db);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (apiPath === "nhip" && req.method === "POST") {
+      return sendJson(res, 200, {
+        tinId: Date.now(),
+        online: 1,
+        ai: [],
+        tin: []
+      });
+    }
+
+    if (apiPath === "tai-truoc") {
+      return sendJson(res, 200, { khoa: "offline", ds: [] });
+    }
+
+    if (apiPath === "tai-nguyen") {
+      return sendJson(res, 200, { thu: {} });
+    }
+
+    if (apiPath === "trang-thai") {
+      return sendJson(res, 200, { baoTri: null });
+    }
+
+    if (apiPath === "xep-hang") {
+      return sendJson(res, 200, { ds: [] });
+    }
+
+    if (apiPath === "tra-cuu") {
+      return sendJson(res, 200, {});
+    }
+
+    // Dã Tẩu Dialogue
+    if (apiPath === "da-tau") {
+      const b = await parseBody(req);
+      const slot = b.o ?? 0;
+      const h = db.nv[slot] || {};
+      if (b.viec === "thuong") {
+        if (db.nv[slot]) {
+          db.nv[slot].exp = (db.nv[slot].exp || 0) + 10000;
+          db.nv[slot].gold = (db.nv[slot].gold || 0) + 10000;
+          writeSave(db);
+        }
+        return sendJson(res, 200, {
+          tin: ["Nhận 10,000 EXP và 10,000 lượng từ Dã Tẩu!"],
+          hero: db.nv[slot],
+          say: {
+            text: "Dã Tẩu: Đại hiệp làm rất tốt! Hãy tiếp tục rèn luyện trừ gian diệt bạo.",
+            opts: [["Đa tạ Dã Tẩu!", null]]
+          }
+        });
+      }
+      return sendJson(res, 200, {
+        say: {
+          text: `Dã Tẩu: Chào mừng đại hiệp <color=yellow>${h.name || "ngươi"}<color>! Lão phu ngao du giang hồ đã lâu, thấy ngươi cốt cách phi thường. Hãy cố gắng luyện công nhé!`,
+          opts: [
+            ["Nhận thưởng khích lệ tân thủ (10,000 EXP + 10,000 Lượng)", "thuong"],
+            ["Kết thúc đối thoại", null]
+          ]
+        }
+      });
+    }
+
+    // Phong Lăng Độ Thuyền Phu Dialogue
+    if (apiPath === "pld") {
+      return sendJson(res, 200, {
+        say: {
+          text: "Thuyền phu: Bến thuyền Phong Lăng Độ sóng gió ngút ngàn, đại hiệp muốn qua sông hay chỉ ngắm cảnh?",
+          opts: [
+            ["Ta chỉ ghé qua thôi", null]
+          ]
+        }
+      });
+    }
+
+    // Boss Sát Thủ - Nhiếp Thí Trần Dialogue
+    if (apiPath === "sat-thu") {
+      return sendJson(res, 200, {
+        say: {
+          text: "Nhiếp Thí Trần: Thiên hạ đại loạn, ác đồ nổi lên khắp nơi. Muốn nhận nhiệm vụ Sát Thủ thì cần phải đạt đẳng cấp cao hơn!",
+          opts: [
+            ["Để ta chuẩn bị thêm", null]
+          ]
+        }
+      });
+    }
+
+    // Thần Tài Dialogue
+    if (apiPath === "phu-quy") {
+      return sendJson(res, 200, {
+        say: {
+          text: "Thần Tài: Chào đại hiệp! Phú quý tại thiên, cần cù bù thông minh.",
+          opts: [
+            ["Đa tạ", null]
+          ]
+        }
+      });
+    }
+
+    // Đảo Tẩy Tủy - Thích Minh Dialogue
+    if (apiPath === "tay-tuy") {
+      return sendJson(res, 200, {
+        say: {
+          text: "Thích Minh: Đại hiệp muốn gột rửa tâm can, quay về xuất phát điểm?",
+          opts: [
+            ["Ta chỉ xem qua", null]
+          ]
+        }
+      });
+    }
+
+    // Võ Lâm Minh Chủ Dialogue
+    if (apiPath === "minh-chu") {
+      return sendJson(res, 200, {
+        say: {
+          text: "Sứ giả: Danh xưng Võ Lâm Minh Chủ đang chờ anh hào khắp nơi đoạt lấy!",
+          opts: [["Đã rõ", null]]
+        }
+      });
+    }
+
+    // Do / Mua bán / Sử dụng vật phẩm
+    if (apiPath === "do") {
+      const b = await parseBody(req);
+      const slot = b.o ?? 0;
+      const h = db.nv[slot];
+      if (!h) return sendJson(res, 200, { ok: true });
+
+      if (b.act === "mua") {
+        h.bag = h.bag || [];
+        const n = b.n || 1;
+        h.bag.push({ u: Date.now() + Math.random(), k: b.k, n });
+        writeSave(db);
+        return sendJson(res, 200, { ok: true, msg: "Mua thành công", hero: h });
+      }
+
+      if (b.act === "ban") {
+        h.bag = (h.bag || []).filter((item) => item.u !== b.u);
+        writeSave(db);
+        return sendJson(res, 200, { ok: true, msg: "Bán thành công", hero: h });
+      }
+
+      if (b.act === "xep" || b.act === "dung") {
+        return sendJson(res, 200, { ok: true, hero: h });
+      }
+
+      return sendJson(res, 200, { ok: true, hero: h });
+    }
+
+    // Mã quà / Giftcode
+    if (apiPath === "ma-qua" || apiPath === "giftcode") {
+      const b = await parseBody(req);
+      const slot = b.o ?? 0;
+      if (db.nv[slot]) {
+        db.nv[slot].gold = (db.nv[slot].gold || 0) + 100000;
+        db.nv[slot].xu = (db.nv[slot].xu || 0) + 100;
+        writeSave(db);
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        msg: "Nhập mã thành công! Nhận 100,000 lượng và 100 Xu.",
+        hero: db.nv[slot]
+      });
+    }
+
+    // Default mock response for game actions
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // STATIC FILE SERVING
+  if (pathname === "/" || pathname === "") pathname = "/index.html";
+  const filePath = path.join(__dirname, pathname.replace(/\//g, path.sep));
+
+  // Security: prevent path traversal
+  if (!filePath.startsWith(__dirname)) {
+    res.writeHead(403);
+    return res.end("Forbidden");
+  }
+
+  fs.stat(filePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("404 Not Found");
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME[ext] || "application/octet-stream";
+
+    res.writeHead(200, {
+      "Content-Type": contentType,
+      "Content-Length": stats.size,
+      "Cache-Control": "no-cache",
+      "Access-Control-Allow-Origin": "*"
+    });
+
+    const stream = fs.createReadStream(filePath);
+    stream.pipe(res);
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`========================================`);
+  console.log(` VÕ LÂM IDLE (OFFLINE SERVER)`);
+  console.log(` Server đang chạy tại: http://localhost:${PORT}`);
+  console.log(` Mở trình duyệt và truy cập link trên để chơi.`);
+  console.log(` Dữ liệu nhân vật lưu tại: save.json`);
+  console.log(`========================================`);
+});
