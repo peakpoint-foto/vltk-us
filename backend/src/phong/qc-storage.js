@@ -1,14 +1,15 @@
 // QC/SN/scenic actor state and pending grants commit together before output.
 // Separate bounded rows avoid rewriting every mob/contributor on each hit.
-import {flushRoomRewards} from '../room-rewards.js';
+import {flushRoomRewards,publishRoomRewardCheckpoint,preflightRoomRewardSource} from '../room-rewards.js';
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
-import {prepareReceiptPositions,validateReceiptState} from './receipt-sequence.js';
+import {prepareReceiptPositions,validateReceiptState,receiptCheckpointPending,ReceiptCheckpointConflict} from './receipt-sequence.js';
 const storageOf=ph=>ph.state?.storage;
 const FIELDS=['qc','qcDon','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
 const REWARD_MAPS=['qcCho','snCho','mcvCho'];
 export const QC_RETRY_LIMITS=Object.freeze({baseMs:5000,maxMs:300000,maxAttempt:16});
 const pendingCombat=ph=>REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
+const pendingWork=ph=>ph.qcReceiptState?.blockedCheckpoint===undefined&&(pendingCombat(ph)||receiptCheckpointPending(ph));
 const seal=ph=>{for(const key of REWARD_MAPS)sealRoomRewardSnapshot(ph,key);};
 function capture(ph){return structuredClone(Object.fromEntries(FIELDS.map(key=>[key,ph[key]])));}
 function restore(ph,before){
@@ -36,15 +37,17 @@ function rowsOf(ph){
   }
   for(const [account,entry] of ph.mcvCho||[])put('qc:mcReward:'+encodeURIComponent(account),'mcReward',{account,entry});
   if(ph.qcRetry)put('qc:retry:state','retry',ph.qcRetry);
-  if(ph.qcReceiptState)put('qc:receiptState:source','receiptState',ph.qcReceiptState);
+  // Older publishers must reject this source after checkpoint support is active.
+  if(ph.qcReceiptState)rows.set('qc:receiptState:source',{v:2,type:'receiptState',value:ph.qcReceiptState});
   return rows;
 }
 export async function loadQc(ph){
   const storage=storageOf(ph);if(!storage)return;
+  if(ph.qcReceiptPoison){await blockReceiptSource(ph,ph.qcReceiptPoison);throw Error('receipt-source-blocked');}
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
     const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
     for(const [key,row] of rows){
-      if(row?.v!==1)throw Error('qc-storage-version');
+      if(row?.v!==1&&!(row?.v===2&&row.type==='receiptState'))throw Error('qc-storage-version');
       if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
       if(row.type==='receiptState'&&key!=='qc:receiptState:source')throw Error('receipt-sequence-state');
       known.set(key,JSON.stringify(row));
@@ -78,15 +81,17 @@ export async function loadQc(ph){
     }
     ph.qc=qc;ph.qcDon=actors;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
     ph.qcRetry=retry;ph.qcReceiptState=receiptState;ph.qcStored=known;validateReceiptState(ph);seal(ph);
+    if(receiptState?.blockedCheckpoint!==undefined){ph.qcReceiptPoison={producer:receiptState.producer,checkpoint:receiptState.blockedCheckpoint,persisted:true};throw Error('receipt-source-blocked');}
+    await preflightRoomRewardSource(ph);
     // Upgrade older durable pending queues and remove obsolete retry markers.
-    if(pendingCombat(ph)!==!!retry)await save(ph);
-  })().catch(error=>{ph.qcLoaded=null;throw error;});
+    if(pendingWork(ph)!==!!retry)await save(ph);
+  })().catch(async error=>{ph.qcLoaded=null;if(error instanceof ReceiptCheckpointConflict)await blockReceiptSource(ph,error);throw error;});
   await ph.qcLoaded;
 }
 async function save(ph){
-  prepareReceiptPositions(ph);
+  if(ph.qcReceiptState?.blockedCheckpoint===undefined)prepareReceiptPositions(ph);else validateReceiptState(ph);
   seal(ph);
-  if(pendingCombat(ph)){if(!ph.qcRetry)ph.qcRetry={attempt:0,at:Date.now()+QC_RETRY_LIMITS.baseMs};}
+  if(pendingWork(ph)){if(!ph.qcRetry)ph.qcRetry={attempt:0,at:Date.now()+QC_RETRY_LIMITS.baseMs};}
   else delete ph.qcRetry;
   const rows=rowsOf(ph),known=ph.qcStored||new Map(),changed=[];
   for(const [key,value] of rows){
@@ -97,11 +102,22 @@ async function save(ph){
   if(changed.length||removed.length)await storageOf(ph).transaction(async txn=>{
     for(const [key,value] of changed)await txn.put(key,value);
     for(const key of removed)await txn.delete(key);
-    if(changed.some(([key])=>key==='qc:retry:state'))await txn.setAlarm(ph.qcRetry.at);
+    if(ph.qcReceiptState?.blockedCheckpoint!==undefined)await txn.deleteAlarm();
+    else if(changed.some(([key])=>key==='qc:retry:state'))await txn.setAlarm(ph.qcRetry.at);
     else if(removed.includes('qc:retry:state'))await txn.deleteAlarm();
   });
   for(const [key,,encoded] of changed)known.set(key,encoded);
   for(const key of removed)known.delete(key);ph.qcStored=known;
+}
+async function blockReceiptSource(ph,conflict){
+  const poison=ph.qcReceiptPoison||(ph.qcReceiptPoison={producer:conflict.producer,checkpoint:conflict.checkpoint,persisted:false});
+  if(poison.persisted)return;
+  ph.qcReceiptState||={producer:poison.producer,sequence:0};
+  ph.qcReceiptState.blockedCheckpoint=poison.checkpoint;
+  // Poison lives outside rollback snapshots: an uncertain block write must not
+  // reopen this instance. A cold instance repeats preflight before any action.
+  if(!ph.qcBlockSave)ph.qcBlockSave=save(ph).then(()=>{poison.persisted=true;}).finally(()=>{ph.qcBlockSave=null;});
+  await ph.qcBlockSave;
 }
 export function sendQc(ph,sock,message){
   if(ph.qcOutbox){ph.qcOutbox.push([sock,message]);return;}
@@ -122,7 +138,7 @@ export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
         await save(ph);before=capture(ph);
       }
       if(retry){
-        if(!pendingCombat(ph)){await save(ph);ph.qcOutbox=null;return;}
+        if(!pendingWork(ph)){await save(ph);ph.qcOutbox=null;return;}
         if(ph.qcRetry.at>Date.now()){
           // At-least-once delivery can include a stale callback after new work.
           await storage.transaction(txn=>txn.setAlarm(ph.qcRetry.at));ph.qcOutbox=null;return;
@@ -134,12 +150,14 @@ export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
       const output=ph.qcOutbox;ph.qcOutbox=null;
       for(const [sock,message] of output)if(!sock.closed&&ph.socks?.has(sock))try{sock.ws.send(message);}catch{}
       if(publish){await flushRoomRewards(ph);await save(ph);}
+      if(await publishRoomRewardCheckpoint(ph))await save(ph);
       return result;
     }catch(error){
       ph.qcOutbox=null;if(!committed)restore(ph,before);
       // A rejected storage promise may have committed. Reload authoritative
       // rows before the next action instead of guessing from the old heap.
       ph.qcLoaded=null;
+      if(error instanceof ReceiptCheckpointConflict){await blockReceiptSource(ph,error);throw error;}
       // Only absorb a downstream failure after the next wake-up is durably
       // acknowledged. Storage/scheduling failures still use platform retries.
       if(retry&&committed&&retryDeadline>Date.now()){console.error('qc-retry-publish-pending');return;}
@@ -148,7 +166,10 @@ export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
   });
   ph.qcQueue=work;return work;
 }
-export function qcAlarm(ph){return qcEvent(ph,()=>{},{publish:true,retry:true});}
+export function qcAlarm(ph){return qcEvent(ph,()=>{},{publish:true,retry:true}).catch(error=>{
+  if(ph.qcReceiptPoison?.persisted){console.error('qc-receipt-source-blocked');return;}
+  throw error;
+});}
 // Only call for zone 53. Persist the import marker even when D1 has no row,
 // so later stale legacy snapshots cannot replace live committed room state.
 export function migrateMcv(ph){return qcEvent(ph,async()=>{if(ph.mcvImported)return;await QUAI_CANH.nap(ph);ph.mcvImported=true;});}

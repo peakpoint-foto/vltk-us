@@ -13,7 +13,7 @@ const room=(store=storage(),source=id)=>({state:{id:{toString:()=>source},storag
 const add=(ph,map='qcCho',kind='qcKq',amount=10)=>{assert.ok(queueRoomReward(ph,map,'sequence',owner,kind,319,amount));};
 const grant=(ph,map='qcCho')=>ph[map].get('sequence')._grants[0];
 let failures=0;
-async function test(name,fn){DB.raw.exec('DROP TRIGGER IF EXISTS fail_position; DELETE FROM room_reward_positions; DELETE FROM room_rewards; DELETE FROM room_reward_quarantine');try{await fn();console.log('PASS',name);}catch(error){failures++;console.error('FAIL',name,error.message);}}
+async function test(name,fn){DB.raw.exec('DROP TRIGGER IF EXISTS fail_position; DELETE FROM room_reward_positions; DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_checkpoints');try{await fn();console.log('PASS',name);}catch(error){failures++;console.error('FAIL',name,error.message);}}
 try{
  await test('one durable counter assigns all three reward sources and resumes after reload',async()=>{
   const ph=room();await qcEvent(ph,()=>{add(ph);add(ph,'snCho','snThuong');add(ph,'mcvCho','mcvKq');});
@@ -38,7 +38,7 @@ try{
   const position=DB.raw.prepare('SELECT producer,sequence,published_at FROM room_reward_positions').get();assert.equal(position.producer,producer);assert.equal(position.sequence,1);assert.ok(position.published_at>0);
  });
  await test('a different receipt cannot reuse an existing producer sequence',async()=>{
-  const ph=room();await qcEvent(ph,()=>add(ph),{publish:true});const other=room();await qcEvent(other,()=>add(other));await assert.rejects(()=>qcEvent(other,()=>{},{publish:true}),/UNIQUE/);
+  const ph=room();await qcEvent(ph,()=>add(ph));await flushRoomRewards(ph);const other=room();await qcEvent(other,()=>add(other));await assert.rejects(()=>qcEvent(other,()=>{},{publish:true}),/UNIQUE/);
   assert.equal(DB.raw.prepare('SELECT COUNT(*) n FROM room_rewards').get().n,1);assert.equal(other.qcCho.get('sequence')._grants.length,1);
  });
  await test('lost D1 batch acknowledgement preserves one receipt, position and publication time',async()=>{
@@ -62,7 +62,7 @@ try{
  });
  await test('malformed controls, partial positions and counter regression cannot reset the source',async()=>{
   await assert.rejects(()=>qcEvent(room(storage(),'bad-id'),()=>{}),/receipt-source/);
-  const ph=room();await qcEvent(ph,()=>add(ph),{publish:true});await assert.rejects(()=>qcEvent(ph,()=>{ph.qcReceiptState.sequence=0;}),/receipt-sequence-regression/);
+  const ph=room();await qcEvent(ph,()=>add(ph),{publish:true});await assert.rejects(()=>qcEvent(ph,()=>{ph.qcReceiptState.sequence=0;}),/receipt-(sequence|checkpoint)/);
   for(const value of [null,[],{producer,sequence:-1},{producer,sequence:1.5}]){
    const store=storage();store.rows.set('qc:receiptState:source',{v:1,type:'receiptState',value});await assert.rejects(()=>loadQc(room(store)),/receipt-sequence/);
   }

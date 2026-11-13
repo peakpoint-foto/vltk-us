@@ -1,7 +1,7 @@
 import {congExp} from './thuong.js';
 import {chayNT,chanNT} from './nguyentu.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
-import {receiptPosition} from './phong/receipt-sequence.js';
+import {receiptPosition,committedReceiptCheckpoint,committedReceiptSource,producerOf,ReceiptCheckpointConflict} from './phong/receipt-sequence.js';
 export {queueRoomRewards} from './room-reward-budget.js';
 const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
@@ -17,6 +17,7 @@ export async function roomRewardSchema(db) {
       db.prepare("CREATE INDEX IF NOT EXISTS room_rewards_pending ON room_rewards(user_id,slot,claimed)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))"),
+      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_checkpoints(producer TEXT NOT NULL PRIMARY KEY,sequence INTEGER NOT NULL CHECK(sequence>=0),updated_at INTEGER NOT NULL CHECK(updated_at>=0))"),
     ]).then(async()=>{
       const columns=await db.prepare('PRAGMA table_info(room_rewards)').all();
       if(!columns.results.some(c=>c.name==='character_id')) {
@@ -39,6 +40,38 @@ async function checkPosition(db,grant,allowLegacy){
   if(!row&&allowLegacy)return;
   if(!row||row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');
 }
+function checkpointSequence(value){
+  if(!Number.isSafeInteger(value)||value<0)throw Error('room-reward-checkpoint-state');
+  return value;
+}
+function observeCheckpoint(ph,producer,sequence){
+  const source=committedReceiptSource(ph);
+  if(source&&source.producer===producer&&sequence>source.sequence)throw new ReceiptCheckpointConflict(producer,sequence);
+}
+// One check per authoritative load, including an empty/restored source. An
+// inconsistent backup cannot allocate new sequences until it is reconciled.
+export async function preflightRoomRewardSource(ph){
+  const producer=producerOf(ph);if(!producer)return;
+  const db=ph.env.DB;await roomRewardSchema(db);
+  const row=await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(producer).first();
+  if(row&&checkpointSequence(row.sequence)>(ph.qcReceiptState?.sequence||0))throw new ReceiptCheckpointConflict(producer,row.sequence);
+}
+export async function publishRoomRewardCheckpoint(ph){
+  const target=committedReceiptCheckpoint(ph);if(!target)return false;
+  const db=ph.env.DB;await roomRewardSchema(db);
+  const row=await db.prepare('INSERT INTO room_reward_checkpoints(producer,sequence,updated_at) VALUES(?,?,?) ON CONFLICT(producer) DO UPDATE SET sequence=MAX(room_reward_checkpoints.sequence,excluded.sequence),updated_at=CASE WHEN excluded.sequence>room_reward_checkpoints.sequence THEN excluded.updated_at ELSE room_reward_checkpoints.updated_at END RETURNING sequence')
+    .bind(target.producer,target.sequence,Date.now()).first();
+  if(!row||checkpointSequence(row.sequence)<target.sequence)throw Error('room-reward-checkpoint-state');
+  observeCheckpoint(ph,target.producer,row.sequence);
+  ph.qcReceiptState.checkpoint=row.sequence;
+  return true;
+}
+async function checkPublishedPosition(db,ph,grant,position){
+  const row=await db.prepare('SELECT p.producer,p.sequence,c.sequence AS retired FROM (SELECT 1) LEFT JOIN room_reward_positions p ON p.receipt_id=? LEFT JOIN room_reward_checkpoints c ON c.producer=?').bind(grant.id,position.producer).first();
+  const retired=row?.retired==null?0:checkpointSequence(row.retired);observeCheckpoint(ph,position.producer,retired);
+  if(row?.producer!=null){if(row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');return;}
+  if(!row||retired<position.sequence)throw Error('room-reward-receipt-position');
+}
 export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],metadata={}) {
   return queueRoomRewards(ph,mapName,[{account,owner,kind,zone,kn,tin,metadata}]);
 }
@@ -57,6 +90,12 @@ export async function flushRoomRewards(ph,onlyAccount) {
       grant._sealed=true;
       if(!Number.isSafeInteger(grant.kn)||grant.kn<=0||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
       const position=receiptPosition(grant);
+      let retired=0;
+      if(position){
+        const checkpoint=await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(position.producer).first();
+        if(checkpoint)retired=checkpointSequence(checkpoint.sequence);
+        observeCheckpoint(ph,position.producer,retired);
+      }
       const existing=await db.prepare('SELECT user_id,slot,exp FROM room_rewards WHERE id = ?').bind(grant.id).first();
       if(existing) {
         if((grant.uid&&existing.user_id!==grant.uid)||existing.slot!==grant.slot||existing.exp!==grant.kn) throw new Error('room-reward-receipt-mismatch');
@@ -64,17 +103,24 @@ export async function flushRoomRewards(ph,onlyAccount) {
         acknowledged.add(grant.id);
         continue;
       }
+      if(position){
+        if(retired>=position.sequence){acknowledged.add(grant.id);continue;}
+      }
       const user=await db.prepare('SELECT id FROM users WHERE ten = ?').bind(grant.account).first();
       if(!user||(grant.uid&&user.id!==grant.uid)) {await quarantine(db,grant,'owner-not-found');acknowledged.add(grant.id);continue;}
       const character=await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(user.id,grant.slot).first();
       if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
       grant.characterId=character.id;
-      const insert=db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,?,?,?,?,?,?)')
-        .bind(grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin}));
+      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin})];
       if(position){
-        await db.batch([insert,db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now())]);
-        await checkPosition(db,grant,false);
-      }else await insert.run();
+        // Repeat retirement checks inside the same atomic batch as both writes.
+        // A concurrent checkpoint/compaction cannot reopen the read/write gap.
+        await db.batch([
+          db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?)').bind(...values,position.producer,position.sequence),
+          db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM room_rewards WHERE id=?) AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now(),grant.id,position.producer,position.sequence)
+        ]);
+        await checkPublishedPosition(db,ph,grant,position);
+      }else await db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,?,?,?,?,?,?)').bind(...values).run();
       acknowledged.add(grant.id);
     }
     } finally {

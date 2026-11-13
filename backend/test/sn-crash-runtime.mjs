@@ -1,5 +1,5 @@
 // Abrupt Windows process-tree death at acknowledged combat/reward checkpoints.
-// Parent never calls dispose in the three crashed children; final child does.
+// Crashed children never dispose; verification and optional probe children do.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join,dirname,basename} from 'node:path';
@@ -15,6 +15,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),self=fileURLToPath(i
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const selected=process.argv.find(arg=>arg.startsWith('--kind='))?.slice(7)||'sn';
+const probeConflict=process.argv.includes('--probe-conflict');
 assert.ok(['sn','qc','mcv'].includes(selected),'--kind must be sn, qc or mcv');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function bounded(promise,ms,label){
@@ -23,7 +24,7 @@ async function bounded(promise,ms,label){
  finally{clearTimeout(timer);}
 }
 
-async function worker({phase,temp,bundle,kind,checkpoint={}}){
+async function worker({phase,temp,bundle,kind,probeConflict,checkpoint={}}){
  assert.ok(['sn','qc','mcv'].includes(kind));
  const zone={sn:37,qc:319,mcv:53}[kind],hero=kind.toUpperCase()+'CrashHero',rewardKey={sn:'snThuong',qc:'qcKq',mcv:'mcvKq'}[kind];
  const options={cf:false,resourcePersistencePath:temp,workers:[{name:kind+'-crash',modules:true,script:readFileSync(bundle,'utf8'),compatibilityDate:'2026-01-01',d1Databases:{DB:kind+'-crash-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'combat-crash-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
@@ -59,6 +60,7 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
    if(kind==='mcv'){assert.equal(state.ds[0][4],12345);await db.prepare('UPDATE mcv SET data=? WHERE zone=53').bind('stale-invalid-crash-fixture').run();}
   }
   await db.prepare("CREATE TRIGGER fail_crash_publish BEFORE INSERT ON room_rewards BEGIN SELECT RAISE(ABORT,'crash harness outage'); END").run();
+  await db.prepare("CREATE TRIGGER fail_crash_checkpoint BEFORE INSERT ON room_reward_checkpoints BEGIN SELECT RAISE(ABORT,'crash checkpoint outage'); END").run();
   const closed=new Promise((done,fail)=>{const timer=setTimeout(()=>fail(Error('Expected downstream failure close')),5000);ws.addEventListener('close',e=>{clearTimeout(timer);done(e.code);},{once:true});});
   ws.send(JSON.stringify(kind==='qc'?{t:'qcd',d:[[mob,1]]}:{t:kind==='sn'?'nst':'mcv',u:mob,d:5000000}));assert.equal(await closed,1011);
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,0);
@@ -74,7 +76,22 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,1);
   const position=await db.prepare('SELECT producer,sequence,published_at FROM room_reward_positions WHERE receipt_id=?').bind(receipt.id).first();
   assert.ok(position&&/^combat:[0-9a-f]{64}$/.test(position.producer));assert.equal(position.sequence,1);assert.ok(Number.isSafeInteger(position.published_at)&&position.published_at>0);
-  return {...checkpoint,receipt:receipt.id,reward:receipt.exp,position,publishedMs:Date.now()-checkpoint.started};
+  const publishedMs=Date.now()-checkpoint.started;await wait(700);
+  assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_reward_checkpoints').first()).n,0);
+  await db.prepare('DROP TRIGGER fail_crash_checkpoint').run();let retired;
+  const checkpointDeadline=Date.now()+35000;
+  while(!retired){retired=await db.prepare('SELECT sequence,updated_at FROM room_reward_checkpoints WHERE producer=?').bind(position.producer).first();if(retired)break;if(Date.now()>checkpointDeadline)throw Error('Idle checkpoint recovery failed');await wait(100);}
+  assert.equal(retired.sequence,1);assert.equal(await exp(),0);
+  return {...checkpoint,receipt:receipt.id,reward:receipt.exp,position,retired,publishedMs,checkpointMs:Date.now()-checkpoint.started};
+ }
+ if(phase==='blocked'){
+  assert.equal((await call('/api/nhip',{o:0,s:null})).status,500);
+  assert.equal(await exp(),checkpoint.reward);assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,1);
+  // Test-only DB repair: the source must remain durably blocked even after
+  // the D1 value is restored. The parent repeats this phase in a cold process.
+  await db.prepare('UPDATE room_reward_checkpoints SET sequence=? WHERE producer=?').bind(checkpoint.retired.sequence,checkpoint.position.producer).run();
+  assert.equal((await call('/api/nhip',{o:0,s:null})).status,500);
+  await mf.dispose();return checkpoint;
  }
  if(phase==='claim'||phase==='verify'){
   const out=await pulse();
@@ -92,7 +109,11 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
   assert.equal(await exp(),checkpoint.reward);assert.equal((await pulse())[rewardKey],undefined);assert.equal(await exp(),checkpoint.reward);
   const receipts=await db.prepare('SELECT id,claimed FROM room_rewards').all();assert.deepEqual(receipts.results,[{id:checkpoint.receipt,claimed:1}]);
   const positions=await db.prepare('SELECT producer,sequence,published_at FROM room_reward_positions').all();assert.deepEqual(positions.results,[checkpoint.position]);
-  if(phase==='verify'){try{ws?.close();}catch{}await mf.dispose();}
+  const retired=await db.prepare('SELECT sequence,updated_at FROM room_reward_checkpoints WHERE producer=?').bind(checkpoint.position.producer).first();assert.deepEqual(retired,checkpoint.retired);
+  if(phase==='verify'){
+   if(probeConflict)await db.prepare('UPDATE room_reward_checkpoints SET sequence=? WHERE producer=?').bind(checkpoint.retired.sequence+5,checkpoint.position.producer).run();
+   try{ws?.close();}catch{}await mf.dispose();
+  }
   return checkpoint;
  }
  throw Error('Unknown crash phase');
@@ -100,7 +121,7 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
 
 if(process.argv.includes('--child')){
  process.once('message',async input=>{
-  try{const checkpoint=await worker(input);process.send({type:'checkpoint',checkpoint});if(input.phase==='verify')process.disconnect();}
+  try{const checkpoint=await worker(input);process.send({type:'checkpoint',checkpoint});if(['verify','blocked'].includes(input.phase))process.disconnect();}
   catch(error){console.error(error);process.exitCode=1;process.send({type:'failure',message:error.message});}
  });
 }else{
@@ -118,27 +139,30 @@ if(process.argv.includes('--child')){
  }
  async function phase(name,checkpoint){
   const child=active=spawn(process.execPath,[self,'--child'],{cwd:root,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});
-  child.stdout.on('data',chunk=>process.stdout.write(chunk));child.stderr.on('data',chunk=>process.stderr.write(chunk));
+  let output='';
+  child.stdout.on('data',chunk=>{output+=chunk.toString();process.stdout.write(chunk);});child.stderr.on('data',chunk=>{output+=chunk.toString();process.stderr.write(chunk);});
   const closed=new Promise(done=>child.once('close',(code,signal)=>done({code,signal})));
   const result=await new Promise((done,fail)=>{
-   const timer=setTimeout(()=>fail(Error('Crash phase timeout: '+name)),45000);
+   const timer=setTimeout(()=>fail(Error('Crash phase timeout: '+name)),name==='publish'?80000:45000);
    const finish=(fn,value)=>{clearTimeout(timer);fn(value);};
    child.once('error',error=>finish(fail,error));
    child.once('message',message=>message.type==='checkpoint'?finish(done,message.checkpoint):finish(fail,Error(message.message)));
    child.once('close',code=>finish(fail,Error('Child closed before checkpoint: '+code)));
-   child.send({phase:name,temp,bundle,kind:selected,checkpoint});
+   child.send({phase:name,temp,bundle,kind:selected,probeConflict,checkpoint});
   });
-  if(name==='verify'){assert.equal((await bounded(closed,10000,'graceful child closure')).code,0);}
+  if(['verify','blocked'].includes(name)){assert.equal((await bounded(closed,10000,'graceful child closure')).code,0);}
   else{await killTree(child);console.log('PASS '+selected+' abruptly terminated acknowledged '+name+' checkpoint without dispose');}
+  if(name==='publish')assert.ok(output.includes('qc-retry-publish-pending'),'must observe failed idle checkpoint attempt before recovery');
   active=null;return result;
  }
  try{
   const {build}=require('esbuild');const built=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
   writeFileSync(bundle,built.outputFiles[0].contents);console.log('BUNDLE',JSON.stringify({bytes:built.outputFiles[0].contents.length,sha256:createHash('sha256').update(built.outputFiles[0].contents).digest('hex')}));
   let checkpoint=await phase('seed');checkpoint=await phase('publish',checkpoint);
-  console.log('PASS '+selected+' idle alarm after abrupt death publishes one receipt before claim',JSON.stringify({publishedMs:checkpoint.publishedMs,exp:checkpoint.reward}));
+  console.log('PASS '+selected+' idle alarm after abrupt death publishes one receipt and retries failed checkpoint before claim',JSON.stringify({publishedMs:checkpoint.publishedMs,checkpointMs:checkpoint.checkpointMs,exp:checkpoint.reward}));
   checkpoint=await phase('claim',checkpoint);await phase('verify',checkpoint);
   console.log('PASS '+selected+' repeated abrupt deaths preserve kill'+(selected==='sn'?', daily quota':'')+' and exactly-once EXP');
+  if(probeConflict){await phase('blocked',checkpoint);await phase('blocked',checkpoint);console.log('PASS '+selected+' inconsistent source remains blocked across cold restart after test-only D1 repair');}
  }finally{
   if(active)await killTree(active);
   const path=resolve(temp);if(dirname(path)!==resolve(tmpdir())||!basename(path).startsWith('vltk-combat-crash-'))throw Error('unsafe crash test cleanup');

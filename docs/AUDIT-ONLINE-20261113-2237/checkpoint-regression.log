@@ -1,0 +1,212 @@
+Staged source checkpoint regression
+SUITE room-reward-checkpoint
+PASS checkpoint advances only after durable cleanup of all three reward sources
+PASS failed source cleanup cannot retire a published but durably pending receipt
+PASS uncommitted heap cleanup alone cannot publish a source checkpoint
+PASS source upgrades the checkpoint control version while retaining old sequence state
+PASS account-scoped publication stops at the earliest pending hole
+PASS checkpoint D1 failure retains a durable idle retry even with no grants left
+PASS checkpoint lost acknowledgement and failed cache commit retry monotonically
+PASS retired stale source cannot recreate a claimed receipt after local compaction
+PASS atomic insertion guard closes checkpoint advancement between read and insert
+PASS unretired source and legacy publication remain independent of another producer checkpoint
+PASS no-op events and duplicate alarms do not rewrite an acknowledged checkpoint
+PASS retired quarantine cannot silently become a live reward when its owner appears later
+PASS a D1 checkpoint ahead of the source counter cannot reset source acknowledgement
+qc-receipt-source-blocked
+PASS failed or ambiguous block-marker writes cannot reopen live or reloaded actions
+PASS malformed D1 checkpoints cannot prune pending grants or mint receipts
+PASS checkpoint migration is additive, repeatable and preserves recorded watermarks
+(node:46516) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE room-reward-sequence
+PASS one durable counter assigns all three reward sources and resumes after reload
+PASS failed commit restores counter and grants while ambiguous acknowledgement reloads paid sequence
+PASS source identity and duplicate or out-of-range positions fail closed
+PASS receipt and producer position publish in one atomic D1 batch
+PASS a different receipt cannot reuse an existing producer sequence
+PASS lost D1 batch acknowledgement preserves one receipt, position and publication time
+PASS replayed receipt requires matching producer position and keeps the original timestamp
+PASS legacy receipts stay unpositioned and migration is additive and repeatable
+PASS malformed controls, partial positions and counter regression cannot reset the source
+PASS exhausted sequence cannot silently reset or accept a new grant
+(node:40144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE sn-admission
+PASS one hundred packets issue two quota reads and persist credit before each read
+PASS quota-query failure cannot refund durable credits across reconnect/reload
+PASS failed or ambiguous admission storage never queries quota before acknowledgement
+PASS second commit failure rolls back damage while retaining the paid admission
+PASS forged, reused, wrong-owner or old-wave permits cannot apply damage
+PASS permits bind character, account, room and damage and are consumed on mismatch
+PASS disconnect during admission commit skips quota but retains spent credit
+PASS wave expiry while reading quota cannot hit a replacement mob
+PASS closed actors and invalid targets never query quota
+(node:42108) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE sn-quota-query
+PASS one prepared D1 read returns the full authoritative quota decision
+PASS large valid history stays outside the legacy review index and indexed admission plan
+PASS one-read result still deduplicates published and unpublished receipt IDs
+PASS malformed and NULL-incarnation legacy rows stay owner scoped
+PASS query errors never fall back to an empty allowance
+PASS missing or malformed aggregate decisions cannot mint an empty allowance
+(node:44904) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/sn-quota.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE sn-quota
+PASS three pending kills exhaust one character while another slot keeps its own quota
+PASS published and claimed receipts still consume quota; pending replay IDs are deduplicated
+PASS room restart and fresh wave do not reset the daily character allowance
+PASS midnight UTC+7 resets quota without waiting for room expiry or changing old receipts
+PASS failed storage commit does not consume a daily allowance
+PASS undated legacy SN receipts block new damage without inventing a historical day
+PASS invalid or mismatched admission cannot alter HP or create a grant
+PASS aggregate-only and quarantined legacy SN rewards keep the account in reconciliation
+PASS malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner
+(node:15052) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE sn-storage
+PASS wave, remaining HP and contribution survive reload without resetting its deadline
+PASS death, counter and immutable reward commit together before D1 publication
+PASS failed kill commit leaves living mob and no pending reward
+PASS D1 failure and room reload retain SN receipt for the shared background alarm
+PASS consuming an SN notice never drops a durable pending grant
+PASS restored completed wave stays resting until its recorded deadline
+(node:43920) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS queued damage from a socket closed while waiting cannot kill a hedgehog
+PASS new contributors cannot grow an SN monster beyond the bounded storage budget
+SUITE qc-storage
+PASS commit kill and receipt before sending output, restore pending after restart
+PASS failed storage restores state and sends no death output
+PASS ambiguous storage commit reloads committed state before next action
+PASS D1 failure retains durable death and same receipt for retry
+PASS cleanup storage failure after D1 commit never republishes extra EXP
+PASS nested combat maps and spent admission credits survive restart
+PASS room actions are serialized while storage is awaited
+PASS unknown persistent version fails closed without overwriting storage
+(node:39828) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS a queued join cannot appoint a contributor who disconnected while waiting
+PASS alternate publisher waits for failed kill commit and cannot credit uncommitted EXP
+PASS empty authoritative reload does not resurrect deleted state after lost acknowledgement
+PASS malformed durable rows fail closed rather than dropping rewards silently
+PASS oversized legacy row cannot partially commit or send output
+PASS lightweight fixtures without DO storage retain explicit in-memory publishing contract
+SUITE qc-alarm
+PASS retry alarm and pending receipt commit atomically before death output
+PASS traffic cannot postpone a pending retry or write its alarm on every hit
+PASS idle failures retain the receipt and persist capped exponential backoff across reloads
+PASS successful alarm publication cancels retry and duplicate delivery does no D1 work
+PASS alarm-storage failure cannot accept a kill without scheduled recovery
+PASS a lost initial commit acknowledgement leaves recovery scheduled with the same receipt
+PASS loading an older pending snapshot installs a durable retry schedule
+PASS early duplicate alarm preserves the future deadline without publishing
+(node:38752) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE mcv-storage
+PASS fresh scenic state commits death and receipt before any D1 publication
+PASS failed scenic commit preserves living HP and no pending receipt
+PASS failed D1 publication survives restart and shared alarm retries the same receipt
+PASS legacy D1 snapshot is imported once and later stale snapshots cannot revive mobs
+PASS corrupt legacy data fails visibly without marking migration complete
+PASS explicit legacy save errors propagate instead of acknowledging unpersisted state
+PASS scenic notices preserve pending grants across storage and reload
+PASS closed actors, missing server stats and contributor overflow cannot mutate scenic HP
+PASS invalid legacy metadata, mob IDs, contributions and reward pairs remain untouched for reconciliation
+PASS missing DB binding or empty legacy snapshot cannot install an empty import checkpoint
+PASS an unrelated room never reads or imports a corrupt global scenic snapshot
+(node:40876) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/qc-storage.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE shared-combat-budget
+PASS SN packet spam, extra sockets and reconnects share one two-hit burst
+PASS SN refills only from server time and separates replacement waves
+PASS MCV packet spam, extra sockets and reconnects share one two-hit burst
+PASS MCV refills only from server time and separates replacement waves
+PASS SN and MCV consume one character total budget instead of separate source bursts
+PASS QC target insertion cannot erase a live SN target budget
+PASS missing identity or server stats cannot damage SN/MCV
+PASS spent SN and MCV credits survive room storage reload
+(node:38836) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/san-nhim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE qc-combat
+PASS packet spam and another socket share the same two-hit burst
+PASS server elapsed time refills hit budget; client clock cannot do it
+PASS changing target IDs cannot exceed the character total budget
+PASS a second character has its own legitimate combat budget
+PASS ordinary paced combat continues without losing hits
+PASS overkill contributes only the HP actually removed
+PASS actor budget capacity fails closed and expired actors free capacity
+PASS dead targets are pruned without resetting the total budget
+PASS missing identity or server combat stats cannot deal damage
+(node:19860) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/phong/quai-chung.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SUITE room-reward-atomic
+PASS failed character credit does not consume room reward
+PASS published reward survives a fresh room after credit failure
+PASS replayed source receipt never awards twice
+PASS failed publication retains source queue for retry
+PASS claim marker failure rolls back character credit
+PASS a different character slot cannot take the reward
+(node:25308) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/schema.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS concurrent polls claim one reward exactly once
+PASS transient room numbers without durable receipt cannot grant EXP
+PASS replacement character cannot inherit published old receipts
+PASS normal character deletion is blocked while a receipt is pending
+PASS second slot cannot take over same-account combat contribution
+PASS hedgehog receipt preserves counters needed by client
+PASS unpublished stale incarnation is quarantined without blocking new character
+PASS legacy aggregate is retained for reconciliation when a new grant arrives
+14 room reward checks passed; 0 failed
+SUITE room-reward-budget
+METRIC {"published":128,"receiptLookups":128,"retainedGrants":0,"retainedMessages":4}
+PASS published rewards leave bounded heap and linear database reads without pulses
+PASS unpublished compatible rewards coalesce without losing EXP
+PASS partial publication prunes only acknowledged receipts and retains the rest
+PASS lost publication acknowledgement seals identity before a new reward is merged
+PASS enqueue during an awaited publish survives cleanup of the old snapshot
+PASS pending-owner capacity refuses new rewards instead of evicting earned EXP
+PASS full recipient budget cannot kill a mob or mint a partial contributor reward
+PASS published summary eviction retains durable EXP and never evicts pending owners
+PASS full hedgehog and scenic reward queues leave kill state unchanged
+METRIC {"accounts":256,"pendingPerAccount":8,"serializedBytes":3047125}
+PASS payload and receipt limits bound a full-capacity long-message fixture
+PASS restored scenic snapshots cannot merge new EXP into a published receipt ID
+PASS whole flush snapshot seals later receipts before awaiting D1
+PASS whole flush snapshot seals later accounts before awaiting D1
+PASS mcvCho display consumption preserves rewards queued behind the room storage commit
+(node:26788) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/backend/src/room-rewards.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS qcCho display consumption preserves rewards queued behind the room storage commit
+SUITE migration-security
+PASS migration fresh preserves data, version trigger, transaction rollback, idempotent audit table
+PASS backup/restore fresh integrity, character data, audit rows and trigger
+PASS migration legacy preserves data, version trigger, transaction rollback, idempotent audit table
+PASS backup/restore legacy integrity, character data, audit rows and trigger

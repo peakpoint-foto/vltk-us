@@ -1,0 +1,12 @@
+BUNDLE {"bytes":2609497,"sha256":"68b650fa16f105092a481bb6435c10cbbee579e82bcf1b256f84887ddc0e786f"}
+PASS mcv abruptly terminated acknowledged seed checkpoint without dispose
+qc-retry-publish-pending
+PASS mcv abruptly terminated acknowledged publish checkpoint without dispose
+PASS mcv idle alarm after abrupt death publishes one receipt and retries failed checkpoint before claim {"publishedMs":5077,"checkpointMs":15039,"exp":600}
+PASS mcv abruptly terminated acknowledged claim checkpoint without dispose
+PASS mcv repeated abrupt deaths preserve kill and exactly-once EXP
+Game API failed nhip room-reward-checkpoint-ahead
+Game API failed nhip receipt-source-blocked
+Game API failed nhip receipt-source-blocked
+Game API failed nhip receipt-source-blocked
+PASS mcv inconsistent source remains blocked across cold restart after test-only D1 repair

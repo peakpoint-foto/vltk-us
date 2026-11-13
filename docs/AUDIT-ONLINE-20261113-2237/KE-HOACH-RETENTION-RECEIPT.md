@@ -20,7 +20,7 @@ Goal: dọn được receipt đã hết thời hạn giữ mà không phát thư
 ## Thứ tự thực hiện
 
 - [x] Phase A: producer/counter bền, gắn vị trí D1 nguyên tử, migration additive; kiểm rollback, mất acknowledgement, reload, duplicate sequence/receipt và legacy. Bằng chứng tại KHAC-PHUC-SO-THU-TU-RECEIPT.md.
-- [ ] Phase B: checkpoint sau commit bỏ pending, replay guard; kiểm giữ watermark trước lỗ pending, publish theo tài khoản và crash.
+- [x] Phase B: checkpoint sau commit bỏ pending, replay guard; kiểm giữ watermark trước lỗ pending, publish theo tài khoản và crash. Bằng chứng cuối và guard nguồn không nhất quán tại KHAC-PHUC-CHECKPOINT-RECEIPT.md.
 - [ ] Phase C: retention có batch/thời hạn và chỉ mục, giữ quota/legacy; kiểm truy vấn trên lịch sử lớn và runtime.
 - [ ] Phase D: lịch dọn, outage/tải, bằng chứng vận hành và cutover. Chỉ đóng gate khi có kiểm chứng đủ phạm vi.
 
