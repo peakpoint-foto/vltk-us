@@ -1,0 +1,113 @@
+FAIL receiver cannot add to a matching stack while another owned item has no cell: Expected values to be strictly equal:
+
+true !== false
+
+FAIL event bulk purchase splits 999 items and charges exact gold: invalid stack ms:9201:999
+FAIL event bulk purchase cannot buy 100 items into one remaining cell: Mua thành công 100 Hoàng Linh Chi!
+
+200 !== 409
+
+FAIL event existing stack at 98 cannot hide overflow in a full bag: Mua thành công 2 Hoàng Linh Chi!
+
+200 !== 409
+
+FAIL event grant never inherits metadata from same-key owned item: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    bound: true,
+    d: [
+      [
+        'hpMax',
+...
+    k: 'ms:9201',
++   n: 2,
+-   n: 1,
+    origin: 'fixture',
+    u: 1000180,
+    x: 0,
+    y: 0
+  }
+
+FAIL event cooking produces 100 drinks without overstack or ingredient loss: invalid stack ms:9206:100
+PASS event cooking full bag rejects without consuming ingredients
+FAIL Tin Su purchase cannot overstack or spend points with full bag: Đổi thành công 2 Càn Khôn Nhất Thạch!
+
+200 !== 409
+
+FAIL Ban Co crafting cannot append an item outside grid: Chế tạo thành công 1 Bàn Cổ Thạch!
+
+200 !== 409
+
+PASS Ban Co crafting uses freed material cells and exact quantities
+FAIL Huyen Tinh output reserves all stacks before consuming input: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   ok: 2,
++   xit: 0
+-   het: true
+  }
+
+FAIL Huyen Tinh 500 successes split output and conserve 1000 inputs: invalid stack ms:9111:500
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+FAIL level80 reward reserves all distinct rewards before setting claim bit: Nhận thưởng cấp 80: ms:5118 ×40, ms:5119 ×20, ms:5120 ×10
+
+200 !== 409
+
+FAIL level reward splits existing 98-stack and never claims twice: invalid stack ms:5118:108
+FAIL gold NPC exchanges 120 speakers for two correctly placed stacks: invalid stack ms:9102:120
+FAIL gold NPC failed point exchange preserves points and stacks: invalid stack ms:9102:149
+FAIL event cannot overwrite replacement character with matching version: Mua thành công 1 Hoàng Linh Chi!
+
+200 !== 409
+
+FAIL event cannot overwrite replacement character after CAS retry: Mua thành công 1 Hoàng Linh Chi!
+
+200 !== 409
+
+PASS event storage failure cannot persist payment, materials or claim flag
+FAIL Tin Su cannot overwrite replacement character with matching version: Đổi thành công 1 Càn Khôn Nhất Thạch!
+
+200 !== 409
+
+FAIL Tin Su cannot overwrite replacement character after CAS retry: Đổi thành công 1 Càn Khôn Nhất Thạch!
+
+200 !== 409
+
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+FAIL Huyen Tinh cannot overwrite replacement character with matching version: Ghép Huyền Tinh hoàn tất!
+
+200 !== 409
+
+FAIL Huyen Tinh cannot overwrite replacement character after CAS retry: Ghép Huyền Tinh hoàn tất!
+
+200 !== 409
+
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+FAIL gold cannot overwrite replacement character with matching version: Mua thành công 50 Vô Danh Ký Thạch
+
+200 !== 409
+
+FAIL gold cannot overwrite replacement character after CAS retry: Mua thành công 50 Vô Danh Ký Thạch
+
+200 !== 409
+
+PASS gold storage failure cannot persist payment, materials or claim flag
+FAIL level reward cannot overwrite replacement character with matching version: Nhận thưởng cấp 50: ms:5118 ×10
+
+200 !== 409
+
+FAIL level reward cannot overwrite replacement character after CAS retry: Nhận thưởng cấp 50: ms:5118 ×10
+
+200 !== 409
+
+PASS level reward storage failure cannot persist payment, materials or claim flag
+FAIL simultaneous event purchases preserve both exact payments and outputs: invalid stack ms:9202:150
+PASS simultaneous level rewards grant exactly once with the claim bit
+FAIL numeric requests reject fractions, overflow and invalid slot without writes: Mua thành công 1 Hoàng Linh Chi!
+
+200 !== 400
+
+9 NPC asset checks passed; 26 failed
