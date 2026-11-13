@@ -18,6 +18,7 @@ import {vdEvent,loadVdMember} from './vd-storage.js';
 import {takeRoomRewardNotice} from '../room-reward-budget.js';
 import {loadQc,qcEvent,qcAlarm,migrateMcv} from './qc-storage.js';
 import {readSnQuota} from './sn-quota.js';
+import {snAttack} from './sn-admission.js';
 
 export class Phong {
   async alarm(){await qcAlarm(this);}
@@ -185,7 +186,7 @@ export class Phong {
         // Publish the whole bounded pending queue, not just the final hitter.
         if (m.t === "qcd") { await qcEvent(this,()=>QUAI_CHUNG.dam(this, sock, sock.zone | 0, m),{publish:true}); return; }
         // ---- Săn Nhím: client báo sát thương (nst), máy chủ giữ máu + thưởng
-        if (m.t === "nst") { if(sock.zone!==37)return;await qcEvent(this,async()=>SAN_NHIM.dam(this, sock, m,await readSnQuota(this,sock)),{publish:true}); return; }
+        if (m.t === "nst") { await snAttack(this,sock,m); return; }
         if (m.t === "mcv") { if(sock.zone!==53)return;await migrateMcv(this);await qcEvent(this,()=>QUAI_CANH.dam(this, sock, m),{publish:true}); return; }
       };
       server.addEventListener('message', e => {

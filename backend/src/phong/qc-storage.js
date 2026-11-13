@@ -99,12 +99,20 @@ export function sendQc(ph,sock,message){
   if(ph.qcOutbox){ph.qcOutbox.push([sock,message]);return;}
   sock.ws.send(message);
 }
-export function qcEvent(ph,action,{publish=false,retry=false}={}){
+export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
   const work=(ph.qcQueue||Promise.resolve()).catch(()=>{}).then(async()=>{
     const storage=storageOf(ph);
-    if(!storage){const result=await action();if(publish)await flushRoomRewards(ph);return result;}
-    await loadQc(ph);const before=capture(ph);let committed=false,retryDeadline=0;ph.qcOutbox=[];
+    if(!storage){const permit=admit?.();if(admit&&!permit)return;const result=await action(permit);if(publish)await flushRoomRewards(ph);return result;}
+    await loadQc(ph);let before=capture(ph),committed=false,retryDeadline=0;ph.qcOutbox=[];
     try{
+      let permit;
+      if(admit){
+        permit=admit();
+        if(!permit){restore(ph,before);ph.qcOutbox=null;return;}
+        // Charge admission durably before downstream reads. Later failures
+        // roll back to this paid state, so reconnect cannot refund the credit.
+        await save(ph);before=capture(ph);
+      }
       if(retry){
         if(!pendingCombat(ph)){await save(ph);ph.qcOutbox=null;return;}
         if(ph.qcRetry.at>Date.now()){
@@ -114,7 +122,7 @@ export function qcEvent(ph,action,{publish=false,retry=false}={}){
         const attempt=Math.min(ph.qcRetry.attempt+1,QC_RETRY_LIMITS.maxAttempt);
         ph.qcRetry={attempt,at:Date.now()+Math.min(QC_RETRY_LIMITS.maxMs,QC_RETRY_LIMITS.baseMs*2**attempt)};
       }
-      const result=await action();await save(ph);committed=true;retryDeadline=ph.qcRetry?.at||0;
+      const result=await action(permit);await save(ph);committed=true;retryDeadline=ph.qcRetry?.at||0;
       const output=ph.qcOutbox;ph.qcOutbox=null;
       for(const [sock,message] of output)if(!sock.closed&&ph.socks?.has(sock))try{sock.ws.send(message);}catch{}
       if(publish){await flushRoomRewards(ph);await save(ph);}

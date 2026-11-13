@@ -1,0 +1,20 @@
+{"packets":100,"quotaReads":100,"damage":20000}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: rejected packets must not query daily quota
+
+100 !== 2
+
+    at file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/backend/test/[eval1]:3:227
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 100,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v25.9.0

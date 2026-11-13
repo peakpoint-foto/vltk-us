@@ -15,6 +15,16 @@ import {validSnQuota} from './sn-quota.js';
 import {takeCombatCredit} from './combat-budget.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
+const permits=new WeakMap();
+function target(ph,sock,m){
+  if(!sock||sock.closed||sock.zone!==37)return;
+  const per=satThuongPvp(sock,"",1);if(!Number.isFinite(per)||per<=0)return;
+  const khai=Math.max(0,Math.min(5_000_000,Number(m.d)||0));if(!(khai>0))return;
+  const s=SAN_NHIM.mo(ph),it=s.ds.get(Number(m.u)|0),khoa=sock.tk||sock.ten;
+  if(s.ket||!it||it.ai||(!it.nhan.has(khoa)&&it.nhan.size>=ROOM_REWARD_LIMITS.accounts))return;
+  return {s,it,khoa,per,khai};
+}
+const identity=sock=>[sock.uid,sock.o,sock.characterId,sock.tk||sock.ten];
 
 export const SAN_NHIM = {
   bai: 37,
@@ -54,21 +64,25 @@ export const SAN_NHIM = {
     };
   },
 
-  dam(ph, sock, m, quota) {
+  admit(ph,sock,m){
+    if(!Number.isSafeInteger(sock?.characterId)||sock.characterId<=0)return;
+    const hit=target(ph,sock,m);if(!hit||!takeCombatCredit(ph,sock,`sn:${hit.s.u}:${hit.it.u}`))return;
+    const permit=Object.freeze({});
+    permits.set(permit,{ph,owner:identity(sock),wave:hit.s.u,id:hit.it.u,damage:hit.khai});
+    return permit;
+  },
+
+  dam(ph, sock, m, quota, permit) {
+    const paid=permit&&permits.get(permit);if(permit)permits.delete(permit);
     if (!sock||sock.closed||sock.zone !== this.bai) return;
     if(!validSnQuota(quota,sock)||quota.doiSoat||quota.dem>=quota.toiDa)return;
-    const s = this.mo(ph);
-    if (s.ket) return;
-    const it = s.ds.get(Number(m.u) | 0);
-    if (!it || it.ai) return;
-    const khai = Math.max(0, Math.min(5_000_000, Number(m.d) || 0));
-    if (!(khai > 0)) return;
+    const hit=target(ph,sock,m);if(!hit)return;
+    const {s,it,khoa,per,khai}=hit;
     // khoá theo TÀI KHOẢN (WS có X-Tk) để khớp `ten` của nhịp (nd.ten) — trước đây ghi theo tên nhân vật
     // nên thưởng nằm dưới khoá khác và không bao giờ tới nhịp (EXP không tăng).
-    const khoa = sock.tk || sock.ten;
-    if(!it.nhan.has(khoa)&&it.nhan.size>=ROOM_REWARD_LIMITS.accounts)return;
-    const per=satThuongPvp(sock,"",1);if(!Number.isFinite(per)||per<=0)return;
-    if(!takeCombatCredit(ph,sock,`sn:${s.u}:${it.u}`))return;
+    if(permit){
+      if(!paid||paid.ph!==ph||paid.wave!==s.u||paid.id!==it.u||paid.damage!==khai||paid.owner.some((value,i)=>value!==identity(sock)[i]))return;
+    }else if(!takeCombatCredit(ph,sock,`sn:${s.u}:${it.u}`))return;
     const toiDa = per * GH.btg.tranBoi;
     const nhan = Math.min(khai, toiDa);
     if (khai > toiDa) canhBao(ph.env, sock.ten, "sn-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);

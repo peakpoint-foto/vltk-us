@@ -1,0 +1,5 @@
+BUNDLE {"bytes":2598547,"sha256":"617adaee75384189d4a97c150e50c42576f12fecae7cffaaa4dab4834136627e"}
+PASS raw WS fourth kill cannot change HP or grant EXP beyond character quota
+PASS second character retains its own three kills and personal reward ordinals
+PASS process restart and reconnect preserve both claimed daily quotas
+PASS legacy reconciliation blocks new admission while preserving one-time old reward claims
