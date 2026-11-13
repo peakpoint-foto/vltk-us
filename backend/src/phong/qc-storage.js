@@ -3,8 +3,9 @@
 import {flushRoomRewards} from '../room-rewards.js';
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
+import {prepareReceiptPositions,validateReceiptState} from './receipt-sequence.js';
 const storageOf=ph=>ph.state?.storage;
-const FIELDS=['qc','qcDon','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry'];
+const FIELDS=['qc','qcDon','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
 const REWARD_MAPS=['qcCho','snCho','mcvCho'];
 export const QC_RETRY_LIMITS=Object.freeze({baseMs:5000,maxMs:300000,maxAttempt:16});
 const pendingCombat=ph=>REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
@@ -35,19 +36,25 @@ function rowsOf(ph){
   }
   for(const [account,entry] of ph.mcvCho||[])put('qc:mcReward:'+encodeURIComponent(account),'mcReward',{account,entry});
   if(ph.qcRetry)put('qc:retry:state','retry',ph.qcRetry);
+  if(ph.qcReceiptState)put('qc:receiptState:source','receiptState',ph.qcReceiptState);
   return rows;
 }
 export async function loadQc(ph){
   const storage=storageOf(ph);if(!storage)return;
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
-    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv;
+    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
     for(const [key,row] of rows){
       if(row?.v!==1)throw Error('qc-storage-version');
-      if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      if(row.type==='receiptState'&&key!=='qc:receiptState:source')throw Error('receipt-sequence-state');
       known.set(key,JSON.stringify(row));
       if(row.type==='meta')qc.set(row.zone,{...row.value,mobs:new Map()});
       if(row.type==='snMeta')snh={...row.value,ds:new Map()};
       if(row.type==='mcMeta')mcv={...row.value,ds:new Map()};
+      if(row.type==='receiptState'){
+        if(!row.value||typeof row.value!=='object'||Array.isArray(row.value))throw Error('receipt-sequence-state');
+        receiptState=structuredClone(row.value);
+      }
     }
     for(const [,row] of rows){
       const value=structuredClone(row.value);
@@ -70,13 +77,14 @@ export async function loadQc(ph){
       }
     }
     ph.qc=qc;ph.qcDon=actors;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
-    ph.qcRetry=retry;ph.qcStored=known;seal(ph);
+    ph.qcRetry=retry;ph.qcReceiptState=receiptState;ph.qcStored=known;validateReceiptState(ph);seal(ph);
     // Upgrade older durable pending queues and remove obsolete retry markers.
     if(pendingCombat(ph)!==!!retry)await save(ph);
   })().catch(error=>{ph.qcLoaded=null;throw error;});
   await ph.qcLoaded;
 }
 async function save(ph){
+  prepareReceiptPositions(ph);
   seal(ph);
   if(pendingCombat(ph)){if(!ph.qcRetry)ph.qcRetry={attempt:0,at:Date.now()+QC_RETRY_LIMITS.baseMs};}
   else delete ph.qcRetry;

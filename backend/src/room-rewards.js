@@ -1,6 +1,7 @@
 import {congExp} from './thuong.js';
 import {chayNT,chanNT} from './nguyentu.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
+import {receiptPosition} from './phong/receipt-sequence.js';
 export {queueRoomRewards} from './room-reward-budget.js';
 const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
@@ -15,6 +16,7 @@ export async function roomRewardSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS room_rewards(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,character_id INTEGER,zone INTEGER NOT NULL,exp INTEGER NOT NULL,payload TEXT NOT NULL,claimed INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE INDEX IF NOT EXISTS room_rewards_pending ON room_rewards(user_id,slot,claimed)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))"),
     ]).then(async()=>{
       const columns=await db.prepare('PRAGMA table_info(room_rewards)').all();
       if(!columns.results.some(c=>c.name==='character_id')) {
@@ -30,6 +32,12 @@ export async function roomRewardSchema(db) {
 }
 async function quarantine(db,grant,reason) {
   await db.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,reason,JSON.stringify(grant)).run();
+}
+async function checkPosition(db,grant,allowLegacy){
+  const position=receiptPosition(grant);if(!position)return;
+  const row=await db.prepare('SELECT producer,sequence FROM room_reward_positions WHERE receipt_id=?').bind(grant.id).first();
+  if(!row&&allowLegacy)return;
+  if(!row||row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');
 }
 export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],metadata={}) {
   return queueRoomRewards(ph,mapName,[{account,owner,kind,zone,kn,tin,metadata}]);
@@ -48,9 +56,11 @@ export async function flushRoomRewards(ph,onlyAccount) {
     for(const grant of entry._grants||[]) {
       grant._sealed=true;
       if(!Number.isSafeInteger(grant.kn)||grant.kn<=0||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
+      const position=receiptPosition(grant);
       const existing=await db.prepare('SELECT user_id,slot,exp FROM room_rewards WHERE id = ?').bind(grant.id).first();
       if(existing) {
         if((grant.uid&&existing.user_id!==grant.uid)||existing.slot!==grant.slot||existing.exp!==grant.kn) throw new Error('room-reward-receipt-mismatch');
+        await checkPosition(db,grant,true);
         acknowledged.add(grant.id);
         continue;
       }
@@ -59,8 +69,12 @@ export async function flushRoomRewards(ph,onlyAccount) {
       const character=await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(user.id,grant.slot).first();
       if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
       grant.characterId=character.id;
-      await db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,?,?,?,?,?,?)')
-        .bind(grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin})).run();
+      const insert=db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,?,?,?,?,?,?)')
+        .bind(grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin}));
+      if(position){
+        await db.batch([insert,db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now())]);
+        await checkPosition(db,grant,false);
+      }else await insert.run();
       acknowledged.add(grant.id);
     }
     } finally {

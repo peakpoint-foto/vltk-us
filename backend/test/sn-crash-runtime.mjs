@@ -62,6 +62,7 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
   const closed=new Promise((done,fail)=>{const timer=setTimeout(()=>fail(Error('Expected downstream failure close')),5000);ws.addEventListener('close',e=>{clearTimeout(timer);done(e.code);},{once:true});});
   ws.send(JSON.stringify(kind==='qc'?{t:'qcd',d:[[mob,1]]}:{t:kind==='sn'?'nst':'mcv',u:mob,d:5000000}));assert.equal(await closed,1011);
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,0);
+  assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_reward_positions').first()).n,0);
   return {cookie,uid:user.id,mob,wave,deadline,started:Date.now()};
  }
  if(phase==='publish'){
@@ -71,7 +72,9 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
   while(!receipt){receipt=await db.prepare('SELECT id,exp,claimed FROM room_rewards WHERE user_id=?').bind(checkpoint.uid).first();if(receipt)break;if(Date.now()>deadline)throw Error('Crash recovery alarm failed');await wait(100);}
   assert.ok(receipt.exp>0);assert.equal(receipt.claimed,0);assert.equal(await exp(),0);
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,1);
-  return {...checkpoint,receipt:receipt.id,reward:receipt.exp,publishedMs:Date.now()-checkpoint.started};
+  const position=await db.prepare('SELECT producer,sequence,published_at FROM room_reward_positions WHERE receipt_id=?').bind(receipt.id).first();
+  assert.ok(position&&/^combat:[0-9a-f]{64}$/.test(position.producer));assert.equal(position.sequence,1);assert.ok(Number.isSafeInteger(position.published_at)&&position.published_at>0);
+  return {...checkpoint,receipt:receipt.id,reward:receipt.exp,position,publishedMs:Date.now()-checkpoint.started};
  }
  if(phase==='claim'||phase==='verify'){
   const out=await pulse();
@@ -88,6 +91,7 @@ async function worker({phase,temp,bundle,kind,checkpoint={}}){
   else assert.equal(out[rewardKey],undefined);
   assert.equal(await exp(),checkpoint.reward);assert.equal((await pulse())[rewardKey],undefined);assert.equal(await exp(),checkpoint.reward);
   const receipts=await db.prepare('SELECT id,claimed FROM room_rewards').all();assert.deepEqual(receipts.results,[{id:checkpoint.receipt,claimed:1}]);
+  const positions=await db.prepare('SELECT producer,sequence,published_at FROM room_reward_positions').all();assert.deepEqual(positions.results,[checkpoint.position]);
   if(phase==='verify'){try{ws?.close();}catch{}await mf.dispose();}
   return checkpoint;
  }

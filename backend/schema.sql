@@ -218,3 +218,13 @@ CREATE INDEX IF NOT EXISTS room_reward_quarantine_account ON room_reward_quarant
 
 -- Review lookups exclude valid dated history, including claimed SN grants.
 CREATE INDEX IF NOT EXISTS room_rewards_sn_review ON room_rewards(user_id,slot,character_id) WHERE CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END;
+
+-- Additive source positions. Legacy receipts are retained without backfill.
+-- Rollback: leave this table intact and roll forward; do not discard replay data.
+CREATE TABLE IF NOT EXISTS room_reward_positions (
+  receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,
+  producer TEXT NOT NULL,
+  sequence INTEGER NOT NULL CHECK(sequence > 0),
+  published_at INTEGER NOT NULL CHECK(published_at >= 0),
+  UNIQUE(producer, sequence)
+);

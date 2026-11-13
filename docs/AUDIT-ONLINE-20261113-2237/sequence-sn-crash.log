@@ -1,0 +1,6 @@
+BUNDLE {"bytes":2602229,"sha256":"c83769655b41ed79e6570655201792f6baf83a4c2033630eb62b2a772d05b70c"}
+PASS sn abruptly terminated acknowledged seed checkpoint without dispose
+PASS sn abruptly terminated acknowledged publish checkpoint without dispose
+PASS sn idle alarm after abrupt death publishes one receipt before claim {"publishedMs":5034,"exp":140535}
+PASS sn abruptly terminated acknowledged claim checkpoint without dispose
+PASS sn repeated abrupt deaths preserve kill, daily quota and exactly-once EXP

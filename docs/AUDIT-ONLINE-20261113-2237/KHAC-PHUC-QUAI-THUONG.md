@@ -65,3 +65,5 @@ Admission SN tiếp tục tại KHAC-PHUC-ADMISSION-SN.md: commit credit trướ
 Đã kiểm SN bị dừng cả cây tiến trình tại ba mốc đã lưu (kill trước publish, receipt trước claim, EXP sau claim) tại KIEM-CHUNG-DUNG-DOT-NGOT-SN.md; khởi động lại vẫn một receipt/EXP. Chưa kiểm dừng giữa transaction hoặc QC/MCV tương đương; các gate còn lại giữ mở.
 
 Đã mở rộng cùng thử nghiệm dừng cưỡng bức cho QC/MCV tại KIEM-CHUNG-DUNG-DOT-NGOT-QC-MCV.md: alarm tự phục hồi receipt, quái chết không sống lại, EXP nhận đúng một lần; QC giữ sequence và MCV không bị legacy cũ ghi đè. SN được chạy hồi quy. Dừng giữa transaction, outage/tải dài và các gate khác vẫn chưa hoàn tất.
+
+Chuẩn bị retention tại KHAC-PHUC-SO-THU-TU-RECEIPT.md: nguồn DO cấp sequence bền cùng kill, D1 ghi receipt/vị trí nguyên tử và chặn dùng lại sequence. Receipt legacy chưa backfill/xóa. Kế hoạch đầy đủ ở KE-HOACH-RETENTION-RECEIPT.md; checkpoint sau commit, replay guard, batch/lịch dọn vẫn cần triển khai trước khi đóng gate.
