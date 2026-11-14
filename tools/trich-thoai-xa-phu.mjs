@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root));
+const paths=['../server clone/server1/script/江南区/临安/临安/npc/职能_车夫.lua','../server clone/server1/script/global/station.lua'];
+const [npc,station]=paths.map(p=>read(p).toString('latin1').replace(/--[^\r\n]*/g,''));
+if(!/Include\(\s*["']\\{1,2}script\\{1,2}global\\{1,2}station\.lua["']\s*\)/.test(npc)||!/\bCityStationCommon\(/.test(npc))throw Error('Lam An does not call shared station');
+const options=station.match(/CITY_OPTIONS\s*=\s*\{([\s\S]*?)\n\}/)?.[1],consumer=station.match(/function CityStationCommon\([^\n]*\)([\s\S]*?)\nend;/)?.[1];
+const services=['WayPointFun','StationFun','TownPortalFun'];
+if(!consumer?.includes('getn(CITY_OPTIONS)')||!consumer.includes('tbDailog:AddOptEntry(tb[1], tb[2])')||services.some(service=>!new RegExp(`,\\s*${service}\\s*}`).test(options||'')))throw Error('Shared station service contract changed');
+const sources=Object.fromEntries([...paths,'tools/trich-thoai-xa-phu.mjs'].map(p=>[p,createHash('sha256').update(read(p)).digest('hex')]));
+writeFileSync(new URL('docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json',root),JSON.stringify({sources,script:'s1:lam-an-station',shared:'CityStationCommon/CITY_OPTIONS',services},null,2)+'\n');
+console.log('Verified Lam An shared station capability and source hashes');

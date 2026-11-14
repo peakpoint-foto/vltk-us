@@ -1,0 +1,14 @@
+{
+  "sources": {
+    "../server clone/server1/script/江南区/临安/临安/npc/职能_车夫.lua": "97fb632be06de510db03b3f010ae051a702329a18eabf40b892b7975fa05ead8",
+    "../server clone/server1/script/global/station.lua": "1559787e748ae3a9506a00445dcae035602ca851a73777ae19500653f094ef86",
+    "tools/trich-thoai-xa-phu.mjs": "a3ed90eb14c2c78b736404be364ebe75664eec153b09bf92d8d0e3b15eccf905"
+  },
+  "script": "s1:lam-an-station",
+  "shared": "CityStationCommon/CITY_OPTIONS",
+  "services": [
+    "WayPointFun",
+    "StationFun",
+    "TownPortalFun"
+  ]
+}

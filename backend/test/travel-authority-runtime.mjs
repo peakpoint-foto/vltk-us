@@ -42,7 +42,7 @@ try{
   for(const phe of [0,1]){intent=await reset();assert.equal((await ride({kind:'signup',phe,intent})).status,200);const current=await read();assert.deepEqual([current.hero.viTri.x,current.hero.viTri.y],catalog.signup.at[phe]);}
   intent=await reset();assert.equal((await ride({kind:'farm',z:3360,intent})).status,403);assert.equal((await ride({kind:'town',z:325,intent})).status,403);
   intent=await reset(176);{const current=await read();current.hero.srv.portal={cid:current.id,z:319,x:catalog.zones[319].at[0],y:catalog.zones[319].at[1]};await write(current.hero);}
-  const lamAn=await read();assert.equal((await ride({kind:'return',intent})).status,403);assert.deepEqual(await read(),lamAn);
+  assert.equal((await ride({kind:'return',intent})).status,200);assert.equal((await read()).hero.viTri.z,319);
   console.log('PASS native both signup landings and boat-only/direct-signup exclusions');
   console.log('BUNDLE '+createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'));
 }finally{await mf.dispose();}

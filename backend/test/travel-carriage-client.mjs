@@ -11,6 +11,7 @@ for(const zone of zones.filter(z=>['thành','thôn'].includes(z.kind))){
   const npcs=Function('P','zone','laPh','laTk',contract+';return zoneNpcs(zone);')(P,zone,()=>false,()=>false);
   const providers=npcs.filter(n=>Object.values(scripts[n.script]?.nodes||{}).some(node=>node.opts?.some(option=>['WayPointFun','StationFun','TownPortalFun'].includes(option[1]))));
   if(!providers.length)missing.push(zone.id);
+  if(zone.id===176)assert.ok(providers.every(n=>scripts[n.script].nodes.main.opts.some(option=>option[1]==='TownPortalFun')),'Lam An must restore the original shared-station return service');
   if([1,11,78].includes(zone.id)){
     const image=P.maps.maps[zone.map],scale=P.maps.scale,[rx,ry]=image.client.region;
     for(const source of original.maps[zone.id]){
