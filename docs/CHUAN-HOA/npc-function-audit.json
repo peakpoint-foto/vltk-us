@@ -1,0 +1,187 @@
+{
+  "scope": "All source NPC map IDs; source placements retained, runtime visibility only",
+  "maps": [
+    {
+      "map": 37,
+      "visible": 41,
+      "hidden": [
+        "Thuyền phu",
+        "Thuyền phu",
+        "Thuyền phu",
+        "Mạnh Húc",
+        "Lý Tổ Đức",
+        "Đại Độ thiền sư",
+        "Tôn tú tài",
+        "Dịch quan",
+        "Trương Thiết Chủy",
+        "Ăn mày",
+        "Trần Tam Bảo",
+        "Phương lão thái",
+        "Tân Khí Tật",
+        "Vệ binh nha môn",
+        "Vệ binh nha môn",
+        "Nha dịch",
+        "Khổng Toàn",
+        "Tân đại cô",
+        "Bạch công tử",
+        "Cơ lão bản",
+        "Đường lão đa",
+        "Đông Mai",
+        "Chủ tiêu cục",
+        "Con bạc",
+        "Người bán thuốc rong",
+        "Trình đại gia",
+        "Tửu bảo",
+        "Chủ tửu lâu",
+        "Tiểu Hải",
+        "Chủ sòng bạc",
+        "Bảo kê sòng bạc",
+        "Con bạc",
+        "Chủ khách điếm",
+        "Ăn xin",
+        "Chủ tiệm vật nuôi",
+        "Chủ trà quán",
+        "Anh Tử",
+        "Lưu viên ngoại",
+        "Vương phu nhân",
+        "Xuân Hoa",
+        "Như Ngọc",
+        "Hoàng đại thiếu",
+        "Lý què",
+        "Chủ tiệm cầm đồ",
+        "Trương quả phụ",
+        "Võ sĩ nước Kim",
+        "Hoàng Bảo Câu",
+        "Nội các thượng thư"
+      ]
+    },
+    {
+      "map": 53,
+      "visible": 33,
+      "hidden": [
+        "Thuyền phu",
+        "Bao cát",
+        "Cọc gỗ",
+        "Cọc gỗ",
+        "Bao cát",
+        "Cọc gỗ",
+        "Bao cát",
+        "Bao cát",
+        "Cọc gỗ",
+        "Cọc gỗ",
+        "Bao cát",
+        "Cọc gỗ",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Cọc gỗ",
+        "Cọc gỗ",
+        "Cọc gỗ",
+        "Cọc gỗ",
+        "Bao cát",
+        "Bao cát",
+        "Bao cát",
+        "Bao cát",
+        "Bao cát",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Mộc nhân",
+        "Du khách",
+        "Chủ tửu lâu",
+        "La gia thẩm",
+        "Thuận Thủy",
+        "Ngư dân",
+        "Cửu Cân lão đa",
+        "Phương Khả Vi",
+        "Sứ giả công thành",
+        "Ngư dân",
+        "Du Cửu Châu",
+        "Ngư dân",
+        "Tiểu Ngư",
+        "A Phương",
+        "Cổ lão thái",
+        "Tiêu Dao Tử"
+      ]
+    },
+    {
+      "map": 242,
+      "visible": 2,
+      "hidden": []
+    },
+    {
+      "map": 325,
+      "visible": 6,
+      "hidden": []
+    },
+    {
+      "map": 336,
+      "visible": 6,
+      "hidden": []
+    },
+    {
+      "map": 337,
+      "visible": 1,
+      "hidden": []
+    },
+    {
+      "map": 1,
+      "visible": 12,
+      "hidden": [
+        "Sứ Giả Quốc Khánh",
+        "Hằng Nga Tiên Tử",
+        "Thiên Sứ Giáng Sinh",
+        "Phan Như Long"
+      ]
+    },
+    {
+      "map": 11,
+      "visible": 10,
+      "hidden": [
+        "Du Tương Tần",
+        "Công Tử Tiếu"
+      ]
+    },
+    {
+      "map": 78,
+      "visible": 23,
+      "hidden": [
+        "Hoàng Bảo Câu",
+        "Bậc Thầy Dị Dung",
+        "Liễu Uẩn Cổ",
+        "Nguyễn Minh Viễn",
+        "Thịnh Doãn"
+      ]
+    },
+    {
+      "map": 80,
+      "visible": 9,
+      "hidden": [
+        "Ông chủ tiền trang"
+      ]
+    },
+    {
+      "map": 100,
+      "visible": 8,
+      "hidden": []
+    },
+    {
+      "map": 162,
+      "visible": 9,
+      "hidden": []
+    },
+    {
+      "map": 176,
+      "visible": 18,
+      "hidden": []
+    },
+    {
+      "map": 464,
+      "visible": 1,
+      "hidden": []
+    }
+  ]
+}

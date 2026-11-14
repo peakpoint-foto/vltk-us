@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
-import {daTauMenu} from '../../src/game/da-tau-ui.js';
+import {daTauMenu,daTauState} from '../../src/game/da-tau-ui.js';
+import fs from 'node:fs';
+import vm from 'node:vm';
 const menu=daTauMenu({ds:[],homNay:{nhan:0,tra:0},gioiHan:50,goiY:[{id:1001,loai:1,ten:'meleeweapon:21',link:1}]},()=> 'Kiếm');
 assert.match(menu.text,/Dã Tẩu/);assert.match(menu.opts[0][0],/Kiếm/);assert.deepEqual(menu.opts[0][1],{viec:'nhan',id:1001,loai:1,link:1});
 const active=daTauMenu({ds:[{id:8,id_nv:1001,loai:1,ten:'meleeweapon:21',trang_thai:1}],homNay:{nhan:1,tra:0}});
 assert.ok(active.opts.some(o=>o[1]?.viec==='tra'&&o[1].khoa===8));assert.ok(active.opts.some(o=>o[1]?.viec==='huy'&&o[1].khoa===8));
 assert.equal(daTauMenu({say:{text:'modern',opts:[]}}),null);
+const source=fs.readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8');
+const start=source.indexOf('let daTauRequest='),end=source.indexOf('function doItem(b)',start);
+const actor={slot:0,name:'A'},applied=[],dialogs=[],calls=[],messages=[];let finish;
+const ctx=vm.createContext({hero:actor,daTauMenu,daTauState,ItemDB:{item:()=>null},GW:null,P:{hud:{msg:t=>messages.push(t)}},richText:t=>t,
+ applyServer:j=>applied.push(j),NPCD:{close(){},choose:(...args)=>dialogs.push(args)},Net:{daTau:(slot,body)=>{calls.push({slot,body});return new Promise(r=>finish=r);}}});
+vm.runInContext(source.slice(start,end),ctx);
+vm.runInContext('daTau({viec:"mo"})',ctx);ctx.hero={slot:1};finish({ds:[],goiY:[]});await new Promise(setImmediate);assert.equal(applied.length,0);
+ctx.hero=actor;vm.runInContext('daTau({viec:"mo"})',ctx);finish({ds:[],goiY:[{id:1001,loai:1,ten:'item',link:1}]});await new Promise(setImmediate);assert.equal(dialogs.length,1);assert.equal(applied.length,1);
+ctx.hero={slot:1};dialogs[0][3][0][1]();assert.equal(calls.length,2,'old menu cannot submit for the next character');
+ctx.hero=actor;ctx.Net.daTau=()=>Promise.reject(new Error('old-error'));vm.runInContext('daTau({viec:"mo"})',ctx);ctx.hero={slot:1};await new Promise(setImmediate);assert.equal(messages.length,0);
 console.log('Dã Tẩu legacy API menu receive/deliver/cancel contracts checked');

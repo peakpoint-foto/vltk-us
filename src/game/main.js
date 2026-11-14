@@ -22,6 +22,8 @@ import { doHoaThap, datDoHoaThap, dprToiDa, doFps } from "./dohoa.js";   // M5: 
 import { moBaoLoi } from "./baoloi.js";                                   // A: báo lỗi trong game
 import { RoiPack } from "./roi.js";
 import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKind, laVatTk } from "./itemdb.js";
+import {filterFunctionalNpcs} from "./npc-functions.js";
+import {daTauMenu,daTauState} from "./da-tau-ui.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
@@ -576,6 +578,7 @@ async function vaoGame() {
   P.hud.setAuto(world.auto);
   P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff); // n�t L�n xu��ng ngựa theo nh�n vật vừa v�o
   show(null);
+  daTau({viec:"ds"},true); // restore persisted daily task without opening a dialogue
   P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung, +${qcPct()}% kinh nghiệm và ngân lượng)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
   if (tiepDanh) P.hud.msg("Tự đánh: Bật — lần trước thoát game lúc đang tự đánh (Space để tắt)");
   // tin cập nhật chưa xem (anh 29/10): 1 d�ng nhắc + chữ "M��i" �� n�t Tin cập nhật của bảng Esc / chấm ��ỏ �� n�t T�y ch��nh thanh dư��i
@@ -1024,7 +1027,7 @@ function zoneNpcs(zone) {
   const xy = (n) => ({ x: (n.x - c.region[0] * 512) * s, y: ((n.y - c.region[1] * 1024) / 2) * s });
   const vat = (P.vatBanDo && P.vatBanDo.maps[c.id]) || [], them = (P.npcThem && P.npcThem.maps[c.id]) || []; // NPC game th�m (assets/data/npc-them.json)
   // tk: M�� binh quan ("mb") / Qu�n Nhu quan ("qn") T��ng Kim �� Bi��n Kinh (anh 06/11 ��� ��ặc tả ��ợt 2)
-  return [...[...L.talk, ...them].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...xy(n) })),
+  return [...filterFunctionalNpcs([...L.talk, ...them],P.npcDlg,c.id).map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...xy(n) })),
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // vi��c của script khi nhập ph�i (SetFaction / SetCamp / SetRank���, src/game/npcdlg.js) -> nh�n vật
@@ -2673,19 +2676,26 @@ function vaTickDoi(w, D) {
 }
 // Máy chủ trả: say { text, opts: [[nh�n, vi��c, tham s��]] } (khung Say của client) | talk [c�u] (khung Talk, xong quay lại hỏi chuy��n) | giao
 // { tieuDe, loi } (khung Giao vật phẩm ��� ��ặt m�n r��i X�c nhận) | thuong { text, ds } (khung chọn phần thư��ng); tin = c�u b�o khung tin
-function daTau(b) {
-  if (!hero) return;
-  Net.daTau(hero.slot | 0, b).then(xuLyDaTau).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+let daTauRequest=0;
+function daTau(b,quiet=false) {
+  const actor=hero;if (!actor) return;const serial=++daTauRequest;
+  Net.daTau(actor.slot | 0, b).then(j=>{if(hero===actor&&serial===daTauRequest)xuLyDaTau(j,actor,quiet);}).catch((e) => { if (hero===actor&&e.ma !== "het-phien") P.hud.msg(e.message); });
 }
 // phản h��i D� Tẩu (NPC hoặc c�ng cụ thử) -> khung client
-function xuLyDaTau(j) {
+function xuLyDaTau(j, actor=hero,quiet=false) {
+  if(hero!==actor)return;
   applyServer(j);
   for (const t of j.tin || []) P.hud.msg(t.replace(/<color=?\w*>/g, ""));
   if (GW) GW.refresh(true);
-  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => daTau({ viec, ...(viec === "huy" ? { cach: x } : {}) }) : null]));
-  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Dã Tẩu")), 0, () => daTau({ viec: "mo" }));
-  if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds) daTau({ viec: "xong", u: ds }); });
-  if (j.thuong && GW) GW.chonThuong(j.thuong).then((i) => { if (i != null) daTau({ viec: "chon", i }); });
+  if (j.msg) P.hud.msg(j.msg);
+  const state=daTauState(j,k=>(ItemDB.item(k)||{}).n||k);if(state)hero.dtc=state;
+  if(quiet)return j;
+  const menu=daTauMenu(j,k=>(ItemDB.item(k)||{}).n||k);
+  if(menu&&NPCD){NPCD.close();NPCD.choose("msgsel","InfoText",richText(menu.text,hero.name,"Dã Tẩu"),menu.opts.map(([label,body])=>[label,body?()=>{if(hero===actor)daTau(body);}:null]));}
+  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => hero===actor&&daTau({ viec, ...(viec === "huy" ? { cach: x } : {}) }) : null]));
+  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Dã Tẩu")), 0, () => hero===actor&&daTau({ viec: "mo" }));
+  if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds&&hero===actor) daTau({ viec: "xong", u: ds }); });
+  if (Array.isArray(j.thuong?.ds) && GW) GW.chonThuong(j.thuong).then((i) => { if (i != null&&hero===actor) daTau({ viec: "chon", i }); });
   return j;
 }
 // mặc / th�o / ��ặt / b�n / b�� lọc tự b�n: hỏi m�y chủ (cửa s�� Đ�� d�ng, trang Trang b�� ��� src/game/windows.js). Trả true nếu ��ược.
@@ -2862,6 +2872,7 @@ function nhiemVuDs() {
   const ngay = [];
   // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
   const D = hero.dtc;
+  if(D?.item)D.tienDo=[(hero.bag||[]).some(b=>b.k===D.item&&b.s===D.series&&b.n>=1)?1:0,1];
   if (D && (D.buoc === 1 || D.buoc === 2)) {
     const dong = [];
     if (D.buoc === 1 && D.nv) {

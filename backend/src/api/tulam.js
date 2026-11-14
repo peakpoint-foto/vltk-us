@@ -1,6 +1,7 @@
 // Endpoint /api/tu-lam  (tách từ index.js)
 import { json, loi, mo } from "../util.js";
-import DA_TAU from "../da-tau.json";
+import {daTau} from './datau.js';
+import {daTauSchema} from '../da-tau-schema.js';
 
 export async function tuLam(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -41,6 +42,7 @@ export async function tuLam(c) {
 
     if (viec === "dt") {
       if (!tl().dt) return json({ nv: hero, tiep: "dung", ly: "chưa mở khoá tự làm Dã Tẩu hôm nay" });
+      await daTauSchema(env.DB.raw);
       const bag = Array.isArray(hero.bag) ? hero.bag : [];
       if (bag.length >= 110) return json({ nv: hero, tiep: "tui", ly: "hành trang gần đầy", tin: ["Trợ Thủ: hành trang sắp đầy"] });
       const dem = await env.DB.prepare("SELECT COUNT(*) AS n FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 2")
@@ -53,21 +55,16 @@ export async function tuLam(c) {
         return json({ nv: hero, tiep: "danh", nvDt: { khoa: dang.id, id: dang.id_nv, loai: dang.loai, ten: dang.ten },
                       tin: [`Trợ Thủ: làm nhiệm vụ Dã Tẩu ${dang.ten} (đã trả ${daTra}/50 hôm nay)`] });
       }
-      // chưa có nhiệm vụ đang làm: nhận hộ một nhiệm vụ như /api/da-tau viec "nhan"
-      const lvl = Math.max(1, Number(hero.lvl) || 1);
-      let bac = DA_TAU.bac[0];
-      for (const b of DA_TAU.bac) if (lvl >= b[0]) bac = b;
-      const link = bac[1] + Math.floor(Math.random() * (bac[2] - bac[1] + 1));
-      const loai = Object.keys(DA_TAU.nv)[Math.floor(Math.random() * 6)];
-      const pool = DA_TAU.nv[loai].filter((q) => (q.r[Math.min(link - 1, 19)] || 0) > 0);
-      if (!pool.length) return json({ nv: hero, tiep: "het", ly: "không có nhiệm vụ phù hợp cấp" });
-      const q = pool[Math.floor(Math.random() * pool.length)];
-      const r = await env.DB.prepare(
-        "INSERT INTO da_tau (user_id, slot, id_nv, loai, ten, link, ngay, trang_thai, tao_luc) VALUES (?,?,?,?,?,?,?,1,datetime('now'))")
-        .bind(nd.id, slot, q.id, Number(loai), String(q.ten || ("Nhiệm vụ " + q.id)), link, ngay).run();
-      const khoa = (r.meta && r.meta.last_row_id) || null;
-      return json({ nv: hero, tiep: "danh", nvDt: { khoa, id: q.id, loai: Number(loai), ten: q.ten },
-                    tin: [`Trợ Thủ: đã nhận nhiệm vụ Dã Tẩu ${q.ten || q.id} (đã trả ${daTra}/50 hôm nay)`] });
+      // Share objective validation and the atomic single-active/day-limit guard.
+      const invoke=body=>daTau({...c,request:new Request(request.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({o:slot,...body})})});
+      const opened=await invoke({viec:'mo'}),menu=await opened.json();
+      if(!opened.ok)return json(menu,opened.status);
+      const choice=menu.goiY?.[0];
+      if(!choice||(menu.homNay?.nhan||0)>=50)return json({nv:hero,tiep:'het',ly:'không còn nhiệm vụ có thể nhận hôm nay'});
+      const accepted=await invoke({viec:'nhan',id:choice.id,loai:choice.loai,link:choice.link}),result=await accepted.json();
+      if(!accepted.ok)return json({...result,tiep:'cho'},accepted.status);
+      const active=result.ds.find(q=>q.trang_thai===1);
+      return json({...result,tiep:'danh',nvDt:{khoa:active.id,id:active.id_nv,loai:active.loai,ten:active.ten},tin:[result.msg]});
     }
 
     if (viec === "st") {

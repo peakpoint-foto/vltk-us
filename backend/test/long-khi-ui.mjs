@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import {filterFunctionalNpcs} from '../../src/game/npc-functions.js';
 const main = fs.readFileSync(new URL("../../src/game/main.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const maps = JSON.parse(fs.readFileSync(new URL("../../assets/data/mapnpcs.json", import.meta.url), "utf8"));
 const npc = maps.maps[37].talk.find((n) => n.script.endsWith("汴京_路人11傅南冰对话.lua")); assert.ok(npc);
@@ -10,7 +11,7 @@ const calls = [], messages = [], dialogs = [];
 const h = { slot: 0, taskPc: { 1002: 10 } };
 const context = vm.createContext({ hero: h, zone: { id: 37, map: "c37" }, world: { refreshStats() {} },
   P: { maps: { maps: { c37: { client: { id: 37, region: [100, 90] } } }, scale: 1 }, mapNpcs: maps, npcThem: { maps: {} }, hud: { msg: (s) => messages.push(s) } },
-  laPh: () => false, laTk: () => false,
+  laPh: () => false, laTk: () => false, filterFunctionalNpcs,
   Net: { flush: async () => calls.push("flush"), longKhi: async (slot, body) => { calls.push(body); return { text: "Thư Long Ngũ", options: [["Kết thúc đối thoại", "tra"]], nv: { taskPc: { 1002: 20 } } }; } },
   NPCD: { choose: (...args) => dialogs.push(args) }, applyServer: (j) => Object.assign(h, j.nv) });
 vm.runInContext(code("function zoneNpcs(") + "\n" + code("async function longKhiGoi("), context);
