@@ -6,7 +6,7 @@ assert.ok(meta, "Dương Châu80 phải có trong web"); assert.equal(meta.clien
 assert.equal(meta.client.path, iniPc("settings/maplist.ini", "gbk").List[80]);
 const zone = full.zones.find(z => z.id === 80); assert.equal(zone.kind, "thành"); assert.equal(zone.map, "c80");
 const map = new GameMap("c80", meta, full.jmo.c80, null, {}), extra = docJson("assets/data/npc-them.json"), npcs = extra.maps[80];
-const source = docJson("docs/CHUAN-HOA/duong-chau-npc-region.json"); assert.equal(source.length, 79); assert.equal(npcs.length, 9);
+const source = docJson("docs/CHUAN-HOA/duong-chau-npc-region.json"); assert.equal(source.length, 79); assert.equal(npcs.length, 10);
 assert.equal(npcs.filter(n => n.script === "s1:duong-chau-station").length, 4);
 assert.equal(npcs.filter(n => n.tpl === 387 && n.script === "s1:duong-chau-smith").length, 1);
 assert.ok(npcs.some(n => n.tpl === 308));

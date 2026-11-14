@@ -10,7 +10,7 @@ const grid = full.jmo.c162, map = new GameMap("c162", meta, grid, null, {});
 assert.ok(map.cells.length > 0); assert.equal(grid.w, meta.w); assert.equal(grid.h, meta.h);
 const npcs = docJson("assets/data/npc-them.json").maps[162];
 const region = docJson("docs/CHUAN-HOA/dai-ly-npc-region.json"), lua = docJson("docs/CHUAN-HOA/dai-ly-npc-lua.json");
-assert.equal(region.length, 75); assert.equal(npcs.length, 8);
+assert.equal(region.length, 75); assert.equal(npcs.length, 9);
 assert.ok(npcs.some(n => n.tpl === 646 && n.name === "Mạc Sầu"), "NPC nhiệm vụ phải đúng mẫu nguồn");
 for (const n of npcs) {
   const x = (n.x - meta.client.region[0] * 512) * 0.75;

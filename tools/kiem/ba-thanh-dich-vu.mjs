@@ -15,12 +15,12 @@ try{
   catch{await route.fulfill({status:404,body:''});}
  });
  await page.goto('http://city-services.test/verify.html');
- for(const[id,prefix,count]of [[1,'phuong-tuong',15],[11,'thanh-do',11],[78,'tuong-duong',27],[37,null,89],[53,null,79]]){
+ for(const[id,prefix,count,services]of [[1,'phuong-tuong',16,8],[11,'thanh-do',12,8],[78,'tuong-duong',28,8],[37,null,89,9],[53,null,79,4],[80,'duong-chau',10,9],[162,'dai-ly',9,7],[176,'lam-an',18,15]]){
   const result=await page.evaluate(async({id,prefix})=>{
    const[{GameMap},{NpcPack},full,extra,base]=await Promise.all([import('/src/game/map.js'),import('/src/npc/npc-pack.js'),fetch('/assets/web/map/full/index.json').then(r=>r.json()),fetch('/assets/data/npc-them.json').then(r=>r.json()),fetch('/assets/data/mapnpcs.json').then(r=>r.json())]);
    const meta=full.maps['c'+id],map=await GameMap.load(full,'c'+id,'/assets/web/map/'),pack=await NpcPack.load('/assets/web/npc/');
    const ns=[...(base.maps[id]?.talk||[]),...extra.maps[id]].map(n=>({...n,x:(n.x-meta.client.region[0]*512)*.75,y:(n.y-meta.client.region[1]*1024)/2*.75}));
-   const selected=ns.filter(n=>prefix?n.script.startsWith('s1:'+prefix+'-'):/铁匠[12]?对话\.lua$|药店老板对话\.lua$|杂货店老板对话\.lua$|驿站车夫对话\.lua$|马贩子对话\.lua$/.test(n.script)),anchor=selected.find(n=>prefix?n.script.endsWith('-smith'):/铁匠/.test(n.script));
+   const selected=ns.filter(n=>prefix?(n.script.startsWith('s1:'+prefix+'-')||n.script===`s1:horse-vendor-${id}`):/铁匠[12]?对话\.lua$|药店老板对话\.lua$|杂货店老板对话\.lua$|驿站车夫对话\.lua$|马贩子对话\.lua$/.test(n.script)),anchor=selected.find(n=>prefix?n.script.endsWith('-smith'):/铁匠/.test(n.script));
    const cell=map.nearestCell(anchor.x,anchor.y,6);if(cell>=0)[anchor.x,anchor.y]=map.center(cell);
    const paths=selected.map(n=>map.path(anchor.x,anchor.y,n.x,n.y,500000)?.length||0);
    const sprites=await Promise.all(ns.map(n=>pack.ensure(n.res,'stand1'))),cam={x:anchor.x-600,y:anchor.y-350};
@@ -35,7 +35,7 @@ try{
    for(const n of visible){ctx.strokeText(n.name,n.x,n.y-65);ctx.fillText(n.name,n.x,n.y-65);}ctx.restore();
    return {id,npcs:ns.length,services:selected.length,paths,sprites:sprites.every(Boolean),missing:ns.filter((n,i)=>!sprites[i]).map(n=>({name:n.name,res:n.res,script:n.script})),rendered,objects:map.objs.length,tiles:[...map.tiles.cache.values()].filter(i=>i.complete&&i.naturalWidth).length};
   },{id,prefix});
-  assert.equal(result.npcs,count);assert.equal(result.services,id===37?9:id===53?4:7);assert.ok(result.paths.every(n=>n>0));assert.ok(result.sprites,JSON.stringify(result.missing));assert.ok(result.rendered>0);assert.ok(result.tiles>0);
+  assert.equal(result.npcs,count);assert.equal(result.services,services);assert.ok(result.paths.every(n=>n>0));assert.ok(result.sprites,JSON.stringify(result.missing));assert.ok(result.rendered>0);assert.ok(result.tiles>0);
   await page.screenshot({path:path.join(root,'docs/CHUAN-HOA/'+(prefix||'city-'+id)+'-services-browser.png')});console.log('Chromium city services',JSON.stringify(result));
  }
  assert.deepEqual(errors,[]);

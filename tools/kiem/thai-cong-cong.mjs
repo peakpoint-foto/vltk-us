@@ -37,7 +37,7 @@ try {
     ctx.strokeText(mc.name, mc.x, mc.y - 65); ctx.fillText(mc.name, mc.x, mc.y - 65); ctx.restore();
     return { paths, sprites, sprite: !!sprite, tiles: [...map.tiles.cache.values()].filter(i => i.complete && i.naturalWidth).length, objects: map.objs.length, npcs: npcs.length };
   });
-  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.ok(result.objects > 0); assert.equal(result.npcs,16); assert.deepEqual(errors, []);
+  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.ok(result.objects > 0); assert.equal(result.npcs,18); assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(root, "docs/CHUAN-HOA/thai-cong-cong-browser.png") });
   console.log("Chromium Thái Công Công tại Lâm An:", JSON.stringify(result));
 } finally { await browser.close(); }

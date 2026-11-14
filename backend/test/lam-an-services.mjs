@@ -7,7 +7,7 @@ import {makeDB} from './d1shim.mjs';
 const source=sourceShops(),extra=docJson('assets/data/npc-them.json');
 const sites=docJson('backend/src/cua-hang-vi-tri.json').sites;
 for(const sale of [1,2,99])assert.ok(source.shops[sale],`Missing Lam An service stock ${sale}`);
-const npcs=extra.maps[176];assert.equal(npcs.length,16);
+const npcs=extra.maps[176];assert.equal(npcs.length,18);
 assert.equal(npcs.filter(n=>n.script==='s1:lam-an-station').length,4);
 assert.ok(npcs.some(n=>n.script==='s1:thai-cong-cong'));
 assert.ok(npcs.some(n=>n.script==='s1:passerby_liunanyun'));
@@ -41,7 +41,7 @@ const uid=(await db.prepare('SELECT id FROM users WHERE ten = ?').bind('lamansho
 const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id = ? AND slot = 0').bind(uid).first()).data);
 const fresh=await read(),save=h=>db.prepare('UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0').bind(JSON.stringify(h),uid).run();
 let bought=0;
-for(const site of sites.filter(s=>s.bai===176)){
+for(const site of sites.filter(s=>s.bai===176&&[1,2,99].includes(s.shop))){
  for(const x of source.shops[site.shop].items){
   const h={...structuredClone(fresh),gold:999999,bag:[],viTri:{z:176,x:site.x,y:site.y}};await save(h);
   const result=await call('/api/do',{o:0,act:'mua',shop:site.shop,goods:x.goods,k:x.k,n:1});

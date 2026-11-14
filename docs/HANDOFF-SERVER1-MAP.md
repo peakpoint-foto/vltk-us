@@ -2,6 +2,30 @@
 
 Bản staging mới nhất: **d48bdb5a-66c7-44eb-aac1-81ed2be2ae84**, từ commit **763f0f4**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất chuẩn hóa Biện Kinh/Ba Lăng và Trợ Thủ mua vật tư theo NPC nguồn; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
+## Mã phu tại bảy thành — 14/11/2026
+
+Bổ sung 7 điểm Mã phu từ region_s vào 6 thành; giữ điểm Biện Kinh có sẵn, tổng cộng 8 điểm. Không thêm nhiệm vụ. Vị trí nguồn được giữ trong sourceXY/scriptGoc; nếu nằm trên vật cản thì dịch tới ô đi được gần nhất, không thay lưới bản đồ.
+
+| Thành/map | Sale nguồn | Điểm Mã phu | Tổng NPC hiện tại |
+| --- | --- | --- | --- |
+| Phượng Tường/1 | 49 | 1 | 16 |
+| Thành Đô/11 | 47 | 1 | 12 |
+| Biện Kinh/37 | 45 | 1, giữ điểm cũ | 89 |
+| Tương Dương/78 | 46 | 1 | 28 |
+| Dương Châu/80 | 44 | 1 | 10 |
+| Đại Lý/162 | 48 | 1 | 9 |
+| Lâm An/176 | 43 | 2 | 18 |
+
+Mỗi Sale có 10 lựa chọn ngựa. Sale48 giữ goods573 và Sale49 giữ goods572 ở vị trí biến thể nguồn; không thay bằng hàng cùng loại nhưng khác hệ. Danh mục chung hiện 26 Sale, 614 dòng mặt hàng và 41 điểm mua bán. Ngựa không có thuộc tính độ bền nguồn thì không tự thêm ben=0; giá trị đó khiến web coi đồ đã hỏng và mất chỉ số.
+
+Tái tạo: chuẩn bị npc-region.json cho map1/11/78/80/162/176 trong _giai-ma-map/ra, chạy `node tools/giai-ma-map/phat-hanh-ma-phu.mjs`, rồi `node tools/chuan-hoa/cua-hang-nguon.mjs --sinh`. Kiểm lại bằng --kiem của hai công cụ, cùng publisher ba thành/Lâm An. Publisher Mã phu đặt bản ghi riêng trước nhóm dịch vụ thành để các publisher tiếp tục chấp nhận cùng đầu ra; không xóa NPC độc lập.
+
+Kiểm bằng `node --import ./backend/test/register.mjs backend/test/horse-vendors.mjs` (80 lượt mua qua Worker/D1 riêng, giá/hệ/goods/vị trí), shop-horse-stats.mjs (70 lựa chọn, đối chiếu chỉ số máy chủ và client), three-city-services.mjs, lam-an-services.mjs, dai-ly.mjs và duong-chau.mjs. Node trực tiếp thiếu register sẽ lỗi import JSON; đây là điều kiện chạy bộ test của repo.
+
+Chromium: tools/kiem/cua-hang-thanh.mjs mở 34 cửa hàng, giải mã đủ 772 ảnh món và kiểm goods mua nhanh; hai Mã phu Lâm An được chọn riêng. tools/kiem/ba-thanh-dich-vu.mjs kiểm đủ hình NPC, đường đi của các dịch vụ đã chọn và bản đồ thật ở 8 map1/11/37/53/78/80/162/176. tools/kiem/thai-cong-cong.mjs kiểm hồi quy 18 hình NPC và 17 đường đi ở Lâm An. Không có pageerror. Reviewer độc lập không có phát hiện cần sửa.
+
+Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã chọn, chưa chứng minh mọi lối cổng thành; các phép mua là local Worker/D1, chưa chạy hành trình người chơi đăng nhập staging. Không có migration, không sửa tài khoản thật. Chưa coi các NPC tiền trang/rương/chế tạo đã đủ chỉ vì cửa hàng hoạt động. Tiếp tục rà dịch vụ nguồn và bãi luyện; dừng phát triển nhiệm vụ theo ưu tiên mới.
+
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 Ưu tiên bản đồ chuẩn và đủ NPC dịch vụ hỗ trợ người chơi: di chuyển, mua bán, kho và các dịch vụ có trong nguồn. Bãi luyện tiếp tục bố cục gọn, tập trung đúng cấp/quái/drop. Không tiếp tục mở rộng NPC nhiệm vụ, encounter Tiểu Kỳ Nhi hay Ninh Tướng Quân trong giai đoạn này. Các mục bàn giao cũ về phát triển sâu nhiệm vụ được hoãn theo yêu cầu mới.

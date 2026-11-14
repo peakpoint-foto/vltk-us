@@ -6,7 +6,7 @@ import {Lua} from '../../tools/chuan-hoa/lua.mjs';
 import {makeDB} from './d1shim.mjs';
 const source=sourceShops(),extra=docJson('assets/data/npc-them.json'),sites=docJson('backend/src/cua-hang-vi-tri.json').sites;
 const region=docJson('docs/CHUAN-HOA/three-city-npc-region.json');
-const cities=[[1,'phuong-tuong',19,20,15],[11,'thanh-do',13,14,11],[78,'tuong-duong',10,11,27]];
+const cities=[[1,'phuong-tuong',19,20,16],[11,'thanh-do',13,14,12],[78,'tuong-duong',10,11,28]];
 for(const[id,prefix,smith,general,total]of cities){
  for(const sale of [smith,general])assert.ok(source.shops[sale],`Missing city${id} Sale${sale}`);
  const ns=extra.maps[id];assert.equal(ns.length,total);

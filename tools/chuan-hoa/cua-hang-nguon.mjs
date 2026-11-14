@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {bangPc,docPc,docJson,tcvn,WEB} from './lib.mjs';
-const SALES=[1,2,4,5,7,8,10,11,13,14,16,17,19,20,37,38,45,86,87,99];
+const SALES=[1,2,4,5,7,8,10,11,13,14,16,17,19,20,37,38,43,44,45,46,47,48,49,86,87,99];
 const EQUIP=['meleeweapon','rangeweapon','armor','ring','amulet','boot','belt','helm','cuff','pendant','horse','mask','mantle','signet','shipin'];
 const icon=s=>s.replace(/^\\spr\\/i,'').replaceAll('\\','/').replace(/\.spr$/i,'.png');
 const attributeNumber=value=>{
@@ -44,7 +44,7 @@ export function shopPublication(source){
  for(const[prefix,smith,general]of [['phuong-tuong',19,20],['thanh-do',13,14],['tuong-duong',10,11]])Object.assign(roles,{['s1:'+prefix+'-smith']:smith,['s1:'+prefix+'-general']:general,['s1:'+prefix+'-pharmacy']:99});
  const base=docJson('assets/data/mapnpcs.json');
  const sites=[80,162,100,176,1,11,78,37,53].flatMap(z=>[...(extra.maps[z]||[]),...(base.maps[z]?.talk||[])].filter(n=>Object.hasOwn(roles,n.script)||extra.scripts[n.script]?.nativeShop?.map===z).map(n=>{const m=full.maps['c'+z];return {shop:roles[n.script]??extra.scripts[n.script].nativeShop.sale,bai:z,x:(n.x-m.client.region[0]*512)*.75,y:(n.y-m.client.region[1]*1024)/2*.75,script:n.scriptGoc||n.script};}));
- if(sites.length!==34)throw Error('Thiếu34NPC cửa hàng nguồn');
+ if(sites.length!==41)throw Error('Thiếu41NPC cửa hàng nguồn');
  return {client:{items,nativeShops:SALES,shops:Object.fromEntries(Object.entries(source.shops).map(([sale,shop])=>[sale,shop.items.map(x=>({k:x.k,gia:x.gia,s:x.series,...(+sale===99?{}:{goods:x.goods})}))]))},sites:{radius:160,sites}};
 }
 const output=path.join(WEB,'backend/src/cua-hang-nguon.json');

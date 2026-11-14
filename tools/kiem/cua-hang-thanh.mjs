@@ -10,16 +10,17 @@ try{
   const nodes={ItemBox:box,LeftBtn:document.getElementById('left'),RightBtn:document.getElementById('right')},out=[];
   const cases=[[80,'duong-chau-smith',4],[80,'duong-chau-general',5],[162,'dai-ly-smith',16],[162,'dai-ly-general',17],[100,'chu-tien-smith',86],[100,'chu-tien-general',87],[100,'chu-tien-pharmacy',99],[176,'lam-an-smith',1],[176,'lam-an-general',2],[176,'lam-an-pharmacy',99],[1,'phuong-tuong-smith',19],[1,'phuong-tuong-general',20],[1,'phuong-tuong-pharmacy',99],[11,'thanh-do-smith',13],[11,'thanh-do-general',14],[11,'thanh-do-pharmacy',99],[78,'tuong-duong-smith',10],[78,'tuong-duong-general',11],[78,'tuong-duong-pharmacy',99]];
   for(const z of [37,53])for(const n of base.maps[z].talk){const sale=extra.scripts[n.script]?.nativeShop?.sale;if(sale)cases.push([z,n.script,sale]);}
-  for(const[z,alias,sale]of cases){
+  for(const z of [1,11,78,80,162,176])for(const n of extra.maps[z].filter(n=>n.script.startsWith('s1:horse-vendor-')))cases.push([z,n.script,extra.scripts[n.script].nativeShop.sale,n]);
+  for(const[z,alias,sale,given]of cases){
    const calls=[],opened=[],win={def:{sec:{ItemBox:{hUnits:6,vUnits:10}}},node:k=>nodes[k],show:()=>{}};
    const gw=Object.create(GameWindows.prototype);gw.W={get:k=>k==='shop'?win:{show:()=>{}}};gw.api={doItem:b=>{calls.push(b);return Promise.resolve(true);},bought:()=>{},hero:()=>({gold:999999})};gw._shopMode=()=>{};gw._ngang=()=>{};gw.refresh=()=>{};gw._hideTip=()=>{};
-   const npc=[...extra.maps[z],...(base.maps[z]?.talk||[])].find(n=>n.script===(alias.startsWith('\\')?alias:'s1:'+alias)),nd=Object.create(NpcDialog.prototype);nd.W={get:()=>({hide:()=>{}})};nd.api={hero:()=>({name:'Test'}),sale:id=>{opened.push(id);return gw.openShop(id);},msg:t=>{throw Error(t);}};nd.cur={npc,n:extra.scripts[npc.script]};nd.close=()=>{};nd.show('yes');let decoded=0;
+   const npc=given||[...extra.maps[z],...(base.maps[z]?.talk||[])].find(n=>n.script===(alias.startsWith('\\')||alias.startsWith('s1:')?alias:'s1:'+alias)),nd=Object.create(NpcDialog.prototype);nd.W={get:()=>({hide:()=>{}})};nd.api={hero:()=>({name:'Test'}),sale:id=>{opened.push(id);return gw.openShop(id);},msg:t=>{throw Error(t);}};nd.cur={npc,n:extra.scripts[npc.script]};nd.close=()=>{};nd.show('yes');let decoded=0;
    for(let i=0;i<gw.shopPages.length;i++){gw.shopPage=i;gw._shopFill();const imgs=[...box.querySelectorAll('img')];await Promise.all(imgs.map(img=>img.decode()));decoded+=imgs.filter(img=>img.naturalWidth>0).length;}
    const last=box.querySelectorAll('.jw-it');last[last.length-1].dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,shiftKey:true}));await Promise.resolve();
    out.push({zone:z,sale,opened,count:gw.shopPages.flat().length,decoded,calls});gw.shopPage=0;gw._shopFill();
   }
   return out;
  });
- for(const r of results){assert.deepEqual(r.opened,[r.sale]);assert.equal(r.count,({1:16,2:44,4:16,5:44,7:16,8:44,10:16,11:44,13:16,14:44,16:16,17:44,19:16,20:44,37:18,38:33,45:10,86:18,87:33,99:22})[r.sale]);assert.equal(r.decoded,r.count);assert.equal(r.calls[0].shop,r.sale);if(r.sale!==99)assert.equal(r.calls[0].goods,({1:586,2:587,4:584,5:585,7:578,8:579,10:574,11:575,13:576,14:577,16:582,17:583,19:581,20:580,37:107,38:748,45:415,86:107,87:748})[r.sale]);}
+ for(const r of results){assert.deepEqual(r.opened,[r.sale]);assert.equal(r.count,({1:16,2:44,4:16,5:44,7:16,8:44,10:16,11:44,13:16,14:44,16:16,17:44,19:16,20:44,37:18,38:33,43:10,44:10,45:10,46:10,47:10,48:10,49:10,86:18,87:33,99:22})[r.sale]);assert.equal(r.decoded,r.count);assert.equal(r.calls[0].shop,r.sale);if(r.sale!==99)assert.equal(r.calls[0].goods,({1:586,2:587,4:584,5:585,7:578,8:579,10:574,11:575,13:576,14:577,16:582,17:583,19:581,20:580,37:107,38:748,43:395,44:405,45:415,46:425,47:435,48:425,49:415,86:107,87:748})[r.sale]);}
  assert.deepEqual(errors,[]);await page.screenshot({path:path.join(root,'docs/CHUAN-HOA/cua-hang-thanh-browser.png')});console.log('Chromium cửa hàng thành:',JSON.stringify(results));
 }finally{await browser.close();}
