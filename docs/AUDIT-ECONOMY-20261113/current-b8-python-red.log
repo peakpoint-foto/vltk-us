@@ -1,0 +1,62 @@
+test_js_matches_independent_integer_oracle (__main__.NativeResistanceTests.test_js_matches_independent_integer_oracle) ... ERROR
+test_output_guard_and_stale_evidence (__main__.NativeResistanceTests.test_output_guard_and_stale_evidence) ... ERROR
+test_pinned_functions_dispatch_dwarf_and_anti_layout (__main__.NativeResistanceTests.test_pinned_functions_dispatch_dwarf_and_anti_layout) ... ERROR
+test_unknown_engine_or_changed_during_extraction_fails (__main__.NativeResistanceTests.test_unknown_engine_or_changed_during_extraction_fails) ... ERROR
+
+======================================================================
+ERROR: test_js_matches_independent_integer_oracle (__main__.NativeResistanceTests.test_js_matches_independent_integer_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 99, in test_js_matches_independent_integer_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps({'current': currents, 'damage': damages}), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import {readFileSync} from \'node:fs\';import {nativeCurResistance,nativeDamageResistance} from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-resistance.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify({current:x.current.map(c=>nativeCurResistance(...c)),damage:x.damage.map(c=>nativeDamageResistance(...c))}));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_output_guard_and_stale_evidence (__main__.NativeResistanceTests.test_output_guard_and_stale_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 51, in test_output_guard_and_stale_evidence
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 19, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_resistance.py'
+
+======================================================================
+ERROR: test_pinned_functions_dispatch_dwarf_and_anti_layout (__main__.NativeResistanceTests.test_pinned_functions_dispatch_dwarf_and_anti_layout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 25, in test_pinned_functions_dispatch_dwarf_and_anti_layout
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 19, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_resistance.py'
+
+======================================================================
+ERROR: test_unknown_engine_or_changed_during_extraction_fails (__main__.NativeResistanceTests.test_unknown_engine_or_changed_during_extraction_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 42, in test_unknown_engine_or_changed_during_extraction_fails
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resistance.py", line 19, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_resistance.py'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.211s
+
+FAILED (errors=4)
