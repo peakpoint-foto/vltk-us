@@ -11,6 +11,7 @@ import { PHONG_HOA } from "./phonghoa.js";
 import { dongWs } from "../wslimit.js";
 import { quaNhanh } from "../msgrate.js";
 import { groundDB, cleanupExpiredGround } from "../dat-ben.js";
+import {applyCommittedPresence,presenceView} from '../committed-presence.js';
 import { phienWsHopLe } from "../ws-session.js";
 import { zoneNhanVat } from "../zone.js";
 import {flushRoomRewards} from '../room-rewards.js';
@@ -37,13 +38,18 @@ export class Phong {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if(url.pathname==='/hien-dien'){
+      const result=applyCommittedPresence(this,await request.json().catch(()=>null));
+      return result?json(result):json({loi:'Snapshot hiện diện không hợp lệ'},400);
+    }
     await loadQc(this);
     await PHONG_HOA.nap(this);   // nạp trận Phong Hỏa (DO có thể bị reset)
     if (url.pathname.endsWith("/nhip")) {
       const body = await request.json().catch(() => ({}));
       if((body.zone|0)===53)await migrateMcv(this);
       const ten = String(body.ten || "");
-      if (ten) this.nguoi.set(ten, { zone: body.zone | 0, o: body.o | 0, s: body.s || null, luc: Date.now() });
+      // Source/receipt processing runs before the character CAS. Only the
+      // separate committed projection may publish the player's position.
       // sát thương QUÁI CẢNH gửi kèm nhịp (khi kênh tức thời chưa mở): máy chủ trừ máu + xếp thưởng
       if ((body.zone|0)===53 && Array.isArray(body.mcv)) {
         const g = { ten, tk:body.tk, uid:body.uid, characterId:body.characterId, o:Number(body.o)|0, zone:53, chiso: body.chiso ? { dmg: body.chiso } : null };
@@ -54,9 +60,7 @@ export class Phong {
         await PHONG_HOA.dam(this, { ten, tk: body.tk || "", chiso: body.chiso ? { dmg: body.chiso } : null }, body.ph);
       }
       this.donRac();
-      const ai = [...this.nguoi.entries()]
-        .filter(([t, v]) => t !== ten && v.zone === (body.zone | 0) && v.s)
-        .map(([t, v]) => ({ ten: t, o: v.o, s: v.s }));
+      const {ai}=presenceView(this,body.zone|0,ten,body.uid,Number(body.o)|0);
       this.themThongBao(body.tb);
       const z = body.zone | 0;
       // Count is not a safe version: one item can replace another. Send a snapshot.
@@ -241,7 +245,11 @@ export class Phong {
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
     } catch { return false; }
     if (sock.closed) return false;
-    this.nguoi.set(sock.ten, { zone: sock.zone, o: sock.o, s: null, luc: Date.now() });
+    if([...this.nguoi.values()].some(value=>value.uid===sock.uid&&value.o===sock.o&&value.characterId>sock.characterId))return false;
+    const previous=this.nguoi.get(sock.ten);
+    const same=previous?.uid===sock.uid&&previous.o===sock.o&&previous.characterId===sock.characterId;
+    this.nguoi.set(sock.ten,same?{...previous,luc:Date.now()}:
+      {uid:sock.uid,o:sock.o,characterId:sock.characterId,ver:-1,zone:sock.zone,s:null,luc:Date.now()});
     // vào bãi Tống Kim: chủ động gửi "tkMo" (client chỉ gửi tkVao sau khi biết có trận)
     if (sock.zone === 380) await this.vaoPhongTK(sock);
     return !sock.closed;

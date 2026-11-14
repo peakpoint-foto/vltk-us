@@ -5,6 +5,7 @@ import {nhip} from '../src/api/nhip.js';
 import {Phong} from '../src/phong/index.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {damBaoBang} from '../src/schema.js';
+import {tradeSnapshot} from '../src/trade-contract.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),calls=[];
 let failProjection=false;
 const env={DB:db,PHONG:{idFromName:n=>n,get:id=>({fetch:async(url,init)=>{
@@ -108,7 +109,9 @@ try{
     assert.deepEqual(rooms.get('zone-319').viTriNguoiVD('MoverHero'),[100,100]);
   });
   await test('actual client interpolation consumes the canonical response instead of forged trail history',async()=>{
-    const {World}=await import('../../src/game/world.js');
+    const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');let World;
+    try{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>null}});({World}=await import('../../src/game/world.js'));}
+    finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;}
     await pulse(1,{z:319,x:100000,y:100,tr:[[1,100000,100,3,'run',4,1,0]],pt:[{tr:[[1,888888,100]]}]});
     const response=await pulse(2,{z:319,x:100,y:100});const packet=await response.json();
     const view={time:1,others:new Map(),ptKhac:new Map(),P:{jx:{look:()=>({})}},campPhai:()=>null,_moc:World.prototype._moc};
@@ -116,6 +119,32 @@ try{
     assert.ok(view.others.has('MoverHero'),'real client must recognize the projected actor');
     const actor=view.others.get('MoverHero');assert.equal(actor.x,100);assert.equal(actor.buf.at(-1).x,100);
     assert.equal(view.ptKhac.size,0,'raw clone arrays cannot relabel the main actor as a clone');
+  });
+  await test('committed interpolation history stays bounded and ignores the client clock and path',async()=>{
+    for(let step=1;step<=8;step++)await pulse(1,{z:319,x:100+step*5,y:100,tr:[[1e15,999999,999999,3,'run',0,1,0,999999,999999,5]]});
+    const trail=rooms.get('zone-319').nguoi.get('MoverHero').s.tr;
+    assert.equal(trail.length,4);assert.deepEqual(trail.map(frame=>frame[1]),[125,130,135,140]);
+    assert.ok(trail.every((frame,index)=>frame.length===8&&frame[0]<1e15&&(!index||frame[0]>trail[index-1][0])));
+  });
+  await test('trade metadata and character identity remain distinct in the shared snapshot',async()=>{
+    const before=await tradeSnapshot(env,1,0),row=db.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1').get();
+    assert.equal(before.characterId,row.id);assert.equal(before.characterVersion,row.ver);assert.equal(before.gd.id,undefined);
+    db.raw.prepare('INSERT INTO giao_dich(id,a_user,b_user,a_ten,b_ten,a_slot,b_slot) VALUES(123,1,2,?,?,0,0)').run('MoverHero','ObserverHero');
+    try{
+      const snapshot=await tradeSnapshot(env,1,0);assert.equal(snapshot.gd.id,123);assert.equal(snapshot.characterId,row.id);
+      assert.equal(snapshot.hero.name,'MoverHero');assert.equal((await pulse(1,{z:319,x:150,y:100})).status,200);
+      assert.equal((await observed()).s.x,150);
+    }finally{db.raw.prepare('DELETE FROM giao_dich WHERE id=123').run();}
+  });
+  await test('malformed internal frames cannot create presence or ordering state',async()=>{
+    const room=new Phong({},env),valid={uid:1,o:0,characterId:1,ver:0,ten:'MoverHero',zone:319,s:null};
+    for(const frame of [null,[],{},...[
+      {uid:0},{o:3},{characterId:0},{ver:-1},{ten:''},{zone:99999},{s:[]},
+      {s:{z:319,x:'100',y:100}},{s:{z:37,x:100,y:100}}
+    ].map(change=>({...valid,...change}))]){
+      assert.equal((await room.fetch(new Request('https://room/hien-dien',{method:'POST',body:JSON.stringify(frame)}))).status,400);
+      assert.equal(room.nguoi.size,0);
+    }
   });
 }finally{Date.now=realNow;db.raw.close();}
 if(failures)throw Error(failures+' committed presence checks failed');

@@ -12,7 +12,7 @@ export async function tradeSnapshot(env,uid,slot) {
   const raw=env.DB._ver?env.DB.raw:env.DB;
   await tradeSchema(raw);
   // Character assets and trade state must describe the same database snapshot.
-  const row=await raw.prepare('SELECT c.data, g.* FROM characters c LEFT JOIN giao_dich g ON (g.a_user = c.user_id OR g.b_user = c.user_id) WHERE c.user_id = ? AND c.slot = ? ORDER BY g.id DESC LIMIT 1').bind(uid,slot).first();
+  const row=await raw.prepare('SELECT c.data, c.id AS character_id, c.ver AS character_ver, g.* FROM characters c LEFT JOIN giao_dich g ON (g.a_user = c.user_id OR g.b_user = c.user_id) WHERE c.user_id = ? AND c.slot = ? ORDER BY g.id DESC LIMIT 1').bind(uid,slot).first();
   const hero=row?JSON.parse(row.data):null;
-  return {hero,gd:tradePayload(row?.id?row:null,uid,slot,!!hero?.srv?.tradeOpen)};
+  return {hero,gd:tradePayload(row?.id?row:null,uid,slot,!!hero?.srv?.tradeOpen),characterId:row?.character_id??null,characterVersion:row?.character_ver??null};
 }

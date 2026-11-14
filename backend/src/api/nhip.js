@@ -4,6 +4,7 @@ import { movementBudget } from '../movement-budget.js';
 import { dropLuck, npcStateView } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
+import {committedPresence} from '../committed-presence.js';
 import BAI from "../bai-cap.json";
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
@@ -478,7 +479,7 @@ export async function nhip(c) {
     let roomReply=c.requestMemo?.get(memoKey);
     if(!roomReply){const r = await phong.fetch("https://phong/nhip", {
       method: "POST",
-      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, s: body.s, zone, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
+      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, zone, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
     });
       if(!r.ok)throw new Error('room pulse unavailable: '+r.status);
       roomReply=await r.json();c.requestMemo?.set(memoKey,roomReply);
@@ -497,8 +498,24 @@ export async function nhip(c) {
     // ghim của quản trị: chỉ gửi khi mã khác mã client đang có (net.js ghId); bỏ ghim = mã mới với t rỗng
     const gh = await docCauHinh(env, "ghim");
     const ghOut = gh && gh.id && gh.id !== (Number(body.gh) || 0) ? { gh: { id: gh.id, t: gh.t || "" } } : {};
-    const {hero:current,gd} = await tradeSnapshot(env,nd.id,slotNhip);
+    const snapshot=await tradeSnapshot(env,nd.id,slotNhip),{hero:current,gd}=snapshot;
     if (current && (gd.id || body.tradeId)) tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
+    const projection=committedPresence(nd.id,slotNhip,snapshot,body.s);
+    if(projection&&projection.characterId===rowNhip.id&&projection.zone===zone){
+      try{
+        const response=await phong.fetch('https://phong/hien-dien',{method:'POST',body:JSON.stringify(projection)});
+        if(!response.ok)throw Error('presence projection rejected');
+        const presence=await response.json();j.ai=presence.ai;j.online=presence.online;
+      }catch{
+        // Display synchronization must not turn a committed reward into a
+        // failed pulse/replayed action. The next pulse retries the projection.
+        console.error('presence-sync-failed');j.dongBoViTri=0;
+        if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current.name);
+      }
+    }else{
+      j.dongBoViTri=0;
+      if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
+    }
     return json({ ...j, gd, drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
