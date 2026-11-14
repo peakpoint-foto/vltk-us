@@ -10,6 +10,9 @@ await test('three distinct contribution slots fill first empty; fourth cannot ev
 await test('matching contribution wraps int32 damage and refreshes even a zero-amount hit',async()=>{
  const {nativeContributionInit:init,nativeContributionAdd:add,nativeContributionActive:active}=await api();let s=add(init(12),0,1,2147483647);s=active(s,0);assert.equal(s.entries[0].ticks,1199);s=add(s,0,1,1);assert.equal(s.entries[0].damage,-2147483648);assert.equal(s.entries[0].ticks,1200);s=active(s,0);s=add(s,0,1,0);assert.equal(s.entries[0].ticks,1200);
 });
+await test('existing owner after an empty earlier slot refreshes in place before new owners fill the gap',async()=>{
+ const {nativeContributionInit:init,nativeContributionAdd:add,nativeContributionActive:active}=await api();let s=init(12);for(const owner of [1,2,3])s=add(s,0,owner,10);s.entries[0].ticks=1;s=active(s,0);s=add(s,0,2,5);assert.deepEqual(s.entries.map(x=>x.player),[0,2,3]);assert.equal(s.entries[1].damage,15);assert.equal(s.entries[1].ticks,1200);s=add(s,0,4,5);assert.deepEqual(s.entries.map(x=>x.player),[4,2,3]);
+});
 await test('1200 native activations expire every slot; non-kind0 does not age or add',async()=>{
  const {nativeContributionInit:init,nativeContributionAdd:add,nativeContributionActive:active}=await api();let s=add(init(12),0,1,10);assert.deepEqual(active(s,1),s);assert.deepEqual(add(s,1,2,10),s);for(let i=0;i<1199;i++)s=active(s,0);assert.equal(s.entries[0].ticks,1);assert.deepEqual(active(s,0),init(12));
 });
