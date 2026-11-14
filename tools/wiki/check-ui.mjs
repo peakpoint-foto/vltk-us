@@ -22,7 +22,9 @@ try{
     paths[6]=new URL(article).pathname;report.publishedGuide=paths[6];
   }
   if(environment==='local'||environment==='staging'&&process.env.PORTAL_UI_PRIVATE==='1'){
-    const identity=environment==='local'?{admin:'preview_admin',password:'Local-CMS-Preview-Only-2026'}:JSON.parse(readFileSync('backups/portal-wiki/staging-qa.json','utf8'));
+    let identity;
+    try{identity=environment==='local'?{admin:'preview_admin',password:'Local-CMS-Preview-Only-2026'}:JSON.parse(readFileSync('backups/portal-wiki/staging-qa.json','utf8'));}
+    catch{throw Error('Private UI fixture unavailable');}
     const login=await admin.request.post(origin+'/api/dang-nhap',{headers:{Origin:origin},data:{ten:identity.admin,mk:identity.password},maxRedirects:0,timeout:30000});if(login.status()!==200)throw Error('Owned UI fixture login failed');
     paths.push('/tai-khoan/','/admin/','/admin/operations/');
   }
