@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {knownDead,deathToken,applyReviveState} from '../src/revive-state.js';
+import {tinhChiso} from '../src/chiso.js';
+import {grantNpcLuck} from '../src/npc-luck.js';
+const make=()=>({name:'ReviveState',lvl:30,exp:1000,gold:1000,bag:[],equip:{},viTri:{z:319,x:1404,y:1158},srv:{travelEpoch:2,chet:{id:crypto.randomUUID(),luc:1000},mau:{hp:0,mp:0,t:1000}}});
+const hero=make();grantNpcLuck(hero);hero.npcStates[999]={value:7};const stats=tinhChiso(hero),token=await deathToken(hero,17);
+assert.equal(knownDead(hero),true);assert.equal(token,hero.srv.chet.id);
+const result=applyReviveState(hero,{z:53,x:7548,y:3966},2000);
+assert.equal(result.health.hp,Math.max(1,Math.round(stats.hpMax*.1)));assert.equal(result.health.mp,Math.round(stats.mpMax*.1));assert.equal(hero.srv.chet,undefined);assert.equal(hero.npcStates[441],undefined);assert.deepEqual(hero.npcStates[999],{value:7});assert.equal(hero.srv.travelEpoch,3);assert.deepEqual(hero.viTri,{z:53,x:7548,y:3966});assert.equal(hero.gold,1000);assert.equal(hero.exp,1000);
+const healed=structuredClone(hero);assert.equal(knownDead(hero),false);assert.throws(()=>applyReviveState(hero,{z:37,x:5052,y:5022},3000),/not-dead/);assert.deepEqual(hero,healed);assert.equal(await deathToken(hero,17),null);
+const legacy=make();legacy.srv.chet=1;const legacyToken=await deathToken(legacy,17);assert.ok(legacyToken.startsWith('legacy:'));assert.equal(await deathToken(structuredClone(legacy),17),legacyToken);assert.notEqual(await deathToken(legacy,18),legacyToken);legacy.srv.travelEpoch++;assert.notEqual(await deathToken(legacy,17),legacyToken);
+assert.equal(await deathToken(make(),0),null);assert.equal(knownDead({srv:{mau:{hp:0,t:1000}}}),true);assert.equal(knownDead({srv:{mau:{hp:10,t:1000}}}),false);
+console.log('PASS server dead/token identity, stats-based Web revive rule, paired landing, one-time heal and revive state cleanup');
