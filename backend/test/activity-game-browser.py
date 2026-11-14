@@ -9,6 +9,7 @@ from browser_saved_state import wait_saved_state
 parser = argparse.ArgumentParser()
 parser.add_argument('url')
 parser.add_argument('activity', choices=['va', 'vd'])
+parser.add_argument('--entry-loss', action='store_true')
 args = parser.parse_args()
 activity, zone = args.activity, 480 if args.activity == 'va' else 853
 output = Path(__file__).resolve().parents[3] / '.audit-release/tmp'
@@ -50,11 +51,41 @@ with sync_playwright() as playwright:
         page.locator('#s-login').wait_for(state='visible', timeout=60000)
         page.wait_for_load_state('networkidle', timeout=30000)
         enter_game(page, login=True)
+        entry_lost = []
+        if args.entry_loss:
+            def lose_entry(route):
+                if route.request.post_data_json.get('kind') != 'activity-enter':
+                    route.continue_()
+                    return
+                response = route.fetch()
+                assert response.status == 200, response.text()
+                entry_lost.append({'request':route.request.post_data_json,'reply':response.json()})
+                route.abort('failed')
+            page.route('**/api/travel', lose_entry)
         activity_call(page, 'vao')
+        if args.entry_loss:
+            committed_entry = wait_saved_state(page, args.url, lambda saved:bool(saved['hero'].get(activity, {}).get('dang')))
+            assert len(entry_lost) == 1
+            for _ in range(3):
+                page.wait_for_timeout(1000)
+                saved = state(page)
+                assert saved['hero']['viTri'] == committed_entry['hero']['viTri']
+                assert saved['hero'][activity]['dang']['run'] == committed_entry['hero'][activity]['dang']['run']
+                assert saved['hero']['gold'] == committed_entry['hero']['gold']
+                assert saved['hero']['srv']['travelEpoch'] == committed_entry['hero']['srv']['travelEpoch']
+                assert page.evaluate('() => VL.world.zone.id') == 53
+            page.unroute('**/api/travel', lose_entry)
+            page.reload(wait_until='domcontentloaded')
+            enter_game(page)
         page.wait_for_function('(z) => VL.world.zone.id===z', arg=zone, timeout=60000)
         first = state(page)
         assert first['hero']['viTri']['z'] == zone, first
         run_a = first['hero'][activity]['dang']['run']
+        if args.entry_loss:
+            assert run_a == committed_entry['hero'][activity]['dang']['run']
+            assert first['hero']['gold'] == committed_entry['hero']['gold']
+            assert first['hero']['srv']['travelEpoch'] == committed_entry['hero']['srv']['travelEpoch']
+            align(page, first)
         epoch = first['hero']['srv']['travelEpoch']
         page.screenshot(path=str(output / ('activity-' + activity + '-entered.png')))
         page.request.post(args.url + 'src/audit-revive-death.js')
@@ -125,7 +156,7 @@ with sync_playwright() as playwright:
         assert final['hero']['exp'] == committed['hero']['exp']
         assert not errors, errors
         sources = {name:hashlib.sha256(page.request.get(args.url + 'src/game/' + name).body()).hexdigest() for name in ('main.js','travel-queue.js','viemde.js')}
-        report = {'activity':activity,'runA':run_a,'lost':lost,'final':final,'sources':sources,'pageErrors':errors}
+        report = {'activity':activity,'entryLost':entry_lost,'runA':run_a,'lost':lost,'final':final,'sources':sources,'pageErrors':errors}
         (output / ('activity-' + activity + '-browser.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         page.screenshot(path=str(output / ('activity-' + activity + '-exit.png')))
         print(json.dumps({'stage':'PASS healthy exit lost-ACK/reload without duplicate settlement','activity':activity,'sources':sources,'pageErrors':errors}), flush=True)

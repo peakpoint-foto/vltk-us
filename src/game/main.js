@@ -703,21 +703,23 @@ async function travelAction(action,opt={}) {
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
       }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
       finally{clearTimeout(timer);}
-      if(action.kind==='revive'||action.kind==='activity-exit'){
+      if(['revive','activity-exit','activity-enter'].includes(action.kind)){
         const deathController=new AbortController(),deathTimer=setTimeout(()=>deathController.abort(),20000);
         try{
           const info=await Net.travel(h.slot|0,{kind:'revive-info'},{signal:deathController.signal});
           if(hero!==h||world!==w)return false;
           if(applyServer(info)===false)throw Error('Trạng thái nhân vật đã thay đổi — hãy thử lại');
           reply=info;
-          if(info.activity||action.activity||action.kind==='activity-exit'){
+          if(action.kind==='activity-enter'){
+            if(info.nv.viTri.z!==requestOrigin.z||info.character.epoch!==requestOrigin.epoch)throw Error('Vị trí đã thay đổi — hãy chọn vào ải lại');
+          }else if(info.activity||action.activity||action.kind==='activity-exit'){
             if(!info.activity||action.activity&&action.activity!==info.activity.kind||info.nv.viTri.z!==requestOrigin.z||info.character.epoch!==requestOrigin.epoch)throw Error('Lượt hoạt động đã thay đổi — hãy kiểm tra lại');
             action={...action,activity:info.activity.kind,run:info.activity.run};
           }
           if(action.kind==='revive'){
             if(!info.death?.dead||typeof info.death.id!=='string'||info.health?.hp!==0)throw Error('Máy chủ chưa xác nhận trọng thương — đã cập nhật lại sinh lực');
             action={...action,death:info.death.id};
-          }else if(info.death?.dead)throw Error('Nhân vật đang trọng thương — hãy chọn hồi sinh');
+          }else if(action.kind==='activity-exit'&&info.death?.dead)throw Error('Nhân vật đang trọng thương — hãy chọn hồi sinh');
         }finally{clearTimeout(deathTimer);}
       }
       queue.prepare(action,h);
@@ -2642,6 +2644,7 @@ function xuLyTayTuy(j) {
 // tr�nh duy��t thấy hero.va.dang.dot ����i th� sinh ���m m��i (vaTick). 30 ph�t; xong / hết giờ / tử vong -> về Ba L��ng. C�u b�o theo k��ch bản client.
 function vuotAi(b) {
   if (!hero) return;
+  if(!Net.server&&b.viec==='vao')return travelAction({kind:'activity-enter',activity:'va',...(b.cap!==undefined?{cap:b.cap}:{}),...(b.test===1?{test:1}:{})}).catch(e=>{if(e.ma!=='het-phien')P.hud.canh(e.message);});
   if(!Net.server&&['ra','chet'].includes(b.viec))return travelAction({kind:b.viec==='chet'?'revive':'activity-exit',activity:'va'},{rest:b.viec==='chet'}).catch(e=>{if(e.ma!=='het-phien')P.hud.canh(e.message);});
   return Net.vuotAi(hero.slot | 0, b).then(xuLyVa).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
 }

@@ -2,12 +2,16 @@ import {json} from './util.js';
 import {beginMovementIntent,commitMovementIntent} from './movement-intent.js';
 import {drinkSnapshot} from './drink-stream.js';
 import {savedMovementPosition} from './movement-anchor.js';
+import {tinhChiso} from './chiso.js';
+import {knownDead} from './revive-state.js';
 
 const frame=(hero,row)=>({nv:hero,drinks:drinkSnapshot(hero,row.id),character:{cid:row.id,ver:row.ver,epoch:hero.srv?.travelEpoch??0}});
 export const activityEntryDenial=(row,status,message)=>json({...frame(JSON.parse(row.data),row),loi:message},status);
 export function activityEntryReply(hero,row,ticket,payload={}){
   const point=savedMovementPosition(hero);
-  return json({...payload,...frame(hero,row),travel:{kind:'activity-enter',cid:row.id,stream:ticket.stream,seq:ticket.seq,replay:ticket.replay},di:{z:point.z,at:[point.x,point.y]}});
+  const stats=tinhChiso(hero),m=hero.srv?.mau,value=(n,max)=>n!=null&&Number.isFinite(Number(n))?Math.max(0,Math.min(max,Number(n))):max;
+  const health={hp:knownDead(hero)?0:value(m?.hp,stats.hpMax),mp:value(m?.mp,stats.mpMax),hpMax:stats.hpMax,mpMax:stats.mpMax};
+  return json({...payload,...frame(hero,row),health,travel:{kind:'activity-enter',cid:row.id,stream:ticket.stream,seq:ticket.seq,replay:ticket.replay},di:{z:point.z,at:[point.x,point.y]}});
 }
 export function beginActivityEntry(hero,row,body,activity){
   // Temporary legacy caller path while client entry is being migrated. The
