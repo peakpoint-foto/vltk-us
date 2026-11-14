@@ -96,6 +96,18 @@ try {
   assert.equal(afterCleanup.q.length,1,'owner cleanup must preserve damaged mob');
   assert.deepEqual(afterCleanup.hp,combatAfter.hp,'owner cleanup must preserve combat progress');
   console.log('PASS workerd owner cleanup preserves a damaged shared mob');
+  const changedHero=JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data);
+  changedHero.attr={str:50};
+  await db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(changedHero)).run();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const increased=await qcSend(sockets[0],{t:'qcd',d:[[target,1]]});
+  assert.equal(afterCleanup.hp[0][1]-increased.hp[0][1],12,'open socket must use the new server attributes');
+  changedHero.attr={};
+  await db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(changedHero)).run();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const decreased=await qcSend(sockets[0],{t:'qcd',d:[[target,1]]});
+  assert.equal(increased.hp[0][1]-decreased.hp[0][1],2,'open socket cannot retain removed server attributes');
+  console.log('PASS workerd open socket refreshes combat attributes before each attack');
   const waitClose = (ws, timeout = 5000) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('socket did not close')), timeout);
     ws.addEventListener('close', e => { clearTimeout(timer); resolve(e.code); }, { once: true });
