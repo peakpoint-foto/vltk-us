@@ -1,0 +1,6 @@
+import {nativeContributionInit} from '../src/pve-native-contribution.js';
+export function npc(index,kind=0){return{index,nativeIndex:index,generation:1,kind,action:0,regionIndex:0,ignoreDamage:0,playerId:0,lastDamageIndex:0,hurtArgument:7,life:100,mana:100,lifeMax:[100,100],manaMax:[100,100],staticShield:0,dynamicShield:0,resistance:{current:[0,0,0,0,0],minimum:[0,0,0,0,0],maximum:[75,75,75,75,75],returned:0},anti:{current:[0,0,0,0,0],maximum:[0,0,0,0,0]},reflection:{melee:{percent:0,flat:0},range:{percent:0,flat:0},poison:{percent:0,flat:0}},effects:{poisonToMana:0,absorbYin:0,absorbYan:0,manaShield:0,damageToMana:0},partner:null,contribution:nativeContributionInit(index)};}
+export function state(){const attacker=npc(11,1);attacker.playerId=1;return{maxNpc:2000,rngSeed:1,pvpRate:50,shieldSkills:[],npcs:[attacker,npc(100)],players:[{id:1,npcIndex:11,teamFlag:0,teamId:-1,damageCounter:0,damageCount:0}],teams:[]};}
+export const attack=()=>({target:100,attacker:11,minimum:10,maximum:10,type:0,isMelee:1,totalDamage:null,realDamage:{value:-99},doHurt:0,stateHurt:0});
+export const kinds=['removeStateSkillEffect','autoCast','doHurt','killedByNpc'];
+export const handlers=(fn=()=>{})=>Object.fromEntries(kinds.map(kind=>[kind,async e=>{await fn(e);} ]));
