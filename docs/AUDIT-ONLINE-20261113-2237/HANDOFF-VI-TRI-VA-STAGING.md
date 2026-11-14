@@ -8,9 +8,13 @@ Chạy trong `backend/test` với Node 25 và `node --import ./register.mjs <tê
 
 ## Trạng thái Cloudflare
 
-Wrangler đã đọc được staging `vltk-web-staging` qua `backend/wrangler.staging.toml`. Phiên bản đang phục vụ là `7ceed6cc-5fbf-43b3-b7b1-6b08ff8e581f`. Danh sách migration remote còn `0007_nhat_ky.sql` tới `0011_activity_atomic.sql`. Dãy migration staging hiện kết thúc ở 0011. Các migration vị trí receipt, checkpoint, index retention và bảng lịch dọn nằm ở `portal/migrations/0010`–`0013` và cần đối chiếu theo nội dung, vì số thứ tự giữa hai thư mục trùng nhau.
+Staging `vltk-web-staging` đã triển khai thành công qua `backend/wrangler.staging.toml`, version `97e5d722-c380-43e2-a141-d76f46e497b4`. URL là https://vltk-web-staging.khoa-vnd92.workers.dev. Version trước là `7ceed6cc-5fbf-43b3-b7b1-6b08ff8e581f`.
 
-Wrangler dry-run dùng thư mục làm việc hiện tại đã đếm 40.688 tệp. Cấu hình Assets lấy cả thư mục gốc, bao gồm đầu vào ngoài Git. Bản xuất Git đủ cho test server, còn bộ Assets đầy đủ cần đóng gói riêng. Chưa upload phiên bản mới và chưa áp migration lên D1 remote.
+Đã xuất D1 vào `C:/Users/Admin/AppData/Local/Temp/vltk-staging-before-bfd663a.sql` và khôi phục thử SQLite thành công, đếm một nhân vật. Backup chứa dữ liệu tài khoản và được giữ ngoài Git. Đã áp năm migration staging 0007–0011, rồi thực thi các file portal 0009_tong_kim, 0010_room_reward_positions, 0011_room_reward_checkpoints, 0012_room_reward_retention, 0013_room_reward_retention_job. Mỗi lệnh exit 0. Các file portal thực thi trực tiếp chưa được ghi vào lịch sử migration staging. Khi chạy lại phải đối chiếu theo nội dung vì số thứ tự trùng nhau.
+
+Dry-run ban đầu exit 0, đếm 40.688 tệp ở workspace. Gói deploy thực tế dựng tại `C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d` bằng checkout-index, bổ sung assets đầy đủ cùng index.html/game.html và cấu hình staging. Wrangler đếm 24.358 tệp, upload 9 asset thay đổi và dùng lại 23.082 asset. Worker 2985,79 KiB, gzip 450,61 KiB, startup 9 ms. Deploy exit 0. Ba file sửa song song được loại khỏi gói bằng checkout-index.
+
+HTTP sau deploy đạt sáu probe. `/` và `/play` trả 200, `/api/toi` trả 401, `/api/ws?zone=319` thiếu Upgrade trả 426, JS quái chung và full map index trả 200 và khớp byte với gói. Cả sáu có CSP. Kiểm combat có đăng nhập, restart DO và EXP trên edge vẫn cần chạy tiếp. Cấu hình staging không khai cron retention và công tắc retention chưa bật.
 
 ## Tiếp tục staging
 
