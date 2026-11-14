@@ -71,3 +71,6 @@ Queued gateway checkpoint after RED95e9439/c4def56: paired store admit/confirm g
 
 
 Cast metadata checkpoint after RED60c41c2:311roots,248supported/5160level snapshots match actual client payment/cooldown/range semantics;63pack-missing roots explicitly unavailable. Deterministic hashed catalog and strict saved-hero lookup only, not integrated hit admission. Durable cast identity/payment/cooldowns, source-bound triggered/child/aura handling, spatial/movement/map transitions and frontend/fullgame release gates remain mandatory. No deployment or activation.
+
+
+Prepaid cast checkpoint after RED68b70d0: internal D1 resource debit+source cooldown+UUID proof commits in one heroCID/version CAS; replay/lostresponse/concurrent/history/map/clock denial tests pass. No enabled caller. Mandatory queuedDO active-stream/seq/canonicalhash check must precede payment; receipt alone is not hit authority. Next integrate durableDO cast consumption and native/web resource reconciliation (nhip currently accepts client MP increases). Cancellation after prepayment has no refund yet; do not activate before full gameplay/recovery behavior is verified.

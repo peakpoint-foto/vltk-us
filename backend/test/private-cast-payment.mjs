@@ -45,5 +45,20 @@ try{
  lost.db.prepare=sql=>{const st=original(sql);if(!sql.startsWith('UPDATE characters SET data = ?'))return st;return{bind(...args){const b=st.bind(...args);return{async run(){const r=await b.run();if(fail){fail=false;throw Error('response-lost');}return r;}};}};};
  await assert.rejects(payPrivateCastPacket(lost.env,owner,lp),/response-lost/);const lb=await lost.read();await payPrivateCastPacket(lost.env,owner,lp);assert.deepEqual(await lost.read(),lb);assert.equal(lb.srv.mau.mp,998);
  const disabled=await fixture();delete disabled.env.PRIVATE_FARM_V2;await assert.rejects(payPrivateCastPacket(disabled.env,owner,packet()));assert.equal((await disabled.read()).srv.mau.mp,1000);
+ // The saved ledger survives new module invocations/maps/streams; clocks cannot refill it.
+ const cold=await fixture(),coldPacket=packet([20]);await payPrivateCastPacket(cold.env,owner,coldPacket);wall-=500;
+ await assert.rejects(payPrivateCastPacket(cold.env,owner,packet([20],2,coldPacket.stream)),/private-cast-cooldown/);wall+=500;
+ const moved=await cold.read();moved.viTri.z=140;moved.srv.vt.z=140;await cold.save(moved);
+ await assert.rejects(payPrivateCastPacket(cold.env,{...owner,zone:140},packet([20])),/private-cast-cooldown/);
+ const evicted=await fixture(),stream=crypto.randomUUID();await payPrivateCastPacket(evicted.env,owner,packet([20],1,stream));for(let seq=2;seq<=20;seq++)await payPrivateCastPacket(evicted.env,owner,packet([10],seq,stream));
+ const evictedBefore=await evicted.read();assert.equal(evictedBefore.srv.privateCastPayments.packets.length,16);
+ await assert.rejects(payPrivateCastPacket(evicted.env,owner,packet([10],1,stream)),/private-cast-replay-expired/);assert.deepEqual(await evicted.read(),evictedBefore);
+ await assert.rejects(payPrivateCastPacket(evicted.env,owner,packet([20],21,stream)),/private-cast-cooldown/);assert.deepEqual(await evicted.read(),evictedBefore,'evicting a payment never removes its unexpired cooldown');
+ const free=await fixture(),fh=await free.read();fh.skills[445]=1;delete fh.srv.mau.mp;await free.save(fh);await payPrivateCastPacket(free.env,owner,packet([445]));assert.equal((await free.read()).srv.mau.hp,100);
+ const hpBoundary=await fixture(),hh=await hpBoundary.read();hh.srv.mau.hp=3;await hpBoundary.save(hh);await payPrivateCastPacket(hpBoundary.env,owner,packet([29]));assert.equal((await hpBoundary.read()).srv.mau.hp,1);
+ const cid=await fixture();await cid.db.prepare('UPDATE characters SET id=11 WHERE id=10').run();await assert.rejects(payPrivateCastPacket(cid.env,owner,packet()),/owner-mismatch/);
+ const concurrent=await fixture(),same=packet(),results=await Promise.allSettled([payPrivateCastPacket(concurrent.env,owner,same),payPrivateCastPacket(concurrent.env,owner,same)]);
+ for(const result of results)if(result.status==='rejected'){assert.ok(result.reason instanceof XungDot);await payPrivateCastPacket(concurrent.env,owner,same);}
+ assert.equal((await concurrent.read()).srv.mau.mp,998);assert.equal((await concurrent.read()).srv.privateCastPayments.packets.length,1);
  console.log('Private prepaid casts: persisted source resource debit and cooldown, once-only packet replay, multiple casts, atomic denial, malformed ledger/intent, saved identity/mode/life, CAS concurrency and lost D1 response checked. DO cast consumption and frontend remain required.');
 }finally{Date.now=realNow;}
