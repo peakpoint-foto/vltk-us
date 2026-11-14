@@ -101,3 +101,10 @@ test('account throttling expires without permanently locking users; audit omits 
     assert.doesNotMatch(JSON.stringify(db.prepare('SELECT key FROM portal_rate_limits').all()),/throttle_fixture|Wrong-fixture-password/);
   }finally{Date.now=now;}
 });
+test('shared authentication rejects oversized or non-object JSON before account writes',async()=>{
+  const before=db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
+  for(const path of ['/api/dang-nhap','/api/dang-ky'])for(const [raw,status] of [['null',400],['[]',400],['{broken',400],[JSON.stringify({ten:'x'.repeat(17000)}),413]]){
+    const response=await worker.fetch(new Request('https://cms.test'+path,{method:'POST',headers:{Origin:'https://cms.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.98'},body:raw}),env);assert.equal(response.status,status);
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n,before);
+});
