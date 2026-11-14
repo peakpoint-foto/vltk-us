@@ -1,0 +1,22 @@
+{
+  "phase": "TK hit admission",
+  "scope": "Local workerd + D1 + two authenticated WebSockets; no deployed edge or full game UI",
+  "workerSha256": "57ca6ce2256bf523843a7ff2dce13d34f17e0e6e944def6d0a4707fb57c6d33c",
+  "sourceSha256": "f344568ed353f5bf9c079c6a9d558df466edb4bbdcea5cb624ff4fed3e29cdcd",
+  "rejectedBeforeBarrier": [
+    "unlearned skill with forged stun",
+    "exaggerated damage with forged poison"
+  ],
+  "victimHits": [
+    {
+      "t": "tkt",
+      "ai": "TKRuntimeHero",
+      "v": 2,
+      "crit": 0,
+      "st": null
+    }
+  ],
+  "expectedDamage": 2,
+  "groups": 7,
+  "result": "PASS"
+}
