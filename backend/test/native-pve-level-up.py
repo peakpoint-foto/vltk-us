@@ -91,7 +91,7 @@ class NativeLevelUpTests(unittest.TestCase):
         cases, expected = [], []
         for _ in range(6000):
             integer = lambda: rng.randrange(-2147483648, 2147483648)
-            s = {'level': rng.randrange(1, 201), 'experience': str(integer()), 'nextLevelExp': '1000', 'attributePoints': integer(), 'skillPoints': integer(), 'rebirth': rng.randrange(6), 'series': rng.randrange(-1, 6), 'sex': integer(), 'baseLife': integer(), 'baseMana': integer(), 'baseStamina': integer(), 'lifeMax': [integer(), integer()], 'manaMax': [integer(), integer()], 'staminaMax': integer(), 'staminaSitAdd': integer(), 'staminaSitRate': integer(), 'resistance': [integer() for _ in range(5)], 'resistanceBaseline': [integer() for _ in range(5)], 'resistanceMax': [integer() for _ in range(5)], 'currentResistanceMax': [integer() for _ in range(5)], 'rebirthResistanceFloor': integer(), 'camp': integer(), 'life': integer(), 'mana': integer(), 'stamina': integer(), 'teamEnabled': rng.randrange(2), 'tongEnabled': rng.randrange(2)}
+            s = {'level': rng.randrange(1, 201), 'experience': str(integer()), 'nextLevelExp': '1000', 'attributePoints': integer(), 'skillPoints': integer(), 'rebirth': rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 255]), 'series': rng.randrange(-1, 6), 'sex': integer(), 'baseLife': integer(), 'baseMana': integer(), 'baseStamina': integer(), 'lifeMax': [integer(), integer()], 'manaMax': [integer(), integer()], 'staminaMax': integer(), 'staminaSitAdd': integer(), 'staminaSitRate': integer(), 'resistance': [integer() for _ in range(5)], 'resistanceBaseline': [integer() for _ in range(5)], 'resistanceMax': [integer() for _ in range(5)], 'currentResistanceMax': [integer() for _ in range(5)], 'rebirthResistanceFloor': integer(), 'camp': integer(), 'life': integer(), 'mana': integer(), 'stamina': integer(), 'teamEnabled': rng.randrange(2), 'tongEnabled': rng.randrange(2)}
             up = rng.choice([0, 1, -1, 2, 2147483647])
             cases.append([s, up])
             result = json.loads(json.dumps(s))
@@ -102,7 +102,10 @@ class NativeLevelUpTests(unittest.TestCase):
                 level = s['level'] + sign
                 result['level'] = level
                 cells = exp[level - 1]
-                need = int(cells[1]) + int(cells[2] or b'0') * 10000 if s['rebirth'] == 0 else int(cells[1]) + int(cells[s['rebirth'] + 2] or b'0') * 10000
+                if s['rebirth'] > 5:
+                    need = 4294967295
+                else:
+                    need = int(cells[1]) + int(cells[2] or b'0') * 10000 if s['rebirth'] == 0 else int(cells[1]) + int(cells[s['rebirth'] + 2] or b'0') * 10000
                 result['nextLevelExp'] = str(need)
                 result['attributePoints'] = word(s['attributePoints'] + 5 * sign)
                 result['skillPoints'] = word(s['skillPoints'] + sign)
@@ -137,7 +140,7 @@ class NativeLevelUpTests(unittest.TestCase):
                     events.append('passiveTransLife')
             expected.append({'state': result, 'events': events})
         script = """import fs from 'node:fs';import {nativeLevelUpFlow} from './backend/src/pve-native-level-up.js';const table=JSON.parse(fs.readFileSync('backend/src/data/native-level-up.json'));const cases=JSON.parse(fs.readFileSync(0,'utf8'));const result=cases.map(([s,up])=>{s.experience=BigInt(s.experience);s.nextLevelExp=BigInt(s.nextLevelExp);const f=nativeLevelUpFlow(s,up,table),events=[];for(;;){const n=f.next();if(n.done)return {state:n.value,events};events.push(n.value.kind);}});console.log(JSON.stringify(result,(_,v)=>typeof v==='bigint'?v.toString():v));"""
-        completed = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), capture_output=True, text=True, cwd=ROOT, check=True)
+        completed = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), capture_output=True, text=True, cwd=ROOT, check=True, timeout=30)
         actual = json.loads(completed.stdout)
         self.assertEqual(actual, expected)
         print(json.dumps({'independentFullLevelUpDraftCases': len(cases)}))

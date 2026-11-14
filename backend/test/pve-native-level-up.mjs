@@ -12,8 +12,8 @@ await test('native catalog binds all200levels five elements and original file di
 await test('level EXP selects source row and native10000units without Number rounding',async()=>{
  const {nativeLevelExp:exp}=await api(),t=tables();assert.equal(exp(t,1,0),100n);assert.equal(exp(t,2,0),500n);assert.equal(exp(t,200,0),2000000000n);assert.equal(exp(t,130,1),BigInt(t.levels[129].base)+160000000n);assert.equal(exp(t,130,5),BigInt(t.levels[129].base)+1440000000n);const custom=structuredClone(t);custom.levels[0]={base:-1,extra:-2147483648,rebirth:['9223372036854775807','0','0','0','0']};assert.equal(exp(custom,1,0),-21474836480001n);assert.equal(exp(custom,1,1),9223372036854775806n);
 });
-await test('getter preserves unsigned native sentinel and rejects uninitialized rebirth6 and malformed rows',async()=>{
- const {nativeLevelExp:exp}=await api(),t=tables();for(const [l,r] of [[0,0],[201,0],[-2147483648,0],[1,-1],[1,7]])assert.equal(exp(t,l,r),4294967295n);assert.throws(()=>exp(t,1,6),/uninitialized/i);assert.throws(()=>exp(t,'1',0));const bad=structuredClone(t);bad.levels[0].rebirth[0]=9007199254740992;assert.throws(()=>exp(bad,1,1));
+await test('getter preserves unsigned native sentinel for rebirth6 and rejects malformed rows',async()=>{
+ const {nativeLevelExp:exp}=await api(),t=tables();for(const [l,r] of [[0,0],[201,0],[-2147483648,0],[1,-1],[1,6],[1,7]])assert.equal(exp(t,l,r),4294967295n);assert.throws(()=>exp(t,'1',0));const bad=structuredClone(t);bad.levels[0].rebirth[0]=9007199254740992;assert.throws(()=>exp(bad,1,1));
 });
 await test('level cap and floor still zero EXP with no resource changes or callback',async()=>{
  const {nativeLevelUpFlow:flow}=await api(),t=tables();for(const [level,up] of [[200,1],[1,0]]){const s=state();s.level=level;const got=run(flow(s,up,t));assert.equal(got.state.experience,0n);assert.equal(got.state.level,level);assert.deepEqual(got.events,[]);assert.equal(s.experience,999n);assert.equal(got.state.baseLife,100);}
