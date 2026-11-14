@@ -1,0 +1,19 @@
+PASS only server HP crossing creates source-bound durable observation with action ACK
+PASS executor result cannot invent a death while server HP remains positive
+PASS restart lost ACK and parallel exact replay cannot create another observation
+PASS two server-owned streams racing one living actor create one life observation
+PASS one owned area action records each actual crossing with its own victim facts
+PASS stream rotation keeps old life evidence and never resurrects the dead target
+PASS executor cannot forge an observation or replace actor identity inside admitted action
+PASS executor cannot replace stream bookkeeping and commit HP without its ACK
+PASS old death evidence cannot be edited removed or revived by a later action
+PASS exception invalid result and failed storage roll HP observation and ACK back together
+PASS ambiguous committed write reloads one observation and replays without re-execution
+PASS corrupt persisted evidence fails closed rather than healing or recreating it
+PASS legacy dead actors gain no retroactive observation and RAM-only execution is refused
+PASS mid-transaction death row write failure cannot persist HP without action ACK
+FAIL server advances one world revision for each admitted action and none on replay: Expected values to be strictly equal:
+
+1 !== 2
+
+14 PvE death observation checks passed; 1 failed

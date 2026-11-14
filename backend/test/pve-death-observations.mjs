@@ -49,4 +49,14 @@ await test('corrupt persisted evidence fails closed rather than healing or recre
 await test('legacy dead actors gain no retroactive observation and RAM-only execution is refused',async()=>{
  const f=await fixture();await qcEvent(f.ph,()=>{mob(f).hp=0;});await assert.rejects(runPveAction(f.ph,f.context,f.packet,()=>{}));assert.equal(mob(f).pveDeath,undefined);const ph=host(undefined),world=await admitSharedPveWorld(ph,41),actor=world.actors.find(a=>a.tpl===539),context={...f.context,world:world.epoch},stream=await issuePveActionStream(ph,context);let called=false;await assert.rejects(runPveAction(ph,context,{...f.packet,stream:stream.id,intent:{...f.packet.intent,target:actor.id}},()=>{called=true;return{hp:0};}));assert.equal(called,false);
 });
+await test('mid-transaction death row write failure cannot persist HP without action ACK',async()=>{
+ const f=await fixture(),before=structuredClone(f.storage.rows),transaction=f.storage.transaction.bind(f.storage);let staged=false;
+ f.storage.transaction=work=>transaction(tx=>work({...tx,put:async(key,value)=>{await tx.put(key,value);if(value.type==='mob'&&value.value.u===f.actor.id&&value.value.pveDeath){staged=true;throw Error('death row staged before ACK');}}}));
+ await assert.rejects(runPveAction(f.ph,f.context,f.packet,kill(f)),/death row staged/);assert.equal(staged,true);assert.deepEqual(f.storage.rows,before);f.storage.transaction=transaction;await loadQc(f.ph);assert.equal(mob(f).hp,1);assert.equal(mob(f).pveDeath,undefined);assert.equal((await issuePveActionStream(f.ph,f.context)).seq,0);
+});
+await test('server advances one world revision for each admitted action and none on replay',async()=>{
+ const f=await fixture();await runPveAction(f.ph,f.context,f.packet,kill(f));assert.equal(f.ph.qc.get(41).rev,f.world.rev+1);await runPveAction(f.ph,f.context,f.packet,()=>{throw Error('replayed executor');});assert.equal(f.ph.qc.get(41).rev,f.world.rev+1);
+ const legacy=await fixture();await runPveAction(legacy.ph,legacy.context,legacy.packet,()=>{kill(legacy)();legacy.ph.qc.get(41).rev++;return{hp:0};});assert.equal(legacy.ph.qc.get(41).rev,legacy.world.rev+1);
+ const bad=await fixture(),before=structuredClone(bad.storage.rows);await assert.rejects(runPveAction(bad.ph,bad.context,bad.packet,()=>{kill(bad)();bad.ph.qc.get(41).rev+=3;return{hp:0};}));assert.deepEqual(bad.storage.rows,before);
+});
 console.log(`${passed} PvE death observation checks passed; ${failed} failed`);if(failed)process.exitCode=1;
