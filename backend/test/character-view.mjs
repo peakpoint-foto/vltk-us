@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {CharacterView} from '../../src/game/character-view.js';
+const view=new CharacterView();view.bind({cid:17,ver:2,epoch:1});
+assert.equal(view.accepts({character:{cid:17,ver:5,epoch:2}}),true);view.observe({character:{cid:17,ver:5,epoch:2}});
+assert.equal(view.accepts({character:{cid:17,ver:4,epoch:2}}),false,'old response cannot overwrite newer inventory with identical drink cursor');
+assert.equal(view.accepts({character:{cid:18,ver:99,epoch:2}}),false);
+assert.equal(view.accepts({nv:{srv:{travelEpoch:1}}}),false,'legacy endpoint response before a transfer cannot restore the previous zone');
+assert.equal(view.accepts({nv:{srv:{travelEpoch:3}}}),true);view.observe({nv:{srv:{travelEpoch:3}}});
+assert.equal(view.accepts({character:{cid:17,ver:5,epoch:2}}),false,'unversioned room transfer still fences an older pulse');
+assert.equal(view.accepts({character:{cid:17,ver:6,epoch:3}}),true);
+assert.equal(view.accepts({character:{cid:17,ver:NaN,epoch:3}}),false);
+assert.equal(view.accepts({nv:{srv:{travelEpoch:'3'}}}),false);
+assert.equal(view.accepts({tin:[]}),true,'non-character notifications remain usable');
+console.log('PASS client CID/version/transfer-epoch ordering across canonical and legacy room responses');
