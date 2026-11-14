@@ -1,0 +1,70 @@
+[
+  {
+    "activity": "va",
+    "source": {
+      "z": 480,
+      "x": 1704,
+      "y": 1464
+    },
+    "recoveryPoint": {
+      "z": 53,
+      "x": 7787,
+      "y": 4005
+    },
+    "recoveryHP": 0,
+    "recoveryEpoch": 2,
+    "finalPoint": {
+      "z": 53,
+      "x": 7548,
+      "y": 3966
+    },
+    "finalHP": 88,
+    "finalEpoch": 3,
+    "history": {
+      "va": 0,
+      "vd": 0
+    },
+    "gold": 100000,
+    "exp": 100000,
+    "sources": {
+      "main.js": "df9eb01833f5dc90a9684b46e73f88c356ee38d369118165da4f1562dc99a9ed",
+      "travel-queue.js": "f9064a490f9b992275e259bdd9a603351154145a46e5f283d5f755fab019346d"
+    },
+    "errors": [],
+    "imageSHA256": "4f0b2f51851c401240c5353caf16743933a2f7debce98ba298b58c6b27180006"
+  },
+  {
+    "activity": "vd",
+    "source": {
+      "z": 853,
+      "x": 7008,
+      "y": 912
+    },
+    "recoveryPoint": {
+      "z": 37,
+      "x": 5052,
+      "y": 5022
+    },
+    "recoveryHP": 0,
+    "recoveryEpoch": 2,
+    "finalPoint": {
+      "z": 53,
+      "x": 7548,
+      "y": 3966
+    },
+    "finalHP": 88,
+    "finalEpoch": 3,
+    "history": {
+      "va": 0,
+      "vd": 0
+    },
+    "gold": 100000,
+    "exp": 100000,
+    "sources": {
+      "main.js": "df9eb01833f5dc90a9684b46e73f88c356ee38d369118165da4f1562dc99a9ed",
+      "travel-queue.js": "f9064a490f9b992275e259bdd9a603351154145a46e5f283d5f755fab019346d"
+    },
+    "errors": [],
+    "imageSHA256": "15c134ead6d3a9bce490fad720d3fded7e4c2186eb3d92a3b5f2d6002d869acd"
+  }
+]
