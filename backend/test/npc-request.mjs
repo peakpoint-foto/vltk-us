@@ -15,14 +15,14 @@ function fixture(){
   }});
   return {rows,calls,makeNet,debit:()=>debit,drop:()=>{drop=true;},wrong:()=>{wrongAck=true;},quota:()=>{quota=true;}};
 }
-const packet=(kind='kim-hoang',id=crypto.randomUUID())=>({viec:kind==='sat-thu'?'nhan':'nang',u:1,cid:12,npcToken:btoa(JSON.stringify({id,cid:12,kind})).replace(/=+$/,'')+'.fixture'});
+const packet=(kind='kim-hoang',id=crypto.randomUUID())=>({viec:kind==='sat-thu'?'nhan':kind==='tay-luyen'?'tay':'nang',...(kind==='tay-luyen'?{khoa:[1],ht:10}:{}),u:1,cid:12,npcToken:btoa(JSON.stringify({id,cid:12,kind})).replace(/=+$/,'')+'.fixture'});
 await test('intent is saved before sending and cleared only for matching ACK',async()=>{
   const f=fixture(),net=f.makeNet(),original=net.call;
   net.call=async(...args)=>{assert.equal(f.rows.size,1);return original(...args);};
   await npcRequest(net,'npc-kim-hoang',0,packet());assert.equal(f.rows.size,0);assert.equal(f.debit(),1);
 });
-for(const kind of ['npc-kim-hoang','sat-thu'])await test(kind+' recovers committed lost ACK on reload before opening menu',async()=>{
-  const f=fixture(),body=packet(kind==='sat-thu'?'sat-thu':'kim-hoang');f.drop();
+for(const kind of ['npc-kim-hoang','sat-thu','npc-tay-luyen'])await test(kind+' recovers committed lost ACK on reload before opening menu',async()=>{
+  const f=fixture(),body=packet(kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':'kim-hoang');f.drop();
   await assert.rejects(npcRequest(f.makeNet(),kind,0,body),/lost ACK/);assert.equal(f.rows.size,1);assert.equal(f.debit(),1);
   const menu=await npcRequest(f.makeNet(),kind,0,{viec:kind==='sat-thu'?'mo':'ds'});
   assert.equal(menu.menu,true);assert.equal(f.debit(),1);assert.equal(f.rows.size,0);assert.deepEqual(f.calls[0].body,f.calls[1].body);

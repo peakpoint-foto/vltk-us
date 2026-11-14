@@ -1591,10 +1591,15 @@ function huyenTinhMo(kq) {
 function tayLuyenMo(man, kq) {
   if (!hero) return;
   man = man || {};
-  Net.npcTayLuyen(hero.slot | 0, { viec: "ds" }).then((j) => tayLuyenVe(man, j, kq))
-    .catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcTayLuyen(slot | 0,{viec:"ds"}).then(j=>{if(current()){if(j.nv)applyServer(j);tayLuyenVe(man,j,kq);}})
+    .catch(e=>{if(current())P.hud.msg(e.loi||e.message||"Không mở được");});
 }
 function tayLuyenVe(man, j, kq) {
+  const owner=hero,scene=world,slot=hero?.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
+  const show=state=>{if(current())tayLuyenVe(state,j);};
   const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
   const Y = (t) => `<color=yellow>${t}<color>`;
   const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
@@ -1603,12 +1608,12 @@ function tayLuyenVe(man, j, kq) {
   const dem = j.dem || {};
   const dau0 = (kq ? kq + "<br><br>" : "") + `${Y("Tẩy Luyện Trang Bị Xanh")} — gieo lại các dòng thuộc tính, giữ tối đa 3 dòng bằng Đá Giữ Dòng.<br>Khí Vận: ${Y(j.kv + "/" + j.kvMax)} (đủ ${j.kvMax} điểm: lần kế có 1 dòng lên tối đa) · Đã tẩy: ${Y(j.tong)} lần · Phí lần tới: ${Y(nf(j.phi))} Tiền Đồng (đang có ${nf(j.xu)})`;
   const ket = [["Kết thúc", null]];
-  const quay = () => tayLuyenVe({}, j);
+  const quay = () => show({});
   const mon = (j.do || []).find((x) => x.u === man.u);
   if (!mon) { // chọn món
-    const muc = (j.do || []).map((x) => [`${tenMon(x.k)} (cấp ${x.cap}, ${x.d.length} dòng)`, () => tayLuyenVe({ u: x.u, khoa: [], tt: "", pd: "" }, j)]);
+    const muc = (j.do || []).map((x) => [`${tenMon(x.k)} (cấp ${x.cap}, ${x.d.length} dòng)`, () => show({u:x.u,khoa:[],tt:"",pd:""})]);
     if (!muc.length) { if (NPCD) NPCD.choose("msgsel", "InfoText", dau0 + "<br><br>Hành trang chưa có Trang Bị Xanh (món có dòng thuộc tính, cấp đồ 1-10).", ket); return; }
-    npcVangDs(dau0 + "<br><br>Chọn Trang Bị Xanh cần tẩy luyện:", muc, man.tr || 0, (t) => tayLuyenVe({ ...man, tr: t }, j), () => tayLuyenVe({}, j));
+    npcVangDs(dau0 + "<br><br>Chọn Trang Bị Xanh cần tẩy luyện:", muc, man.tr || 0, (t) => show({...man,tr:t}), () => show({}));
     return;
   }
   const khoa = man.khoa || [];
@@ -1624,26 +1629,30 @@ function tayLuyenVe(man, j, kq) {
     muc.push([`${bat ? "[x]" : "[ ]"} Giữ dòng ${c.slot} (${c.ten}${c.an && mon.he >= 0 ? " " + HE[mon.he] : ""}, có ${coDa})`, () => {
       const k2 = bat ? khoa.filter((s) => s !== c.slot) : (khoa.length < 3 ? [...khoa, c.slot] : khoa);
       if (!bat && khoa.length >= 3) P.hud.msg("Chỉ được giữ tối đa 3 dòng");
-      tayLuyenVe({ ...man, khoa: k2 }, j);
+      show({...man,khoa:k2});
     }]);
   }
   const chu = (ds, hien, truong) => { // vòng chọn: (không) -> loại 1 -> loại 2 ...
     const co = Object.keys(ds).filter((k) => (dem[k] || 0) > 0);
     const cur = man[truong] || "";
     const ke = !cur ? co[0] || "" : (co[co.indexOf(cur) + 1] || "");
-    return [`${hien}: ${cur ? tenMon(cur) + " (+" + ds[cur] + "%)" : "không dùng"}${co.length ? "" : " (chưa có)"}`, () => tayLuyenVe({ ...man, [truong]: ke }, j)];
+    return [`${hien}: ${cur ? tenMon(cur) + " (+" + ds[cur] + "%)" : "không dùng"}${co.length ? "" : " (chưa có)"}`, () => show({...man,[truong]:ke})];
   };
   muc.push(chu(j.thuyTinh, "Thủy Tinh", "tt"), chu(j.phucDuyen, "Phúc Duyên Lộ", "pd"));
   muc.push([`>> TIẾN HÀNH TẨY LUYỆN (${nf(j.phi)} Tiền Đồng)`, () => {
-    Net.npcTayLuyen(hero.slot | 0, { viec: "tay", u: mon.u, khoa, tt: man.tt || "", pd: man.pd || "" }).then((r) => {
+    if(!current())return;
+    const body={viec:"tay",u:mon.u,khoa,tt:man.tt||"",pd:man.pd||""};
+    const packet=Net.server?body:{...body,cid:j.npcOp?.cid,npcToken:j.npcOp?.token};
+    Net.npcTayLuyen(slot | 0,packet).then((r) => {
+      if(!current())return;
       applyServer(r);
       if (GW) GW.refresh(true);
       const moi = r.moi.map((l, i) => `${i + 1}. ${dong(l)}${(r.khoa || []).includes(i + 1) ? " (giữ)" : ""}`).join("<br>");
       const vip = r.vipCong > 0 || r.bao > 0 ? `<br>Tích lũy: ${r.vip}, +${r.vipCong}% ưu tiên cấp cao` + (r.bao > 0 ? `, ${r.bao} dòng không khoá đạt cấp ma pháp >= ${r.baoBac}` : "") : "";
       tayLuyenMo({ u: mon.u, khoa: [], tt: "", pd: "" }, `Tẩy luyện thành công! (lần ${r.lan}, may mắn +${r.may}%, Huyền Tinh cấp ${r.ht}, -${nf(r.phi)} Tiền Đồng)${vip}<br>Dòng mới:<br>${moi}<br>${r.hanhVan ? "Khí Vận Hanh Thông đã kích hoạt (về 0 điểm)." : "Khí Vận: " + r.kv + "/" + r.kvMax}`);
-    }).catch((e) => { P.hud.msg(e.loi || e.message || "Không tẩy luyện được"); tayLuyenMo(man, e.loi || e.message); });
+    }).catch((e) => { if(!current())return;P.hud.msg(e.loi || e.message || "Không tẩy luyện được"); tayLuyenMo(man, e.loi || e.message); });
   }]);
-  npcVangDs(dau, muc, man.tr || 0, (t) => tayLuyenVe({ ...man, tr: t }, j), () => tayLuyenVe({}, j));
+  npcVangDs(dau, muc, man.tr || 0, (t) => show({...man,tr:t}), () => show({}));
 }
 // Cụm 2 (12/11): Thợ Kim Hoàng — trang sức Vô Danh / Càn Khôn / Vô Song + phân tách đồ Hoàng Kim (route /api/npc-kim-hoang; backend/src/api/npckimhoang.js)
 function kimHoangMo(man, kq) {

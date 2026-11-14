@@ -11,9 +11,10 @@ import { coMon, truMon } from "./npchang.js";
 import IX from "../tb-index.json";
 import GOC from "../do-goc-base.json";
 import V from "../do-vang.json";
-import {chayNT} from '../nguyentu.js';
+import {chayNT,XungDot} from '../nguyentu.js';
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {itemData} from '../item-data.js';
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
 
 const TL = V.tayLuyen;
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
@@ -99,6 +100,9 @@ export function tayLuyen({ loai, cap, d, khoa, may, lanThu, khiVan, rnd = Math.r
 }
 
 export async function npcTayLuyen(c) {
+  try{return await handleTayLuyen(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message,'npc-operation');throw error;}
+}
+async function handleTayLuyen(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
   const slot = Number(body.o ?? 0);
@@ -123,12 +127,20 @@ export async function npcTayLuyen(c) {
     for (const k of Object.keys(TL.thuyTinh)) ghi(k);
     for (const k of Object.keys(TL.phucDuyen)) ghi(k);
     return json({
+      npcOp: await issueNpcOperation(row,'tay-luyen',env.SESSION_KEY,hero),nv:hero,
       xu: xu(), tong, kv, kvMax: TL.khiVanToiDa, phi: chiPhiLan(tong), dem,
       do: (hero.bag || []).filter(laXanh).map((b) => ({ u: b.u, k: b.k, cap: capDo(b.k), he: heCuaMon(b.d), d: b.d })),
       da: TL.da, thuyTinh: TL.thuyTinh, phucDuyen: TL.phucDuyen,
     });
   }
   if (viec !== "tay") return loi(400, "việc chưa hỗ trợ: " + viec);
+  const operation=await checkNpcOperation(hero,row,'tay-luyen',body,env.SESSION_KEY);
+  if(operation.replay){
+    const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+    if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+    if(current.ver!==row.ver)throw new XungDot();
+    return json(operation.response);
+  }
 
   // ---- kiểm trước ----
   const u = Number(body.u);
@@ -185,7 +197,13 @@ export async function npcTayLuyen(c) {
   const phi = chiPhiLan(tong);
   if (xu() < phi) return loi(409, `Không đủ Tiền Đồng. Cần ${nf(phi)} Tiền Đồng, hiện có ${nf(xu())}.`, "thieu-tien");
 
-  const kq = tayLuyen({ loai: loaiDo(mon.k), cap, d, khoa, may, lanThu: tong + 1, khiVan: kv });
+  const rollKey=`${intentKey}:roll`;
+  let kq=c.requestMemo?.get(rollKey);
+  if(kq)kq=structuredClone(kq);
+  else{
+    kq=tayLuyen({loai:loaiDo(mon.k),cap,d,khoa,may,lanThu:tong+1,khiVan:kv});
+    c.requestMemo?.set(rollKey,structuredClone(kq));
+  }
   if (kq.loi) return loi(409, kq.loi);
 
   // ---- ghi ----
@@ -194,11 +212,11 @@ export async function npcTayLuyen(c) {
   mon.d = kq.d;
   T.tong = tong + 1;
   T.kv = kq.dungHanhVan ? 0 : Math.min(TL.khiVanToiDa, kv + TL.khiVanMoiLan);
-  await luu();
-  return json({
+  const response=commitNpcOperation(hero,row,operation,{
     ok: true, msg: `Tẩy luyện thành công [${mon.k}]!`,
     cu: d, moi: kq.d, khoa, tier: kq.tier, vip: kq.vip.ten, vipCong: kq.vip.cong, bao: kq.vip.dongBaoDam, baoBac: kq.vip.bacBaoDam,
     lan: T.tong, kv: T.kv, kvMax: TL.khiVanToiDa, hanhVan: kq.dungHanhVan, phi, may, ht,
-    xu: hero.xu, nv: { bag: hero.bag, xu: hero.xu, tayLuyen: hero.tayLuyen },
+    xu: hero.xu, nv: hero,
   });
+  await luu();return json(response);
 }

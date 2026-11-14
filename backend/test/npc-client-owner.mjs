@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe'].map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -18,6 +18,7 @@ function fixture(){
     npcVangDs:(_heading,rows)=>{items=rows;},diPld:()=>{},
   });
   vm.runInContext(functions,context);
+  context.Net.npcTayLuyen=context.Net.npcKimHoang;
   return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
 }
 for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
@@ -38,5 +39,16 @@ await test('old task menu cannot dispatch for replacement character',()=>{
 });
 await test('live menu callback preserves its issued operation identity',()=>{
   const f=fixture();f.context.xuLySatThu({npcOp:{cid:12,token:'menu-A'},say:{text:'task',opts:[['Claim','nhan']]}});f.options()[0][1]();assert.equal(f.calls[0].body.cid,12);assert.equal(f.calls[0].body.npcToken,'menu-A');
+});
+const refineMenu={npcOp:{cid:12,token:'refine-A'},do:[{u:1,k:'meleeweapon:1',cap:1,he:0,d:[['hp',7],['mp',9]]}],da:[],dem:{},thuyTinh:{},phucDuyen:{},phi:5,xu:100,tong:0,kv:0,kvMax:100};
+function refineCallback(f){f.context.tayLuyenVe({u:1,khoa:[1]},refineMenu);return f.items().find(([label])=>label.includes('TIẾN HÀNH'))[1];}
+await test('refine menu preserves issued identity and selected lock array',()=>{
+  const f=fixture();refineCallback(f)();assert.equal(f.calls[0].body.npcToken,'refine-A');assert.equal(f.calls[0].body.cid,12);assert.deepEqual(Array.from(f.calls[0].body.khoa),[1]);
+});
+await test('refine callback for an old character cannot dispatch',()=>{
+  const f=fixture(),callback=refineCallback(f);f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);
+});
+for(const change of ['hero','world','slot'])await test('refine ignores late response after '+change+' changes',async()=>{
+  const f=fixture();refineCallback(f)();if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);
 });
 console.log(`${passed} NPC client ownership checks passed`);

@@ -87,4 +87,13 @@ await test('failed save keeps the same issued operation retryable',async()=>{
   try{await assert.rejects(call(selected),/fixture operation save failed/);assert.deepEqual(read(),before);}finally{DB.batch=batch;}
   assert.equal((await call(selected)).status,200);assert.equal(read().bag.find(b=>b.k==='ms:9119').n,3);
 });
+await test('CAS retry keeps the first random refinement outcome after an unrelated update',async()=>{
+  const batch=DB.batch,random=Math.random,candidates=[];Math.random=()=>.01;
+  DB.batch=async commands=>{
+    const candidate=JSON.parse(commands[0]._args[0]);candidates.push(candidate.srv.npcOps.entries.at(-1).response);
+    if(candidates.length===1){const current=read();current.gold=777;DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));Math.random=()=>.99;}
+    return batch(commands);
+  };
+  try{const response=await call({khoa:[]});assert.equal(response.status,200,await response.clone().text());assert.equal(candidates.length,2);assert.deepEqual(candidates[1].moi,candidates[0].moi);assert.deepEqual(candidates[1].tier,candidates[0].tier);assert.equal(read().gold,777);assert.equal(read().bag.find(item=>item.k==='ms:9119').n,3);}finally{DB.batch=batch;Math.random=random;}
+});
 DB.raw.close();console.log(`${passed} refinement conservation checks passed; ${failed} failed`);process.exitCode=failed?1:0;

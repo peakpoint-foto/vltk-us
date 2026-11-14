@@ -38,4 +38,12 @@ await test('missing identity, malformed receipts and replacement CID fail closed
   const op=await quote(),packet={...body,cid:op.cid,npcToken:op.token};
   for(const state of [{v:1,cid:13,entries:[]},{v:1,cid:12,entries:null},{v:9,cid:12,entries:[]}])await assert.rejects(checkNpcOperation({srv:{npcOps:state}},row,'kim-hoang',packet,secret));
 });
+await test('refinement quote binds counters and lock arrays while sharing existing receipts',async()=>{
+  const hero={bag:[],tayLuyen:{tong:2,kv:3}},op=await issueNpcOperation(row,'tay-luyen',secret,hero),request={o:0,cid:row.id,npcToken:op.token,viec:'tay',u:1,khoa:[1,3],ht:10};
+  await assert.rejects(checkNpcOperation({...hero,tayLuyen:{tong:3,kv:3}},row,'tay-luyen',request,secret));
+  const checked=await checkNpcOperation(hero,row,'tay-luyen',request,secret);commitNpcOperation(hero,row,checked,{ok:true,moi:[['hp',7]],ht:10,phi:5});
+  const replay=await checkNpcOperation(hero,row,'tay-luyen',request,secret);assert.equal(replay.replay,true);assert.deepEqual(replay.response.moi,[['hp',7]]);
+  const next=await issueNpcOperation(row,'kim-hoang',secret,hero);assert.equal((await checkNpcOperation(hero,row,'kim-hoang',{...body,cid:row.id,npcToken:next.token},secret)).replay,false);
+  await assert.rejects(checkNpcOperation(hero,row,'tay-luyen',{...request,khoa:[3,1]},secret));
+});
 console.log(`${passed} NPC operation checks passed`);

@@ -20,6 +20,7 @@ async function key(secret){
 async function fingerprint(hero,kind){
   const bag=(hero.bag||[]).map(item=>({u:item.u,n:item.n,data:itemData(item)})).sort((a,b)=>a.u-b.u);
   const facts={bag,...(kind==='sat-thu'?{task:hero.satThu??null,lvl:hero.lvl??null}:{})};
+  if(kind==='tay-luyen')facts.refine=hero.tayLuyen??{tong:0,kv:0};
   const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(facts)));
   return encode(new Uint8Array(bytes));
 }
@@ -36,14 +37,18 @@ function receiptState(hero,cid){
   if(!state||state.v!==1||state.cid!==cid||!Number.isSafeInteger(state.rev)||state.rev<0||!Array.isArray(state.entries)||state.entries.length>LIMIT)fail();
   const ids=new Set();
   for(const entry of state.entries){
-    if(!entry||!uuid(entry.id)||ids.has(entry.id)||!['kim-hoang','sat-thu'].includes(entry.kind)||typeof entry.intent!=='string'||entry.intent.length>2048||!entry.response||typeof entry.response!=='object'||Array.isArray(entry.response))fail();
+    if(!entry||!uuid(entry.id)||ids.has(entry.id)||!['kim-hoang','sat-thu','tay-luyen'].includes(entry.kind)||typeof entry.intent!=='string'||entry.intent.length>2048||!entry.response||typeof entry.response!=='object'||Array.isArray(entry.response))fail();
     ids.add(entry.id);
   }
   return state;
 }
 function canonicalIntent(body){
   const entries=Object.entries(body).filter(([name])=>name!=='npcToken').sort(([a],[b])=>a.localeCompare(b));
-  if(entries.some(([,value])=>value!==null&&!['string','number','boolean'].includes(typeof value)))fail();
+  for(const[name,value]of entries){
+    if(value===null||['string','number','boolean'].includes(typeof value))continue;
+    if(name==='khoa'&&Array.isArray(value)&&value.length<=6&&value.every(entry=>entry===null||['string','number','boolean'].includes(typeof entry)))continue;
+    fail();
+  }
   const intent=JSON.stringify(Object.fromEntries(entries));
   if(intent.length>2048)fail();
   return intent;

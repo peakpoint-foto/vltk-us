@@ -22,9 +22,9 @@ with sync_playwright() as playwright:
         errors = []
         replay_requests = []
         replay_acks = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu')) else None)
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu')):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen')):
                 ack = response.json().get('npcAck')
                 if ack:
                     replay_acks.append(ack)
@@ -86,6 +86,35 @@ with sync_playwright() as playwright:
         assert completed['cotCo']['diem'] == 2
         assert not errors, errors
         print('PASS Chromium lost task reward ACK then reload preserves task completion and reward')
+
+        before_refine = page.evaluate('audit.db()')
+        fee = page.evaluate("""async()=>{
+            const menu=await audit.Net.npcTayLuyen(0,{viec:'ds'});
+            audit.refine={viec:'tay',u:2000000,khoa:[1],ht:10,cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+            return menu.phi;
+        }""")
+        page.route('**/api/npc-tay-luyen', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcTayLuyen(0,audit.refine);}catch(e){return e.net;}}") is True
+        selected_refine = page.evaluate('audit.refine')
+        refined = page.evaluate('audit.db()')
+        assert refined['xu'] == before_refine['xu'] - fee
+        assert next(item for item in refined['bag'] if item['u'] == 2000000)['d'][0] == ['lifemax_v', 7]
+        assert next(item for item in refined['bag'] if item['k'] == 'ms:9119')['n'] == 3
+        assert next(item for item in refined['bag'] if item['k'] == 'ms:9120')['n'] == 1
+        assert refined['tayLuyen']['tong'] == 1
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcTayLuyen(0,{viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_refine}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == refined
+        assert page.evaluate('audit.db()') == refined
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost refinement ACK and reload preserve rolled attributes, coins and materials')
     finally:
         try:
             if browser is not None:

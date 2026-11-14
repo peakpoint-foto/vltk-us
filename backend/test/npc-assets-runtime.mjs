@@ -37,7 +37,7 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu'].includes(path)){
+    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen'].includes(path)){
       const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
@@ -107,6 +107,9 @@ try{
   hero=base();add(hero,'meleeweapon:1',1,{d:[['lifemax_v',7],['manamax_v',9]]});const refineUID=hero.bag[0].u;add(hero,'ms:9119',4);add(hero,V.tayLuyen.da[0].k[0],2);await write(hero);
   const refined=await call('/api/npc-tay-luyen',{viec:'tay',u:refineUID,ht:10,khoa:[1]});assert.equal(refined.status,200,JSON.stringify(refined));hero=await read();assert.equal(hero.xu,100000-refined.j.phi);assert.equal(count(hero,'ms:9119'),3);assert.equal(count(hero,V.tayLuyen.da[0].k[0]),1);assert.deepEqual(hero.bag.find(b=>b.u===refineUID).d[0],['lifemax_v',7]);assert.equal(hero.tayLuyen.tong,1);assert.equal(hero.tayLuyen.kv,1);valid(hero);passedCase('HTTP refinement preserves locked attribute and conserves native coin, crystal and lock-stone costs');
   const beforeInvalidRefine=await read();for(const invalid of [{o:.5},{u:refineUID+.5},{ht:10.5},{khoa:[1.5]}]){assert.equal((await call('/api/npc-tay-luyen',{viec:'tay',u:refineUID,ht:10,...invalid})).status,400);assert.deepEqual(await read(),beforeInvalidRefine);}passedCase('malformed HTTP refine numeric inputs cannot consume coins or materials');
+  const refineMenu=await call('/api/npc-tay-luyen',{viec:'ds',npcToken:'read-only'}),selectedRefine={viec:'tay',u:refineUID,khoa:[],ht:10,cid:refineMenu.j.npcOp.cid,npcToken:refineMenu.j.npcOp.token};
+  const firstRefine=await call('/api/npc-tay-luyen',selectedRefine);assert.equal(firstRefine.status,200,JSON.stringify(firstRefine));const durableRefine=await read();
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const replayRefine=await call('/api/npc-tay-luyen',selectedRefine);assert.equal(replayRefine.status,200,JSON.stringify(replayRefine));assert.equal(replayRefine.j.npcAck.replayed,true);assert.equal(replayRefine.j.npcAck.id,firstRefine.j.npcAck.id);assert.deepEqual(await read(),durableRefine);for(const field of ['moi','tier','ht','phi','khoa'])assert.deepEqual(replayRefine.j[field],firstRefine.j[field]);passedCase('refine receipt survives real workerd restart and replays exact committed random outcome without another debit');
   const protectedFields={tinSu:[0,6000],vinhDu:[0,100000],tayLuyen:[{tong:2,kv:3},{tong:999999,kv:100}],cotCo:[{ngay:ymdVN(),diem:100,tich:1,chao:1,ha:0,n50:1,n100:1},{ngay:ymdVN(),diem:10000,tich:999,chao:0,ha:0,n50:0,n100:0}]};
   for(const[field,[owned,forged]] of Object.entries(protectedFields)){
     hero={...base(),[field]:owned};await write(hero);const payload={...hero,[field]:forged};
