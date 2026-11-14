@@ -31,6 +31,12 @@ export function paragraphs(text = '') {
   return text.split(/\n\s*\n/).map(p => p.startsWith('## ') ? `<h2>${esc(p.slice(3))}</h2>` : `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
 export function articleLink(p) { return `${ROUTES[p.type]}/${encodeURIComponent(p.slug)}/`; }
+export function articleDescription(post){
+  if(post.seo_description||post.excerpt)return post.seo_description||post.excerpt;
+  const body=String(post.content||'').replace(/^#{1,6}\s+/gm,'').replace(/\s+/g,' ').trim();
+  const text=[post.title,body].filter(Boolean).join('. '),chars=Array.from(text);
+  return chars.length>200?chars.slice(0,197).join('')+'…':text;
+}
 export function date(value) { return new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z')); }
 export function isoDate(value){
   const text=String(value||'');
@@ -65,7 +71,7 @@ export function articleLd(post, origin) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': post.type==='news'?'NewsArticle':'Article', headline: post.title, description: post.seo_description || post.excerpt || '',
+        '@type': post.type==='news'?'NewsArticle':'Article', headline: post.title, description: articleDescription(post),
         image: [image ? new URL(image, origin).href : origin + '/portal/public/og-cover.jpg'],
         ...(published?{datePublished:published}:{}),...(modified?{dateModified:modified}:{}),
         inLanguage: 'vi-VN', mainEntityOfPage: url,

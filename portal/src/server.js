@@ -1,5 +1,5 @@
 import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuHoiPhien } from '../../backend/src/util.js';
-import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd, isoDate } from './view.js';
+import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd, isoDate, articleDescription } from './view.js';
 import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
 import {readSchedule} from '../../backend/src/wiki/public-schedule.js';
 import {cmsEnabled,contentRole,requireContent} from './cms-policy.js';
@@ -184,7 +184,7 @@ async function portalUncached(request,env,ctx){
       const slug = decodeURIComponent(path.slice(route.length+1).replace(/\/$/,''));
       const post = await env.DB.prepare(`SELECT * FROM portal_posts WHERE type=? AND slug=? AND ${PUBLIC_POST}`).bind(type,slug).first();
       if (!post) return render('Không tìm thấy bài', '<section class="page"><h1>Bài viết chưa được công bố.</h1><a href="/">Về trang chủ</a></section>',404);
-      return render(post.seo_title || post.title,`<article class="page reading"><a href="${route}/">← ${TYPES[type]}</a><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p>${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div><a class="outline-button" href="/play/">Chơi ngay ↗</a></article>`,200,post.seo_description || post.excerpt,{type:'article',published:isoDate(post.published_at),image:postImage(post,url.origin),jsonld:articleLd(post,url.origin)});
+      return render(post.seo_title || post.title,`<article class="page reading"><a href="${route}/">← ${TYPES[type]}</a><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p>${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div><a class="outline-button" href="/play/">Chơi ngay ↗</a></article>`,200,articleDescription(post),{type:'article',published:isoDate(post.published_at),image:postImage(post,url.origin),jsonld:articleLd(post,url.origin)});
     }
     if (!path.includes('.') && !/^\/(api|portal|assets|src|play)(\/|$)/.test(path)) {
       return render('Không tìm thấy trang', '<section class="page"><h1>Không tìm thấy trang</h1><p>Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p><p><a class="outline-button" href="/">Về trang chủ</a></p></section>', 404, 'Đường dẫn không tồn tại.');

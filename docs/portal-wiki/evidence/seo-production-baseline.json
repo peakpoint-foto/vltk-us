@@ -635,10 +635,6 @@
   "redirects": [],
   "issues": [
     {
-      "kind": "heading",
-      "url": "https://vltk-web.khoa-vnd92.workers.dev/"
-    },
-    {
       "kind": "article-schema",
       "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/"
     },
@@ -748,5 +744,5 @@
     }
   ],
   "excludedLinks": 82,
-  "checkedAt": "2026-11-14T18:29:06.873Z"
+  "checkedAt": "2026-11-14T18:37:00.626Z"
 }
