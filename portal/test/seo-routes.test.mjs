@@ -53,3 +53,9 @@ test('staging response policy prevents indexing without changing production meta
   const config=readFileSync(new URL('../../backend/wrangler.portal-staging.toml',import.meta.url),'utf8'),patterns=JSON.parse(config.match(/^run_worker_first\s*=\s*(\[.*\])/m)[1]);
   for(const path of ['/game','/game/','/game.html','/index','/index/','/index.html'])assert.ok(patterns.includes(path),'Known static HTML aliases must reach staging noindex policy: '+path);
 });
+test('legacy articles without an excerpt get a specific description from their own content',async()=>{
+  const html=await (await call('/huong-dan/seo-guide-0/')).text(),description=html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.match(description,/SEO guide 0/);assert.match(description,/Useful guide content/);
+  const schema=articleLd({type:'guide',title:'Fallback guide',slug:'fallback-guide',content:'Verified article body',published_at:'2026-11-01 00:00:00'},'https://seo.test')['@graph'][0];
+  assert.match(schema.description,/Fallback guide.*Verified article body/);
+});
