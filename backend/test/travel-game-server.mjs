@@ -9,6 +9,8 @@ import {taoHeroMoi} from '../src/hero-moi.js';
 import {movementLanding} from '../src/movement-terrain.js';
 import {grantNpcLuck} from '../src/npc-luck.js';
 import {tinhChiso} from '../src/chiso.js';
+import VA from '../src/vuot-ai.json';
+import VD from '../src/viem-de.json';
 const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_travel_game.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
@@ -21,7 +23,7 @@ mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,wor
   await seeded;const path=decodeURIComponent(new URL(request.url).pathname);
   if(path==='/src/audit-travel-state.js'){
     const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();
-    const history=reviveFixture&&['va','vd'].includes(reviveFixture)?{va:(await db.prepare('SELECT COUNT(*) n FROM vuot_ai WHERE user_id=1 AND slot=0').first()).n,vd:(await db.prepare('SELECT COUNT(*) n FROM viem_de WHERE user_id=1 AND slot=0').first()).n}:undefined;
+    const history=reviveFixture&&(['va','vd'].includes(reviveFixture)||reviveFixture.startsWith('orphan-'))?{va:(await db.prepare('SELECT COUNT(*) n FROM vuot_ai WHERE user_id=1 AND slot=0').first()).n,vd:(await db.prepare('SELECT COUNT(*) n FROM viem_de WHERE user_id=1 AND slot=0').first()).n}:undefined;
     return Response.json({...row,hero:JSON.parse(row.data),...(history?{history}:{})});
   }
   if(path==='/src/audit-ferry-mature.js'&&ferryFixture&&request.method==='POST'){
@@ -44,6 +46,8 @@ try{
   const catalog=JSON.parse(readFileSync(join(root,'backend/src/travel-catalog.json'),'utf8')),provider=catalog.zones[53].providers[0],point=ferryFixture?movementLanding(ferry.nam,...ferry.ben.nam[0]):movementLanding(53,provider.x,provider.y),hero=taoHeroMoi(0,{name:'TravelBrowser',sex:'m',series:0}).hero;
   Object.assign(hero,{lvl:170,gold:100000,bag:[{u:1,k:'townportal:1',n:5}],viTri:point});hero.srv.vt={...point,t:Date.now(),credit:0};
   if(reviveFixture){
+    if(reviveFixture==='orphan-va'){hero.viTri=movementLanding(VA.cap[1].bai,...VA.vao);hero.va={luot:2,dang:null};}
+    if(reviveFixture==='orphan-vd'){hero.viTri=movementLanding(VD.bai,...VD.vao);hero.vd={luot:2,dang:null};}
     if(reviveFixture==='ferry'){hero.viTri=movementLanding(337,...ferry.thuyen[0]);hero.pld={id:crypto.randomUUID(),ben:0,bd:Date.now()};}
     if(reviveFixture==='ph'){
       hero.viTri=movementLanding(ph.bai,...ph.vao);const day=new Date().toISOString().slice(0,10);hero.ph={ngay:day,vao:Date.now()};

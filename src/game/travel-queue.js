@@ -3,7 +3,7 @@ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const nonce=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const positive=v=>Number.isSafeInteger(v)&&v>0;
 function actionOf(value){
-  if(!object(value)||!['farm','town','return','phu','signup','ferry','revive','activity-exit','activity-enter'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
+  if(!object(value)||!['farm','town','return','phu','signup','ferry','revive','activity-exit','activity-enter','activity-recover'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
   const action={kind:value.kind};
   if(value.kind==='activity-enter'){
     if(!['va','vd'].includes(value.activity)||value.run!==undefined)throw Error('Hoạt động không hợp lệ');
@@ -16,8 +16,8 @@ function actionOf(value){
     action.death=value.death;
     if(value.z!==undefined){if(!positive(value.z))throw Error('Thành hồi sinh không hợp lệ');action.z=value.z;}
   }
-  if(value.kind!=='activity-enter'&&(value.kind==='activity-exit'||value.activity!==undefined||value.run!==undefined)){
-    if(!['revive','activity-exit'].includes(value.kind)||!['va','vd'].includes(value.activity)||typeof value.run!=='string'||!value.run.length||value.run.length>80)throw Error('Lượt hoạt động không hợp lệ');
+  if(value.kind!=='activity-enter'&&(['activity-exit','activity-recover'].includes(value.kind)||value.activity!==undefined||value.run!==undefined)){
+    if(!['revive','activity-exit','activity-recover'].includes(value.kind)||!['va','vd'].includes(value.activity)||typeof value.run!=='string'||!value.run.length||value.run.length>80)throw Error('Lượt hoạt động không hợp lệ');
     action.activity=value.activity;action.run=value.run;
   }
   if(value.kind==='ferry'){
@@ -72,7 +72,7 @@ export class TravelQueue{
   }
   complete(reply){
     const pending=this._pending,t=reply?.travel,identity=reply?.character,position=reply?.nv?.viTri,di=reply?.di;
-    if(!pending||['revive','activity-exit','activity-enter'].includes(pending.kind)&&!validHealth(reply?.health)||!t||t.cid!==pending.intent.cid||t.stream!==pending.intent.stream||t.seq!==pending.intent.seq
+    if(!pending||['revive','activity-exit','activity-enter','activity-recover'].includes(pending.kind)&&!validHealth(reply?.health)||!t||t.cid!==pending.intent.cid||t.stream!==pending.intent.stream||t.seq!==pending.intent.seq
       ||identity?.cid!==t.cid||!Number.isSafeInteger(identity.ver)||identity.ver<0||!position||!positive(position.z)||!Number.isFinite(position.x)||!Number.isFinite(position.y)
       ||di?.z!==position.z||di.at?.length!==2||di.at[0]!==position.x||di.at[1]!==position.y)return {ok:false,persisted:false};
     if(this.active?.stream===t.stream)this.active.seq=Math.max(this.active.seq,t.seq);

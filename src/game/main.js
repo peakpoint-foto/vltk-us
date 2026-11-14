@@ -565,6 +565,26 @@ async function vaoGame() {
       Object.assign(hero,recovered.nv);queue.ack(recovered.drinks);bagMinus(queue);
       characterView.observe(recovered);
     }
+    const savedZone=P.maps.zones.find(z=>z.id===hero.viTri?.z);
+    if(laAi(savedZone)||laVd(savedZone)){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);let info;
+      try{info=await Net.travel(enteringHero.slot|0,{kind:'revive-info'},{signal:controller.signal});}
+      finally{clearTimeout(timer);}
+      if(hero!==enteringHero||travelQueue!==trips)return;
+      if(!characterView.accepts(info))throw Error('Trạng thái ải đã thay đổi — hãy vào lại nhân vật');
+      Object.assign(hero,info.nv);queue.ack(info.drinks);bagMinus(queue);characterView.observe(info);
+      if(info.recover){
+        trips.prepare({kind:'activity-recover',activity:info.recover.activity,run:info.recover.run},hero);
+        let recovered;
+        try{recovered=await sendTravel(trips,(packet,opt)=>Net.travel(enteringHero.slot|0,packet,opt));}
+        catch(error){if(!error.reconciled)throw error;recovered=error.reconciled;P.hud.msg(error.message);}
+        if(hero!==enteringHero||travelQueue!==trips)return;
+        if(!characterView.accepts(recovered))throw Error('Trạng thái ải đã thay đổi — hãy vào lại nhân vật');
+        Object.assign(hero,recovered.nv);queue.ack(recovered.drinks);bagMinus(queue);characterView.observe(recovered);
+        const currentZone=P.maps.zones.find(z=>z.id===hero.viTri?.z);
+        if((laAi(currentZone)||laVd(currentZone))&&!recovered.activity)throw Error('Dữ liệu lượt ải cần được đối soát — chưa thay đổi lượt chơi');
+      }else if(!info.activity)throw Error('Dữ liệu lượt ải cần được đối soát — chưa thay đổi nhân vật');
+    }
     portalView();
   }
   syncRanged(hero);
@@ -2222,7 +2242,7 @@ const laThuyen = (z) => !!z && z.kind === "thuyền";
 const laAi = (z) => !!z && z.kind === "ải"; // Vượt Ải (b�i 464 sơ cấp / 480 cao cấp ��� cong-cu/dung-vuot-ai.mjs)
 const laDao = (z) => !!z && z.kind === "đảo"; // Đảo Tẩy Tủy (bản ���� 242 ��� cong-cu/dung-tay-tuy.mjs)
 const laTk = (z) => laZoneTk(z); // chiến trường T��ng Kim 380 (kind "tongkim" ��� ch�� v�o qua M�� binh quan Bi��n Kinh; tongkim.js)
-const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
+const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang) : laAi(z) ? !!(hero.va && hero.va.dang && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
 const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone))); // T��ng Kim: rời trận �� Qu�n y hậu doanh
 // ch�� v�o b�i khi kh�ng c� ch�� ��ứng sẵn: bờ Nam = ch�� Xa phu thả; bờ Bắc = ch�� cập bờ của bến; thuyền = 1 ��i��m ngẫu nhi�n tr�n thuyền
 function diemVao(z) {

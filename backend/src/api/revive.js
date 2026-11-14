@@ -6,20 +6,13 @@ import {activityOwner,activityWrite} from '../activity-schema.js';
 import {chayNT} from '../nguyentu.js';
 import {savedMovementPosition} from '../movement-anchor.js';
 import {beginMovementIntent,commitMovementIntent} from '../movement-intent.js';
-import {drinkSnapshot} from '../drink-stream.js';
 import {knownDead,deathToken,applyReviveState} from '../revive-state.js';
-import {tinhChiso} from '../chiso.js';
+import {characterStateView} from '../character-state-view.js';
 import {activityView,activityZone,settleActivity} from '../activity-exit.js';
 import {serverTransfer} from '../server-transfer.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const boat=z=>Number.isInteger(z)&&z>=337&&z<=339;
-function health(hero){
-  const stats=tinhChiso(hero),mau=hero.srv?.mau;
-  const value=(n,max)=>n!=null&&Number.isFinite(Number(n))?Math.max(0,Math.min(max,Number(n))):max;
-  return {hp:knownDead(hero)?0:value(mau?.hp,stats.hpMax),hpMax:stats.hpMax,
-    mp:value(mau?.mp,stats.mpMax),mpMax:stats.mpMax};
-}
 // Public and ferry resurrection use the same registered movement receipt as
 // transfers. Private activities are authorized by their own run/room handlers.
 export async function revive(c,body){
@@ -28,7 +21,7 @@ export async function revive(c,body){
   const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id = ? AND slot = ?').bind(c.nd.id,slot).first();
   if(!row||!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
   const hero=JSON.parse(row.data),origin=savedMovementPosition(hero);
-  const frame=async(h,r)=>({nv:h,drinks:drinkSnapshot(h,r.id),character:{cid:r.id,ver:r.ver,epoch:h.srv?.travelEpoch??0},health:health(h),death:{dead:knownDead(h),id:await deathToken(h,r.id)},activity:await activityView(h,r.id,savedMovementPosition(h))});
+  const frame=characterStateView;
   const deny=async(status,message,ma)=>json({...await frame(JSON.parse(row.data),row),loi:message,...(ma?{ma}:{})},status);
   if(!origin)return deny(409,'Hãy vào lại nhân vật để khôi phục vị trí');
   if(body.kind==='revive-info')return json(await frame(hero,row));
