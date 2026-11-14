@@ -68,3 +68,6 @@ PrivateFarmStore.work receives paired internal {admit,confirm} callbacks. Under 
 
 
 Queued gateway checkpoint after RED95e9439/c4def56: paired store admit/confirm guards nowreadD1insidecharqueue forhit/enter/peek/replay, exactmarkers/flag/owner/map/mode/life/freshness/entry, freshstats atadmission and confirmationbeforesave. ReviewHIGHfixed bycanonicalzone agreement withvt; onlyviTri transition regressions rejectwithoutdurablechanges. Worker initial/postchecks remain, offline earnedpub/alarm unguarded bylivepresence. RealAPI hit/death/pub/nhipclaim +storageambiguity/replay tested. No claim of D1/DO jointatomicity or browseractivation; spatial/cast/mana/movement/transition/client/fullgame/release gates remainopen.
+
+
+Cast metadata checkpoint after RED60c41c2:311roots,248supported/5160level snapshots match actual client payment/cooldown/range semantics;63pack-missing roots explicitly unavailable. Deterministic hashed catalog and strict saved-hero lookup only, not integrated hit admission. Durable cast identity/payment/cooldowns, source-bound triggered/child/aura handling, spatial/movement/map transitions and frontend/fullgame release gates remain mandatory. No deployment or activation.

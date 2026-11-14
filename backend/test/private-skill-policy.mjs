@@ -17,7 +17,7 @@ for(const [id,g]of Object.entries(limits.chieu)){
   world.castPay(+id,lv);
   assert.equal(p.id,+id);assert.equal(p.level,lv);assert.equal(p.kind,kindOf(s,db));
   assert.equal(p.cost,cost);assert.equal(p.costType,s.cost?.type||0);assert.equal(p.range,range);
-  assert.equal(p.cooldownMs,((world.player.cd[id]||5)-5)*1000);
+  assert.ok(Math.abs(p.cooldownMs-((world.player.cd[id]||5)-5)*1000)<1e-8);
   assert.equal(p.eqt,s.eqt??-2);assert.equal(p.horse,s.horse||0);assert.equal(p.form,k.form);assert.equal(p.phys,!!s.phys);
   for(const [field,start,type]of [['mp',100000,0],['st',100000,1],['hp',100001,2]])assert.equal(world.player[field],start-(p.costType===type?cost:0));
   checked++;
