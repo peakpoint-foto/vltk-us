@@ -294,3 +294,6 @@ User reporting preference: EACH PHASE report must include actual current screens
 
 
 Map-entry mana checkpoint: RED525f5f7; saved server MP hydrates before first pulse, current World predictions (including0/fraction) survive transitions with CID/revision guards.86available tests and gated-pulse realbrowser passed; new local screenshots/report in CHUAN-HOA/private-mana-entry-*. See HANDOFF-PRIVATE-MANA-WIP.md. No activation/deploy. Continue resource/effect producers, private actor adapter and fullgame release gates.
+
+
+Managed MP potion checkpoint: source value/count now firsttick+500ms durabletail, replacement/death/replay/quantity/orphan validation and UI effect reconciliation implemented.87available scripts and real shortcut browser passed; actual local active123/1040 and finished218/1040 images/report private-mana-potion-*. Detailed HANDOFF-PRIVATE-MANA-WIP.md. Still noactivation/deploy; remaining effect producers/private actor frontend/fullgame gates stay open.

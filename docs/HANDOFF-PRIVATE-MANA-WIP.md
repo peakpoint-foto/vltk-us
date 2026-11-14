@@ -81,3 +81,24 @@ Bằng chứng hiện tại:
 Chạy lại: node --import ./backend/test/register.mjs backend/test/private-mana-entry.mjs và node --import ./backend/test/register.mjs tools/kiem/private-mana-entry.mjs. Browser tool tự đóng browser/server3039; không chạy đồng thời với tool private-mana cũ vì dùng chung cổng.
 
 Giới hạn và bước tiếp: khi server chưa xác nhận chiêu mới, chỉ giữ prediction đang hiển thị; chưa có hàng đợi đối soát chiêu đang chờ ACK. Chưa coi ledger basal là hỗ trợ đầy đủ buff tạm thời/party/hút/chuyển MP/shield/ngồi hồi hoặc tất cả producer dùng chiêu chung. Còn phải hoàn thiện adapter quái riêng, sự kiện chiêu và hình học/mốc đổi map rồi kiểm thử gameplay trước bật staging. Không mở rộng quest chain.
+
+
+## Phase thuốc hồi nội lực theo nhịp (2026-11-14)
+
+Lỗi đã tái hiện: một potion:6 [5,20] làm server cộng ngay100 MP trong khi World.drink đặt hiệu lực với lần đầu ngay lập tức, các lần sau mỗi500ms. RED296515d chứng minh50.25 bị cộng thành150.25 thay vì55.25. Chỉ nhân vật managed MP đổi chính sách; HP thuốc và nhân vật legacy vẫn giữ chính sách hiện tại.
+
+Module backend/src/private-mana-potion.js ghi srv.privateManaPotion={v:1,cid,value,left,next}. Lượt uống hợp lệ trừ bình, cập nhật ACK và ghi lịch cùng hero CAS. Lần đầu cộng ngay; settlePrivateMana tiêu thụ đúng số tick đến hạn từ đồng hồ máy chủ, không có min-dt; đồng hồ lùi không lặp tick. Đầy MP vẫn tiêu thụ tick. Nhân vật chết hủy phần còn lại. Bình mới được xử lý sau khi thanh toán tick cũ đã đến hạn rồi thay đuôi, không cộng dồn thời lượng. Một hàng quantity>1 cho mỗi bình một lượt đầu, chỉ giữ đuôi cuối. Không backdate lịch theo timestamp trình duyệt; thời điểm server chấp nhận là gốc của hiệu lực. Các lịch ngắn có thể được thanh toán khi online trở lại; không tăng vô hạn sau khi đã hết tick.
+
+Snapshot mana có thêm potion:null hoặc {value,left,delayMs}. Client cập nhật potMp theo phần hiệu lực được máy chủ xác nhận. Khi còn lượt uống chưa ACK, giữ dự đoán thuốc hiện tại; snapshot/revision lặp hoặc snapshot cùng revision ở World mới không khởi động lại timer. initializeMana không phát lại lịch từ cache khi chuyển map; chuyển World giữ hiệu lực đang chạy của World trước như luồng vốn có. Đăng nhập mới chờ nhịp server xác nhận lịch còn lại, không phát lại toàn bộ thuốc từ dữ liệu cũ. Độ trễ mạng có thể làm dự đoán giao diện lệch một phần nhịp; tiền/MP/cast trên server vẫn theo đồng hồ server.
+
+Validation: marker riêng sai kiểu/CID/range bị từ chối; marker thuốc đứng một mình cũng kích hoạt managed validation và thiếu ledger bị lỗi. Không reseed hoặc bỏ qua marker lỗi. Thuốc HP+MP chỉ thay phần MP; chưa tuyên bố HP/timed-buff/party/steal/shield đã authoritative.
+
+Kiểm chứng:87script hiện có đạt,46file lịch sử thiếu,0lỗi (CHUAN-HOA/private-mana-potion-tests.json); entry/UI/API/payment và các map/NPC regression đều trong danh sách. RED44175b7/8888835 kiểm tail UI/rearm,4c8d2a8 quantity,7ce6305 orphan guard; tất cả đạt sau sửa. Hai reviewer đã duyệt phạm vi checkpoint.
+
+Chromium fullgame local: tạo fixture Worker/D1 riêng, phím1 thật dùng1 bình potion:6 (còn1 trong túi); MP118→123 ngay khi chấp nhận rồi từng5 tới218; khi hiệu lực kết thúc potMp=null. Gửi lại cursor đã ACK không mất bình hoặc hồi thêm. Tiếp tục kiểm echo cao/thấp, revision cũ và trọng thương/hồi sinh Ba Lăng MP1040/1040;0pageerror, save.json không thay đổi. Những lần thử đầu thất bại do fixture chỉ tạo1 ô phím tắt, trong khi client yêu cầu đủ9 ô; đã sửa fixture thành9 ô và chạy đạt. Đây không phải lỗi sản phẩm.
+
+Ảnh local mới: CHUAN-HOA/private-mana-potion-active.png (123/1040, đang hồi) và private-mana-potion-finished.png (218/1040, đã hết hiệu lực). Báo cáo private-mana-potion-browser.json. Chạy lại: node --import ./backend/test/register.mjs backend/test/private-mana-potion.mjs; node --import ./backend/test/register.mjs tools/kiem/private-mana-potion.mjs. Browser dùng cổng3039, tự đóng server/browser; không chạy cùng các browser tool mana khác.
+
+Chưa deploy hoặc bật privateV2. Còn bắt buộc: nguồn hồi ngồi (hệ số6%/9% hiện được chú thích TẠM trong World, server1 settings chỉ xác nhận SitAdd thể lực10‰, không có C++ engine trong nguồn server1 đang khảo sát), timed/party/lingering buffs, steal/conversion/shield, shared casts; hàng đợi đối soát cast chưa ACK; events/geometry/mapepoch; private actor frontend và full gameplay trước staging. Rollback khi đã có lịch thuốc thật phải giữ reader/scheduler/CID/ACK, không quay về worker cộng cả duration hoặc xóa lịch để phát lại.
+
+Build phase thuốc:Wrangler4.162.0 dry-run exit0,5057.90KiB/gzip641.02KiB; không upload. Cấu hình vẫn không có PRIVATE_FARM_V2.

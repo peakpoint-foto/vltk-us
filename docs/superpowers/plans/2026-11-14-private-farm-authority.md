@@ -86,3 +86,6 @@ Basal mana checkpoint after RED4042f89/bd7c57d/3d3a8d7/8ac8afd:sourceownedgear/p
 
 
 Map-entry checkpoint RED525f5f7: managed saved/cached revision hydrates MP before publication; owning World predictions carry across transition, zero/fraction preserved, old equalrev cannot refund.86available tests, held-pulse browser and current local screenshots verified. Noactivation. Pending cast ACK queue and complete effect/resource producers still required; proceed toward private client/fullgame rather than opening quests.
+
+
+Mana potion checkpoint RED296515d/44175b7/8888835/4c8d2a8/7ce6305: managed MP firsttick+500ms durabletail, newpotion replaces tail, ACK/inventory sameCAS, quantity/replay/orphan/death/max/clock guards, UI pendingdrink/revision reconciliation.87available tests and realbrowser123→218/1040 passed; freshlocalimages. Noactivation. Sitting coefficient still provisional webpolicy (server1settingsonlystaminaSitAdd), finish verified effect producers, castACK reconciliation and privatefrontend/fullgame gates.

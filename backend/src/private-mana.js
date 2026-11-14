@@ -1,11 +1,12 @@
 import {privateResourceProfile} from './private-resource-profile.js';
+import {settleManaPotion,manaPotionSnapshot} from './private-mana-potion.js';
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const number=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=Number.MAX_SAFE_INTEGER;
 const integer=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
-export const privateManaEnabled=h=>object(h?.srv)&&(h.srv.privateCastPayments!==undefined||h.srv.privateMana!==undefined);
+export const privateManaEnabled=h=>object(h?.srv)&&(h.srv.privateCastPayments!==undefined||h.srv.privateMana!==undefined||h.srv.privateManaPotion!==undefined);
 export function validatePrivateMana(hero,cid){
  const s=hero.srv?.privateMana;
- if(s===undefined){if(hero.srv?.privateCastPayments?.v===2)throw Error('private-mana-missing');return null;}
+ if(s===undefined){if(hero.srv?.privateCastPayments?.v===2||hero.srv?.privateManaPotion!==undefined)throw Error('private-mana-missing');return null;}
  if(!object(s)||Object.keys(s).sort().join(',')!=='cid,max,rate,rev,t,v'||s.v!==1||s.cid!==cid||!integer(s.rev,1)||!integer(s.t,1)||!number(s.max,1)||!number(s.rate)||!number(hero.srv?.mau?.mp))throw Error('private-mana-invalid');
  return s;
 }
@@ -19,6 +20,8 @@ export function settlePrivateMana(hero,cid,now=Date.now(),{initialize=false}={})
  if(!object(srv.mau))throw Error('private-mana-invalid');
  const alive=!srv.chet&&number(srv.mau.hp)&&srv.mau.hp>0,rate=alive?profile.manaPerSecond:0,t=Math.max(now,previous?.t||now);
  let mp=raw??0;
+ settleManaPotion(hero,cid,t,previous?.max??profile.mpMax,alive);
+ if(raw!==undefined)mp=srv.mau.mp;
  if(previous){
   const dt=Math.min(120,Math.max(0,(t-previous.t)/1000));
   mp=Math.min(previous.max,mp+(alive?Math.min(previous.rate,rate)*dt:0));
@@ -35,5 +38,5 @@ export function settlePrivateMana(hero,cid,now=Date.now(),{initialize=false}={})
 export function privateManaSnapshot(hero,cid){
  if(!privateManaEnabled(hero))return null;
  const s=validatePrivateMana(hero,cid);if(!s)throw Error('private-mana-missing');
- return{v:1,cid,rev:s.rev,mp:Math.min(s.max,hero.srv.mau.mp),mpMax:s.max};
+ return{v:1,cid,rev:s.rev,mp:Math.min(s.max,hero.srv.mau.mp),mpMax:s.max,potion:manaPotionSnapshot(hero,cid)};
 }

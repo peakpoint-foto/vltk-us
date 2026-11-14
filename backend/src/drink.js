@@ -7,10 +7,12 @@ const extraEffects = Object.fromEntries(SOURCE.shops[99].items.map(item => [item
 import {tinhChiso} from './chiso.js';
 import {drinkState,validDrinkStream} from './drink-stream.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from './private-mana.js';
+import {startManaPotion} from './private-mana-potion.js';
 
 // Both pulse and sort must debit pending drinks before changing stack UIDs.
-// Preserve the current web HP/MP formula here; timed native effects are separate.
-function consumeKnownDrinks(hero,entries,stats){
+// Unmanaged resources and HP retain their existing policy. Managed MP follows
+// the exported potion value/count with a durable half-second tail.
+function consumeKnownDrinks(hero,entries,stats,cid){
   const health=hero.srv?.mau;
   let count=0,healed=false;
   if(!Array.isArray(entries)||!entries.length)return {count,health:null};
@@ -31,7 +33,10 @@ function consumeKnownDrinks(hero,entries,stats){
     if(item.n===0)hero.bag.splice(hero.bag.indexOf(item),1);
     if(effect.hp||effect.mp)healed=true;
     if(effect.hp)health.hp=Math.min(hpMax,Math.round(Number(health.hp))+(Number(effect.hp[0])||0)*(Number(effect.hp[1])||1)*used);
-    if(effect.mp)health.mp=Math.min(mpMax,(privateManaEnabled(hero)?Number(health.mp):Math.round(Number(health.mp)))+(Number(effect.mp[0])||0)*(Number(effect.mp[1])||1)*used);
+    if(effect.mp){
+      if(privateManaEnabled(hero))startManaPotion(hero,cid,effect.mp,mpMax,used);
+      else health.mp=Math.min(mpMax,Math.round(Number(health.mp))+(Number(effect.mp[0])||0)*(Number(effect.mp[1])||1)*used);
+    }
   }
   if(!count)return {count,health:null};
   return {count,health:healed?{hp:Math.round(health.hp),hpMax,mp:Math.round(health.mp),mpMax}:null};
@@ -57,7 +62,7 @@ export function consumeDrinks(hero,entries,stats,cid){
     if(seq<=ack)continue;
     if(seq!==ack+1)return {error:'Lượt uống thuốc chưa đồng bộ đủ — hãy tải lại trò chơi',code:'thuoc-thu-tu'};
     state.streams[stream]=seq;
-    const result=consumeKnownDrinks(hero,[[uid,n]],stats);
+    const result=consumeKnownDrinks(hero,[[uid,n]],stats,cid);
     count+=result.count;health=result.health||health;
   }
   return {count,health,...(mana?{mana:privateManaSnapshot(hero,cid)}:{})};

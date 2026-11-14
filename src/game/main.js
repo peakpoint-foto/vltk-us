@@ -1457,7 +1457,7 @@ function applyServer(j, at) {
     for (const t of L) P.hud.msg(t.replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
     if (GW && L.length && !TongKim.laTo()) GW.bao(`<color=yellow>Tống Kim — thưởng cuối trận<color>${L.map((t) => `<enter>${t}`).join("")}`);
   }
-  if(j.nhipBo?.mana)applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana);
+  if(j.nhipBo?.mana)applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana,pending.uong.size>0);
 }
 // Nhận thư��ng (n�t c��t icon phải / bảng Giang h�� ��i��n thoại ��� anh 30/10 "gom c�c loại thư��ng v�o ���y"): khung Say chọn Đ��ng nhập nhận thư��ng
 // hoặc Online nhận thư��ng (anh 31/10 khuya ��� t�ch lũy online m��c 1 / 2 / 3 giờ). Khung Đ��ng nhập ��ang m�� th� bấm lại = ���ng như trư��c
