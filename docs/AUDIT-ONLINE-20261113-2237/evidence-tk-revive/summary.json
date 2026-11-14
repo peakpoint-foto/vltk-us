@@ -1,0 +1,200 @@
+{
+  "phase": "TK signed respawn",
+  "codeCommit": "88cbd0c4193756837b1acc7068e34230ed254ea0",
+  "workerSha256": "e7a7c38edbd5fc7d293cf0729482fbd3e5e351b91731f51ce0e69464bd7a878b",
+  "scope": "Local actual Main/World/Net plus workerd/D1; seeded corpse, not combat-caused death or deployed edge",
+  "runs": [
+    {
+      "phe": 0,
+      "before": {
+        "cid": 1,
+        "position": {
+          "z": 380,
+          "x": 1800,
+          "y": 7056
+        },
+        "epoch": 1,
+        "health": {
+          "hp": 0,
+          "mp": 0,
+          "t": 1794668878703
+        },
+        "death": {
+          "id": "d98f3983-b2f1-4785-806e-7aaa7a1e10f4",
+          "luc": 1794668878703
+        },
+        "buff441": true,
+        "gold": 100000,
+        "exp": 100000
+      },
+      "expectedCamp": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "committed": {
+        "position": {
+          "z": 380,
+          "x": 2184,
+          "y": 6852
+        },
+        "epoch": 2,
+        "health": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794668926523
+        },
+        "marker": {
+          "death": "d98f3983-b2f1-4785-806e-7aaa7a1e10f4",
+          "epoch": 2
+        }
+      },
+      "final": {
+        "cid": 1,
+        "position": {
+          "z": 380,
+          "x": 2184,
+          "y": 6852
+        },
+        "epoch": 2,
+        "health": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794668929521
+        },
+        "death": null,
+        "buff441": false,
+        "gold": 100000,
+        "exp": 100000
+      },
+      "actual": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852,
+        "hp": 880,
+        "mp": 185,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "lostRequest": {
+        "o": 0,
+        "kind": "revive",
+        "death": "d98f3983-b2f1-4785-806e-7aaa7a1e10f4",
+        "intent": {
+          "cid": 1,
+          "stream": "e79a3475-06d6-4092-a5c7-2b31be058b70",
+          "seq": 1,
+          "from": 380,
+          "epoch": 1
+        }
+      },
+      "stale": {
+        "status": 409,
+        "ma": "tk-life-changed"
+      },
+      "sources": {
+        "main.js": "b4b832034c67c353dbb422f106c2556b95e753e64295162886786f13de3a80e9",
+        "tongkim.js": "e441fb40e774d0e1011a9b3ccc54e67ba22ce5527d7786d836f9041961f67a69"
+      },
+      "errors": []
+    },
+    {
+      "phe": 1,
+      "before": {
+        "cid": 1,
+        "position": {
+          "z": 380,
+          "x": 12792,
+          "y": 1092
+        },
+        "epoch": 1,
+        "health": {
+          "hp": 0,
+          "mp": 0,
+          "t": 1794668878737
+        },
+        "death": {
+          "id": "85030573-cca2-4906-aa80-853893282c12",
+          "luc": 1794668878737
+        },
+        "buff441": true,
+        "gold": 100000,
+        "exp": 100000
+      },
+      "expectedCamp": {
+        "z": 380,
+        "x": 12456,
+        "y": 900
+      },
+      "committed": {
+        "position": {
+          "z": 380,
+          "x": 12456,
+          "y": 900
+        },
+        "epoch": 2,
+        "health": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794668926348
+        },
+        "marker": {
+          "death": "85030573-cca2-4906-aa80-853893282c12",
+          "epoch": 2
+        }
+      },
+      "final": {
+        "cid": 1,
+        "position": {
+          "z": 380,
+          "x": 12456,
+          "y": 900
+        },
+        "epoch": 2,
+        "health": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794668929302
+        },
+        "death": null,
+        "buff441": false,
+        "gold": 100000,
+        "exp": 100000
+      },
+      "actual": {
+        "z": 380,
+        "x": 12456,
+        "y": 900,
+        "hp": 880,
+        "mp": 185,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "lostRequest": {
+        "o": 0,
+        "kind": "revive",
+        "death": "85030573-cca2-4906-aa80-853893282c12",
+        "intent": {
+          "cid": 1,
+          "stream": "d2ba5421-70fa-4a98-b44b-05845d4be52a",
+          "seq": 1,
+          "from": 380,
+          "epoch": 1
+        }
+      },
+      "stale": {
+        "status": 409,
+        "ma": "tk-life-changed"
+      },
+      "sources": {
+        "main.js": "b4b832034c67c353dbb422f106c2556b95e753e64295162886786f13de3a80e9",
+        "tongkim.js": "e441fb40e774d0e1011a9b3ccc54e67ba22ce5527d7786d836f9041961f67a69"
+      },
+      "errors": []
+    }
+  ]
+}
