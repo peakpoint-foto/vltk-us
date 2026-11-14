@@ -8,7 +8,7 @@ export class PrivateFarmError extends Error{
 export function requirePrivateFarm(env){if(env.PRIVATE_FARM_V2!=='1')throw new PrivateFarmError(501,'Chức năng luyện công mới chưa được mở','chua-ho-tro');}
 export function privateFarmRoomName(o){
  if(!o||Object.keys(o).sort().join(',')!=='characterId,slot,uid,zone'||!integer(o.uid,1)||!integer(o.characterId,1)||!integer(o.slot,0,2)||!integer(o.zone,1)||!SOURCE.maps[o.zone])throw new PrivateFarmError(400,'Thông tin nhân vật không hợp lệ');
- return`private-farm-v1:${o.uid}:${o.slot}:${o.characterId}:${o.zone}`;
+ return`private-farm-v2:${o.uid}:${o.slot}:${o.characterId}`;
 }
 export const samePrivateOwner=(a,b)=>a.uid===b.uid&&a.slot===b.slot&&a.characterId===b.characterId&&a.zone===b.zone;
 export async function readPrivateCharacter(db,uid,slot,now){

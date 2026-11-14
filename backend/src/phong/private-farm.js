@@ -9,7 +9,8 @@ export async function privateFarmRoom(ph,request){
   if(ph.state.id?.toString()!==expected.toString())throw new PrivateFarmError(403,'Phòng luyện công không khớp nhân vật');
   const initial=await readPrivateCharacter(ph.env.DB,body.owner.uid,body.owner.slot);
   if(!samePrivateOwner(initial.owner,body.owner))throw new PrivateFarmError(409,'Nhân vật hoặc bản đồ đã thay đổi');
-  const store=ph.privateFarmStore||(ph.privateFarmStore=new PrivateFarmStore(ph.state.storage,body.owner));
+  // Map pools share the character DO and storage queue; each operation reloads its zone.
+  const store=new PrivateFarmStore(ph.state.storage,body.owner);
   const result=body.viec==='vao'?await store.enter():body.viec==='xem'?await store.peek():await store.command(body.packet);
   const current=await readPrivateCharacter(ph.env.DB,body.owner.uid,body.owner.slot);
   if(!samePrivateOwner(current.owner,body.owner))throw new PrivateFarmError(409,'Nhân vật hoặc bản đồ đã thay đổi');

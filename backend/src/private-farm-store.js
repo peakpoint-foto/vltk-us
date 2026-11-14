@@ -1,5 +1,7 @@
 import SOURCE from './private-farm-source.json';
 import {createPrivateSpawn} from './private-spawn.js';
+// One serialization chain per character storage, shared by every zone/store instance.
+const queues=new WeakMap();
 const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const keys=(o,names)=>isObject(o)&&Object.keys(o).sort().join(',')===[...names].sort().join(',');
 const integer=(n,lo,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
@@ -37,29 +39,29 @@ function packetShape(p,cap){
  return{spawn,retire};
 }
 const view=state=>structuredClone({stream:state.meta.stream?.id||null,ack:state.meta.stream?.ack||0,capacity:state.meta.capacity,actors:state.actors.filter(a=>a?.present)});
-// Inactive foundation. No route, damage/kill command or reward activation exists.
+// Inactive foundation behind the authenticated, disabled gateway. No damage or reward commands exist.
 // The future gateway must derive owner from authenticated D1 character identity.
 export class PrivateFarmStore{
  constructor(storage,owner,{random=Math.random}={}){
   if(!ownerValid(owner)||typeof storage?.list!=='function'||typeof storage?.transaction!=='function'||typeof random!=='function')throw Error('invalid-private-store-context');
-  this.storage=storage;this.owner=Object.freeze({...owner});this.random=random;this.cached=null;this.encoded=null;this.queue=Promise.resolve();
+  this.storage=storage;this.owner=Object.freeze({...owner});this.random=random;this.prefix=`pve:v2:zone:${owner.zone}:`;this.cached=null;this.encoded=null;
  }
  async load(){
   if(this.cached)return this.cached;
-  const rows=await this.storage.list({prefix:'pve:'}),state=fresh(this.owner),encoded=new Map();
-  if(rows.size&&!rows.has('pve:meta'))throw Error('private-meta-missing');
+  const prefix=this.prefix,rows=await this.storage.list({prefix}),state=fresh(this.owner),encoded=new Map();
+  if(rows.size&&!rows.has(prefix+'meta'))throw Error('private-meta-missing');
   for(const[key,value]of rows){
    encoded.set(key,JSON.stringify(value));
-   if(key==='pve:meta')state.meta=structuredClone(value);
-   else if(/^pve:actor:(0|[1-9]\d*)$/.test(key)){
-    const i=Number(key.slice(10));if(!integer(i,0,state.actors.length-1))throw Error('private-actor-key-invalid');state.actors[i]=structuredClone(value);
+   if(key===prefix+'meta')state.meta=structuredClone(value);
+   else if(key.startsWith(prefix+'actor:')&&/^(0|[1-9]\d*)$/.test(key.slice((prefix+'actor:').length))){
+    const i=Number(key.slice((prefix+'actor:').length));if(!integer(i,0,state.actors.length-1))throw Error('private-actor-key-invalid');state.actors[i]=structuredClone(value);
    }else throw Error('private-storage-key-invalid');
   }
   validate(state,this.owner);this.cached=state;this.encoded=encoded;return state;
  }
  async save(state){
-  validate(state,this.owner);const rows=new Map([['pve:meta',state.meta]]);
-  state.actors.forEach((row,i)=>{if(row)rows.set('pve:actor:'+i,row);});
+  validate(state,this.owner);const rows=new Map([[this.prefix+'meta',state.meta]]);
+  state.actors.forEach((row,i)=>{if(row)rows.set(this.prefix+'actor:'+i,row);});
   const encoded=new Map(),changes=[];
   for(const[key,value]of rows){const text=JSON.stringify(value);if(new TextEncoder().encode(text).length>96*1024)throw Error('private-storage-row-too-large');encoded.set(key,text);if(this.encoded.get(key)!==text)changes.push([key,value]);}
   const removed=[...this.encoded.keys()].filter(k=>!rows.has(k));
@@ -67,10 +69,10 @@ export class PrivateFarmStore{
   this.encoded=encoded;this.cached=state;
  }
  work(action,{write=true}={}){
-  const pending=this.queue.catch(()=>{}).then(async()=>{
+  const pending=(queues.get(this.storage)||Promise.resolve()).then(async()=>{
    try{const next=structuredClone(await this.load()),result=await action(next);if(write)await this.save(next);return result;}
-   catch(error){this.cached=null;this.encoded=null;throw error;}
-  });this.queue=pending;return pending;
+   finally{this.cached=null;this.encoded=null;}
+  });queues.set(this.storage,pending.catch(()=>{}));return pending;
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(){return this.work(state=>view(state),{write:false});}

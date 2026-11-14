@@ -51,3 +51,10 @@ const otherSpawn=await otherMap.command({stream:otherEntry.stream,seq:1,spawn:[{
 assert.equal((await new PrivateFarmStore(sharedDisk,owner).peek()).actors[0].spawn.id,one.actors[0].spawn.id);
 assert.ok(sharedDisk.rows.has('pve:v2:zone:140:meta'));assert.ok(sharedDisk.rows.has('pve:v2:zone:145:meta'));
 console.log('Character room scopes isolate map actors; cold/reentrant instances share a queue and cannot restore stale streams or redraw retry actors');
+
+const parallelDisk=storage(),zone145=new PrivateFarmStore(parallelDisk,owner,{random}),zone140=new PrivateFarmStore(parallelDisk,{...owner,zone:140},{random});
+parallelDisk.rows.set('character:reserved',{sentinel:1});
+const [s145,s140]=await Promise.all([zone145.enter(),zone140.enter()]);
+await Promise.all([zone145.command({stream:s145.stream,seq:1,spawn:[{i:0,x:1,y:1}]}),zone140.command({stream:s140.stream,seq:1,spawn:[{i:0,x:2,y:2}]})]);
+assert.equal((await zone145.peek()).actors.length,1);assert.equal((await zone140.peek()).actors.length,1);
+assert.deepEqual(parallelDisk.rows.get('character:reserved'),{sentinel:1},'zone saves cannot remove character-level state');
