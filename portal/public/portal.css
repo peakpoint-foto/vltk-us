@@ -612,3 +612,6 @@ body:has(.reference-inner) .header nav a[aria-current]{color:#ffc66b;text-decora
 .portal-v2 .news-row{font-size:16px}.portal-v2 .news-row time{font-size:13px}.portal-v2 .news-row .tag{font-size:12px}
 
 .portal-v2 .news-row strong{white-space:normal;overflow-wrap:anywhere;line-height:1.45;min-width:0}@media(max-width:680px){.portal-v2 .news-row{flex-wrap:wrap;gap:8px 16px}.portal-v2 .news-row strong{order:2;flex-basis:100%}.portal-v2 .news-row time{margin-left:auto}.portal-v2 .news-row>span[aria-hidden]{display:none}}
+
+/* cms.css */
+.cms-editor{max-width:1400px}.cms-editor input,.cms-editor textarea,.cms-editor select,.cms-editor button{font-size:16px}.cms-editor button{min-height:44px;padding:8px 16px}.cms-editor select[multiple]{min-height:150px}.cms-editor .editor-grid{align-items:start}.cms-editor .cms-posts{list-style:none;padding:0}.cms-editor .cms-posts li{padding:12px 0;border-bottom:1px solid #c7af7e;overflow-wrap:anywhere}.cms-editor .cms-posts button{white-space:normal;text-align:left}.cms-editor [data-cms-history] p{overflow-wrap:anywhere;padding:12px 0;border-bottom:1px solid #c7af7e}.cms-editor [data-cms-history] button{display:inline-block;margin:8px 8px 0 0}.cms-editor [data-cms-status]{color:#27531d}.cms-editor [data-cms-error]:not(:empty){padding:12px;border:1px solid currentColor}

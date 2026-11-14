@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 71,
+  "count": 72,
   "results": [
     {
       "path": "/portal/public/app.js",
@@ -92,6 +92,10 @@
     },
     {
       "path": "/portal/public/characters/skill-effects/vo-dang-kiem-nu-norm.webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/cms.js",
       "ok": true
     },
     {

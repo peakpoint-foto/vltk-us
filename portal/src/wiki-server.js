@@ -3,6 +3,7 @@ import {searchCatalog} from '../../backend/src/wiki/search.js';
 import {readSchedule,toPublicSchedule} from '../../backend/src/wiki/public-schedule.js';
 import {groups,entryUrl,wikiHome,wikiResults,renderWikiEntry,wikiSchedule,searchForm} from './wiki-view.js';
 import {shell,esc} from './view.js';
+import {cmsEnabled} from './cms-policy.js';
 export const wikiEnabled=env=>env.PORTAL_WIKI_ENABLED==='1';
 export const wikiUrls=()=>wikiCatalog.entries.map(e=>({loc:entryUrl(e),lastmod:e.verifiedAt}));
 
@@ -38,7 +39,8 @@ export async function wikiRoute(request,env,ctx,render=null) {
         if(entry&&path!==entryUrl(entry))response=new Response(null,{status:301,headers:{Location:entryUrl(entry),'Cache-Control':'no-store'}});
         else if(entry){
           const related=entry.relations.map(r=>wikiCatalog.entries.find(e=>e.key===r.targetKey)).filter(Boolean);
-          response=respond(entry.name,renderWikiEntry(entry,related,wikiCatalog.dataVersion),200,{jsonld:{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Wiki',item:url.origin+'/wiki/'},{'@type':'ListItem',position:2,name:entry.name,item:url.origin+entryUrl(entry)}]}});
+          const guides=cmsEnabled(env)?(await env.DB.prepare("SELECT p.type,p.slug,p.title FROM portal_posts p JOIN portal_post_entities e ON e.post_id=p.id WHERE e.entity_key=? AND p.type='guide' AND p.status='published' AND p.published_at<=datetime('now') ORDER BY p.updated_at DESC,p.id DESC LIMIT 6").bind(entry.key).all()).results:[];
+          response=respond(entry.name,renderWikiEntry(entry,related,wikiCatalog.dataVersion,guides),200,{jsonld:{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Wiki',item:url.origin+'/wiki/'},{'@type':'ListItem',position:2,name:entry.name,item:url.origin+entryUrl(entry)}]}});
         }
         else response=api?Response.json({error:'Không tìm thấy'},{status:404,headers:{'Cache-Control':'no-store'}}):respond('Không tìm thấy',`<section class="wiki-page"><h1>Chưa tìm thấy mục này</h1><a href="/wiki/">Về wiki</a>${searchForm()}</section>`,404);
       }

@@ -241,38 +241,39 @@ Run: `node --import ./backend/test/register.mjs --test portal/test/wiki-cache.te
 
 ## E1. Quyền CMS, revision và migration
 
-**Files:** `portal/src/cms-policy.js`, `cms-revisions.js`, `server.js`, admin view/app.js; cặp migration được đánh số theo ledger; test `portal/test/cms-policy.test.mjs`, `cms-revisions.test.mjs`.
+**Files:** `portal/src/cms-policy.js`, `cms-revisions.js`, `cms-api.js`, `cms-view.js`, `server.js`, `portal/public/cms.js`; migrations production `0014_cms_revisions.sql`, staging `0018_cms_revisions.sql` (chưa áp remote); policy được kiểm cả ở service `cms-revisions.test.mjs` và HTTP `cms-routes.test.mjs`, tránh test trùng ở một file policy riêng.
 
 **Interfaces:**
 
 ```js
-canEditContent(user, portalRole); // -> boolean
-canPublishContent(user); // -> boolean; admin hiện có
-saveDraft(env, {postId, expectedRevision, content, actorId}); // -> revision hoặc conflict 409
-publishRevision(env, {postId, revisionId, actorId}); // -> published revision, transaction có audit
+contentRole(env,user); // -> guest | player | editor | admin
+requireContent(env,user); // -> role hoặc 403
+canPublish(user); // -> boolean; admin hiện có
+saveRevision(env,user,{id,expectedRevision,post}); // -> {id,revision} hoặc conflict 409
+restoreRevision(env,user,{id,revision,expectedRevision,publish}); // -> revision mới; publish=true chỉ admin
 ```
 
-- [ ] Ghi tên migration cụ thể sau khi đối chiếu ledger A; migration tạo `portal_roles`, `portal_post_entities`, `portal_post_revisions` và revision counter, trường thời gian sự kiện.
+- [x] Ghi tên migration cụ thể sau khi đối chiếu ledger A; migration tạo `portal_roles`, `portal_post_entities`, `portal_post_revisions` và revision counter, trường thời gian sự kiện.
 - [ ] Test nâng cấp từ schema đang dùng và tạo schema sạch; hai chuỗi staging/production đạt cùng cấu trúc logic.
-- [ ] Viết test player bị từ chối, editor chỉ sửa nháp, editor không xuất bản/khóa tài khoản/gán quyền game, admin xuất bản được.
-- [ ] Implement kiểm tra quyền ở tất cả endpoint CMS cũ và mới; không chỉ ẩn nút giao diện.
-- [ ] Test hai editor cùng expectedRevision: một thành công, một nhận 409; không mất nội dung.
-- [ ] Khi editor sửa bài public, lưu nháp revision riêng; test người đọc vẫn thấy bản public cũ đến khi admin duyệt.
-- [ ] Thêm preview `noindex/no-store`, lịch sử và khôi phục thành revision mới, không xóa lịch sử cũ.
-- [ ] Test giao dịch publish cập nhật nội dung + revision + audit nguyên tử; rollback do lỗi không tạo bản nửa chừng.
+- [x] Viết test player bị từ chối, editor chỉ sửa nháp, editor không xuất bản/khóa tài khoản/gán quyền game, admin xuất bản được.
+- [x] Implement kiểm tra quyền ở tất cả endpoint CMS cũ và mới; không chỉ ẩn nút giao diện.
+- [x] Test hai người cùng expectedRevision: một thành công, một nhận 409; không mất nội dung.
+- [x] Khi editor sửa bài public, lưu nháp revision riêng; test người đọc vẫn thấy bản public cũ đến khi admin duyệt.
+- [x] Thêm preview `noindex/no-store`, lịch sử và khôi phục thành revision mới, không xóa lịch sử cũ.
+- [x] Test giao dịch publish cập nhật nội dung + revision + audit nguyên tử; rollback do lỗi không tạo bản nửa chừng.
 - [ ] Diễn tập chạy Worker cũ với schema mới trên local/staging; review và commit E1.
 
 Assertion mẫu:
 
 ```js
-assert.equal(canEditContent(player, 'editor'), true);
-assert.equal(canPublishContent(player), false);
-assert.equal(canPublishContent(admin), true);
+assert.equal(await contentRole(env, editor), 'editor');
+assert.equal(canPublish(editor), false);
+assert.equal(canPublish(admin), true);
 assert.equal(secondConcurrentSave.status, 409);
 assert.equal(await publicArticleTitle(), 'Bản đã xuất bản');
 ```
 
-Run: `node --import ./backend/test/register.mjs --test portal/test/cms-policy.test.mjs portal/test/cms-revisions.test.mjs`.
+Run: `node --import ./backend/test/register.mjs --test portal/test/cms-revisions.test.mjs portal/test/cms-routes.test.mjs`. Browser: `node tools/wiki/check-cms-browser.mjs` với preview riêng.
 
 ## E2. Bộ nội dung đầu và rà soát bảo mật
 

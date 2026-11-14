@@ -1,0 +1,115 @@
+[
+  {
+    "results": [
+      {
+        "name": "0001_portal.sql"
+      },
+      {
+        "name": "0002_nguyen_tu.sql"
+      },
+      {
+        "name": "0003_kho_ruong.sql"
+      },
+      {
+        "name": "0004_tinh_nang_nho.sql"
+      },
+      {
+        "name": "0005_cms_seo.sql"
+      },
+      {
+        "name": "0006_bao_loi.sql"
+      },
+      {
+        "name": "0007_nhat_ky.sql"
+      },
+      {
+        "name": "0008_ground_items.sql"
+      },
+      {
+        "name": "0009_chest_atomic.sql"
+      },
+      {
+        "name": "0010_room_rewards.sql"
+      },
+      {
+        "name": "0011_activity_atomic.sql"
+      },
+      {
+        "name": "0012_tong_kim.sql"
+      },
+      {
+        "name": "0013_room_reward_positions.sql"
+      },
+      {
+        "name": "0014_room_reward_checkpoints.sql"
+      },
+      {
+        "name": "0015_room_reward_retention.sql"
+      },
+      {
+        "name": "0016_room_reward_retention_job.sql"
+      },
+      {
+        "name": "0017_phong_hoa_vuot_ai.sql"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.4747
+      },
+      "duration": 0.4747,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 557056,
+      "rows_read": 17,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "portal_posts"
+      },
+      {
+        "name": "portal_posts_public"
+      },
+      {
+        "name": "portal_settings"
+      },
+      {
+        "name": "portal_audit"
+      },
+      {
+        "name": "portal_account_versions"
+      },
+      {
+        "name": "portal_rate_limits"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1365
+      },
+      "duration": 0.1365,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 557056,
+      "rows_read": 121,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

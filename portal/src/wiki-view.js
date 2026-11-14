@@ -1,4 +1,4 @@
-import {esc} from './view.js';
+import {esc,articleLink} from './view.js';
 export const groups={medicine:{slug:'thuoc',name:'Thuốc'},map:{slug:'ban-do',name:'Bản đồ'},monster:{slug:'quai',name:'Quái'},item:{slug:'vat-pham',name:'Vật phẩm'},guide:{slug:'huong-dan',name:'Hướng dẫn'},activity:{slug:'hoat-dong',name:'Hoạt động'},faction:{slug:'mon-phai',name:'Môn phái'},skill:{slug:'ky-nang',name:'Kỹ năng'}};
 export const entryUrl=e=>`/wiki/${groups[e.kind].slug}/${encodeURIComponent(e.sourceId)}/${e.slug}/`;
 export const searchForm=(q='')=>`<form class="wiki-search" action="/wiki/tim-kiem/" method="get"><label for="wiki-query">Tìm vật phẩm, thuốc, bản đồ</label><div><input id="wiki-query" name="q" type="search" value="${esc(q)}" maxlength="120" placeholder="Có thể nhập không dấu"><button>Tìm kiếm</button></div></form>`;
@@ -12,7 +12,7 @@ export function wikiResults(result,{q='',kind=''}={}) {
   const pageLink=page=>{const p=new URLSearchParams(query);p.set('page',page);return '/wiki/tim-kiem/?'+p;};
   return `<section class="wiki-page"><a href="/wiki/">← Wiki</a><h1>${kind?groups[kind].name:'Kết quả tra cứu'}</h1>${searchForm(q)}<p role="status">${result.total} kết quả${q?' cho “'+esc(q)+'”':''}</p>${result.items.length?cards(result.items):'<p>Chưa tìm thấy mục phù hợp. Hãy thử tên ngắn hơn hoặc xem các nhóm tra cứu.</p>'}<nav class="pagination" aria-label="Trang kết quả">${result.page>1?`<a href="${esc(pageLink(result.page-1))}">← Trang trước</a>`:''}<span>Trang ${result.page}</span>${result.page*20<result.total?`<a href="${esc(pageLink(result.page+1))}">Trang sau →</a>`:''}</nav></section>`;
 }
-export function renderWikiEntry(entry,related=[],dataVersion='') {
+export function renderWikiEntry(entry,related=[],dataVersion='',guides=[]) {
   const verifiedDate=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(entry.verifiedAt));
   const note=entry.kind==='medicine'?'<p class="wiki-note">Lượng hồi phục thực nhận phụ thuộc chỉ số còn thiếu của nhân vật. Các số liệu trên áp dụng cho bản web đã đối chiếu.</p>':'';
   return `<article class="wiki-page">
@@ -20,6 +20,7 @@ export function renderWikiEntry(entry,related=[],dataVersion='') {
     <h1>${esc(entry.name)}</h1><p class="wiki-lead">${esc(entry.summary)}</p><h2>Thông tin trong bản web</h2>
     <dl class="wiki-facts">${entry.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}${f.unit?' '+esc(f.unit):''}</dd></div>`).join('')}</dl>
     ${note}${related.length?'<h2>Liên quan</h2>'+cards(related):''}
+    ${guides.length?'<h2>Đọc thêm trong cẩm nang</h2><ul>'+guides.map(g=>`<li><a href="${esc(articleLink(g))}">${esc(g.title)}</a></li>`).join('')+'</ul>':''}
     <p class="wiki-verified">Đối chiếu <time datetime="${esc(entry.verifiedAt)}">${esc(verifiedDate)}</time>${dataVersion?' · Phiên bản '+esc(dataVersion.slice(0,12)):''}</p>
     <a href="/play/" class="play-button">Vào game</a></article>`;
 }

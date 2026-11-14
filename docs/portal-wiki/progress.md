@@ -16,6 +16,9 @@ Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duy�
 - D1 local: trang chủ V2 giữ art cổ phong, đưa Chơi ngay/Bắt đầu/tìm kiếm lên sớm, hai luồng người dùng, lịch có nguồn rõ và tin news/event riêng. Cờ V2 mặc định 0; cache key phân biệt V2/wiki. Gallery giữ cơ chế tải khi chọn.
 - D1 trình duyệt: 5 kích thước đạt; tiêu đề tin dài xuống dòng và >=16px; mọi phái/nhánh chọn được bằng bàn phím; reduced-motion và menu Esc đạt; không overflow/HTTP lỗi. 5 lượt lab mobile mới nhất median LCP1904ms, CLS0, transfer480116B; đây chưa phải field/staging. Có 1 lượt LCP2696ms, không tuyên bố mọi lượt đạt ngưỡng.
 - E nội dung khởi đầu: 8 bài draft theo 17 file nguồn, nạp vào DB preview trong bộ nhớ; chưa xuất bản remote. Review độc lập nội dung không thấy claim sai rõ ràng trong phần đã đối chiếu. Nguồn/hash và evidence tại `home-validation.md` và `evidence/starter-guides-sources.json`.
+- E1 local: quyền editor riêng, CMS mới, phiên bản bất biến, CAS, bảo toàn public khi sửa nháp, xem trước riêng, phục hồi thành nháp, xuất bản/ẩn/role chỉ admin, và gắn guide đã đăng vào wiki. Bản gốc legacy được giữ ở revision0.
+- E1 kiểm chứng: 14 test CMS đạt; browser editor/admin/guest qua toàn luồng, gồm race khi đổi bài, mở bài mới, gõ khi POST/GET đang chờ. Review độc lập đã kiểm lại các sửa đổi. Migration0014prod/0018staging mới chỉ chuẩn bị; ledger remote đã đọc lại, chưa ghi remote. Chi tiết và giới hạn tại `cms-validation.md`.
+- Asset gate cập nhật: 72/72 local, bao gồm module CMS nạp khi cần. Cờ CMS V2 mặc định0, chưa gán quyền editor thật.
 
 ## Chưa hoàn tất
 
@@ -23,9 +26,9 @@ Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duy�
 - B2 cần kiểm thử trong game và đối chiếu nguồn lịch/runtime; schema khai báo hiện chưa có bảng lich_hd nên lỗi thiếu bảng được báo unavailable thay vì giả thành lịch cấu hình.
 - C1 hiện chỉ có nhóm thuốc đã xác minh. C2 còn shared HTML cache, liên kết bài CMS theo thực thể và nghiệm thu đầy đủ cache/SEO.
 - D: đã có UI và bằng chứng local; còn zoom thực, staging/field, kiểm asset trên bundle triển khai và xử lý thiếu ảnh trên production.
-- E: quyền CMS/revision, tám bài và audit bảo mật theo luồng.
+- E: core CMS/revision đã có và kiểm local; còn migration trên bản sao/staging, UI upload, nhập tám draft vào workflow thật, phân trang, audit bảo mật và vận hành.
 - F: test staging, rollback và phát hành. Chưa thay đổi production, chưa áp migration mới.
 
 ## Bước tiếp theo
 
-Tiếp tục E1 quyền CMS/revision và gắn bài với thực thể, mở rộng nhóm dữ liệu có bằng chứng; sau đó staging E2E/asset/rollback. Bản local có thể xem bằng `node --import ./backend/test/register.mjs tools/wiki/preview.mjs` tại `http://127.0.0.1:8793/` và `/wiki/`, dùng DB riêng trong bộ nhớ. Mục tiêu đầy đủ vẫn còn các phần chưa hoàn tất ở trên.
+Tiếp tục mở rộng dữ liệu, hoàn thiện CMS/upload/phân trang và cache; chuẩn bị bản sao/staging để nghiệm thu migration/asset/rollback trước phát hành. Preview tại `http://127.0.0.1:8793/`, `/wiki/`, `/admin/` dùng DB riêng trong bộ nhớ; tài khoản fixture chỉ có trong công cụ local. Mục tiêu đầy đủ vẫn còn các phần chưa hoàn tất ở trên.

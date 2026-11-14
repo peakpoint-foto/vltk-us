@@ -17,3 +17,6 @@ test('scripts, fonts, manifests and images require correct MIME types',async()=>
     assert.equal((await check(mime+'; charset=utf-8'))[0].ok,true,file);
   }
 });
+test('CMS module loaded on demand is part of the required asset set',()=>{
+  assert.deepEqual(collectAssets('<section data-cms-script="/portal/public/cms.js?v=123"></section>',''),['/portal/public/cms.js']);
+});

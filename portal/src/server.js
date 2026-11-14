@@ -2,6 +2,10 @@ import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuH
 import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd } from './view.js';
 import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
 import {readSchedule} from '../../backend/src/wiki/public-schedule.js';
+import {cmsEnabled,contentRole,requireContent} from './cms-policy.js';
+import {cmsApi} from './cms-api.js';
+import {readEditable} from './cms-revisions.js';
+import {cmsPage,revisionPreview,cmsOperationsPage} from './cms-view.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
 const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -32,6 +36,11 @@ function validatePost(body) {
   const published = new Date(post.published_at);
   if (Number.isNaN(published.getTime())) throw Object.assign(new Error('Lịch đăng chưa hợp lệ'), { status: 400 });
   post.published_at = published.toISOString().slice(0,19).replace('T',' ');
+  for(const key of ['starts_at','ends_at']){
+    post[key]='';
+    if(body[key]){const date=new Date(body[key]);if(Number.isNaN(date.getTime()))throw Object.assign(new Error('Thời gian sự kiện chưa hợp lệ'),{status:400});post[key]=date.toISOString();}
+  }
+  if(!!post.starts_at!==!!post.ends_at||post.starts_at&&post.ends_at<=post.starts_at)throw Object.assign(new Error('Cần đủ thời gian bắt đầu và kết thúc hợp lệ'),{status:400});
   return post;
 }
 
@@ -122,6 +131,7 @@ export async function portal(request, env, ctx) {
     if (user) {
       const lock = await env.DB.prepare('SELECT den FROM khoa_tk WHERE user_id=?').bind(user.id).first();
       if (lock && (!lock.den || String(lock.den)>new Date().toISOString().slice(0,19).replace('T',' '))) user=null;
+      if(user&&cmsEnabled(env))user.cmsRole=await contentRole(env,user);
     }
     if (portalApi) return await api(request, env, url, user);
     const [settings, homeFeed] = await Promise.all([settingsPromise, homePromise]);
@@ -134,9 +144,18 @@ export async function portal(request, env, ctx) {
     }
     if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');
-    if (path === '/admin/') {
+    if (path === '/admin/' || path === '/admin/operations/') {
       if (!user) return redirect('/dang-nhap/');
+      if(cmsEnabled(env)&&path==='/admin/'){
+        const role=await requireContent(env,user);
+        const posts=await env.DB.prepare(`SELECT p.id,COALESCE(json_extract(r.snapshot,'$.title'),p.title) AS title,p.status,COALESCE(s.revision,0) AS revision FROM portal_posts p LEFT JOIN portal_post_state s ON s.post_id=p.id LEFT JOIN portal_post_revisions r ON r.post_id=p.id AND r.revision=s.revision ORDER BY p.updated_at DESC,p.id DESC LIMIT 200`).all();
+        return render('Biên tập nội dung',cmsPage(posts.results,role),200,'',{noindex:true});
+      }
       if (!user.admin) return render('Không có quyền', '<section class="page"><h1>Bạn chưa có quyền quản trị.</h1><a href="/">Về trang chủ</a></section>',403);
+      if(cmsEnabled(env)&&path==='/admin/operations/'){
+        const users=await env.DB.prepare('SELECT id,ten,admin FROM users ORDER BY id DESC LIMIT 50').all();
+        return render('Cấu hình',cmsOperationsPage(settings,users.results),200,'',{noindex:true});
+      }
       const [posts,users] = await Promise.all([
         env.DB.prepare('SELECT * FROM portal_posts ORDER BY updated_at DESC LIMIT 200').all(),
         env.DB.prepare('SELECT id,ten,admin,tao_luc FROM users ORDER BY id DESC LIMIT 50').all(),
@@ -145,6 +164,11 @@ export async function portal(request, env, ctx) {
     }
     if (path.startsWith('/admin/preview/')) {
       if (!user) return redirect('/dang-nhap/');
+      if(cmsEnabled(env)){
+        await requireContent(env,user);
+        const current=await readEditable(env,Number(path.slice('/admin/preview/'.length).replace(/\/$/,'')));
+        return render(current.post.title,revisionPreview(current.post,current.revision),200,'',{noindex:true});
+      }
       if (!user.admin) return render('Không có quyền', '<section class="page"><h1>Bạn chưa có quyền quản trị.</h1></section>',403);
       const id = Number(path.slice('/admin/preview/'.length).replace(/\/$/,''));
       const post = Number.isInteger(id) && id > 0 ? await env.DB.prepare('SELECT * FROM portal_posts WHERE id=?').bind(id).first() : null;
@@ -183,8 +207,9 @@ export async function portal(request, env, ctx) {
       return render('Không tìm thấy trang', '<section class="page"><h1>Không tìm thấy trang</h1><p>Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p><p><a class="outline-button" href="/">Về trang chủ</a></p></section>', 404, 'Đường dẫn không tồn tại.');
     }
   } catch (e) {
-    console.error('Portal request failed', e.message);
-    return portalApi ? loi(e.status||500,e.status?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response('Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    if(!e.status)console.error('Portal request failed', e.message);
+    const status=Number.isInteger(e.status)&&e.status>=400&&e.status<500?e.status:503;
+    return portalApi ? loi(e.status||500,e.status?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response(status<500?e.message:'Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
   }
   return null;
 }
@@ -219,7 +244,12 @@ async function api(request, env, url, user) {
     await audit(env,user,'password.changed',user.id);
     return json({ok:true},200,{'Set-Cookie':docCookie(cookie)});
   }
-  if (!user.admin) return loi(403,'Bạn chưa có quyền quản trị');
+  if(cmsEnabled(env)&&path.startsWith('/api/portal/admin/')){
+    const result=await cmsApi(request,env,url,user,{readBody,validatePost});
+    if(result)return result;
+  }
+  const editorUpload=cmsEnabled(env)&&path==='/api/portal/admin/upload'&&(await contentRole(env,user))==='editor';
+  if (!user.admin&&!editorUpload) return loi(403,'Bạn chưa có quyền quản trị');
   if (path === '/api/portal/admin/upload' && request.method === 'POST') {
     if (!env.MEDIA) return loi(503, 'Kho ảnh chưa được cấu hình');
     const form = await request.formData().catch(() => null);

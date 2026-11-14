@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "editorDraft": true,
+  "adminPublish": true,
+  "staleEdit409": true,
+  "privateDraftPreserved": true,
+  "wikiGuideLink": true,
+  "restoreCreatesDraft": true,
+  "hideRemovesPublic": true,
+  "selectionRaceGuarded": true,
+  "newFormPreserved": true,
+  "typingWhileSavingPreserved": true,
+  "typingDuringRefreshPreserved": true,
+  "mobileDesktop": true
+}

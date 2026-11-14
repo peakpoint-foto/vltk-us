@@ -1,0 +1,82 @@
+[
+  {
+    "results": [
+      {
+        "name": "0001_portal.sql"
+      },
+      {
+        "name": "0002_nguyen_tu.sql"
+      },
+      {
+        "name": "0003_kho_ruong.sql"
+      },
+      {
+        "name": "0004_tinh_nang_nho.sql"
+      },
+      {
+        "name": "0005_cms_seo.sql"
+      },
+      {
+        "name": "0006_bao_loi.sql"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.6285
+      },
+      "duration": 0.6285,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 6,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "portal_posts"
+      },
+      {
+        "name": "portal_posts_public"
+      },
+      {
+        "name": "portal_settings"
+      },
+      {
+        "name": "portal_audit"
+      },
+      {
+        "name": "portal_account_versions"
+      },
+      {
+        "name": "portal_rate_limits"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1331
+      },
+      "duration": 0.1331,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 103,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]
