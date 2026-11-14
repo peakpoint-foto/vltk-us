@@ -37,6 +37,12 @@ await test('partner owner branch finds current partner and emits source dd level
 await test('no owner still changes EXP/level but produces no player notification or true result',async()=>{
  const {nativeSkillExpFlow:flow}=await api(),s=state();s.owner=null;const got=run(flow(s,709,100,0,0));assert.equal(got.value.state.skills[1].level,2);assert.equal(got.value.changed,false);assert.deepEqual(got.events.map(e=>e.kind),['updateSkillAddition']);
 });
+await test('small percent changes may mutate EXP without a sync or true notice result',async()=>{
+ const {nativeSkillExpFlow:flow}=await api(),s=state();s.skills[1].experience=1;const got=run(flow(s,709,1,0,0),{definition:()=>definition({threshold:10000})});assert.equal(got.value.state.skills[1].experience,2);assert.equal(got.value.changed,false);assert.deepEqual(got.events,[]);
+});
+await test('resolved player owners must use canonical native player indices',async()=>{
+ const {nativeSkillExpFlow:flow}=await api();for(const id of [0,-1,1200,NaN]){const s=state();s.owner.id=id;assert.throws(()=>run(flow(s,709,50,0,0)));}const s=state();s.owner.id=1199;assert.equal(run(flow(s,709,50,0,0)).value.state.skills[1].experience,50);
+});
 await test('unresolved or mismatched definitions replaced owner and changed skill identity abort clone',async()=>{
  const {nativeSkillExpFlow:flow}=await api();const f=flow(state(),709,1,0,0);assert.equal(f.next().value.kind,'resolveSkill');assert.throws(()=>f.next());const mismatch=flow(state(),709,1,0,0);mismatch.next();assert.throws(()=>mismatch.next({skillId:710,level:1,definition:definition()}));for(const mutate of [s=>s.npcIndex=2,s=>s.owner={...s.owner},s=>s.skills[1].id=710,s=>s.skills=[...s.skills]]){const s=state(),before=structuredClone(s);assert.throws(()=>run(flow(s,709,50,0,0),{callback:e=>{if(e.kind==='skillSync')mutate(e.state);}}));assert.deepEqual(s,before);}
 });
