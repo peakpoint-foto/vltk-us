@@ -1,0 +1,36 @@
+PASS native partner catalog has100 exact levels and source resistance curve
+PASS growth stores rounded float32 but FISTP consumes live x87 sum
+PASS native float32 growth respects directed rounding and signed conversion
+PASS restore initialization and later integer product use explicit independent profiles
+PASS complete partner level draft preserves native stat and staged callback order
+PASS level flow rereads live luck, recalculated max life and final observer level
+PASS missing owner or partner lookup suppresses script and broadcast but not observers
+PASS script dismissal and observer lock follow native final gates
+PASS nonstack EXP clears overshoot with one level and syncs current EXP afterward
+PASS stack EXP carries native local remainder through each complete level flow
+PASS level100 blocks positive award but zero/negative still use signed EXP word
+PASS max-level stack still subtracts threshold through native no-op level calls
+PASS unbounded or unsupported threshold loops abort whole owned draft
+PASS missing NPC and capped LevelUp return untouched drafts without staging events
+PASS failed callback stages never mutate caller and final output detaches references
+PASS replaced actor, partner or runtime profile cannot leave a successful draft
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/pve-native-partner-exp.mjs:26:348
+    at test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/pve-native-partner-exp.mjs:9:24)
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/pve-native-partner-exp.mjs:26:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v25.9.0

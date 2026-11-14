@@ -1,0 +1,23 @@
+{"file": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\backend\\test\\b21-output-guard-iesvq3y6\\evidence.json", "sha256": "74ffa4b579cf347f936bbfe47eb3608bc5e398a2e2449f82e1bec150d444e7a1", "check": false}
+FF
+======================================================================
+FAIL: test_changed_input_between_hash_and_parse_cannot_emit_unpinned_data (__main__.SourceGuards.test_changed_input_between_hash_and_parse_cannot_emit_unpinned_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-partner-exp.py", line 29, in test_changed_input_between_hash_and_parse_cannot_emit_unpinned_data
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_second_destination_cannot_overwrite_first (__main__.SourceGuards.test_invalid_second_destination_cannot_overwrite_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-partner-exp.py", line 41, in test_invalid_second_destination_cannot_overwrite_first
+    self.assertEqual(first.read_text(encoding='ascii'), 'preserved')
+AssertionError: '{"engineSha256":"0d819ed0b8f96a7e471ce1ef[81558 chars]1}\n' != 'preserved'
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.420s
+
+FAILED (failures=2)
