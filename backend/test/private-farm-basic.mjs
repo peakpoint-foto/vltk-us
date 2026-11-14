@@ -13,4 +13,8 @@ await world.onPrivateAttack(mob);assert.deepEqual(sent,[{hits:[{id:'uuid',skill:
 fail=true;await world.onPrivateAttack(mob);await world.onPrivateAttack(mob);assert.equal(sent.length,2,'failed command stops further basic intents');assert.deepEqual(errors,['lost']);
 fail=false;await bridge.retry();assert.equal(retries,1);await world.onPrivateAttack(mob);assert.equal(sent.length,3);
 bridge.close();assert.equal(world.onPrivateAttack,undefined);assert.equal(sent.length,3);
+const {PrivateFarmClient}=await import('../../src/game/private-farm-client.js');
+const owner={uid:1,slot:0,characterId:10,zone:145},cw={hero:{},zone:{id:145},P:{mons:{}},map:{w:1000,h:1000},player:{},mobs:[]};let release;
+const transport=new PrivateFarmClient({world:cw,owner,isCurrent:()=>true,request:async b=>{if(b.packet?.seq===1)await new Promise(r=>release=r);return{pve:{owner,stream:'11111111-1111-4111-8111-111111111111',ack:b.packet?.seq??0,capacity:40,actors:[]}};}});
+await transport.start();cw.mobs.push(mob);const congested=attachPrivateBasic(transport,{onError:()=>{}}),impacts=Array.from({length:17},()=>cw.onPrivateAttack(mob));await new Promise(r=>setImmediate(r));release();await Promise.all(impacts);assert.equal(transport.ack,16);await congested.retry();assert.equal(transport.ack,16,'retry without pending must recover local capacity stop without inventing a command');congested.close();
 console.log('Private ordinary combat: real World.land emits intent only, excludes clone/dead impacts; bridge sends UUID/skill0, surfaces errors, blocks after failure and explicitly recovers');
