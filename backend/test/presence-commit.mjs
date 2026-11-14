@@ -103,5 +103,19 @@ try{
       release();assert.equal(await task,false);assert.equal(room.nguoi.has('MoverHero'),false);
     }finally{release();await task;db.prepare=prepare;}
   });
+  await test('client trail coordinates cannot bypass the committed position through a room consumer',async()=>{
+    await pulse(1,{z:319,x:100000,y:100,tr:[[1,100000,100,3,'run',4,1,0,999999,100,1]]});
+    assert.deepEqual(rooms.get('zone-319').viTriNguoiVD('MoverHero'),[100,100]);
+  });
+  await test('actual client interpolation consumes the canonical response instead of forged trail history',async()=>{
+    const {World}=await import('../../src/game/world.js');
+    await pulse(1,{z:319,x:100000,y:100,tr:[[1,100000,100,3,'run',4,1,0]],pt:[{tr:[[1,888888,100]]}]});
+    const response=await pulse(2,{z:319,x:100,y:100});const packet=await response.json();
+    const view={time:1,others:new Map(),ptKhac:new Map(),P:{jx:{look:()=>({})}},campPhai:()=>null,_moc:World.prototype._moc};
+    World.prototype.setOthers.call(view,packet.ai);
+    assert.ok(view.others.has('MoverHero'),'real client must recognize the projected actor');
+    const actor=view.others.get('MoverHero');assert.equal(actor.x,100);assert.equal(actor.buf.at(-1).x,100);
+    assert.equal(view.ptKhac.size,0,'raw clone arrays cannot relabel the main actor as a clone');
+  });
 }finally{Date.now=realNow;db.raw.close();}
 if(failures)throw Error(failures+' committed presence checks failed');
