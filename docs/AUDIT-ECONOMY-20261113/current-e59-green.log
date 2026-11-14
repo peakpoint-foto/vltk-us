@@ -1,0 +1,34 @@
+PASS dinhGia rejects replacement CID/version0
+PASS dinhGia rejects replacement CID/version5
+PASS thuHoi rejects replacement CID/version0
+PASS thuHoi rejects replacement CID/version5
+PASS mua rejects replacement CID/version0
+PASS mua rejects replacement CID/version5
+PASS listing retry cannot sell a replacement item with the same local UID
+PASS listing retry rejects changed stack count rather than another selection
+PASS same CID retry preserves concurrent gold and selected equipment
+PASS listing and withdrawing preserve all attributes and allocate fresh local UID
+PASS purchase transfers attributes and conserves seller gold plus configured tax
+PASS listing storage failure preserves original bag
+PASS withdrawal character failure preserves escrow listing
+PASS seller credit failure rolls back buyer debit, item and listing deletion
+PASS concurrent purchases settle exactly once
+PASS listing permits placement-only movement during retry
+PASS seller disappears before commit: buyer debit and listing removal roll back
+PASS full buyer bag preserves money and seller listing
+PASS concurrent withdrawal returns one escrowed item
+PASS high UID selects actual potion instead of aliased rare equipment
+PASS absent high UID cannot alias an existing rare item
+PASS mua preserves full safe integer listing ID
+PASS thuHoi preserves full safe integer listing ID
+PASS mua absent high listing ID never aliases low listing
+PASS thuHoi absent high listing ID never aliases low listing
+PASS malformed market numbers never select, price or consume a different asset
+PASS kbh item cannot bypass existing no-trade policy through listing API
+PASS het item cannot bypass existing no-trade policy through listing API
+PASS legacy listing of kbh item cannot transfer it to a different owner
+PASS legacy listing of het item cannot transfer it to a different owner
+PASS restricted legacy listing remains withdrawable by its owner
+PASS mua malformed listing IDs never modify escrow
+PASS thuHoi malformed listing IDs never modify escrow
+33 market ownership checks passed; 0 failed
