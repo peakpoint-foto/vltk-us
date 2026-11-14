@@ -1,0 +1,13 @@
+test_engine_and_output_guards (__main__.NativeExpTests.test_engine_and_output_guards) ... ok
+test_exact_fraction_oracle_all_precision_and_rounding_profiles (__main__.NativeExpTests.test_exact_fraction_oracle_all_precision_and_rounding_profiles) ... ok
+test_recipient_and_ordered_call_planner_oracle (__main__.NativeExpTests.test_recipient_and_ordered_call_planner_oracle) ... ok
+test_source_instructions_and_stat_layouts (__main__.NativeExpTests.test_source_instructions_and_stat_layouts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.846s
+
+OK
+{"sha256": "bf13b2298de9fc8c7ab1d2661cb19ebcbc100c80965b8cb00f084111186df6f9", "check": false}
+{"sha256": "bf13b2298de9fc8c7ab1d2661cb19ebcbc100c80965b8cb00f084111186df6f9", "check": true}
+{"independentX87ProfileOracleCases": 12060}
+{"independentExpPlanOracleCases": 3000}

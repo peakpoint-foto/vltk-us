@@ -1,0 +1,63 @@
+// CalcExp raw AddExp-call planning only. Runtime x87 profile is explicitly required.
+import {nativeContributionSnapshot} from './pve-native-contribution.js';
+import {nativePartyContext} from './pve-native-distribution.js';
+const int32=value=>{if(!Number.isInteger(value)||value< -2147483648||value>2147483647)throw new RangeError('Native EXP input must be int32');return value|0;};
+function profile(word){
+ if(!Number.isInteger(word)||word<0||word>65535||(word&63)!==63||((word>>8)&3)===1)throw new RangeError('Explicit masked native x87 control word is required');
+ return {precision:[24,0,53,64][(word>>8)&3],mode:(word>>10)&3};
+}
+function roundBinary(n,d,precision,mode){
+ if(n===0n)return {n:0n,d:1n};
+ const negative=n<0n,magnitude=negative?-n:n;
+ let exponent=magnitude.toString(2).length-d.toString(2).length;
+ if(exponent>=0?magnitude<(d<<BigInt(exponent)):(magnitude<<BigInt(-exponent))<d)exponent--;
+ const shift=precision-1-exponent;
+ const numerator=shift>=0?magnitude<<BigInt(shift):magnitude,denominator=shift>=0?d:d<<BigInt(-shift);
+ let significand=numerator/denominator;
+ const remainder=numerator%denominator;
+ if(remainder!==0n){
+  const nearest=mode===0&&(remainder*2n>denominator||(remainder*2n===denominator&&(significand&1n)!==0n));
+  if(nearest||(mode===1&&negative)||(mode===2&&!negative))significand++;
+ }
+ if(negative)significand=-significand;
+ return shift>=0?{n:significand,d:1n<<BigInt(shift)}:{n:significand<<BigInt(-shift),d:1n};
+}
+export function nativeExpShare(experience,damage,maximumLife,controlWord){
+ experience=int32(experience);damage=int32(damage);maximumLife=int32(maximumLife);
+ if(maximumLife<=0)throw new RangeError('Native EXP maximum life must be positive');
+ const {precision,mode}=profile(controlWord);
+ const divided=roundBinary(BigInt(damage),BigInt(maximumLife),precision,mode);
+ const ratio=roundBinary(divided.n,divided.d,24,mode);
+ const multiplied=roundBinary(ratio.n*BigInt(experience),ratio.d,precision,mode);
+ const result=multiplied.n/multiplied.d;
+ return result< -2147483648n||result>2147483647n?-2147483648:Number(result);
+}
+export function nativeExpPlan(state,npc,snapshot,controlWord){
+ state=nativeContributionSnapshot(state);profile(controlWord);
+ const index=int32(npc?.index),maximum=Math.max(int32(npc?.maximumYin),int32(npc?.maximumYan));
+ const experience=int32(npc?.experience),level=int32(npc?.level),attacker=int32(npc?.attacker);
+ if(index<=0||index!==state.npcIndex)throw new RangeError('Native EXP actor index changed');
+ const result={owner:0,grants:[]};
+ if(maximum<=0)return result;
+ const {teams,needPlayer}=nativePartyContext(snapshot);
+ let highest=0;
+ for(const entry of state.entries){
+  if(!entry.player)continue;
+  const source=needPlayer(entry.player);
+  let recipient=0;
+  if(source.teamFlag!==0&&source.teamId>=0){
+   const team=teams.get(source.teamId);
+   if(!team)throw new TypeError('Incomplete native EXP team snapshot');
+   let best=1048576;
+   for(const id of [team.captain,...team.members]){
+    if(!id)continue;
+    const candidate=needPlayer(id);
+    if(candidate.distance>=0&&candidate.distance<best){best=candidate.distance;recipient=id;}
+   }
+  }else if(source.distance>=0&&source.distance<=1048575)recipient=source.id;
+  if(!recipient)continue;
+  if(entry.damage>highest){highest=entry.damage;result.owner=recipient;}
+  result.grants.push({player:recipient,exp:nativeExpShare(experience,entry.damage,maximum,controlWord),level,attacker});
+ }
+ return result;
+}

@@ -23,6 +23,9 @@ await test('repeated recipient remains separate ordered AddExp calls and preserv
 await test('nonpositive maximum HP skips calls and eligible nonpositive contributions do not win ownership',async()=>{
  const {nativeExpPlan:plan}=await api();assert.deepEqual(plan(ledger(),{...npc(),maximumYin:0,maximumYan:-1},{players:[],teams:[]},CW),{owner:0,grants:[]});const r=plan(ledger(1,-7),npc(),party(),CW);assert.equal(r.owner,0);assert.equal(r.grants.length,1);assert.equal(r.grants[0].exp,-6);
 });
+await test('equal positive contributions keep the earlier eligible owner rather than the last call',async()=>{
+ const {nativeExpPlan:plan}=await api(),s=nativeContributionAdd(ledger(),0,2,7),f={players:[1,2].map(id=>({id,teamFlag:0,teamId:-1,distance:0})),teams:[]};const r=plan(s,npc(),f,CW);assert.equal(r.owner,1);assert.deepEqual(r.grants.map(g=>g.player),[1,2]);
+});
 await test('unknown runtime profile malformed source inputs and missing snapshots cannot invent EXP',async()=>{
  const {nativeExpShare:share,nativeExpPlan:plan}=await api();for(const word of [undefined,null,'895',0x017f,0x037e,-1,65536])assert.throws(()=>share(10,7,10,word));for(const value of [null,'7',1.5,NaN,2147483648])assert.throws(()=>share(10,value,10,CW));assert.throws(()=>share(10,7,0,CW));assert.throws(()=>plan(ledger(),{...npc(),index:13},party(),CW));assert.throws(()=>plan(ledger(),npc(),{players:[],teams:[]},CW));
 });

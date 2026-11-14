@@ -5,7 +5,7 @@ const int32=value=>{
  return value|0;
 };
 const playerId=value=>{value=int32(value);if(value<0||value>1199)throw new RangeError('Invalid native player index');return value;};
-function context(snapshot){
+export function nativePartyContext(snapshot){
  if(!Array.isArray(snapshot?.players)||snapshot.players.length>27||!Array.isArray(snapshot?.teams)||snapshot.teams.length>3)throw new TypeError('Bounded owned distribution snapshots are required');
  const players=new Map(),teams=new Map();
  for(const row of snapshot.players){
@@ -25,7 +25,7 @@ function context(snapshot){
 }
 export function nativeDistributionPlan(state,bonus,snapshot){
  state=nativeContributionSnapshot(state);bonus=int32(bonus);
- const {teams,needPlayer}=context(snapshot);
+ const {teams,needPlayer}=nativePartyContext(snapshot);
  const result={groups:Array.from({length:3},()=>({teamId:0,members:[]})),totalWeight:0,totalRecipients:0};
  const allocate=(teamId,player,weight)=>{
   if(weight<=0)return;

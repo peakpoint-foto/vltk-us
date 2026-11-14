@@ -1,0 +1,8 @@
+PASS reflection selects native melee range poison state and blocks recursive return
+PASS PvP rate applies only to both kinds1or2 and retains integer overflow
+PASS insufficient mana gives no partial HP reduction; exact mana pays shield in full
+PASS poison mana cost precedes absorption shield and positive damage-to-mana gain
+PASS negative damage retains native healing and caps mana only on executed branches
+PASS low-life trigger and death check remain separate around native callbacks
+PASS malformed resource stats flags and types fail before returning a state
+7 native resource checks passed; 0 failed

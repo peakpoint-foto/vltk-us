@@ -95,6 +95,44 @@ class NativeExpTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), [share(*case) for case in cases])
         print(json.dumps({'independentX87ProfileOracleCases': len(cases)}))
 
+    def test_recipient_and_ordered_call_planner_oracle(self):
+        def oracle(state, npc, context, word):
+            result = {'owner': 0, 'grants': []}
+            maximum = max(npc['maximumYin'], npc['maximumYan'])
+            if maximum <= 0:
+                return result
+            players = {p['id']: p for p in context['players']}
+            teams = {t['id']: t for t in context['teams']}
+            highest = 0
+            for entry in state['entries']:
+                if not entry['player']:
+                    continue
+                player = players[entry['player']]
+                if player['teamFlag'] and player['teamId'] >= 0:
+                    team = teams[player['teamId']]
+                    candidates = [(players[p]['distance'], order, p) for order, p in enumerate([team['captain'], *team['members']]) if p and 0 <= players[p]['distance'] < 1048576]
+                    recipient = min(candidates)[2] if candidates else 0
+                else:
+                    recipient = player['id'] if 0 <= player['distance'] < 1048576 else 0
+                if recipient:
+                    if entry['damage'] > highest:
+                        result['owner'], highest = recipient, entry['damage']
+                    result['grants'].append({'player': recipient, 'exp': share(npc['experience'], entry['damage'], maximum, word), 'level': npc['level'], 'attacker': npc['attacker']})
+            return result
+        rng = random.Random(1329)
+        profiles = [0x7f | (pc << 8) | (rc << 10) for pc in [0, 2, 3] for rc in range(4)]
+        cases = []
+        for i in range(3000):
+            players = [{'id': p, 'teamFlag': i % 2, 'teamId': 0 if i % 2 else -1, 'distance': rng.choice([-1, 0, 100, 100, 1048575, 1048576])} for p in range(1, 9)]
+            teams = [{'id': 0, 'captain': 1, 'members': [2, 3, 4, 5, 6, 7, 8]}] if i % 2 else []
+            entries = [{'player': p, 'damage': rng.randint(-2147483648, 2147483647), 'ticks': 1200} if rng.randrange(2) else {'player': 0, 'damage': 0, 'ticks': 0} for p in range(1, 4)]
+            npc = {'index': 12, 'maximumYin': rng.choice([-1, 0, 1, 10, 2147483647]), 'maximumYan': rng.choice([-1, 0, 1, 10]), 'experience': rng.randint(-2147483648, 2147483647), 'level': rng.randint(1, 200), 'attacker': 99}
+            cases.append([{'npcIndex': 12, 'entries': entries}, npc, {'players': players, 'teams': teams}, profiles[i % 12]])
+        script = "import{readFileSync}from'node:fs';import{nativeExpPlan}from " + json.dumps((ROOT / 'backend/src/pve-native-exp.js').as_uri()) + ";const x=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(x.map(v=>nativeExpPlan(...v))));"
+        result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), text=True, capture_output=True, timeout=20, check=True)
+        self.assertEqual(json.loads(result.stdout), [oracle(*case) for case in cases])
+        print(json.dumps({'independentExpPlanOracleCases': len(cases)}))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
