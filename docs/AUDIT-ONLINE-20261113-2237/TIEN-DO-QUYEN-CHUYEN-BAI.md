@@ -24,6 +24,8 @@ RED8526969 lưu kiểm thử actual zoneNpcs/dialog báo thiếu78/1/11. tools/b
 
 ## Bước tiếp theo bắt buộc
 
+Catalog component: REDd2be49d yêu cầu file chưa có. tools/sinh-travel-catalog.mjs sinh45đích công khai (38farm/7town),23provider từ chính zoneNpcs/dialog; minLevel theo lo/thieuCap0, PLDsouth theo vao,2TKsignup theo TK_BD, bỏ chiThuyen/private. Town dùng điểm revive đầu tiên, farm ghim một ô randomSpot hợp lệ từ GameMap; landing đều qua movementLanding và kiểm GameMap.walkable/validQcSpawn. Hash nguồn gồm metadata/terrain/NPC/dialog/generator và các đoạn contract Main, giữ foreign luck hunk không ảnh hưởng. travel-catalog.mjs đạt; JS review không finding. Chưa có route nào dùng catalog nên chưa khóa được raw zone hop.
+
 - Dữ liệu/provider đã nhập và kiểm consumer; còn cần render và đường đi thực tế đến NPC, đồng bộ catalog server, giữ Lâm An/325 không nhân đôi.
 - Sinh catalog server landing/NPC/điều kiện từ nguồn, gồm PLDsouth override/TKsignup. Không coi cổng trong/ngoài thành là map graph.
 - Nối intent CID+server-registered stream/seq, atomic phù/return point/vị trí, replay/unknown ACK; sửa canonical ACKrace đã ghi ởF25.
