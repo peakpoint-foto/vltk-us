@@ -416,3 +416,10 @@ Browser tools/kiem/private-farm-epoch.mjs dùng luồngreal Net/Worker/D1/DO ri�
 95script hiện có đạt,46historicalfiles thiếu,0failed; không coi missing/phong/smoke baseline là đạt. CHUAN-HOA/private-farm-epoch-tests.json. BuildWrangler4.162.0 dryrunexit0,5064.79KiB/gzip642.55KiB; reviewđãduyệt. Ảnhlocalmới private-farm-epoch-return.png (quaylạivàHPdở), ground.png/picked.png (tiếp tục nhậnđồ), browserreportprivate-farm-epoch-browser.json. Scriptchờframe/countervẽtrướckhichụp, tựđóngserver3039/browser/khôiphụcRNG và khôngđổi save.json.
 
 Chưa mainautoactivation hoặc deploy, PRIVATE_FARM_V2 vẫn giữtắt. Fullclient lifecycle/position handshake across tab/World, paid skillchild/DOT/trigger/aura, serverportal/travelauthorization/mode rules, resourceproducers/geometry/collision/density/fullreconnect/multitabdeathplay/edgeproof cònmở. Optional metaposition và pay4tharg phải mang cùng store/Phong/gateway/helpers, khôngcherry-pick riênguard. Rollback sauadoption phảigiữ readeroptionalmeta và expectedbinding gate; workerstorecũ sẽtừchối meta cókeymới hoặc bỏepochguard nên không antoàn. Đừngxóa meta/receipts/position đểlàmtrống hoặc resetHP/seed. Finalsession giữquyềntíchhợp/deploy.
+
+
+## Main lifecycle opt-in — checkpoint 70bf175bf822cab1c620024f29376edc1e5599c2
+
+Đã nối main optional leave/enter/tick vào controller standalone, serverpool initialfill/deathrefill, giữ cursor đúng hero và snapshot source qua travel. Gateway admission fence chặn oldepoch vao resetnewstream. 96availabletests/46missing/0failed, review và builddryrun đạt; browser local đi53→145→53→145, giữHP/UUID, ordinarykill/refill/alarm/claim/itempickup/replay, ảnh mới private-farm-lifecycle-*.png. Contract và thao tác tích hợp xem HANDOFF-PRIVATE-FARM-LIFECYCLE.md cùng HANDOFF-GROUP3-INTEGRATION.md/CHUAN-HOA/group3-dependencies.json.
+
+Đây là opt-in localcheckpoint; không tự tạo controller từ main/env, không bậtflag, khôngmergecandidate/deployedge. Fullskill/effect/resource/travelgeometry/density/reconnect/death vẫn phải hoàn tất. Những mục cũ nói chưa có mainhooks đã được thay thế trong phạm vi explicitfixture này; không suy rộng thành mở gameplay cho người chơi.

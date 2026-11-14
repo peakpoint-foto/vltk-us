@@ -2,7 +2,7 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
+  "codeCheckpoint": "70bf175bf822cab1c620024f29376edc1e5599c2",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
   "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
@@ -136,6 +136,10 @@
     {
       "sha": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
       "subject": "fix: bind private combat streams and prepayment to position epoch"
+    },
+    {
+      "sha": "70bf175bf822cab1c620024f29376edc1e5599c2",
+      "subject": "feat: stage opt-in World lifecycle with server private pools and guarded recovery"
     }
   ],
   "orderedCommits": [
@@ -466,6 +470,34 @@
     {
       "sha": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
       "subject": "fix: bind private combat streams and prepayment to position epoch"
+    },
+    {
+      "sha": "38f129040333c1fd76f150a5f6cd5b7cf4c067a5",
+      "subject": "docs: hand off durable combat epoch binding and cancellation limits"
+    },
+    {
+      "sha": "601d6ed943a596c303405c3d42c1b5242285d74f",
+      "subject": "test(red): manage private pools and epoch handshakes through World lifecycle"
+    },
+    {
+      "sha": "3ef4fe1442f70016e5c70e9a9dc73dc06a66efd9",
+      "subject": "test(red): reject delayed farm entry before replacing the current epoch stream"
+    },
+    {
+      "sha": "59c2f6bc3592b473da10da39bf513b2d7ba06273",
+      "subject": "test(red): retain auto intent and rebind cursors before character switch pulses"
+    },
+    {
+      "sha": "57e0ee40f5ee365cd5644a9505d19d80998bce95",
+      "subject": "test(red): retry a transient position handshake failure"
+    },
+    {
+      "sha": "601a57de4df00b1e6d28f16b3895b7a4ac8f2ac0",
+      "subject": "test(red): preserve auto preference when leaving a paused handshake"
+    },
+    {
+      "sha": "70bf175bf822cab1c620024f29376edc1e5599c2",
+      "subject": "feat: stage opt-in World lifecycle with server private pools and guarded recovery"
     }
   ],
   "changedFiles": [
@@ -516,6 +548,7 @@
     "backend/test/private-farm-death.mjs",
     "backend/test/private-farm-epoch.mjs",
     "backend/test/private-farm-legacy.mjs",
+    "backend/test/private-farm-lifecycle.mjs",
     "backend/test/private-farm-receipts.mjs",
     "backend/test/private-farm-store.mjs",
     "backend/test/private-farm-view.mjs",
@@ -557,6 +590,13 @@
     "docs/CHUAN-HOA/private-farm-epoch-tests.json",
     "docs/CHUAN-HOA/private-farm-foundation-tests.json",
     "docs/CHUAN-HOA/private-farm-legacy-tests.json",
+    "docs/CHUAN-HOA/private-farm-lifecycle-browser.json",
+    "docs/CHUAN-HOA/private-farm-lifecycle-city.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-ground.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-picked.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-pool.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-return.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-tests.json",
     "docs/CHUAN-HOA/private-farm-receipts-tests.json",
     "docs/CHUAN-HOA/private-farm-reward-browser.json",
     "docs/CHUAN-HOA/private-farm-reward-ground.png",
@@ -600,6 +640,7 @@
     "docs/HANDOFF-QC-NATIVE-ELITES.md",
     "docs/HANDOFF-SERVER1-MAP.md",
     "docs/MAP-SERVER1-IMPLEMENTATION.md",
+    "docs/superpowers/plans/2026-11-14-private-client-lifecycle.md",
     "docs/superpowers/plans/2026-11-14-private-farm-authority.md",
     "docs/superpowers/plans/2026-11-14-private-position-order.md",
     "docs/superpowers/plans/2026-11-14-qc-native-elites.md",
@@ -608,6 +649,7 @@
     "src/game/net.js",
     "src/game/private-farm-basic.js",
     "src/game/private-farm-client.js",
+    "src/game/private-farm-lifecycle.js",
     "src/game/private-farm-view.js",
     "src/game/private-position.js",
     "src/game/resource-sync.js",
@@ -622,6 +664,7 @@
     "tools/kiem/private-farm-basic.mjs",
     "tools/kiem/private-farm-client.mjs",
     "tools/kiem/private-farm-epoch.mjs",
+    "tools/kiem/private-farm-lifecycle.mjs",
     "tools/kiem/private-farm-reward.mjs",
     "tools/kiem/private-farm-view.mjs",
     "tools/kiem/private-mana-entry.mjs",
@@ -631,12 +674,13 @@
     "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-farm-epoch-tests.json",
-    "browser": "private-farm-epoch-browser.json",
+    "tests": "private-farm-lifecycle-tests.json",
+    "browser": "private-farm-lifecycle-browser.json",
     "images": [
-      "private-farm-epoch-return.png",
-      "private-farm-epoch-ground.png",
-      "private-farm-epoch-picked.png"
+      "private-farm-lifecycle-return.png",
+      "private-farm-lifecycle-city.png",
+      "private-farm-lifecycle-ground.png",
+      "private-farm-lifecycle-picked.png"
     ]
   }
 }
