@@ -1,5 +1,7 @@
 # Bàn giao map và NPC server1
 
+Bản staging mới nhất: **5b6e1720-0918-4809-9a33-519fb79f8f5a**, từ commit **bb5d9b6**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt này bổ sung 21 NPC dịch vụ ở Phượng Tường, Thành Đô, Tương Dương; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 Ưu tiên bản đồ chuẩn và đủ NPC dịch vụ hỗ trợ người chơi: di chuyển, mua bán, kho và các dịch vụ có trong nguồn. Bãi luyện tiếp tục bố cục gọn, tập trung đúng cấp/quái/drop. Không tiếp tục mở rộng NPC nhiệm vụ, encounter Tiểu Kỳ Nhi hay Ninh Tướng Quân trong giai đoạn này. Các mục bàn giao cũ về phát triển sâu nhiệm vụ được hoãn theo yêu cầu mới.
@@ -44,6 +46,10 @@ Rà tiếp xác nhận Phượng Tường1, Thành Đô11 và Tương Dương78 
 
 ## NPC dịch vụ Phượng Tường, Thành Đô và Tương Dương
 
+Đã deploy phiên bản **5b6e1720-0918-4809-9a33-519fb79f8f5a**: 6 asset cập nhật, Worker khởi động 7 ms. Kiểm sau deploy xác nhận HTTP200 và byte giống local cho cua-hang-nguon.json62.669byte, npc-them.json56.772byte, full/index.json3.319.118byte, npc.json1.879.935byte và hai SPR1.868.092/1.078.649byte. Remote có15/11/27NPC ở1/11/78, các Sale mới đúng16/44hàng; map1/78giữ2vùng hoạt động. /play200, mua hàng chưa đăng nhập401. Không ghi dữ liệu tài khoản thật hoặc chạy migration thủ công.
+
+Rollback về bản ngay trước: `npx --yes wrangler rollback 5bb565d8-58e0-430b-9be2-359d05c9f762 --config backend/wrangler.phase-deploy.toml`. Worker rollback không rollback D1.
+
 Đã công bố thêm21NPC dịch vụ nguồn, mỗi thành4Xa phu/1thợ rèn/1tạp hóa/1dược điếm. Các NPC đặc biệt cũ được giữ lại. Tổng NPC công bố tại1/11/78 lần lượt15/11/27. Snapshot region_s có65/212/71NPC trong docs/CHUAN-HOA/three-city-npc-region.json.
 
 | Thành | Thợ rèn | Tạp hóa | Dược điếm | Hàng mỗi cửa hàng |
@@ -63,6 +69,8 @@ Kiểm246lượt mua qua Worker/D1 tạm cho9cửa hàng mới đạt, cùng cá
 Tái tạo nguồn: từ full/index.json chuẩn bị index-entry/jmo cho từng city1/11/78 và chép assets/web/map/full/<id> vào _giai-ma-map/ra/<id>; chạy python -X utf8 tools/giai-ma-map/trich-lam-an-npc.py --city <id>, cung cấp npc-lua.json như publisher chung; chạy node tools/giai-ma-map/phat-hanh-ba-thanh-dich-vu.mjs, node tools/giai-ma-map/bo-sung-npc-dich-vu.mjs --sinh, rồi node tools/chuan-hoa/cua-hang-nguon.mjs --sinh. Có --kiem cho ba công cụ Node. Kiểm đường/hình bằng tools/kiem/ba-thanh-dich-vu.mjs; kiểm cửa hàng bằng tools/kiem/cua-hang-thanh.mjs.
 
 Tiếp tục rà mua bán nguồn tại Biện Kinh37 và Ba Lăng53, vì các điểm cũ còn đi qua danh mục cửa hàng chung. Các tiền trang dùng hệ Tiền đồng cần nối mô hình riêng như đã nêu; sau đó đối chiếu tiếp các bãi luyện còn thiếu. Không tiếp tục phát triển tuyến nhiệm vụ đã kết thúc.
+
+Đã đọc trực tiếp callback yes của các script đang tham chiếu: Biện Kinh có2thợrèn Sale7,1dượcđiếm Sale99,1 và1tạphóa Sale8; Ba Lăng có1thợrèn Sale37,1dượcđiếm Sale99,1 và1tạphóa Sale38. Đây là bằng chứng chức năng của script, chưa thay thế bước trích vị trí NPC server1. Khi bổ sung phải xử lý các NPC đã nằm trong mapnpcs.json để tránh đặt trùng với npc-them.json.
 
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 

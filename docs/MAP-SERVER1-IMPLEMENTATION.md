@@ -20,6 +20,8 @@ Phát hành a0836c0 lên staging5bb565d8-58e0-430b-9be2-359d05c9f762:3asset,kh�
 
 REDeeffdcc phát hiện2typeNPCdịchvụ cũ thiếuhình. Thêmgenbo-sung-npc-dich-vu lấybảngresourcevà2SPRnguyênbyte từClient_VLTK, khung96/144,hướng8,nhịp60ms,anchortâmheader. Browserđủ53sprite/21paths,19cửahàng521ảnh,goodsquickđúng;9nhómbackendregressionđạt,3publisher/catalog/sprite--kiemđạt. ReviewerJS/Pythonkhôngcópháthiệncầnsửa. HandoffgiảithíchgiớihạncổngthànhvàcácNPCdịchvụcònlại,khôngmởnhiệmvụ.
 
+bb5d9b6 đã deploy staging **5b6e1720-0918-4809-9a33-519fb79f8f5a**, 6 asset, Worker7ms. Xác nhận6tệp remoteHTTP200vàbyteparity,15/11/27NPCcủa3thành,stock16/44và2vùngmap1/78; /play200/muaunauth401. Handoff ghi latest/rollback/giới hạn xác minh. Rà bước tiếp theo: source callbacks BiệnKinh7/8/99 vàBaLăng37/38/99 đã xác nhận, cần trích vị trí và tránh trùngNPCbase. Goal vẫn active, production chưa cập nhật.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026
