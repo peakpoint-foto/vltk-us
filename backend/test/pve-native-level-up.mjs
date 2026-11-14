@@ -39,6 +39,9 @@ await test('signed32 point/base changes and sit regeneration retain multiply-wra
 await test('malformed or sparse callback resource arrays cannot produce a completed corrupt draft',async()=>{
  const {nativeLevelUpFlow:flow}=await api();for(const field of ['lifeMax','manaMax'])for(const value of [new Array(2),[1,NaN],[1,'2'],[1],null])assert.throws(()=>run(flow(state(),1,tables()),e=>{if(e.kind==='updateCurrentData')e.state[field]=value;}));const sparse=state();sparse.resistanceMax=new Array(5);assert.throws(()=>run(flow(sparse,1,tables())));
 });
+await test('live rebirth reread after callback must remain an owned native byte',async()=>{
+ const {nativeLevelUpFlow:flow}=await api();for(const value of [256,-1,1.5,'1',null])assert.throws(()=>run(flow(state(),1,tables()),e=>{if(e.kind==='levelScript')e.state.rebirth=value;}));
+});
 await test('unknown element gives zero growth and errors or incomplete draft never change caller',async()=>{
  const {nativeLevelUpFlow:flow}=await api(),s=state(),before=structuredClone(s);s.series=-1;const got=run(flow(s,1,tables())).state;assert.equal(got.baseLife,100);assert.deepEqual(got.resistance,[0,0,0,0,0]);s.series=0;assert.throws(()=>run(flow(s,1,tables()),()=>{throw Error('callback failed');}));assert.deepEqual(s,before);const pending=flow(s,1,tables());pending.next();pending.return();assert.deepEqual(s,before);
 });

@@ -1,0 +1,14 @@
+PASS native catalog binds all200levels five elements and original file digests
+PASS level EXP selects source row and native10000units without Number rounding
+PASS getter preserves unsigned native sentinel for rebirth6 and rejects malformed rows
+PASS level cap and floor still zero EXP with no resource changes or callback
+PASS nonzero bUp changes exactly one level resets EXP and adds5attribute1skill
+PASS down-level decrements points and all three base resources without script callback
+PASS native resource resets occur before current-data callback and refill uses rebuilt maxima
+PASS native resist growth caps negative coefficient atlevel120 and applies owned rebirth floor
+PASS native callback ordering rereads team tong level and rebirth after prior effects
+PASS signed32 point/base changes and sit regeneration retain multiply-wrap-then-divide
+PASS malformed or sparse callback resource arrays cannot produce a completed corrupt draft
+FAIL live rebirth reread after callback must remain an owned native byte: Missing expected exception.
+PASS unknown element gives zero growth and errors or incomplete draft never change caller
+12 native level-up checks passed; 1 failed
