@@ -1,0 +1,1 @@
+PASS additive migration matches declared schema, can be reapplied without deleting receipts, and enforces job integrity

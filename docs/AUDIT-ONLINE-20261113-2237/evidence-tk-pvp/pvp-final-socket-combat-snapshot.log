@@ -1,0 +1,7 @@
+PASS same socket uses current server attributes and skill permissions
+PASS QC damage uses the refreshed row instead of the join snapshot
+PASS removed optional combat fields clear previous permissions
+PASS invalid identity and malformed data never replace socket combat rights
+PASS valid refresh uses one existing read and DB failure cannot authorize
+PASS socket closing while the row loads cannot refresh combat rights
+PASS delayed idle validation cannot overwrite a newer message snapshot

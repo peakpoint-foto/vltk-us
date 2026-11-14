@@ -1,0 +1,9 @@
+PASS repeated Worker room-open notifications do not echo joins and exhaust the socket quota
+PASS attack highwater persists before send and a recreated producer continues the same stream
+PASS corrupt or unwritable local sequence fails closed instead of resetting a spent stream
+PASS target view keeps newest canonical frame and fails closed on ambiguous character names
+PASS canonical hit applies health once with no repeated guard damage or local death penalty
+PASS canonical death restores corpse animation without re-emitting prediction penalty and new-life ACK is fenced
+All 6 TK PvP client groups passed
+(node:45972) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)

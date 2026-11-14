@@ -1,0 +1,21 @@
+{
+  "status": "GREEN_SCOPED_LOCAL_CHECKPOINT",
+  "codeCommit": "2b4f07c7605a66a79bad0014a807eb1ca7eac04f",
+  "requiredPreviousCommit": "54b50a4eabf8374dc488ade5752a8aa6e968ccc4",
+  "actualParentDoNotImportAsDependency": "dde08f472c9d1bb99ccc600a55f6c2d4af0940d6",
+  "workerSha256": "7eb929517149f9f9cf5743f6633a865c79e8fafc4b46f0d6cedcbecf1867d4b0",
+  "mainSha256": "18c71c9e36b3dda1740601efe4c1426b393d169723e8a42e14f079f3008aabdf",
+  "migrationBeforeWriter": "backend/staging-migrations/0020_tk_score_writes.sql",
+  "focusedSuitesAllExit0": {"tk-pvp-durable":22,"tk-pvp-client":6,"tk-score-schema":1,"tk-actor":14,"tk-actor-client":6,"tongkim-hit-admission":13,"tongkim":11,"tk-revive":8,"tk-revive-client":5,"revive-client":"PASS","socket-combat-snapshot":7,"ws-security":6},
+  "nativeSuitesAllExit0": {"tongkim-runtime":10,"revive-runtime":9},
+  "browser": "PASS real Main victim / authenticated attacker WS / normal hit / lethal / replay / lost revive ACK / reload / old-hit replay",
+  "observedHealth": [880,871,0,880],
+  "observedEpoch": [1,2],
+  "rankCredits": {"attackerHa":1,"victimChet":1},
+  "pageErrors": [],
+  "remoteDeploy": false,
+  "stagingOwner": "other final chat",
+  "goalStatus": "active",
+  "load100LastKnown": "FAILED 11 rounds / 65.63s; target remains 60 rounds at 1Hz",
+  "notClaimed": ["full combat authority","bot/NPC/DoT/heal durability","server cast/crit/status/MP/cooldown/range","signed TK lifecycle","whole match payout exactly once","edge/Assets/restore readiness"]
+}

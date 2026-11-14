@@ -1,0 +1,12 @@
+  ok  hệ số điểm theo thời gian: 1× đầu, 1,5× giữa, 3× cuối, kẹp ngoài khoảng
+  ok  bot: 3 mỗi phe, khoá phái hợp lệ có chiêu, đủ ngoại / xa / nội mỗi phe
+  ok  điểm tăng phi tuyến theo thời gian (đầu trận ít hơn cuối trận)
+  ok  bot Kim áp sát người Tống, ra chiêu thật của phái, nhắm đúng người
+  ok  phái tầm xa dừng ở xa hơn phái cận chiến
+  ok  choáng: đòn ≥ 5% máu làm bot đứng im; chậm: 2–5% làm đi nửa tốc
+  ok  bot bị hạ thì hồi sinh sau 25 giây với đủ máu và báo tin
+  ok  tkd.st: choáng/chậm người chơi gây cho bot áp đúng giây, có trần chống lạm dụng
+  ok  bot dùng Chiến Cờ: 20 giây/lần, độc lập nhịp chiêu 6 giây, +20% sát thương 8 giây
+  ok  sát thương PvP do MÁY CHỦ tính: client khai 999999 bị BỎ đòn; khai hợp lý thì server vẫn dùng số của mình
+  ok  trạng thái gửi client có MÁU BOT (id >= 9000) để thấy máu bot giảm sau tkd
+tất cả 11 kiểm tra đạt

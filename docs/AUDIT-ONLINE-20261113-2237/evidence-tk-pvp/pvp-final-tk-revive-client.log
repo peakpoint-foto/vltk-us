@@ -1,0 +1,7 @@
+PASS actual TongKim consumer coalesces requests without local heal or teleport
+PASS unknown request retains corpse and schedules another attempt
+PASS old World response cannot reset the next World respawn state
+PASS actual Main TK saved-world startup reads canonical position without entry transfer or epoch advance
+PASS predicted Worker death schedules a signed request without unsupported tkChet or local resurrection
+(node:41648) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)

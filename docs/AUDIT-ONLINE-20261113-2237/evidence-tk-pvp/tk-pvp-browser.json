@@ -1,0 +1,3982 @@
+{
+  "phase": "TK durable PvP base-hit / real Main victim",
+  "before": {
+    "id": 1,
+    "data": "{\"v\":1,\"slot\":0,\"name\":\"TravelBrowser\",\"server\":0,\"sex\":\"m\",\"fac\":null,\"facKey\":null,\"series\":0,\"lvl\":170,\"exp\":100000,\"gold\":100000,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":0,\"skPts\":0,\"zone\":null,\"created\":1794674101957,\"last\":1794674101957,\"srv\":{\"travelEpoch\":1,\"vt\":{\"z\":380,\"x\":1800,\"y\":7056,\"t\":1794674101997,\"credit\":0},\"mau\":{\"hp\":880,\"mp\":185,\"t\":1794674101997}},\"viTri\":{\"z\":380,\"x\":1800,\"y\":7056},\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"npcStates\":{\"441\":{\"level\":1,\"value\":10,\"untilOnline\":3600}}}",
+    "ver": 0,
+    "hero": {
+      "v": 1,
+      "slot": 0,
+      "name": "TravelBrowser",
+      "server": 0,
+      "sex": "m",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "gold": 100000,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 0,
+      "skPts": 0,
+      "zone": null,
+      "created": 1794674101957,
+      "last": 1794674101957,
+      "srv": {
+        "travelEpoch": 1,
+        "vt": {
+          "z": 380,
+          "x": 1800,
+          "y": 7056,
+          "t": 1794674101997,
+          "credit": 0
+        },
+        "mau": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794674101997
+        }
+      },
+      "viTri": {
+        "z": 380,
+        "x": 1800,
+        "y": 7056
+      },
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "npcStates": {
+        "441": {
+          "level": 1,
+          "value": 10,
+          "untilOnline": 3600
+        }
+      }
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 56,
+        "diem_kim": 112
+      },
+      "ranks": []
+    }
+  },
+  "normal": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674157934,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"viTri\":{\"z\":380,\"x\":1800,\"y\":7056},\"npcStates\":{\"441\":{\"level\":1,\"value\":10,\"untilOnline\":3600}},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":1,\"vt\":{\"z\":380,\"x\":1800,\"y\":7056,\"t\":1794674158354,\"credit\":400},\"mau\":{\"hp\":871,\"mp\":185,\"t\":1794674158354},\"drinks\":{\"cid\":1,\"rev\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0}},\"nk\":1794674158354,\"totalOnlineSeconds\":11.496,\"onl\":{\"ng\":20261114,\"s\":11.496,\"nhan\":0,\"da\":0},\"fy\":{\"s\":11.496,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":11.496,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674158354},\"tk\":[{\"ng\":20261114,\"s\":11.496,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkHealth\":{\"epoch\":1,\"stamp\":\"47fb8b86-b8d1-4b74-8701-b434da473ce6\"}},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0,\"skills\":{}}",
+    "ver": 6,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674157934,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "viTri": {
+        "z": 380,
+        "x": 1800,
+        "y": 7056
+      },
+      "npcStates": {
+        "441": {
+          "level": 1,
+          "value": 10,
+          "untilOnline": 3600
+        }
+      },
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 1,
+        "vt": {
+          "z": 380,
+          "x": 1800,
+          "y": 7056,
+          "t": 1794674158354,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 871,
+          "mp": 185,
+          "t": 1794674158354
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+          }
+        },
+        "nk": 1794674158354,
+        "totalOnlineSeconds": 11.496,
+        "onl": {
+          "ng": 20261114,
+          "s": 11.496,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 11.496,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 11.496,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674158354
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 11.496,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkHealth": {
+          "epoch": 1,
+          "stamp": "47fb8b86-b8d1-4b74-8701-b434da473ce6"
+        }
+      },
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0,
+      "skills": {}
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 62,
+        "diem_kim": 120
+      },
+      "ranks": []
+    }
+  },
+  "normal_sent": {
+    "sent": {
+      "t": "tkn",
+      "ai": "TravelBrowser",
+      "ref": "",
+      "v": 1,
+      "frame": {
+        "cid": 2,
+        "epoch": 1
+      },
+      "target": {
+        "cid": 1,
+        "epoch": 1
+      },
+      "attack": {
+        "stream": "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132",
+        "seq": 1
+      }
+    },
+    "cursor": {
+      "cid": 2,
+      "epoch": 1,
+      "streams": {
+        "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132": {
+          "seq": 1,
+          "fp": "[2,1,1,1,\"\",0,1,null,1]"
+        }
+      }
+    }
+  },
+  "stale": {
+    "status": 200,
+    "body": {
+      "ai": [],
+      "tin": [],
+      "tinId": 0,
+      "online": 2,
+      "dc": {
+        "v": 1794674158829,
+        "ds": []
+      },
+      "gd": {
+        "mo": false,
+        "p": null,
+        "xin": []
+      },
+      "character": {
+        "cid": 1,
+        "ver": 7,
+        "epoch": 1
+      },
+      "drinks": {
+        "v": 2,
+        "cid": 1,
+        "rev": 1,
+        "acks": {
+          "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+        }
+      },
+      "tui": {
+        "exp": 100000,
+        "lvl": 170,
+        "gold": 100000,
+        "bag": [
+          {
+            "u": 1,
+            "k": "townportal:1",
+            "n": 5
+          }
+        ],
+        "npcStates": {
+          "441": {
+            "level": 1,
+            "value": 10,
+            "untilOnline": 3600
+          }
+        },
+        "npcOnlineSeconds": 11.949
+      },
+      "nhipBo": {
+        "bai": 0,
+        "mau": 0,
+        "nhat": 0,
+        "nhatLa": 0,
+        "uong": 0,
+        "chieuLa": 0,
+        "buffLa": 0,
+        "buaLa": 0,
+        "vt": null,
+        "hp": {
+          "hp": 871,
+          "hpMax": 880,
+          "mp": 185,
+          "mpMax": 185,
+          "stamp": "47fb8b86-b8d1-4b74-8701-b434da473ce6"
+        }
+      }
+    }
+  },
+  "lethal_sent": {
+    "sent": {
+      "t": "tkn",
+      "ai": "TravelBrowser",
+      "ref": "",
+      "v": 1,
+      "frame": {
+        "cid": 2,
+        "epoch": 1
+      },
+      "target": {
+        "cid": 1,
+        "epoch": 1
+      },
+      "attack": {
+        "stream": "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132",
+        "seq": 2
+      }
+    },
+    "cursor": {
+      "cid": 2,
+      "epoch": 1,
+      "streams": {
+        "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132": {
+          "seq": 2,
+          "fp": "[2,1,1,1,\"\",0,1,null,1]"
+        }
+      }
+    }
+  },
+  "dead": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674157934,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"viTri\":{\"z\":380,\"x\":1800,\"y\":7056},\"npcStates\":{\"441\":{\"level\":1,\"value\":10,\"untilOnline\":3600}},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":1,\"vt\":{\"z\":380,\"x\":1800,\"y\":7056,\"t\":1794674158807,\"credit\":400},\"mau\":{\"hp\":0,\"mp\":185,\"t\":1794674159003},\"drinks\":{\"cid\":1,\"rev\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0}},\"nk\":1794674158807,\"totalOnlineSeconds\":11.949,\"onl\":{\"ng\":20261114,\"s\":11.949,\"nhan\":0,\"da\":0},\"fy\":{\"s\":11.949,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":11.949,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674158807},\"tk\":[{\"ng\":20261114,\"s\":11.949,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkHealth\":{\"epoch\":1,\"stamp\":\"0853fdcb-defc-4434-8c54-33743d9f1e19\"},\"chet\":{\"id\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"luc\":1794674159003}},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0,\"skills\":{}}",
+    "ver": 8,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674157934,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "viTri": {
+        "z": 380,
+        "x": 1800,
+        "y": 7056
+      },
+      "npcStates": {
+        "441": {
+          "level": 1,
+          "value": 10,
+          "untilOnline": 3600
+        }
+      },
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 1,
+        "vt": {
+          "z": 380,
+          "x": 1800,
+          "y": 7056,
+          "t": 1794674158807,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 0,
+          "mp": 185,
+          "t": 1794674159003
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+          }
+        },
+        "nk": 1794674158807,
+        "totalOnlineSeconds": 11.949,
+        "onl": {
+          "ng": 20261114,
+          "s": 11.949,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 11.949,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 11.949,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674158807
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 11.949,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkHealth": {
+          "epoch": 1,
+          "stamp": "0853fdcb-defc-4434-8c54-33743d9f1e19"
+        },
+        "chet": {
+          "id": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+          "luc": 1794674159003
+        }
+      },
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0,
+      "skills": {}
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 62,
+        "diem_kim": 130
+      },
+      "ranks": [
+        {
+          "ten": "PvPAttacker",
+          "ha": 1,
+          "chet": 0
+        },
+        {
+          "ten": "TravelBrowser",
+          "ha": 0,
+          "chet": 1
+        }
+      ]
+    }
+  },
+  "replay_dead": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674157934,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"viTri\":{\"z\":380,\"x\":1800,\"y\":7056},\"npcStates\":{\"441\":{\"level\":1,\"value\":10,\"untilOnline\":3600}},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":1,\"vt\":{\"z\":380,\"x\":1800,\"y\":7056,\"t\":1794674159448,\"credit\":400},\"mau\":{\"hp\":0,\"mp\":185,\"t\":1794674159448},\"drinks\":{\"cid\":1,\"rev\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0}},\"nk\":1794674159448,\"totalOnlineSeconds\":12.59,\"onl\":{\"ng\":20261114,\"s\":12.59,\"nhan\":0,\"da\":0},\"fy\":{\"s\":12.59,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":12.59,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674159448},\"tk\":[{\"ng\":20261114,\"s\":12.59,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkHealth\":{\"epoch\":1,\"stamp\":\"0853fdcb-defc-4434-8c54-33743d9f1e19\"},\"chet\":{\"id\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"luc\":1794674159003}},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0,\"skills\":{}}",
+    "ver": 9,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674157934,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "viTri": {
+        "z": 380,
+        "x": 1800,
+        "y": 7056
+      },
+      "npcStates": {
+        "441": {
+          "level": 1,
+          "value": 10,
+          "untilOnline": 3600
+        }
+      },
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 1,
+        "vt": {
+          "z": 380,
+          "x": 1800,
+          "y": 7056,
+          "t": 1794674159448,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 0,
+          "mp": 185,
+          "t": 1794674159448
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+          }
+        },
+        "nk": 1794674159448,
+        "totalOnlineSeconds": 12.59,
+        "onl": {
+          "ng": 20261114,
+          "s": 12.59,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 12.59,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 12.59,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674159448
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 12.59,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkHealth": {
+          "epoch": 1,
+          "stamp": "0853fdcb-defc-4434-8c54-33743d9f1e19"
+        },
+        "chet": {
+          "id": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+          "luc": 1794674159003
+        }
+      },
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0,
+      "skills": {}
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 62,
+        "diem_kim": 130
+      },
+      "ranks": [
+        {
+          "ten": "PvPAttacker",
+          "ha": 1,
+          "chet": 0
+        },
+        {
+          "ten": "TravelBrowser",
+          "ha": 0,
+          "chet": 1
+        }
+      ]
+    }
+  },
+  "replay_dead_ack": {
+    "sent": {
+      "t": "tkn",
+      "ai": "TravelBrowser",
+      "ref": "",
+      "v": 1,
+      "frame": {
+        "cid": 2,
+        "epoch": 1
+      },
+      "target": {
+        "cid": 1,
+        "epoch": 1
+      },
+      "attack": {
+        "stream": "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132",
+        "seq": 2
+      }
+    },
+    "cursor": {
+      "cid": 2,
+      "epoch": 1,
+      "streams": {
+        "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132": {
+          "seq": 2,
+          "fp": "[2,1,1,1,\"\",0,1,null,1]"
+        }
+      }
+    }
+  },
+  "lost": [
+    {
+      "request": {
+        "o": 0,
+        "kind": "revive",
+        "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+        "intent": {
+          "cid": 1,
+          "stream": "3f94864c-ce75-4e38-be32-a0a435cc75e9",
+          "seq": 1,
+          "from": 380,
+          "epoch": 1
+        }
+      },
+      "reply": {
+        "nv": {
+          "looks": {},
+          "attr": {
+            "str": 0,
+            "dex": 0,
+            "vit": 0,
+            "eng": 0
+          },
+          "pts": 845,
+          "skPts": 169,
+          "zone": 380,
+          "last": 1794674157934,
+          "auto": {
+            "thuoc": [
+              {
+                "on": 1,
+                "loai": "hp",
+                "pct": 50,
+                "k": ""
+              },
+              {
+                "on": 0,
+                "loai": "hp",
+                "pct": 25,
+                "k": ""
+              },
+              {
+                "on": 1,
+                "loai": "mp",
+                "pct": 30,
+                "k": ""
+              }
+            ],
+            "dung": {
+              "ds": [],
+              "leBao": {
+                "on": 0,
+                "n": 20
+              }
+            },
+            "veThanh": {
+              "on": 0,
+              "pct": 15
+            },
+            "danh": {
+              "cach": "kc",
+              "kc": 0,
+              "doi": 8,
+              "tim": 300,
+              "uuTien": "gan",
+              "boss": 1,
+              "neSat": 1,
+              "tiep": 75,
+              "hd": 550,
+              "td": {
+                "bai": null,
+                "ds": []
+              },
+              "chieu": 0,
+              "bua": [
+                0,
+                0,
+                0
+              ],
+              "vong": 0,
+              "xoay": [
+                0,
+                0
+              ],
+              "hai": [
+                0,
+                0,
+                0
+              ],
+              "hoi": {
+                "on": 0,
+                "id": 0,
+                "pct": 50
+              },
+              "hoiDoi": {
+                "on": 0,
+                "pct": 50
+              },
+              "noi": {
+                "on": 0,
+                "duoi": 30,
+                "id": 0,
+                "len": 90
+              },
+              "haiMuc": [
+                "tat",
+                "tat",
+                "tat"
+              ]
+            },
+            "nhat": {
+              "kieu": "tu",
+              "on": 1,
+              "r": 360,
+              "tien": 1,
+              "thuoc": 1,
+              "trang": 1,
+              "dong": 1,
+              "trangSuc": 0,
+              "loc": {
+                "on": 0,
+                "ds": {
+                  "addphysicsdamage_p": {
+                    "on": 0,
+                    "n": 50
+                  },
+                  "addphysicsdamage_v": {
+                    "on": 0,
+                    "n": 25
+                  },
+                  "addpoisondamage_v": {
+                    "on": 0,
+                    "n": 25
+                  },
+                  "addcolddamage_v": {
+                    "on": 0,
+                    "n": 50
+                  },
+                  "addfiredamage_v": {
+                    "on": 0,
+                    "n": 50
+                  },
+                  "addlightingdamage_v": {
+                    "on": 0,
+                    "n": 50
+                  },
+                  "metalskill_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "woodskill_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "waterskill_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "fireskill_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "earthskill_v": {
+                    "on": 0,
+                    "n": 25
+                  },
+                  "attackratingenhance_v": {
+                    "on": 0,
+                    "n": 150
+                  },
+                  "attackspeed_v": {
+                    "on": 0,
+                    "n": 20
+                  },
+                  "castspeed_v": {
+                    "on": 0,
+                    "n": 15
+                  },
+                  "steallifeenhance_p": {
+                    "on": 0,
+                    "n": 5
+                  },
+                  "stealmanaenhance_p": {
+                    "on": 0,
+                    "n": 5
+                  },
+                  "ignoredefense_p": {
+                    "on": 0,
+                    "n": 1
+                  },
+                  "damage2addmana_p": {
+                    "on": 0,
+                    "n": 8
+                  },
+                  "allres_p": {
+                    "on": 0,
+                    "n": 10
+                  },
+                  "physicsres_p": {
+                    "on": 0,
+                    "n": 12
+                  },
+                  "poisonres_p": {
+                    "on": 0,
+                    "n": 12
+                  },
+                  "coldres_p": {
+                    "on": 0,
+                    "n": 12
+                  },
+                  "fireres_p": {
+                    "on": 0,
+                    "n": 12
+                  },
+                  "lightingres_p": {
+                    "on": 0,
+                    "n": 15
+                  },
+                  "lifemax_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "manamax_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "staminamax_v": {
+                    "on": 0,
+                    "n": 100
+                  },
+                  "lifereplenish_v": {
+                    "on": 0,
+                    "n": 3
+                  },
+                  "manareplenish_v": {
+                    "on": 0,
+                    "n": 2
+                  },
+                  "staminareplenish_v": {
+                    "on": 0,
+                    "n": 5
+                  },
+                  "meleedamagereturn_v": {
+                    "on": 0,
+                    "n": 10
+                  },
+                  "fasthitrecover_v": {
+                    "on": 0,
+                    "n": 30
+                  },
+                  "stuntimereduce_p": {
+                    "on": 0,
+                    "n": 30
+                  },
+                  "freezetimereduce_p": {
+                    "on": 0,
+                    "n": 30
+                  },
+                  "poisontimereduce_p": {
+                    "on": 0,
+                    "n": 30
+                  },
+                  "fastwalkrun_p": {
+                    "on": 0,
+                    "n": 25
+                  },
+                  "strength_v": {
+                    "on": 0,
+                    "n": 10
+                  },
+                  "dexterity_v": {
+                    "on": 0,
+                    "n": 10
+                  },
+                  "vitality_v": {
+                    "on": 0,
+                    "n": 10
+                  },
+                  "lucky_v": {
+                    "on": 0,
+                    "n": 5
+                  },
+                  "indestructible_b": {
+                    "on": 0,
+                    "n": 1
+                  }
+                }
+              },
+              "boQua": []
+            },
+            "treo": {
+              "on": 0,
+              "bai": null,
+              "chung": 0,
+              "tuiOn": 1,
+              "tui": 3,
+              "thuocOn": 1,
+              "thuoc": 5,
+              "nlOn": 1,
+              "nl": 5,
+              "ban": 1,
+              "mua": [
+                {
+                  "on": 1,
+                  "k": "potion:2",
+                  "n": 40
+                },
+                {
+                  "on": 1,
+                  "k": "potion:7",
+                  "n": 20
+                }
+              ],
+              "phu": {
+                "on": 1,
+                "n": 5
+              },
+              "sua": {
+                "on": 1,
+                "pct": 20,
+                "thanh": 1
+              },
+              "cat": {
+                "on": 1,
+                "giu": 100000
+              },
+              "catDo": 1,
+              "boss": 1,
+              "thanh": 53
+            },
+            "boss": {
+              "quay": 1,
+              "tuDi": 0,
+              "cap": 90,
+              "veBai": 1
+            },
+            "tuLam": {
+              "dt": {
+                "on": 0,
+                "thuong": "kn",
+                "giuHuy": 2,
+                "gian": 0,
+                "huy": "dung"
+              },
+              "st": {
+                "on": 0
+              }
+            },
+            "nh": {
+              "he": -1
+            },
+            "pk": {
+              "on": 1,
+              "bua": [
+                0,
+                0,
+                0
+              ],
+              "hai": "tu",
+              "chieu": 0,
+              "uu": "gan",
+              "hd": 550,
+              "sl": 60,
+              "nl": 40,
+              "ve": 1,
+              "vePct": 25,
+              "ra": 80,
+              "tiep": 75,
+              "tiepTam": 1
+            },
+            "ph": {
+              "o": 1
+            },
+            "doi": {
+              "tuMoi": 0,
+              "truong": 0,
+              "tuVao": 0,
+              "theo": {
+                "on": 0,
+                "ten": ""
+              },
+              "cungMuc": 0,
+              "bua": 0
+            },
+            "hien": {
+              "tenVat": 1
+            },
+            "baoVe": 1,
+            "boCuc": {},
+            "tinXem": 0,
+            "v": 2
+          },
+          "viTri": {
+            "z": 380,
+            "x": 2184,
+            "y": 6852
+          },
+          "npcStates": {},
+          "gold": 100000,
+          "bag": [
+            {
+              "u": 1,
+              "k": "townportal:1",
+              "n": 5
+            }
+          ],
+          "dat": [],
+          "datSeq": 0,
+          "lvl": 170,
+          "exp": 100000,
+          "srv": {
+            "travelEpoch": 2,
+            "vt": {
+              "z": 380,
+              "x": 2184,
+              "y": 6852,
+              "t": 1794674167145,
+              "credit": 400
+            },
+            "mau": {
+              "hp": 880,
+              "mp": 185,
+              "t": 1794674167145
+            },
+            "drinks": {
+              "cid": 1,
+              "rev": 1,
+              "streams": {
+                "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+              }
+            },
+            "nk": 1794674167078,
+            "totalOnlineSeconds": 20.220000000000002,
+            "onl": {
+              "ng": 20261114,
+              "s": 20.220000000000002,
+              "nhan": 0,
+              "da": 0
+            },
+            "fy": {
+              "s": 20.220000000000002,
+              "ng": 0,
+              "ln": 0
+            },
+            "pt": {
+              "bd": 1794674156858,
+              "s": 20.220000000000002,
+              "kill": 0,
+              "exp": 0,
+              "vang": 0,
+              "roi": 0,
+              "chet": 0,
+              "t": 1794674167078
+            },
+            "tk": [
+              {
+                "ng": 20261114,
+                "s": 20.220000000000002,
+                "kill": 0,
+                "exp": 0,
+                "vang": 0
+              }
+            ],
+            "tkRevive": {
+              "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+              "epoch": 2
+            },
+            "travel": {
+              "cid": 1,
+              "streams": {
+                "3f94864c-ce75-4e38-be32-a0a435cc75e9": {
+                  "seq": 1,
+                  "fingerprint": "[\"revive\",null,\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",380,1]",
+                  "result": {
+                    "z": 380,
+                    "at": [
+                      2184,
+                      6852
+                    ],
+                    "hoiSinh": true,
+                    "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+                    "epoch": 2
+                  }
+                }
+              }
+            }
+          },
+          "name": "TravelBrowser",
+          "fac": null,
+          "facKey": null,
+          "series": 0,
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15,
+            "life": 204,
+            "mana": 16,
+            "stamina": 100,
+            "sex": 0,
+            "series": 0
+          },
+          "slot": 0,
+          "created": 1794674101957,
+          "v": 1,
+          "sex": "m",
+          "server": 0,
+          "skills": {}
+        },
+        "drinks": {
+          "v": 2,
+          "cid": 1,
+          "rev": 1,
+          "acks": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+          }
+        },
+        "character": {
+          "cid": 1,
+          "ver": 18,
+          "epoch": 2
+        },
+        "health": {
+          "hp": 880,
+          "hpMax": 880,
+          "mp": 185,
+          "mpMax": 185
+        },
+        "death": {
+          "dead": false,
+          "id": null
+        },
+        "activity": null,
+        "recover": null,
+        "travel": {
+          "kind": "revive",
+          "cid": 1,
+          "stream": "3f94864c-ce75-4e38-be32-a0a435cc75e9",
+          "seq": 1,
+          "replay": false
+        },
+        "di": {
+          "z": 380,
+          "at": [
+            2184,
+            6852
+          ]
+        }
+      }
+    }
+  ],
+  "committed": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674157934,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"viTri\":{\"z\":380,\"x\":2184,\"y\":6852},\"npcStates\":{},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":2,\"vt\":{\"z\":380,\"x\":2184,\"y\":6852,\"t\":1794674167145,\"credit\":400},\"mau\":{\"hp\":880,\"mp\":185,\"t\":1794674167145},\"drinks\":{\"cid\":1,\"rev\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0}},\"nk\":1794674167078,\"totalOnlineSeconds\":20.220000000000002,\"onl\":{\"ng\":20261114,\"s\":20.220000000000002,\"nhan\":0,\"da\":0},\"fy\":{\"s\":20.220000000000002,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":20.220000000000002,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674167078},\"tk\":[{\"ng\":20261114,\"s\":20.220000000000002,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkRevive\":{\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2},\"travel\":{\"cid\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":{\"seq\":1,\"fingerprint\":\"[\\\"revive\\\",null,\\\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\\\",380,1]\",\"result\":{\"z\":380,\"at\":[2184,6852],\"hoiSinh\":true,\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2}}}}},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0,\"skills\":{}}",
+    "ver": 18,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674157934,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "viTri": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "npcStates": {},
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 2,
+        "vt": {
+          "z": 380,
+          "x": 2184,
+          "y": 6852,
+          "t": 1794674167145,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794674167145
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0
+          }
+        },
+        "nk": 1794674167078,
+        "totalOnlineSeconds": 20.220000000000002,
+        "onl": {
+          "ng": 20261114,
+          "s": 20.220000000000002,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 20.220000000000002,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 20.220000000000002,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674167078
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 20.220000000000002,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkRevive": {
+          "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+          "epoch": 2
+        },
+        "travel": {
+          "cid": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": {
+              "seq": 1,
+              "fingerprint": "[\"revive\",null,\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",380,1]",
+              "result": {
+                "z": 380,
+                "at": [
+                  2184,
+                  6852
+                ],
+                "hoiSinh": true,
+                "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+                "epoch": 2
+              }
+            }
+          }
+        }
+      },
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0,
+      "skills": {}
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 87,
+        "diem_kim": 144
+      },
+      "ranks": [
+        {
+          "ten": "PvPAttacker",
+          "ha": 1,
+          "chet": 0
+        },
+        {
+          "ten": "TravelBrowser",
+          "ha": 0,
+          "chet": 1
+        }
+      ]
+    }
+  },
+  "final": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674167686,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"nhanh\":[null,null,null,null,null,null,null,null,null],\"tuDanh\":0,\"viTri\":{\"z\":380,\"x\":2184,\"y\":6852},\"npcStates\":{},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":2,\"vt\":{\"z\":380,\"x\":2184,\"y\":6852,\"t\":1794674168778,\"credit\":400},\"mau\":{\"hp\":880,\"mp\":185,\"t\":1794674168778},\"drinks\":{\"cid\":1,\"rev\":2,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0,\"5f47f663-3d59-409b-9735-7e3006fd8dbf\":0}},\"nk\":1794674168778,\"totalOnlineSeconds\":21.92,\"onl\":{\"ng\":20261114,\"s\":21.92,\"nhan\":0,\"da\":0},\"fy\":{\"s\":21.92,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":21.92,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674168778},\"tk\":[{\"ng\":20261114,\"s\":21.92,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkRevive\":{\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2},\"travel\":{\"cid\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":{\"seq\":1,\"fingerprint\":\"[\\\"revive\\\",null,\\\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\\\",380,1]\",\"result\":{\"z\":380,\"at\":[2184,6852],\"hoiSinh\":true,\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2}}}}},\"skills\":{},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0}",
+    "ver": 21,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674167686,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "nhanh": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "tuDanh": 0,
+      "viTri": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "npcStates": {},
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 2,
+        "vt": {
+          "z": 380,
+          "x": 2184,
+          "y": 6852,
+          "t": 1794674168778,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794674168778
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 2,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0,
+            "5f47f663-3d59-409b-9735-7e3006fd8dbf": 0
+          }
+        },
+        "nk": 1794674168778,
+        "totalOnlineSeconds": 21.92,
+        "onl": {
+          "ng": 20261114,
+          "s": 21.92,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 21.92,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 21.92,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674168778
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 21.92,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkRevive": {
+          "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+          "epoch": 2
+        },
+        "travel": {
+          "cid": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": {
+              "seq": 1,
+              "fingerprint": "[\"revive\",null,\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",380,1]",
+              "result": {
+                "z": 380,
+                "at": [
+                  2184,
+                  6852
+                ],
+                "hoiSinh": true,
+                "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+                "epoch": 2
+              }
+            }
+          }
+        }
+      },
+      "skills": {},
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 98,
+        "diem_kim": 166
+      },
+      "ranks": [
+        {
+          "ten": "PvPAttacker",
+          "ha": 1,
+          "chet": 0
+        },
+        {
+          "ten": "TravelBrowser",
+          "ha": 0,
+          "chet": 1
+        }
+      ]
+    }
+  },
+  "replay_alive": {
+    "id": 1,
+    "data": "{\"looks\":{},\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"pts\":845,\"skPts\":169,\"zone\":380,\"last\":1794674167686,\"auto\":{\"thuoc\":[{\"on\":1,\"loai\":\"hp\",\"pct\":50,\"k\":\"\"},{\"on\":0,\"loai\":\"hp\",\"pct\":25,\"k\":\"\"},{\"on\":1,\"loai\":\"mp\",\"pct\":30,\"k\":\"\"}],\"dung\":{\"ds\":[],\"leBao\":{\"on\":0,\"n\":20}},\"veThanh\":{\"on\":0,\"pct\":15},\"danh\":{\"cach\":\"kc\",\"kc\":0,\"doi\":8,\"tim\":300,\"uuTien\":\"gan\",\"boss\":1,\"neSat\":1,\"tiep\":75,\"hd\":550,\"td\":{\"bai\":null,\"ds\":[]},\"chieu\":0,\"bua\":[0,0,0],\"vong\":0,\"xoay\":[0,0],\"hai\":[0,0,0],\"hoi\":{\"on\":0,\"id\":0,\"pct\":50},\"hoiDoi\":{\"on\":0,\"pct\":50},\"noi\":{\"on\":0,\"duoi\":30,\"id\":0,\"len\":90},\"haiMuc\":[\"tat\",\"tat\",\"tat\"]},\"nhat\":{\"kieu\":\"tu\",\"on\":1,\"r\":360,\"tien\":1,\"thuoc\":1,\"trang\":1,\"dong\":1,\"trangSuc\":0,\"loc\":{\"on\":0,\"ds\":{\"addphysicsdamage_p\":{\"on\":0,\"n\":50},\"addphysicsdamage_v\":{\"on\":0,\"n\":25},\"addpoisondamage_v\":{\"on\":0,\"n\":25},\"addcolddamage_v\":{\"on\":0,\"n\":50},\"addfiredamage_v\":{\"on\":0,\"n\":50},\"addlightingdamage_v\":{\"on\":0,\"n\":50},\"metalskill_v\":{\"on\":0,\"n\":100},\"woodskill_v\":{\"on\":0,\"n\":100},\"waterskill_v\":{\"on\":0,\"n\":100},\"fireskill_v\":{\"on\":0,\"n\":100},\"earthskill_v\":{\"on\":0,\"n\":25},\"attackratingenhance_v\":{\"on\":0,\"n\":150},\"attackspeed_v\":{\"on\":0,\"n\":20},\"castspeed_v\":{\"on\":0,\"n\":15},\"steallifeenhance_p\":{\"on\":0,\"n\":5},\"stealmanaenhance_p\":{\"on\":0,\"n\":5},\"ignoredefense_p\":{\"on\":0,\"n\":1},\"damage2addmana_p\":{\"on\":0,\"n\":8},\"allres_p\":{\"on\":0,\"n\":10},\"physicsres_p\":{\"on\":0,\"n\":12},\"poisonres_p\":{\"on\":0,\"n\":12},\"coldres_p\":{\"on\":0,\"n\":12},\"fireres_p\":{\"on\":0,\"n\":12},\"lightingres_p\":{\"on\":0,\"n\":15},\"lifemax_v\":{\"on\":0,\"n\":100},\"manamax_v\":{\"on\":0,\"n\":100},\"staminamax_v\":{\"on\":0,\"n\":100},\"lifereplenish_v\":{\"on\":0,\"n\":3},\"manareplenish_v\":{\"on\":0,\"n\":2},\"staminareplenish_v\":{\"on\":0,\"n\":5},\"meleedamagereturn_v\":{\"on\":0,\"n\":10},\"fasthitrecover_v\":{\"on\":0,\"n\":30},\"stuntimereduce_p\":{\"on\":0,\"n\":30},\"freezetimereduce_p\":{\"on\":0,\"n\":30},\"poisontimereduce_p\":{\"on\":0,\"n\":30},\"fastwalkrun_p\":{\"on\":0,\"n\":25},\"strength_v\":{\"on\":0,\"n\":10},\"dexterity_v\":{\"on\":0,\"n\":10},\"vitality_v\":{\"on\":0,\"n\":10},\"lucky_v\":{\"on\":0,\"n\":5},\"indestructible_b\":{\"on\":0,\"n\":1}}},\"boQua\":[]},\"treo\":{\"on\":0,\"bai\":null,\"chung\":0,\"tuiOn\":1,\"tui\":3,\"thuocOn\":1,\"thuoc\":5,\"nlOn\":1,\"nl\":5,\"ban\":1,\"mua\":[{\"on\":1,\"k\":\"potion:2\",\"n\":40},{\"on\":1,\"k\":\"potion:7\",\"n\":20}],\"phu\":{\"on\":1,\"n\":5},\"sua\":{\"on\":1,\"pct\":20,\"thanh\":1},\"cat\":{\"on\":1,\"giu\":100000},\"catDo\":1,\"boss\":1,\"thanh\":53},\"boss\":{\"quay\":1,\"tuDi\":0,\"cap\":90,\"veBai\":1},\"tuLam\":{\"dt\":{\"on\":0,\"thuong\":\"kn\",\"giuHuy\":2,\"gian\":0,\"huy\":\"dung\"},\"st\":{\"on\":0}},\"nh\":{\"he\":-1},\"pk\":{\"on\":1,\"bua\":[0,0,0],\"hai\":\"tu\",\"chieu\":0,\"uu\":\"gan\",\"hd\":550,\"sl\":60,\"nl\":40,\"ve\":1,\"vePct\":25,\"ra\":80,\"tiep\":75,\"tiepTam\":1},\"ph\":{\"o\":1},\"doi\":{\"tuMoi\":0,\"truong\":0,\"tuVao\":0,\"theo\":{\"on\":0,\"ten\":\"\"},\"cungMuc\":0,\"bua\":0},\"hien\":{\"tenVat\":1},\"baoVe\":1,\"boCuc\":{},\"tinXem\":0,\"v\":2},\"nhanh\":[null,null,null,null,null,null,null,null,null],\"tuDanh\":0,\"viTri\":{\"z\":380,\"x\":2184,\"y\":6852},\"npcStates\":{},\"gold\":100000,\"bag\":[{\"u\":1,\"k\":\"townportal:1\",\"n\":5}],\"dat\":[],\"datSeq\":0,\"lvl\":170,\"exp\":100000,\"srv\":{\"travelEpoch\":2,\"vt\":{\"z\":380,\"x\":2184,\"y\":6852,\"t\":1794674169694,\"credit\":400},\"mau\":{\"hp\":880,\"mp\":185,\"t\":1794674169694},\"drinks\":{\"cid\":1,\"rev\":2,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":0,\"5f47f663-3d59-409b-9735-7e3006fd8dbf\":0}},\"nk\":1794674169694,\"totalOnlineSeconds\":22.836000000000002,\"onl\":{\"ng\":20261114,\"s\":22.836000000000002,\"nhan\":0,\"da\":0},\"fy\":{\"s\":22.836000000000002,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1794674156858,\"s\":22.836000000000002,\"kill\":0,\"exp\":0,\"vang\":0,\"roi\":0,\"chet\":0,\"t\":1794674169694},\"tk\":[{\"ng\":20261114,\"s\":22.836000000000002,\"kill\":0,\"exp\":0,\"vang\":0}],\"tkRevive\":{\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2},\"travel\":{\"cid\":1,\"streams\":{\"3f94864c-ce75-4e38-be32-a0a435cc75e9\":{\"seq\":1,\"fingerprint\":\"[\\\"revive\\\",null,\\\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\\\",380,1]\",\"result\":{\"z\":380,\"at\":[2184,6852],\"hoiSinh\":true,\"death\":\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",\"epoch\":2}}}}},\"skills\":{},\"name\":\"TravelBrowser\",\"fac\":null,\"facKey\":null,\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15,\"life\":204,\"mana\":16,\"stamina\":100,\"sex\":0,\"series\":0},\"slot\":0,\"created\":1794674101957,\"v\":1,\"sex\":\"m\",\"server\":0}",
+    "ver": 22,
+    "hero": {
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 845,
+      "skPts": 169,
+      "zone": 380,
+      "last": 1794674167686,
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": [],
+          "leBao": {
+            "on": 0,
+            "n": 20
+          }
+        },
+        "veThanh": {
+          "on": 0,
+          "pct": 15
+        },
+        "danh": {
+          "cach": "kc",
+          "kc": 0,
+          "doi": 8,
+          "tim": 300,
+          "uuTien": "gan",
+          "boss": 1,
+          "neSat": 1,
+          "tiep": 75,
+          "hd": 550,
+          "td": {
+            "bai": null,
+            "ds": []
+          },
+          "chieu": 0,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "vong": 0,
+          "xoay": [
+            0,
+            0
+          ],
+          "hai": [
+            0,
+            0,
+            0
+          ],
+          "hoi": {
+            "on": 0,
+            "id": 0,
+            "pct": 50
+          },
+          "hoiDoi": {
+            "on": 0,
+            "pct": 50
+          },
+          "noi": {
+            "on": 0,
+            "duoi": 30,
+            "id": 0,
+            "len": 90
+          },
+          "haiMuc": [
+            "tat",
+            "tat",
+            "tat"
+          ]
+        },
+        "nhat": {
+          "kieu": "tu",
+          "on": 1,
+          "r": 360,
+          "tien": 1,
+          "thuoc": 1,
+          "trang": 1,
+          "dong": 1,
+          "trangSuc": 0,
+          "loc": {
+            "on": 0,
+            "ds": {
+              "addphysicsdamage_p": {
+                "on": 0,
+                "n": 50
+              },
+              "addphysicsdamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addpoisondamage_v": {
+                "on": 0,
+                "n": 25
+              },
+              "addcolddamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addfiredamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "addlightingdamage_v": {
+                "on": 0,
+                "n": 50
+              },
+              "metalskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "woodskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "waterskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "fireskill_v": {
+                "on": 0,
+                "n": 100
+              },
+              "earthskill_v": {
+                "on": 0,
+                "n": 25
+              },
+              "attackratingenhance_v": {
+                "on": 0,
+                "n": 150
+              },
+              "attackspeed_v": {
+                "on": 0,
+                "n": 20
+              },
+              "castspeed_v": {
+                "on": 0,
+                "n": 15
+              },
+              "steallifeenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "stealmanaenhance_p": {
+                "on": 0,
+                "n": 5
+              },
+              "ignoredefense_p": {
+                "on": 0,
+                "n": 1
+              },
+              "damage2addmana_p": {
+                "on": 0,
+                "n": 8
+              },
+              "allres_p": {
+                "on": 0,
+                "n": 10
+              },
+              "physicsres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "poisonres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "coldres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "fireres_p": {
+                "on": 0,
+                "n": 12
+              },
+              "lightingres_p": {
+                "on": 0,
+                "n": 15
+              },
+              "lifemax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "manamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "staminamax_v": {
+                "on": 0,
+                "n": 100
+              },
+              "lifereplenish_v": {
+                "on": 0,
+                "n": 3
+              },
+              "manareplenish_v": {
+                "on": 0,
+                "n": 2
+              },
+              "staminareplenish_v": {
+                "on": 0,
+                "n": 5
+              },
+              "meleedamagereturn_v": {
+                "on": 0,
+                "n": 10
+              },
+              "fasthitrecover_v": {
+                "on": 0,
+                "n": 30
+              },
+              "stuntimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "freezetimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "poisontimereduce_p": {
+                "on": 0,
+                "n": 30
+              },
+              "fastwalkrun_p": {
+                "on": 0,
+                "n": 25
+              },
+              "strength_v": {
+                "on": 0,
+                "n": 10
+              },
+              "dexterity_v": {
+                "on": 0,
+                "n": 10
+              },
+              "vitality_v": {
+                "on": 0,
+                "n": 10
+              },
+              "lucky_v": {
+                "on": 0,
+                "n": 5
+              },
+              "indestructible_b": {
+                "on": 0,
+                "n": 1
+              }
+            }
+          },
+          "boQua": []
+        },
+        "treo": {
+          "on": 0,
+          "bai": null,
+          "chung": 0,
+          "tuiOn": 1,
+          "tui": 3,
+          "thuocOn": 1,
+          "thuoc": 5,
+          "nlOn": 1,
+          "nl": 5,
+          "ban": 1,
+          "mua": [
+            {
+              "on": 1,
+              "k": "potion:2",
+              "n": 40
+            },
+            {
+              "on": 1,
+              "k": "potion:7",
+              "n": 20
+            }
+          ],
+          "phu": {
+            "on": 1,
+            "n": 5
+          },
+          "sua": {
+            "on": 1,
+            "pct": 20,
+            "thanh": 1
+          },
+          "cat": {
+            "on": 1,
+            "giu": 100000
+          },
+          "catDo": 1,
+          "boss": 1,
+          "thanh": 53
+        },
+        "boss": {
+          "quay": 1,
+          "tuDi": 0,
+          "cap": 90,
+          "veBai": 1
+        },
+        "tuLam": {
+          "dt": {
+            "on": 0,
+            "thuong": "kn",
+            "giuHuy": 2,
+            "gian": 0,
+            "huy": "dung"
+          },
+          "st": {
+            "on": 0
+          }
+        },
+        "nh": {
+          "he": -1
+        },
+        "pk": {
+          "on": 1,
+          "bua": [
+            0,
+            0,
+            0
+          ],
+          "hai": "tu",
+          "chieu": 0,
+          "uu": "gan",
+          "hd": 550,
+          "sl": 60,
+          "nl": 40,
+          "ve": 1,
+          "vePct": 25,
+          "ra": 80,
+          "tiep": 75,
+          "tiepTam": 1
+        },
+        "ph": {
+          "o": 1
+        },
+        "doi": {
+          "tuMoi": 0,
+          "truong": 0,
+          "tuVao": 0,
+          "theo": {
+            "on": 0,
+            "ten": ""
+          },
+          "cungMuc": 0,
+          "bua": 0
+        },
+        "hien": {
+          "tenVat": 1
+        },
+        "baoVe": 1,
+        "boCuc": {},
+        "tinXem": 0,
+        "v": 2
+      },
+      "nhanh": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "tuDanh": 0,
+      "viTri": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "npcStates": {},
+      "gold": 100000,
+      "bag": [
+        {
+          "u": 1,
+          "k": "townportal:1",
+          "n": 5
+        }
+      ],
+      "dat": [],
+      "datSeq": 0,
+      "lvl": 170,
+      "exp": 100000,
+      "srv": {
+        "travelEpoch": 2,
+        "vt": {
+          "z": 380,
+          "x": 2184,
+          "y": 6852,
+          "t": 1794674169694,
+          "credit": 400
+        },
+        "mau": {
+          "hp": 880,
+          "mp": 185,
+          "t": 1794674169694
+        },
+        "drinks": {
+          "cid": 1,
+          "rev": 2,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": 0,
+            "5f47f663-3d59-409b-9735-7e3006fd8dbf": 0
+          }
+        },
+        "nk": 1794674169694,
+        "totalOnlineSeconds": 22.836000000000002,
+        "onl": {
+          "ng": 20261114,
+          "s": 22.836000000000002,
+          "nhan": 0,
+          "da": 0
+        },
+        "fy": {
+          "s": 22.836000000000002,
+          "ng": 0,
+          "ln": 0
+        },
+        "pt": {
+          "bd": 1794674156858,
+          "s": 22.836000000000002,
+          "kill": 0,
+          "exp": 0,
+          "vang": 0,
+          "roi": 0,
+          "chet": 0,
+          "t": 1794674169694
+        },
+        "tk": [
+          {
+            "ng": 20261114,
+            "s": 22.836000000000002,
+            "kill": 0,
+            "exp": 0,
+            "vang": 0
+          }
+        ],
+        "tkRevive": {
+          "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+          "epoch": 2
+        },
+        "travel": {
+          "cid": 1,
+          "streams": {
+            "3f94864c-ce75-4e38-be32-a0a435cc75e9": {
+              "seq": 1,
+              "fingerprint": "[\"revive\",null,\"ad1bcfe1-b62c-44ee-8794-06c53f7142dd\",380,1]",
+              "result": {
+                "z": 380,
+                "at": [
+                  2184,
+                  6852
+                ],
+                "hoiSinh": true,
+                "death": "ad1bcfe1-b62c-44ee-8794-06c53f7142dd",
+                "epoch": 2
+              }
+            }
+          }
+        }
+      },
+      "skills": {},
+      "name": "TravelBrowser",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "slot": 0,
+      "created": 1794674101957,
+      "v": 1,
+      "sex": "m",
+      "server": 0
+    },
+    "tk": {
+      "phe": 0,
+      "reviveAt": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852
+      },
+      "match": {
+        "diem_tong": 98,
+        "diem_kim": 166
+      },
+      "ranks": [
+        {
+          "ten": "PvPAttacker",
+          "ha": 1,
+          "chet": 0
+        },
+        {
+          "ten": "TravelBrowser",
+          "ha": 0,
+          "chet": 1
+        }
+      ]
+    }
+  },
+  "replay_alive_ack": {
+    "sent": {
+      "t": "tkn",
+      "ai": "TravelBrowser",
+      "ref": "",
+      "v": 1,
+      "frame": {
+        "cid": 2,
+        "epoch": 1
+      },
+      "target": {
+        "cid": 1,
+        "epoch": 1
+      },
+      "attack": {
+        "stream": "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132",
+        "seq": 2
+      }
+    },
+    "cursor": {
+      "cid": 2,
+      "epoch": 1,
+      "streams": {
+        "5dd2b900-e6f2-4ca5-8a1e-eae40b8b5132": {
+          "seq": 2,
+          "fp": "[2,1,1,1,\"\",0,1,null,1]"
+        }
+      }
+    }
+  },
+  "actual": {
+    "hp": 880,
+    "mp": 185,
+    "frame": {
+      "cid": 1,
+      "epoch": 2
+    },
+    "z": 380,
+    "x": 2184,
+    "y": 6852
+  },
+  "sources": {
+    "main.js": "18c71c9e36b3dda1740601efe4c1426b393d169723e8a42e14f079f3008aabdf",
+    "tongkim.js": "e27502c89eb6912d440253a5b3d34754c6e468c90b2f4c70ce638e960caec9ac",
+    "tkbot.js": "51fe0f3fb7e13c9ae12efde84a1f4312fddf221bbc96105fd893e79bc0238811",
+    "tk-attack.js": "b1580e74206ab819f75c9dea60b7c598fc2518b8550ea4a9a9d8d0b91f9fd528",
+    "canonical-health.js": "e62bcaf90d171d63951fa7e7447d88b299d8eaf9af9034948b96d38cb48660ad"
+  },
+  "sockets": [
+    {
+      "type": "open",
+      "url": "ws://127.0.0.1:49401/api/ws?zone=380"
+    },
+    {
+      "type": "open",
+      "url": "ws://127.0.0.1:49401/api/ws?zone=380"
+    }
+  ],
+  "errors": []
+}

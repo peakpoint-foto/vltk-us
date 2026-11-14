@@ -1,0 +1,15 @@
+PASS D1 dead actor cannot attack even after RAM has marked it alive
+PASS missing snapshot cannot mutate HP status or score
+PASS missing frame cannot mutate HP status or score
+PASS old World epoch cannot mutate HP status or score
+PASS wrong CID cannot mutate HP status or score
+PASS different snapshot owner cannot mutate HP status or score
+PASS different snapshot slot cannot mutate HP status or score
+PASS client src skill cannot silently become a basic attack
+PASS canonical declared ref parses while malformed refs cannot alias a learned ID
+PASS D1 dead actor cannot stun bots through an empty damage packet
+PASS client cannot overwrite another player or bot position
+PASS server snapshot never delegates bot AI to the first player
+PASS actor projection uses canonical D1 position and rejects older reads
+PASS bot targeting respects known D1 death while RAM still says alive, then resumes for a live actor
+All 14 TK actor groups passed
