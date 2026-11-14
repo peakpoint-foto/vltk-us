@@ -1,0 +1,50 @@
+{
+  "kind": "diagnostic-not-suite-green",
+  "createdAt": "2026-11-14T16:44:48.072Z",
+  "targetRoot": "C:\\Users\\Admin\\.codex\\worktrees\\jx1-final-integration\\WEB VERSION",
+  "gitHead": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+  "sourceStable": true,
+  "backendFiles": 256,
+  "backendDigest": "d7b9fd6215a5d084eaf94607d982abb2738ef47fe52f849f9b86aa82fa4aa3d1",
+  "sourceHashes": {
+    "backend/src/drink.js": "8061f6054a6fa29d48c2f251c7dd95351821f4d6c08cfa8e65ab79b2eb90f2ad",
+    "backend/src/api/nhip.js": "7310b5038ab683e93348e9033e102b57ea7ab6d4c8854e22cf7951b05218a7b5",
+    "backend/src/chiso.js": "d04ca959425d4a20bfd4277da39988e6fce50620262aa74063fb6e48cf19fa64",
+    "backend/test/chuanhoa.mjs": "87dccb8d2d48c4f0aae3816b2c2eaa554296d260d7643190744c8dc5be2b8f3c"
+  },
+  "runs": [
+    {
+      "mode": "original",
+      "fullSuiteExit": 1,
+      "before": {
+        "dead": true,
+        "hp": 0,
+        "mp": 11
+      },
+      "after": {
+        "dead": true,
+        "hp": 0,
+        "potion5555": 1
+      },
+      "targetPassed": false,
+      "targetResult": "  LOI uống thuốc khi máu đầy: không vượt máu tối đa, vẫn trừ chai: phải uống được chai"
+    },
+    {
+      "mode": "isolatedAlive",
+      "fullSuiteExit": 1,
+      "before": {
+        "dead": true,
+        "hp": 0,
+        "mp": 11
+      },
+      "after": {
+        "dead": false,
+        "hp": 284,
+        "potion5555": 0
+      },
+      "targetPassed": true,
+      "targetResult": "  ok  uống thuốc khi máu đầy: không vượt máu tối đa, vẫn trừ chai"
+    }
+  ],
+  "conclusion": "Original full-health case inherits a dead HP0 hero from earlier failed legacy revival. Canonical alive/full-health fixture passes the unchanged potion assertions and consumes one bottle. Both complete legacy runs still fail; no claim all other failures are explained or repaired. No candidate source was written."
+}

@@ -115,3 +115,10 @@ Independent JS/fixture review: no actionable findings. Syntax/whitespace checks 
 ![Supplemental local test report, not gameplay or staging](docs/AUDIT-ECONOMY-20261113/E72-DURABILITY.png)
 
 Carry the additional test file and image/documentation when transferring verification artifacts. No extra schema, flag, code cherry-pick or production dependency is introduced. E09/native producer/team/reward-chain/legacy/combined-candidate gates above remain OPEN.
+
+
+## Integration diagnosis follow-up: chuanhoa full-health potion case
+
+Read-only final candidate HEAD620eb97a4b53c7d531db9f73e5ea92085bb3a0f5 plus WIP, backend256-file digest d7b9fd6215a5d084eaf94607d982abb2738ef47fe52f849f9b86aa82fa4aa3d1 unchanged before/after. Original potion case inherits dead=true/HP0 from prior failed legacy revival and retains the bottle. Seeding only the copied fixture to canonical alive/full HP makes its unchanged potion assertions PASS and consumes exactly1. Both full chuanhoa subprocesses still exit1; this does NOT fix/close other failures, E09, native parity or release gates.
+
+Diagnostic tool: tools/audit/diagnose-chuanhoa-drink.mjs (read-only candidate, exclusive temporary file only in our worktree, guarded cleanup). Evidence/recommendations: docs/AUDIT-ECONOMY-20261113/E72-INTEGRATION-DRINK-DIAGNOSTIC.md, E72-CHUANHOA-DIAGNOSTIC.json and E72-CHUANHOA-DIAGNOSTIC.png. Independent JS/fixture review approved, syntax/whitespace PASS. Do not count these2diagnostic runs as a GREEN suite. New tool is additional verification tooling; backend/src and src/game remain identical to fc7d92d. Sole owner should isolate fixture preconditions and audit legacy revive case against the signed revive contract before rerunning related failures. No candidate/game source written, no deployment/new economy phase.
