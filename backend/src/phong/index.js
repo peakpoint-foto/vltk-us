@@ -8,6 +8,7 @@ import { QUAI_CHUNG } from "./quai-chung.js";
 import { SAN_NHIM } from "./san-nhim.js";
 import { QUAI_CANH } from "./quai-canh.js";
 import { PHONG_HOA } from "./phonghoa.js";
+import PH_DATA from '../phong-hoa.json';
 import { dongWs } from "../wslimit.js";
 import { quaNhanh } from "../msgrate.js";
 import { groundDB, cleanupExpiredGround } from "../dat-ben.js";
@@ -46,9 +47,9 @@ export class Phong {
       return result?json(result):json({loi:'Snapshot hiện diện không hợp lệ'},400);
     }
     await loadQc(this);
-    await PHONG_HOA.nap(this);   // nạp trận Phong Hỏa (DO có thể bị reset)
     if (url.pathname.endsWith("/nhip")) {
       const body = await request.json().catch(() => ({}));
+      if((body.zone|0)===Number(PH_DATA.bai))await PHONG_HOA.nap(this);
       if((body.zone|0)===53)await migrateMcv(this);
       const ten = String(body.ten || "");
       // Source/receipt processing runs before the character CAS. Only the
@@ -121,10 +122,12 @@ export class Phong {
       const uid = Number(request.headers.get('X-Uid')) || 0;
       const wsId = request.headers.get('X-Ws-Id') || '';
       if (!(await phienWsHopLe(request, this.env, uid, wsId, true))) return json({ ma: 'het-phien' }, 401);
+      const roomZone = Number(url.searchParams.get("zone") || 0);
+      if(roomZone===Number(PH_DATA.bai))await PHONG_HOA.nap(this);
       const { 0: client, 1: server } = new WebSocketPair();
       server.accept();
       // danh tính do Worker xác thực bằng cookie phiên (index.js) — không tin tên client tự khai
-      const sock = { ws: server, ten: "", o: 0, zone: 0, roomZone: Number(url.searchParams.get("zone") || 0), phong: null,
+      const sock = { ws: server, ten: "", o: 0, zone: 0, roomZone, phong: null,
                      uid: Number(request.headers.get("X-Uid")) || 0, tk: request.headers.get("X-Tk") || "",
                      wsId: request.headers.get("X-Ws-Id") || "" };
       this.socks.add(sock);
