@@ -1,0 +1,38 @@
+✔ crawl validates real DOM metadata, sitemap, internal links and fragments without following private/external URLs (15.1932ms)
+✔ crawl catches canonical pagination errors, missing fragment, broken links and invalid structured data (6.4725ms)
+✔ network errors and bounded traversal cannot produce a complete green report (5.6777ms)
+✔ sitemap cannot hide an external or private URL and redirect loops are rejected (2.8397ms)
+✔ staging noindex is required while production indexed pages must remain indexable (11.081ms)
+✔ JSON literals are not accepted as structured page metadata (3.2275ms)
+✖ dependency startup failure replaces old green CLI evidence without making HTTP requests (41.9126ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 469.3275
+
+✖ failing tests:
+
+test at portal\test\seo-crawl.test.mjs:46:1
+✖ dependency startup failure replaces old green CLI evidence without making HTTP requests (41.9126ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/seo-crawl.test.mjs:48:347)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -2,8 +2,13 @@ import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,dirname,basename} from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {crawlPortal,parseSeoDocument} from '../../tools/wiki/seo-crawl.mjs';
-const {chromium}=await import(pathToFileURL(resolve('_round2_lab/node_modules/playwright/index.mjs')).href);
+const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE||'_round2_lab/node_modules/playwright/index.mjs')).href);
 const browser=await chromium.launch({headless:true}),page=await browser.newPage();await page.route('**/*',r=>r.abort());after(()=>browser.close());
 const parse=(text,mime)=>page.evaluate(parseSeoDocument,{text,mime});
 const origin='https://audit.test';
@@ -37,4 +42,9 @@ test('staging noindex is required while production indexed pages must remain ind
 test('JSON literals are not accepted as structured page metadata',async()=>{
   const f=fixture({'/wiki/':html('Wiki','/wiki/','','<script type="application/ld+json">42</script>')});
   assert.ok((await crawlPortal({origin,parse,fetcher:f.fetcher})).issues.some(i=>i.kind==='jsonld'));
+});
+test('dependency startup failure replaces old green CLI evidence without making HTTP requests',()=>{
+  const root=mkdtempSync(join(tmpdir(),'portal-seo-')),folder=join(root,'docs/portal-wiki/evidence'),file=join(folder,'seo-production-final.json');
+  try{mkdirSync(folder,{recursive:true});writeFileSync(file,JSON.stringify({ok:true,complete:true}));const child=spawnSync(process.execPath,[fileURLToPath(new URL('../../tools/wiki/check-seo.mjs',import.meta.url)),'production'],{cwd:root,encoding:'utf8'});assert.notEqual(child.status,0);const result=JSON.parse(readFileSync(file,'utf8'));assert.equal(result.ok,false);assert.equal(result.complete,false);assert.ok(result.issues.some(i=>i.kind==='runner-failed'));}
+  finally{const checked=realpathSync(root);if(dirname(checked)!==realpathSync(tmpdir())||!basename(checked).startsWith('portal-seo-'))throw Error('Unsafe test cleanup');rmSync(checked,{recursive:true,force:true});}
 });
