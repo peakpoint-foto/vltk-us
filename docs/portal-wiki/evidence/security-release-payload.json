@@ -232,5 +232,7 @@
       "sha256": "bd11c5508cf4ff300fb02f9780685b7b3339324faf1a19c8de95f1fbd935a489"
     }
   ],
-  "reviewedChanges": "Request validation, logout transport/selector and read-only staging profile"
+  "reviewedChanges": "Request validation, logout transport/selector and read-only staging profile",
+  "stagingVersion": "4a5c9718-c619-4cd1-9599-d2fb7dde2c8a",
+  "productionVersion": "c72968c6-3f34-46cf-9f57-c8538baffdf0"
 }

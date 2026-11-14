@@ -1,0 +1,48 @@
+{
+  "staging": {
+    "before": {
+      "users": 19,
+      "characters": 3,
+      "posts": 69,
+      "published": 1
+    },
+    "ownedActor": {
+      "admin": 0,
+      "editor": 0,
+      "locked": 1,
+      "owned_characters": 0
+    },
+    "after": {
+      "users": 19,
+      "characters": 3,
+      "posts": 70,
+      "published": 1
+    },
+    "auditPasswordOrCookie": false,
+    "starterDraftHeadsUnchanged": 8,
+    "auditRowsChecked": 4
+  },
+  "production": {
+    "before": {
+      "users": 8,
+      "characters": 4,
+      "posts": 24,
+      "published": 18
+    },
+    "ownedActor": {
+      "admin": 0,
+      "editor": 0,
+      "locked": 1,
+      "owned_characters": 0
+    },
+    "after": {
+      "users": 8,
+      "characters": 4,
+      "posts": 24,
+      "published": 18
+    },
+    "auditPasswordOrCookie": false,
+    "starterDraftHeadsUnchanged": 8,
+    "auditRowsChecked": 1
+  }
+}

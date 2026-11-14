@@ -22,4 +22,10 @@ Trình duyệt thật đạt24 tình huống: Origin, MIME, body, type/URL/quy�
 
 Đã rollback Worker staging về a66e0fb1 rồi phục hồi4a5c9718 ở100% traffic. Wiki trả200 trong rollback, toàn bộ revision head/token và tổng lịch sử D1 trước/sau không đổi. Không rollback schema; tài khoản kiểm thử khóa trước diễn tập. Đây là diễn tập Worker staging, không phải khôi phục DB production.
 
-Production chưa deploy tại checkpoint staging này. Có backup private mới với hash evidence, không có migration mới, không xuất bản tám draft. Mục tiêu tổng thể vẫn gồm cache/SEO, mở rộng wiki, adapter game, accessibility, hiệu năng và nghiệm thu vận hành tiếp.
+## Production đã triển khai
+
+Production version `c72968c6-3f34-46cf-9f57-c8538baffdf0`, cùng artifact runtime581a7d9; commit kiểm staging/rollback b40ae5d.21 kiểm tra trang/API/hash và8 kiểm tra request/phiên trên production đều đạt. Cookie cũ sau đăng xuất trả401. main.js/net.js có thay đổi có chủ đích cho đăng xuất; không gọi chúng là không đổi so với phase trước.
+
+Production vẫn8 tài khoản,4 nhân vật,24 bài và18 published;8 revision đầu cẩm nang vẫn draft. Staging thêm đúng1 bài fixture100000 ký tự, không thêm tài khoản/nhân vật, không thêm bài published. Tài khoản vận hành cả hai môi trường đã khóa, admin0/editor0, không nhân vật. Audit ghi từ17:00UTC ngày14/11 được quét với mật khẩu tài khoản vận hành và chuỗi cookie; không có kết quả. Kiểm local bổ sung xác nhận audit không chứa plaintext request; không suy diễn thành kiểm mọi log trên Cloudflare.
+
+Có backup private mới với hash evidence, không có migration mới, không xuất bản tám draft. Mục tiêu tổng thể vẫn gồm cache/SEO, mở rộng wiki, adapter game, accessibility, hiệu năng và nghiệm thu vận hành tiếp. Phase này hoàn tất trong phạm vi request/CMS/upload/đăng xuất đã kiểm; không phải chứng nhận bảo mật toàn hệ thống game.

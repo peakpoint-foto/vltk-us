@@ -53,3 +53,9 @@ Tiếp theo: đưa tám bài draft vào workflow thật, rà phân loại bài h
 Tám bài đã review với18 nguồn, nhập nháp cả staging/production bằng quyền editor tạm thời; nhập lại skip8. Hai URL cũ/id2,id3 giữ public và author3; sáu bài mới chưa public. Production24 bài, vẫn18 published; thêm một tài khoản vận hành đã khóa/thu hồi quyền, không tạo nhân vật. Worker hiện51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5. Nhãn xem trước bị CSS cũ ẩn đã được sửa, kiểm thấy rõ trên16 preview;61 test đạt và20 kiểm tra production đạt. Chi tiết: `content-release-2026-11-14.md`. Những dòng “chưa nhập tám guide” ở checkpoint trước đã hoàn tất cho trạng thái draft; chưa xuất bản.
 
 Bước tiếp: E2b audit Origin/body/upload/quyền/audit; C2 cache/SEO; mở rộng wiki theo nguồn, E2E game dùng adapter chung, accessibility/hiệu năng và F. Mục tiêu tổng thể vẫn đang thực hiện, không thu hẹp còn phần đã phát hành.
+
+## Phase E2b đã triển khai
+
+Runtime581a7d9, nghiệm thu staging/rollback b40ae5d; production versionc72968c6-3f34-46cf-9f57-c8538baffdf0.82/82 test artifact,24 tình huống browser staging,21 smoke và8 probe request/phiên ở mỗi môi trường đạt. Origin/MIME/body/type/quyền/error được siết; sửa đăng xuất game để thu hồi phiên thật, lỗi mạng/bảo trì có thử lại, cookie cũ bị từ chối. Đã rollback/khôi phục Worker staging mà revision head/lịch sử không đổi. Production giữ8 users/4 characters/24 posts/18 published và8 draft, không migration. Hai tài khoản vận hành đã khóa/thu hồi quyền. Chi tiết `security-release-2026-11-15.md` và evidence liên quan.
+
+Làm việc tiếp trên nhánh cô lập `codex/portal-security`; checkout gốc và main.js đang làm song song được giữ nguyên. Gói deploy giữ game đang chạy, chỉ main/net/helper thay đổi cho đăng xuất. Tiếp theo C2 cache/SEO, dữ liệu wiki và E2E adapter chung, accessibility/hiệu năng và nghiệm thu F còn lại; mục tiêu đầy đủ vẫn active.
