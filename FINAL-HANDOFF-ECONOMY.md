@@ -102,3 +102,16 @@ Dã Tẩu còn native pickup/team/map producers, task151/task747 producer mappin
 Các gate chung còn: legacy reconciliation, candidate Group2/3, chính sách native đầy đủ của activity/room, full browser gameplay, load/soak, staging/edge verification và balance. E72 không chứng nhận game online hoàn hảo.
 
 Bước tiếp cho coordinator trong thời gian chốt: (1) khóa đúng candidate GREEN và shared blob; (2) đối chiếu dependency/schema/reader trước tích hợp; (3) chạy focused tests trên candidate thay đổi; (4) giữ toàn bộ gate trên ở trạng thái mở và không quảng bá production-ready; (5) chỉ thực hiện staging khi sole owner đã chốt quy trình. Không làm thêm phase trong nhánh economy để tránh trộn vào bản bàn giao.
+
+
+## E72 supplemental disk-restart verification (14/11/2026)
+
+Test-only reviewed checkpoint **fa14ecae71bde6bc1c797fe4747fd38c87b3e76d** adds `backend/test/datau-durability.mjs`. Production/game source remains byte-identical to GREEN **fc7d92dcc0a8df0201855737e745f831da343293**; no new economy phase, deployment or E09 change. The earlier431 checks remain their recorded evidence; this focused addition does not claim a fresh rerun of all431.
+
+Command: `node backend/test/datau-durability.mjs` — **12PASS,0FAIL** against the bundled production HTTP/auth Worker and disk-persisted actual local workerd D1. The fixture disposes/recreates Miniflare over the same resourcePersistencePath. It verifies pending CID/native contract/quote durability, consumption and one history after restart, exact financial replay without any row/revision change, changed-intent rejection, receipt-retirement rejection, cancellation replay, replacement CID at ver0/ver7, history-ABORT rollback across restart, successful retry after removing the fixture failure and harmless replay after another restart. The HTTP500 log `isolated durability history failure` is the intentional injected failure expected by the rollback assertion, not an unhandled test failure.
+
+Independent JS/fixture review: no actionable findings. Syntax/whitespace checks passed. The fixture cleaned only its own checked `.audit-state/e72-durability-*` directory and left no active runtime handle. All final source differences from fc7d92d under backend/src, src/game and tools/audit are empty.
+
+![Supplemental local test report, not gameplay or staging](docs/AUDIT-ECONOMY-20261113/E72-DURABILITY.png)
+
+Carry the additional test file and image/documentation when transferring verification artifacts. No extra schema, flag, code cherry-pick or production dependency is introduced. E09/native producer/team/reward-chain/legacy/combined-candidate gates above remain OPEN.

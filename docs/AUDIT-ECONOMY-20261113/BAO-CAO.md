@@ -378,3 +378,6 @@ Reviewed GREEN **fc7d92dcc0a8df0201855737e745f831da343293**, branch audit/online
 Handoff: [PHASE-E72-DATAU-NATIVE-COMPLETION.md](PHASE-E72-DATAU-NATIVE-COMPLETION.md). Evidence: [E72-REPORT.png](E72-REPORT.png), [E72-BROWSER.png](E72-BROWSER.png), [current-e72-verification.log](current-e72-verification.log). Coordinator owns one combined staging order: schema -> reader -> resource -> authority -> death -> recipient -> reward -> outbox.
 
 Still OPEN: native pickup/team/map and task151/747 producers, full native reward/chain/selection/expiry policy, unsupported equipment variants, legacy migration and combined candidate. E09 still yields195EXP+118gold without actor/hit in zone19. Goal remains active; do not interpret this phase as complete online gameplay/native parity.
+
+
+E72 supplemental verification: test-only fa14ecae71bde6bc1c797fe4747fd38c87b3e76d,12PASS across authenticated Worker/D1 disk restarts. Game source stays fc7d92dcc0a8df0201855737e745f831da343293, no deploy/new phase. See FINAL-HANDOFF-ECONOMY.md addendum and E72-DURABILITY.png. Earlier431 results were not redundantly rerun; open gates unchanged.
