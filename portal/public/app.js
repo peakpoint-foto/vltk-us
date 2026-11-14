@@ -3,6 +3,8 @@ const toast = message => {
   node.textContent = message; node.classList.add('on');
   setTimeout(() => node.classList.remove('on'), 4000);
 };
+const cmsRoot=document.querySelector('[data-cms-script]');
+if(cmsRoot)import(cmsRoot.dataset.cmsScript).catch(()=>{document.querySelector('[data-cms-loading]').textContent='Không tải được công cụ biên tập. Vui lòng tải lại trang.';});
 async function api(path, body) {
   const response = await fetch(path, {method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
   const result = await response.json();
@@ -228,7 +230,10 @@ for(const button of newsFilters) button.addEventListener('click',async()=>{
   status.textContent = 'Đang tải bài viết…';
   container.setAttribute('aria-busy', 'true');
   try {
-    const {data}=await api('/api/portal/posts'+(button.dataset.filter==='all'?'':'?type='+button.dataset.filter));
+    const params=new URLSearchParams();
+    if(button.dataset.filter!=='all')params.set('type',button.dataset.filter);
+    if(container.hasAttribute('data-news-only'))params.set('feed','news');
+    const {data}=await api('/api/portal/posts'+(params.size?'?'+params:''));
     if (request !== newsRequest) return;
     newsFilters.forEach(filter => {
       filter.classList.toggle('active', filter === button);

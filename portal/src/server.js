@@ -1,5 +1,13 @@
 import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuHoiPhien } from '../../backend/src/util.js';
 import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd } from './view.js';
+import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
+import {readSchedule} from '../../backend/src/wiki/public-schedule.js';
+import {cmsEnabled,contentRole,requireContent} from './cms-policy.js';
+import {cmsApi} from './cms-api.js';
+import {readEditable} from './cms-revisions.js';
+import {cmsPage,revisionPreview,cmsOperationsPage} from './cms-view.js';
+import {inspectRaster,readImageForm} from './image-upload.js';
+import {listPostPage} from './cms-list.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
 const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -30,15 +38,14 @@ function validatePost(body) {
   const published = new Date(post.published_at);
   if (Number.isNaN(published.getTime())) throw Object.assign(new Error('Lịch đăng chưa hợp lệ'), { status: 400 });
   post.published_at = published.toISOString().slice(0,19).replace('T',' ');
+  for(const key of ['starts_at','ends_at']){
+    post[key]='';
+    if(body[key]){const date=new Date(body[key]);if(Number.isNaN(date.getTime()))throw Object.assign(new Error('Thời gian sự kiện chưa hợp lệ'),{status:400});post[key]=date.toISOString();}
+  }
+  if(!!post.starts_at!==!!post.ends_at||post.starts_at&&post.ends_at<=post.starts_at)throw Object.assign(new Error('Cần đủ thời gian bắt đầu và kết thúc hợp lệ'),{status:400});
   return post;
 }
 
-function imageKind(bytes) {
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { type: 'image/png', ext: 'png' };
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { type: 'image/jpeg', ext: 'jpg' };
-  if (bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return { type: 'image/webp', ext: 'webp' };
-  return null;
-}
 
 function postImage(post, origin) {
   const custom = safeUrl(post.og_image || '') || safeUrl(post.image || '');
@@ -63,6 +70,9 @@ export async function authRateLimit(request, env) {
 export async function portal(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const wikiApi=path.startsWith('/api/portal/wiki/')||path==='/api/portal/activities';
+  const wikiPage=path==='/wiki'||path.startsWith('/wiki/');
+  if(wikiApi)return wikiRoute(request,env,ctx);
   if (pageRoutes.has(path + '/') && path !== '/') return redirect(path + '/' + url.search);
   if (path.startsWith('/portal/') && !/^\/portal\/public\/(?:[a-z0-9.-]+|reference\/(?:[A-Za-z0-9-]+\.(?:webp|png|svg)|ns\/[A-Za-z0-9-]+\.(?:webp|json))|characters\/skill-effects\/[a-z0-9-]+\.(?:png|webp))$/.test(path)) return new Response('Not found', { status: 404 });
   const portalApi = path.startsWith('/api/portal/');
@@ -78,7 +88,8 @@ export async function portal(request, env, ctx) {
   let cacheKey = null;
   if (cacheable && typeof caches !== 'undefined' && caches.default) {
     try {
-      cacheKey = new Request(url.origin + path, { method: 'GET' });
+      const variant=[...(wikiEnabled(env)?['portal-wiki=1']:[]),...(env.PORTAL_V2_ENABLED==='1'?['portal-v2=1']:[])].join('&');
+      cacheKey = new Request(url.origin + path + (variant?'?'+variant:''), { method: 'GET' });
       const hit = await caches.default.match(cacheKey);
       if (hit) return hit;
     } catch { cacheKey = null; }
@@ -104,27 +115,43 @@ export async function portal(request, env, ctx) {
     if (path === '/sitemap.xml') {
       const posts = await env.DB.prepare(`SELECT type,slug,updated_at FROM portal_posts WHERE ${PUBLIC_POST}`).all();
       const urls = ['/', '/tin-tuc/', '/su-kien/', '/huong-dan/'].map(p => ({ loc: p, lastmod: '' }))
-        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: p.updated_at.replace(' ', 'T') + 'Z' })));
+        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: p.updated_at.replace(' ', 'T') + 'Z' })))
+        .concat(wikiEnabled(env)?[{loc:'/wiki/',lastmod:''},...wikiUrls()]:[]);
       return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>`<url><loc>${esc(url.origin+u.loc)}</loc>${u.lastmod?`<lastmod>${esc(u.lastmod)}</lastmod>`:''}</url>`).join('')+'</urlset>', {headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=1800'}});
     }
     const settingsPromise = portalApi ? null : settingsFor(env);
     const homePromise = path === '/' && !portalApi
-      ? env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST} ORDER BY published_at DESC,id DESC LIMIT 5`).all()
+      ? env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${env.PORTAL_V2_ENABLED==='1'?" AND type IN ('news','event')":''} ORDER BY published_at DESC,id DESC LIMIT 5`).all()
       : null;
     let user = await nguoiDung(request, env);
     if (user) {
       const lock = await env.DB.prepare('SELECT den FROM khoa_tk WHERE user_id=?').bind(user.id).first();
       if (lock && (!lock.den || String(lock.den)>new Date().toISOString().slice(0,19).replace('T',' '))) user=null;
+      if(user&&cmsEnabled(env))user.cmsRole=await contentRole(env,user);
     }
     if (portalApi) return await api(request, env, url, user);
     const [settings, homeFeed] = await Promise.all([settingsPromise, homePromise]);
-    const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,...meta});
-    if (path === '/') return withCache(render(BRAND, home(settings, homeFeed.results), 200, '', { jsonld: siteLd(settings, url.origin) }));
+    const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,wikiEnabled:wikiEnabled(env),...meta});
+    if(wikiPage)return wikiRoute(request,env,ctx,render);
+    if (path === '/') {
+      const v2=env.PORTAL_V2_ENABLED==='1';
+      const schedule=v2?await readSchedule(env):null;
+      return withCache(render(BRAND, home(settings, homeFeed.results,{v2,wikiEnabled:wikiEnabled(env),schedule}), 200, '', { jsonld: siteLd(settings, url.origin) }));
+    }
     if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');
-    if (path === '/admin/') {
+    if (path === '/admin/' || path === '/admin/operations/') {
       if (!user) return redirect('/dang-nhap/');
+      if(cmsEnabled(env)&&path==='/admin/'){
+        const role=await requireContent(env,user);
+        const page=await listPostPage(env,{page:Number(url.searchParams.get('page')??1),q:url.searchParams.get('q')||''});
+        return render('Biên tập nội dung',cmsPage(page.items,role,page),200,'',{noindex:true});
+      }
       if (!user.admin) return render('Không có quyền', '<section class="page"><h1>Bạn chưa có quyền quản trị.</h1><a href="/">Về trang chủ</a></section>',403);
+      if(cmsEnabled(env)&&path==='/admin/operations/'){
+        const users=await env.DB.prepare('SELECT id,ten,admin FROM users ORDER BY id DESC LIMIT 50').all();
+        return render('Cấu hình',cmsOperationsPage(settings,users.results),200,'',{noindex:true});
+      }
       const [posts,users] = await Promise.all([
         env.DB.prepare('SELECT * FROM portal_posts ORDER BY updated_at DESC LIMIT 200').all(),
         env.DB.prepare('SELECT id,ten,admin,tao_luc FROM users ORDER BY id DESC LIMIT 50').all(),
@@ -133,6 +160,11 @@ export async function portal(request, env, ctx) {
     }
     if (path.startsWith('/admin/preview/')) {
       if (!user) return redirect('/dang-nhap/');
+      if(cmsEnabled(env)){
+        await requireContent(env,user);
+        const current=await readEditable(env,Number(path.slice('/admin/preview/'.length).replace(/\/$/,'')));
+        return render(current.post.title,revisionPreview(current.post,current.revision),200,'',{noindex:true});
+      }
       if (!user.admin) return render('Không có quyền', '<section class="page"><h1>Bạn chưa có quyền quản trị.</h1></section>',403);
       const id = Number(path.slice('/admin/preview/'.length).replace(/\/$/,''));
       const post = Number.isInteger(id) && id > 0 ? await env.DB.prepare('SELECT * FROM portal_posts WHERE id=?').bind(id).first() : null;
@@ -171,8 +203,9 @@ export async function portal(request, env, ctx) {
       return render('Không tìm thấy trang', '<section class="page"><h1>Không tìm thấy trang</h1><p>Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p><p><a class="outline-button" href="/">Về trang chủ</a></p></section>', 404, 'Đường dẫn không tồn tại.');
     }
   } catch (e) {
-    console.error('Portal request failed', e.message);
-    return portalApi ? loi(e.status||500,e.status?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response('Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    if(!e.status)console.error('Portal request failed', e.message);
+    const status=Number.isInteger(e.status)&&e.status>=400&&e.status<500?e.status:503;
+    return portalApi ? loi(e.status||500,e.status?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response(status<500?e.message:'Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
   }
   return null;
 }
@@ -182,7 +215,8 @@ async function api(request, env, url, user) {
   if (path === '/api/portal/posts' && request.method === 'GET') {
     const type = url.searchParams.get('type');
     const filter = type && TYPES[type] ? ' AND type=?' : '';
-    const query = env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${filter} ORDER BY published_at DESC,id DESC LIMIT 8`);
+    const newsOnly=url.searchParams.get('feed')==='news'?" AND type IN ('news','event')":'';
+    const query = env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${filter}${newsOnly} ORDER BY published_at DESC,id DESC LIMIT 8`);
     return json({data:(await (filter?query.bind(type):query).all()).results},200,{'Cache-Control':'public, max-age=30, s-maxage=60'});
   }
   if (!user) return loi(401,'Chưa đăng nhập');
@@ -206,16 +240,21 @@ async function api(request, env, url, user) {
     await audit(env,user,'password.changed',user.id);
     return json({ok:true},200,{'Set-Cookie':docCookie(cookie)});
   }
-  if (!user.admin) return loi(403,'Bạn chưa có quyền quản trị');
+  if(cmsEnabled(env)&&path.startsWith('/api/portal/admin/')){
+    const result=await cmsApi(request,env,url,user,{readBody,validatePost});
+    if(result)return result;
+  }
+  const editorUpload=cmsEnabled(env)&&path==='/api/portal/admin/upload'&&(await contentRole(env,user))==='editor';
+  if (!user.admin&&!editorUpload) return loi(403,'Bạn chưa có quyền quản trị');
   if (path === '/api/portal/admin/upload' && request.method === 'POST') {
     if (!env.MEDIA) return loi(503, 'Kho ảnh chưa được cấu hình');
-    const form = await request.formData().catch(() => null);
+    const form = await readImageForm(request);
     const file = form?.get('file');
     if (!file || typeof file === 'string') return loi(400, 'Thiếu tệp ảnh');
     if (file.size > 8 * 1024 * 1024) return loi(413, 'Ảnh tối đa 8 MB');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const kind = imageKind(bytes);
-    if (!kind) return loi(415, 'Chỉ nhận ảnh WebP, PNG hoặc JPEG');
+    const kind = inspectRaster(bytes);
+    if (!kind) return loi(415, 'Chỉ nhận ảnh tĩnh WebP, PNG hoặc JPEG hợp lệ, tối đa 4096 px mỗi chiều và 16 triệu điểm ảnh');
     const key = `posts/${new Date().toISOString().slice(0,7)}/${crypto.randomUUID().replace(/-/g,'').slice(0,16)}.${kind.ext}`;
     await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: kind.type, cacheControl: 'public, max-age=31536000, immutable' } });
     await audit(env, user, 'media.uploaded', key);

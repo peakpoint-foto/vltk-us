@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Võ Lâm Idle</title>
+<link rel="stylesheet" href="src/game/fonts.css">
+<link rel="stylesheet" href="src/game/game.css">
+<link rel="stylesheet" href="src/game/hud-pc.css">
+<link rel="stylesheet" href="src/game/dn-jx.css">
+<link rel="stylesheet" href="src/game/entry.css">
+<link rel="preload" as="image" href="assets/ui/entry-redesign/login-gate.webp"><!-- ảnh nền màn đăng nhập: tải ngay lúc mở trang, khỏi hiện trễ -->
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- đang tải -->
+<section id="s-load" class="screen on"><div class="box"><h1>Võ Lâm Idle</h1><p id="load-msg">Đang tải…</p><button id="load-lai" class="main" style="display:none;margin-top:10px">Tải lại</button></div></section>
+
+<!-- đăng nhập máy chủ chung (chay-game.js + may-chu/; tài khoản do quản trị tạo: Tao_Tai_Khoan.bat) -->
+<section id="s-login" class="screen">
+  <form class="lg-win entry-frame" id="lg-form">
+    <h1 class="entry-title">Đăng nhập</h1>
+    <div class="lg-sv" id="lg-sv"></div>
+    <label for="lg-name">Tên tài khoản</label>
+    <input class="lg-in" id="lg-name" name="username" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false">
+    <label for="lg-pass">Mật khẩu</label>
+    <input class="lg-in" id="lg-pass" name="password" type="password" autocomplete="current-password" maxlength="64">
+    <label class="lg-remember"><input type="checkbox" id="lg-remember"> Nhớ tên tài khoản trên thiết bị này</label>
+    <div class="lg-err" id="lg-err" role="status"></div>
+    <button class="entry-btn primary" type="submit" id="lg-ok">Đăng nhập</button>
+    <button class="entry-btn" type="button" id="lg-huy">Xóa thông tin đã nhập</button>
+    <p class="lg-note">Chưa có tài khoản? Nhờ quản trị máy chủ tạo cho.</p>
+  </form>
+</section>
+
+<!-- chọn nhân vật (mô phỏng màn chọn nhân vật của bản 2, js/csel.js) -->
+<section id="s-select" class="screen csel">
+  <div class="cs-top"><h1>Chọn Nhân Vật</h1><div class="cs-sub">Hùng Bá Thiên Hạ · Sơn Hà Xã Tắc</div></div>
+  <div class="cs-row" id="cs-row"></div>
+  <div class="cs-panel entry-frame" id="cs-panel"></div>
+</section>
+
+<section id="s-server" class="screen" aria-labelledby="sv-title">
+  <div class="sv-win entry-frame">
+    <h1 id="sv-title" class="entry-title">Chọn máy chủ</h1>
+    <div class="sv-body">
+      <div id="servers" class="sv-list" role="group" aria-label="Máy chủ"></div>
+      <div class="sv-info" aria-live="polite">
+        <strong id="sv-nm"></strong>
+        <p id="sv-d"></p>
+      </div>
+    </div>
+    <div class="sv-actions">
+      <button class="entry-btn" type="button" id="sv-back">Quay lại</button>
+      <button class="entry-btn primary" type="button" id="sv-ok">Tiếp tục</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-create" class="screen cc" aria-labelledby="cc-title">
+  <header class="cc-top">
+    <h1 class="entry-title" id="cc-title">Tạo nhân vật</h1>
+    <div class="cc-ver" id="cc-ver"></div>
+  </header>
+  <div class="cc-mid" role="group" aria-label="Giới tính nhân vật">
+    <button type="button" class="cc-char" data-sx="m" aria-pressed="true"><span class="cc-vp" aria-hidden="true"><i></i></span><span class="cc-tag entry-btn">Nam nhân</span></button>
+    <button type="button" class="cc-char" data-sx="f" aria-pressed="false"><span class="cc-vp" aria-hidden="true"><i></i></span><span class="cc-tag entry-btn">Nữ hiệp</span></button>
+  </div>
+  <div class="cc-bot entry-frame">
+    <div id="cc-series" role="group" aria-label="Ngũ hành"></div>
+    <div class="cc-desc" aria-live="polite"><div id="cc-detail"></div><div class="cc-warn" id="cc-warn"></div></div>
+    <div class="cc-bar">
+      <label class="cc-name" for="cc-name">Tên nhân vật
+        <input id="cc-name" maxlength="14" autocomplete="off" placeholder="2–14 ký tự">
+      </label>
+      <button class="entry-btn" type="button" id="cc-cancel">Quay lại</button>
+      <button class="entry-btn primary" type="button" id="cc-ok">Tạo nhân vật</button>
+    </div>
+    <div class="cc-err" id="cc-err" role="status"></div>
+  </div>
+</section>
+
+<!-- trong game: giao diện giống client PC, src/game/hud.js dựng vào đây -->
+<section id="hud" class="hud"></section>
+
+<script type="module" src="src/game/main.js"></script>
+<script type="module" src="src/game/svthoai.js"></script>
+</body>
+</html>
