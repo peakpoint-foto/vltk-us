@@ -1,17 +1,18 @@
-file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/pve-native-partner-exp.mjs:11
-test('growth stores rounded float32 but FISTP consumes live x87 sum',()=>{assert.deepEqual(nativePartnerGrowth(16777216,1,cw),{stored:16777216,integer:16777217});assert.deepEqual(nativePartnerGrowth(16777216,1,0x7f),{stored:16777216,integer:16777216});assert.deepEqual(nativePartnerGrowth(1,-2**-60,cw),{stored:1,integer:0});});
-                                                                                                                                                                                                                                                                                                   ^^^^
 
-SyntaxError: Unary operator used immediately before exponentiation expression. Parenthesis must be used to disambiguate operator precedence
-    at compileSourceTextModule (node:internal/modules/esm/utils:354:16)
-    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:91:18)
-    at #translate (node:internal/modules/esm/loader:451:20)
-    at afterLoad (node:internal/modules/esm/loader:507:29)
-    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:512:12)
-    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
-    at afterResolve (node:internal/modules/esm/loader:603:52)
-    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
-    at node:internal/modules/esm/loader:628:32
-    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\src\native-partner-exp.json' imported from E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\pve-native-partner-exp.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at nextResolve (node:internal/modules/esm/hooks:769:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:265:30)
+    at MessagePort.handleMessage (node:internal/modules/esm/worker:251:24)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/native-partner-exp.json'
+}
 
 Node.js v25.9.0
