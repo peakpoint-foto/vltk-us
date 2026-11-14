@@ -327,3 +327,8 @@ Từ backend/test: `node --import ./register.mjs durable-ground.mjs` và `node -
 ## E63: Fuyuan replacement-character identity repair
 
 Confirmed same-version slot replacement overwrites replacement assets and different-version retry applies old exchange to new CID. RED98ec0a3 4PASS2FAIL; GREEN44d4fb799ad3dbca816650cb43d9a4666150361a uses request CIDpin and atomic CID+CAS writer. Strict6,existingendpoint9,real localD1 5,online/login14:34checksPASS; independentreview approved. Handoff PHASE-E63-FUYUAN-IDENTITY.md and E63-REPORT.png include exact dependencies, integration order and rollback. No schema/flag/balance change, no sharedstaging deployment, no edge claim. E09 remains OPEN.
+
+
+## E64: Atomic reset points/history and character ownership
+
+REDa2853fc 3PASS11FAIL reproduced reset/travel replacement-CID writes, orphan/duplicated counts, ignoredcounter publication and missingfreshschema. GREENb94b329bc5a8b717f59d430bc502933134afe719 binds CID+CAS for all3writers and batches reset points/history/guards; declares missinghistorytable idempotently. Strict14,real localD1 13,Fuyuan6,online/login14:47checksPASS; source/runtime reviewsapproved. See PHASE-E64-RESET-ATOMIC.md/E64-REPORT.png for exactdependency hashes/schema/integrationorder/rollback. No deploy/edgeclaim; E09stillOPEN.
