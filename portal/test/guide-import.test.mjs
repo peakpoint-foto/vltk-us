@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateGuideBundle,planGuideImport,applyGuideImport,createCMSClient} from '../../tools/wiki/guide-import.mjs';
+import {validateGuideBundle,planGuideImport,applyGuideImport,createCMSClient,verifiedEntityKeys,readPublicState} from '../../tools/wiki/guide-import.mjs';
 
 const original=JSON.parse(readFileSync(new URL('../docs/cam-nang-v2.json',import.meta.url)));
 const options={entityKeys:new Set(['medicine:potion:1']),now:'2026-11-14T00:00:00Z'};
 const bundle=()=>structuredClone(original);
+test('import resolves verified entity links from the actual built catalog',()=>{
+  const catalog=JSON.parse(readFileSync(new URL('../../backend/src/wiki/catalog.generated.json',import.meta.url)));
+  const keys=verifiedEntityKeys(catalog);assert.ok(keys.has('medicine:potion:1'));assert.equal(keys.has('medicine:potion:16'),false);validateGuideBundle(bundle(),{entityKeys:keys});
+});
+test('guest verification rejects redirects and outage pages instead of accepting matching failures',async()=>{
+  for(const status of [301,302,403,500,503])await assert.rejects(readPublicState('https://public.test',['/sitemap.xml'],{fetcher:async()=>new Response('Unavailable',{status,headers:{Location:'/other'}})}),new RegExp(String(status)));
+  let calls=0;const result=await readPublicState('https://public.test',['/sitemap.xml','/huong-dan/new/'],{fetcher:async(url,init)=>{assert.equal(init.redirect,'manual');assert.equal(init.headers,undefined);if(++calls===1)throw Error('reset');return new Response('Public',{status:url.endsWith('/new/')?404:200});}});
+  assert.equal(calls,3);assert.equal(result[1].status,404);assert.match(result[0].sha256,/^[a-f0-9]{64}$/);
+});
 function fixture(rows=[]){
   const items=new Map(rows.map(row=>[row.id,structuredClone(row)])),writes=[];
   return {items,writes,find:async slug=>[...items.values()].find(row=>row.post.slug===slug)||null,
@@ -19,7 +28,7 @@ test('draft import preflights all eight guides and preserves existing public fie
   const client=fixture([old]),plan=await planGuideImport(bundle(),client,options);
   assert.equal(plan.length,8);assert.equal(client.writes.length,0);
   assert.equal(plan[0].action,'update');assert.equal(plan[0].body.id,2);assert.equal(plan[0].body.expectedRevision,0);
-  assert.equal(plan[0].body.image,old.post.image);assert.equal(plan[0].body.published_at,old.post.published_at);assert.equal(plan[0].body.seo_title,'Original SEO');assert.equal(plan[0].body.author_id,undefined);
+  assert.equal(plan[0].body.image,old.post.image);assert.equal(plan[0].body.published_at,'2026-11-01T00:00:00.000Z');assert.equal(plan[0].body.seo_title,'Original SEO');assert.equal(plan[0].body.author_id,undefined);
   assert.ok(plan.every(item=>item.body.status==='draft'));
   const result=await applyGuideImport(plan,client);assert.equal(result.length,8);assert.equal(client.items.get(2).publicStatus,'published');assert.equal(client.writes.length,8);
   const again=await planGuideImport(bundle(),client,options);assert.ok(again.every(item=>item.action==='skip'));
@@ -67,4 +76,20 @@ test('client paginates candidates and rejects HTTP errors or ambiguous slugs',as
   const client=createCMSClient('http://127.0.0.1:8793',{username:'actor',password:'private'},{fetcher});await client.login();assert.equal((await client.find('target')).id,2);
   mode='ambiguous';await assert.rejects(client.find('target'));
   mode='http';await assert.rejects(client.find('target'),e=>e.message.includes('403')&&!e.message.includes('Do not echo'));
+});
+test('real CMS API creates revisions while preserving the public article and author',async()=>{
+  const {DatabaseSync}=await import('node:sqlite'),{default:worker}=await import('../../backend/src/index.js'),{ky}=await import('../../backend/src/util.js');
+  const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+  db.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(2,'content_actor','unused','unused'),(3,'original_author','unused','unused'); INSERT INTO portal_roles(user_id,role) VALUES(2,'editor'); INSERT INTO portal_posts(type,title,slug,content,status,author_id) VALUES('guide','Legacy title','bat-dau-choi','Legacy public content','published',3)");
+  const old=db.prepare('SELECT * FROM portal_posts WHERE id=1').get();
+  const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});
+  const env={PORTAL_CMS_V2_ENABLED:'1',SESSION_KEY:'content-test-only',DB:{prepare:statement,batch:async queries=>{db.exec('BEGIN');try{const r=[];for(const q of queries)r.push(await q.run());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}}};
+  const signed=await ky(env,{u:2,t:Date.now()+60000,v:0});
+  const client=createCMSClient('http://127.0.0.1:8793',{username:'content_actor',password:'fixture'}, {fetcher:async(url,init)=>url.endsWith('/api/dang-nhap')?Response.json({ok:true},{headers:{'Set-Cookie':'phien='+signed+'; Secure'}}):worker.fetch(new Request(url,init),env)});
+  try{await client.login();const plan=await planGuideImport(bundle(),client,options);await applyGuideImport(plan,client);
+    assert.deepEqual(db.prepare('SELECT * FROM portal_posts WHERE id=1').get(),old);assert.equal(db.prepare('SELECT COUNT(*) n FROM portal_post_revisions').get().n,9);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM portal_posts WHERE status='published'").get().n,1);
+    assert.ok((await planGuideImport(bundle(),client,options)).every(x=>x.action==='skip'));
+    const baseline=JSON.parse(db.prepare('SELECT snapshot FROM portal_post_revisions WHERE post_id=1 AND revision=0').get().snapshot);assert.equal(baseline.content,'Legacy public content');
+  }finally{db.close();}
 });

@@ -1,0 +1,97 @@
+✔ browse beyond old 200 article limit without duplicate IDs (5.9871ms)
+✔ history exposes revisions older than 100 through pages (2.541ms)
+✔ query input is bounded and SQL wildcard characters remain literal (1.8574ms)
+✔ editor role does not grant game admin and only admin may assign roles (3.8328ms)
+✔ editor creates draft, cannot publish and stale edit is rejected (7.8602ms)
+✔ publish is atomic, draft edits never change public article, restore creates new draft (3.0868ms)
+✔ transaction failure rolls back snapshot, public projection and audit together (2.4333ms)
+✔ unknown entity, missing version and role revocation fail closed (0.8608ms)
+✔ first edit of a legacy article preserves original content and history is immutable (2.7276ms)
+✔ two writers with the same revision produce one success and one conflict (2.169ms)
+✔ editor sees content tools only and cannot reach game/account/role controls (30.9731ms)
+✔ old posts route enforces revision workflow and no cross-origin write (6.0163ms)
+✔ draft preview is private and publication requires admin (4.9097ms)
+✔ admin hides atomically; old save cannot bypass CAS; preview remains private (5.6296ms)
+✔ migration copies match and old code can read the additive schema (0.4548ms)
+✔ old CMS renderer still reads the upgraded schema when the rollout flag is off (14.5627ms)
+✔ additive migration preserves existing article data and populates safe defaults (5.3122ms)
+✔ import resolves verified entity links from the actual built catalog (2.973ms)
+✔ guest verification rejects redirects and outage pages instead of accepting matching failures (33.798ms)
+✔ draft import preflights all eight guides and preserves existing public fields (3.9886ms)
+✔ manual drafts, wrong article types and invalid bundles stop before writes (3.6702ms)
+✔ import stops on concurrent edits and refuses a publish action (1.8295ms)
+✔ CMS client restricts origin, keeps cookies local and never retries mutations (3.0841ms)
+✔ client paginates candidates and rejects HTTP errors or ambiguous slugs (2.8438ms)
+✔ real CMS API creates revisions while preserving the public article and author (351.3532ms)
+✔ homepage balances newcomers and returning players before character gallery (2.4015ms)
+✔ wiki links disappear when disabled; unverified schedules never look configured (0.5269ms)
+✔ content escapes user input and old homepage remains selectable (1.3337ms)
+✔ news section does not present guides as announcements; schedules are ordered (26.4176ms)
+✔ accept real PNG, JPEG and WebP and extract bounded dimensions (2.8699ms)
+✔ upload reader bounds streamed bodies even without Content-Length (31.055ms)
+✔ reject spoofed, truncated, animated and oversized containers without decoding pixels (0.6418ms)
+PASS SSR homepage and brand
+PASS play route keeps root asset base
+PASS source files cannot be requested
+PASS asset-first visual pack is available
+PASS homepage references all 22 available character portraits
+PASS cross-origin registration rejected
+PASS register returns HttpOnly Secure game cookie
+PASS shared game identity works
+PASS ordinary user blocked from CMS
+PASS CMS authenticated admin access
+PASS tải ảnh lên kho và phục vụ lại qua /media/
+PASS chỉ quản trị mới được tải ảnh
+PASS tệp giả dạng ảnh bị từ chối
+PASS draft hidden from public
+PASS xem trước bản nháp chỉ dành cho quản trị
+PASS trường SEO ghi đè thẻ meta bài viết
+PASS published article SSR escapes scripts
+PASS future article remains unpublished
+PASS settings reject javascript URLs
+PASS password change revokes prior game session
+PASS new password logs in, old password fails
+PASS tìm không dấu vẫn ra bài (khớp slug)
+PASS ký tự đại diện của LIKE không lọt vào tìm kiếm
+PASS nhập sai nhiều lần bị chặn theo tài khoản
+PASS account lock blocks portal and login
+PASS admin unlock uses existing account and invalidates sessions
+PASS hide removes article from sitemap
+27 checks passed
+✔ portal\test\portal.test.mjs (673.4494ms)
+✔ asset gate includes responsive images and CSS decorations (2.349ms)
+✔ asset gate rejects missing files, remote 404 and HTML fallback for images (33.8341ms)
+✔ scripts, fonts, manifests and images require correct MIME types (2.4426ms)
+✔ CMS module loaded on demand is part of the required asset set (0.2032ms)
+✔ accept valid catalog and lookup without inherited object keys (2.9226ms)
+✔ reject duplicates, unresolved links and unexpected fields (1.5849ms)
+✔ reject invalid dates, facts, aliases, icon URLs and malformed input (0.9987ms)
+✔ public projection excludes review entries and internal provenance (0.9997ms)
+✔ build medicine facts from web runtime semantics, hold unsupported stamina (15.539ms)
+✔ version stable across build time and key ordering, changes with data (0.8377ms)
+✔ fail closed on malformed heal and changed or missing source (0.5144ms)
+✔ require every runtime dependency once; verified catalogs need provenance (0.4565ms)
+✔ reject malformed source maps and retain missing effects for review (0.3748ms)
+✔ CLI rejects a changed source without replacing the verified artifact (137.9309ms)
+✔ legacy adapter preserves every group and ID, updates verified facts without mutation (3.0614ms)
+✔ enabled game adapter honors conditional GET and defaults to old contract (29.2644ms)
+✔ public schedule handles UTC+7 rollover, disabled and malformed hours (0.7819ms)
+✔ schedule distinguishes database failure from labelled defaults (1.4016ms)
+✔ CLS starts at first shift, splits session gaps, ignores recent input (3.5411ms)
+✔ public wiki works without login and default flag keeps it disabled (25.5217ms)
+✔ homepage rollout flags select the new design without exposing disabled wiki (2.8741ms)
+✔ news feed remains separate from guides after filter requests (1.5078ms)
+✔ SSR entry contains facts, canonical, version and no game bundle or manifest (13.4029ms)
+✔ schedule errors remain explicit and untrusted text cannot become markup (1.7804ms)
+✔ search supports HTML and JSON; invalid input and unknown entry are controlled (6.769ms)
+✔ public JSON ETag, private HTML cache and sitemap are correct (4.961ms)
+✔ Vietnamese normalization and deterministic name-before-description ranking (2.1659ms)
+✔ search limits input, pagination and groups; empty query lists entries (0.7019ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 711.9404

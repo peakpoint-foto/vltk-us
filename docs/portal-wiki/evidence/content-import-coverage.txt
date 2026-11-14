@@ -1,0 +1,27 @@
+✔ import resolves verified entity links from the actual built catalog (1.4504ms)
+✔ guest verification rejects redirects and outage pages instead of accepting matching failures (18.65ms)
+✔ draft import preflights all eight guides and preserves existing public fields (2.5291ms)
+✔ manual drafts, wrong article types and invalid bundles stop before writes (1.0372ms)
+✔ import stops on concurrent edits and refuses a publish action (0.5185ms)
+✔ CMS client restricts origin, keeps cookies local and never retries mutations (1.7267ms)
+✔ client paginates candidates and rejects HTTP errors or ambiguous slugs (1.5404ms)
+✔ real CMS API creates revisions while preserving the public article and author (386.893ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 592.4686
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------
+ℹ file               | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------
+ℹ tools              |        |          |         | 
+ℹ  wiki              |        |          |         | 
+ℹ   guide-import.mjs | 100.00 |    89.93 |   95.83 | 
+ℹ -------------------------------------------------------------------
+ℹ all files          | 100.00 |    89.93 |   95.83 | 
+ℹ -------------------------------------------------------------------
+ℹ end of coverage report
