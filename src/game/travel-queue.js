@@ -1,9 +1,15 @@
+import {validHealth} from './canonical-health.js';
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const nonce=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const positive=v=>Number.isSafeInteger(v)&&v>0;
 function actionOf(value){
-  if(!object(value)||!['farm','town','return','phu','signup','ferry'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
+  if(!object(value)||!['farm','town','return','phu','signup','ferry','revive'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
   const action={kind:value.kind};
+  if(value.kind==='revive'){
+    if(typeof value.death!=='string'||!value.death.length||value.death.length>80)throw Error('Xác nhận trọng thương không hợp lệ');
+    action.death=value.death;
+    if(value.z!==undefined){if(!positive(value.z))throw Error('Thành hồi sinh không hợp lệ');action.z=value.z;}
+  }
   if(value.kind==='ferry'){
     if(!['di','ve','cap','huy','chet','recover'].includes(value.viec))throw Error('Việc Thuyền phu không hợp lệ');
     action.viec=value.viec;
@@ -56,7 +62,7 @@ export class TravelQueue{
   }
   complete(reply){
     const pending=this._pending,t=reply?.travel,identity=reply?.character,position=reply?.nv?.viTri,di=reply?.di;
-    if(!pending||!t||t.cid!==pending.intent.cid||t.stream!==pending.intent.stream||t.seq!==pending.intent.seq
+    if(!pending||pending.kind==='revive'&&!validHealth(reply?.health)||!t||t.cid!==pending.intent.cid||t.stream!==pending.intent.stream||t.seq!==pending.intent.seq
       ||identity?.cid!==t.cid||!Number.isSafeInteger(identity.ver)||identity.ver<0||!position||!positive(position.z)||!Number.isFinite(position.x)||!Number.isFinite(position.y)
       ||di?.z!==position.z||di.at?.length!==2||di.at[0]!==position.x||di.at[1]!==position.y)return {ok:false,persisted:false};
     if(this.active?.stream===t.stream)this.active.seq=Math.max(this.active.seq,t.seq);

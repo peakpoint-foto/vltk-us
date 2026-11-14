@@ -7,6 +7,7 @@ import {DrinkQueue} from './drink-queue.js';
 import {TravelQueue} from './travel-queue.js';
 import {sendTravel} from './travel-client.js';
 import {CharacterView} from './character-view.js';
+import {applyWorldHealth} from './canonical-health.js';
 import { NpcPack } from "../npc/npc-pack.js";
 import { GameMap, ldist } from "./map.js";
 import { GameAudio } from "./audio.js";
@@ -674,9 +675,9 @@ async function loadTravelSnapshot(snapshot,opt={}) {
   const point=snapshot.nv?.viTri,z=P.maps.zones.find(zone=>zone.id===point?.z);
   if(!z)throw Error('Chưa có bản đồ máy chủ xác nhận — hãy tải lại game');
   if(snapshot.travel?.moved===false&&snapshot.travel.effectEpoch===snapshot.character?.epoch&&world?.zone.id===point.z&&!!world.chung===(point.c===1)){
-    world.player.x=point.x;world.player.y=point.y;return;
+    world.player.x=point.x;world.player.y=point.y;if(snapshot.health)applyWorldHealth(world,snapshot.health);return;
   }
-  await gotoZone(z,{...opt,at:[point.x,point.y],chung:point.c===1});
+  await gotoZone(z,{...opt,health:snapshot.health,at:[point.x,point.y],chung:point.c===1});
 }
 function restoreTravelPending(extra,w) {
   if(!extra)return;
@@ -696,11 +697,21 @@ async function travelAction(action,opt={}) {
     if(!queue.pending){
       const p=w.player,extra=takePending(w.zone.id),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
-        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,...(w.chung?{c:1}:{})},extra,{signal:controller.signal});
+        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},extra,{signal:controller.signal});
         if(hero!==h||world!==w)return false;
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
       }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
       finally{clearTimeout(timer);}
+      if(action.kind==='revive'){
+        const deathController=new AbortController(),deathTimer=setTimeout(()=>deathController.abort(),20000);
+        try{
+          const info=await Net.travel(h.slot|0,{kind:'revive-info'},{signal:deathController.signal});
+          if(hero!==h||world!==w)return false;
+          if(applyServer(info)===false)throw Error('Trạng thái nhân vật đã thay đổi — hãy thử lại');
+          if(!info.death?.dead||typeof info.death.id!=='string'||info.health?.hp!==0)throw Error('Máy chủ chưa xác nhận trọng thương — đã cập nhật lại sinh lực');
+          action={...action,death:info.death.id};
+        }finally{clearTimeout(deathTimer);}
+      }
       queue.prepare(action,h);
     }else P.hud.msg('Đang kiểm tra chuyến đi trước — không tạo chuyến mới');
     reply=await sendTravel(queue,(packet,options)=>Net.travel(h.slot|0,packet,options));
@@ -742,6 +753,11 @@ async function loadZone(zone, opt, L) {
   if (atOpt && oVao && zone.bo && map.vung(atOpt[0], atOpt[1]) !== map.vung(oVao[0], oVao[1])) atOpt = null; // ch�� ��ứng cũ �� bờ kia s�ng: v�o ch�� của b�i
   const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
+  if(!Net.server){
+    const saved=hero.srv?.mau;
+    const health=opt.health||(hero.srv?.chet||saved?{hp:hero.srv?.chet?0:saved.hp,hpMax:w.player.hpMax,mp:saved?.mp??0,mpMax:w.player.mpMax}:null);
+    applyWorldHealth(w,health);
+  }
   w.chung = chung; // bản qu�i chung: ch�� thấy người c�ng bản (nh��p s.c ��� may-chu/the-gioi.js)
   w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; // qu�i bản chung mạnh hơn (anh 03/11 ��� quaichung.js: s�t thương, tần suất ���nh)
   w.satDat = (luat().satThu || {}).dat || null; // Boss S�t thủ chung bậc từ doKho.tuCap: s�t thương / ch�nh x�c / n� tr�nh ��ặt sẵn (quaichung.js)
@@ -1020,18 +1036,22 @@ function deathBox(town) {
     clearTimeout(w._t); w.hide();
     if (!world || world.player.hp > 0) return;
     if (Net.server) { P.audio.ui("click"); return svHoiSinh(); } // chế độ máy chủ thật: chết/hồi sinh do máy chủ quyết, web chỉ thoát phiên để vào lại
-    if (laThuyen(world.zone)) { P.audio.ui("click"); return pld({ viec: "chet" }); } // Phong L��ng Đ��: chết tr�n thuyền -> l�n bờ Bắc (fld_death.lua)
+    if (laThuyen(world.zone)) { P.audio.ui("click"); return revive({kind:'revive'}); }
     if (laAi(world.zone)) { P.audio.ui("click"); return vuotAi({ viec: "chet" }); } // Vượt Ải: tử vong -> rời ải, về Ba L��ng (player_death.lua)
     if (laVd(world.zone)) { P.audio.ui("click"); return ViemDe.goi({ viec: "chet" }); } // Vi�m Đế: c� H�nh nh�n h��i sinh �� ��ầu ��ường, kh�ng c� về Bi��n Kinh (player_death.lua)
-    if (laPh(world.zone)) { P.audio.ui("click"); return gotoZone(world.zone, { revive: true, at: phHoiSinh() }); } // Phong Hỏa: h��i sinh �� ��ại doanh (SetTempRevPos ��� kh�ng mất g�)
+    if (laPh(world.zone)) { P.audio.ui("click"); return revive({kind:'revive'}); }
     if (FARM_KINDS.has(world.zone.kind)) { hero.farmZone = world.zone.chiThuyen ? world.zone.goc : world.zone.id; hero.farmChung = world.chung ? 1 : 0; }
     // Trợ Thủ (��ang tự đánhh ��� như tự về th�nh, kh�ng cần bật "Treo ��"; anh 31/10 khuya): về th�nh c� Dược ��iếm, b�n / mua thu��c + Th�� Đ��a Ph�
     // rồi mới dưỡng sức
     const treo = world.auto, to = (treo && shopTown()) || town;
     if (treo) thanh = { buoc: "di", t0: performance.now(), why: "trọng thương" };
     P.audio.ui("click"); P.hud.msg(`Về ${to.n} dưỡng sức`);
-    gotoZone(to, { revive: true });
+    return revive({kind:'revive',z:to.id});
   };
+  const revive = action => travelAction(action,{rest:true}).catch(error=>{
+    P.hud.canh(error.message);
+    if(world?.player.hp<=0)w.show();
+  });
   w.on("OK", go); w.show();
   // hook kiểm thử (chỉ ?test=1): bấm OK hộp "Bị trọng thương" y như người chơi bấm
   if (/[?&]test=1\b/.test(location.search)) window.__hoiSinh = () => go();
@@ -1389,10 +1409,6 @@ function applyServer(j, at) {
     if (P.hud && P.hud.canh) P.hud.canh("Máy chủ kéo vị trí về (di chuyển quá nhanh).");
   }
   // máy chủ sửa máu/nội lực (hồi ảo hoặc tụt quá nhanh): đặt lại thanh máu theo số máy chủ
-  if (j.nhipBo && j.nhipBo.hp && world) {
-    const p = world.player, m = j.nhipBo.hp;
-    p.hpMax = m.hpMax; p.mpMax = m.mpMax; p.hp = m.hp; p.mp = m.mp;
-  }
   // máy chủ nâng cấp chiêu (GH.luyen): áp cấp chiêu + điểm kỹ năng còn lại
   if (j.nhipBo && j.nhipBo.skills && hero) {
     hero.skills = j.nhipBo.skills;
@@ -1455,6 +1471,12 @@ function applyServer(j, at) {
     if(pending.uong.batch&&Array.isArray(j.nv.bag))bagMinus(pending.uong);
     if (world && up > 0) world.levelUp(up);
     else if (world && up < 0) { fixPoints(hero); world.refreshStats(false); haChieu(); }
+  }
+  if(!Net.server&&world){
+    const wasDead=world.player.hp<=0;
+    if(applyWorldHealth(world,j.health||j.nhipBo?.hp)&&wasDead&&world.player.hp>0){
+      const dialog=P.win.get('info2');clearTimeout(dialog._t);dialog.hide();dialog.sticky=false;
+    }
   }
   const kq = j.kq;
   if (kq && kq.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kq.kn)} điểm kinh nghiệm.`, MAU_TIN.kn, true); // c�u client MSG_GET_EXP (g��p c�c con của 1 nh��p)
@@ -2189,7 +2211,7 @@ const laThuyen = (z) => !!z && z.kind === "thuyền";
 const laAi = (z) => !!z && z.kind === "ải"; // Vượt Ải (b�i 464 sơ cấp / 480 cao cấp ��� cong-cu/dung-vuot-ai.mjs)
 const laDao = (z) => !!z && z.kind === "đảo"; // Đảo Tẩy Tủy (bản ���� 242 ��� cong-cu/dung-tay-tuy.mjs)
 const laTk = (z) => laZoneTk(z); // chiến trường T��ng Kim 380 (kind "tongkim" ��� ch�� v�o qua M�� binh quan Bi��n Kinh; tongkim.js)
-const vaoDuoc = (z) => Net.server ? true : (laPh(z) || laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && !hero.va.dang.ket && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
+const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && !hero.va.dang.ket && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
 const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone))); // T��ng Kim: rời trận �� Qu�n y hậu doanh
 // ch�� v�o b�i khi kh�ng c� ch�� ��ứng sẵn: bờ Nam = ch�� Xa phu thả; bờ Bắc = ch�� cập bờ của bến; thuyền = 1 ��i��m ngẫu nhi�n tr�n thuyền
 function diemVao(z) {

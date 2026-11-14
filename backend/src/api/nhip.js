@@ -50,6 +50,7 @@ export async function nhip(c) {
     if (!rowNhip) return loi(409, "Chưa có nhân vật ở ô này");
     if(!activityOwner(c,rowNhip,slotNhip))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
     const heroNhip = JSON.parse(rowNhip.data);
+    const deathSourceZone=zoneNhanVat(heroNhip);
     if(!savedMovementPosition(heroNhip))return loi(409,'Hãy vào lại nhân vật để khởi tạo vị trí máy chủ','can-khoi-tao-vi-tri');
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
@@ -142,8 +143,9 @@ export async function nhip(c) {
         {
           const hpMax = hpMaxNv, mpMax = mpMaxNv;
           const pct = (x) => Math.max(0, Math.min(100, Number(x) || 0));
-          if (body.hp != null || body.mp != null) {
-            const hpK = Math.round(pct(body.hp) / 100 * hpMax), mpK = Math.round(pct(body.mp) / 100 * mpMax);
+          const reportHp=body.hp??body.s?.hp,reportMp=body.mp??body.s?.mp;
+          if (reportHp != null || reportMp != null) {
+            const hpK = Math.round(pct(reportHp) / 100 * hpMax), mpK = Math.round(pct(reportMp) / 100 * mpMax);
             const now = Date.now(), truoc = srv.mau;
             if (knownDead(hero)) {
               // Only the authorized revive transaction can clear death and
@@ -169,7 +171,8 @@ export async function nhip(c) {
             // including the first health observation when no clock exists.
             if (srv.mau.hp <= 0 && !srv.chet) {
               srv.chet = { id: crypto.randomUUID(), luc: now };
-              const mat = Math.round(need(lvl) * GH.chet.matExp);
+              const exempt=ZONE_RIENG.has(deathSourceZone)||VA_DATA.cap.some(entry=>entry.bai===deathSourceZone);
+              const mat = exempt?0:Math.round(need(lvl) * GH.chet.matExp);
               exp = Math.max(0, exp - mat);
               phat = { exp: mat };
               canhBao(env, nd.ten, "chet", `máu 0 — phạt ${mat} EXP`);

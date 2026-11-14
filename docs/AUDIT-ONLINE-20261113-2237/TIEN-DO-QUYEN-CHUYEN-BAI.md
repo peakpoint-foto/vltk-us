@@ -37,5 +37,7 @@ ACK component: RED414242c tái hiện sort đồng thời làm túi canonical8nh
 - Dữ liệu/provider đã nhập và kiểm consumer; còn cần render và đường đi thực tế đến NPC, đồng bộ catalog server, giữ Lâm An/325 không nhân đôi.
 - Sinh catalog server landing/NPC/điều kiện từ nguồn, gồm PLDsouth override/TKsignup. Không coi cổng trong/ngoài thành là map graph.
 - Nối intent CID+server-registered stream/seq, atomic phù/return point/vị trí, replay/unknown ACK; sửa canonical ACKrace đã ghi ởF25.
-- Adapter Net/main/World cho mọi đường đi hợp lệ rồi mới bật guard cấm nhip đổi bãi trước source. Giữ foreign main luckyIcon và nhip clearNpcLuck nguyên vẹn.
+- Adapter Net/main/World cho mọi đường đi hợp lệ rồi mới bật guard cấm nhip đổi bãi trước source. Giữ foreign main luckyIcon; clearNpcLuck đã được tích hợp chuyển từ nhánh nhip nhận HP dương sang giao dịch hồi sinh được xác nhận, xem HOI-SINH-GIAO-DICH-SERVER.md.
 - Native nhiều account/restart/outage/client và fullload cuối, review rồi mới commit sản phẩm F26 và bàn giao cho luồng staging. Goal tổng/AI/skill/range/vận hành còn nguyên, chưa đóng.
+
+Revive checkpoint server972a071 và client tiếp theo: public/ferry/PH dùng token chết + persisted movement receipt, HP0 không nhận HPdương để hồi sinh, Main gửi đúng nestedhealth và dựng corpse khi reload. Native restart/rollback/owner7, inventory12/presence3/travel4 và actualChromium cả nguồn53/337/580 qua trên cleanexport Worker16164960. Chi tiết/hashes/rollback/giới hạn tại HOI-SINH-GIAO-DICH-SERVER.md. VA/VD/TK, nguồn death/combat, rawzoneguard và toàn gate cuối vẫn mở. Từ yêu cầu mới của người dùng, mọi báo cáo kết thúc phase phải kèm hình ảnh minh chứng; ảnh revive checkpoint được lưu cùng tài liệu.
