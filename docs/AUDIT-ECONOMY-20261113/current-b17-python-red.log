@@ -1,0 +1,49 @@
+test_guards_and_deterministic_evidence (__main__.NativeTeamExpTests.test_guards_and_deterministic_evidence) ... ERROR
+test_independent_coordinate_and_dynamic_flow_oracles (__main__.NativeTeamExpTests.test_independent_coordinate_and_dynamic_flow_oracles) ... ERROR
+test_source_layout_and_control_flow (__main__.NativeTeamExpTests.test_source_layout_and_control_flow) ... ERROR
+
+======================================================================
+ERROR: test_guards_and_deterministic_evidence (__main__.NativeTeamExpTests.test_guards_and_deterministic_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 131, in test_guards_and_deterministic_evidence
+    audit = module()
+            ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 20, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_team_exp.py'
+
+======================================================================
+ERROR: test_independent_coordinate_and_dynamic_flow_oracles (__main__.NativeTeamExpTests.test_independent_coordinate_and_dynamic_flow_oracles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 148, in test_independent_coordinate_and_dynamic_flow_oracles
+    module()
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 20, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_team_exp.py'
+
+======================================================================
+ERROR: test_source_layout_and_control_flow (__main__.NativeTeamExpTests.test_source_layout_and_control_flow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 119, in test_source_layout_and_control_flow
+    evidence = module().extract(SERVER)
+               ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-team-exp.py", line 20, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_team_exp.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=3)
