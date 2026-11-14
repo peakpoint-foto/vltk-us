@@ -30,7 +30,11 @@ export function nativeSkillExpDay(clock){
  return Math.floor(((int32(clock.seconds)+int32(clock.timeDelta))>>>0)/86400);
 }
 export function* nativeSkill120ExpFlow(input,experience){
- experience=int32(experience);const state=structuredClone(input);
+ experience=int32(experience);return yield* nativeSkill120ExpSteps(structuredClone(input),experience);
+}
+// Requires an exclusively owned transaction draft; external callers use the clone flow.
+export function* nativeSkill120ExpSteps(state,experience){
+ experience=int32(experience);
  const finish=accepted=>({state,accepted});
  if(experience===0)return finish(false);
  const npcIndex=int32(state.npcIndex);if(npcIndex<=0||npcIndex>=int32(state.maxNpc))return finish(false);

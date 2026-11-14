@@ -61,7 +61,12 @@ export function* nativeIncreaseSkillLevelFlow(input,index,amount){
  const context=frame(state,index),ok=yield* increase(context,index,amount);context.stable();return {state,ok};
 }
 export function* nativeSkillExpFlow(input,skillId,amount,flags=0,percentage=0){
- skillId=int32(skillId);amount=int32(amount);flags=int32(flags);percentage=int32(percentage);const state=structuredClone(input),finish=changed=>({state,changed});
+ skillId=int32(skillId);amount=int32(amount);flags=int32(flags);percentage=int32(percentage);
+ return yield* nativeSkillExpSteps(structuredClone(input),skillId,amount,flags,percentage);
+}
+// Requires an exclusively owned transaction draft; external callers use the clone flow.
+export function* nativeSkillExpSteps(state,skillId,amount,flags=0,percentage=0){
+ skillId=int32(skillId);amount=int32(amount);flags=int32(flags);percentage=int32(percentage);const finish=changed=>({state,changed});
  const npc=int32(state.npcIndex);if(npc<=0||npc>=int32(state.maxNpc)||!validId(skillId))return finish(false);
  if(!Array.isArray(state.skills)||state.skills.length!==80)throw new TypeError('Owned80slot native skill list is required');
  let index=0;for(let i=1;i<80;i++)if(int32(state.skills[i]?.id)===skillId){index=i;break;}

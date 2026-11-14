@@ -1,0 +1,11 @@
+test_independent_arithmetic_and_full_flow (__main__.NativeSkillExpTests.test_independent_arithmetic_and_full_flow) ... ok
+test_pinned_source_and_inherited_layout (__main__.NativeSkillExpTests.test_pinned_source_and_inherited_layout) ... ok
+test_readonly_guards_and_cleanup (__main__.NativeSkillExpTests.test_readonly_guards_and_cleanup) ... ok
+{"independentSkillWordCases": 20000, "independentFullSkillFlowCases": 2500}
+{"sha256": "ae2d3d70d6fa0a953cee3a2632a7fb0bc12c63f6d2d9c1c34599f3933df45703", "check": false}
+{"sha256": "ae2d3d70d6fa0a953cee3a2632a7fb0bc12c63f6d2d9c1c34599f3933df45703", "check": true}
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.262s
+
+OK
