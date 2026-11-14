@@ -1,0 +1,21 @@
+{
+  "complete": false,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "reads": [
+    {
+      "path": "/wiki/",
+      "status": 200,
+      "cache": "HIT",
+      "ms": 502,
+      "colo": "SIN"
+    },
+    {
+      "path": "/wiki/",
+      "status": 200,
+      "cache": "BYPASS",
+      "ms": 114,
+      "colo": "SIN"
+    }
+  ],
+  "failedStep": "html-conditional"
+}

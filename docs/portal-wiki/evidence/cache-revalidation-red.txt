@@ -1,0 +1,40 @@
+(node:32628) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ guest wiki caches for60s and browsers retain no-store; expired entries miss (35.486ms)
+✔ cookie sessions never read or populate shared HTML; preview remains private (3.573ms)
+✔ CMS publish/hide invalidates wiki guides and cached public article before serving (11.0493ms)
+✖ HTML validators support weak comparison and HEAD never caches an empty body (4.7744ms)
+✔ cache key separates catalog, public revision, render flags, origin and path (1.1805ms)
+✔ queries, auth headers, flags, dynamic pages and cache-control bypass shared lookup (4.1198ms)
+Portal HTML cache unavailable
+Portal HTML cache unavailable
+✔ cache errors degrade to rendering; private/cookie/noindex/error responses never populate (2.1628ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 439.6309
+
+✖ failing tests:
+
+test at portal\test\wiki-cache.test.mjs:39:1
+✖ HTML validators support weak comparison and HEAD never caches an empty body (4.7744ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 304
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/wiki-cache.test.mjs:44:128)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 304,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

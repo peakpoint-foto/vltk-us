@@ -41,6 +41,7 @@ test('HTML validators support weak comparison and HEAD never caches an empty bod
   const coldGet=await call('/wiki/');assert.equal(coldGet.headers.get('x-portal-cache'),'MISS');assert.equal(coldGet.headers.get('etag'),coldHead.headers.get('etag'));assert.ok((await coldGet.text()).length>500);
   const html=await call(wiki),etag=html.headers.get('etag');assert.match(etag,/^"[a-f0-9]{64}"$/);
   for(const tag of [etag,'W/'+etag,'"other", W/'+etag,'*']){const same=await call(wiki,{headers:{'If-None-Match':tag}});assert.equal(same.status,304);assert.equal(await same.text(),'');}
+  const revalidated=await call(wiki,{headers:{'Cache-Control':'no-cache',Pragma:'no-cache','If-None-Match':'W/'+etag}});assert.equal(revalidated.status,304);assert.equal(revalidated.headers.get('x-portal-cache'),'BYPASS');assert.equal(await revalidated.text(),'');
   const head=await call(wiki,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');assert.ok((await (await call(wiki)).text()).length>500);
   assert.equal((await call(wiki,{headers:{'If-None-Match':'"other"'}})).status,200);
 });
