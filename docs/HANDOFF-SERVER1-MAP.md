@@ -1,6 +1,6 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **4af1069f-fcf7-47d9-bf26-dec3bc80464b**, từ commit **5888487**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa cấp quái Hoa Sơn/Tuyết Báo theo điểm đặt server1; bao gồm các đợt rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **4fdce98a-0eac-4040-84c6-13e2f91e7e4b**, từ commit **19c0be2**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa cặp cấp/hệ sinh quái trên38bãi theo server1; bao gồm các đợt cấp/rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Mã phu tại bảy thành — 14/11/2026
 
@@ -33,6 +33,10 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 ### Hệ quái theo region_s và NpcSeriesAuto — 38 bãi thường
+
+Đã deploy staging **4fdce98a-0eac-4040-84c6-13e2f91e7e4b** từ **19c0be2**: upload3asset, Worker khởi động9ms. Sau deploy, maplist.json178851byte, native-spawn.js1390byte và world.js188379byte đều HTTP200 và khớp byte local; HEAD /play200, POST /api/nhip chưa đăng nhập401. Không migration hoặc ghi tài khoản thật; chưa xác minh hành trình tài khoản staging.
+
+Rollback đợt hệ: `npx --yes wrangler rollback 4af1069f-fcf7-47d9-bf26-dec3bc80464b --config backend/wrangler.phase-deploy.toml`. Worker rollback không khôi phục D1/Durable Object hoặc quái bị dọn. Thưởng chờ nhận không bị xóa; việc tái tạo quái đã dọn cần quy trình vận hành riêng nếu quay lại cấu hình cũ.
 
 Đã thay giả định hệ cố định theo template bằng dữ liệu cặp cấp/hệ của điểm đặt cho 128 profile trên38map. Nguồn đã đọc25.448record kind0 trước khi lọc roster web. Chọn một điểm của mẫu quái đã chọn theo số lượng record, rồi áp autoLevel và NpcSeriesAuto theo INI. Bố cục, số quái trên màn hình và cách chọn mẫu trong roster vẫn giữ dạng web gọn; không khẳng định tái tạo mật độ/vị trí hay tần suất xuất hiện từng mẫu của map native.
 
