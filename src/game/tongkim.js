@@ -34,6 +34,7 @@ import { ldist } from "./map.js";
 import { napDong } from "./do-toc-do.js";
 import { kindOf, isHeal } from "./vocong.js";
 import { CHUC_TK } from "./tkbot.js";
+import {tkTargetFrames} from './tk-attack.js';
 
 const GUI_MS = 80, VT_MS = 100, DU_MS = 1000, SONG_MS = 2000, HOI_SINH = 8, XA = 1200, DUNG_MOI = 3, NHOM = 4;
 const DON_MS = 30; // chủ trận báo bot vừa vung đòn cách nhau ≥ 30 ms (ngoài nhịp 100 ms — guiViTri don)
@@ -171,8 +172,9 @@ export const TongKim = {
       if (this.api.taiLai) this.api.taiLai();
       return;
     }
-    // "tkMo" tới lúc nối lại kênh / vào bãi: đã trong trận thì xin vào lại luôn (soát 05/11: kết nối mới không có tkVao — rơi khỏi phòng)
-    if (this.duocVao(this.w)) { if (!this.st) this.vao(this.w); else { this.p = null; this.xinVao(); } }
+    // Worker joins on authenticated vao and sends tkMo followed by tk. Do not
+    // echo another tkVao for each tkMo: that response also contains tkMo.
+    if (this.duocVao(this.w)) { if (!this.st) this.vao(this.w); else if(Net.server){ this.p = null; this.xinVao(); } }
   },
   // về Biện Kinh (api.veBienKinh — main.js) 1 lần mỗi World: hết trận, không có tên trong trận, phòng đóng, rời chiến trường ở Quân y
   veBienKinh(cau) {
@@ -188,7 +190,14 @@ export const TongKim = {
   },
   vao(w) {
     const tran = !!(this.mo && this.mo.loai === "tran");
-    const sendHit=message=>{if(this.w===w)Net.wsGui({...message,...(!Net.server?{frame:w.travelFrame}:{})});};
+    const sendHit=message=>{
+      if(this.w!==w)return;
+      if(Net.server){Net.wsGui(message);return;}
+      const target=this.frames.get(message.ai);if(!target||target.dead)return;
+      let attack;try{attack=this.api.attackTicket(w.travelFrame);}catch(error){this.api.msg(error.message);return;}
+      Net.wsGui({...message,frame:w.travelFrame,target:{cid:target.cid,epoch:target.epoch},attack});
+    };
+    this.frames=new Map();
     this.gui={d:[],st:[],h:[],c:[],mau:[]};
     // trận thật thêm: binh (quân NPC — mã -> thực thể), pha (bd báo danh / danh / xong), hoa = không ai đánh được ai (báo danh, đã xong — tkbot.js
     // tkAnToan), chức của mình (World.bonus), phe hạ Nguyên soái trước, lúc Nguyên soái 2 phe vừa bị đánh (World.time — bot về giữ soái), dữ liệu trận,
@@ -271,6 +280,7 @@ export const TongKim = {
     // capNhatTran (anh 06/11 hạ Nguyên soái là kết thúc ngay: "Nguyên Soái … bị hạ" -> "Trận … kết thúc" -> "Về Biện Kinh sau 30 giây")
     for (const r of Array.isArray(p.tin) ? p.tin : []) if (Array.isArray(r) && +r[0] > (this.tinDa | 0)) { this.tinDa = +r[0]; this.api.msg(String(r[1] || ""), typeof r[2] === "string" ? r[2] : "#ffd54a"); }
     if (st.tran) this.capNhatTran(p);
+    if(!Net.server)this.frames=tkTargetFrames(p.actors);
     if (p.mb) st.mauBot = p.mb; // nhân vật mẫu cho bot (anh 09/11 — tkbot.js tkTaoBot)
     if (p.b) this.datBot(p.b, p.vt);
     if (p.bi) this.datBinh(p.bi);
@@ -480,7 +490,10 @@ export const TongKim = {
     for (const n of st.nguoi.values()) {
       const o = w.others.get(n.name);
       if (!o) { n.alive = false; continue; }
-      n.x = o.x; n.y = o.y; n.dir = o.dir; n.hp = o.hp ?? 100; n.alive = n.hp > 0 && o.act !== "die";
+      const actor=this.frames?.get(n.name);
+      n.x = o.x; n.y = o.y; n.dir = o.dir;
+      n.hp=actor?actor.health.hp:o.hp??100;n.hpMax=actor?actor.health.hpMax:100;
+      n.alive=n.hp>0&&!actor?.dead&&o.act!=="die";
     }
   },
   // bot + quân NPC phe kia + người phe kia -> World.mobs; bot + quân phe mình -> World.dongMinh
@@ -568,7 +581,14 @@ export const TongKim = {
     w.buffOn(+m.id, lv);
   },
   // "tkt" đòn đánh thẳng vào mình (đòn thường người / bot phe kia)
-  trungMinh(t) { if (this.laTo() && t) this.w.tkTrungThang(t); },
+  trungMinh(t) {
+    if(!this.laTo()||!t)return false;
+    if(!Net.server){
+      const frame=this.w.travelFrame;
+      if(t.canonical!==1||!frame||frame.cid!==t.character?.cid||frame.epoch!==t.character?.epoch||this.api.applyState(t)===false)return false;
+    }
+    this.w.tkTrungThang(t);return true;
+  },
   // "tkst" (chủ trận): choáng / chậm người khác gây lên bot
   trangThai(L) {
     const st = this.st, w = this.w; if (!this.laTo() || !st.chu || !Array.isArray(L)) return;

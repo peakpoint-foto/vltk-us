@@ -175,6 +175,16 @@ CREATE TABLE IF NOT EXISTS tk_tran (
   ket_luc TEXT
 );
 CREATE INDEX IF NOT EXISTS tk_tran_active ON tk_tran(trang_thai, id);
+-- Idempotency receipts for periodic server score deltas; not client hit IDs.
+CREATE TABLE IF NOT EXISTS tk_score_writes (
+  id TEXT PRIMARY KEY CHECK(length(id)=36),
+  tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE,
+  tong INTEGER NOT NULL CHECK(typeof(tong)='integer' AND tong>=0),
+  kim INTEGER NOT NULL CHECK(typeof(kim)='integer' AND kim>=0),
+  luc INTEGER NOT NULL CHECK(typeof(luc)='integer' AND luc>=0),
+  CHECK(tong+kim>0)
+);
+CREATE INDEX IF NOT EXISTS tk_score_writes_match ON tk_score_writes(tran_id,luc);
 CREATE TABLE IF NOT EXISTS tk_nguoi (
   ten TEXT NOT NULL,
   tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE,

@@ -4,6 +4,7 @@ import EXP_TABLE from "../exp-table.json";
 import TK_SHOP from "../tong-kim-shop.json";
 import {serverTransfer} from '../server-transfer.js';
 import TK_DATA from '../tong-kim.json';
+import {XungDot} from '../nguyentu.js';
 
 export async function tongKim(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -79,15 +80,20 @@ export async function tongKim(c) {
       return json({ ok: true, tran: docTran(t), mo: trangThai, nv: hero });
     }
     if (viec === "ketTran" || viec === "huyTran" || viec === "ket") {
+      if(!nd.admin&&!(body.test===1&&env.TEST_MODE==='1'))return loi(403,'Chỉ quản trị được kết thúc trận');
       const t = await tranSong();
       if (!t) return loi(409, "Không có trận nào đang mở");
+      const closeMatch=c.requestMemo?.get('tk-close-match');
+      if(closeMatch!==undefined&&closeMatch!==t.id)return loi(409,'Trận cần kết thúc đã thay đổi');
+      c.requestMemo?.set('tk-close-match',t.id);
       const diemTong = Math.max(0, Number(body.diemTong ?? body.tong) || (t.diem_tong | 0));
       const diemKim = Math.max(0, Number(body.diemKim ?? body.kim) || (t.diem_kim | 0));
       const huy = viec === "huyTran";
       const thang = huy ? -1 : (diemTong === diemKim ? -1 : (diemTong > diemKim ? 0 : 1));
-      await env.DB.prepare(
-        "UPDATE tk_tran SET trang_thai = 2, diem_tong = ?, diem_kim = ?, thang = ?, ket_luc = datetime('now') WHERE id = ?")
-        .bind(diemTong, diemKim, thang, t.id).run();
+      const closed=await env.DB.prepare(
+        "UPDATE tk_tran SET trang_thai = 2, diem_tong = ?, diem_kim = ?, thang = ?, ket_luc = datetime('now') WHERE id = ? AND trang_thai=1 AND diem_tong=? AND diem_kim=?")
+        .bind(diemTong, diemKim, thang, t.id,t.diem_tong,t.diem_kim).run();
+      if(closed?.meta?.changes!==1)throw new XungDot();
       // cộng điểm cho người đã chọn phe (thắng +100, thua +20, hoà +50)
       const thuong = (phe) => (thang < 0 ? 50 : phe === thang ? 100 : 20);
       const moi = await env.DB.prepare("SELECT user_id, slot, phe FROM tong_kim WHERE phe >= 0").all();

@@ -29,5 +29,6 @@ export function applyReviveState(hero,point,now=Date.now(),rule=GH.hoiSinh){
   const hp=Math.max(1,Math.round(stats.hpMax*rule.hp)),mp=Math.round(stats.mpMax*rule.mp);
   const di=serverTransfer(hero,point.z,point.x,point.y,now);
   hero.srv.mau={hp,mp,t:now};delete hero.srv.chet;clearNpcLuck(hero);
+  delete hero.srv.tkHealth;
   return {di:{...di,hoiSinh:true},health:{hp,hpMax:stats.hpMax,mp,mpMax:stats.mpMax}};
 }

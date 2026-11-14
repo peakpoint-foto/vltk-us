@@ -5,6 +5,7 @@ export function validHealth(m){
 // A positive correction also releases a predicted death's animation/dialog latch.
 export function applyWorldHealth(world,m){
   if(!world?.player||!validHealth(m))return false;
+  if(Object.hasOwn(m,'stamp'))world.tkHealthStamp=m.stamp;
   const p=world.player,wasDead=p.hp<=0;
   p.hp=m.hp;p.mp=m.mp;p.hpMax=m.hpMax;p.mpMax=m.mpMax;
   if(m.hp<=0||wasDead){

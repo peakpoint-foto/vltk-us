@@ -196,7 +196,7 @@ export class Phong {
         if (m.t === "vdAn") { return; }
         // ---- phòng Tống Kim (client: tongkim.js — tkVao / tkn / tkh)
         if (m.t === "tkVao") { await this.vaoPhongTK(sock); return; }
-        if (m.t === "tkn") { this.satThuongTK(sock, m); return; }
+        if (m.t === "tkn") { await this.satThuongTK(sock, m); return; }
         if (m.t === "tkh") { this.viTriTK(sock, m); return; }
         if (m.t === "tkd") { this.satThuongBinhTK(sock, m); return; }
         // ---- phòng Phong Hỏa Liên Thành (client: phonghoa.js — phVao / phd / phn / phAn)
@@ -258,7 +258,7 @@ export class Phong {
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
-      if(zone===380&&!projectTkActor(sock,row2,h))return false;
+      if(zone===380&&!projectTkActor(sock,row2,h,chiso))return false;
     } catch { return false; }
     if (sock.closed) return false;
     if([...this.nguoi.values()].some(value=>value.uid===sock.uid&&value.o===sock.o&&value.characterId>sock.characterId))return false;
@@ -286,7 +286,7 @@ export class Phong {
       sock.skills = h.skills || {};
       sock.fac = h.fac != null ? Number(h.fac) : null;
       sock.lvl = Math.max(1, Number(h.lvl) || 1);
-      if(sock.zone===380&&!projectTkActor(sock,row,h))return false;
+      if(sock.zone===380&&!projectTkActor(sock,row,h,chiso))return false;
       return true;
     } catch { return false; }
   }

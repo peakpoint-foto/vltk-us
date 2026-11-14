@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
 import {tkActorFixture,tkPacket} from './tk-fixture-actor.mjs';
+import {makeTkPvpFixture,closeTkPvpFixtures} from './tk-pvp-fixture.mjs';
 let seed = 4242; Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 let gio = 1_800_000_000_000; Date.now = () => gio;
 globalThis.setInterval = () => 1; globalThis.clearInterval = () => {};
@@ -13,9 +14,8 @@ const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const env = { DB: db };
 let ok = 0; const kiem = (ten, f) => Promise.resolve().then(f).then(() => { ok++; console.log("  ok  " + ten); }, (e) => { console.log("  LOI " + ten + ": " + e.stack.split("\n").slice(0, 3).join(" | ")); process.exitCode = 1; });
 const p = new mod.Phong({}, env);
-const damage=p.satThuongBinhTK.bind(p),pvp=p.satThuongNguoiTK.bind(p);
+const damage=p.satThuongBinhTK.bind(p);
 p.satThuongBinhTK=(s,m)=>damage(s,tkPacket(s,m));
-p.satThuongNguoiTK=(ph,s,m)=>pvp(ph,s,tkPacket(s,m));
 const setPosition=(s,x,y)=>tkActorFixture(s,x,y);
 const log = [];
 const sock = { ten: "Nguoi1", uid: 1, zone: 380, o: 0, phongTK: null, ws: { send: (x) => log.push(JSON.parse(x)) } };
@@ -148,19 +148,16 @@ await kiem("sát thương PvP do MÁY CHỦ tính: client khai 999999 bị BỎ 
   const giua = ph.botHP.get(id);
   p.satThuongBinhTK(s2, { d: [[id, 1, "", 1]] });
   assert.equal(giua - ph.botHP.get(id), 300);
-  // đánh người (tkn) cũng theo số server
-  const ph2 = ph; ph2.nguoi.set("Phe2", { phe: 1, hp: 900, hpMax: 900, ha: 0, chet: 0 });
-  ph2.nguoi.set(s2.ten, { phe: 0, hp: 900, hpMax: 900, ha: 0, chet: 0 });
-  p.satThuongNguoiTK(ph2, s2, { ai: "Phe2", v: 200, ref: "", crit: 0 });
-  assert.equal(ph2.nguoi.get("Phe2").hp, 900 - 150);
-  // CHIÊU CHƯA HỌC: gửi mã chiêu mà nhân vật không có trong hero.skills -> 0 sát thương
-  s2.skills = { 1055: 1 };
-  ph2.nguoi.get("Phe2").hp = 900;
-  p.satThuongNguoiTK(ph2, s2, { ai: "Phe2", v: 800, ref: "1055", crit: 0 });   // đã học: dùng số server
-  assert.equal(ph2.nguoi.get("Phe2").hp, 900 - Math.round(150 * 2.5));
-  ph2.nguoi.get("Phe2").hp = 900;
-  p.satThuongNguoiTK(ph2, s2, { ai: "Phe2", v: 3000, ref: "2222", crit: 0 });   // chưa học: bỏ đòn
-  assert.equal(ph2.nguoi.get("Phe2").hp, 900, "chiêu chưa học phải không gây sát thương");
+  // Player HP now belongs to real D1 rows, not the bot-room RAM fixture.
+  const f=makeTkPvpFixture();
+  try{
+    const hp=f.hero(2).srv.mau.hp,base=f.room.satThuongCua(f.socks[0],'',0);
+    await f.room.satThuongTK(f.socks[0],f.packet);assert.equal(f.hero(2).srv.mau.hp,hp-base);
+    const h=f.hero(1);h.skills={1055:1};f.write(1,h);
+    await f.room.satThuongTK(f.socks[0],{...f.packet,ref:'1055',attack:{...f.packet.attack,seq:2}});
+    assert.equal(f.hero(2).srv.mau.hp,hp-base-f.room.satThuongCua(f.socks[0],'1055',0));
+    const before=f.read(2);await f.room.satThuongTK(f.socks[0],{...f.packet,ref:'2222',attack:{...f.packet.attack,seq:3}});assert.deepEqual(f.read(2),before);
+  }finally{await f.finish();closeTkPvpFixtures();}
 });
 
 await kiem("trạng thái gửi client có MÁU BOT (id >= 9000) để thấy máu bot giảm sau tkd", async () => {

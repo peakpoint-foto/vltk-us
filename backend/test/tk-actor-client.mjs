@@ -14,10 +14,12 @@ const world=epoch=>Object.assign(new TestWorld(),{
   hit(src,dst,damage){this.tkHit(src,dst,damage);},
 });
 const sent=[],original=Net.wsGui;Net.wsGui=m=>sent.push(m);
+const attackStream=crypto.randomUUID();let attackSeq=0;
 try{
-  const w=world(2),state={...TongKim,w,mo:{loai:'thu'},DX:{},buffs:new Map(),xinVao(){},api:{msg(){}}};
+  const w=world(2),state={...TongKim,w,mo:{loai:'thu'},DX:{},buffs:new Map(),xinVao(){},api:{msg(){},attackTicket:()=>({stream:attackStream,seq:++attackSeq})}};
   state.vao(w);const first=state.st;
-  first.danhNguoi('Enemy',{v:20},'1055');assert.deepEqual(sent.pop(),{t:'tkn',ai:'Enemy',v:20,crit:0,ref:'1055',frame:{cid:7,epoch:2}});
+  state.frames.set('Enemy',{cid:22,epoch:5,ver:1,dead:false,health:{hp:100,hpMax:100,mp:20,mpMax:20}});
+  first.danhNguoi('Enemy',{v:20},'1055');assert.deepEqual(sent.pop(),{t:'tkn',ai:'Enemy',v:20,crit:0,ref:'1055',frame:{cid:7,epoch:2},target:{cid:22,epoch:5},attack:{stream:attackStream,seq:1}});
   first.danhNguoi('Enemy',{v:20},'#9000');assert.equal(sent.length,0);
   console.log('PASS actual TongKim player packets carry canonical skill and World frame, never bot source');
   const bot={tkb:9010,hp:500000,alive:true,tkPhe:1};

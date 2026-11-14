@@ -8,6 +8,7 @@ import { dropLuck, npcStateView } from "../npc-luck.js";
 import {knownDead} from '../revive-state.js';
 import {staleTkPulse} from '../tongkim-revive.js';
 import {characterStateView} from '../character-state-view.js';
+import {healthState,tkHealthReportAllowed} from '../health-state.js';
 import {activityKind,activityZone} from '../activity-exit.js';
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -156,7 +157,8 @@ export async function nhip(c) {
           if (reportHp != null || reportMp != null) {
             const hpK = Math.round(pct(reportHp) / 100 * hpMax), mpK = Math.round(pct(reportMp) / 100 * mpMax);
             const now = Date.now(), truoc = srv.mau;
-            if (knownDead(hero)) {
+            if(!tkHealthReportAllowed(hero,body))mauVe=healthState(hero,chiso);
+            else if (knownDead(hero)) {
               // Only the authorized revive transaction can clear death and
               // revive-expiring states. This also covers legacy missing clocks.
               srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
@@ -426,7 +428,7 @@ export async function nhip(c) {
         }
         // thuốc vừa uống: trả máu/nội lực mới để client áp ngay (không bị nhịp sau kẹp lại)
         if (suaMau && srv.mau) {
-          mauVe = { hp: Math.round(srv.mau.hp), hpMax: hpMaxNv, mp: Math.round(srv.mau.mp), mpMax: mpMaxNv };
+          mauVe = healthState(hero,chiso);
           srv.mau.t = Date.now();
         }
         nhipBo.chieuLa = chieuLa;
@@ -533,7 +535,7 @@ export async function nhip(c) {
       const health=current.srv?.mau;
       if(Number.isFinite(health?.hp)&&Number.isFinite(health?.mp)){
         const stats=tinhChiso(current);
-        nhipBo={...nhipBo,hp:{hp:health.hp,mp:health.mp,hpMax:stats.hpMax,mpMax:stats.mpMax}};
+        nhipBo={...nhipBo,hp:healthState(current,stats)};
       }
     }
     const projection=committedPresence(nd.id,slotNhip,snapshot,body.s);

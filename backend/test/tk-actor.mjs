@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {TONGKIM} from '../src/phong/tongkim.js';
+import {tkPacketAllowed,tkSkillRef} from '../src/tongkim-actor.js';
 function fixture(){
   const messages=[],ph={ket:0,diem:[0,0],tin:[],tv:new Map(),nguoi:new Map(),phe:new Map(),vt:new Map(),bi:[],mau:new Map(),mauMax:new Map()};
   ph.nguoi.set('A',{phe:0,hp:900,hpMax:900,ha:0,chet:0});ph.nguoi.set('B',{phe:1,hp:900,hpMax:900,ha:0,chet:0});
@@ -12,7 +13,7 @@ function fixture(){
 let passed=0;
 function test(name,run){run();passed++;console.log('PASS '+name);}
 test('D1 dead actor cannot attack even after RAM has marked it alive',()=>{
-  const f=fixture();f.a.tkActor.dead=true;f.room.satThuongTK(f.a,f.packet);
+  const f=fixture();f.a.tkActor.dead=true;assert.equal(tkPacketAllowed(f.a,f.packet),false);
   assert.equal(f.ph.nguoi.get('B').hp,900);assert.deepEqual(f.messages,[]);
 });
 for(const [name,change] of [
@@ -20,18 +21,18 @@ for(const [name,change] of [
   ['old World epoch',f=>{f.packet.frame.epoch=1;}],['wrong CID',f=>{f.packet.frame.cid=99;}],
   ['different snapshot owner',f=>{f.a.tkActor.uid=9;}],['different snapshot slot',f=>{f.a.tkActor.o=1;}],
 ])test(name+' cannot mutate HP status or score',()=>{
-  const f=fixture();change(f);f.packet.st={cg:999};f.room.satThuongTK(f.a,f.packet);
+  const f=fixture();change(f);f.packet.st={cg:999};assert.equal(tkPacketAllowed(f.a,f.packet),false);
   assert.equal(f.ph.nguoi.get('B').hp,900);assert.deepEqual(f.messages,[]);assert.deepEqual(f.ph.diem,[0,0]);
 });
 test('client src skill cannot silently become a basic attack',()=>{
-  const f=fixture();delete f.packet.ref;f.packet.src='2222';f.room.satThuongTK(f.a,f.packet);
+  const f=fixture();delete f.packet.ref;f.packet.src='2222';assert.equal(tkSkillRef(f.packet),null);
   assert.equal(f.ph.nguoi.get('B').hp,900);assert.deepEqual(f.messages,[]);
 });
-test('canonical learned ref succeeds while malformed refs cannot alias a learned ID',()=>{
+test('canonical declared ref parses while malformed refs cannot alias a learned ID',()=>{
   for(const ref of [1055,'1055.5','01055','4294968351','1055junk']){
-    const f=fixture();f.room.satThuongTK(f.a,{...f.packet,ref});assert.equal(f.ph.nguoi.get('B').hp,900);assert.deepEqual(f.messages,[]);
+    const f=fixture();assert.equal(tkSkillRef({...f.packet,ref}),null);
   }
-  const f=fixture();f.room.satThuongTK(f.a,{...f.packet,ref:'1055'});assert.equal(f.ph.nguoi.get('B').hp,525);assert.equal(f.messages.length,1);
+  const f=fixture();assert.equal(tkSkillRef({...f.packet,ref:'1055'}),'1055');assert.equal(tkPacketAllowed(f.a,f.packet),true);
 });
 test('D1 dead actor cannot stun bots through an empty damage packet',()=>{
   const f=fixture();f.ph.botHP=new Map([[9000,500000]]);f.ph.botChoang=new Map();f.ph.botCham=new Map();f.a.tkActor.dead=true;

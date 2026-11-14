@@ -1,10 +1,11 @@
 import {knownDead} from './revive-state.js';
 import {movementEpoch} from './movement-epoch.js';
 import {savedMovementPosition} from './movement-anchor.js';
+import {healthState} from './health-state.js';
 
 // Authorization from the row read for socket identity/zone, separate from the
 // presentation-only committed-presence projection.
-export function projectTkActor(sock,row,hero){
+export function projectTkActor(sock,row,hero,stats){
   const point=savedMovementPosition(hero),epoch=movementEpoch(hero),previous=sock.tkActor;
   if(!Number.isSafeInteger(row?.id)||row.id<=0||row.id!==sock.characterId
     ||!Number.isSafeInteger(row.ver)||row.ver<0||!Number.isSafeInteger(sock.uid)||sock.uid<=0
@@ -14,8 +15,23 @@ export function projectTkActor(sock,row,hero){
   const actor={uid:sock.uid,o:sock.o,cid:row.id,ver:row.ver,epoch,z:380,x:point.x,y:point.y,dead:knownDead(hero)};
   if(previous?.cid===row.id&&previous.ver===row.ver&&JSON.stringify(previous)!==JSON.stringify(actor))return false;
   sock.tkActor=actor;
+  sock.tkHealth=healthState(hero,stats);sock.tkDeath=hero.srv?.chet??null;
   if(sock.phongTK)sock.phongTK.vt.set(sock.ten,{x:actor.x,y:actor.y});
+  syncTkHealthCache(sock);
   return true;
+}
+export function syncTkHealthCache(sock){
+  const cached=sock.phongTK?.nguoi.get(sock.ten),actor=sock.tkActor;
+  if(!cached||!actor)return;
+  cached.health=sock.tkHealth;
+  // Legacy bot damage still has a separate RAM scale until its own damage
+  // source is migrated. Do not replace that scale with character stats here.
+  if(actor.dead&&sock.tkHealth?.stamp){
+    cached.pvpDeath=sock.tkDeath?.id||sock.tkHealth.stamp;cached.deathEpoch=actor.epoch;
+    cached.chet=1;cached.chetLuc=sock.tkDeath?.luc||0;
+  }else if(cached.pvpDeath&&!actor.dead&&actor.epoch>cached.deathEpoch){
+    delete cached.pvpDeath;delete cached.deathEpoch;cached.chet=0;cached.chetLuc=0;cached.hp=cached.hpMax;
+  }
 }
 export function tkActorAlive(sock){
   const a=sock?.tkActor;

@@ -5,7 +5,10 @@ import TK_CHIEU from "../tk-chieu.json";       // chiêu chính từng phái (b�
 import { gioiHanSatThuong, GH, canhBao } from "../gioihan.js";
 import { tinhChiso } from "../chiso.js";
 import { satThuongPvp, satThuongSauHapThu, canhBaoLech, boDonLech, chieuChuaHoc } from "../pvp.js";
-import {tkPacketAllowed,tkSkillRef,tkActorAlive} from '../tongkim-actor.js';
+import {tkPacketAllowed,tkSkillRef,tkActorAlive,projectTkActor,syncTkHealthCache} from '../tongkim-actor.js';
+import {commitTkPvp} from '../tongkim-pvp.js';
+import {healthState} from '../health-state.js';
+import {saveTkScore,finishTkScore} from '../tongkim-score.js';
 
 // ---- cân bằng Tống Kim (chỉnh ở đây)
 const PHAI_BOT = [["shaolin", "tangmen", "emei"], ["tianwang", "tangmen", "wudu"]];   // 3 bot mỗi phe: ngoại công cận chiến / tầm xa / nội công (khoá phái của client skills.json)
@@ -30,7 +33,7 @@ export const TONGKIM = {
     if (!ph) {
       ph = { id: "tk-" + bai, bai, bd: Date.now(), han: 1800, diem: [0, 0], phe: new Map(), vt: new Map(),
              tv: new Map(), nguoi: new Map(), chu: "", gio: Date.now(), pha: "danh", ket: 0, tranId: null,
-             soai: [0, 0], dem: 0, tin: [] };
+             soai: [0, 0], dem: 0, tin: [], persistedDiem:[0,0] };
       this.taoBinhTK(ph);
       this.taoBotTK(ph);
       canhBao(this.env, "tk", "tk-bot", "tao moi bot=" + ((ph.bot || []).length));
@@ -46,6 +49,9 @@ export const TONGKIM = {
     } catch {}
     if (tran && ph.tranId !== tran.id) {
       ph.tranId = tran.id; ph.diem = [tran.diem_tong | 0, tran.diem_kim | 0]; ph.ket = 0; ph.pha = "danh";
+      ph.persistedDiem=ph.diem.slice();
+      ph.finishing=false;ph.finishJob=null;ph.finishToken=null;
+      if(ph.scorePending){canhBao(this.env,'tk','tk-score-old-pending','Trận mới có delta cũ chưa đối soát');ph.retiredScoreJob=ph.scorePending;ph.scorePending=null;}
       ph.thang = null; ph.tin = []; ph.soai = [tran.soai1, tran.soai2]; ph.dem = 0; ph.bd = Date.now(); ph.le = [0, 0];
       this.taoBinhTK(ph); this.taoBotTK(ph);
       canhBao(this.env, "tk", "tk-bot", "sync tran " + tran.id + " bot=" + ((ph.bot || []).length));
@@ -73,6 +79,7 @@ export const TONGKIM = {
     }
     sock.phongTK = ph;
     if(sock.tkActor)ph.vt.set(sock.ten,{x:sock.tkActor.x,y:sock.tkActor.y});
+    syncTkHealthCache(sock);
     // client cần "tkMo" để mở chế độ trận, rồi "tk" để nhận trạng thái
     try { sock.ws.send(JSON.stringify({ t: "tkMo", mo: 1, bai: ph.bai, moi: 1, chung: 0, loai: "tran" })); } catch {}
     try { sock.ws.send(JSON.stringify({ t: "tk", p: this.goiPTK(ph, sock.ten) })); } catch {}
@@ -94,6 +101,7 @@ export const TONGKIM = {
              bd: ph.bd, han: ph.han, gio: ph.gio, chu: "", serverBots: 1, ket: ph.ket,
              diem: ph.diem, soai: ph.soai, thang: ph.thang == null ? null : ph.thang, tin: ph.tin || [],
              tv: [...ph.tv.entries()],
+             actors:[...this.socks].filter(s=>s.phongTK===ph&&s.tkActor&&!s.closed).map(s=>({name:s.ten,cid:s.tkActor.cid,epoch:s.tkActor.epoch,ver:s.tkActor.ver,health:s.tkHealth,dead:s.tkActor.dead})),
              b: (ph.bot || []).map((r) => r.slice()),
              vt: [...ph.vt.entries()].map(([t, v]) => [t, v.x, v.y])
                  .concat([...(ph.botVT || new Map()).entries()].map(([id, v]) => [id, v.x, v.y])),
@@ -116,14 +124,14 @@ export const TONGKIM = {
     }
   },
 
-  satThuongTK(sock, m) {
-    const ph = sock.phongTK; if (!ph || ph.ket) return;
+  async satThuongTK(sock, m) {
+    const ph = sock.phongTK; if (!ph || ph.ket || ph.finishing) return;
     // Only an admitted hit may reach the victim. Rejected claims must not
     // cause client damage or status effects before the server checks them.
-    const hit = this.satThuongNguoiTK(ph, sock, m);
-    if (!hit) return;
-    for (const s2 of this.socks) if (s2.phongTK === ph && s2.ten === m.ai) {
-      try { s2.ws.send(JSON.stringify({ t: "tkt", ai: sock.ten, v: hit.v, crit: m.crit ? 1 : 0, st: m.st || null })); } catch {}
+    const hit = await this.satThuongNguoiTK(ph, sock, m);
+    if (!hit?.ok) return;
+    for (const s2 of this.socks) if (s2.phongTK === ph && s2.characterId === hit.frame.character.cid) {
+      try { s2.ws.send(JSON.stringify({t:'tkt',canonical:1,ai:sock.ten,v:hit.damage,crit:m.crit?1:0,st:hit.replay?null:m.st||null,...hit.frame})); } catch {}
     }
   },
 
@@ -157,47 +165,26 @@ export const TONGKIM = {
   },
 
   // sát thương giữa 2 người chơi (tkn): trừ máu, hạ thì cộng điểm + chờ hồi sinh
-  satThuongNguoiTK(ph, sock, m) {
+  async satThuongNguoiTK(ph, sock, m) {
     const ref=tkSkillRef(m);
     if(!tkPacketAllowed(sock,m)||ref===null)return;
-    const ai = String(m.ai || "");
-    const dich = ph.nguoi.get(ai), ta = ph.nguoi.get(sock.ten);
-    if (!dich || !ta || dich.chet || ta.chet || !(dich.hp > 0) || !(ta.hp > 0)
-        || ta.phe === dich.phe) return;
-    // sát thương do MÁY CHỦ tính; số client gửi (m.v) chỉ để so cảnh báo
-    if (chieuChuaHoc(sock, ref, this.env)) return;      // chiêu chưa học: bỏ đòn
-    const that = this.satThuongCua(sock, ref, m.crit);
-    if (!(that > 0) || !Number.isFinite(that)) return;
-    if (boDonLech(this.env, sock, Number(m.v) || 0, that)) return;
-    const capped = gioiHanSatThuong(this.env, sock, that, dich.hpMax || dich.hp || 0, ai);
-    if (!(capped > 0)) return;
-    const target = [...(this.socks || [])].find(s => s.phongTK === ph && s.ten === ai);
-    dich.hp = Math.max(0, dich.hp - satThuongSauHapThu(capped, target?.chiso));
-    if (dich.hp <= 0) {
-      dich.chet = 1; dich.chetLuc = Date.now();
-      ta.ha = (ta.ha | 0) + 1;
-      ph.diem[ta.phe | 0] += 10;
-      ph.tin = ph.tin || [];
-      ph.tin.push([ph.tin.length + 1, `${sock.ten} hạ ${ai} — ${(ta.phe | 0) ? "Kim" : "Tống"} +10 điểm`, "#ffd54a"]);
-      this.luuDiemTK(ph);
-      // ghi thành tích từng người cho bảng thưởng cuối trận (HTTP đọc lại ở ketTran)
-      if (ph.tranId) {
-        try {
-          this.env.DB.prepare(
-            "INSERT INTO tk_nguoi (ten, tran_id, phe, ha, chet) VALUES (?,?,?,1,0) " +
-            "ON CONFLICT(ten, tran_id) DO UPDATE SET ha = ha + 1, phe = excluded.phe")
-            .bind(sock.ten, ph.tranId, ta.phe | 0).run();
-          this.env.DB.prepare(
-            "INSERT INTO tk_nguoi (ten, tran_id, phe, ha, chet) VALUES (?,?,?,0,1) " +
-            "ON CONFLICT(ten, tran_id) DO UPDATE SET chet = chet + 1, phe = excluded.phe")
-            .bind(ai, ph.tranId, dich.phe | 0).run();
-        } catch {}
+    const target=[...this.socks].find(s=>s.phongTK===ph&&s.ten===m.ai&&s.characterId===m.target?.cid&&!s.closed);
+    if(!target)return;
+    const hit=await commitTkPvp(this,sock,target,m);if(!hit.ok)return hit;
+    for(const [member,state] of [[sock,hit.source],[target,hit.target]]){
+      if(!member.closed)projectTkActor(member,state.row,state.hero,state.stats);
+    }
+    if(!hit.replay&&hit.lethal){
+      const ta=ph.nguoi.get(sock.ten);if(ta)ta.ha=(ta.ha|0)+1;
+      if(!ph.ket&&(ph.tranId??null)===hit.match){
+        if(ph.tranId!=null)ph.persistedDiem??=ph.diem.slice();
+        ph.diem[hit.phe]+=10;
+        if(ph.tranId!=null)ph.persistedDiem[hit.phe]+=10;
       }
+      ph.tin??=[];ph.tin.push([ph.tin.length+1,`${sock.ten} hạ ${target.ten} — ${hit.phe?'Kim':'Tống'} +10 điểm`,'#ffd54a']);
     }
     this.phatTK(ph);
-    // The receiver still applies its guard. Do not send the post-absorption
-    // amount here, which would apply absorption twice on that client.
-    return { v: capped };
+    return hit;
   },
 
   // quân NPC 6 bậc + Nguyên Soái mỗi phe (dữ liệu tong-kim.json: binh.tpl / phe[i].hau.diem / dai.diem / soai)
@@ -228,7 +215,7 @@ export const TONGKIM = {
   soClientLech(sock, khai, that) { return canhBaoLech(this.env, sock, khai, that); },
 
   satThuongBinhTK(sock, m) {
-    const ph = sock.phongTK; if (!ph || ph.ket) return;
+    const ph = sock.phongTK; if (!ph || ph.ket || ph.finishing) return;
     if(!tkPacketAllowed(sock,m))return;
     const pheCua = ph.phe.get(sock.ten) | 0;
     // Trạng thái THẬT người chơi gây cho bot: client gửi tkd.st = [[id, choángGiây, chậmGiây], …]
@@ -244,6 +231,7 @@ export const TONGKIM = {
       }
     }
     for (const r of (Array.isArray(m.d) ? m.d.slice(0, GH.phong.donMoiThongDiep) : [])) {
+      if(ph.finishing)break;
       const ref=tkSkillRef({ref:r?.[2]});if(ref===null)continue;
       const id = Number(r[0]) | 0;
       const rowMuc = id >= 9000 ? ph.bot.find((x) => x[0] === id) : null;
@@ -298,14 +286,7 @@ export const TONGKIM = {
   },
 
   async ketThucTK(ph, thang) {
-    ph.ket = 1; ph.pha = "xong"; ph.thang = thang; ph.raSau = 30;
-    if (ph.tranId) {
-      try {
-        await this.env.DB.prepare("UPDATE tk_tran SET trang_thai = 2, thang = ?, diem_tong = ?, diem_kim = ?, ket_luc = datetime('now') WHERE id = ? AND trang_thai = 1")
-          .bind(thang, ph.diem[0], ph.diem[1], ph.tranId).run();
-      } catch {}
-    }
-    this.phatTK(ph);
+    return finishTkScore(this,ph,thang);
   },
 
   // bot "người" tự chạy + đánh: mỗi tick tiến về mục tiêu gần nhất (người phe đối diện, rồi quân địch), cách < 140 thì đánh mỗi 2 giây
@@ -320,6 +301,7 @@ export const TONGKIM = {
   },
 
   tickBotTK(ph) {
+    if(ph.finishing)return;
     const now = Date.now();
     // bot bị hạ hồi sinh ở chỗ cũ sau BOT_HOI_SINH_MS
     if (ph.botHoi && ph.botHoi.length) {
@@ -336,6 +318,7 @@ export const TONGKIM = {
     }
     if (!ph.bot || !ph.bot.length) return;
     for (const row of ph.bot.slice()) {
+      if(ph.finishing)break;
       const id = row[0], phe = row[2] | 0, hpB = ph.botHP.get(id);
       if (hpB == null || hpB <= 0) continue;
       if ((ph.botChoang.get(id) || 0) > now) continue;                       // đang choáng: đứng im
@@ -503,22 +486,20 @@ export const TONGKIM = {
   },
 
   luuDiemTK(ph) {
-    if (!ph || !ph.tranId) return;
-    try {
-      this.env.DB.prepare("UPDATE tk_tran SET diem_tong = ?, diem_kim = ? WHERE id = ? AND trang_thai = 1")
-        .bind(ph.diem[0], ph.diem[1], ph.tranId).run();
-    } catch {}
+    return saveTkScore(this,ph);
   },
 
   async tickTK(ph) {
+    if(ph.finishing)return;
     if (!ph.tv.size) { if (ph.dangChay) clearInterval(ph.dangChay); return; }
     // trận đã bị đóng từ HTTP (ketTran) -> báo xong rồi dừng
     if (!ph.ket) {
       this.tickBotTK(ph);
+      if(ph.finishing)return;
       // gán phe cho người chơi (lấy từ map phe đã tra) + hồi sinh sau 8 giây
       for (const [ten, v] of (ph.nguoi || new Map())) {
         if (ph.phe.has(ten)) v.phe = ph.phe.get(ten) | 0;
-        if (v.chet && Date.now() - (v.chetLuc || 0) > 8000) { v.chet = 0; v.hp = v.hpMax; }
+        if (v.chet && !v.pvpDeath && Date.now() - (v.chetLuc || 0) > 8000) { v.chet = 0; v.hp = v.hpMax; }
       }
       const soTong = [...ph.phe.values()].filter((x) => (x | 0) === 0).length;
       const soKim = [...ph.phe.values()].filter((x) => (x | 0) === 1).length;

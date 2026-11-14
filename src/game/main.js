@@ -8,6 +8,7 @@ import {TravelQueue} from './travel-queue.js';
 import {sendTravel} from './travel-client.js';
 import {CharacterView} from './character-view.js';
 import {applyWorldHealth} from './canonical-health.js';
+import {nextTkAttack} from './tk-attack.js';
 import { NpcPack } from "../npc/npc-pack.js";
 import { GameMap, ldist } from "./map.js";
 import { GameAudio } from "./audio.js";
@@ -209,6 +210,11 @@ async function boot() {
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
     travel: travelAction,
+    applyState:applyServer,
+    attackTicket:frame=>{
+      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
+      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+    },
     qt: () => !!(Net.me && Net.me.admin), // b�i thử: ch�� quản tr�� v�o, trừ khi quản tr�� m�� cho mọi người
     taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, // ph�ng thử ���ng: tải lại b�i cho qu�i thường về
     veBienKinh: (cau) => tkVeBienKinh(cau) }; // trận thật: hết trận / kh�ng c� t�n trong trận / rời chiến trường -> Bi��n Kinh
@@ -636,7 +642,7 @@ function leaveGame() {
   P.audio.ui("click");
   save(); Net.flush();
   const o = hero.slot | 0;
-  Net.leave(o, false, {...takePending(),...(world?.travelFrame?{frame:world.travelFrame}:{})}).then((j) => { if (j && j.nv && Net.me && Net.me.nv[o]) Object.assign(Net.me.nv[o], j.nv); });
+  Net.leave(o, false, {...takePending(),healthStamp:world?.tkHealthStamp,...(world?.travelFrame?{frame:world.travelFrame}:{})}).then((j) => { if (j && j.nv && Net.me && Net.me.nv[o]) Object.assign(Net.me.nv[o], j.nv); });
   stopGame();
   selectScreen();
 }
@@ -719,7 +725,7 @@ async function travelAction(action,opt={}) {
     if(!queue.pending){
       const p=w.player,extra=takePending(w.zone.id),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
-        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},{...extra,...(w.travelFrame?{frame:w.travelFrame}:{})},{signal:controller.signal});
+        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},{...extra,...(w.tkHealthStamp?{healthStamp:w.tkHealthStamp}:{}),...(w.travelFrame?{frame:w.travelFrame}:{})},{signal:controller.signal});
         if(hero!==h||world!==w)return false;
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
       }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
@@ -1340,7 +1346,7 @@ henGio(async () => {
     const viTriNhip = zn === w.zone.id ? { x: Math.round(p.x), y: Math.round(p.y) } : {};
     const j = await Net.pulse(hero.slot | 0, { zone: zn, ...viTriNhip, ...((zoneToi != null ? chungToi : w.chung) ? { c: 1 } : {}), lvl: hero.lvl, look: looksOf(hero), tr: w.svTr ? w.svTr(tr) : tr, auto: w.auto ? 1 : 0,
       hp: Math.round((p.hp * 100) / p.hpMax), mp: Math.round((p.mp * 100) / p.mpMax), vs: w.vongPhat(), bl: w.buaPhat(),
-      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, ...(w.travelFrame?{frame:w.travelFrame}:{}), dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: ����ng h�� trang ��� m�y chủ d� t��ng t��c (may-chu/chong-hack.js)
+      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, ...(w.tkHealthStamp?{healthStamp:w.tkHealthStamp}:{}), ...(w.travelFrame?{frame:w.travelFrame}:{}), dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: ����ng h�� trang ��� m�y chủ d� t��ng t��c (may-chu/chong-hack.js)
     if(hero===pulseHero)receivePulse(j,w,zn,daNhan,extra && extra.at);
   } catch (e) {
     Net.ping = null;
@@ -3812,7 +3818,7 @@ addEventListener("keydown", (e) => {
 });
 window.GW_TIENICH = TIENICH;
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (world && hero) save(); Net.flush(); });
-addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, {...takePending(),...(world.travelFrame?{frame:world.travelFrame}:{})}); } Net.flush(true); });
+addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, {...takePending(),healthStamp:world.tkHealthStamp,...(world.travelFrame?{frame:world.travelFrame}:{})}); } Net.flush(true); });
 // L�n / xu��ng ngựa (n�t bật / tắt của client): ch�� khi ��ang mặc ngựa. C�ch lần ����i trư��c �t nhất 3 gi�y (World.doiNgua ��� anh 28/10): chưa ��ủ
 // th� b�o c�u client MSG_CANT_SWITCH_HORSE, chữ ��ỏ �� � tin dư��i khung chat như client
 function toggleHorse(on) {
@@ -4020,7 +4026,7 @@ async function moRuongTb(id) {
     pulsing=true;ownsPulse=true;
     const p=w.player;
     const daNhan=Net.tinId!=null;
-    const position=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y},{bai:w.zone.id,...(w.travelFrame?{frame:w.travelFrame}:{})});
+    const position=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y},{bai:w.zone.id,healthStamp:w.tkHealthStamp,...(w.travelFrame?{frame:w.travelFrame}:{})});
     if(hero!==h||world!==w) return;
     receivePulse(position,w,w.zone.id,daNhan);
     const j=await Net.ruongTb(h.slot|0,id);

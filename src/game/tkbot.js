@@ -1079,8 +1079,11 @@ export function installTkBot(World) {
       const p = this.player; if (!this.tk || p.hp <= 0 || this.tkAnToan(p, this.tk.phe)) return;
       const C = this.quaiVC, cap = (C && C.hieuUngToiDa) ?? 27, d = { v: Math.max(0, t.v | 0), crit: !!t.crit };
       this.tkGhiDon(t.ref || t.tu || "");
-      if (d.v > 0) this.guard({ series: -1, curse: [] }, p, d);
-      this.hit({ tkRef: t.ref || t.tu || "" }, p, d.v > 0 ? d : { miss: true });
+      if(t.canonical===1){if(d.v>0)this.text(p,String(d.v),d.crit?'#ffd54a':'#ffffff',d.crit);}
+      else{
+        if (d.v > 0) this.guard({ series: -1, curse: [] }, p, d);
+        this.hit({ tkRef: t.ref || t.tu || "" }, p, d.v > 0 ? d : { miss: true });
+      }
       const st = t.st || {};
       if (!C || p.hp <= 0) return;
       if (st.cg > 0) this.heroChoang(Math.min(st.cg, cap));

@@ -59,6 +59,35 @@ try{
     assert.equal(pulse.character.epoch,saved.hero.srv.travelEpoch);assert.equal((await read()).hero.srv.chet,undefined);
   }
   console.log('PASS native TK both factions: server wait, concurrent one-time full revive, stale pulse fence and persisted replay after real restart');
+  {
+    const attacker=(await read()).hero;attacker.attr.str=100000;await write(attacker);
+    await db.prepare('UPDATE tong_kim SET phe=0 WHERE user_id=1 AND slot=0').run();
+    const victim=taoHeroMoi(1,{name:'NativeTarget',sex:'m',series:0}).hero,point=movementLanding(380,...TK.phe[1].hau.diem[0]);
+    Object.assign(victim,{lvl:100,viTri:point});victim.srv.vt={...point,t:Date.now(),credit:0};
+    const stats=tinhChiso(victim);victim.srv.mau={hp:stats.hpMax,mp:stats.mpMax,t:Date.now()};grantNpcLuck(victim);
+    await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,1,?)').bind(JSON.stringify(victim)).run();
+    await db.prepare('INSERT INTO tong_kim(user_id,slot,phe,diem) VALUES(1,1,1,0)').run();
+    await db.prepare("INSERT INTO tk_tran(bai,bd,han,trang_thai) VALUES(380,datetime('now'),1800,1)").run();
+    const targetRow=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=1').first(),sourceRow=await read();
+    const packet={t:'tkn',ai:'NativeTarget',ref:'',v:1,frame:{cid:sourceRow.id,epoch:sourceRow.hero.srv.travelEpoch??0},target:{cid:targetRow.id,epoch:victim.srv.travelEpoch??0},attack:{stream,seq:1}};
+    const wait=(socket,predicate,send)=>new Promise((resolve,reject)=>{const receive=event=>{const m=JSON.parse(event.data);if(predicate(m)){clearTimeout(timer);socket.removeEventListener('message',receive);resolve(m);}};const timer=setTimeout(()=>{socket.removeEventListener('message',receive);reject(Error('PvP native WS deadline'));},5000);socket.addEventListener('message',receive);send();});
+    const join=async slot=>{const response=await mf.dispatchFetch('https://revive.test/api/ws?zone=380',{headers:{Upgrade:'websocket',Cookie:cookie,Origin:'https://revive.test'}});assert.equal(response.status,101);const socket=response.webSocket;socket.accept();await wait(socket,m=>m.t==='tkMo',()=>socket.send(JSON.stringify({t:'vao',o:slot,zone:380})));return socket;};
+    let a=await join(0),b=await join(1);
+    try{
+      const lethal=await wait(b,m=>m.t==='tkt',()=>a.send(JSON.stringify(packet)));assert.equal(lethal.canonical,1);assert.equal(lethal.health.hp,0);assert.ok(lethal.death.id);
+      const dead=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=1').first(),source=await read(),death=JSON.parse(dead.data).srv.chet;
+      assert.ok(JSON.parse(dead.data).npcStates[441]);assert.equal((await db.prepare('SELECT ha FROM tk_nguoi WHERE ten=?').bind(attacker.name).first()).ha,1);
+      a.close();b.close();const until=Date.now()+5000;
+      while((await db.prepare('SELECT COUNT(*) n FROM ws_so WHERE user_id=1').first()).n){if(Date.now()>until)throw Error('PvP native lease cleanup deadline');await new Promise(resolve=>setTimeout(resolve,25));}
+      await mf.dispose();mf=start();db=await mf.getD1Database('DB');
+      assert.deepEqual(await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=1').first(),dead);assert.deepEqual(await read(),source);
+      a=await join(0);b=await join(1);const replay=await wait(b,m=>m.t==='tkt',()=>a.send(JSON.stringify(packet)));
+      assert.equal(replay.v,0);assert.equal(replay.health.hp,0);assert.equal(replay.death.id,death.id);
+      assert.deepEqual(await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=1').first(),dead);assert.deepEqual(await read(),source);
+      assert.equal((await db.prepare('SELECT ha FROM tk_nguoi WHERE ten=?').bind(attacker.name).first()).ha,1);
+      console.log('PASS native committed lethal PvP health death ranking and cursor survive real restart; exact replay is readonly');
+    }finally{try{a.close();}catch{}try{b.close();}catch{}}
+  }
   await db.prepare('DELETE FROM characters WHERE user_id=1 AND slot=0').run();await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();await call('/api/drink-stream',{o:0});const replacement=await read();await call('/api/travel',body,409);assert.deepEqual(await read(),replacement);
   cookie=(await call('/api/dang-ky',{ten:'reviveother',mk:'local-revive-other'})).cookie.split(';')[0];await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(2,0,?)').bind(JSON.stringify(hero)).run();await call('/api/drink-stream',{o:0});const other=await db.prepare('SELECT data,ver FROM characters WHERE user_id=2 AND slot=0').first();await call('/api/travel',body,409);assert.deepEqual(await db.prepare('SELECT data,ver FROM characters WHERE user_id=2 AND slot=0').first(),other);assert.deepEqual(await read(),replacement);
   console.log('PASS native replacement CID and other authenticated account cannot replay previous owner revive');
