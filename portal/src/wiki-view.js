@@ -7,9 +7,9 @@ export function wikiHome(catalog) {
   const counts=Object.entries(groups).map(([kind,g])=>({kind,...g,count:catalog.entries.filter(e=>e.kind===kind).length})).filter(g=>g.count);
   return `<section class="wiki-page"><p class="eyebrow">CẨM NANG HUYỀN THIẾT KHAI PHONG</p><h1>Tra cứu võ lâm</h1><p>Dữ liệu đã đối chiếu với bản web, giúp chư vị chuẩn bị trước khi vào giang hồ.</p>${searchForm()}<nav class="wiki-groups" aria-label="Nhóm tra cứu">${counts.map(g=>`<a href="/wiki/${g.slug}/">${g.name} <span>${g.count}</span></a>`).join('')}<a href="/wiki/hoat-dong/">Lịch hoạt động</a></nav><div class="wiki-start"><h2>Mới bắt đầu chơi?</h2><p>Từ tạo tài khoản đến những bước đầu trong game.</p><a href="/huong-dan/">Đọc hướng dẫn bắt đầu →</a></div><h2>Tra cứu nhanh</h2>${cards(catalog.entries.slice(0,6))}</section>`;
 }
-export function wikiResults(result,{q='',kind=''}={}) {
+export function wikiResults(result,{q='',kind='',browse=false}={}) {
   const query=new URLSearchParams({q,...(kind?{nhom:groups[kind].slug}:{})});
-  const pageLink=page=>{const p=new URLSearchParams(query);p.set('page',page);return '/wiki/tim-kiem/?'+p;};
+  const pageLink=page=>{if(browse&&kind)return '/wiki/'+groups[kind].slug+'/'+(page>1?'?page='+page:'');const p=new URLSearchParams(query);p.set('page',page);return '/wiki/tim-kiem/?'+p;};
   return `<section class="wiki-page"><a href="/wiki/">← Wiki</a><h1>${kind?groups[kind].name:'Kết quả tra cứu'}</h1>${searchForm(q)}<p role="status">${result.total} kết quả${q?' cho “'+esc(q)+'”':''}</p>${result.items.length?cards(result.items):'<p>Chưa tìm thấy mục phù hợp. Hãy thử tên ngắn hơn hoặc xem các nhóm tra cứu.</p>'}<nav class="pagination" aria-label="Trang kết quả">${result.page>1?`<a href="${esc(pageLink(result.page-1))}">← Trang trước</a>`:''}<span>Trang ${result.page}</span>${result.page*20<result.total?`<a href="${esc(pageLink(result.page+1))}">Trang sau →</a>`:''}</nav></section>`;
 }
 export function renderWikiEntry(entry,related=[],dataVersion='',guides=[]) {

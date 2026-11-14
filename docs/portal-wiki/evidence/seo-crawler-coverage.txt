@@ -1,0 +1,27 @@
+✔ crawl validates real DOM metadata, sitemap, internal links and fragments without following private/external URLs (17.3362ms)
+✔ crawl catches canonical pagination errors, missing fragment, broken links and invalid structured data (6.062ms)
+✔ network errors and bounded traversal cannot produce a complete green report (5.6791ms)
+✔ sitemap cannot hide an external or private URL and redirect loops are rejected (3.2844ms)
+✔ staging noindex is required while production indexed pages must remain indexable (12.3579ms)
+✔ JSON literals are not accepted as structured page metadata (3.5047ms)
+✔ dependency startup failure replaces old green CLI evidence without making HTTP requests (52.3894ms)
+✔ an image heading with meaningful alt remains a valid accessible H1 (4.539ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 574.429
+ℹ start of coverage report
+ℹ ----------------------------------------------------------------
+ℹ file            | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------------
+ℹ tools           |        |          |         |
+ℹ  wiki           |        |          |         |
+ℹ   seo-crawl.mjs |  91.75 |    73.13 |   85.71 | 3-6 78-81
+ℹ ----------------------------------------------------------------
+ℹ all files       |  91.75 |    73.13 |   85.71 |
+ℹ ----------------------------------------------------------------
+ℹ end of coverage report

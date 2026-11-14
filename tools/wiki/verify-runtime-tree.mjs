@@ -12,7 +12,11 @@ function bytes(root,path){
   let value=readFileSync(join(root,path));if(/\.(?:js|mjs|json|css|html|svg|webmanifest)$/.test(path)){if(value[0]===239&&value[1]===187&&value[2]===191)value=value.subarray(3);value=Buffer.from(value.toString('latin1').replace(/\r\n/g,'\n'),'latin1');}return value;
 }
 const excluded=p=>/^portal\/(?:docs|migrations|test|tools)\//.test(p)||/^portal\/(?:package(?:-lock)?\.json|wrangler\.local\.toml)$/.test(p);
-export function runtimeInventory(root){return scopes.flatMap(p=>files(root,p)).filter(p=>!excluded(p));}
+export function runtimeInventory(root){
+  const configs=['backend/wrangler.toml','backend/wrangler.portal-staging.toml'].filter(p=>existsSync(join(root,p)));
+  for(const p of configs){const entry=lstatSync(join(root,p));if(entry.isSymbolicLink()||!entry.isFile())throw Error('Runtime config must be a regular file: '+p);}
+  return [...scopes.flatMap(p=>files(root,p)).filter(p=>!excluded(p)),...configs];
+}
 export function retainedMedia(p){return (/^assets\/(?!data\/)/.test(p)||p.startsWith('portal/public/'))&&/\.(?:png|webp|jpg|jpeg|gif|ico|ttf|woff2?|spr|mp3|wav)$/i.test(p);}
 export function verifyRuntimeTree({expectedRoot,actualRoot,overlayFiles=[],allowedRootDirectories,retainedPublicFiles=[]}){
   const overlays=new Set(overlayFiles),expected=new Set(runtimeInventory(expectedRoot));

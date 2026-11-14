@@ -5,14 +5,14 @@ import {groups,entryUrl,wikiHome,wikiResults,renderWikiEntry,wikiSchedule,search
 import {shell,esc} from './view.js';
 import {cmsEnabled} from './cms-policy.js';
 export const wikiEnabled=env=>env.PORTAL_WIKI_ENABLED==='1';
-export const wikiUrls=()=>wikiCatalog.entries.map(e=>({loc:entryUrl(e),lastmod:e.verifiedAt}));
+export const wikiUrls=()=>[...Object.entries(groups).filter(([kind])=>wikiCatalog.entries.some(e=>e.kind===kind)).map(([,g])=>({loc:'/wiki/'+g.slug+'/',lastmod:''})),...wikiCatalog.entries.map(e=>({loc:entryUrl(e),lastmod:e.verifiedAt}))];
 
 export async function wikiRoute(request,env,ctx,render=null) {
   const url=new URL(request.url),path=url.pathname;
   if(!wikiEnabled(env))return new Response('Không tìm thấy',{status:404,headers:{'Cache-Control':'no-store'}});
   const api=path.startsWith('/api/');
   const headers={'Cache-Control':api?'public, max-age=30':'no-store'};
-  const respond=(title,body,status=200,meta={})=>render?render(title,body,status,'Tra cứu dữ liệu Huyền Thiết Khai Phong',meta):shell({title,body,status,path,origin:url.origin,wikiEnabled:true,...meta});
+  const respond=(title,body,status=200,meta={})=>render?render(title,body,status,meta.description||'Tra cứu dữ liệu Huyền Thiết Khai Phong',meta):shell({title,body,status,path,origin:url.origin,wikiEnabled:true,...meta});
   let response;
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD','Cache-Control':'no-store'}});
   try {
@@ -30,12 +30,15 @@ export async function wikiRoute(request,env,ctx,render=null) {
       const result=toPublicSchedule(await readSchedule(env));
       response=Response.json(result,{status:result.source==='unavailable'?503:200,headers:{'Cache-Control':result.source==='unavailable'?'no-store':headers['Cache-Control']}});
     } else if(path==='/wiki')response=new Response(null,{status:301,headers:{Location:'/wiki/'+url.search,'Cache-Control':'no-store'}});
-    else if(path==='/wiki/')response=respond('Wiki',wikiHome(wikiCatalog));
-    else if(path==='/wiki/hoat-dong/')response=respond('Lịch hoạt động',wikiSchedule(await readSchedule(env)));
+    else if(path==='/wiki/')response=respond('Wiki',wikiHome(wikiCatalog),200,{description:'Tra cứu dữ liệu Huyền Thiết Khai Phong đã đối chiếu với bản web. Tìm theo tên, xem thông số và đọc cẩm nang liên quan.'});
+    else if(path==='/wiki/hoat-dong/')response=respond('Lịch hoạt động',wikiSchedule(await readSchedule(env)),200,{description:'Xem giờ bắt đầu hoạt động theo lịch máy chủ Huyền Thiết Khai Phong, nguồn lịch và thông báo khi dữ liệu chưa khả dụng.'});
     else if(path==='/wiki/tim-kiem/')response=respond('Tìm kiếm wiki',wikiResults(searchCatalog(wikiCatalog,params(url)),params(url)),200,{noindex:true});
     else {
       const parts=path.split('/').filter(Boolean),kind=Object.keys(groups).find(k=>groups[k].slug===parts[1]);
-      if(kind&&parts.length===2&&path.endsWith('/'))response=respond(groups[kind].name,wikiResults(searchCatalog(wikiCatalog,{kind,page:1}),{kind}));
+      if(kind&&parts.length===2&&path.endsWith('/')){
+        const page=Number(url.searchParams.get('page')??1),result=searchCatalog(wikiCatalog,{kind,page}),status=result.items.length?200:404;
+        response=respond(groups[kind].name+(page>1?' · Trang '+page:''),wikiResults(result,{kind,browse:true}),status,{canonicalPath:path+(page>1?'?page='+page:''),description:`Danh sách ${groups[kind].name.toLowerCase()} đã đối chiếu với bản web Huyền Thiết Khai Phong.${page>1?' Trang '+page+'.':''} Xem thông số, ghi chú sử dụng và ngày xác minh.`});
+      }
       else {
         const sourceId=parts[2]?decodeURIComponent(parts[2]):'';
         const entry=kind&&parts.length===4?wikiCatalog.entries.find(e=>e.kind===kind&&e.sourceId===sourceId):null;
@@ -43,7 +46,7 @@ export async function wikiRoute(request,env,ctx,render=null) {
         else if(entry){
           const related=entry.relations.map(r=>wikiCatalog.entries.find(e=>e.key===r.targetKey)).filter(Boolean);
           const guides=cmsEnabled(env)?(await env.DB.prepare("SELECT p.type,p.slug,p.title FROM portal_posts p JOIN portal_post_entities e ON e.post_id=p.id WHERE e.entity_key=? AND p.type='guide' AND p.status='published' AND p.published_at<=datetime('now') ORDER BY p.updated_at DESC,p.id DESC LIMIT 6").bind(entry.key).all()).results:[];
-          response=respond(entry.name,renderWikiEntry(entry,related,wikiCatalog.dataVersion,guides),200,{jsonld:{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Wiki',item:url.origin+'/wiki/'},{'@type':'ListItem',position:2,name:entry.name,item:url.origin+entryUrl(entry)}]}});
+          response=respond(entry.name,renderWikiEntry(entry,related,wikiCatalog.dataVersion,guides),200,{description:entry.name+'. '+entry.summary,jsonld:{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Wiki',item:url.origin+'/wiki/'},{'@type':'ListItem',position:2,name:entry.name,item:url.origin+entryUrl(entry)}]}});
         }
         else response=api?Response.json({error:'Không tìm thấy'},{status:404,headers:{'Cache-Control':'no-store'}}):respond('Không tìm thấy',`<section class="wiki-page"><h1>Chưa tìm thấy mục này</h1><a href="/wiki/">Về wiki</a>${searchForm()}</section>`,404);
       }

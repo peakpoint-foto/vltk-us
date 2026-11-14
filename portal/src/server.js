@@ -1,5 +1,5 @@
 import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuHoiPhien } from '../../backend/src/util.js';
-import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd } from './view.js';
+import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd, isoDate } from './view.js';
 import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
 import {readSchedule} from '../../backend/src/wiki/public-schedule.js';
 import {cmsEnabled,contentRole,requireContent} from './cms-policy.js';
@@ -95,7 +95,7 @@ async function portalUncached(request,env,ctx){
     if (path === '/sitemap.xml') {
       const posts = await env.DB.prepare(`SELECT type,slug,updated_at FROM portal_posts WHERE ${PUBLIC_POST}`).all();
       const urls = ['/', '/tin-tuc/', '/su-kien/', '/huong-dan/'].map(p => ({ loc: p, lastmod: '' }))
-        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: p.updated_at.replace(' ', 'T') + 'Z' })))
+        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: isoDate(p.updated_at) })))
         .concat(wikiEnabled(env)?[{loc:'/wiki/',lastmod:''},...wikiUrls()]:[]);
       return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>`<url><loc>${esc(url.origin+u.loc)}</loc>${u.lastmod?`<lastmod>${esc(u.lastmod)}</lastmod>`:''}</url>`).join('')+'</urlset>', {headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=1800'}});
     }
@@ -155,7 +155,10 @@ async function portalUncached(request,env,ctx){
         : post.status === 'hidden' ? 'bài đã ẩn · không công khai' : 'bản nháp · chưa công khai';
       return render(post.seo_title || post.title, `<article class="page reading"><a href="/admin/#articles">← Quản trị</a><p class="eyebrow">XEM TRƯỚC — ${esc(note)}</p><h1>${esc(post.title)}</h1>${post.excerpt?`<p class="lead">${esc(post.excerpt)}</p>`:''}${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div></article>`, 200, post.seo_description || post.excerpt, { noindex: true });
     }
-    if (path === '/dieu-khoan/' || path === '/chinh-sach/') return render('Thông tin sử dụng', '<section class="page reading"><h1>Thông tin sử dụng</h1><p>Tài khoản được dùng để đăng nhập cổng thông tin và chơi game. Người chơi cần giữ kín mật khẩu và tôn trọng cộng đồng.</p><p>Hệ thống lưu tên tài khoản, mật khẩu đã băm và dữ liệu nhân vật. Cookie phiên dùng để duy trì đăng nhập.</p><p>Chính sách chi tiết sẽ được đơn vị vận hành công bố trước khi mở dịch vụ chính thức.</p></section>');
+    if (path === '/dieu-khoan/' || path === '/chinh-sach/') {
+      const title=path==='/dieu-khoan/'?'Thông tin điều khoản sử dụng':'Thông tin chính sách';
+      return render(title,`<section class="page reading"><h1>${title}</h1><p>Tài khoản được dùng để đăng nhập cổng thông tin và chơi game. Người chơi cần giữ kín mật khẩu và tôn trọng cộng đồng.</p><p>Hệ thống lưu tên tài khoản, mật khẩu đã băm và dữ liệu nhân vật. Cookie phiên dùng để duy trì đăng nhập.</p><p>Chính sách chi tiết sẽ được đơn vị vận hành công bố trước khi mở dịch vụ chính thức.</p></section>`,200,'Thông tin sử dụng hiện có. Chính sách chi tiết đang chờ đơn vị vận hành công bố.',{noindex:true});
+    }
     if (listType) {
       const [type,route] = listType;
       if (path === route+'/') {
@@ -172,12 +175,16 @@ async function portalUncached(request,env,ctx){
           env.DB.prepare(`SELECT * FROM portal_posts WHERE ${filter} ORDER BY published_at DESC,id DESC LIMIT 12 OFFSET ?`).bind(type,nameLike,nameLike,slugLike,(page-1)*12).all(),
           env.DB.prepare(`SELECT COUNT(*) AS total FROM portal_posts WHERE ${filter}`).bind(type,nameLike,nameLike,slugLike).first(),
         ]);
-        return render(TYPES[type], `<section class="page"><p class="eyebrow">CHUYỂN ĐỘNG GIANG HỒ</p><h1>${TYPES[type]}</h1><form class="search"><input name="q" value="${esc(q)}" placeholder="Tìm bài viết" aria-label="Tìm bài viết"><button>Tìm kiếm ↗</button></form><div class="listing">${postRows(posts.results)}</div><div class="pagination">${page>1?`<a href="?page=${page-1}&q=${encodeURIComponent(q)}">← Trang trước</a>`:''}<span>Trang ${page}</span>${page*12<count.total?`<a href="?page=${page+1}&q=${encodeURIComponent(q)}">Trang sau →</a>`:''}</div></section>`, 200, '', { jsonld: siteLd(settings, url.origin) });
+        if(page>1&&!posts.results.length)return render('Không tìm thấy trang bài viết','<section class="page"><h1>Chưa có trang bài viết này</h1><a href="'+route+'/">Về danh sách bài viết</a></section>',404);
+        const listingTitle=TYPES[type]+(page>1?' · Trang '+page:''),canonicalPath=path+(page>1?'?page='+page:'');
+        const descriptions={news:'Tin tức và thông báo mới từ Huyền Thiết Khai Phong.',event:'Thông tin sự kiện và các hoạt động được công bố của Huyền Thiết Khai Phong.',guide:'Cẩm nang Huyền Thiết Khai Phong: hướng dẫn bắt đầu chơi và tìm hiểu các tính năng trong bản web.'};
+        const pageHref=next=>{const params=new URLSearchParams();if(next>1)params.set('page',next);if(q)params.set('q',q);return path+(params.size?'?'+params:'');};
+        return render(listingTitle, `<section class="page"><p class="eyebrow">CHUYỂN ĐỘNG GIANG HỒ</p><h1>${TYPES[type]}</h1><form class="search"><input name="q" value="${esc(q)}" placeholder="Tìm bài viết" aria-label="Tìm bài viết"><button>Tìm kiếm ↗</button></form><div class="listing">${postRows(posts.results)}</div><div class="pagination">${page>1?`<a href="${esc(pageHref(page-1))}">← Trang trước</a>`:''}<span>Trang ${page}</span>${page*12<count.total?`<a href="${esc(pageHref(page+1))}">Trang sau →</a>`:''}</div></section>`,200,descriptions[type]+(page>1?' Trang '+page+'.':''),{jsonld:siteLd(settings,url.origin),canonicalPath,noindex:!!q});
       }
       const slug = decodeURIComponent(path.slice(route.length+1).replace(/\/$/,''));
       const post = await env.DB.prepare(`SELECT * FROM portal_posts WHERE type=? AND slug=? AND ${PUBLIC_POST}`).bind(type,slug).first();
       if (!post) return render('Không tìm thấy bài', '<section class="page"><h1>Bài viết chưa được công bố.</h1><a href="/">Về trang chủ</a></section>',404);
-      return render(post.seo_title || post.title,`<article class="page reading"><a href="${route}/">← ${TYPES[type]}</a><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p>${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div><a class="outline-button" href="/play/">Chơi ngay ↗</a></article>`,200,post.seo_description || post.excerpt,{type:'article',published:post.published_at.replace(' ','T')+'Z',image:postImage(post,url.origin),jsonld:articleLd(post,url.origin)});
+      return render(post.seo_title || post.title,`<article class="page reading"><a href="${route}/">← ${TYPES[type]}</a><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p>${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div><a class="outline-button" href="/play/">Chơi ngay ↗</a></article>`,200,post.seo_description || post.excerpt,{type:'article',published:isoDate(post.published_at),image:postImage(post,url.origin),jsonld:articleLd(post,url.origin)});
     }
     if (!path.includes('.') && !/^\/(api|portal|assets|src|play)(\/|$)/.test(path)) {
       return render('Không tìm thấy trang', '<section class="page"><h1>Không tìm thấy trang</h1><p>Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p><p><a class="outline-button" href="/">Về trang chủ</a></p></section>', 404, 'Đường dẫn không tồn tại.');
