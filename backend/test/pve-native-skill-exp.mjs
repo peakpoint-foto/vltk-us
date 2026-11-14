@@ -31,6 +31,9 @@ await test('passive style3 uses current level requirement then casts or removes 
 await test('style and final percent level are reread after addition and script callbacks',async()=>{
  const {nativeSkillExpFlow:flow}=await api(),def=definition({style:0});const got=run(flow(state(),709,100,0,0),{definition:()=>def,callback:e=>{if(e.kind==='updateSkillAddition')def.style=3;if(e.kind==='skillLevelScript'){e.state.skills[1].experience=50;e.state.owner.skillPoints=99;}}});assert.deepEqual(got.events.map(e=>e.kind),['updateSkillAddition','castPassiveSkill','skillLevelScript','skillSync','skillLevelNotice']);assert.equal(got.events.find(e=>e.kind==='skillSync').percent,512);assert.equal(got.events.find(e=>e.kind==='skillSync').skillPoints,99);
 });
+await test('passive cast retains the definition resolved before current-level changes in addition callback',async()=>{
+ const {nativeIncreaseSkillLevelFlow:flow}=await api();const got=run(flow(state(),1,1),{definition:()=>definition({style:3}),callback:e=>{if(e.kind==='updateSkillAddition')e.state.skills[1].currentLevel=3;}});assert.equal(got.value.state.skills[1].currentLevel,3);assert.equal(got.events.find(e=>e.kind==='castPassiveSkill').definitionLevel,2);
+});
 await test('partner owner branch finds current partner and emits source dd level script',async()=>{
  const {nativeSkillExpFlow:flow}=await api(),s=state();s.npcKind=2;const got=run(flow(s,709,100,0,0),{partnerIndex:2});const script=got.events.find(e=>e.kind==='skillLevelScript');assert.equal(script.partnerIndex,3);assert.equal(script.format,'dd');assert.equal(script.level,3);assert.equal(got.events.find(e=>e.kind==='skillSync').npcKind,2);assert.equal(run(flow(s,709,100,0,0),{partnerIndex:-1}).events.some(e=>e.kind==='skillLevelScript'),false);
 });
