@@ -1,0 +1,37 @@
+✔ public pagination has self canonical/OGURL, distinct title and crawlable first-page link (32.2844ms)
+✔ search is noindex, out-of-range lists are404, and aliases canonicalize consistently (3.8935ms)
+✖ verified wiki entries have specific descriptions and schema reflects guide vs news with valid timestamps (7.3106ms)
+✔ sitemap has only published/current pages and populated wiki categories (0.8166ms)
+✔ wiki browse pagination stays in the category while search pagination remains noindex surface (0.3132ms)
+✔ staging response policy prevents indexing without changing production metadata (1.8975ms)
+(node:43532) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.7759
+
+✖ failing tests:
+
+test at portal\test\seo-routes.test.mjs:32:1
+✖ verified wiki entries have specific descriptions and schema reflects guide vs news with valid timestamps (7.3106ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(description.includes(esc(entry.name)))
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/seo-routes.test.mjs:33:216)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
