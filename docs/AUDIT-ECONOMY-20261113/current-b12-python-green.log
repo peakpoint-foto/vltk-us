@@ -1,0 +1,11 @@
+test_engine_and_output_guards (__main__.NativeDistributionTests.test_engine_and_output_guards) ... ok
+test_function_and_output_layout_pins (__main__.NativeDistributionTests.test_function_and_output_layout_pins) ... ok
+test_js_matches_independent_integer_planner (__main__.NativeDistributionTests.test_js_matches_independent_integer_planner) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 22.780s
+
+OK
+{"sha256": "90db8c4b4d8a152d1f7e023d947b42c5c02f0e3e4d7333ac7618578a67facf43", "check": false}
+{"sha256": "90db8c4b4d8a152d1f7e023d947b42c5c02f0e3e4d7333ac7618578a67facf43", "check": true}
+{"independentDistributionOracleCases": 5000}

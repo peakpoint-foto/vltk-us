@@ -20,6 +20,7 @@ export function nativeContributionInit(npcIndex){
  return {npcIndex:Math.max(0,int32(npcIndex)),entries:Array.from({length:3},empty)};
 }
 export function nativeContributionClear(state){return nativeContributionInit(copy(state).npcIndex);}
+export function nativeContributionSnapshot(state){return copy(state);}
 export function nativeContributionOwner(player,npcIndex,teamFlag,captain=0,captainNpcIndex=0){
  player=int32(player);npcIndex=int32(npcIndex);teamFlag=int32(teamFlag);captain=int32(captain);captainNpcIndex=int32(captainNpcIndex);
  if(player<1||player>1199||npcIndex<=0)return 0;

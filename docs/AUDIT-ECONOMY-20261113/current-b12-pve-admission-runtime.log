@@ -1,0 +1,29 @@
+PASS preview route requires production session authentication
+PASS action stream issuance requires production session authentication
+Game API failed pve-world D1_ERROR: fixture actor admission aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS aborted D1 admission publishes no actor snapshot and preserves all assets
+Game API failed pve-world D1_ERROR: fixture visit registration aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS failed visit registration rolls back preceding character actor snapshot
+PASS competing HTTP admissions converge to shared native828-actor world without rewards
+PASS authenticated HTTP stream issuance is stable and does not write character assets
+PASS two production sessions and distinct CIDs share actor identity with separate admission membership
+PASS committed server-side HP mutation is visible to both authenticated CIDs
+PASS real workerd disk restart preserves shared actor identity and damaged HP for both CIDs
+PASS HTTP stream identity survives real workerd disk restart
+PASS authenticated character save cannot forge or erase protected actor state
+PASS client actor/death declarations cannot enter the admission contract
+PASS preview is unavailable without explicit binding and cannot mutate persisted state
+PASS reenabling preview resumes the same committed world rather than resetting it
+Game API failed pve-world D1_ERROR: fixture visit rotation aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS pulse map changes rotate membership only; failed visit CAS preserves previous membership
+PASS HTTP PUT aliases retain reentry history and cannot heal or replace shared actors
+PASS reentry retires old stream and requires current D1 membership
+PASS stale CID request cannot create actors on replacement character; old visit row cascades
+PASS internal sequencer commits actor mutation and ACK together; replay after real restart does not apply twice
+PASS real DO admission uses native HP for zone224/template44
+PASS real DO admission uses native HP for zone2/template63
+PASS real DO admission uses native HP for zone41/template539
+PASS real DO admission uses native HP for zone179/template544
+PASS real DO admission uses native HP for zone341/template673
+PASS five supplemental worlds survive real disk restart without changing character assets
+25 PvE admission workerd/D1 checks passed; no combat/reward authority claim

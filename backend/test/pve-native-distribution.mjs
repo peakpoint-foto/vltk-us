@@ -22,6 +22,9 @@ await test('solo groups retain one owner and native signed multiplication overfl
 await test('zero bonus owner uses direct division while teammates retain native overflow path',async()=>{
  const {nativeDistributionPlan:plan}=await api(),r=plan(ledger(1,30000000),0,fixture());assert.deepEqual(r.groups[0].members,[{player:1,weight:10000000}]);assert.equal(r.totalWeight,10000000);
 });
+await test('solo loot weights have no proximity filter while an absent owner cannot receive a100percent team bonus',async()=>{
+ const {nativeDistributionPlan:plan}=await api(),solo={players:[{id:1,teamFlag:0,teamId:-1,distance:-1}],teams:[]};assert.equal(plan(ledger(),20,solo).totalWeight,100);const team=fixture();team.players[0].distance=1048576;const r=plan(ledger(),100,team);assert.equal(r.totalWeight,0);assert.equal(r.totalRecipients,0);
+});
 await test('missing or malformed owned snapshots cannot silently allocate a different recipient',async()=>{
  const {nativeDistributionPlan:plan}=await api();let f=fixture();f.players.pop();assert.throws(()=>plan(ledger(),20,f));f=fixture();f.teams[0].members=[2,2,0,0,0,0,0];assert.throws(()=>plan(ledger(),20,f));f=fixture();f.players[0].distance='0';assert.throws(()=>plan(ledger(),20,f));assert.throws(()=>plan(ledger(),'20',fixture()));assert.throws(()=>plan({...ledger(),entries:[]},20,fixture()));
 });
