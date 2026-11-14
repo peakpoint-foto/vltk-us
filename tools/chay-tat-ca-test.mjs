@@ -24,6 +24,7 @@ const BO = [
   "private-position-order",
   "private-farm-epoch",
   "private-farm-lifecycle",
+  "private-farm-density",
   "private-position-client",
   "private-cast-envelope",
   "private-farm-casts",

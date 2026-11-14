@@ -1633,6 +1633,7 @@ export class World {
   }
   // ---------- vẽ ----------
   draw(ctx, cam, vw, vh) {
+    if(this.privateFarmView)this.privateFarmViewport={x:cam.x-200,y:cam.y-60,w:vw+400,h:vh+310};
     const P = this.P, map = this.map;
     // nền: chỉ phần ảnh trong khung nhìn (1 ảnh, hoặc ô ảnh của bản đồ dựng nguyên từ client)
     ctx.fillStyle = "#0b0d0e"; ctx.fillRect(0, 0, vw, vh);

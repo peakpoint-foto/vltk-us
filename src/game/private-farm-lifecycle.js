@@ -1,16 +1,7 @@
 import {PrivateFarmClient} from './private-farm-client.js';
 import {attachPrivateBasic} from './private-farm-basic.js';
+import {planPrivateDensity} from './private-farm-density.js';
 const special=m=>m.dummy||m.coc||m.sat||m.btg||m.va||m.nhim||m.mcv||m.tkn||m.tkb;
-function placements(world,state){
- const occupied=new Set(state.actors.map(a=>a.i)),slots=Array.from({length:state.capacity},(_,i)=>i).filter(i=>!occupied.has(i));
- const blocked=[...state.actors,...world.mobs.filter(m=>m.alive)],out=[],p=world.player;
- for(let tries=0;tries<state.capacity*16&&out.length<slots.length;tries++){
-  const at=world.spotNear(p.x,p.y,160,620);if(!at)continue;const [x,y]=at;
-  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=world.map.w||y>=world.map.h||!world.map.walkable(x,y)||Math.hypot(x-p.x,(y-p.y)*2)<140||blocked.some(b=>Math.hypot(x-b.x,(y-b.y)*2)<90))continue;
-  const row={i:slots[out.length],x,y};out.push(row);blocked.push(row);
- }
- return out;
-}
 // Only a caller explicitly installing this controller enables these main hooks.
 // Paid skills/effects and broader rollout gates remain independent prerequisites.
 export class PrivateFarmLifecycle{
@@ -71,8 +62,8 @@ export class PrivateFarmLifecycle{
   r.onPulse(j);this.#check(r);
  }
  async #fill(r){
-  this.#check(r);const state=r.client.snapshot,spawn=placements(r.world,state);
-  if(spawn.length){await r.client.submit({spawn});this.#check(r);}
+  this.#check(r);const state=r.client.snapshot,plan=planPrivateDensity(r.world,state);
+  if(plan.spawn.length){await r.client.submit(plan);this.#check(r);}
   else if(!state.actors.length)throw Error('private-lifecycle-no-spots');
  }
  #ready(r){
