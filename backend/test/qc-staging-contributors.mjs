@@ -9,6 +9,24 @@ const origin = 'https://vltk-web-staging.khoa-vnd92.workers.dev';
 const wrangler = 'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/wrangler/bin/wrangler.js';
 const players = [];
 
+async function verifyMovement(player) {
+  await api(player, '/api/nhip', {o:0, s:{z:319,x:100000,y:100}});
+  let hero = (await api(player, '/api/toi', undefined, 'GET')).data.nv[0];
+  assert.equal(hero.viTri.x, 100, 'first pulse must use the saved anchor');
+  const start = hero.srv.vt;
+  for (let i = 1; i <= 10; i++) {
+    await api(player, '/api/nhip', {o:0, s:{z:319,x:100+i*600,y:100}});
+  }
+  hero = (await api(player, '/api/toi', undefined, 'GET')).data.nv[0];
+  const end = hero.srv.vt;
+  const allowed = 400 + 1200 * (end.t - start.t) / 1000;
+  assert.ok(end.x - start.x <= allowed, 'pulse sequence exceeds server-time movement budget');
+  assert.ok(end.credit >= 0 && end.credit <= 400);
+  console.log(JSON.stringify({movement:true,account:player.account,distance:end.x-start.x,allowed,elapsedMs:end.t-start.t}));
+  // Restore this test character's starting fixture only after checking persisted results.
+  query(`UPDATE characters SET data=json_remove(json_set(data,'$.viTri',json('{"z":319,"x":100,"y":100}')),'$.srv.vt') WHERE user_id=(SELECT id FROM users WHERE ten='${player.account}') AND slot=0`);
+}
+
 function query(command) {
   const output = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--remote', '--config',
     'backend/wrangler.staging.toml', '--json', '--command', command],
@@ -46,6 +64,7 @@ async function createPlayer(strength) {
   await api(player, '/api/nv/0', {hero:{name:player.name, series:0, sex:'m'}});
   player.created = true;
   query(`UPDATE characters SET data=json_set(data,'$.viTri',json('{"z":319,"x":100,"y":100}'),'$.attr.str',${strength},'$.lvl',75) WHERE user_id=(SELECT id FROM users WHERE ten='${player.account}') AND slot=0`);
+  await verifyMovement(player);
   player.ws = new WebSocket(origin.replace('https:', 'wss:') + '/api/ws?zone=319',
     {handshakeTimeout:15000, headers:{Cookie:player.cookie, Origin:origin}});
   await new Promise((resolve, reject) => {player.ws.once('open', resolve); player.ws.once('error', reject);});
