@@ -33,6 +33,13 @@ try{
   assert.equal(await page.locator('[data-cms-error]').textContent(),'');assert.equal(await page.locator('[data-cms-form] [name=title]').evaluate(n=>n===document.activeElement),true);check('Late failure from an old article cannot interrupt the active editor');
   await page.unroute('**/api/portal/admin/posts?id='+ids[0]);await page.getByRole('button',{name:'Bài mới',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-cms-form] [name=id]').value);
   await page.locator('[data-cms-form] [name=title]').fill('Kiểm tra giao diện – nội dung dài '.repeat(4));await page.locator('[name=slug]').fill('kiem-tra-ui-'+Date.now());await page.locator('[name=content]').fill('## Hướng dẫn\n\nNội dung thử nghiệm chỉ có trong dữ liệu tạm tại máy này.');
+  let failSave,saveStarted;const saving=new Promise(done=>failSave=done),saveRequested=new Promise(done=>saveStarted=done);
+  await page.route('**/api/portal/admin/posts',async route=>{saveStarted();await saving;await route.abort('failed');});
+  await page.getByRole('button',{name:'Lưu bài',exact:true}).click();await saveRequested;
+  await page.locator('[data-cms-list-search] [name=q]').fill('khongtimthay-ui');await page.locator('[data-cms-list-search] button').click();await page.waitForFunction(()=>!document.querySelector('[data-cms-list-search] button').disabled);
+  failSave();await page.waitForFunction(()=>!document.querySelector('[data-cms-form] [type=submit]').disabled);
+  assert.match(await page.locator('[data-cms-error]').textContent(),/Không kết nối được máy chủ/);check('Filtering the list never hides a relevant current-draft save failure');
+  await page.unroute('**/api/portal/admin/posts');await page.locator('[data-cms-list-search] [name=q]').fill('');await page.locator('[data-cms-list-search] button').click();await page.locator('[data-cms-edit]').first().waitFor();
   await page.route('**/api/portal/admin/posts',r=>r.request().method()==='POST'?r.abort('failed'):r.continue());await page.getByRole('button',{name:'Lưu bài',exact:true}).click();await page.locator('[data-cms-error]').filter({hasText:'Nội dung đang nhập vẫn được giữ lại'}).waitFor();assert.match(await page.locator('[name=content]').inputValue(),/Nội dung thử nghiệm/);assert.equal(await page.locator('[data-cms-error]').evaluate(n=>n===document.activeElement),true);check('Offline CMS save retains the draft and focuses its error');
   await page.unroute('**/api/portal/admin/posts');await page.getByRole('button',{name:'Lưu bài',exact:true}).click();await page.locator('[data-cms-status]').filter({hasText:'Đã lưu phiên bản'}).waitFor();check('CMS save recovers after network retry');
   const id=await page.locator('[data-cms-form] [name=id]').inputValue();await page.locator(`[data-cms-hide="${id}"]`).click();await page.locator(`[data-cms-edit="${id}"]`).locator('..').getByText('Đã ẩn',{exact:true}).waitFor();check('Hide action updates the visible public status');
@@ -45,6 +52,9 @@ try{
   check('All ten school choices load visible artwork and update selection');
   await page.getByRole('button',{name:'Tin tức',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#news-list').getAttribute('aria-busy')!=='true');assert.equal(await page.locator('#news-list .tag').filter({hasText:'Sự kiện'}).count(),0);check('News filter updates its active state and content');
   await page.route('**/api/dang-xuat',r=>r.abort('failed'));await page.goto(origin+'/tai-khoan/');await page.getByRole('button',{name:'Đăng xuất'}).click();await page.locator('#toast').filter({hasText:'Không kết nối'}).waitFor();assert.equal(await page.getByRole('button',{name:'Đăng xuất'}).isEnabled(),true);check('Offline sign-out remains retryable');await page.unroute('**/api/dang-xuat');await page.getByRole('button',{name:'Đăng xuất'}).click();await page.waitForURL(origin+'/');check('Sign-out retry succeeds');
+  const longLogin=await context.request.post(origin+'/api/dang-nhap',{headers:{Origin:origin},data:{ten:'preview_long_account',mk:'Local-CMS-Preview-Only-2026'}});assert.equal(longLogin.status(),200);
+  for(const width of [375,390,768]){await page.setViewportSize({width,height:900});await page.goto(origin+'/tai-khoan/');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);assert.equal(await page.locator('.account-name').textContent(),'preview_long_account');}
+  check('Maximum-length username stays readable without pushing navigation offscreen');
 }finally{await browser.close();}
 // chrome.tabs.setZoom changes actual browser zoom (1280 CSS px -> 640, DPR 1 -> 2).
 const folder=mkdtempSync(resolve('backups/portal-wiki/zoom-extension-'));
