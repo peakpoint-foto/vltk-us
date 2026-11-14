@@ -1,0 +1,36 @@
+{
+  "revision": "22d748afb46973b560572720f21086ffc3d3a5c8",
+  "baseline": "581a7d9",
+  "previousProduction": "c72968c6-3f34-46cf-9f57-c8538baffdf0",
+  "artifact": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "untouched": {
+    "verifiedFiles": 423,
+    "manifestSha256": "1cc1d0aa01429df9d64dbb8b12daf59dec5aa6c62135f35e601d58542c72fa16",
+    "scopes": [
+      "backend/src",
+      "src",
+      "assets",
+      "portal"
+    ],
+    "normalization": "UTF-8 BOM and CRLF only for Git baseline; retained public files require exact bytes",
+    "staticMedia": "Untracked raster/font/sound/SPR assets retained without rehashing; active files and metadata require Git or live production proof"
+  },
+  "runtime": [
+    {
+      "path": "portal/src/server.js",
+      "sha256": "647307bf8c03869f953e2ff4ca40f6dcafb535476ca8fe89301d908a3a4ebbef"
+    },
+    {
+      "path": "portal/src/public-cache.js",
+      "sha256": "7fad44ff642254dcea64f37ec3ad1bc9270b6c8f11e63cd7ec30b1120d9b67b4"
+    },
+    {
+      "path": "backend/wrangler.toml",
+      "sha256": "52d1356c539ab436025c7d76a4a24ad2a9b0e9bc789440fbf74a71d8fdef545b"
+    },
+    {
+      "path": "backend/wrangler.portal-staging.toml",
+      "sha256": "681f10cde1706353ea8430da64ed315d4f0407040add1958ddbf27e36196fe72"
+    }
+  ]
+}

@@ -13,3 +13,11 @@ Kiểm RED/GREEN với SQLite và Cache giả thực thi hạn TTL/no-store; ki�
 Staging đầu tại12b6dfd5-2349-4f99-bff2-efd7b04e3497 đã đạt7 nhóm kiểm tra browser (HIT/304/HEAD, hai danh tính, publish, nháp/preview, hide, hẹn giờ, dynamic bypass). Kiểm bổ sung bằng native fetch tìm ra no-cache/Pragma bỏ qua cả ETag: GET conditional trả200. Đã lưu bằng chứng failed complete=false và RED695e232. Sửa tối thiểu để render nội dung mới rồi so ETag khi yêu cầu revalidation; không lookup/put cache chung. Cookie/Authorization vẫn bỏ qua trước đường validator.89/89 test đạt; public-cache.js100% dòng/94,44% nhánh trong suite riêng, không áp cho cả dự án. Bản sửa cần deploy/kiểm lại staging trước production.
 
 Tham chiếu hành vi Cache API và TTL: [Cloudflare Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/), [Cache hoạt động theo từng trung tâm dữ liệu](https://developers.cloudflare.com/workers/reference/how-the-cache-works/). Số đo request trong evidence chỉ là lab từ máy kiểm và colo được ghi lại, không phải field Core Web Vitals.
+
+## Staging cuối trước production
+
+Runtime22d748a (GREEN68a4634 và sửa revalidation), staging versiond49ce415-721e-4b5d-b9db-392d690ceb9c. Chính artifact đạt89/89. Review độc lập hai vai trò đã xác nhận không còn finding trong phạm vi code/ops đã review. Gate giữ423 tệp nguồn/metadata, overlay4 đường dẫn đã commit; không sửa game hoặc schema.
+
+Chạy lại7 nhóm browser sau bản sửa đạt, fixtureCleanup=true, không pageerror. Native fetch5 lượt gồm MISS/HIT,304 khi bypass shared cache, Cookie private/no-store và query bypass đạt.21 smoke ở bản68a4634 trước sửa revalidation cũng đạt; cần smoke production trên bản cuối. Hai lượt browser tạo tổng4 bài fixture, tất cả đã hidden; staging19users/3characters/74posts/1published. Ba tài khoản QA khớp prefix được kiểm đều admin0/editor0/locked. Không tạo tài khoản/nhân vật mới.
+
+Có backup production mới. Cờ cache có thể tắt bằng PORTAL_HTML_CACHE_ENABLED=0; rollback Worker về securityc72968c6 không đổi schema/revision CMS. Production chưa deploy cache tại checkpoint này. SEO crawl/canonical và số đo field vẫn chưa nghiệm thu, thuộc phần tiếp theo của C2/F.
