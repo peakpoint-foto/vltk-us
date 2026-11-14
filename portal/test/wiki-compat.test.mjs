@@ -21,8 +21,10 @@ test('enabled game adapter honors conditional GET and defaults to old contract',
   const request=new Request('https://test/api/tra-cuu');
   const enabled=await traCuu({request,env:{PORTAL_WIKI_SHARED_CLIENT_ENABLED:'1'}});
   const body=await enabled.json();assert.equal(body.luc,Date.parse(wikiCatalog.verifiedAt));
+  assert.match(enabled.headers.get('cache-control'),/private.*no-store/);
   const hit=await traCuu({request:new Request(request,{headers:{'If-None-Match':enabled.headers.get('etag')}}),env:{PORTAL_WIKI_SHARED_CLIENT_ENABLED:'1'}});
   assert.equal(hit.status,304);assert.equal(await hit.text(),'');
+  assert.match(hit.headers.get('cache-control'),/private.*no-store/);
   const old=await traCuu({request,env:{}});assert.deepEqual((await old.json()).nhom,legacy.nhom);
 });
 const envFor=rows=>({DB:{prepare:()=>({all:async()=>({results:rows})})}});

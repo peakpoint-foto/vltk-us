@@ -1,0 +1,35 @@
+✔ legacy adapter preserves every group and ID, updates verified facts without mutation (2.1746ms)
+✖ enabled game adapter honors conditional GET and defaults to old contract (17.6743ms)
+✔ public schedule handles UTC+7 rollover, disabled and malformed hours (0.4499ms)
+✔ schedule distinguishes database failure from labelled defaults (0.2425ms)
+(node:28272) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/catalog.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.2461
+
+✖ failing tests:
+
+test at portal\test\wiki-compat.test.mjs:20:1
+✖ enabled game adapter honors conditional GET and defaults to old contract (17.6743ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /private.*no-store/. Input:
+  
+  'no-store'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/wiki-compat.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no-store',
+    expected: /private.*no-store/,
+    operator: 'match',
+    diff: 'simple'
+  }
