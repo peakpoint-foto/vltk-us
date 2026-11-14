@@ -1,4 +1,5 @@
 import SOURCE from './private-farm-source.json';
+import BOSSES from './private-boss-source.json';
 import DROPS from './drops-source.json';
 import {sinhQuaiNguon,capHeQuaiHopLe} from './native-spawns.js';
 import {mauQuai,quaiDaBiet} from './mobhp.js';
@@ -23,4 +24,16 @@ export function createPrivateSpawn(owner,zone,actorSlot,generation,random=Math.r
  const drop=ta?DROPS.elites[zone]:DROPS.maps[zone][tpl];
  if(!drop||!DROPS.tables[drop.file])throw Error('missing-private-drop-source');
  return Object.freeze({v:1,id:crypto.randomUUID(),uid:owner.uid,slot:owner.slot,characterId:owner.characterId,zone,actorSlot,generation,tpl,lvl:native.level,se:native.series,ta,goldenType:ta?policy.golden.type:0,hpMax,hp:hpMax,dropFile:drop.file,treasure:drop.rolls,sourceKey:SOURCE.sha256+':'+policy.key});
+}
+
+// Separate earned web encounter: the server chooses role and victim identity,
+// even where its template is also an ordinary map monster.
+export function createPrivateBoss(owner,zone,generation,random=Math.random){
+ const p=BOSSES.maps[zone];
+ if(!p||!positive(owner?.uid)||!positive(owner?.characterId)||!Number.isInteger(owner.slot)||owner.slot<0||owner.slot>2||!positive(generation)||typeof random!=='function')throw Error('invalid-private-boss-context');
+ const native=p.mode==='native'?sinhQuaiNguon(zone,p.tpl,checkedRandom(random)):{level:p.level,series:p.series};
+ if(!native||!Number.isInteger(native.level)||native.level<1||native.level>200||!Number.isInteger(native.series)||native.series<0||native.series>4||p.mode==='native'&&capHeQuaiHopLe(zone,p.tpl,native.level,native.series)!==true||!quaiDaBiet(p.tpl))throw Error('invalid-private-boss-source');
+ const hpMax=Math.trunc(mauQuai(p.tpl,native.series,native.level)*p.hpMultiplier),drop=DROPS.maps[zone]?.[p.tpl];
+ if(!positive(hpMax)||hpMax>0x7fffffff||!drop||!DROPS.tables[drop.file]||drop.file!==p.file||drop.rolls!==p.rolls)throw Error('invalid-private-boss-binding');
+ return Object.freeze({v:2,boss:1,id:crypto.randomUUID(),uid:owner.uid,slot:owner.slot,characterId:owner.characterId,zone,actorSlot:p.slot,generation,tpl:p.tpl,lvl:native.level,se:native.series,ta:0,goldenType:0,hpMax,hp:hpMax,dropFile:drop.file,treasure:drop.rolls,sourceKey:BOSSES.sha256+':'+p.key});
 }

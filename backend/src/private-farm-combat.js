@@ -25,12 +25,12 @@ const character=o=>({uid:o.uid,slot:o.slot,characterId:o.characterId});
 const sameCharacter=(a,b)=>a?.uid===b?.uid&&a?.slot===b?.slot&&a?.characterId===b?.characterId;
 const ownerValid=o=>keys(o,['uid','slot','characterId','zone'])&&int(o.uid,1)&&int(o.slot,0,2)&&int(o.characterId,1)&&int(o.zone,1)&&!!SOURCE.maps[o.zone];
 const victimFields=['id','actorSlot','generation','tpl','lvl','se','ta','dropFile','treasure','sourceKey'];
-export const privateVictim=spawn=>Object.fromEntries(victimFields.map(k=>[k,spawn[k]]));
+export const privateVictim=spawn=>({...Object.fromEntries(victimFields.map(k=>[k,spawn[k]])),...(spawn.boss===1?{boss:1}:{})});
 export const freshPrivateBudget=owner=>({v:2,owner:character(owner),last:0,tokens:PRIVATE_COMBAT.burst,targets:[],pending:[]});
 export function validPrivateDeath(g){
  try{
-  const v=g?.victim;
-  if(!keys(g,['v','id','owner','victim','at','kn','loot'])||g.v!==1||!privateUuid(g.id)||!ownerValid(g.owner)||!int(g.at,1)||!int(g.kn,1)||!keys(v,victimFields)||!privateUuid(v.id)||!int(v.actorSlot,0,SOURCE.maps[g.owner.zone].capacity-1)||!int(v.generation,1)||!int(v.tpl,1,100000)||!int(v.lvl,1,200)||!int(v.se,0,4)||![0,1].includes(v.ta)||typeof v.dropFile!=='string'||!/^\\settings\\droprate\\.+\.ini$/i.test(v.dropFile)||v.dropFile.length>512||!int(v.treasure,0,24)||typeof v.sourceKey!=='string'||!v.sourceKey.length||v.sourceKey.length>256||g.loot?.tpl!==v.tpl||g.loot.lv!==v.lvl||g.loot.se!==v.se||bytes(g)>PRIVATE_COMBAT.grantBytes)return false;
+  const v=g?.victim,boss=g?.v===2,capacity=SOURCE.maps[g?.owner?.zone]?.capacity;
+  if(!keys(g,['v','id','owner','victim','at','kn','loot'])||![1,2].includes(g.v)||!privateUuid(g.id)||!ownerValid(g.owner)||!int(g.at,1)||!int(g.kn,1)||!keys(v,boss?[...victimFields,'boss']:victimFields)||!privateUuid(v.id)||!(boss?v.boss===1&&v.ta===0&&v.actorSlot===capacity:int(v.actorSlot,0,capacity-1))||!int(v.generation,1)||!int(v.tpl,1,100000)||!int(v.lvl,1,200)||!int(v.se,0,4)||![0,1].includes(v.ta)||typeof v.dropFile!=='string'||!/^\\settings\\droprate\\.+\.ini$/i.test(v.dropFile)||v.dropFile.length>512||!int(v.treasure,0,24)||typeof v.sourceKey!=='string'||!v.sourceKey.length||v.sourceKey.length>256||g.loot?.tpl!==v.tpl||g.loot.lv!==v.lvl||g.loot.se!==v.se||bytes(g)>PRIVATE_COMBAT.grantBytes)return false;
   readQcLoot(g.loot);return true;
  }catch{return false;}
 }
@@ -69,9 +69,9 @@ export function checkPrivateDeathSource(spawn){
 }
 export function makePrivateDeath(owner,row,context,seed){
  checkPrivateDeathSource(row.spawn);
- const victim=privateVictim(row.spawn),lvl=Math.min(victim.lvl,context.hero.lvl+GH.nhip.vuotCapQuai),kn=Math.max(1,Math.round(canLenCap(lvl)/killCanThiet(lvl)*(victim.ta?2:1)));
+ const victim=privateVictim(row.spawn),lvl=Math.min(victim.lvl,context.hero.lvl+GH.nhip.vuotCapQuai),kn=Math.max(1,Math.round(canLenCap(lvl)/killCanThiet(lvl)*(victim.boss?6:victim.ta?2:1)));
  const loot=makeQcLoot({...row.spawn,x:row.x,y:row.y},owner.zone,context.luck,seed);
- const grant={v:1,id:crypto.randomUUID(),owner:{...owner},victim,at:context.now,kn,loot};
+ const grant={v:row.spawn.boss?2:1,id:crypto.randomUUID(),owner:{...owner},victim,at:context.now,kn,loot};
  if(!validPrivateDeath(grant))throw Error('private-death-invalid');
  return grant;
 }

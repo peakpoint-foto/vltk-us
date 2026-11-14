@@ -57,10 +57,10 @@ const missingBudget=storage();missingBudget.rows=structuredClone(bd.rows);missin
 // A rejected transaction spends no tokens, HP or stream acknowledgement.
 const beforeReject=structuredClone(bd.rows);bd.mode='reject';await assert.rejects(bo.command({stream:os.stream,seq:4,hits:[{id:oh.spawn.id,skill:0}]},{...authority(),owner:otherOwner}),/storage-rejected/);bd.mode='';assert.deepEqual(bd.rows,beforeReject);
 // Explicit legacy positive-HP migration keeps IDs, injury and reserved combat data.
-const legacy=storage();legacy.rows=structuredClone(bd.rows);const lm=legacy.rows.get(prefix(145)+'meta');lm.v=1;
+const legacy=storage();legacy.rows=structuredClone(bd.rows);const lm=legacy.rows.get(prefix(145)+'meta');lm.v=1;delete lm.bossCredit;lm.generations.pop();
 for(const [key,row]of legacy.rows)if(key.startsWith(prefix(145)+'actor:')){row.v=1;delete row.death;}
 const beforeLegacy=structuredClone(legacy.rows.get(prefix(145)+'actor:0'));
-await new PrivateFarmStore(legacy,owner,options).enter();const afterLegacy=legacy.rows.get(prefix(145)+'actor:0');assert.equal(afterLegacy.v,3);assert.equal(afterLegacy.hp,beforeLegacy.hp);assert.equal(afterLegacy.spawn.id,beforeLegacy.spawn.id);assert.equal(afterLegacy.death,null);
+await new PrivateFarmStore(legacy,owner,options).enter();const afterLegacy=legacy.rows.get(prefix(145)+'actor:0');assert.equal(afterLegacy.v,4);assert.equal(afterLegacy.hp,beforeLegacy.hp);assert.equal(afterLegacy.spawn.id,beforeLegacy.spawn.id);assert.equal(afterLegacy.death,null);
 console.log('Private total/target budgets persist across maps/streams/cold stores; clock rollback and missing budget cannot create extra bursts; rejected writes and legacy HP migration checked');
 
 // Target limits apply even with spare total budget; refill is earned by server time.

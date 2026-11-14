@@ -38,7 +38,8 @@ export function checkPrivateAction(body,allowed){
 }
 export function privateFarmFailure(error){
  if(error instanceof PrivateFarmError)return loi(error.status,error.message,error.code);
- if(/^private-(packet|spawn|retire)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
+ if(error?.message==='private-boss-unearned')return loi(409,'Chưa đủ lượt hạ quái để xuất hiện thủ lĩnh','boss-chua-du');
+ if(/^private-(packet|spawn|retire|boss)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
  if(/^private-(stale-stream|stale-sequence|sequence-gap|payload-mismatch)$/.test(error?.message))return loi(409,'Phiên luyện công đã thay đổi, hãy đồng bộ lại','private-stream');
  console.error('Private farm unavailable:',error?.message||'unknown');return loi(503,'Bãi luyện công tạm thời không khả dụng','thu-lai-sau');
 }
