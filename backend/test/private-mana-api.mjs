@@ -34,5 +34,7 @@ try{
  const legacy=await harness({pay:false});assert.equal((await legacy.pulse()).status,200);assert.equal((await legacy.read()).srv.mau.mp,1100,'unmanaged legacy gameplay retains its existing synchronization');
  const revival=await harness(),rh=await revival.read();rh.srv.mau.hp=0;rh.srv.mau.mp=123;rh.srv.chet={luc:wall};await revival.save(rh);assert.equal((await revival.pulse({hp:100,mp:0})).status,200);assert.equal((await revival.read()).srv.mau.mp,1100,'the existing server-confirmed death/revival transition refills once');
  const alive=await revival.read();alive.srv.mau.mp=100;await revival.save(alive);await revival.pulse({hp:100,mp:100});assert.equal((await revival.read()).srv.mau.mp,100,'an alive echo cannot replay the revival refill');
+ const nested=await harness(),nh=await nested.read();nh.srv.mau.hp=0;nh.srv.mau.mp=123;nh.srv.chet={luc:wall};await nested.save(nh);
+ assert.equal((await nested.call('nhip',{o:0,s:{z:145,x:100,y:100,c:0,hp:100,mp:0}})).status,200);assert.equal((await nested.read()).srv.chet,undefined,'real Net.pulse nested health must reach the managed revival handler');assert.equal((await nested.read()).srv.mau.mp,1100);
  console.log('Private mana API: paid MP survives echo/high-low/partial pulses, flag/mode/map changes; source gear regen/time, potion debit/replay, gear removal and existing revival/legacy behavior checked. Timed/party/rest/steal/shield effects still require their producers.');
 }finally{Date.now=realNow;}
