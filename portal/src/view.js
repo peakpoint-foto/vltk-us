@@ -1,4 +1,5 @@
 import { referenceHome, heroSources } from './reference-view.js';
+import {portalHome} from './home-view.js';
 import { CSS_V, JS_V } from './asset-version.js';
 export const BRAND = 'Huyền Thiết Khai Phong';
 export const TYPES = { news: 'Tin tức', event: 'Sự kiện', guide: 'Cẩm nang' };
@@ -88,8 +89,8 @@ export function shell({ title, description = '', body, settings = DEFAULTS, user
     'Content-Security-Policy': "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   }});
 }
-export function home(settings, posts) {
-  return referenceHome(settings, posts);
+export function home(settings, posts, options={}) {
+  return options.v2 ? portalHome(settings,posts,options) : referenceHome(settings, posts);
 }
 export function authPage(register) {
   return `<section class="page narrow"><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${register ? 'Gia nhập giang hồ' : 'Bằng hữu trở lại'}</h1><p class="muted">Một tài khoản cho cổng thông tin và thế giới Võ Lâm.</p><form data-auth="${register ? 'dang-ky' : 'dang-nhap'}"><label>Tên tài khoản<input name="ten" required minlength="3" maxlength="20" autocomplete="username" pattern="[A-Za-z0-9_]+" placeholder="Tên đăng nhập"></label><label>Mật khẩu<input name="mk" type="password" required minlength="${register ? 8 : 1}" maxlength="64" autocomplete="${register ? 'new-password' : 'current-password'}" placeholder="Mật khẩu"></label>${register ? '<label>Nhập lại mật khẩu<input name="repeat" type="password" required autocomplete="new-password" maxlength="64"></label>' : ''}<p class="form-error" role="alert"></p><button class="play-button" type="submit">${register ? 'Tạo tài khoản' : 'Đăng nhập'} ↗</button></form><p>${register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <a href="${register ? '/dang-nhap/' : '/dang-ky/'}">${register ? 'Đăng nhập' : 'Đăng ký ngay'} ↗</a></p></section>`;

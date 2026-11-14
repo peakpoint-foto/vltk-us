@@ -1,0 +1,55 @@
+{
+  "measuredAt": "2026-11-14T14:51:14.838Z",
+  "results": [
+    {
+      "width": 375,
+      "overflow": false,
+      "initiallyLoaded": 2,
+      "transfer": 480116,
+      "playVisible": true,
+      "searchVisible": true,
+      "gallerySwitching": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "initiallyLoaded": 2,
+      "transfer": 480116,
+      "playVisible": true,
+      "searchVisible": true,
+      "gallerySwitching": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "initiallyLoaded": 2,
+      "transfer": 550232,
+      "playVisible": true,
+      "searchVisible": true,
+      "gallerySwitching": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "initiallyLoaded": 2,
+      "transfer": 550232,
+      "playVisible": true,
+      "searchVisible": true,
+      "gallerySwitching": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "initiallyLoaded": 2,
+      "transfer": 550232,
+      "playVisible": true,
+      "searchVisible": true,
+      "gallerySwitching": true,
+      "errors": []
+    }
+  ]
+}

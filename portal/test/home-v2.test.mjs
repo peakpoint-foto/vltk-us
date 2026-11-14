@@ -22,3 +22,8 @@ test('content escapes user input and old homepage remains selectable',()=>{
   assert.doesNotMatch(home(DEFAULTS,[]),/data-home-search/);
   assert.match(home(DEFAULTS,[],{v2:true,...options}),/data-home-search/);
 });
+test('news section does not present guides as announcements; schedules are ordered',()=>{
+  const html=portalHome(DEFAULTS,[{type:'guide',title:'Not a news item'}],{wikiEnabled:true,schedule:{source:'configured',items:[{name:'Late event',nextStart:'2026-11-15T10:00:00Z',enabled:true},{name:'Early event',nextStart:'2026-11-14T10:00:00Z',enabled:true},{name:'Disabled event',nextStart:'2026-11-14T09:00:00Z',enabled:false}]}});
+  assert.doesNotMatch(html,/Not a news item|Disabled event/);
+  assert.ok(html.indexOf('Early event')<html.indexOf('Late event'));
+});

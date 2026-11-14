@@ -32,6 +32,7 @@ tag = "v1"
 new_sqlite_classes = ["Phong"]
 
 [vars]
+PORTAL_V2_ENABLED = "0"
 PORTAL_WIKI_ENABLED = "0"
 PORTAL_WIKI_SHARED_CLIENT_ENABLED = "0"
 SESSION_TTL = "604800"

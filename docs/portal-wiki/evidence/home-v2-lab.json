@@ -1,0 +1,51 @@
+{
+  "profile": {
+    "origin": "http://127.0.0.1:8793",
+    "width": 390,
+    "height": 844,
+    "latencyMs": 150,
+    "downloadBytesPerSecond": 200000,
+    "cpuSlowdown": 4,
+    "cacheDisabled": true,
+    "observationWindow": "load + 1500ms",
+    "labOnly": true
+  },
+  "complete": true,
+  "runs": [
+    {
+      "run": 1,
+      "errors": [],
+      "lcp": 1836,
+      "cls": 0,
+      "transfer": 480116
+    },
+    {
+      "run": 2,
+      "errors": [],
+      "lcp": 1832,
+      "cls": 0,
+      "transfer": 480116
+    },
+    {
+      "run": 3,
+      "errors": [],
+      "lcp": 1904,
+      "cls": 0,
+      "transfer": 480116
+    },
+    {
+      "run": 4,
+      "errors": [],
+      "lcp": 2696,
+      "cls": 0,
+      "transfer": 480116
+    },
+    {
+      "run": 5,
+      "errors": [],
+      "lcp": 2112,
+      "cls": 0,
+      "transfer": 480116
+    }
+  ]
+}

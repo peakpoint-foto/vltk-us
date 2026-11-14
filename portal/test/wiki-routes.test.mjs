@@ -16,6 +16,21 @@ test('public wiki works without login and default flag keeps it disabled',async(
   assert.equal((await call('/wiki/',{}, {...env,PORTAL_WIKI_ENABLED:'0'})).status,404);
   assert.equal((await call('/api/tra-cuu')).status,401);
 });
+test('homepage rollout flags select the new design without exposing disabled wiki',async()=>{
+  const newEnv={...env,PORTAL_V2_ENABLED:'1'};
+  const html=await (await call('/',{},newEnv)).text();assert.match(html,/data-home-search/);assert.match(html,/Mới nhập giang hồ/);
+  const withoutWiki=await (await call('/',{}, {...newEnv,PORTAL_WIKI_ENABLED:'0'})).text();assert.doesNotMatch(withoutWiki,/href="\/wiki|action="\/wiki/);
+  const oldHtml=await (await call('/',{},env)).text();assert.doesNotMatch(oldHtml,/data-home-search/);
+});
+test('news feed remains separate from guides after filter requests',async()=>{
+  sql.exec("INSERT INTO users(id,ten,muoi,bam) VALUES (77,'feed_fixture','unused','unused')");
+  const insert=sql.prepare("INSERT INTO portal_posts(type,title,slug,content,status,published_at,author_id) VALUES (?,?,?,'Text','published','2026-11-10 00:00:00',77)");
+  insert.run('news','News only','news-fixture');insert.run('guide','Guide only','guide-fixture');
+  try {
+    const news=await (await call('/api/portal/posts?feed=news')).json();assert.equal(news.data.length,1);assert.equal(news.data[0].type,'news');
+    const legacy=await (await call('/api/portal/posts')).json();assert.ok(legacy.data.some(p=>p.type==='guide'));
+  } finally {sql.exec('DELETE FROM portal_posts WHERE author_id=77; DELETE FROM users WHERE id=77');}
+});
 test('SSR entry contains facts, canonical, version and no game bundle or manifest',async()=>{
   const url=entryUrl(wikiCatalog.entries[0]),r=await call(url),body=await r.text();
   assert.equal(r.status,200);assert.match(body,/Hồi sinh lực|Hồi nội lực/);assert.match(body,/Đối chiếu/);

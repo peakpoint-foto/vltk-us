@@ -13,16 +13,19 @@ Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duy�
 - Kiểm tra asset trước phát hành: `node tools/wiki/check-assets.mjs` đạt 71/71 tài nguyên local; tùy chọn `PORTAL_ASSET_ORIGIN` kiểm HTTP HEAD và MIME để chặn 404 hoặc HTML fallback cho ảnh/CSS/JS/font/manifest. Chưa sửa thiếu ảnh trên production.
 - Kiểm chứng mới: 25 test wiki và 27 kiểm tra portal đạt. Browser flow tìm không dấu → trang thuốc → đọc 100 điểm chạy khi tắt JavaScript ở 390px và 1440px; không lỗi HTTP/overflow, có assertion header không che breadcrumb. Evidence `wiki-browser.json`, `wiki-entry-390.png`, `wiki-entry-1440.png`.
 - Review độc lập phần route/tương thích/asset tools đã hoàn tất; sửa CTA tới bài chưa có và kiểm MIME tất cả loại tài nguyên; không còn finding actionable trong phạm vi đã review.
+- D1 local: trang chủ V2 giữ art cổ phong, đưa Chơi ngay/Bắt đầu/tìm kiếm lên sớm, hai luồng người dùng, lịch có nguồn rõ và tin news/event riêng. Cờ V2 mặc định 0; cache key phân biệt V2/wiki. Gallery giữ cơ chế tải khi chọn.
+- D1 trình duyệt: 5 kích thước đạt; tiêu đề tin dài xuống dòng và >=16px; mọi phái/nhánh chọn được bằng bàn phím; reduced-motion và menu Esc đạt; không overflow/HTTP lỗi. 5 lượt lab mobile mới nhất median LCP1904ms, CLS0, transfer480116B; đây chưa phải field/staging. Có 1 lượt LCP2696ms, không tuyên bố mọi lượt đạt ngưỡng.
+- E nội dung khởi đầu: 8 bài draft theo 17 file nguồn, nạp vào DB preview trong bộ nhớ; chưa xuất bản remote. Review độc lập nội dung không thấy claim sai rõ ràng trong phần đã đối chiếu. Nguồn/hash và evidence tại `home-validation.md` và `evidence/starter-guides-sources.json`.
 
 ## Chưa hoàn tất
 
 - B1 vẫn cần mở rộng adapter cho các nhóm dữ liệu theo bằng chứng. Đã có adapter tra cứu nhưng cờ chuyển client còn tắt, chưa E2E màn tra cứu game sau chuyển.
 - B2 cần kiểm thử trong game và đối chiếu nguồn lịch/runtime; schema khai báo hiện chưa có bảng lich_hd nên lỗi thiếu bảng được báo unavailable thay vì giả thành lịch cấu hình.
 - C1 hiện chỉ có nhóm thuốc đã xác minh. C2 còn shared HTML cache, liên kết bài CMS theo thực thể và nghiệm thu đầy đủ cache/SEO.
-- D: giao diện trang chủ, mobile, tài nguyên và kiểm chứng budget; ưu tiên xử lý thiếu asset được phát hiện trên production.
+- D: đã có UI và bằng chứng local; còn zoom thực, staging/field, kiểm asset trên bundle triển khai và xử lý thiếu ảnh trên production.
 - E: quyền CMS/revision, tám bài và audit bảo mật theo luồng.
 - F: test staging, rollback và phát hành. Chưa thay đổi production, chưa áp migration mới.
 
 ## Bước tiếp theo
 
-Mở rộng nhóm dữ liệu có bằng chứng, hoàn thiện CMS/nội dung và trang chủ hai hành trình; tiếp tục staging E2E và đóng gói asset. Bản local có thể xem bằng `node --import ./backend/test/register.mjs tools/wiki/preview.mjs` tại `http://127.0.0.1:8793/wiki/`, dùng DB riêng trong bộ nhớ. Không coi wiki thuốc ban đầu là hoàn thành toàn bộ mục tiêu.
+Tiếp tục E1 quyền CMS/revision và gắn bài với thực thể, mở rộng nhóm dữ liệu có bằng chứng; sau đó staging E2E/asset/rollback. Bản local có thể xem bằng `node --import ./backend/test/register.mjs tools/wiki/preview.mjs` tại `http://127.0.0.1:8793/` và `/wiki/`, dùng DB riêng trong bộ nhớ. Mục tiêu đầy đủ vẫn còn các phần chưa hoàn tất ở trên.

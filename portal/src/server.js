@@ -1,6 +1,7 @@
 import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuHoiPhien } from '../../backend/src/util.js';
 import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd } from './view.js';
 import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
+import {readSchedule} from '../../backend/src/wiki/public-schedule.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
 const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -82,7 +83,8 @@ export async function portal(request, env, ctx) {
   let cacheKey = null;
   if (cacheable && typeof caches !== 'undefined' && caches.default) {
     try {
-      cacheKey = new Request(url.origin + path + (wikiEnabled(env)?'?portal-wiki=1':''), { method: 'GET' });
+      const variant=[...(wikiEnabled(env)?['portal-wiki=1']:[]),...(env.PORTAL_V2_ENABLED==='1'?['portal-v2=1']:[])].join('&');
+      cacheKey = new Request(url.origin + path + (variant?'?'+variant:''), { method: 'GET' });
       const hit = await caches.default.match(cacheKey);
       if (hit) return hit;
     } catch { cacheKey = null; }
@@ -114,7 +116,7 @@ export async function portal(request, env, ctx) {
     }
     const settingsPromise = portalApi ? null : settingsFor(env);
     const homePromise = path === '/' && !portalApi
-      ? env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST} ORDER BY published_at DESC,id DESC LIMIT 5`).all()
+      ? env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${env.PORTAL_V2_ENABLED==='1'?" AND type IN ('news','event')":''} ORDER BY published_at DESC,id DESC LIMIT 5`).all()
       : null;
     let user = await nguoiDung(request, env);
     if (user) {
@@ -125,7 +127,11 @@ export async function portal(request, env, ctx) {
     const [settings, homeFeed] = await Promise.all([settingsPromise, homePromise]);
     const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,wikiEnabled:wikiEnabled(env),...meta});
     if(wikiPage)return wikiRoute(request,env,ctx,render);
-    if (path === '/') return withCache(render(BRAND, home(settings, homeFeed.results), 200, '', { jsonld: siteLd(settings, url.origin) }));
+    if (path === '/') {
+      const v2=env.PORTAL_V2_ENABLED==='1';
+      const schedule=v2?await readSchedule(env):null;
+      return withCache(render(BRAND, home(settings, homeFeed.results,{v2,wikiEnabled:wikiEnabled(env),schedule}), 200, '', { jsonld: siteLd(settings, url.origin) }));
+    }
     if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');
     if (path === '/admin/') {
@@ -188,7 +194,8 @@ async function api(request, env, url, user) {
   if (path === '/api/portal/posts' && request.method === 'GET') {
     const type = url.searchParams.get('type');
     const filter = type && TYPES[type] ? ' AND type=?' : '';
-    const query = env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${filter} ORDER BY published_at DESC,id DESC LIMIT 8`);
+    const newsOnly=url.searchParams.get('feed')==='news'?" AND type IN ('news','event')":'';
+    const query = env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${filter}${newsOnly} ORDER BY published_at DESC,id DESC LIMIT 8`);
     return json({data:(await (filter?query.bind(type):query).all()).results},200,{'Cache-Control':'public, max-age=30, s-maxage=60'});
   }
   if (!user) return loi(401,'Chưa đăng nhập');
