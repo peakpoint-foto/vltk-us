@@ -7,6 +7,7 @@
     "Menu closes when keyboard leaves header",
     "Resize clears stale menu state",
     "Collapsible mobile contents links to the requested section",
+    "Slow script loading does not collapse an already-painted mobile contents block",
     "Offline sign-in preserves input and offers a localized retry",
     "Malformed server response has a localized error",
     "Sign-in succeeds after retry",
@@ -71,5 +72,5 @@
       "overflow": false
     }
   ],
-  "finishedAt": "2026-11-14T19:24:13.634Z"
+  "finishedAt": "2026-11-14T19:28:48.840Z"
 }

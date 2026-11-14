@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {verifyRuntimeTree} from './verify-runtime-tree.mjs';
 const git=args=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const baseline='5406ba5',previousProduction='4cc38fa8-08b7-4dbf-92b8-2b09ad271012';
-const runtime=["backend/src/wiki/catalog.generated.json","backend/src/wiki/facts.js","backend/src/wiki/legacy.js","portal/src/wiki-view.js","portal/src/view.js","portal/src/cms-view.js","portal/src/asset-version.js","portal/public/app.js","portal/public/cms.js","portal/public/ui.css","portal/public/portal.css","backend/wrangler.toml","backend/wrangler.portal-staging.toml"];
+const runtime=["backend/src/wiki/catalog.generated.json","backend/src/wiki/facts.js","backend/src/wiki/legacy.js","portal/src/wiki-view.js","portal/src/public-cache.js","portal/src/view.js","portal/src/cms-view.js","portal/src/asset-version.js","portal/public/app.js","portal/public/cms.js","portal/public/ui.css","portal/public/portal.css","backend/wrangler.toml","backend/wrangler.portal-staging.toml"];
 execFileSync('git',['diff','--quiet','HEAD','--',...runtime]);execFileSync('git',['merge-base','--is-ancestor',baseline,'HEAD']);
 const changed=git(['diff','--name-only',baseline,'HEAD','--','backend/src','src','assets','portal/src','portal/public','backend/wrangler.toml','backend/wrangler.portal-staging.toml','_headers','.assetsignore','index.html','game.html']).split('\n').filter(Boolean);
 if(changed.some(p=>!runtime.includes(p)))throw Error('Unexpected runtime change beyond reviewed portal UI and wiki scope');

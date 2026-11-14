@@ -21,7 +21,7 @@ export function renderWikiEntry(entry,related=[],dataVersion='',guides=[]) {
   return `<article class="wiki-page">
     <nav aria-label="Đường dẫn"><a href="/wiki/">Wiki</a> / <a href="/wiki/${groups[entry.kind].slug}/">${groups[entry.kind].name}</a></nav>
     <h1>${esc(entry.name)}</h1><p class="wiki-lead">${esc(entry.summary)}</p>
-    <div class="wiki-article-layout"><details class="wiki-contents" open><summary>Mục lục</summary><nav aria-label="Mục lục bài tra cứu"><a href="#wiki-facts">Thông tin trong bản web</a>${related.length?'<a href="#wiki-related">Liên quan</a>':''}${guides.length?'<a href="#wiki-guides">Đọc thêm trong cẩm nang</a>':''}<a href="#wiki-source">Thông tin đối chiếu</a></nav></details>
+    <div class="wiki-article-layout"><details class="wiki-contents"><summary>Mục lục</summary><nav aria-label="Mục lục bài tra cứu"><a href="#wiki-facts">Thông tin trong bản web</a>${related.length?'<a href="#wiki-related">Liên quan</a>':''}${guides.length?'<a href="#wiki-guides">Đọc thêm trong cẩm nang</a>':''}<a href="#wiki-source">Thông tin đối chiếu</a></nav></details>
     <div class="wiki-article-body"><section id="wiki-facts" aria-labelledby="wiki-facts-title"><h2 id="wiki-facts-title">Thông tin trong bản web</h2>
     <dl class="wiki-facts">${entry.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(formatFactValue(f.value))}${f.unit?' '+esc(f.unit):''}</dd></div>`).join('')}</dl>
     ${note}</section>${related.length?'<section id="wiki-related" aria-labelledby="wiki-related-title"><h2 id="wiki-related-title">Liên quan</h2>'+cards(related)+'</section>':''}
