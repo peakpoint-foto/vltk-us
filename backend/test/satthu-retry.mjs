@@ -41,7 +41,7 @@ await test('storage failure before commit retains all assets and makes the same 
  const body=await packet(),before=read(),batch=DB.batch;DB.batch=async()=>{throw Error('injected SatThu storage failure');};await assert.rejects(call(body),/storage failure/);assert.deepEqual(read(),before);DB.batch=batch;const response=await call(body);assert.equal(response.status,200);assert.equal(read().satThu,undefined);assert.equal(read().cotCo.diem,2);valid(read());
 });
 await test('different claim operations do not reuse another completed task random result',async()=>{
- const first=await call(await packet());assert.equal(first.status,200);const firstLoot=loot(read()),hero=read();hero.satThu={...done(),luc:999};write(hero);Math.random=()=>.99;const second=await call(await packet());assert.equal(second.status,200);assert.notDeepEqual(loot(read()),firstLoot);assert.equal(read().cotCo.diem,4);assert.equal(read().srv.npcOps.entries.length,2);valid(read());
+ const first=await call(await packet());assert.equal(first.status,200);const firstLoot=loot(read()),hero=read(),stored=structuredClone(hero.bag);hero.ruong=stored;hero.bag=[];hero.satThu={...done(),luc:999};write(hero);Math.random=()=>.99;const second=await call(await packet());assert.equal(second.status,200);assert.notDeepEqual(loot(read()),firstLoot);assert.deepEqual(read().ruong,stored);assert.equal(read().cotCo.diem,4);assert.equal(read().srv.npcOps.entries.length,2);valid(read());
 });
 }finally{DB.raw.close();}
 console.log(`${passed} SatThu retry outcome checks passed; ${failed} failed`);process.exitCode=failed?1:0;

@@ -1,0 +1,49 @@
+PASS kimHoangLam ignores response after hero changes
+PASS kimHoangLam ignores response after world changes
+PASS kimHoangLam ignores response after slot changes
+PASS satThu ignores response after hero changes
+PASS satThu ignores response after world changes
+PASS satThu ignores response after slot changes
+PASS old upgrade menu cannot dispatch for replacement character
+PASS old task menu cannot dispatch for replacement character
+PASS live menu callback preserves its issued operation identity
+PASS refine menu preserves issued identity and selected lock array
+PASS refine callback for an old character cannot dispatch
+PASS refine ignores late response after hero changes
+PASS refine ignores late response after world changes
+PASS refine ignores late response after slot changes
+PASS gold callback preserves menu identity and full UID
+PASS old gold menu callback cannot send for a replacement character
+PASS gold late reply ignores changed hero
+PASS gold late reply ignores changed world
+PASS gold late reply ignores changed slot
+PASS goods menu callback carries captured quote
+PASS old goods menu cannot dispatch for new hero
+PASS goods late mutation reply ignores changed hero
+PASS goods late mutation reply ignores changed world
+PASS goods late mutation reply ignores changed slot
+PASS crystal callback captures issued quote
+PASS old crystal menu cannot dispatch after character replacement
+PASS crystal ignores late response after hero changes
+PASS crystal ignores late response after world changes
+PASS crystal ignores late response after slot changes
+PASS event quantity dialog preserves issued quote
+PASS old event menu cannot open quantity dialog for replacement hero
+PASS event quantity response after world change cannot dispatch
+PASS event ignores late mutation reply after hero change
+PASS event ignores late mutation reply after world change
+PASS event ignores late mutation reply after slot change
+PASS Tin Su callback preserves issued quote
+PASS old Tin Su menu cannot dispatch for new character
+PASS Tin Su late reply ignores changed hero
+PASS Tin Su late reply ignores changed world
+PASS Tin Su late reply ignores changed slot
+PASS Cot Co menu callback carries its own quote
+PASS Cot Co question callback carries the displayed step quote
+PASS old Cot Co menu cannot send for another hero
+PASS old Cot Co question cannot send for another hero
+PASS Cot Co ignores late mutation after hero changes
+PASS Cot Co ignores late mutation after world changes
+PASS Cot Co ignores late mutation after slot changes
+PASS Cot Co menu resumes a saved question with its fresh quote
+48 NPC client ownership checks passed

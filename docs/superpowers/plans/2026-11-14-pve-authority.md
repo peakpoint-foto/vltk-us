@@ -61,6 +61,8 @@
 - [ ] Migrate Sat Thu, Phong Lang Do, Vuot Ai, elites/bosses and room contexts. Audit remaining `themMon` writers including Sat Thu reward and Kim Hoang dismantling.
   E45 completed capacity/metadata/CID/CAS conservation and selected input/task pinning for Sat Thu and Kim Hoang (35strict/21runtime). Kill authority, cross-request expected generation/receipt and overloaded Sat Thu nhan remain OPEN; see PHASE-E45-NPC-REMAINING.md.
 
+  E56 revalidatesE46committed SatThu replay guards and fixes separate request-local CASrerolls of full loot/attributes and acceptedboss/timestamp. Cache retainsdata notUID/hero; freshreceiver preservesconcurrentassets. Strict8,related215,runtime47,Chromium10 pass. Native killauthority/sourcefallbackparity remainopen. See PHASE-E56-SATTHU-RETRY-OUTCOMES.md.
+
 ## D. Client migration and release verification
 
 - [ ] World renders server roster and predicted attacks; authoritative HP/death and rollbacks reconcile late/out-of-order responses. Durable pending intentions persist until committed ACK.

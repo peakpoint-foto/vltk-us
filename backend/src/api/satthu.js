@@ -53,16 +53,22 @@ async function handleSatThu(c) {
     const committed=commitNpcOperation(hero,row,operation,response);
     await luu();return json(committed);
   };
+  // Keep outcome data, not a stale hero or allocated inventory UIDs, across CAS retries.
+  const outcome=(kind,roll)=>{
+    const memo=c.requestMemo,key=`sat-thu-${kind}:${operation.id}`;
+    if(memo?.has(key))return structuredClone(memo.get(key));
+    const selected=roll();memo?.set(key,structuredClone(selected));return selected;
+  };
 
   // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
   // settings/droprate/boss/bosstask_lev*.ini — chọn món cùng loại gần cấp boss như roiTrangBi)
-  const trao = () => {
+  const tungThuong = () => {
     const bang = ROI[String(st.cap)] || ROI[st.cap] || {};
     const mon = bang.mon || {};
     const nhan = [];
     for (let lan = 0; lan < GH.satThu.soLanRoi; lan++) {
       for (const [k, p] of Object.entries(mon)) {
-        if (Math.random() < Number(p)) { if (!nhanMon(hero, {k: khoaMon(k), n: 1})) return null; nhan.push(k); }
+        if (Math.random() < Number(p)) nhan.push({item:{k:khoaMon(k),n:1},label:k});
       }
     }
     // trang bị: bảng Genre 0 của máy chủ PC (settings/droprate/boss/bosstask_lev*.ini)
@@ -72,10 +78,14 @@ async function handleSatThu(c) {
       if (!r) continue;
       const item = {k: khoaMon(r.k), n: 1};
       if (Array.isArray(r.d) && r.d.length) { item.d = r.d; if (r.m) item.m = r.m; }
-      if (!nhanMon(hero, item)) return null;
-      nhan.push(r.k);
+      nhan.push({item,label:r.k});
     }
     return nhan;
+  };
+  const trao = () => {
+    const selected=outcome('reward',tungThuong);
+    for(const {item} of selected)if(!nhanMon(hero,item))return null;
+    return selected.map(entry=>entry.label);
   };
 
   if (viec === "mo" || viec === "xem") {
@@ -158,8 +168,10 @@ async function handleSatThu(c) {
   if (!bac) return loi(409, "Cấp này chưa có nhiệm vụ sát thủ (20..200)", "ngoai-bac");
   const ds = (bac.ids || []).map((id) => bossCua(id)).filter(Boolean);
   if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
-  const b = ds[Math.floor(Math.random() * ds.length)];
-  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
+  const selected=outcome('accept',()=>({nv:ds[Math.floor(Math.random()*ds.length)].id,cap:bac.cap,luc:Date.now()}));
+  const b=ds.find(boss=>boss.id===selected.nv);
+  if(!b||selected.cap!==bac.cap)return loi(409,'Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ');
+  hero.satThu = selected;
   // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
   const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};
   return complete({
