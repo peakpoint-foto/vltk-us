@@ -1,0 +1,127 @@
+PASS Kim Hoang fragments split at99 and conserve all108 fragments
+PASS Kim Hoang fragments cannot inherit owned metadata
+PASS unplaceable old item prevents dismantling from consuming gold equipment
+PASS dismantling into coins preserves native10 output and consumes one item
+PASS jewelry upgrade preserves exact native ingredients and complete gold attributes
+PASS Can Khon ring craft consumes two different native level10 jewelry pieces
+PASS Vo Song craft consumes exact10/5/1 native materials and one Can Khon
+PASS Sat Thu full bag cannot consume completed task or increment activity
+PASS Sat Thu reward keeps complete rolled equipment and atomically consumes task
+PASS Sat Thu plain reward never inherits same-key owned metadata
+PASS Kim dismantle pins CID with matching version
+PASS Kim dismantle pins CID across retry
+PASS Kim dismantle write failure preserves all assets and task flags
+PASS Kim upgrade pins CID with matching version
+PASS Kim upgrade pins CID across retry
+PASS Kim upgrade write failure preserves all assets and task flags
+PASS Sat Thu claim pins CID with matching version
+PASS Sat Thu claim pins CID across retry
+PASS Sat Thu claim write failure preserves all assets and task flags
+PASS Sat Thu cancel pins CID with matching version
+PASS Sat Thu cancel pins CID across retry
+PASS Sat Thu cancel write failure preserves all assets and task flags
+PASS Sat Thu accept pins CID with matching version
+PASS Sat Thu accept pins CID across retry
+PASS Sat Thu accept write failure preserves all assets and task flags
+PASS Sat Thu nhan cannot mutate a different task after CAS conflict
+PASS Sat Thu huy cannot mutate a different task after CAS conflict
+PASS concurrent Sat Thu submissions complete the task only once
+PASS concurrent dismantling consumes one input and grants exactly10 fragments
+PASS slots and item UIDs reject fractions and32bit aliases without writes
+PASS safe item UID above32bits selects exact owned item without truncation
+PASS competing upgrades cannot upgrade a reused output UID a second time during retry
+PASS Kim nang cannot consume changed item metadata at same UID after CAS conflict
+PASS Kim phantach cannot consume changed item metadata at same UID after CAS conflict
+PASS craft UID fractions and aliases cannot consume selected inputs
+FAIL lost upgrade response cannot upgrade the committed output again in a new request: replayed upgrade changed the committed item or consumed more materials
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9106',
++       n: 97,
+-       n: 98,
+        u: 999998,
+        x: 0,
+        y: 0
+      },
+      {
+        k: 'ms:9108',
++       n: 98,
+-       n: 99,
+        u: 999999,
+        x: 1,
+        y: 0
+      },
+      {
+...
+            'lifemax_yan_v',
++           310
+-           230
+          ],
+          [
++           'skill_enhance',
++           4
++         ],
++         [
+            'manamax_yan_v',
++           390
+-           310
+          ]
+        ],
++       k: 'hk:5445',
+-       k: 'hk:5444',
+        n: 1,
+        u: 1000000,
+        x: 2,
+        y: 0
+      }
+
+FAIL lost task completion response cannot accept a new task on replay: replayed completion accepted a new task
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        d: [
+...
+    name: 'Original',
++   satThu: {
++     cap: 20,
++     luc: 1794626000980,
++     nv: 1
++   },
+    skills: {},
+    srv: {},
+    viTri: {
+      x: 100,
+      y: 100,
+
+FAIL delayed cancel cannot cancel a subsequently accepted task: delayed cancellation removed the new task
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [],
+    equip: {},
+    exp: 12,
+...
+    name: 'Original',
+-   satThu: {
+-     cap: 20,
+-     luc: 1794626000981,
+-     nv: 1
+-   },
+    skills: {},
+    srv: {},
+    viTri: {
+      x: 100,
+      y: 100,
+
+35 remaining NPC checks passed; 3 failed

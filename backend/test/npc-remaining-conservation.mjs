@@ -102,4 +102,19 @@ for(const viec of ['nang','phantach'])await test('Kim '+viec+' cannot consume ch
 await test('craft UID fractions and aliases cannot consume selected inputs',async()=>{
   const h=read(),one=add(h,'hk:'+idTS('chihoan','vd',10)),two=add(h,'hk:'+idTS('gioichi','vd',10));save(h);const body={viec:'chetao',dich:'ck',loai:'gioichi',u1:one.u,u2:two.u};await noWrite(npcKimHoang,{...body,u1:one.u+.5},400);await noWrite(npcKimHoang,{...body,u2:two.u+4294967296});
 });
+if(process.env.AUDIT_NPC_REPLAY==='1'){
+  await test('lost upgrade response cannot upgrade the committed output again in a new request',async()=>{
+    const h=read();dat(h.bag,{u:999998,k:TS.nl.vd[0],n:99});dat(h.bag,{u:999999,k:TS.nl.vd[1],n:99});dat(h.bag,{u:1000000,k:'hk:5443',n:1});save(h);
+    const body={viec:'nang',u:1000000};assert.equal((await call(npcKimHoang,body)).status,200);const committed=read();
+    await call(npcKimHoang,body);assert.deepEqual(read(),committed,'replayed upgrade changed the committed item or consumed more materials');
+  });
+  await test('lost task completion response cannot accept a new task on replay',async()=>{
+    const h=read();h.satThu=complete();save(h);assert.equal((await call(satThu,{viec:'nhan'})).status,200);const committed=read();
+    await call(satThu,{viec:'nhan'});assert.deepEqual(read(),committed,'replayed completion accepted a new task');
+  });
+  await test('delayed cancel cannot cancel a subsequently accepted task',async()=>{
+    const h=read();h.satThu=complete();save(h);assert.equal((await call(satThu,{viec:'huy'})).status,200);assert.equal((await call(satThu,{viec:'nhan'})).status,200);const committed=read();
+    await call(satThu,{viec:'huy'});assert.deepEqual(read(),committed,'delayed cancellation removed the new task');
+  });
+}
 DB.raw.close();console.log(`${passed} remaining NPC checks passed; ${failed} failed`);process.exitCode=failed?1:0;
