@@ -832,6 +832,7 @@ export class World {
       if (p.act !== "sit") this.setAct(p, "sit");
       return;
     }
+    if(this.privateFarmView&&p.privateCastWait)return;
     // xong động tác trong vòng này thì đi tiếp luôn (ra đòn / chiêu kế ngay, không lóe 1 khung đứng giữa 2 chiêu)
     if (p.act === "attack" && !this.heroAttacking(p, dt)) return;
     if (p.dash) return; // đang lướt tới mục tiêu (võ công MisslesForm 11 — vocong.js vcUpdate di chuyển)

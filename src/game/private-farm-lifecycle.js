@@ -2,6 +2,7 @@ import {PrivateFarmClient} from './private-farm-client.js';
 import {attachPrivateBasic} from './private-farm-basic.js';
 import {planPrivateDensity} from './private-farm-density.js';
 import {applyCastResources} from './resource-sync.js';
+import {attachPrivateSkills} from './private-farm-skills.js';
 const special=m=>m.dummy||m.coc||m.sat||m.btg||m.va||m.nhim||m.mcv||m.tkn||m.tkb;
 // Only a caller explicitly installing this controller enables these main hooks.
 // Paid skills/effects and broader rollout gates remain independent prerequisites.
@@ -17,7 +18,7 @@ export class PrivateFarmLifecycle{
  #fail(r,error,hint){
   if(!this.#valid(r)){if(this.#run===r)this.leave(r.world);return false;}
   if(r.phase==='ready')r.auto=hint?.auto??r.world.auto;
-  r.phase='failed';r.world.auto=false;r.world.player.target=null;r.world.player.path=null;
+  r.phase='failed';r.world.auto=false;r.world.player.target=null;r.world.player.path=null;r.skills?.pause();
   if(!r.reported){r.reported=true;this.onError(error);}return false;
  }
  leave(world){
@@ -25,7 +26,7 @@ export class PrivateFarmLifecycle{
   if(opening&&(!world||opening.world===world)){this.#autoHint={hero:opening.hero,auto:opening.auto};this.#opening=null;}
   if(r&&(!world||r.world===world)){
    this.#autoHint={hero:r.hero,auto:r.phase==='ready'?r.world.auto:r.auto};this.#run=null;
-   r.basic?.close();r.client?.close();r.world.auto=false;r.world.player.target=null;r.world.player.path=null;r.world.player.goal=null;
+   r.basic?.close();r.skills?.close();r.client?.close();r.world.auto=false;r.world.player.target=null;r.world.player.path=null;r.world.player.goal=null;
   }else if(world&&opening?.world!==world)this.#autoHint={hero:world.hero,auto:world.auto};
  }
  async enter(world,{onPulse,preservePotion=()=>false}){
@@ -69,7 +70,9 @@ export class PrivateFarmLifecycle{
  }
  #ready(r){
   this.#check(r);if(!r.basic)r.basic=attachPrivateBasic(r.client,{onError:(e,hint)=>this.#fail(r,e,hint)});
+  if(!r.skills&&r.world.P.vc&&typeof r.world.castStart==='function')r.skills=attachPrivateSkills(r.client,{isReady:()=>r.phase==='ready'&&this.#valid(r),onError:(e,hint)=>this.#fail(r,e,hint)});
   r.phase='ready';r.world.auto=r.auto;
+  if(r.skills&&!r.skills.resume())throw Error('private-skill-resume');
  }
  async tick(world,now=performance.now()){
   const r=this.#run;if(!r||r.world!==world||r.phase!=='ready'||r.busy||now<r.next||!this.#valid(r))return false;
@@ -81,7 +84,7 @@ export class PrivateFarmLifecycle{
   if(!r){const o=this.#opening;if(!o?.failed||o.generation!==this.#generation||!this.isCurrent(o.world)||o.world.hero!==o.hero)return false;return this.enter(o.world,{onPulse:o.onPulse,preservePotion:o.preservePotion});}
   if(!this.#valid(r))return false;r.reported=false;
   if(!r.client)return this.enter(r.world,{onPulse:r.onPulse,preservePotion:r.preservePotion});
-  try{if(r.basic)await r.basic.retry();else try{await r.client.retry();}catch(e){if(e.message!=='private-client-no-pending')throw e;}
+  try{if(r.skills&&!await r.skills.retry())return false;if(r.basic)await r.basic.retry();else try{await r.client.retry();}catch(e){if(e.message!=='private-client-no-pending')throw e;}
    this.#check(r);await this.#fill(r);this.#ready(r);return true;
   }catch(error){return this.#fail(r,error);}
  }

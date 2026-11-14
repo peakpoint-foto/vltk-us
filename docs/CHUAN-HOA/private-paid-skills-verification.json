@@ -1,0 +1,22 @@
+{
+  "scope": "Time-boxed closeout: focused and local browser, not full suite",
+  "focusedPass": 10,
+  "focusedFail": 0,
+  "catalog": {
+    "roots": 311,
+    "levels": 5160,
+    "attackWindowsExtendedBy5500ms": 3020,
+    "hitQuotasCostsLevelsUnchanged": true
+  },
+  "review": "No blockers after root/resource/lifecycle/windup/enemy-target review",
+  "resourceCheckpoint": "94ea857",
+  "build": {
+    "wrangler": "4.162.0",
+    "dryRun": true,
+    "exit": 0,
+    "uploadKiB": 5067.96,
+    "gzipKiB": 642.79
+  },
+  "reviveOwner": "Final adapter only; our resource reply/consumer does not write MP",
+  "deployment": "none; flag absent and controller opt-in"
+}

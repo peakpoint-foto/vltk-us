@@ -27,6 +27,7 @@ const BO = [
   "private-farm-density",
   "private-farm-boss-client",
   "private-cast-resources",
+  "private-farm-skills",
   "private-position-client",
   "private-cast-envelope",
   "private-farm-casts",
