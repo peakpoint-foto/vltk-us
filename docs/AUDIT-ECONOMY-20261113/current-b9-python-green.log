@@ -1,0 +1,12 @@
+test_changed_rng_bytes_rejected_even_when_outer_hash_is_mocked (__main__.NativeDamageTests.test_changed_rng_bytes_rejected_even_when_outer_hash_is_mocked) ... ok
+test_engine_guard_midread_change_and_stale_output (__main__.NativeDamageTests.test_engine_guard_midread_change_and_stale_output) ... ok
+test_js_independent_signed_integer_oracle (__main__.NativeDamageTests.test_js_independent_signed_integer_oracle) ... ok
+test_pinned_rng_and_full_damage_source (__main__.NativeDamageTests.test_pinned_rng_and_full_damage_source) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.926s
+
+OK
+{"sha256": "c6480b057b2ab9784202a42425df3bc50537faab6b9f7043355c52841e47b86c", "check": false}
+{"sha256": "c6480b057b2ab9784202a42425df3bc50537faab6b9f7043355c52841e47b86c", "check": true}
+{"independentDamageOracleCases": 25060}
