@@ -36,5 +36,5 @@ for(const [z,at] of [...VA.cap.map(b=>[b.bai,VA.vao]),[VD.bai,VD.vao],[PH.bai,PH
   const response=await chayCoThu({env,nd:{id:1,ten:'reviveproof'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,s:{...position,hp:0,mp:0}})})},nhip);assert.equal(response.status,200,await response.text());assert.equal(read().srv.mau.hp,0);assert.ok(read().srv.chet.id);assert.equal(read().exp,privateHero.exp,'private activity keeps its no-EXP-death-penalty policy');
 }
 console.log('PASS VA VD PH TK tracked deaths preserve existing no-EXP-penalty zone policy');
-write(initial);const switched=await chayCoThu({env,nd:{id:1,ten:'reviveproof'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,s:{z:480,x:VA.vao[0],y:VA.vao[1],hp:0,mp:0}})})},nhip);assert.equal(switched.status,200);assert.ok(read().exp<initial.exp,'requested private destination cannot grant a death-penalty exemption to a public source');
-console.log('PASS death penalty policy uses original D1 source rather than requested destination');
+write(initial);const switched=await chayCoThu({env,nd:{id:1,ten:'reviveproof'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,s:{z:480,x:VA.vao[0],y:VA.vao[1],hp:0,mp:0}})})},nhip);assert.equal(switched.status,409);assert.equal(read().exp,initial.exp);assert.equal(read().srv.mau,undefined);assert.equal(read().srv.chet,undefined);
+console.log('PASS requested private destination is rejected before health/death/EXP mutation');

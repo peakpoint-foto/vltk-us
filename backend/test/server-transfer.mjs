@@ -13,6 +13,7 @@ import VD from '../src/viem-de.json';
 import PH from '../src/phong-hoa.json';
 import VA from '../src/vuot-ai.json';
 import TK from '../src/tong-kim.json';
+import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-intents.mjs';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 const env={DB,TEST_MODE:'1',PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
 await damBaoBang(env);
@@ -22,7 +23,7 @@ const clock=Date.now,now=1800000000000;Date.now=()=>now;
 const hero=()=>({name:'TransferHero',lvl:95,exp:0,gold:2000000,bag:[],equip:{},skills:{},attr:{},viTri:{z:319,x:10,y:20},srv:{vt:{z:319,x:10,y:20,t:now-86400000,credit:0},marker:'keep'}});
 const save=h=>DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').run(JSON.stringify(h));
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
-const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'transfer'},request:new Request('https://local.test',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);
+const call=async(handler,body)=>{if(handler===vuotAi||handler===viemDe)body=await activityFixtureIntent(DB,1,body,handler===vuotAi?'va':'vd');return chayCoThu({env,nd:{id:1,ten:'transfer'},request:new Request('https://local.test',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
 let failures=0;
 async function check(name,fn){save(hero());DB.raw.exec('UPDATE tong_kim SET phe=0');try{await fn();console.log('PASS',name);}catch(error){failures++;console.error('FAIL',name,error.message);}}
 const cases=[
@@ -31,15 +32,15 @@ const cases=[
   ['TK entry',tongKim,{viec:'vao'},h=>h,380,TK.phe[0].hau.diem[0]],
   ['TK opposing camp entry',tongKim,{viec:'vao'},h=>{DB.raw.exec('UPDATE tong_kim SET phe=1');return h;},380,TK.phe[1].hau.diem[0]],
   ['VD entry',viemDe,{viec:'vao',test:1},h=>h,VD.bai,VD.vao],
-  ['VD death exit',viemDe,{viec:'chet'},h=>({...h,vd:{dang:{run:'fixture',phong:'fixture',bd:now-1000}}}),37,[5052,5022]],
+  ['VD death exit',viemDe,{viec:'chet'},h=>({...h,viTri:{z:VD.bai,x:VD.vao[0],y:VD.vao[1]},srv:{...h.srv,chet:{id:crypto.randomUUID(),luc:now},mau:{hp:0,mp:0,t:now}},vd:{dang:{run:'fixture',phong:'vd-853-u1',bd:now-1000}}}),37,[5052,5022]],
   ['PH entry',phongHoa,{viec:'vao',test:1},h=>h,PH.bai,PH.vao],
   ['PH exit',phongHoa,{viec:'ra'},h=>h,37,[5052,5022]],
   ['VA entry',vuotAi,{viec:'vao',test:1},h=>h,VA.cap[1].bai,VA.vao],
-  ['VA death exit',vuotAi,{viec:'chet'},h=>({...h,va:{dang:{cap:2,bai:VA.cap[1].bai,ket:0,bd:now-1000}}}),VA.ve.z,VA.ve.at],
+  ['VA death exit',vuotAi,{viec:'chet'},h=>({...h,viTri:{z:VA.cap[1].bai,x:VA.vao[0],y:VA.vao[1]},srv:{...h.srv,chet:{id:crypto.randomUUID(),luc:now},mau:{hp:0,mp:0,t:now}},va:{dang:{cap:2,bai:VA.cap[1].bai,dot:1,ket:0,bd:now-1000}}}),VA.ve.z,VA.ve.at],
 ];
 try{
   for(const [name,handler,body,prepare,z,at] of cases)await check(name+' persists one trusted destination for display and movement',async()=>{
-    save(prepare(hero()));const res=await call(handler,body);assert.equal(res.status,200,await res.clone().text());
+    save(prepare(hero()));if(body.viec==='chet')await registerActivityFixture(DB,1);const res=await call(handler,body);assert.equal(res.status,200,await res.clone().text());
     const h=read();assert.deepEqual(h.viTri,{z,x:at[0],y:at[1]});
     assert.deepEqual({z:h.srv.vt.z,x:h.srv.vt.x,y:h.srv.vt.y},h.viTri);
     assert.equal(h.srv.vt.t,now);assert.equal(h.srv.marker,'keep');

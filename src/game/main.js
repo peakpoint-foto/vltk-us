@@ -216,7 +216,7 @@ async function boot() {
   VaDoi.api = { sinh: (w, s, vt) => { const B = VaDoi.p && P.vuotAi && P.vuotAi.cap.find((c) => c.cap === VaDoi.p.cap); if (!B) return null; const m = vaQuai(w, B, { id: s[1], lv: s[2], he: s[3], ten: s[4], hp: s[5], boss: s[8], at: vt ? [vt.x, vt.y] : [s[6], s[7]] }); if (m) m.home = [s[6], s[7]]; return m; } };
   // Vi�m Đế Bảo T�ng (anh 04/11): qu�i �� ch�� m�y chủ chọn, ch�� s�� theo qu�i b�i cấp 95 của S1 (m�y chủ t�nh ��� s[9..12])
   VdDoi.api = { sinh: (w, s, vt) => { const m = vaQuai(w, { dot: [] }, { id: s[1], lv: s[2], he: s[3], ten: s[4], hp: s[5], boss: s[8], at: vt ? [vt.x, vt.y] : ViemDe.diem(w, s[6], s[7]) }); if (m) { m.home = ViemDe.diem(w, s[6], s[7]); m.vd = 1; m.dmg = [s[9], s[10]]; m.ar = s[11]; m.def = s[12]; if (s[13] > 0) m.res = Object.fromEntries(Object.entries(m.res).map(([k, r]) => [k, Math.min(r, s[13])])); } return m; } };
-  ViemDe.api = { P, hero: () => hero, world: () => world, NPCD: () => NPCD, GW: () => GW, applyServer, diPld, richText, pulsing: () => pulsing, zoneLoad: () => zoneLoad, giayMs, dungVat: (b, them) => dungVat(b, them), MAU_KN: MAU_TIN.kn };
+  ViemDe.api = { P, hero: () => hero, world: () => world, NPCD: () => NPCD, GW: () => GW, applyServer, diPld, travel:travelAction, richText, pulsing: () => pulsing, zoneLoad: () => zoneLoad, giayMs, dungVat: (b, them) => dungVat(b, them), MAU_KN: MAU_TIN.kn };
   Net.onWarn = (t) => { if (world && hudMounted) P.hud.msg(t); };
   startScreen().finally(() => L.end()); // m�n ����ng nhập / chọn nh�n vật ��� dựng sau m�n chờ
 }
@@ -689,6 +689,7 @@ function restoreTravelPending(extra,w) {
 async function travelAction(action,opt={}) {
   const h=hero,w=world,queue=travelQueue;
   if(!h||!w||!queue||travelBusy||zoneLoad)throw Error('Đang chuyển bãi — hãy chờ xác nhận');
+  const requestOrigin={z:w.zone.id,epoch:h.srv?.travelEpoch??0};
   travelBusy=true;let ownsPulse=false,reply;
   try{
     const until=performance.now()+10000;
@@ -702,17 +703,25 @@ async function travelAction(action,opt={}) {
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
       }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
       finally{clearTimeout(timer);}
-      if(action.kind==='revive'){
+      if(action.kind==='revive'||action.kind==='activity-exit'){
         const deathController=new AbortController(),deathTimer=setTimeout(()=>deathController.abort(),20000);
         try{
           const info=await Net.travel(h.slot|0,{kind:'revive-info'},{signal:deathController.signal});
           if(hero!==h||world!==w)return false;
           if(applyServer(info)===false)throw Error('Trạng thái nhân vật đã thay đổi — hãy thử lại');
-          if(!info.death?.dead||typeof info.death.id!=='string'||info.health?.hp!==0)throw Error('Máy chủ chưa xác nhận trọng thương — đã cập nhật lại sinh lực');
-          action={...action,death:info.death.id};
+          reply=info;
+          if(info.activity||action.activity||action.kind==='activity-exit'){
+            if(!info.activity||action.activity&&action.activity!==info.activity.kind||info.nv.viTri.z!==requestOrigin.z||info.character.epoch!==requestOrigin.epoch)throw Error('Lượt hoạt động đã thay đổi — hãy kiểm tra lại');
+            action={...action,activity:info.activity.kind,run:info.activity.run};
+          }
+          if(action.kind==='revive'){
+            if(!info.death?.dead||typeof info.death.id!=='string'||info.health?.hp!==0)throw Error('Máy chủ chưa xác nhận trọng thương — đã cập nhật lại sinh lực');
+            action={...action,death:info.death.id};
+          }else if(info.death?.dead)throw Error('Nhân vật đang trọng thương — hãy chọn hồi sinh');
         }finally{clearTimeout(deathTimer);}
       }
       queue.prepare(action,h);
+      reply=null; // An info read is not confirmation of the newly sent effect.
     }else P.hud.msg('Đang kiểm tra chuyến đi trước — không tạo chuyến mới');
     reply=await sendTravel(queue,(packet,options)=>Net.travel(h.slot|0,packet,options));
     if(hero!==h||world!==w||travelQueue!==queue)return false;
@@ -1037,8 +1046,8 @@ function deathBox(town) {
     if (!world || world.player.hp > 0) return;
     if (Net.server) { P.audio.ui("click"); return svHoiSinh(); } // chế độ máy chủ thật: chết/hồi sinh do máy chủ quyết, web chỉ thoát phiên để vào lại
     if (laThuyen(world.zone)) { P.audio.ui("click"); return revive({kind:'revive'}); }
-    if (laAi(world.zone)) { P.audio.ui("click"); return vuotAi({ viec: "chet" }); } // Vượt Ải: tử vong -> rời ải, về Ba L��ng (player_death.lua)
-    if (laVd(world.zone)) { P.audio.ui("click"); return ViemDe.goi({ viec: "chet" }); } // Vi�m Đế: c� H�nh nh�n h��i sinh �� ��ầu ��ường, kh�ng c� về Bi��n Kinh (player_death.lua)
+    if (laAi(world.zone)) { P.audio.ui("click"); return revive({kind:'revive',activity:'va'}); }
+    if (laVd(world.zone)) { P.audio.ui("click"); return revive({kind:'revive',activity:'vd'}); }
     if (laPh(world.zone)) { P.audio.ui("click"); return revive({kind:'revive'}); }
     if (FARM_KINDS.has(world.zone.kind)) { hero.farmZone = world.zone.chiThuyen ? world.zone.goc : world.zone.id; hero.farmChung = world.chung ? 1 : 0; }
     // Trợ Thủ (��ang tự đánhh ��� như tự về th�nh, kh�ng cần bật "Treo ��"; anh 31/10 khuya): về th�nh c� Dược ��iếm, b�n / mua thu��c + Th�� Đ��a Ph�
@@ -2211,7 +2220,7 @@ const laThuyen = (z) => !!z && z.kind === "thuyền";
 const laAi = (z) => !!z && z.kind === "ải"; // Vượt Ải (b�i 464 sơ cấp / 480 cao cấp ��� cong-cu/dung-vuot-ai.mjs)
 const laDao = (z) => !!z && z.kind === "đảo"; // Đảo Tẩy Tủy (bản ���� 242 ��� cong-cu/dung-tay-tuy.mjs)
 const laTk = (z) => laZoneTk(z); // chiến trường T��ng Kim 380 (kind "tongkim" ��� ch�� v�o qua M�� binh quan Bi��n Kinh; tongkim.js)
-const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && !hero.va.dang.ket && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
+const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
 const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone))); // T��ng Kim: rời trận �� Qu�n y hậu doanh
 // ch�� v�o b�i khi kh�ng c� ch�� ��ứng sẵn: bờ Nam = ch�� Xa phu thả; bờ Bắc = ch�� cập bờ của bến; thuyền = 1 ��i��m ngẫu nhi�n tr�n thuyền
 function diemVao(z) {
@@ -2633,10 +2642,11 @@ function xuLyTayTuy(j) {
 // tr�nh duy��t thấy hero.va.dang.dot ����i th� sinh ���m m��i (vaTick). 30 ph�t; xong / hết giờ / tử vong -> về Ba L��ng. C�u b�o theo k��ch bản client.
 function vuotAi(b) {
   if (!hero) return;
-  Net.vuotAi(hero.slot | 0, b).then(xuLyVa).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+  if(!Net.server&&['ra','chet'].includes(b.viec))return travelAction({kind:b.viec==='chet'?'revive':'activity-exit',activity:'va'},{rest:b.viec==='chet'}).catch(e=>{if(e.ma!=='het-phien')P.hud.canh(e.message);});
+  return Net.vuotAi(hero.slot | 0, b).then(xuLyVa).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
 }
 function xuLyVa(j) {
-  applyServer(j);
+  if(applyServer(j)===false)return j;
   for (const t of j.tin || []) P.hud.msg(t);
   if (GW) GW.refresh(true);
   if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Nhiếp Thí Trần")), 0, null);
@@ -2706,6 +2716,7 @@ const laQc = (z) => !!z && (((luat().quaiChung || {}).bai) || []).includes(z.id)
 const qcPct = () => Math.round((((luat().quaiChung || {}).thuong || 1) - 1) * 100);
 function vaTick() {
   const w = world; if (!w || !laAi(w.zone) || zoneLoad || !P.vuotAi) return;
+  if(w.player.hp<=0)return;
   if (hero.va && hero.va.dang && hero.va.dang.phong) return vaTickDoi(w, hero.va.dang);
   const V = hero.va, D = V && V.dang, B = D && P.vuotAi.cap.find((c) => c.cap === D.cap), bay = performance.now();
   const S = w._va || (w._va = { dot: 0, sinh: 0, ra: -1e9, phut: -1, ket: 0 });
@@ -4541,7 +4552,7 @@ if (/[?&]test=1\b/.test(location.search)) {
     hp: QuaiChung.mob ? [...QuaiChung.mob.entries()].slice(0, 5).map(([u, m]) => [u, Math.round(m.hp), Math.round(m.hpMax)]) : [],
   });
   // trạng thái Vượt Ải cho kiểm thử (bãi của bậc đang mở)
-  window.__vaGoi = (b) => Net.vuotAi(hero.slot | 0, b || { viec: "xem" }).then(xuLyVa).catch((e) => ({ loi: e.message }));
+  window.__vaGoi = (b) => vuotAi(b || { viec: "xem" });
   window.__va = () => {
     const D = hero && hero.va && hero.va.dang;
     return {
