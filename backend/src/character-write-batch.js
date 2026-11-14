@@ -12,19 +12,17 @@ async function commit(db,jobs){
     for(let index=0;index<jobs.length;index++){
       const result=results[index],changes=result?.meta?.changes;
       if(!Number.isSafeInteger(changes)||changes<0){
-        jobs[index].reject(Error('character-write-batch-ack'));
-      }else if(changes===0){jobs[index].reject(new XungDot());}
-      else jobs[index].resolve();
+        jobs[index].error=Error('character-write-batch-ack');jobs[index].state='failed';
+      }else if(changes===0){jobs[index].error=new XungDot();jobs[index].state='failed';}
+      else jobs[index].state='done';
     }
-  }catch(error){for(const job of jobs)job.reject(error);}
+  }catch(error){for(const job of jobs){job.error=error;job.state='failed';}}
 }
 
-function flush(db,queue){
-  if(queue.timer!==null)clearTimeout(queue.timer);
-  queue.timer=null;
+function flush(db,queue,context){
   const jobs=queue.jobs;
   queue.jobs=[];queue.bytes=0;
-  if(jobs.length)void commit(db,jobs);
+  if(jobs.length){for(const job of jobs)job.state='writing';const task=commit(db,jobs);context.waitUntil(task);}
 }
 
 // Only independent single-character writes belong here. Receipts and inventory
@@ -33,25 +31,33 @@ export function queueCharacterWrite(db,uid,slot,data,row,context){
   const statement=db.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?")
     .bind(data,uid,slot,Number(row.ver)||0,row.id);
   const bytes=encoder.encode(data).byteLength;
-  const owned=typeof context?.waitUntil==='function';
-  const pending=new Promise((resolve,reject)=>{
-    const job={statement,resolve,reject};
-    if(!owned||bytes>CHARACTER_WRITE_BATCH.bytes){void commit(db,[job]);return;}
-    let queue=queues.get(db);
-    if(!queue){queue={jobs:[],bytes:0,timer:null};queues.set(db,queue);}
-    if(queue.bytes+bytes>CHARACTER_WRITE_BATCH.bytes)flush(db,queue);
+  const job={statement,state:'ready',error:null};
+  if(typeof context?.waitUntil!=='function')return commit(db,[job]).then(()=>{if(job.state==='failed')throw job.error;});
+  let queue=queues.get(db);if(!queue){queue={jobs:[],bytes:0};queues.set(db,queue);}
+  // Only plain job state crosses request boundaries. Each request settles its
+  // own promise from its own timer, including a final partial batch.
+  const acknowledged=new Promise((resolve,reject)=>{
+    let timer,poller,closed=false;
+    const finish=(error,failed=false)=>{closed=true;clearTimeout(timer);clearTimeout(poller);if(failed)reject(error);else resolve();};
+    const drain=()=>{
+      if(closed)return;
+      if(job.state==='done'){finish();return;}
+      if(job.state==='failed'){finish(job.error,true);return;}
+      if(job.state==='ready')flush(db,queue,context);
+      poller=setTimeout(drain,CHARACTER_WRITE_BATCH.delayMs);
+    };
+    poller=setTimeout(drain,CHARACTER_WRITE_BATCH.delayMs);
+    timer=setTimeout(()=>{
+      // An acknowledgement timeout is indeterminate, not a cancellation of
+      // the write. Hand queued work to D1 and retain its commit separately.
+      if(job.state==='ready')flush(db,queue,context);
+      finish(Error('character-write-batch-timeout'),true);
+    },CHARACTER_WRITE_BATCH.ackMs);
+    if(bytes>CHARACTER_WRITE_BATCH.bytes){job.state='writing';context.waitUntil(commit(db,[job]));return;}
+    if(queue.bytes+bytes>CHARACTER_WRITE_BATCH.bytes)flush(db,queue,context);
     queue.jobs.push(job);queue.bytes+=bytes;
-    if(queue.jobs.length>=CHARACTER_WRITE_BATCH.jobs)flush(db,queue);
-    else if(queue.timer===null)queue.timer=setTimeout(()=>flush(db,queue),CHARACTER_WRITE_BATCH.delayMs);
+    if(queue.jobs.length>=CHARACTER_WRITE_BATCH.jobs)flush(db,queue,context);
   });
-  if(!owned)return pending;
-  // A shared promise alone has no request-local I/O dependency in workerd.
-  // Each caller owns its acknowledgement timer and retains the operation on exit.
-  let timer;
-  const acknowledged=Promise.race([pending,new Promise((resolve,reject)=>{
-    timer=setTimeout(()=>reject(Error('character-write-batch-timeout')),CHARACTER_WRITE_BATCH.ackMs);
-  })]).finally(()=>clearTimeout(timer));
-  // Rejections still propagate through the returned promise to the caller.
   context.waitUntil(acknowledged.catch(()=>{}));
   return acknowledged;
 }

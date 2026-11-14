@@ -9,7 +9,7 @@ if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_character.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/test/character-write-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({cf:false,workers:[{name:'character-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'character-native-local'}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'character-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'character-native-local'}}]}));
 const call=async(uid,value,expectedVersion)=>{const res=await mf.dispatchFetch('https://character-native.test/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,value,expectedVersion})});return {status:res.status,data:await res.json()};};
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
@@ -34,5 +34,24 @@ try{
   const retry=await Promise.all(Array.from({length:16},(_,i)=>call(i+41,100)));assert.ok(retry.every(r=>r.status===200));
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM characters WHERE user_id>=41 AND ver=1').first()).n,16);
   console.log('PASS native failed character batches remain rolled back and retry succeeds');
+  // Keep the database gate closed until the response bodies have been cancelled.
+  // All completion coordination is plain state in the test entry, not a shared
+  // cross-request promise that could mask the helper's ownership behavior.
+  const endpoint=new URL('/write',await mf.ready);
+  const cancelled=await Promise.all(Array.from({length:40},async(_,i)=>{
+    const uid=i+1,controller=new AbortController(),guard=setTimeout(()=>controller.abort(),10000);
+    try{
+      const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept-Encoding':'identity'},body:JSON.stringify({uid,value:444,defer:true}),signal:controller.signal});
+      assert.equal(res.status,202);assert.equal(res.headers.get('X-Fixture-Uid'),String(uid));
+      const reader=res.body.getReader();assert.equal((await reader.read()).done,false);controller.abort();await reader.closed.catch(error=>assert.equal(error.name,'AbortError'));
+    }finally{clearTimeout(guard);}
+  }));assert.equal(cancelled.length,40);
+  const deadline=Date.now()+10000;
+  let events;
+  do{events=await (await fetch(new URL('/events',endpoint))).json();if(events.cancelled===40)break;assert.ok(Date.now()<deadline,'response cancellations did not reach the native worker: '+JSON.stringify(events));await new Promise(resolve=>setTimeout(resolve,10));}while(true);
+  assert.equal(events.queued,40);assert.equal((await db.prepare("SELECT COUNT(*) n FROM characters WHERE json_extract(data,'$.value')=444").first()).n,0);
+  await (await fetch(new URL('/release',endpoint))).arrayBuffer();
+  while((await db.prepare("SELECT COUNT(*) n FROM characters WHERE json_extract(data,'$.value')=444").first()).n!==40){assert.ok(Date.now()<deadline,'cancelled owners lost their retained writes');await new Promise(resolve=>setTimeout(resolve,10));}
+  console.log('PASS native 40 cancelled response bodies retain queued character writes until D1 commits',JSON.stringify(events));
   console.log('COMPONENT_BUNDLE',createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'));
 }finally{await mf.dispose();}

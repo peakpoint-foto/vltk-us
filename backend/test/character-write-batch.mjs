@@ -58,5 +58,13 @@ try{
   db.batch=async()=>[{success:true,meta:{changes:1}},{success:false,meta:{changes:0}}];
   const failedBatch=await Promise.allSettled([write(1,30),write(2,30)]);
   assert.ok(failedBatch.every(result=>result.status==='rejected'),'a failed batch cannot acknowledge any rolled-back job');
+  db.batch=async()=>{throw undefined;};
+  for(const owner of [context,undefined]){
+    let rejected=false;await queueCharacterWrite(db,1,0,'{}',read(1),owner).then(()=>{},error=>{rejected=true;assert.equal(error,undefined);});assert.equal(rejected,true);
+  }
+  db.batch=async statements=>{const results=await batch(statements);results[0].meta.changes=undefined;return results;};
+  const malformed=await Promise.allSettled([write(1,31),write(2,31)]);
+  assert.equal(malformed[0].status,'rejected');assert.equal(malformed[1].status,'fulfilled');
+  assert.equal(JSON.parse(read(2).data).value,31);
   console.log('PASS coalescing, per-job CAS, independent success, limits, failure and lost acknowledgement');
 }finally{db.raw.close();}
