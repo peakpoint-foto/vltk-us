@@ -1,0 +1,29 @@
+# F26 đang làm — chưa bàn giao triển khai
+
+Sau3430caf, RED97dca4e tái hiện PLD trả destination nhưng không lưu vị trí, nhầm bãi ở cùng tọa độ và clamp bến sai. Toàn phase vẫn theo KE-HOACH-QUYEN-CHUYEN-BAI.md: catalog/API/intent/client/guard chưa nối xong, không dùng riêng component xanh để chốt.
+
+## WIP Phong Lăng Độ
+
+backend/src/api/pld.js hiện đang staged, chưa commit sản phẩm. Sourcepoint dùng savedMovementPosition, kiểm bờ xuất phát/metricy×2, slot/bến đúng kiểu và marked-dead không mua vé. Di/ve/cap/huy/chet lưu viTri/srv.vt cùng tiền/trip trong activityWrite UID/slot/id/ver+chanNT. Cập bờ kiểm đúng boat/trip và thời gian; hủy ở boat chọn bờ theo boat server, hủy stale ticket ngoài boat chỉ xóa metadata, không teleport. Legacy đã trả phí còn ở đúng bến được mo/lich khôi phục boat, không trả phí lại/đổi bd.
+
+Review SQL phát hiện cancelA có thể CAS-retry vào tripB. Đã RED200vs409 và sửa: mỗi trip mới có UUID, requestMemo pin [id,bd,ben,origin] theo CID/slot, khác snapshot retry trả409. TripB cùng bd/ben/boat vẫn được giữ nguyên. Đây chỉ pin trong một request qua retry; replay xuyên HTTP và intent/cursor client vẫn chưa xử lý, phải nối trước chốtF26.
+
+pld-transfer.mjs12nhóm strict đạt. pld-transfer-runtime.mjs4nhóm native fullWorker/D1 đạt:3boarding, early/maturecap/return/cancel/death, wrongzone/staleclock/dead/input, cạnh tranh2start→200/409và1vé, legacy/stalecleanup, forcedD1rollback. WIP production SHA25683e0e38246e318503bfba40dd56df1c5a059921fd2481f4f6b2f01e5e7a8563d. Source export từ index, không chứa foreign NPC edits. Code/JS/SQL review không còn finding trong component này. Không dùng hash này làm artifact phát hành khi toàn phase chưa xong.
+
+## Dữ liệu Xa phu đã tìm được
+
+Client hiện có55bãi:38farm đủ loại chính/phụ không chiThuyen,7town (gồm325TKsignup),9special và bờ Bắc chiThuyen. NPC carriage sẵn có chỉ phủ một phần;1/11/78 chưa có provider hiển thị trong NPC data hiện tại. Không được bật guard rồi bỏ các thành này khỏi gameplay.
+
+Original server1/maps là thư mục trống nhưng server clone/server1/pak/maps.pak có dữ liệu region_s. Đã đọc PACK bằng reader có sẵn, đối chiếu maps.pak.txt/npcs.txt. tools/trich-xa-phu-pak.py xuất xa-phu-source.json với hash input/parser:21carriages từ7towncatalog, gồm12NPC thiếu tại1/11/78; Ba Lăng53vàBiện Kinh37 khớp đầy đủ tpl/res/x/y/script với NPC hiện có. Lâm An176có4tọa độ khớp NPC them hiện tại (customscript s1:lam-an-station).325không có carriage trong region_s nhưng client có2NPC script-spawned từ nguồn hiện có, không coi0trongpack là0provider.
+
+Python review phát hiện bản scan script sau offset2100 có thể đọc nhầm section khác. Đã sửa parser đọc section table và NPC section riêng:header12byte/count, record60byte+length, bound/endcursor chính xác. 21carriages giữ nguyên; regression có fake carriage hợp lệ ở section kế bên phải bị bỏ qua, cùng bad count/length/header/trailing bytes.3unittest đạt, review recheck clear. Không nhập dữ liệu game từ parser scan cũ.
+
+Resource của các template237/238/239/393 đều đã có stand sprite trong assets/web/npc. Script carriage gốc của các thành Include global/station.lua và gọi CityStationCommon/NewcomerStationCommon; chức năng chính WayPointFun/StationFun/TownPortalFun có trong shared script. Chưa thêm NPC hay dialogue mới vào assets/data/npc-them.json; chưa sinh catalog backend/client. Cần giữ cùng tọa độ provider phía server và zoneNpcs thật, không tự đặt NPC hoặc tin vị trí client.
+
+## Bước tiếp theo bắt buộc
+
+- Hoàn thiện kiểm source/client provider, nhập12NPC thiếu và đồng bộ thoại/service/source hash, không nhân đôi NPC Lâm An hoặc2scriptNPC325. Xác nhận sprites/actual consumer và mọi town có đường ra.
+- Sinh catalog server landing/NPC/điều kiện từ nguồn, gồm PLDsouth override/TKsignup. Không coi cổng trong/ngoài thành là map graph.
+- Nối intent CID+server-registered stream/seq, atomic phù/return point/vị trí, replay/unknown ACK; sửa canonical ACKrace đã ghi ởF25.
+- Adapter Net/main/World cho mọi đường đi hợp lệ rồi mới bật guard cấm nhip đổi bãi trước source. Giữ foreign main luckyIcon và nhip clearNpcLuck nguyên vẹn.
+- Native nhiều account/restart/outage/client và fullload cuối, review rồi mới commit sản phẩm F26 và bàn giao cho luồng staging. Goal tổng/AI/skill/range/vận hành còn nguyên, chưa đóng.
