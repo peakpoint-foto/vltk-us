@@ -16,8 +16,8 @@ const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const temp=await mkdtemp(join(tmpdir(),'vltk-npc-replay-'));
-let eventMonth='11';
-const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:eventMonth},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+let eventMonth='11',cotClock;
+const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'npc-assets-audit',modules:true,script:(cotClock?`Date.now=()=>${cotClock};\n`:'')+bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:eventMonth},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
 let mf=start();
 let passed=0;
 const base=()=>({name:'NPCRuntime',lvl:200,exp:0,gold:3_000_000_000,xu:100000,vinhDu:100000,tinSu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}});
@@ -38,7 +38,7 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&(['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh','/api/npc-su-kien'].includes(path)||path==='/api/npc-cong-trang'&&body.npc==='tin-su')){
+    if(cookie&&!body.npcToken&&(['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh','/api/npc-su-kien'].includes(path)||path==='/api/npc-cong-trang'&&['tin-su','cot-co'].includes(body.npc))){
       const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(['/api/npc-vang','/api/npc-su-kien','/api/npc-cong-trang'].includes(path)?{npc:body.npc}:{}),npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
@@ -155,5 +155,15 @@ try{
   const tinMenu=await call('/api/npc-cong-trang',{npc:'tin-su',viec:'ds',npcToken:'read-only'}),tinIntent={npc:'tin-su',viec:'doi-vat',k:'ms:26',cid:tinMenu.j.npcOp.cid,npcToken:tinMenu.j.npcOp.token};
   const tinCommit=await call('/api/npc-cong-trang',tinIntent);assert.equal(tinCommit.status,200,JSON.stringify(tinCommit));hero=await read();assert.equal(hero.tinSu,100800);assert.equal(count(hero,'ms:26'),0);add(hero,'ms:26',3);await write(hero);const savedTin=await read();
   await mf.dispose();mf=start();db=await mf.getD1Database('DB');const tinReplay=await call('/api/npc-cong-trang',tinIntent);assert.equal(tinReplay.status,200,JSON.stringify(tinReplay));assert.equal(tinReplay.j.npcAck.replayed,true);assert.equal(tinReplay.j.npcAck.id,tinCommit.j.npcAck.id);assert.deepEqual(await read(),savedTin);assert.deepEqual(tinReplay.j.nv,savedTin);assert.equal(count(savedTin,'ms:26'),3);passedCase('Tin Su sell-all receipt survives restart and preserves newly received matching items');
+  // Only these appended cases use a fixture clock; earlier production cases used real time.
+  const cotDate=new Date(Date.now()+7*3600e3);cotClock=Date.UTC(cotDate.getUTCFullYear(),cotDate.getUTCMonth(),cotDate.getUTCDate(),1);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');hero=base();hero.cotCo={ngay:ymdVN(cotClock),tich:1,diem:100,chao:0,ha:0,n50:0,n100:0};await write(hero);
+  const cotMenu=await call('/api/npc-cong-trang',{npc:'cot-co',viec:'ds',npcToken:'read-only'}),cotIntent={npc:'cot-co',viec:'nhan-moc',moc:50,cid:cotMenu.j.npcOp.cid,npcToken:cotMenu.j.npcOp.token};
+  const cotCommit=await call('/api/npc-cong-trang',cotIntent);assert.equal(cotCommit.status,200,JSON.stringify(cotCommit));assert.equal((await read()).xu,100002);
+  cotClock+=86400e3;hero=await read();hero.cotCo={ngay:ymdVN(cotClock),tich:1,diem:100,chao:0,ha:0,n50:0,n100:0};await write(hero);const savedCot=await read();
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const cotReplay=await call('/api/npc-cong-trang',cotIntent);assert.equal(cotReplay.status,200,JSON.stringify(cotReplay));assert.equal(cotReplay.j.npcAck.replayed,true);assert.equal(cotReplay.j.npcAck.id,cotCommit.j.npcAck.id);assert.deepEqual(await read(),savedCot);assert.deepEqual(cotReplay.j.nv,savedCot);passedCase('Cot Co claim receipt survives restart and cannot claim another day with an old request');
+  await call('/api/npc-cong-trang',{npc:'cot-co',viec:'bat-dau',loai:1});let questionMenu=await call('/api/npc-cong-trang',{npc:'cot-co',viec:'ds',npcToken:'read-only'});assert.equal(questionMenu.j.hoi.n,1);
+  const selectedAnswer={npc:'cot-co',viec:'tra-loi',k:(await read()).cotCo.quiz.dap,cid:questionMenu.j.npcOp.cid,npcToken:questionMenu.j.npcOp.token},answerCommit=await call('/api/npc-cong-trang',selectedAnswer);assert.equal(answerCommit.status,200);const savedQuestion=await read();assert.equal(savedQuestion.cotCo.quiz.n,2);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const answerReplay=await call('/api/npc-cong-trang',selectedAnswer);assert.equal(answerReplay.status,200);assert.equal(answerReplay.j.npcAck.id,answerCommit.j.npcAck.id);assert.equal(answerReplay.j.npcAck.replayed,true);assert.deepEqual(await read(),savedQuestion);questionMenu=await call('/api/npc-cong-trang',{npc:'cot-co',viec:'ds',npcToken:'read-only'});assert.deepEqual(questionMenu.j.hoi,answerCommit.j.hoi);passedCase('Cot Co answer receipt and exact next question options survive real workerd restart without advancing again');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

@@ -125,9 +125,25 @@ async function runNpcCongTrang(c) {
 
   // ================= Cột Cờ =================
   if (npcK === "cot-co") {
-    const co = cotCoHomNay(hero);
-    const gio = env.TEST_MODE === "1" && Number.isInteger(body.gio) ? body.gio : gioVN();   // body.gio chỉ nhận ở staging/local (bộ test) — như tongkim.js body.test
-    const tra = (msg, extra = {}) => json({ ok: true, msg, ...trangThai(), nv: { bag: hero.bag, xu: hero.xu, exp: hero.exp, lvl: hero.lvl, cotCo: hero.cotCo }, ...extra });
+    const now=Date.now(),ngay=ymdVN(now),scope=String(ngay);
+    let operation;
+    if(viec!=='ds'){
+      operation=await checkNpcOperation(hero,row,'cong-trang:cot-co',body,env.SESSION_KEY,scope);
+      if(operation.replay){
+        const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+        if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+        if(current.ver!==row.ver)throw new XungDot();
+        return json(operation.response);
+      }
+    }
+    // Menu is read-only: quote the raw persisted state and normalize only its view.
+    const menuOp=viec==='ds'?await issueNpcOperation(row,'cong-trang:cot-co',env.SESSION_KEY,hero,scope):undefined;
+    const co = cotCoHomNay(viec==='ds'?structuredClone(hero):hero,ngay);
+    const gio = env.TEST_MODE === "1" && Number.isInteger(body.gio) ? body.gio : gioVN(now);
+    const tra = async(msg, extra = {}) => {
+      const response=commitNpcOperation(hero,row,operation,{ok:true,...(msg?{msg}:{}),...trangThai(),nv:hero,...extra});
+      await luu();return json(response);
+    };
     const trangThai = () => ({ tich: co.tich, diem: co.diem, chao: co.chao, ha: co.ha, n50: co.n50, n100: co.n100, gio });
     const dieuKien = (loai) => {   // loai 1 = Chào Cờ, 2 = Hạ Cờ
       if (loai === 2) {
@@ -140,61 +156,61 @@ async function runNpcCongTrang(c) {
       return "";
     };
     const hoi = (rnd = Math.random) => {   // câu hỏi hiện tại co.quiz = { loai, n, dap }
-      const q = co.quiz, cau = CO.cau[q.n - 1];
+      const q = co.quiz;
       const thuTu = [0, 1, 2, 3];
       for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [thuTu[i], thuTu[j]] = [thuTu[j], thuTu[i]]; }
-      q.dap = thuTu.indexOf(0);   // vị trí hiển thị của đáp án đúng
-      return { cau: cau[0], sau: cau[1], dsp: thuTu.map((i) => cau[2][i]), n: q.n, tong: CO.cau.length, loai: q.loai };
+      q.dap = thuTu.indexOf(0);q.order=thuTu;
+      return hienHoi();
     };
-    if (viec === "ds") return json({ ...trangThai(), moc: CO.moc, exp: CO.exp, dangHoi: !!co.quiz, ...(co.quiz ? { hoi: { n: co.quiz.n, loai: co.quiz.loai } } : {}) });
+    const hopLe=()=>{const q=co.quiz;return q&&[1,2].includes(q.loai)&&Number.isInteger(q.n)&&q.n>=1&&q.n<=CO.cau.length&&Array.isArray(q.order)&&q.order.length===4&&new Set(q.order).size===4&&q.order.every(x=>Number.isInteger(x)&&x>=0&&x<4)&&q.dap===q.order.indexOf(0);};
+    const hienHoi=()=>{if(!hopLe())return undefined;const q=co.quiz,cau=CO.cau[q.n-1];return {cau:cau[0],sau:cau[1],dsp:q.order.map(i=>cau[2][i]),n:q.n,tong:CO.cau.length,loai:q.loai};};
+    if (viec === "ds") return json({ ...trangThai(), moc: CO.moc, exp: CO.exp, dangHoi: !!hopLe(), ...(hopLe()?{hoi:hienHoi()}:{}),npcOp:menuOp,nv:hero });
     if (viec === "bat-dau") {
-      const loai = Number(body.loai) === 2 ? 2 : 1;
+      const loai = body.loai;
+      if(![1,2].includes(loai))return loi(400,'Nghi thức không hợp lệ');
       const e = dieuKien(loai);
       if (e) return loi(409, e);
       co.quiz = { loai, n: 1, dap: 0 };
       const q = hoi();
-      await luu();
-      return json({ ok: true, hoi: q, ...trangThai() });
+      return tra(undefined,{hoi:q});
     }
     if (viec === "tra-loi") {
       const q = co.quiz;
-      if (!q) return loi(409, "Chưa bắt đầu nghi thức");
-      const k = Number(body.k) | 0;
+      if (!hopLe()) return loi(409, "Hãy bắt đầu lại nghi thức");
+      const k = body.k;
+      if(!Number.isInteger(k)||k<0||k>3)return loi(400,'Đáp án không hợp lệ');
       if (k !== q.dap) {
         delete co.quiz;
-        await luu();
-        return json({ ok: true, sai: true, msg: `Sai rồi! Ngươi đã trả lời sai câu ${q.n}/${CO.cau.length}. Nghi thức ${q.loai === 2 ? "Hạ Cờ" : "Chào Cờ"} thất bại, phải làm lại từ câu 1.`, ...trangThai() });
+        return tra(`Sai rồi! Ngươi đã trả lời sai câu ${q.n}/${CO.cau.length}. Nghi thức ${q.loai === 2 ? "Hạ Cờ" : "Chào Cờ"} thất bại, phải làm lại từ câu 1.`,{sai:true});
       }
       if (q.n < CO.cau.length) {
         q.n += 1;
         const h = hoi();
-        await luu();
-        return json({ ok: true, dung: true, hoi: h, ...trangThai() });
+        return tra(undefined,{dung:true,hoi:h});
       }
       // đủ 5 câu -> trao thưởng (kiểm lại điều kiện giờ/ngày như PC cc_hoan_thanh)
       const loai = q.loai;
       delete co.quiz;
       const e = dieuKien(loai);
-      if (e) { await luu(); return loi(409, e); }
+      if (e) return tra(e,{hetGio:true});
       co.diem += 20;
       let dayCount = co.tich;
       if (co.chao === 0 && co.ha === 0) { dayCount += 1; if (dayCount > 7) dayCount = 1; co.tich = dayCount; }
       congExp(hero, CO.exp);
       if (loai === 2) co.ha = 1; else co.chao = 1;
-      await luu();
       return tra(`Ngươi đã trả lời đúng cả ${CO.cau.length} câu, hoàn thành nghi thức ${loai === 2 ? "Hạ Cờ" : "Chào Cờ"}! Năng động +20. Ngày tham gia công dồn thứ ${dayCount}. Nhận ${nf(CO.exp)} EXP.`, { xong: true, loai });
     }
-    if (viec === "bo-do") { delete co.quiz; await luu(); return json({ ok: true, ...trangThai() }); }
+    if (viec === "bo-do") { delete co.quiz; return tra(); }
     if (viec === "nhan-moc") {
-      const moc = Number(body.moc) | 0, cf = CO.moc[moc];
-      if (!cf) return loi(400, "Mốc không có");
+      const moc = body.moc;
+      if(![50,100].includes(moc))return loi(400,'Mốc không có');
+      const cf = CO.moc[moc];
       const cuaMoc = moc === 50 ? "n50" : "n100";
       if (co.diem < moc) return loi(409, `Ngươi chưa tích đủ ${moc} điểm Năng Động! Hãy làm thêm Dã Tẩu hoặc Sát thủ để tích lũy.`, "thieu-diem");
       if (co[cuaMoc] === 1) return loi(409, `Ngươi đã nhận phần thưởng Năng Động mốc ${moc} điểm của hôm nay rồi!`);
       co[cuaMoc] = 1;
       congExp(hero, cf.exp);
       hero.xu = Math.max(0, Number(hero.xu) || 0) + cf.xu;
-      await luu();
       return tra(`Nhận thưởng Năng Động thành công! Bạn nhận được ${nf(cf.exp)} EXP và ${cf.xu} Tiền Đồng.`);
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);

@@ -1,0 +1,18 @@
+PASS duplicate answer cannot advance the next question or grant ritual reward
+PASS replayed start cannot reset progress after an answer
+PASS replayed wrong answer cannot cancel a replacement quiz
+PASS missing fractional wrapped string and null answers cannot mutate a quiz
+PASS menu resumes the exact displayed options and binds the current step
+PASS missing forged foreign CID and changed intent cannot authorize writes
+PASS claim replay after a new day cannot consume the new daily claim
+PASS uncommitted previous-day quote cannot authorize a new daily claim
+PASS concurrent identical claim returns one reward and two matching ACKs
+PASS failed save does not retire the quote or mutate reward state
+PASS five fresh answers complete once and committed final answer can replay
+PASS invalid ritual and milestone numbers cannot be coerced to a reward
+PASS cancel replay cannot delete a newly started quiz
+PASS another progress writer invalidates the displayed step quote
+PASS pending quote expires exactly at Vietnamese midnight without writing resets
+PASS final answer after morning closes commits one acknowledged cleanup without reward
+PASS legacy quiz missing persisted options must restart from question one
+17 Cot Co replay checks passed; 0 failed

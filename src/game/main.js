@@ -1817,32 +1817,54 @@ function tinSuVe(man, j, kq) {
 }
 
 function cotCoMo(kq) {
-  if (!hero) return;
-  congTrangGoi("cot-co", { viec: "ds" }).then((j) => cotCoVe(j, kq)).catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcCongTrang(slot | 0,{npc:"cot-co",viec:"ds"}).then(j=>{
+    if(!current())return;
+    if(j.nv)applyServer(j);
+    if(!Net.server&&j.hoi?.dsp)cotCoHoi(j,kq);else cotCoVe(j,kq);
+  }).catch(e=>{if(current())P.hud.msg(e.loi||e.message||"Không mở được");});
 }
-function cotCoHoi(r, truoc) {   // r.hoi = { cau, sau, dsp[4], n, tong, loai }
-  const q = r.hoi, Y = (t) => `<color=yellow>${t}<color>`;
-  const cau = `${q.cau} ${Y(".......")}${q.sau ? " " + q.sau : ""}`;
-  const dau = (truoc || "") + `${Y("Nghi thức " + (q.loai === 2 ? "Hạ Cờ" : "Chào Cờ"))} - Câu ${q.n}/${q.tong}<br>Hãy chọn lời đúng điền vào chỗ trống:<br><br>${cau}<br><br><color=green>Sai 1 câu là thất bại, phải làm lại từ câu 1.<color>`;
-  const opts = q.dsp.map((t, k) => [t, () => congTrangGoi("cot-co", { viec: "tra-loi", k }).then((x) => {
-    if (x.sai) { if (NPCD) NPCD.choose("msgsel", "InfoText", `<color=red>${x.msg}<color>`, [["Làm lại từ đầu", () => cotCoBatDau(q.loai)], ["Kết thúc", null]]); return; }
-    if (x.hoi) { cotCoHoi(x, "<color=green>Chính xác!<color> "); return; }
-    applyServer(x); if (GW) GW.refresh(true); cotCoMo(x.msg);
-  }).catch((e) => { P.hud.msg(e.loi || e.message || "Lỗi"); cotCoMo(e.loi || e.message); })]);
-  opts.push(["Bỏ dở nghi thức", () => congTrangGoi("cot-co", { viec: "bo-do" }).then(() => cotCoMo()).catch(() => {})]);
-  if (NPCD) NPCD.choose("msgsel", "InfoText", dau, opts);
+function cotCoLam(body,operation) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=Net.server?{npc:"cot-co",...body}:{npc:"cot-co",...body,cid:operation?.cid,npcToken:operation?.token};
+  Net.npcCongTrang(slot | 0,packet).then(r=>{
+    if(!current())return;
+    if(Net.server&&r.hoi){cotCoHoi(r);return;}
+    if(r.nv)applyServer(r);if(GW)GW.refresh(true);
+    cotCoMo(r.msg);
+  }).catch(e=>{if(!current())return;P.hud.msg(e.loi||e.message||"Không thực hiện được");cotCoMo(e.loi||e.message);});
 }
-function cotCoBatDau(loai) {
-  congTrangGoi("cot-co", { viec: "bat-dau", loai }).then((r) => cotCoHoi(r)).catch((e) => { P.hud.msg(e.loi || e.message || "Không bắt đầu được"); cotCoMo(e.loi || e.message); });
+function cotCoHoi(r, truoc) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const lam=body=>{if(current())cotCoLam(body,r.npcOp);};
+  const q=r.hoi,Y=t=>`<color=yellow>${t}<color>`;
+  const cau=`${q.cau} ${Y(".......")}${q.sau?" "+q.sau:""}`;
+  const dau=(truoc||"")+`${Y("Nghi thức "+(q.loai===2?"Hạ Cờ":"Chào Cờ"))} - Câu ${q.n}/${q.tong}<br>Hãy chọn lời đúng điền vào chỗ trống:<br><br>${cau}<br><br><color=green>Sai 1 câu là thất bại, phải làm lại từ câu 1.<color>`;
+  const opts=q.dsp.map((t,k)=>[t,()=>lam({viec:"tra-loi",k})]);
+  opts.push(["Bỏ dở nghi thức",()=>lam({viec:"bo-do"})]);
+  if(NPCD)NPCD.choose("msgsel","InfoText",dau,opts);
+}
+function cotCoBatDau(loai,operation) {
+  cotCoLam({viec:"bat-dau",loai},operation);
 }
 function cotCoVe(j, kq) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const lam=body=>{if(current())cotCoLam(body,j.npcOp);};
   const Y = (t) => `<color=yellow>${t}<color>`;
   const dau = (kq ? kq + "<br><br>" : "") + `Hoạt động mỗi ngày - Tích lũy Năng Động:<br>- Chào Cờ / Hạ Cờ: <color=green>+20 điểm<color> và ${Y("200.000 EXP")} mỗi lần<br>- Dã Tẩu (nộp 1 nhiệm vụ): <color=green>+1 điểm<color><br>- Sát Thủ (nộp 1 nhiệm vụ): <color=green>+2 điểm<color><br><br>`
     + `Số ngày đã công dồn hiện tại: <color=green>${j.tich} ngày<color>.<br>Tiến độ Năng Động hôm nay: <color=pink>${j.diem}/100 điểm<color>.<br>${Y("Chào Cờ")} trước 12h  |  ${Y("Hạ Cờ")} sau 18h`;
   if (NPCD) NPCD.choose("msgsel", "InfoText", dau, [
-    ["Thực hiện Chào Cờ (Sáng)", () => cotCoBatDau(1)], ["Thực hiện Hạ Cờ (Tối)", () => cotCoBatDau(2)],
-    ["Nhận quà Năng Động (50 điểm)", () => congTrangGoi("cot-co", { viec: "nhan-moc", moc: 50 }).then((r) => { applyServer(r); if (GW) GW.refresh(true); cotCoMo(r.msg); }).catch((e) => { P.hud.msg(e.loi || e.message); cotCoMo(e.loi || e.message); })],
-    ["Nhận quà Năng Động (100 điểm)", () => congTrangGoi("cot-co", { viec: "nhan-moc", moc: 100 }).then((r) => { applyServer(r); if (GW) GW.refresh(true); cotCoMo(r.msg); }).catch((e) => { P.hud.msg(e.loi || e.message); cotCoMo(e.loi || e.message); })],
+    ["Thực hiện Chào Cờ (Sáng)", () => lam({viec:"bat-dau",loai:1})], ["Thực hiện Hạ Cờ (Tối)", () => lam({viec:"bat-dau",loai:2})],
+    ["Nhận quà Năng Động (50 điểm)", () => lam({viec:"nhan-moc",moc:50})],
+    ["Nhận quà Năng Động (100 điểm)", () => lam({viec:"nhan-moc",moc:100})],
     ["Kết thúc", null]]);
 }
 

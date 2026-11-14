@@ -1,0 +1,9 @@
+PASS gold purchase exact replay cannot spend twice
+PASS coin purchase exact replay cannot spend twice
+PASS cook Tien Linh exact replay cannot spend twice
+PASS cook Ho Cot exact replay cannot spend twice
+PASS menu identity, missing/foreign CID and inherited recipe names fail closed
+PASS committed ACK survives VN month close while uncommitted quote cannot spend
+PASS uncommitted quote from prior event year cannot reopen next November
+PASS storage failure preserves assets and same operation remains usable
+8 event replay checks passed; 0 failed

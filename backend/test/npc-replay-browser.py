@@ -1,5 +1,7 @@
 """Local Chromium and production Net/Worker: committed lost ACK and reload."""
 from urllib.request import urlopen
+from pathlib import Path
+import json
 import socket
 import subprocess
 import sys
@@ -269,6 +271,59 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost Tin Su ACK and reload preserve one point debit and exact inventory')
+        before_cot = page.evaluate('audit.db()')
+        page.evaluate("""async()=>{
+            const menu=await audit.Net.npcCongTrang(0,{npc:'cot-co',viec:'ds'});
+            await audit.Net.npcCongTrang(0,{npc:'cot-co',viec:'bat-dau',loai:1,cid:menu.npcOp.cid,npcToken:menu.npcOp.token});
+        }""")
+        correct_answers = ['cứu quốc', 'mang', 'quân hành ca', 'nhân dân', 'vững bền']
+        for question, answer in enumerate(correct_answers, 1):
+            shown = page.evaluate("audit.Net.npcCongTrang(0,{npc:'cot-co',viec:'ds'})")
+            assert shown['hoi']['n'] == question
+            selected = {'npc': 'cot-co', 'viec': 'tra-loi', 'k': shown['hoi']['dsp'].index(answer), 'cid': shown['npcOp']['cid'], 'npcToken': shown['npcOp']['token']}
+            if question in (1, 5):
+                committed_answer = {}
+                def lose_answer_ack(route):
+                    response = route.fetch()
+                    assert response.status == 200, response.text()
+                    committed_answer.update(response.json())
+                    assert committed_answer['npcAck']['replayed'] is False
+                    route.abort('failed')
+                page.route('**/api/npc-cong-trang', lose_answer_ack, times=1)
+                assert page.evaluate("async body=>{try{await audit.Net.npcCongTrang(0,body);}catch(e){return e.net;}}", selected) is True
+                after_answer = page.evaluate('audit.db()')
+                assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+                page.reload(wait_until='networkidle')
+                page.wait_for_function('() => window.ready')
+                replay_requests.clear()
+                replay_acks.clear()
+                resumed = page.evaluate("audit.Net.npcCongTrang(0,{npc:'cot-co',viec:'ds'})")
+                assert replay_requests[0] == {'o': 0, **selected}
+                assert replay_acks[0]['replayed'] is True
+                assert replay_acks[0]['id'] == committed_answer['npcAck']['id']
+                assert resumed['nv'] == after_answer
+                assert page.evaluate('audit.db()') == after_answer
+                if question == 1:
+                    assert resumed['hoi'] == committed_answer['hoi']
+                    assert resumed['hoi']['n'] == 2
+                else:
+                    assert committed_answer['xong'] is True
+                    assert resumed['dangHoi'] is False
+                assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+            else:
+                page.evaluate('body=>audit.Net.npcCongTrang(0,body)', selected)
+        finished_cot = page.evaluate('audit.db()')
+        exp_table = json.loads((Path(__file__).resolve().parents[1] / 'src' / 'exp-table.json').read_text(encoding='utf-8'))
+        def total_exp(hero):
+            return sum(exp_table[:hero['lvl'] - 1]) + hero['exp']
+        assert total_exp(finished_cot) == total_exp(before_cot) + 200000
+        assert finished_cot['cotCo']['diem'] == before_cot.get('cotCo', {}).get('diem', 0) + 20
+        assert finished_cot['cotCo']['chao'] == 1
+        assert 'quiz' not in finished_cot['cotCo']
+        for field in ('gold', 'xu', 'tinSu', 'bag'):
+            assert finished_cot[field] == before_cot[field]
+        assert not errors, errors
+        print('PASS Chromium five-question ritual survives lost intermediate/final ACK and reload with one reward')
     finally:
         try:
             if browser is not None:

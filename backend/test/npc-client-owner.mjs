@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam','huyenTinhMo','suKienMo','suKienLam','suKienVe','tinSuMo','tinSuLam','tinSuVe','congTrangGoi'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam','huyenTinhMo','suKienMo','suKienLam','suKienVe','tinSuMo','tinSuLam','tinSuVe','congTrangGoi','cotCoMo','cotCoHoi','cotCoBatDau','cotCoVe'].concat(source.includes('function cotCoLam(')?['cotCoLam']:[]).map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -78,4 +78,11 @@ const tinsMenu={npcOp:{cid:12,token:'tin-A'},tinSu:20000,hang:[{id:'nhatthach',t
 await test('Tin Su callback preserves issued quote',()=>{const f=fixture();f.context.tinSuVe({t:'mua',id:'nhatthach'},tinsMenu);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'tin-A');assert.equal(f.calls[0].body.cid,12);});
 await test('old Tin Su menu cannot dispatch for new character',()=>{const f=fixture();f.context.tinSuVe({t:'mua',id:'nhatthach'},tinsMenu);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);});
 for(const change of ['hero','world','slot'])await test('Tin Su late reply ignores changed '+change,async()=>{const f=fixture();f.context.tinSuLam({viec:'mua',id:'nhatthach',n:1},{},tinsMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
+const cotMenu={npcOp:{cid:12,token:'cot-A'},tich:1,diem:100};
+const cotQuestion={...cotMenu,hoi:{cau:'Question',sau:'',dsp:['A','B','C','D'],n:1,tong:5,loai:1}};
+await test('Cot Co menu callback carries its own quote',()=>{const f=fixture();f.context.cotCoVe(cotMenu);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'cot-A');assert.equal(f.calls[0].body.cid,12);});
+await test('Cot Co question callback carries the displayed step quote',()=>{const f=fixture();f.context.cotCoHoi(cotQuestion);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'cot-A');assert.equal(f.calls[0].body.k,0);});
+for(const view of ['menu','question'])await test('old Cot Co '+view+' cannot send for another hero',()=>{const f=fixture();if(view==='menu')f.context.cotCoVe(cotMenu);else f.context.cotCoHoi(cotQuestion);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);});
+for(const change of ['hero','world','slot'])await test('Cot Co ignores late mutation after '+change+' changes',async()=>{const f=fixture();f.context.cotCoVe(cotMenu);f.options()[2][1]();if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
+await test('Cot Co menu resumes a saved question with its fresh quote',async()=>{const f=fixture();f.context.cotCoMo();f.resolve(cotQuestion);await new Promise(setImmediate);f.options()[1][1]();assert.equal(f.calls[1].body.viec,'tra-loi');assert.equal(f.calls[1].body.k,1);assert.equal(f.calls[1].body.npcToken,'cot-A');});
 console.log(`${passed} NPC client ownership checks passed`);

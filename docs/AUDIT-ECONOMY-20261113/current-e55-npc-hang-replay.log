@@ -1,0 +1,12 @@
+PASS buy exact replay preserves all assets and returns ACK
+PASS sell exact replay preserves all assets and returns ACK
+PASS craft exact replay preserves all assets and returns ACK
+PASS Tong Kim exact replay preserves all assets and returns ACK
+PASS Phuc Duyen exact replay preserves all assets and returns ACK
+PASS all menus issue family-bound quote and canonical hero; inherited names fail
+PASS malformed slots, missing identity, foreign CID and cross-NPC quote never write
+PASS Tong Kim SQL failure rolls back hero, item and receipt as one transaction
+PASS concurrent external point spend cannot leave item or consumed receipt
+PASS large valid Tong Kim balance is not truncated to signed32
+PASS old committed request replays after map and gold change but changed intent fails
+11 goods replay checks passed; 0 failed
