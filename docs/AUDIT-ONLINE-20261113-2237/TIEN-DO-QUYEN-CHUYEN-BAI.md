@@ -1,5 +1,7 @@
 # F26 đang làm — chưa bàn giao triển khai
 
+Checkpoint client mới nhất: KHAC-PHUC-CLIENT-CHUYEN-BAI.md, báo cáo travel-client-browser-a1604c70.json. Main đã nối publictravel và recover trước world; actualChromium hai lần lostresponse/reload + đi bộ return đạt đúng vị trí/instance và5→4phù. Native travel4/inventory12/presence3 đạt Workera1604c70. Lâm An menu/service được khôi phục từ hash Lua, phản hồi có CID/version/epoch fence. PLDcrossHTTP/revive/ma trận caller/rawzoneguard/fullprofile vẫn mở; các mô tả “chưa nối client/chưa có TownPortal Lâm An” bên dưới là lịch sử trước checkpoint này, không phải trạng thái mới nhất.
+
 Sau3430caf, RED97dca4e tái hiện PLD trả destination nhưng không lưu vị trí, nhầm bãi ở cùng tọa độ và clamp bến sai. Toàn phase vẫn theo KE-HOACH-QUYEN-CHUYEN-BAI.md: catalog/API/intent/client/guard chưa nối xong, không dùng riêng component xanh để chốt.
 
 ## WIP Phong Lăng Độ

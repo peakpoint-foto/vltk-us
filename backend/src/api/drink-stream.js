@@ -12,5 +12,5 @@ export async function openDrinkStream(c){
   if(!initializeMovementAnchor(hero).ok)return loi(409,'Vị trí trong phòng cần được khôi phục qua luồng phòng','can-khoi-phuc-vi-tri');
   const drinks=issueDrinkStream(hero,row.id);
   await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));
-  return json({drinks,nv:hero});
+  return json({drinks,nv:hero,character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0}});
 }

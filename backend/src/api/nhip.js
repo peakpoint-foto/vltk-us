@@ -540,7 +540,7 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, gd, drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    return json({ ...j, gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

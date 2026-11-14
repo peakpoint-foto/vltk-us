@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "lost_response": true,
+  "initial_epoch": 1,
+  "final_epoch": 4,
+  "return_point": {
+    "z": 319,
+    "x": 1404,
+    "y": 1158,
+    "c": 1
+  },
+  "world": {
+    "z": 319,
+    "x": 1404,
+    "y": 1158,
+    "c": true
+  },
+  "quantity": 4,
+  "errors": [],
+  "client_sha256": {
+    "src/game/main.js": "183ac1e2602f9f888bc1c986c665c3af400dc1531b343443d7ae7da49cb7ed2a",
+    "src/game/net.js": "200f91cfbed6b0d9393e266e63d999a266082c293e8f12499a796a8db7cbd1e5",
+    "src/game/travel-client.js": "cb04a9b7de5af90b41e31ba381c8831d0ad94379c4de25927031c1e73b00b7c6",
+    "src/game/travel-queue.js": "eb29e4e1d377ea0f1002ad0259b2ec65a352f1c1c0a0478f7bf6f589b2f6ca76",
+    "src/game/character-view.js": "be07ab6a03c1301ad12094b5d9f42f34dc2c174b614fc19f926eb89498b267bb"
+  },
+  "worker_sha256": "a1604c70b9e06dc3dc5109c2a2a2b7f1c5c3418edb1f50af2d3caef9486fbbf0",
+  "scope": "One account, actual Main/World/Net, native Worker/D1 loopback; two committed response losses, reloads and NPC walking return. Not full F26 or release/load proof."
+}

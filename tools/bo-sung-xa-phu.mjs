@@ -27,5 +27,11 @@ for(const id of [1,11,78]){
     data.scripts[npc.script]=dialogue;
   }
 }
+const lamAn=json('docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json');
+if(createHash('sha256').update(read('tools/trich-thoai-xa-phu.mjs')).digest('hex')!==lamAn.sources['tools/trich-thoai-xa-phu.mjs']||!lamAn.services.includes('TownPortalFun'))throw Error('stale-lam-an-dialogue-source');
+const station=data.scripts[lamAn.script];
+if(!station?.nodes?.main?.opts)throw Error('missing-lam-an-station');
+if(!station.nodes.main.opts.some(option=>option[1]==='TownPortalFun'))station.nodes.main.opts.splice(-1,0,structuredClone(template.nodes.main.opts.find(option=>option[1]==='TownPortalFun')));
+station.nodes.TownPortalFun??=structuredClone(template.nodes.TownPortalFun);
 writeFileSync(new URL(target,root),JSON.stringify(data)+'\n');
-console.log('Restored 12 original carriage NPCs in towns 1/11/78; existing providers retained');
+console.log('Restored 12 original carriage NPCs in towns 1/11/78 and Lam An portal service; existing providers retained');

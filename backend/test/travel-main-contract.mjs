@@ -7,4 +7,5 @@ const adapter=fn('travelAction');assert.ok(adapter.includes('Net.pulse('));asser
 const entry=fn('vaoGame');assert.ok(entry.includes('new TravelQueue('));assert.ok(entry.indexOf('await sendTravel(')<entry.indexOf('await gotoZone('),'unknown old intent is reconciled before choosing/loading the startup world');
 const automatic=fn('xeTick');assert.ok(!automatic.includes('performance.now() - d.t0 < 30000'),'timeout cannot bypass being near a provider');
 assert.ok(automatic.includes('Không tìm thấy Xa phu')&&automatic.includes('Chưa đến được Xa phu'));
+assert.equal(main.split('if(travelBusy||travelQueue?.pending)return;').length-1,2,'unknown transfer pauses simulation and old-world pulses until recovery');
 console.log('PASS actual Main public callers, startup recovery order, accepted-position flush and no timeout teleport bypass');

@@ -5,7 +5,7 @@ import {movementTerrain,movementLanding} from '../backend/src/movement-terrain.j
 import {validQcSpawn} from '../backend/src/quai-chung-spawn.js';
 
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
-const paths=['assets/web/map/map.json','assets/web/map/full/index.json','assets/data/revive.json','assets/data/mapnpcs.json','assets/data/npc-them.json','assets/data/npcdialog.json','backend/src/phong-lang-do.json','src/game/map.js','backend/src/movement-terrain.js','backend/src/movement-terrain-extra.json','backend/src/quai-chung-config.json','backend/src/quai-chung-spawn.js','tools/sinh-travel-catalog.mjs'];
+const paths=['assets/web/map/map.json','assets/web/map/full/index.json','assets/data/revive.json','assets/data/mapnpcs.json','assets/data/npc-them.json','assets/data/npcdialog.json','backend/src/phong-lang-do.json','src/game/map.js','backend/src/movement-terrain.js','backend/src/movement-terrain-extra.json','backend/src/quai-chung-config.json','backend/src/quai-chung-spawn.js','tools/sinh-travel-catalog.mjs','tools/bo-sung-xa-phu.mjs','docs/AUDIT-ONLINE-20261113-2237/xa-phu-source.json','docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json'];
 const main=read('src/game/main.js').toString();
 const contracts=['zoneNpcs','revivePoints'].map(name=>main.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))?.[0]);
 contracts.push(main.match(/const TK_BD = .*;/)?.[0],main.match(/const capVao = .*;/)?.[0]);

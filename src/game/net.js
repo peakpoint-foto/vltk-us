@@ -56,12 +56,12 @@ export const Net = {
     if (CHUA_MO.has(url)) throw Object.assign(new Error("Tính năng này chưa mở ở bản web."), { status: 501, ma: "chua-ho-tro" });
     let r;
     try {
-      r = await fetch("/api/" + url, { method, credentials: "same-origin", cache: "no-store", keepalive: !!opt.keepalive,
+      r = await fetch("/api/" + url, { method, credentials: "same-origin", cache: "no-store", keepalive: !!opt.keepalive, ...(opt.signal?{signal:opt.signal}:{}),
         ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     } catch { throw Object.assign(new Error("Không kết nối được máy chủ"), { net: true }); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const e = Object.assign(new Error(j.loi || `Máy chủ báo lỗi ${r.status}`), { status: r.status, ma: j.ma });
+      const e = Object.assign(new Error(j.loi || `Máy chủ báo lỗi ${r.status}`), { status: r.status, ma: j.ma, response:j });
       if (MAT_PHIEN.has(e.ma) && this.me) { this.me = null; this._dirty.clear(); if (this.onLost) this.onLost(e.message); }
       if (MAT_PHIEN.has(e.ma)) e.ma = "het-phien"; // nơi gọi chỉ cần biết "mất phiên" (câu báo đã qua onLost)
       throw e;
@@ -78,8 +78,8 @@ export const Net = {
   async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); this.me.nv[o] = j.hero; return j.hero; },
   async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; this._dirty.delete(o); },
 
-  async pulse(o, s, extra) {
-    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra });
+  async pulse(o, s, extra, opt={}) {
+    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra },opt);
     if ('gd' in j) this.rememberTrade(o,j.gd);
     this.ping = performance.now() - t0; this.tinId = j.tinId; this.online = j.online;
     if (j.gh) this.ghId = j.gh.id; // ghim của quản trị: máy chủ chỉ gửi khi mã khác mã đang có (may-chu/api.js nhip — main.js ghimNhan)
@@ -90,6 +90,7 @@ export const Net = {
   danh(o, id, skill) { return this.call("POST", "danh", { o, id, ...(skill ? { skill } : {}) }).catch(() => null); },
   hanh(viec, id) { return this.call("POST", "hanh", { viec, ...(id ? { id } : {}) }).catch(() => null); }, // hành động thật qua server: noi (thoại NPC) | nhat (nhặt đồ) | hoisinh — gateway_web /api/hanh
   doItem(o, b) { const uong=b.uong??this.drinkPacket?.(o);return this.call("POST", "do", { o, ...b, ...(uong?{uong}:{}) }); },
+  travel(o,b,opt={}) { return this.call('POST','travel',{o,...b},opt); },
   devSync(o, hero) { return this.call("POST", "quan-tri/nv", { o, hero }); },
   thuongDN(o, b) { return this.call("POST", "thuong-dn", { o, ...b }); }, // đăng nhập nhận thưởng: {} xem | { nhan, chon? } nhận
   maQua(o, ma) { return this.call("POST", "ma-qua", { o, ma }); }, // mã kích hoạt — Lễ quan (may-chu/ma-qua.js): -> { ds, loi, nv, tui }

@@ -231,5 +231,5 @@ export async function doVat(c) {
           .bind(vut.g, vut.z, JSON.stringify(vut), vut.t + 300000),
       ]);
     } else await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),...sql]);
-    return json({ nv: hero, msg, drinks:drinkSnapshot(hero,row.id), ...(consumed.health?{nhipBo:{uong:consumed.count,hp:consumed.health}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
+    return json({ nv: hero, msg, character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0}, drinks:drinkSnapshot(hero,row.id), ...(consumed.health?{nhipBo:{uong:consumed.count,hp:consumed.health}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
 }

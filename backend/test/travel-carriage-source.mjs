@@ -17,4 +17,6 @@ for(const npc of Object.values(source.maps).flat()){
   const file=resource.acts.stand1.file;assert.ok(sprites.files[file]);assert.ok(existsSync(new URL('assets/web/npc/'+file,root)),'missing stand sprite '+file);
 }
 assert.equal(source.maps['1'].length+source.maps['11'].length+source.maps['78'].length,12);
-console.log('PASS original PACK/index/template/parser hashes, known-carriage parity and all emitted stand resources');
+const lamAn=JSON.parse(read('docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json'));
+for(const [path,expected] of Object.entries(lamAn.sources))assert.equal(createHash('sha256').update(readFileSync(new URL(path,root))).digest('hex'),expected,'Lam An original dialogue source drift '+path);
+console.log('PASS original PACK/index/template/parser and Lam An Lua hashes, known-carriage parity and all emitted stand resources');

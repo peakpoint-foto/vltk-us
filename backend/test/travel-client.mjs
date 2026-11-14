@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {TravelQueue} from '../../src/game/travel-queue.js';
 import {sendTravel} from '../../src/game/travel-client.js';
-import {Net} from '../../src/game/net.js';
+const oldListener=globalThis.addEventListener;globalThis.addEventListener=()=>{};
+const {Net}=await import('../../src/game/net.js');globalThis.addEventListener=oldListener;
 const rows=new Map(),storage={getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,v)},stream='d4a67eae-098a-4302-a53a-0315f3ba0565';
 const opened={drinks:{v:2,cid:17,stream,acks:{[stream]:0}},nv:{viTri:{z:319,x:1404,y:1158},srv:{travelEpoch:0}}};
 const queue=()=>{const q=new TravelQueue(storage);q.open('client:0');q.bind(opened);if(!q.pending)q.prepare({kind:'phu',z:37,u:1},opened.nv);return q;};

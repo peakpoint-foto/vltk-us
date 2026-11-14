@@ -4,7 +4,7 @@
     "assets/web/map/full/index.json": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b",
     "assets/data/revive.json": "0ad84b4b447c52774411f7751bdbb6905091786a2f2bcd65a42e86296e95395f",
     "assets/data/mapnpcs.json": "2c6a12c8ca30ae0c5b422cf0dfd1bfe639fd38dac11583a1ca15e82b8717237b",
-    "assets/data/npc-them.json": "42a132078d387cf81bf763c5c590c0a4bfb2f2989ed6e25e9e798f587fab49d5",
+    "assets/data/npc-them.json": "dbed9b4a9577e9221f258e53b52f67c4a52487479c7553f5655e6d700a3083c0",
     "assets/data/npcdialog.json": "c83b3ac8fd46fc75b2de361f66b9862515b69579c5bc93f0dff0f02a92205ac3",
     "backend/src/phong-lang-do.json": "2ae21fe739c85e8ac1db0d6745dc815d9327f88ed9aee9fa9e3f927df194e311",
     "src/game/map.js": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32",
@@ -12,7 +12,10 @@
     "backend/src/movement-terrain-extra.json": "73a2c729b548ffe1d7fcda5bec0f1b7d2cb0e6ec4f8ff43d94bff81237b3ddbd",
     "backend/src/quai-chung-config.json": "5818f612c480190b2844aa2c1b2c9b4f9976a3b17949a344cb5e2a7231fad14d",
     "backend/src/quai-chung-spawn.js": "0e385cad9e90aedf3ca104c5e07ae8ea7268a922f2f40e57fd8cc96492b45a3f",
-    "tools/sinh-travel-catalog.mjs": "340c2b113486b9788bcfb0dd25559c17f6bebb09b8b00ee9127d991ea045995b",
+    "tools/sinh-travel-catalog.mjs": "d5ab699d8db8f49cfbb5a8d88df1192a16025d671112e8af30d269e28e82f303",
+    "tools/bo-sung-xa-phu.mjs": "f8c06116477d6830545a5196b8e5b1d302d5c143faaeb96c15013eb629d23ab0",
+    "docs/AUDIT-ONLINE-20261113-2237/xa-phu-source.json": "604db3486dea88c2d5d0d79c88bc17cc49ac13428f4f6a6e7355bd35a2e1dad6",
+    "docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json": "2037e2c2f87bc429f4c99d16e90bc83d5ad46959261f5f6a8c86dca6f0b1ef1d",
     "src/game/main.js#travel": "ee48a0b650c25161f11647445cf9fead61787ea0141ce3c7a6866a3a4c8c18d7"
   },
   "signup": {
@@ -452,6 +455,7 @@
           "y": 8059.5,
           "services": [
             "StationFun",
+            "TownPortalFun",
             "WayPointFun"
           ]
         },
@@ -461,6 +465,7 @@
           "y": 9293.625,
           "services": [
             "StationFun",
+            "TownPortalFun",
             "WayPointFun"
           ]
         },
@@ -470,6 +475,7 @@
           "y": 12622.5,
           "services": [
             "StationFun",
+            "TownPortalFun",
             "WayPointFun"
           ]
         },
@@ -479,6 +485,7 @@
           "y": 13087.5,
           "services": [
             "StationFun",
+            "TownPortalFun",
             "WayPointFun"
           ]
         }

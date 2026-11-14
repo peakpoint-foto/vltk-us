@@ -1,0 +1,32 @@
+// Loopback-only full Main/World/Net fixture; no staging or production services.
+import {createRequire} from 'node:module';
+import {join,resolve,extname,sep} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {DatabaseSync} from 'node:sqlite';
+import {taoHeroMoi} from '../src/hero-moi.js';
+import {movementLanding} from '../src/movement-terrain.js';
+const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_travel_game.cjs'));
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
+const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wasm':'application/wasm','.woff2':'font/woff2'};
+let mf,db,ready;const seeded=new Promise(done=>{ready=done;});
+const stop=async()=>{await mf.dispose();process.exit(0);};
+mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
+  await seeded;const path=decodeURIComponent(new URL(request.url).pathname);
+  if(path==='/src/audit-travel-state.js'){const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();return Response.json({...row,hero:JSON.parse(row.data)});}
+  if(path==='/src/audit-travel-stop.js'){setTimeout(stop,100);return new Response('stopping');}
+  const relative=path==='/'||path==='/game'?'index.html':path.slice(1),file=resolve(root,relative);
+  if(!(file===resolve(root,'index.html')||['src','assets'].some(directory=>file.startsWith(resolve(root,directory)+sep))))return new Response('',{status:404});
+  try{return new Response(await readFile(file),{headers:{'Content-Type':types[extname(file)]||'application/octet-stream'}});}catch(error){if(error.code!=='ENOENT')throw error;return new Response('',{status:404});}
+}}}]}));
+try{
+  db=await mf.getD1Database('DB');const schema=new DatabaseSync(':memory:');
+  try{for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,path),'utf8'));for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();}finally{schema.close();}
+  const registered=await mf.dispatchFetch('https://fixture/api/dang-ky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ten:'travelbrowser',mk:'local-travel-browser'})});if(!registered.ok)throw Error('fixture registration failed');
+  const catalog=JSON.parse(readFileSync(join(root,'backend/src/travel-catalog.json'),'utf8')),provider=catalog.zones[53].providers[0],point=movementLanding(53,provider.x,provider.y),hero=taoHeroMoi(0,{name:'TravelBrowser',sex:'m',series:0}).hero;
+  Object.assign(hero,{lvl:170,gold:100000,bag:[{u:1,k:'townportal:1',n:5}],viTri:point});hero.srv.vt={...point,t:Date.now(),credit:0};
+  await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();
+  ready();console.log('READY '+(await mf.ready).href);process.on('SIGINT',stop);process.on('SIGTERM',stop);
+}catch(error){ready();await mf.dispose();throw error;}
