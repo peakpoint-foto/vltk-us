@@ -9,7 +9,7 @@ const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=n
 const store=()=>({rows:new Map(),async list({prefix}={}){return structuredClone(new Map([...this.rows].filter(([k])=>!prefix||k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k)});this.rows=next;}});
 let beforeRoom=null,afterRoom=null;
 env.PHONG={idFromName:n=>n,get:id=>({fetch:async request=>{
- if(!id.startsWith('private-farm-v1:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));
+ if(!id.startsWith('private-farm-v2:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));
  if(!rooms.has(id)){const storage=store();rooms.set(id,{storage,room:new Phong({id,storage},env)});}
  if(beforeRoom){const f=beforeRoom;beforeRoom=null;await f();}
  const result=await rooms.get(id).room.fetch(request);
@@ -23,15 +23,26 @@ const save=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=
 assert.equal((await call('private-farm',{o:0,viec:'vao'},false)).status,401);
 assert.equal((await call('private-farm',{o:0,viec:'vao'})).status,501);assert.equal(rooms.size,0,'disabled transport creates no room');
 env.PRIVATE_FARM_V2='1';
+assert.equal(privateFarmRoomName({uid,slot:0,characterId:row.id,zone:145}),`private-farm-v2:${uid}:0:${row.id}`,'private authority must persist across map transitions');
 for(const patch of [{srv:{}},{srv:{vt:{...base.srv.vt,z:53}}},{lvl:1},{srv:{vt:{...base.srv.vt,c:1}}},{srv:{vt:{...base.srv.vt,t:1}}},{srv:{vt:{...base.srv.vt,t:Date.now()+60000}}},{srv:{vt:{...base.srv.vt,c:undefined}}},{srv:{...base.srv,chet:{luc:1}}}]){await save({...base,...patch});assert.equal((await call('private-farm',{o:0,viec:'vao'})).status,409);assert.equal(rooms.size,0);}
 await save(base);
 for(const body of [{o:3,viec:'vao'},{o:0,viec:'vao',zone:341},{o:0,viec:'vao',owner:{uid:999}},{o:0,viec:'kill'}])assert.equal((await call('private-farm',body)).status,400);
 const entered=await call('private-farm',{o:0,viec:'vao'});assert.equal(entered.status,200,JSON.stringify(entered.j));const pve=entered.j.pve;assert.equal(pve.owner.characterId,row.id);assert.equal(pve.owner.zone,145);assert.equal(pve.capacity,40);assert.equal(rooms.size,1);
 const name=privateFarmRoomName({uid,slot:0,characterId:row.id,zone:145});assert.ok(rooms.has(name));
+assert.equal(name,`private-farm-v2:${uid}:0:${row.id}`);
+assert.equal(privateFarmRoomName({...pve.owner,zone:140}),name,'private maps share one character authority');
 const packet={stream:pve.stream,seq:1,spawn:[{i:0,x:110,y:100}]},spawned=await call('private-farm',{o:0,viec:'lenh',packet});assert.equal(spawned.status,200);assert.equal(spawned.j.pve.actors.length,1);
 assert.deepEqual((await call('private-farm',{o:0,viec:'lenh',packet})).j.pve,spawned.j.pve);
 assert.equal((await call('private-farm',{o:0,viec:'lenh',packet:{...packet,spawn:[]}})).status,409);
 const record=spawned.j.pve.actors[0].spawn;assert.equal(record.characterId,row.id);assert.ok([...rooms.get(name).storage.rows.keys()].every(k=>k.startsWith('pve:')),'private route never initializes public QC');
+// Switching private maps keeps one DO but isolates both persisted actor pools.
+await save({...base,srv:{vt:{...base.srv.vt,z:140,t:Date.now()}}});
+const map140=await call('private-farm',{o:0,viec:'vao'});assert.equal(map140.status,200);assert.equal(rooms.size,1);assert.equal(map140.j.pve.actors.length,0);
+assert.equal((await call('private-farm',{o:0,viec:'lenh',packet})).status,409,'previous map stream cannot mutate the new map');
+const spawned140=await call('private-farm',{o:0,viec:'lenh',packet:{stream:map140.j.pve.stream,seq:1,spawn:[{i:0,x:120,y:120}]}});assert.equal(spawned140.status,200);assert.notEqual(spawned140.j.pve.actors[0].spawn.id,record.id);
+await save(base);assert.equal((await call('private-farm',{o:0,viec:'xem'})).j.pve.actors[0].spawn.id,record.id);
+const persisted=rooms.get(name);persisted.room=new Phong({id:name,storage:persisted.storage},env);
+assert.equal((await call('private-farm',{o:0,viec:'xem'})).j.pve.actors[0].spawn.id,record.id,'cold character room restores the original zone pool');
 const wrongRoom=new Phong({id:'zone-145',storage:store()},env);
 const raw=body=>new Request('https://phong/private-farm',{method:'POST',body:JSON.stringify(body)});
 assert.equal((await wrongRoom.fetch(raw({owner:pve.owner,viec:'vao'}))).status,403);
