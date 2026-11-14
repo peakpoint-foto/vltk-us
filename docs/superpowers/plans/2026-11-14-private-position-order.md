@@ -11,3 +11,11 @@ TDD: unit cursor API and Worker/D1 firstissue/oldseq/newtab/flagoff/malformedCID
 File: backend/private-position.js, api/private-position.js, index route, api/nhip guard/mutation, api/nv positionownership; src/game/private-position.js +net.js; backend/test/private-position-order.mjs; tools/kiem/private-position-order.mjs; docsmanifest.
 
 Còn gate sau checkpoint: server travel/portal authorization, fullmode/globalepoch bound privateDOstreams/castidentities (A→B→A), oldcastcancel, lifecyclemain/CID/fullpaidproducers/resourceeffects/collision/geometry, multitab/reconnect/death fullcycle/edge. Không nới guard, không phasehoànthiệngiả.
+
+## Checkpoint kế: ràng buộc DO stream vào position epoch
+
+Enter binds optional meta.position={cid,stream,epoch} from fresh D1 position (zone must match). Existing legacy meta without position remains readable; first adoption requires reenter, not silently grant oldcast identities. Command/replay/peek reject oldbinding beforepayment/HP/output. Enter resetsstream/casts only, retainsactorHP/generation/budget/outbox. Boundmeta cannot downgrade to missingposition. Coldvalidator accepts optionalstrictbinding; oldreader must not be used after adoption.
+
+Phòng confirm compares admission positionbinding against fresh finalD1context before DOsave; prepayment checks samebinding against its fresh D1hero so travel/rebind duringhash cannot charge a new invalidcast. Gateway also compares initial/final binding afterroomresponse; no oldsnapshot publication across epoch. Canonical owner shape/namespace unchanged. Existing D1paid receipts retainno-refund cancellation policy ifepochchangesafterlegitprepayment; retryreusesproofonlywhileoldstreamstillvalid, nevercopyunusedcaststo newstream.
+
+Tests: API epochadoption, A→B→A oldstream/replay/cast nocharge; samezoneseq changes do not cancel; finalhashrace/paidphase race; preservesactorHP/deathoutbox/budget onreenter/restart. Browser privateview/cast tokenbeforetravel cannotbeusedafterreturn, freshentrysameUUID/HP thenkill/claim/pickup. Fullglobaltravel authorization/clientlifecycle/effects remainfuturegates.
