@@ -60,6 +60,8 @@ test('search supports HTML and JSON; invalid input and unknown entry are control
 test('public JSON ETag, private HTML cache and sitemap are correct',async()=>{
   const r=await call('/api/portal/wiki/search?q=kim');
   const hit=await call('/api/portal/wiki/search?q=kim',{headers:{'If-None-Match':r.headers.get('etag')}});assert.equal(hit.status,304);
+  for(const value of ['W/'+r.headers.get('etag'),'"other", W/'+r.headers.get('etag'),'*'])assert.equal((await call('/api/portal/wiki/search?q=kim',{headers:{'If-None-Match':value}})).status,304);
+  for(const value of ['W/"other"','prefix'+r.headers.get('etag'),r.headers.get('etag')+'suffix'])assert.equal((await call('/api/portal/wiki/search?q=kim',{headers:{'If-None-Match':value}})).status,200);
   assert.equal(await hit.text(),'');
   const html=await call('/wiki/',{headers:{Cookie:'unrelated=1'}});assert.match(html.headers.get('cache-control'),/no-store/);
   const sitemap=await (await call('/sitemap.xml')).text();assert.ok(sitemap.includes(entryUrl(wikiCatalog.entries[0])));

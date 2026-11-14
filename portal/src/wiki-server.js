@@ -22,7 +22,10 @@ export async function wikiRoute(request,env,ctx,render=null) {
       const options=params(url),result=searchCatalog(wikiCatalog,options);
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({version:wikiCatalog.dataVersion,...options})));
       const etag='"'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')+'"';
-      response=request.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers:{...headers,ETag:etag}}):Response.json(result,{headers:{...headers,ETag:etag}});
+      const condition=request.headers.get('If-None-Match');
+      // GET/HEAD use weak comparison, including validators rewritten by compression.
+      const notModified=condition?.trim()==='*'||condition?.split(',').some(tag=>tag.trim()===etag||tag.trim()==='W/'+etag);
+      response=notModified?new Response(null,{status:304,headers:{...headers,ETag:etag}}):Response.json(result,{headers:{...headers,ETag:etag}});
     } else if(path==='/api/portal/activities'){
       const result=toPublicSchedule(await readSchedule(env));
       response=Response.json(result,{status:result.source==='unavailable'?503:200,headers:{'Cache-Control':result.source==='unavailable'?'no-store':headers['Cache-Control']}});
