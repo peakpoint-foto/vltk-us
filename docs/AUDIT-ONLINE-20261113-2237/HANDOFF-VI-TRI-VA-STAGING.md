@@ -32,3 +32,11 @@ Goal vẫn mở ở quyền vị trí qua nhịp, cổng bản đồ, mô phỏn
 WebSocket có cookie và Origin hợp lệ vào được bãi. Spawn client khai cấp 1/HP 1 được server chuyển sang cấp 75 và HP thực tế. Gói đánh chứa cùng ID hai lần hạ quái, hai nhịp claim liên tiếp giữ EXP bằng 7.027. PUT tự đổi sang bãi 11 vẫn giữ bãi 319. D1 đọc độc lập sau lượt đầu xác nhận một receipt claimed=1, exp=7027, sequence=1, số nhân vật tài khoản thử bằng 0. Ca này kiểm claim lặp, còn phép so EXP gói trùng ID với baseline một entry được kiểm trong unit local.
 
 Harness cuối thêm thời hạn HTTP 20 giây, handshake 15 giây, chờ snapshot 15 giây và SQL 60 giây. Cleanup thử claim trước khi xóa, luôn thử đăng xuất riêng và gộp lỗi để giữ cả lỗi test lẫn lỗi dọn. Sau bổ sung đã chạy lại lượt thứ hai exit 0. Kiểm restart DO, tải dài và combat nhiều người trên edge tiếp tục mở.
+
+## Hai người góp công trên edge
+
+`backend/test/qc-staging-contributors.mjs` chạy exit 0 trên staging. Hai tài khoản mới có fixture chỉ số riêng, một người góp sát thương nhỏ rồi ngắt WebSocket. Test đợi lease của người này về 0 trong D1, người còn lại hạ quái và gửi yêu cầu tiếp theo trên cùng socket để chờ publish hoàn tất. Trước nhịp claim đầu tiên, D1 đã có hai receipt với claimed=0, EXP lần lượt 2.343 và 7.026. Mỗi tài khoản gửi hai nhịp nhận thưởng và đọc lại nhân vật, EXP đúng receipt và giữ nguyên sau nhịp thứ hai.
+
+Mob ID 3. Tài khoản `qa2376446eff06` và `qa828c366bffeb` đã xóa nhân vật qua API và đăng xuất. Tài khoản cùng receipt đã claim được giữ lại để đối chiếu. Mật khẩu ngẫu nhiên chỉ tồn tại trong bộ nhớ tiến trình. Test này kiểm hai người và một lượt hạ quái. Restart DO, CCU, tải dài, chi phí và các quyền combat còn mở.
+
+D1 đọc độc lập sau cleanup xác nhận cả hai receipt claimed=1, sequence lần lượt 4 và 3, số nhân vật còn lại mỗi tài khoản bằng 0. Review đã bổ sung predicate đợi mục tiêu biến mất trước publication barrier để tránh nhận broadcast cũ. Lượt chạy lại sau sửa bị chặn ở đăng ký tài khoản thứ hai bởi HTTP 429. Nhân vật của tài khoản đầu `qaf3eb1e29ff57` đã được xóa và đăng xuất qua cleanup. Bản predicate cuối được kiểm cú pháp, cần chạy lại đầy đủ sau khi cửa sổ rate limit kết thúc. Giữ nguyên giới hạn đăng ký khi tiếp tục.

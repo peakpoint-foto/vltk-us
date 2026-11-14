@@ -83,3 +83,5 @@ Biên sinh QC tiếp tục tại KHAC-PHUC-BIEN-SINH-QUAI.md: tọa độ nguyê
 Ô sinh QC tiếp tục tại KHAC-PHUC-O-SINH-QUAI.md: bitset do server sinh theo GameMap loại ô vật cản và thành phần liên thông bị bỏ, kiểm toàn bộ 2.459.648 ô/45 profile. Chỉ áp dụng đề xuất mới; khu an toàn/vùng spawn riêng, AI/vị trí và tầm đánh vẫn mở.
 
 F11 tại KHAC-PHUC-XOA-QUAI-CO-CONG-HIEN.md: chủ bãi không còn dùng qcBo xóa quái đã có sát thương/người góp công hoặc thủ lĩnh đã tiêu credit. Dọn hợp lệ chỉ giữ cho quái thường nguyên trạng; client tránh gửi lặp yêu cầu dọn quái đã đánh. Lifecycle/AI/tầm đánh và các gate khác vẫn mở.
+
+Đã deploy staging version `97e5d722-c380-43e2-a141-d76f46e497b4` và kiểm có đăng nhập, hạ quái, nhận EXP đúng một lần. Ca hai tài khoản trên edge xác nhận người góp công ngắt kết nối vẫn có receipt trước nhịp claim, cả hai nhận đúng một lần. Chi tiết tại HANDOFF-VI-TRI-VA-STAGING.md. Restart DO, tải dài, quyền combat và gate phát hành còn mở.

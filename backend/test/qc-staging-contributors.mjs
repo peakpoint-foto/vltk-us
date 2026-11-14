@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {createRequire} from 'node:module';
+
+const require = createRequire('C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/_audit.cjs');
+const WebSocket = require('ws');
+const origin = 'https://vltk-web-staging.khoa-vnd92.workers.dev';
+const wrangler = 'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/wrangler/bin/wrangler.js';
+const players = [];
+
+function query(command) {
+  const output = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--remote', '--config',
+    'backend/wrangler.staging.toml', '--json', '--command', command],
+  {encoding:'utf8', windowsHide:true, timeout:60000});
+  const result = JSON.parse(output);
+  assert.ok(result.every(row => row.success));
+  return result[0].results;
+}
+async function api(player, path, body, method = 'POST') {
+  const response = await fetch(origin + path, {method, signal:AbortSignal.timeout(20000),
+    headers:{'Content-Type':'application/json', Cookie:player.cookie || ''},
+    body:body === undefined ? undefined : JSON.stringify(body)});
+  const data = await response.json();
+  assert.equal(response.status, 200, `${path} ${response.status} ${JSON.stringify(data)}`);
+  return {response, data};
+}
+function exchange(player, message, accept = () => true) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {player.ws.off('message', receive); reject(Error('QC timeout'));}, 15000);
+    function receive(raw) {
+      const message = JSON.parse(raw);
+      if (message.t !== 'qc' || !accept(message.p)) return;
+      clearTimeout(timer); player.ws.off('message', receive); resolve(message.p);
+    }
+    player.ws.on('message', receive);
+    player.ws.send(JSON.stringify(message));
+  });
+}
+async function createPlayer(strength) {
+  const player = {account:'qa' + randomBytes(6).toString('hex')};
+  players.push(player);
+  const registration = await api(player, '/api/dang-ky', {ten:player.account, mk:randomBytes(24).toString('hex')});
+  player.cookie = registration.response.headers.get('set-cookie').split(';')[0];
+  player.name = 'Q' + randomBytes(5).toString('hex');
+  await api(player, '/api/nv/0', {hero:{name:player.name, series:0, sex:'m'}});
+  player.created = true;
+  query(`UPDATE characters SET data=json_set(data,'$.viTri',json('{"z":319,"x":100,"y":100}'),'$.attr.str',${strength},'$.lvl',75) WHERE user_id=(SELECT id FROM users WHERE ten='${player.account}') AND slot=0`);
+  player.ws = new WebSocket(origin.replace('https:', 'wss:') + '/api/ws?zone=319',
+    {handshakeTimeout:15000, headers:{Cookie:player.cookie, Origin:origin}});
+  await new Promise((resolve, reject) => {player.ws.once('open', resolve); player.ws.once('error', reject);});
+  player.ws.send(JSON.stringify({t:'vao', o:0, zone:319}));
+  player.initial = await exchange(player, {t:'qcVao'});
+  return player;
+}
+
+let failure;
+try {
+  const quiet = await createPlayer(10);
+  assert.equal(quiet.initial.chu, quiet.name, 'another owner occupies staging QC');
+  const final = await createPlayer(100000000);
+  const oldIds = new Set(quiet.initial.q.map(row => row[0]));
+  const spawned = await exchange(quiet, {t:'qcSinh', ds:[[588,1,0,1,100,100,0,0]]});
+  const mob = spawned.q.find(row => !oldIds.has(row[0]));
+  assert.ok(mob);
+  const damaged = await exchange(quiet, {t:'qcd', d:[[mob[0],1]]});
+  const hp = damaged.hp.find(row => row[0] === mob[0])[1];
+  assert.ok(hp > 0 && hp < mob[4]);
+  quiet.ws.terminate();
+  const deadline = Date.now() + 20000;
+  while (query(`SELECT COUNT(*) n FROM ws_so WHERE user_id=(SELECT id FROM users WHERE ten='${quiet.account}')`)[0].n) {
+    if (Date.now() > deadline) throw Error('Disconnected socket lease remains');
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  await exchange(final, {t:'qcd', d:[[mob[0],1]]}, state => !state.q.some(row => row[0] === mob[0]));
+  // The next request on this socket waits for publication from the preceding kill.
+  const state = await exchange(final, {t:'qcVao'});
+  assert.ok(!state.q.some(row => row[0] === mob[0]));
+  const receipts = query(`SELECT u.ten,r.exp,r.claimed FROM room_rewards r JOIN users u ON u.id=r.user_id WHERE u.ten IN ('${quiet.account}','${final.account}') ORDER BY u.ten`);
+  assert.equal(receipts.length, 2);
+  assert.ok(receipts.every(row => row.exp > 0 && row.claimed === 0));
+  for (const player of players) {
+    const expected = receipts.find(row => row.ten === player.account).exp;
+    for (let i = 0; i < 2; i++) {
+      await api(player, '/api/nhip', {o:0, s:null});
+      const hero = (await api(player, '/api/toi', undefined, 'GET')).data.nv[0];
+      assert.equal(hero.exp, expected);
+    }
+  }
+  console.log(JSON.stringify({passed:true, receipts, mob:mob[0], checks:['disconnected contribution published before pulse','both players claim exactly once']}));
+} catch (error) {failure = error;}
+finally {
+  const errors = failure ? [failure] : [];
+  for (const player of players) {
+    player.ws?.terminate();
+    if (player.created) {
+      try {await api(player, '/api/nhip', {o:0, s:null});} catch (error) {errors.push(error);}
+      try {await api(player, '/api/nv/0', undefined, 'DELETE'); console.log('PASS removed test character', player.account);} catch (error) {errors.push(error);}
+    }
+    if (player.cookie) {
+      try {await api(player, '/api/dang-xuat', {});} catch (error) {errors.push(error);}
+    }
+  }
+  if (errors.length) throw new AggregateError(errors, 'Contributor test or cleanup failed');
+}
