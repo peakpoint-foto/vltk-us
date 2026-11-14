@@ -80,4 +80,16 @@ await test('membership cannot silently rebind legacy, wrong CID or lost world',a
   for(const h of [{srv:{pve:{v:1,cid:1}}},{srv:{pve:{v:2,cid:2}}}]){const before=structuredClone(h);assert.throws(()=>admitPveWorld(h,1,19,0,world));assert.deepEqual(h,before);}
   const h={};admitPveWorld(h,1,19,0,world);const before=structuredClone(h);assert.throws(()=>admitPveWorld(h,1,19,0,{...world,epoch:crypto.randomUUID()}));assert.deepEqual(h,before);
 });
+for(const [zone,tpl,level,hp,count] of [[224,44,85,20420,5],[2,63,90,25800,5],[41,539,45,1,1],[179,544,25,420,10],[341,673,95,25000,281]])await test(`source-derived HP admits zone${zone}/template${tpl} and survives reload without healing`,async()=>{
+  const {admitSharedPveWorld}=await import('../src/phong/pve-world.js'),store=storage(),ph=host(store),world=await admitSharedPveWorld(ph,zone),actors=world.actors.filter(a=>a.tpl===tpl&&a.kind===0);
+  assert.equal(actors.length,count);for(const actor of actors){assert.equal(actor.level,level);assert.equal(actor.hpMax,hp);assert.equal(actor.hp,hp);}
+  await qcEvent(ph,()=>{ph.qc.get(zone).mobs.get(actors[0].id).hp=0;ph.qc.get(zone).rev++;});
+  const next=await admitSharedPveWorld(host(store),zone);assert.equal(next.epoch,world.epoch);assert.equal(next.actors.find(a=>a.id===actors[0].id).hp,0);
+});
+await test('legacy-only HP source is rejected without resetting persisted world or membership',async()=>{
+  const world=await open(host(storage())),old=CATALOG.sources.find(s=>s.path==='backend/src/mob-hp.json').sha256;
+  assert.notEqual(world.hpSource,old);assert.equal(world.hpSource,CATALOG.hpSource);
+  const store=storage();await open(host(store));[...store.rows.values()].find(r=>r.type==='meta').value.hpSource=old;const before=structuredClone(store.rows);await assert.rejects(open(host(store)));assert.deepEqual(store.rows,before);
+  const {admitPveWorld}=await import('../src/pve-world.js'),hero={};admitPveWorld(hero,1,19,0,world);hero.srv.pve.world.hpSource=old;const prior=structuredClone(hero);assert.throws(()=>admitPveWorld(hero,1,19,0,world));assert.deepEqual(hero,prior);
+});
 console.log(`${passed} shared native world checks passed; ${failed} failed`);process.exitCode=failed?1:0;
