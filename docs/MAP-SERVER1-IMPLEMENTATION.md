@@ -524,3 +524,9 @@ Sau phát hành staging 09656002, đối chiếu phần tiếp nối Thái Công
 OnDeath gọi trực tiếp SetMemberTask1003 với bước30 sang40 và callback task_level20_04. Callback chỉ gửi thông báo nhận Túc Kim Phật Tượng. Corpus chạy nguyên Lua cho solo và tổ đội xác nhận từng thành viên30 được chuyển40. Người giết ở20 vẫn cho phép xét thành viên30. PlayerIndex được khôi phục sau vòng lặp. Test chủ động bắt mọi lời gọi AddItem, AddEventItem, AddOwnExp hoặc Add120SkillExp ngoài nguồn.
 
 Generator, catalog và test được lưu để nối encounter. Bộ sinh encounter và xác minh sát thương/tử vong theo instance còn cần triển khai. Chưa mở quái722 trong runtime của web. Phần này thuộc nhánhlocal. Test tieu-ky-nhi, long-khi-quai và van-nhi-api đạt cùng kiểm cú pháp generator. Goal vẫn hoạt động.
+## 14/11/2026 — Biên nhận nhiệm vụ không có EXP
+
+Thêm loại biên nhận nội bộ `tieuKyNhi`: khóa map 90, EXP 0, uid/slot/character ID; claim task 1003 chỉ 30 → 40 và tin từ catalog. Không tạo Túc Kim Phật Tượng vật lý hoặc thưởng quái thường. Giữ giao dịch CAS cho dữ liệu nhân vật và trạng thái claimed; từ chối metadata tự chọn. Test RED được chốt tại 162bf47 trước khi sửa logic. GREEN gồm kiểm receipt D1, replay, sai bước, CAS rollback, thay nhân vật, lưu bền/cold restart và EXP thường. Bảy nhóm kiểm nguồn/combat/API liên quan cũng đạt. Review độc lập không có phát hiện cần sửa.
+
+Chưa triển khai producer chiến đấu hoặc render encounter. Handoff ghi rõ yêu cầu chốt eligibility của tổ đội tại thời điểm chết và nối output ra client. Đây là phần nền tảng trên nhánh phase hiện tại, không phải xác nhận hoàn tất gameplay Tiểu Kỳ Nhi.
+

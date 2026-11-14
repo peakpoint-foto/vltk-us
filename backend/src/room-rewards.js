@@ -1,6 +1,7 @@
 import {congExp} from './thuong.js';
 import {chayNT,chanNT} from './nguyentu.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
+import {TIEU_KY_NHI_REWARD,validRoomRewardExp,applyQuestRoomReward} from './quest-room-reward.js';
 export {queueRoomRewards} from './room-reward-budget.js';
 const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
@@ -44,10 +45,12 @@ export async function flushRoomRewards(ph,onlyAccount) {
     if(entry._legacy) {await quarantine(db,entry._legacy,'legacy-owner-unknown');legacyAcknowledged=true;}
     for(const grant of entry._grants||[]) {
       grant._sealed=true;
-      if(!Number.isSafeInteger(grant.kn)||grant.kn<=0||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
-      const existing=await db.prepare('SELECT user_id,slot,exp FROM room_rewards WHERE id = ?').bind(grant.id).first();
+      if(!validRoomRewardExp(grant)||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
+      if(grant.kind===TIEU_KY_NHI_REWARD&&(!Number.isSafeInteger(grant.uid)||grant.uid<=0||!Number.isSafeInteger(grant.characterId)||grant.characterId<=0||Object.keys(grant.metadata||{}).length))throw Error('invalid-room-quest-owner');
+      const existing=await db.prepare('SELECT user_id,slot,character_id,zone,exp,payload FROM room_rewards WHERE id = ?').bind(grant.id).first();
       if(existing) {
         if((grant.uid&&existing.user_id!==grant.uid)||existing.slot!==grant.slot||existing.exp!==grant.kn) throw new Error('room-reward-receipt-mismatch');
+        if(grant.kind===TIEU_KY_NHI_REWARD&&(existing.character_id!==grant.characterId||existing.zone!==grant.zone||JSON.parse(existing.payload).kind!==grant.kind))throw Error('room-reward-receipt-mismatch');
         acknowledged.add(grant.id);
         continue;
       }
@@ -76,7 +79,7 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   const raw=env.DB.raw;await roomRewardSchema(raw);
   const row=mutation?.row||await raw.prepare('SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?').bind(uid,slot).first();
   if(!row) return null;
-  const pending=await raw.prepare('SELECT id,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ORDER BY id LIMIT 100').bind(uid,slot,row.id).all();
+  const pending=await raw.prepare('SELECT id,zone,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ORDER BY id LIMIT 100').bind(uid,slot,row.id).all();
   if(!pending.results.length&&!mutation?.persist) return null;
   const hero=mutation?.hero||JSON.parse(row.data),ver=Number(row.ver)||0;
   // Pulse inventory and source receipts must have a single commit point. A
@@ -84,10 +87,13 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   const commands=[...(mutation?.commands||[])];
   const output=Object.create(null);
   for(const grant of pending.results) {
-    congExp(hero,grant.exp);
-    commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));
     const payload=JSON.parse(grant.payload),key=payload.kind;
-    const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;result.tin.push(...(payload.tin||[]));result.events.push({...payload,kn:grant.exp});
+    const quest=key===TIEU_KY_NHI_REWARD;
+    const tin=quest?applyQuestRoomReward(hero,{kind:key,zone:grant.zone,kn:grant.exp}):(payload.tin||[]);
+    if(!quest)congExp(hero,grant.exp);
+    commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));
+    if(tin===null)continue; // A stale/ineligible stage consumes the receipt without granting progress.
+    const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;result.tin.push(...tin);result.events.push({...payload,tin,kn:grant.exp});
   }
   // Serialize only after every grant has been applied to the cloned character.
   commands.unshift(raw.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?").bind(JSON.stringify(hero),uid,slot,ver,row.id),chanNT(raw));

@@ -1,5 +1,6 @@
 // Heap limits apply to unpublished rewards. Published summaries may be evicted;
 // their EXP and claim identity already live in D1.
+import {TIEU_KY_NHI_REWARD,validRoomRewardExp} from './quest-room-reward.js';
 export const ROOM_REWARD_LIMITS = Object.freeze({accounts:256,pending:8,messages:4,messageLength:256,metadataBytes:1024});
 export const rewardLines = values => (values || []).slice(-ROOM_REWARD_LIMITS.messages).map(v=>String(v).slice(0,ROOM_REWARD_LIMITS.messageLength));
 const lines=rewardLines;
@@ -27,9 +28,10 @@ export function queueRoomRewards(ph,mapName,awards) {
   const P=ROOM_REWARD_LIMITS,map=ph[mapName]||new Map(),plans=new Map();
   if(!Array.isArray(awards)||awards.length>P.accounts)return false;
   for(const {account,owner,kind,zone,kn,tin=[],metadata={}} of awards) {
-    if(typeof account!=='string'||!account||account.length>64||!Number.isSafeInteger(kn)||kn<=0||!['qcKq','snThuong','mcvKq'].includes(kind)||!Number.isInteger(zone)||zone<0||zone>=100000)return false;
+    if(typeof account!=='string'||!account||account.length>64||!validRoomRewardExp({kind,zone,kn})||!['qcKq','snThuong','mcvKq',TIEU_KY_NHI_REWARD].includes(kind)||!Number.isInteger(zone)||zone<0||zone>=100000)return false;
     if(!Array.isArray(tin)||!metadata||typeof metadata!=='object'||Array.isArray(metadata))return false;
     const fields=Object.entries(metadata);
+    if(kind===TIEU_KY_NHI_REWARD&&(fields.length||!Number.isSafeInteger(owner?.uid)||owner.uid<=0||!Number.isInteger(owner?.o)||owner.o<0||owner.o>2||!Number.isSafeInteger(owner?.characterId)||owner.characterId<=0))return false;
     if(fields.length>8||fields.some(([key,value])=>key.length>32||(value!==null&&!['string','number','boolean'].includes(typeof value))||(typeof value==='string'&&value.length>128)||(typeof value==='number'&&!Number.isFinite(value))))return false;
     if(new TextEncoder().encode(JSON.stringify(metadata)).byteLength>P.metadataBytes)return false;
     const old=plans.get(account)||map.get(account)||{kn:0,tin:[],_grants:[]};
@@ -39,7 +41,7 @@ export function queueRoomRewards(ph,mapName,awards) {
     const pending=[...(old._grants||[])];
     // A publish attempt seals its receipt, including an ambiguous commit. Only
     // untouched QC/MCV receipts can be coalesced; hedgehog counters stay per event.
-    const index=kind==='snThuong'?-1:pending.findIndex(g=>!g._sealed&&g.uid===grant.uid&&g.slot===grant.slot&&g.characterId===grant.characterId&&g.kind===kind&&g.zone===zone&&JSON.stringify(g.metadata||{})===JSON.stringify(metadata));
+    const index=kind==='snThuong'||kind===TIEU_KY_NHI_REWARD?-1:pending.findIndex(g=>!g._sealed&&g.uid===grant.uid&&g.slot===grant.slot&&g.characterId===grant.characterId&&g.kind===kind&&g.zone===zone&&JSON.stringify(g.metadata||{})===JSON.stringify(metadata));
     if(index>=0) {
       const previous=pending[index],sum=previous.kn+kn;if(!Number.isSafeInteger(sum))return false;
       pending[index]={...previous,kn:sum,tin:lines([...previous.tin,...grant.tin])};

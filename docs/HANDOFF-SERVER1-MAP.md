@@ -92,3 +92,13 @@ Luồng cần kiểm khi tiếp quản gồm task1003=10 gặpVânNhi ởChuTiê
 Đãkiểm HTTP200vàbytekhớplocal cho /assets/data/npc-them.json, /assets/web/map/full/index.json, /assets/web/map/full/100/mini.webp, /src/game/main.js, /src/game/net.js. /playtrả200, /api/van-nhi khichưađăngnhậptrả401. UIhelperthật đượcchạyquaVM bằngtools/kiem/van-nhi-ui.mjs, xácnhậnNPC/buocđúngvàbỏcallback/responsekhiđổinhânvật. APItestsD1tạm vàbrowserrenderfixturesghiởMAP-SERVER1-IMPLEMENTATION.md. Hànhtrìnhtàikhoảnstagingthựctếvẫncầnkiểmtiếp.
 
 Rollbackstagingvềphasehai thànhtrước dùngfe60c58a-94a3-4337-b953-4ae98b0bf830 trênbackend/wrangler.phase-deploy.toml. RollbackWorkerkhôngkhôiphụcD1. Productiontiếptụcđượcquảnlýriêng trongbướcrollout đãnêu.
+
+## Biên nhận hạ Tiểu Kỳ Nhi — nền tảng máy chủ
+
+Catalog `backend/src/tieu-ky-nhi.json` đối chiếu autoexec và Lua OnDeath: mẫu 722, map 90, cấp 30, 5.000 máu, EXP 0 và không có bảng rơi thường. Callback nguồn chỉ đổi task 1003 từ 30 sang 40 và hiện tin nhận Túc Kim Phật Tượng; không tạo vật phẩm trong túi.
+
+`backend/src/quest-room-reward.js` bổ sung loại biên nhận nội bộ `tieuKyNhi` có EXP bằng 0, map cố định và bước nhiệm vụ lấy từ catalog. Hàng đợi bắt buộc user ID, slot và character ID hợp lệ, không nhận metadata tùy chỉnh, không gộp các lần hạ. Publisher D1 và claim dùng chung giao dịch với phiên bản nhân vật; replay giữ nguyên ID biên nhận. Nhân vật bị thay thế sẽ đưa biên nhận vào quarantine. Bước nhiệm vụ không còn là 30 thì tiêu thụ biên nhận mà không đổi bước và không hiện tin thưởng.
+
+Kiểm bằng `node --import ./backend/test/register.mjs backend/test/tieu-ky-nhi-receipt.mjs`: zero EXP, bước đúng/sai, replay sau D1 commit, tranh chấp phiên bản và rollback, nhân vật thay thế, lưu bền và cold restart, đặt/xóa alarm retry, thưởng EXP thường. Các nhóm qc-authority, qc-permission, qc-combat, quai-chung-migrate, quaicung và van-nhi-api cũng đạt.
+
+Đây là phần nền tảng: **chưa có producer từ trận đánh, chưa sinh Tiểu Kỳ Nhi trong bản đồ chơi**. Producer tiếp theo phải xác nhận cái chết phía máy chủ và chốt danh sách thành viên đủ task 30 tại thời điểm hạ; không dùng client kill để phát biên nhận. Native không có điều kiện task của người kết liễu để chặn thành viên khác đủ bước. Phải nối kết quả claim ra nhịp và thông báo trình duyệt trước khi coi tuyến 30 → 40 chơi được. Chưa đổi phiên bản staging ở mục trên.

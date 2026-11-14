@@ -4,6 +4,7 @@ import {makeDB} from './d1shim.mjs';
 import {queueRoomRewards,sealRoomRewardSnapshot} from '../src/room-reward-budget.js';
 import {flushRoomRewards,claimRoomRewards,roomRewardSchema} from '../src/room-rewards.js';
 import DATA from '../src/tieu-ky-nhi.json';
+import {qcEvent,loadQc} from '../src/phong/qc-storage.js';
 
 const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').bind('quest','test','test').run();
@@ -45,7 +46,7 @@ for(const stage of [0,20,40,50]){
  await flushRoomRewards(next);
  result=await claimRoomRewards(env,1,0);
  assert.deepEqual(await read(),{...base,taskPc:{1003:stage}});
- assert.deepEqual(result.output,{});
+ assert.deepEqual({...result.output},{});
 }
 
 // Unknown zero-EXP kinds, chosen stage/reward metadata and weak owners are invalid.
@@ -94,4 +95,34 @@ await flushRoomRewards(ordinary);
 result=await claimRoomRewards(env,1,0);
 assert.equal(result.hero.exp,base.exp+10);
 assert.equal(result.hero.taskPc[1003],30);
+
+// A zero-EXP receipt must survive durable storage even though its total EXP is 0.
+const store={rows:new Map(),alarm:null,fail:false,
+ async list(){return structuredClone(this.rows);},
+ async transaction(fn){
+  const next=structuredClone(this.rows);let alarm=this.alarm;
+  await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async t=>{alarm=t;},deleteAlarm:async()=>{alarm=null;}});
+  if(this.fail)throw Error('storage-failed');
+  this.rows=next;this.alarm=alarm;
+ }
+};
+const durable=()=>({...room(),state:{storage:store},socks:new Set()});
+const actor=durable(),pinned={...award,owner:{...owner,characterId:12}};
+await loadQc(actor);
+store.fail=true;
+await assert.rejects(qcEvent(actor,()=>queueRoomRewards(actor,'qcCho',[pinned])),/storage-failed/);
+assert.equal(actor.qcCho.size,0);
+assert.equal(store.rows.size,0);
+store.fail=false;
+await qcEvent(actor,()=>queueRoomRewards(actor,'qcCho',[pinned]));
+assert.ok(store.alarm>Date.now(),'pending zero-EXP receipt schedules retry');
+const cold=durable();await loadQc(cold);
+assert.equal(cold.qcCho.get('quest')._grants.length,1);
+assert.equal(cold.qcCho.get('quest')._grants[0]._sealed,true);
+await qcEvent(cold,()=>{},{publish:true});
+assert.equal(store.alarm,null);
+await claimRoomRewards(env,1,0);
+const afterCold=JSON.parse((await db.prepare('SELECT data FROM characters WHERE id = 12').first()).data);
+assert.equal(afterCold.taskPc[1003],40);
+assert.equal(afterCold.exp,base.exp+10);
 console.log('OK Tiểu Kỳ Nhi zero-EXP receipt/source stage/replay/CAS/quarantine/ordinary EXP');
