@@ -34,3 +34,7 @@ test('staging noindex is required while production indexed pages must remain ind
   const wrong=fixture({'/wiki/':html('Wiki','/wiki/','','<meta name="robots" content="noindex">')});const production=await crawlPortal({origin,parse,fetcher:wrong.fetcher});assert.ok(production.issues.some(i=>i.kind==='noindex'));
   const missing=fixture();assert.ok((await crawlPortal({origin,parse,fetcher:missing.fetcher,staging:true})).issues.some(i=>i.kind==='staging-indexable'));
 });
+test('JSON literals are not accepted as structured page metadata',async()=>{
+  const f=fixture({'/wiki/':html('Wiki','/wiki/','','<script type="application/ld+json">42</script>')});
+  assert.ok((await crawlPortal({origin,parse,fetcher:f.fetcher})).issues.some(i=>i.kind==='jsonld'));
+});
