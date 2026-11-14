@@ -1,0 +1,138 @@
+✖ public/game adapters share exact starts without adding current seconds or declaring an open event (2.2967ms)
+✖ weekday restrictions find the next matching day across UTC+7 midnight and a full week (0.2776ms)
+✖ normalize the hour-only/one-digit format accepted by the calendar editor and reject impossible times (0.202ms)
+✖ disabled rows and malformed weekday restrictions cannot produce future starts (0.2116ms)
+✖ game read returns actual client keys, arrays and source, without invented daily progress (15.9576ms)
+✖ database failure is unavailable in both adapters and cannot become a plausible default (0.4338ms)
+✔ empty readable calendar is labelled default, and public projection never exposes editor or internal fields (0.7836ms)
+(node:29428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/public-schedule.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.2067
+
+✖ failing tests:
+
+test at portal\test\schedule.test.mjs:10:1
+✖ public/game adapters share exact starts without adding current seconds or declaring an open event (2.2967ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 1794663045000
+  - 1794749400000
+        ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:13:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1794663045000,
+    expected: 1794749400000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\schedule.test.mjs:15:1
+✖ weekday restrictions find the next matching day across UTC+7 midnight and a full week (0.2776ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2026-11-15T17:00:00.000Z'
+  - '2026-11-21T17:00:00.000Z'
+             ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-11-15T17:00:00.000Z',
+    expected: '2026-11-21T17:00:00.000Z',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\schedule.test.mjs:22:1
+✖ normalize the hour-only/one-digit format accepted by the calendar editor and reject impossible times (0.202ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '07:05,23:59'
+  - '07:00,07:05,23:59'
+         ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '07:05,23:59',
+    expected: '07:00,07:05,23:59',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\schedule.test.mjs:26:1
+✖ disabled rows and malformed weekday restrictions cannot produce future starts (0.2116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2026-11-15T13:30:00.000Z'
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:28:66)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-11-15T13:30:00.000Z',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\schedule.test.mjs:31:1
+✖ game read returns actual client keys, arrays and source, without invented daily progress (15.9576ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'configured'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:33:37)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'configured',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\schedule.test.mjs:37:1
+✖ database failure is unavailable in both adapters and cannot become a plausible default (0.4338ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'unavailable'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/schedule.test.mjs:40:49)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'unavailable',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
