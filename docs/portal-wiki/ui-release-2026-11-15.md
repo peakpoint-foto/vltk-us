@@ -18,4 +18,10 @@ Staging đầu4edc6dc3: crawl155 trang/147 URL sitemap,21 smoke và4 probe cache
 
 ## Trạng thái
 
-Đang nghiệm thu trước phát hành. Các version triển khai và kết quả cuối sẽ bổ sung sau khi quan sát được trên staging/production.
+Đã phát hành runtime9e97670 (công cụ QA74e84b0). Staging221e1425-ccbe-41f9-9e7c-f1fbf6509d67 và production1c46890e-09fb-4d86-b2e8-48b1d07aa9e3 đều được xác nhận active100%. Gói14 blob runtime khớp Git;415 nguồn/metadata không đổi được kiểm lại ngay trước production. Trạng thái cache do công cụ deploy sinh ra được chuyển vào backup riêng, không đưa vào nguồn hoặc nới gate cho thư mục lạ.
+
+118/118 test trên artifact đạt;19 tình huống browser local và8 trang zoom thật200% đạt. Audit cuối:95 lượt local,100 lượt staging có tài khoản/CMS và85 lượt guest production, trên375/390/768/1280/1440. Không overflow, ảnh đang hiển thị bị hỏng, control được kiểm nhỏ hơn44px, lỗi browser hoặc axe finding trong phạm vi. Staging/production có thêm probe404 có chủ đích, vẫn kiểm giao diện và404; mọi lỗiHTTP khác làm dừng gate. Báo cáo trước/final và lượt staging đầu thất bại được giữ riêng.
+
+Crawl staging155 trang/147 URL sitemap và production173 trang/164 URL sitemap đều complete/ok=true,issues=[]. Mỗi môi trường21 smoke và4 probe cache/304/private/query đạt. API production xác nhận15 thuốc,45 bản đồ,76 quái,1 vật phẩm. Hai QA staging đã khóa, admin0/editor0 và tăng account version để thu hồi phiên. Production giữ8users/4characters/24posts/18published/10revisions, bằng trước triển khai; không xuất bản8 draft hoặc sửa dữ liệu người chơi.
+
+Đo lab cuối6 trường hợp mỗi môi trường, không giới hạn mạng: production LCP428–1016ms,CLS0 trong các mẫu này; staging CLS0 sau sửa. Đây là các mẫu riêng lẻ tại vị trí/chế độ máy kiểm, không đại diện field Core Web Vitals, không là bằng chứng giảm latency tương đối hay không còn mọi lỗi có thể xảy ra. Chưa nghiệm thu Safari/iOS thật hoặc screen reader với người dùng. Phase UI và phần catalog trên hoàn tất trong phạm vi đã kiểm; E2E game dùng adapter chung, nội dung/chính sách và các phần F còn lại vẫn tiếp tục theo kế hoạch tổng thể.

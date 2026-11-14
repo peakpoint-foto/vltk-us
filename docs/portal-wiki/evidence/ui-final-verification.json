@@ -1,0 +1,34 @@
+{
+  "complete": true,
+  "checkedAt": "2026-11-14T19:37:27.925Z",
+  "ui": {
+    "local": {
+      "pages": 95,
+      "failures": 0
+    },
+    "staging": {
+      "pages": 100,
+      "failures": 0
+    },
+    "production": {
+      "pages": 85,
+      "failures": 0
+    }
+  },
+  "source": "9e976702c2f9e7235437d9f3787c6b672c638cad",
+  "interactions": 19,
+  "realZoom200": 8,
+  "staging": {
+    "pages": 155,
+    "sitemap": 147,
+    "smoke": 21,
+    "cache": 4
+  },
+  "production": {
+    "pages": 173,
+    "sitemap": 164,
+    "smoke": 21,
+    "cache": 4
+  },
+  "artifactTests": 118
+}

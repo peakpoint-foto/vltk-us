@@ -75,3 +75,11 @@ Không thay DB hoặc nội dung/bản nháp trong C2b: production8users/4charac
 Tiếp theo mở rộng catalog theo các consumer game đã xác minh (hiện15 thuốc verified,144 mục legacy còn review); giữ ID và cờ adapter chung đang tắt cho đến E2E. Lịch/runtime, xuất bản nội dung đã review, accessibility, lab/field performance và nghiệm thu F còn lại vẫn thuộc mục tiêu đầy đủ. Không đánh dấu toàn bộ goal hoàn tất từ riêng các bằng chứng SEO này.
 
 Người dùng đã chốt **không công khai** tên/thông tin nhận diện đơn vị/cá nhân vận hành và kênh liên hệ cá nhân. Không còn chờ người dùng cung cấp các trường đó để công bố; giữ kín theo lựa chọn này. Nội dung sử dụng/xử lý dữ liệu thực tế vẫn cần hoàn thiện, không tự điền danh tính/liên hệ hoặc cam kết pháp lý chưa kiểm chứng.
+
+## Phase UI và catalog game đã triển khai
+
+Theo yêu cầu mới “tối ưu và fix toàn bộ lỗi ui”, ưu tiên sửa portal giữ mỹ thuật hiện tại: vùng bấm/header/tablet/menu/keyboard, font/contrast/wiki/tag, biểu mẫu/error/loading, CMS trạng thái/empty/race và mục lục wiki không nhảy nội dung. Catalog tăng lên137verified:45maps/76monsters/15medicines/1item,106held. Runtime9e97670, công cụ QA74e84b0; production1c46890e-09fb-4d86-b2e8-48b1d07aa9e3 và staging221e1425-ccbe-41f9-9e7c-f1fbf6509d67.
+
+118/118 test artifact,19 luồng browser+8zoom thật200%,95lượt local/100staging/85production ở5kích thước đạt. Crawl155staging/173production không lỗi trong phạm vi;21smoke+4cacheprobe mỗi môi trường đạt. Đo lab6mẫu production LCP428–1016ms,CLS0; không thay đo thực địa hoặc kiểm Safari/iOS thật. Hai tài khoản QA staging đã khóa/thu hồi quyền/phiên. Production vẫn8users/4characters/24posts/18published/10revisions; game files và cấu hình giữ baseline, shared-client flag0. Chi tiết/evidence tại ui-release-2026-11-15.md.
+
+Mục tiêu tổng thể vẫn active. Tiếp theo còn E2E game trước bật adapter chung, đối chiếu lịch/nguồn đang held, hoàn thiện nội dung/chính sách theo lựa chọn không công khai, và nghiệm thu F/performance/accessibility còn lại. Không đánh dấu hoàn tất toàn bộ roadmap từ phase UI/catalog này.

@@ -1,0 +1,23 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "group": "thuoc",
+      "total": 15
+    },
+    {
+      "group": "ban-do",
+      "total": 45
+    },
+    {
+      "group": "quai",
+      "total": 76
+    },
+    {
+      "group": "vat-pham",
+      "total": 1
+    }
+  ],
+  "total": 137,
+  "ssrContentsClosed": true
+}

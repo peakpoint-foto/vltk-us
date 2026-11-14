@@ -1,0 +1,79 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "mode": "Unthrottled lab, single sample per page/viewport; not field Core Web Vitals",
+  "pages": [
+    {
+      "width": 390,
+      "path": "/",
+      "lcp": 1016,
+      "cls": 0,
+      "longTasks": 1,
+      "ttfb": 679.7999999970198,
+      "fcp": 1016,
+      "load": 1278,
+      "transferBytes": 415601,
+      "requests": 18
+    },
+    {
+      "width": 390,
+      "path": "/wiki/",
+      "lcp": 428,
+      "cls": 0,
+      "longTasks": 0,
+      "ttfb": 247.30000000447035,
+      "fcp": 428,
+      "load": 588.2000000029802,
+      "transferBytes": 53562,
+      "requests": 8
+    },
+    {
+      "width": 390,
+      "path": "/wiki/ban-do/320/chan-nui-truong-bach/",
+      "lcp": 664,
+      "cls": 0,
+      "longTasks": 0,
+      "ttfb": 474.80000000447035,
+      "fcp": 664,
+      "load": 893.5,
+      "transferBytes": 59391,
+      "requests": 9
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "lcp": 952,
+      "cls": 0,
+      "longTasks": 1,
+      "ttfb": 557.1000000014901,
+      "fcp": 952,
+      "load": 1058.5,
+      "transferBytes": 485720,
+      "requests": 18
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/",
+      "lcp": 660,
+      "cls": 0,
+      "longTasks": 0,
+      "ttfb": 358.29999999701977,
+      "fcp": 660,
+      "load": 861.7999999970198,
+      "transferBytes": 53562,
+      "requests": 8
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/ban-do/320/chan-nui-truong-bach/",
+      "lcp": 432,
+      "cls": 0,
+      "longTasks": 0,
+      "ttfb": 261.6000000014901,
+      "fcp": 432,
+      "load": 625.7000000029802,
+      "transferBytes": 59532,
+      "requests": 9
+    }
+  ]
+}

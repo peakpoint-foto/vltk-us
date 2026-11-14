@@ -15,3 +15,7 @@ Kiểm RED/GREEN bằng fixture nguồn nhỏ và đối chiếu toàn bộ arti
 ## Quyết định riêng tư từ người dùng
 
 Ngày15/11 người dùng trả lời **“không công khai”** cho tên đơn vị/cá nhân vận hành và kênh liên hệ hỗ trợ/dữ liệu. Giữ kín các thông tin đó; không suy đoán hoặc điền tên/email/kênh cá nhân. Hoàn thiện nội dung sử dụng/xử lý dữ liệu dựa trên hành vi thực tế ở phần nội dung tiếp theo; không tự tuyên bố tuân thủ pháp lý đầy đủ.
+
+## Đã phát hành cùng phase UI
+
+Production1c46890e-09fb-4d86-b2e8-48b1d07aa9e3/runtime9e97670 đã phục vụ137 mục; API mỗi nhóm và crawl173 trang/164 URL sitemap đạt. Source manifest23 đầu vào vẫn khớp artifact game đã đóng băng;380 phép đối chiếu HP và hành vi tiêu hao phù đạt trong game-data-verification.json. Adapter mặc định trong game vẫn dùng dữ liệu cũ theo cờ0; chưa tuyên bố E2E gameplay với adapter chung. Nghiệm thu phát hành và các giới hạn được ghi ở ui-release-2026-11-15.md.
