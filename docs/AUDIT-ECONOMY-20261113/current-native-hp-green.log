@@ -1,0 +1,15 @@
+test_audited_engine_zero_conversion_preserves_positive_results (__main__.NativeHpTests.test_audited_engine_zero_conversion_preserves_positive_results) ... ok
+test_concurrent_legacy_hp_change_aborts_before_output (__main__.NativeHpTests.test_concurrent_legacy_hp_change_aborts_before_output) ... ok
+test_constant_and_quadratic_do_not_use_piecewise_defaults (__main__.NativeHpTests.test_constant_and_quadratic_do_not_use_piecewise_defaults) ... ok
+test_duplicate_life_function_is_rejected (__main__.NativeHpTests.test_duplicate_life_function_is_rejected) ... ok
+test_invalid_parameters_fail_instead_of_substituting_hp (__main__.NativeHpTests.test_invalid_parameters_fail_instead_of_substituting_hp) ... ok
+test_modified_formula_or_unknown_key_policy_is_rejected (__main__.NativeHpTests.test_modified_formula_or_unknown_key_policy_is_rejected) ... ok
+test_piecewise_boundaries_and_post100_native_parameters (__main__.NativeHpTests.test_piecewise_boundaries_and_post100_native_parameters) ... ok
+test_quadratic_requires_exact_included_function_chain (__main__.NativeHpTests.test_quadratic_requires_exact_included_function_chain) ... ok
+test_standard_and_task_thresholds_are_distinct_from_animal (__main__.NativeHpTests.test_standard_and_task_thresholds_are_distinct_from_animal) ... ok
+test_unknown_engine_is_rejected_before_elf_parsing (__main__.NativeHpTests.test_unknown_engine_is_rejected_before_elf_parsing) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.067s
+
+OK
