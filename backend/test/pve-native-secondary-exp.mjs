@@ -33,7 +33,7 @@ await test('skill zero invalid NPC invalid skill and exhausted cap preserve nati
  const {nativeSkill120ExpFlow:flow}=await api();for(const [s,delta] of [[{},0],[{...skill(),npcIndex:0},1],[{...skill(),npcIndex:2000},1],[{...skill(),skillId:0},1],[{...skill(),skillId:2000},1],[{...skill(),dailyExp:100},1]]){const got=run(flow(s,delta));assert.equal(got.value.accepted,false);assert.deepEqual(got.events,[]);assert.deepEqual(got.value.state,s);}
 });
 await test('unsigned cap and signed remaining comparison preserve native high-bit behavior',async()=>{
- const {nativeSkill120ExpFlow:flow}=await api();const got=run(flow({...skill(),dailyExp:1,maxDailyExp:4294967295},1));assert.equal(got.value.state.dailyExp,4294967295);assert.equal(got.events.at(-1).experience,-2);
+ const {nativeSkill120ExpFlow:flow}=await api();const got=run(flow({...skill(),dailyExp:1,maxDailyExp:-1},1));assert.equal(got.value.state.dailyExp,4294967295);assert.equal(got.events.at(-1).experience,-2);assert.throws(()=>run(flow({...skill(),maxDailyExp:4294967295},1)));
 });
 await test('lossy input malformed callback state and replaced NPC cannot complete a draft',async()=>{
  const {nativeSkill120ExpFlow:flow,nativeLeadExpFlow:lead}=await api();for(const bad of ['1',1.5,NaN,4294967296,-1])assert.throws(()=>run(flow({...skill(),dailyExp:bad},1)));assert.throws(()=>run(flow(skill(),1),e=>{e.state.npcIndex=2;}));assert.throws(()=>run(lead({level:1,experience:1,action:0},1,table()),e=>{e.state.experience=-1;}));const s=skill(),before=structuredClone(s);assert.throws(()=>run(flow(s,10),()=>{throw Error('callback failed');}));assert.deepEqual(s,before);

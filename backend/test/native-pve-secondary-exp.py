@@ -91,7 +91,7 @@ class NativeSecondaryExpTests(unittest.TestCase):
                 events = [{'kind': 'leadSync', 'opcode': 127, 'experience': amount}]
             expected_lead.append({'value': result, 'events': events})
         for _ in range(10000):
-            s = {'npcIndex': rng.choice([0, 1, 1999, 2000]), 'maxNpc': 2000, 'skillId': rng.choice([0, 1, 709, 1999, 2000, 4294967295]), 'dailyExp': rng.randrange(4294967296), 'lastDay': rng.randrange(50000), 'serverStart': rng.randrange(2), 'seconds': rng.randrange(-2147483648, 2147483648), 'timeDelta': rng.randrange(-2147483648, 2147483648), 'maxDailyExp': rng.randrange(4294967296)}
+            s = {'npcIndex': rng.choice([0, 1, 1999, 2000]), 'maxNpc': 2000, 'skillId': rng.choice([0, 1, 709, 1999, 2000, 4294967295]), 'dailyExp': rng.randrange(4294967296), 'lastDay': rng.randrange(50000), 'serverStart': rng.randrange(2), 'seconds': rng.randrange(-2147483648, 2147483648), 'timeDelta': rng.randrange(-2147483648, 2147483648), 'maxDailyExp': rng.randrange(-2147483648, 2147483648)}
             delta = rng.choice([0, -1, 1, 1000, -2147483648, 2147483647])
             skill_cases.append([s, delta])
             state, events, accepted = dict(s), [], False
@@ -99,10 +99,11 @@ class NativeSecondaryExpTests(unittest.TestCase):
                 day = ((s['seconds'] + s['timeDelta']) % 4294967296) // 86400 if s['serverStart'] else 0
                 if state['lastDay'] != day:
                     state['lastDay'], state['dailyExp'] = day, 0
-                if delta <= 0 or state['dailyExp'] < state['maxDailyExp']:
+                cap = state['maxDailyExp'] % 4294967296
+                if delta <= 0 or state['dailyExp'] < cap:
                     effective = delta
                     if delta > 0:
-                        remaining = word(state['maxDailyExp'] - state['dailyExp'])
+                        remaining = word(cap - state['dailyExp'])
                         effective = min(delta, remaining)
                         state['dailyExp'] = (state['dailyExp'] + effective) % 4294967296
                     events = [{'kind': 'skillTaskSync', 'task': 2464, 'value': state['dailyExp']}, {'kind': 'skillExp', 'magicType': 73, 'skillId': state['skillId'], 'experience': effective, 'flags': 0, 'percentage': 0}]
