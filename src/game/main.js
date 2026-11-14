@@ -1944,13 +1944,23 @@ function congThanhVe(man, j, kq) {
 // Cụm 4 (12/11): NPC sự kiện theo tháng — route /api/npc-su-kien (backend/src/api/npcsukien.js). Chỉ tháng 11 (Tửu Dược Sư) có chức năng; 9/10/12 trả lời đúng câu PC.
 function suKienMo(npc, kq) {
   if (!hero) return;
-  Net.npcSuKien(hero.slot | 0, { npc, viec: "ds" }).then((j) => suKienVe(npc, j, kq)).catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcSuKien(slot | 0, { npc, viec: "ds" }).then((j) => {if(current()){if(j.nv)applyServer(j);suKienVe(npc,j,kq);}}).catch((e) => {if(current())P.hud.msg(e.loi || e.message || "Không mở được");});
 }
-function suKienLam(npc, body, kq) {
-  Net.npcSuKien(hero.slot | 0, { npc, ...body }).then((r) => { applyServer(r); if (GW) GW.refresh(true); suKienMo(npc, r.msg || "Xong"); })
-    .catch((e) => { P.hud.msg(e.loi || e.message || "Không thực hiện được"); suKienMo(npc, e.loi || e.message); });
+function suKienLam(npc, body, kq, operation) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=Net.server?{npc,...body}:{npc,...body,cid:operation?.cid,npcToken:operation?.token};
+  Net.npcSuKien(slot | 0, packet).then((r) => {if(!current())return;applyServer(r);if(GW)GW.refresh(true);suKienMo(npc,r.msg||"Xong");})
+    .catch((e) => {if(!current())return;P.hud.msg(e.loi||e.message||"Không thực hiện được");suKienMo(npc,e.loi||e.message);});
 }
 function suKienVe(npc, j, kq) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const lam=body=>{if(current())suKienLam(npc,body,kq,j.npcOp);};
   const Y = (t) => `<color=yellow>${t}<color>`;
   const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
   const dau = (kq ? kq + "<br><br>" : "");
@@ -1958,24 +1968,26 @@ function suKienVe(npc, j, kq) {
   if (!j.mo) { if (NPCD) NPCD.choose("msgsel", "InfoText", j.dong, ket); return; }
   if (j.chuaCoWeb) { if (NPCD) NPCD.choose("msgsel", "InfoText", "Sự kiện tháng này đang diễn ra ở bản PC; bản web chưa có chức năng này.", ket); return; }
   const ten = (k) => ((ItemDB.item(k) || {}).n) || k;
-  const hoiSo = (tieuDe, toiDa, lam) => GW.chonSo({ tieuDe, ten: "", toiDa: Math.max(1, Math.min(999, toiDa || 999)) }).then((n) => { if (n) lam(n); });
-  const goc = () => suKienVe(npc, j, "");
+  const hoiSo = (tieuDe, toiDa, lam) => {if(!current())return;return GW.chonSo({ tieuDe, ten: "", toiDa: Math.max(1, Math.min(999, toiDa || 999)) }).then((n) => {if(n&&current())lam(n);});};
+  const goc = () => {if(current())suKienVe(npc,j,"");};
   const co = (k) => (j.dem[k] || 0);
   const thaoDu = Math.min(...j.thao.map(co));
   const nauO = (id) => {
     const r = j.nau[id], gocN = co(r.goc);
     return [`Nấu ${r.ten} (Linh Chi Thảo + Nhân Sâm + Chỉ Huyết Thảo + ${ten(r.goc)})`, () => {
+      if(!current())return;
       const dich = Math.min(thaoDu, gocN);
       if (dich < 1) return suKienVe(npc, j, `Không đủ nguyên liệu. Cần mỗi lần: 1 ${ten(j.thao[0])}, 1 ${ten(j.thao[1])}, 1 ${ten(j.thao[2])}, 1 ${ten(r.goc)}.`);
-      hoiSo(`Nấu ${r.ten}`, dich, (n) => suKienLam(npc, { viec: "nau", loai: id, n }));
+      hoiSo(`Nấu ${r.ten}`, dich, (n) => lam({ viec: "nau", loai: id, n }));
     }];
   };
   const muaO = (id) => {
     const h = j.mua[id];
     return [`Mua ${h.ten} (${h.tien === "gold" ? nf(h.gia / 10000) + " vạn lượng" : h.gia + " Tiền Đồng"}/cái)`, () => {
+      if(!current())return;
       const co1 = h.tien === "gold" ? Math.floor(j.gold / h.gia) : Math.floor(j.xu / h.gia);
       if (co1 < 1) return suKienVe(npc, j, h.tien === "gold" ? `Không đủ ${nf(h.gia / 10000)} vạn lượng!` : `Không đủ ${h.gia} Tiền Đồng!`);
-      hoiSo(`Mua ${h.ten}`, co1, (n) => suKienLam(npc, { viec: "mua", id, n }));
+      hoiSo(`Mua ${h.ten}`, co1, (n) => lam({ viec: "mua", id, n }));
     }];
   };
   if (NPCD) NPCD.choose("msgsel", "InfoText", dau + `${Y(j.ten + ":")}<br>Nhà giáo là người dẫn lối. Để báo đáp ân sư, bạn có muốn mua dược liệu hoặc nấu rượu quý không?<br>`

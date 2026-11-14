@@ -13,6 +13,7 @@ import {coMon} from '../src/api/npchang.js';
 import {nhanMon} from '../src/tui.js';
 import V from '../src/do-vang.json';
 import {issueNpcOperation} from '../src/npc-operation.js';
+import {thangHienTai} from '../src/sukien-nam.js';
 
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'npc-fixture','fixture','fixture')");
@@ -25,7 +26,7 @@ const seed=(extra={})=>{
 };
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const save=hero=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(hero));
-const call=async(handler,body)=>{if((handler===npcVang||handler===npcHuyenTinh)&&!body.npcToken){const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),op=await issueNpcOperation(row,handler===npcVang?'vang:'+body.npc:'huyen-tinh',env.SESSION_KEY,read());body={...body,cid:op.cid,npcToken:op.token};}return chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
+const call=async(handler,body)=>{if((handler===npcVang||handler===npcHuyenTinh||handler===npcSuKien)&&!body.npcToken){const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),scope=handler===npcSuKien?new Date(Date.now()+7*3600e3).getUTCFullYear()+'-'+String(thangHienTai(env)).padStart(2,'0'):undefined,op=await issueNpcOperation(row,handler===npcVang?'vang:'+body.npc:handler===npcHuyenTinh?'huyen-tinh':'su-kien:thang11',env.SESSION_KEY,read(),scope);body={...body,cid:op.cid,npcToken:op.token};}return chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
 let nextUID=1_000_000;
 const add=(hero,k,n=1,extra={})=>{const item={u:nextUID++,k,n,...extra};assert.ok(dat(hero.bag,item),'fixture must fit');return item;};
 const addStacks=(hero,k,n)=>{while(n>0){const take=Math.min(99,n);add(hero,k,take);n-=take;}};
@@ -136,8 +137,9 @@ for(const [name,handler,body]of handlers){
     try{await assert.rejects(call(handler,body),/fixture-write-failed/);assert.deepEqual(read(),before);}finally{DB.batch=batch;DB.prepare=prepare;}
   });
 }
-await test('simultaneous event purchases preserve both exact payments and outputs',async()=>{
-  const responses=await Promise.all([call(npcSuKien,{npc:'thang11',viec:'mua',id:'hc',n:75}),call(npcSuKien,{npc:'thang11',viec:'mua',id:'hc',n:75})]);assert.ok(responses.every(r=>r.status===200));const after=read();assert.equal(after.xu,10000-150);assert.equal(coMon(after,'ms:9202'),150);valid(after);
+await test('simultaneous event replay pays once and fresh quote permits another purchase',async()=>{
+  const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),scope=new Date(Date.now()+7*3600e3).getUTCFullYear()+'-11',op=await issueNpcOperation(row,'su-kien:thang11',env.SESSION_KEY,read(),scope),packet={npc:'thang11',viec:'mua',id:'hc',n:75,cid:op.cid,npcToken:op.token};
+  const responses=await Promise.all([call(npcSuKien,packet),call(npcSuKien,packet)]);assert.ok(responses.every(r=>r.status===200));assert.equal(read().xu,10000-75);assert.equal(coMon(read(),'ms:9202'),75);assert.equal((await call(npcSuKien,{npc:'thang11',viec:'mua',id:'hc',n:75})).status,200);const after=read();assert.equal(after.xu,10000-150);assert.equal(coMon(after,'ms:9202'),150);valid(after);
 });
 await test('simultaneous level rewards grant exactly once with the claim bit',async()=>{
   const responses=await Promise.all([call(thuongCap,{viec:'nhan',cap:80}),call(thuongCap,{viec:'nhan',cap:80})]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);const after=read();assert.equal(coMon(after,'ms:5118'),40);assert.equal(coMon(after,'ms:5119'),20);assert.equal(coMon(after,'ms:5120'),10);assert.equal(after.srv.tc,8);valid(after);

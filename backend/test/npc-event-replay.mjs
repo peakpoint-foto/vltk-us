@@ -7,7 +7,7 @@ import {dat} from '../src/luoi.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'event-replay','fixture','fixture')");
 const env={DB,SESSION_KEY:'isolated-event-replay'},row=()=>DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').get(),read=()=>JSON.parse(row().data),save=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(h),row().id);
 const call=b=>chayCoThu({env,nd:{id:1,ten:'event-replay'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,npc:'thang11',...b})})},npcSuKien);
-async function packet(body){const r=await call({viec:'ds'});assert.equal(r.status,200);const q=(await r.json()).npcOp??{cid:row().id,token:'baseline-no-quote'};return {o:0,npc:'thang11',...body,cid:q.cid,npcToken:q.token};}
+async function packet(body){const r=await call({viec:'ds'});assert.equal(r.status,200);const q=(await r.json()).npcOp;assert.ok(q);return {o:0,npc:'thang11',...body,cid:q.cid,npcToken:q.token};}
 let now=Date.parse('2026-11-15T00:00:00Z');const wall=Date.now;Date.now=()=>now;
 function seed(){now=Date.parse('2026-11-15T00:00:00Z');DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({name:'Event',lvl:100,gold:3000000,xu:1000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}}));}
 function add(k,n){const h=read();assert.ok(dat(h.bag,{u:1000000+h.bag.length,k,n}));save(h);}

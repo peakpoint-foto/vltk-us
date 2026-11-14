@@ -1,7 +1,8 @@
 // The menu version binds the selection. Receipts commit with character assets.
 import {itemData} from './item-data.js';
 const LIMIT=8;
-const KINDS=new Set(['kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song','hang:thao-duoc','hang:tuy-tien','hang:duoc-su','hang:nong-dan','huyen-tinh']);
+const KINDS=new Set(['kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song','hang:thao-duoc','hang:tuy-tien','hang:duoc-su','hang:nong-dan','huyen-tinh','su-kien:thang11']);
+const validScope=scope=>scope===undefined||(typeof scope==='string'&&scope.length>0&&scope.length<=64);
 const encoder=new TextEncoder();
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 export class NpcOperationError extends Error {
@@ -25,10 +26,10 @@ async function fingerprint(hero,kind){
   const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify(facts)));
   return encode(new Uint8Array(bytes));
 }
-export async function issueNpcOperation(row,kind,secret,hero={}){
-  if(!KINDS.has(kind))fail();
+export async function issueNpcOperation(row,kind,secret,hero={},scope){
+  if(!KINDS.has(kind)||!validScope(scope))fail();
   const state=receiptState(hero,row.id);
-  const payload={v:1,cid:row.id,seq:state.rev,fingerprint:await fingerprint(hero,kind),kind,id:crypto.randomUUID()};
+  const payload={v:1,cid:row.id,seq:state.rev,fingerprint:await fingerprint(hero,kind),kind,id:crypto.randomUUID(),...(scope===undefined?{}:{scope})};
   const encoded=encode(encoder.encode(JSON.stringify(payload)));
   const signature=await crypto.subtle.sign('HMAC',await key(secret),encoder.encode('npc-operation:'+encoded));
   return {v:1,cid:row.id,token:encoded+'.'+encode(new Uint8Array(signature))};
@@ -55,8 +56,8 @@ function canonicalIntent(body){
   if(intent.length>2048)fail();
   return intent;
 }
-export async function checkNpcOperation(hero,row,kind,body,secret){
-  if(!KINDS.has(kind))fail();
+export async function checkNpcOperation(hero,row,kind,body,secret,scope){
+  if(!KINDS.has(kind)||!validScope(scope))fail();
   if(body.cid!==row.id||typeof body.npcToken!=='string'||body.npcToken.length>2048)fail();
   const parts=body.npcToken.split('.');if(parts.length!==2)fail();
   if(!await crypto.subtle.verify('HMAC',await key(secret),decode(parts[1]),encoder.encode('npc-operation:'+parts[0])))fail();
@@ -68,7 +69,7 @@ export async function checkNpcOperation(hero,row,kind,body,secret){
     const response=structuredClone(receipt.response);delete response.di;delete response.satThu;
     return {replay:true,response:{...response,nv:structuredClone(hero),npcAck:{v:1,cid:row.id,id:payload.id,replayed:true}}};
   }
-  if(payload.seq!==state.rev||payload.fingerprint!==await fingerprint(hero,kind))fail();
+  if(payload.scope!==scope||payload.seq!==state.rev||payload.fingerprint!==await fingerprint(hero,kind))fail();
   return {replay:false,id:payload.id,kind,intent};
 }
 export function commitNpcOperation(hero,row,operation,response){

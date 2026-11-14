@@ -23,9 +23,9 @@ with sync_playwright() as playwright:
         replay_requests = []
         replay_acks = []
         replay_outcomes = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh')) else None)
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh')):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien')):
                 payload = response.json()
                 ack = payload.get('npcAck')
                 if ack:
@@ -215,6 +215,33 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost crystal ACK and reload preserve exact success/failure result and one material debit')
+
+        before_event = page.evaluate('audit.db()')
+        event_price = page.evaluate("""async()=>{
+            const menu=await audit.Net.npcSuKien(0,{npc:'thang11',viec:'ds'});
+            audit.seasonal={npc:'thang11',viec:'mua',id:'hc',n:2,cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+            return menu.mua.hc.gia;
+        }""")
+        page.route('**/api/npc-su-kien', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcSuKien(0,audit.seasonal);}catch(e){return e.net;}}") is True
+        selected_event = page.evaluate('audit.seasonal')
+        seasonal = page.evaluate('audit.db()')
+        assert seasonal['xu'] == before_event['xu'] - event_price * 2
+        assert seasonal['gold'] == before_event['gold']
+        assert sum(item['n'] for item in seasonal['bag'] if item['k'] == 'ms:9202') == 2
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcSuKien(0,{npc:'thang11',viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_event}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == seasonal
+        assert page.evaluate('audit.db()') == seasonal
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost seasonal purchase ACK and reload preserve one currency debit and exact inventory')
     finally:
         try:
             if browser is not None:

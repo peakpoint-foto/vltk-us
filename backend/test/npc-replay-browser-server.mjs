@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 let seeded,db,mf;const ready=new Promise(resolve=>{seeded=resolve;});
 const stop=async()=>{await mf.dispose();process.exit(0);};
-mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:8797,cf:false,workers:[{name:'npc-replay-browser',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'npc-browser-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-browser-fixture'},serviceBindings:{ASSETS:async request=>{
+mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:8797,cf:false,workers:[{name:'npc-replay-browser',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'npc-browser-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-browser-fixture',SKN_THANG_TEST:'11'},serviceBindings:{ASSETS:async request=>{
   await ready;const path=new URL(request.url).pathname;
   if(path==='/npc-fixture.html')return new Response('<!doctype html><title>NPC replay fixture</title><script type="module" src="/src/npc-fixture-client.js"></script>',{headers:{'Content-Type':'text/html'}});
   if(path==='/src/npc-fixture-client.js')return new Response(`

@@ -16,7 +16,8 @@ const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const temp=await mkdtemp(join(tmpdir(),'vltk-npc-replay-'));
-const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:'11'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+let eventMonth='11';
+const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:eventMonth},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
 let mf=start();
 let passed=0;
 const base=()=>({name:'NPCRuntime',lvl:200,exp:0,gold:3_000_000_000,xu:100000,vinhDu:100000,tinSu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}});
@@ -37,8 +38,8 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh'].includes(path)){
-      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(path==='/api/npc-vang'?{npc:body.npc}:{}),npcToken:'read-only'});
+    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh','/api/npc-su-kien'].includes(path)){
+      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(['/api/npc-vang','/api/npc-su-kien'].includes(path)?{npc:body.npc}:{}),npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
     }
@@ -70,8 +71,9 @@ try{
     passedCase(path+' failed D1 write preserves currency, materials and reward flags');
   }
   await write(base());
-  const purchases=await Promise.all([call('/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hc',n:75}),call('/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hc',n:75})]);assert.ok(purchases.every(r=>r.status===200),JSON.stringify(purchases));let hero=await read();assert.equal(hero.xu,100000-150);assert.equal(count(hero,'ms:9202'),150);valid(hero);
-  passedCase('concurrent HTTP event purchases conserve both debits and 150 outputs');
+  const eventMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'}),eventIntent={npc:'thang11',viec:'mua',id:'hc',n:75,cid:eventMenu.j.npcOp.cid,npcToken:eventMenu.j.npcOp.token};
+  const purchases=await Promise.all([call('/api/npc-su-kien',eventIntent),call('/api/npc-su-kien',eventIntent)]);assert.ok(purchases.every(r=>r.status===200),JSON.stringify(purchases));let hero=await read();assert.equal(hero.xu,100000-75);assert.equal(count(hero,'ms:9202'),75);assert.equal((await call('/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hc',n:75})).status,200);hero=await read();assert.equal(hero.xu,100000-150);assert.equal(count(hero,'ms:9202'),150);valid(hero);
+  passedCase('concurrent HTTP event replay debits once and a fresh quote permits another purchase');
   hero=base();fill(hero,1);await write(hero);
   assert.equal((await call('/api/thuong-cap',{viec:'nhan',cap:80})).status,409);assert.deepEqual(await read(),hero);
   passedCase('multi-item level reward cannot consume claim flag when only one cell remains');
@@ -143,5 +145,11 @@ try{
   const crystalMenu=await call('/api/npc-huyen-tinh',{viec:'ds',npcToken:'read-only'}),crystalIntent={viec:'cap10',n:3,cid:crystalMenu.j.npcOp.cid,npcToken:crystalMenu.j.npcOp.token};
   const crystalCommit=await call('/api/npc-huyen-tinh',crystalIntent);assert.equal(crystalCommit.status,200,JSON.stringify(crystalCommit));const savedCrystal=await read(),outcome=crystalCommit.j.dong[0];assert.equal(outcome.ok+outcome.xit,3);assert.equal(count(savedCrystal,'ms:9118'),20-outcome.ok*2-outcome.xit);assert.equal(count(savedCrystal,'ms:9119'),outcome.ok);
   await mf.dispose();mf=start();db=await mf.getD1Database('DB');const crystalReplay=await call('/api/npc-huyen-tinh',crystalIntent);assert.equal(crystalReplay.status,200,JSON.stringify(crystalReplay));assert.equal(crystalReplay.j.npcAck.replayed,true);assert.equal(crystalReplay.j.npcAck.id,crystalCommit.j.npcAck.id);assert.deepEqual(crystalReplay.j.dong,crystalCommit.j.dong);assert.deepEqual(await read(),savedCrystal);passedCase('crystal success/failure receipt survives real workerd restart without reroll or extra material debit');
+  hero=base();for(const k of ['ms:9201','ms:9203','ms:9204','ms:9205'])add(hero,k,3);await write(hero);
+  const seasonalMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'}),seasonalIntent={npc:'thang11',viec:'nau',loai:'utlt',n:2,cid:seasonalMenu.j.npcOp.cid,npcToken:seasonalMenu.j.npcOp.token};
+  const seasonalCommit=await call('/api/npc-su-kien',seasonalIntent);assert.equal(seasonalCommit.status,200,JSON.stringify(seasonalCommit));const savedSeasonal=await read();for(const k of ['ms:9201','ms:9203','ms:9204','ms:9205'])assert.equal(count(savedSeasonal,k),1);assert.equal(count(savedSeasonal,'ms:9206'),2);
+  const pendingMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'}),pendingSeasonal={npc:'thang11',viec:'mua',id:'hc',n:1,cid:pendingMenu.j.npcOp.cid,npcToken:pendingMenu.j.npcOp.token};
+  eventMonth='12';await mf.dispose();mf=start();db=await mf.getD1Database('DB');const seasonalReplay=await call('/api/npc-su-kien',seasonalIntent);assert.equal(seasonalReplay.status,200,JSON.stringify(seasonalReplay));assert.equal(seasonalReplay.j.npcAck.replayed,true);assert.equal(seasonalReplay.j.npcAck.id,seasonalCommit.j.npcAck.id);assert.deepEqual(await read(),savedSeasonal);assert.equal((await call('/api/npc-su-kien',pendingSeasonal)).status,409);assert.deepEqual(await read(),savedSeasonal);
+  const closedMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'});assert.equal(closedMenu.j.mo,false);assert.deepEqual(closedMenu.j.nv,savedSeasonal);passedCase('event cooking receipt survives restart and event closure while an uncommitted old quote cannot spend');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}
