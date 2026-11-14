@@ -1,0 +1,13 @@
+PASS captain self then live leadership then member self complete on one scene
+PASS all recipients and script RNG use one global seed in native sequence
+PASS level up reads canonical live teamFlag from same field as AddExp
+PASS leadership gate reads current actor action after captain script
+PASS captain and member changes reread live roles without deduplicating native repeated calls
+PASS native negative solo zero and single eligible paths retain original receiver
+PASS failure at every positive scene callback preserves all players and global assets
+PASS late member callback cannot corrupt earlier actor words or leadership
+PASS foreign owner and NPC identities must use canonical scene objects
+PASS missing handlers registry edits budget and detached references cannot publish partial world
+PASS manual scene ACK requires same scoped operation and immutable scene root args
+FAIL mutable inline actor storage cannot alias another actor or another slot: Missing expected rejection.
+11 native team award checks passed; 1 failed
