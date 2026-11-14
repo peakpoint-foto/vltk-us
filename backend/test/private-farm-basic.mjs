@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {World} from '../../src/game/world.js';
+const player={hp:100,ar:1000000,dmg:[10,10]},mob={res:{},def:0,privateActor:'uuid',alive:true,hp:40},calls=[];
+const w={player,P:{},hit(){},onPrivateAttack:m=>calls.push(m)};
+World.prototype.land.call(w,player,mob,63);assert.deepEqual(calls,[mob]);assert.equal(mob.hp,40,'ordinary impact must only send intent, without local damage/steal/DOT');
+World.prototype.land.call(w,{hp:100},mob,63);assert.equal(calls.length,1,'clones cannot impersonate player impacts');
+player.hp=0;World.prototype.land.call(w,player,mob,63);assert.equal(calls.length,1);player.hp=100;mob.alive=false;World.prototype.land.call(w,player,mob,63);assert.equal(calls.length,1);
+const {attachPrivateBasic}=await import('../../src/game/private-farm-basic.js');
+mob.alive=true;const hero={},world={hero,player,zone:{id:145},mobs:[mob]},sent=[],errors=[];let fail=false,retries=0;
+const client={view:{world,hero,owner:{zone:145}},submit:async body=>{sent.push(body);if(fail)throw Error('lost');},retry:async()=>{retries++;}};
+const bridge=attachPrivateBasic(client,{onError:e=>errors.push(e.message)});
+await world.onPrivateAttack(mob);assert.deepEqual(sent,[{hits:[{id:'uuid',skill:0}]}]);
+fail=true;await world.onPrivateAttack(mob);await world.onPrivateAttack(mob);assert.equal(sent.length,2,'failed command stops further basic intents');assert.deepEqual(errors,['lost']);
+fail=false;await bridge.retry();assert.equal(retries,1);await world.onPrivateAttack(mob);assert.equal(sent.length,3);
+bridge.close();assert.equal(world.onPrivateAttack,undefined);assert.equal(sent.length,3);
+console.log('Private ordinary combat: real World.land emits intent only, excludes clone/dead impacts; bridge sends UUID/skill0, surfaces errors, blocks after failure and explicitly recovers');
