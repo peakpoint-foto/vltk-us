@@ -2,6 +2,10 @@
 
 Bản staging mới nhất: **5506e256-e7d7-489b-96cd-9b71f6d7a88d**, code **f60db04**, ngày14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Bao gồm Dã Tẩu, ẩn NPC không chức năng, Ba Lăng, hồi sinh thành, loot bãi chung, hướng dẫn cấp map và tinh anh bãi chung theo tỉ lệ nguồn. Production chưa cập nhật.
 
+## Bãi riêng đang chuẩn bị — chưa phát hành
+
+Đã tạo sourcefactory cho38map và store40slot/zone với UUID, HP/source snapshot lưu bền, stream/seq/replay và kiểm owner.152snapshot nguồn và70script hiện có đạt;46file lịch sử thiếu. Nền này chưa nối API/combat/death/loot/client, không thay staging5506e256 và chưa giải quyết xong hệ đồ rơi private. [Bàn giao phần đang triển khai](HANDOFF-PRIVATE-FARM-WIP.md). Bước kế tiếp là transport có authD1 và death/tombstone/receipt nguyên tử; không coi shape/domaincheck là danh tính actor thật. Goal vẫnactive.
+
 ## Tinh anh bãi chung theo nguồn — 14/11/2026
 
 Server tự quay AutoGoldenNpc/1000000 và GoldenType,45policy nguồn có cả map vô hiệu. Bãi chung đang mở319Lâm Du Quan dùng0,2%/type15/golden_lv70/16lượt; không tự bật thêm map. Ticket theo8slot lưu bền, xóa/sinh thường không được quay lại, tinh anh không bị client xóa, chỉ chết được máy chủ nhận mới mở lượt mới. Coldrestore/sourcecleanup/đổi chủ/queuefull giữslot, client hiệnta và tính ta vào cap. HP/EXP/AI vẫn mô hình web hiện tại, không tuyên bố nativefullstat.68script có thật đạt,46tệp lịch sử thiếu; fullgame319sinh tinh anh đúng cấp75/hệ0->rơi Hồng Anh Thoa->nhặt API đúng,0pageerror; hồi quy loot145đạt. Codef60db04, staging5506e256-e7d7-489b-96cd-9b71f6d7a88d. [Nguồn, kiểm tra và khôi phục tương thích](HANDOFF-QC-NATIVE-ELITES.md). Không rollback Worker cũ bỏ qua eliteSlots; giữ vòng đời ticket khi dừng producer. Goal tổng vẫnactive.

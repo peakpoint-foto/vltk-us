@@ -26,6 +26,15 @@ const eDisk=storage(),elite=new PrivateFarmStore(eDisk,owner,{random:()=>0}),es=
 const eid=er.actors[0].spawn.id,retired=await elite.command({stream:es.stream,seq:2,retire:[eid]});assert.equal(retired.actors.length,1);
 const meta=eDisk.rows.get('pve:meta');meta.combat={last:100,tokens:3,targets:[[eid,100,1]]};eDisk.rows.set('pve:meta',meta);
 await new PrivateFarmStore(eDisk,owner).enter();assert.deepEqual(eDisk.rows.get('pve:meta').combat,meta.combat);
+// A saved old source key and injured HP are not replaced during stream/source refresh.
+const held=eDisk.rows.get('pve:actor:0');held.hp=1;held.spawn.sourceKey='previous-source-snapshot';eDisk.rows.set('pve:actor:0',held);
+const preserved=await new PrivateFarmStore(eDisk,owner,{random:()=>{throw Error('source refresh cannot reroll');}}).enter();assert.equal(preserved.actors[0].spawn.id,eid);assert.equal(preserved.actors[0].hp,1);assert.equal(preserved.actors[0].spawn.sourceKey,'previous-source-snapshot');
+// Concurrent retries are serialized and cannot mint two actors for one command.
+const cd=storage(),concurrent=new PrivateFarmStore(cd,owner,{random}),ce=await concurrent.enter(),cp={stream:ce.stream,seq:1,spawn:[{i:0,x:1,y:2}]};
+const [ca,cb]=await Promise.all([concurrent.command(cp),concurrent.command(cp)]);assert.deepEqual(ca,cb);assert.equal(cd.rows.size,2);
+await assert.rejects(concurrent.command({stream:ce.stream,seq:2,spawn:[{i:0,x:1,y:2},{i:0,x:2,y:3}]}),/spawn-shape/);
+const reordered=await concurrent.command({spawn:[{y:2,i:0,x:1}],seq:1,stream:ce.stream});assert.deepEqual(reordered,ca,'canonical key order supports exact retry');
+const missingDisk=storage();missingDisk.rows=structuredClone(cd.rows);missingDisk.rows.delete('pve:actor:0');await assert.rejects(new PrivateFarmStore(missingDisk,owner,{random:()=>{throw Error('missing saved actor cannot reroll');}}).enter(),/actor-missing/);
 // Malformed durable state fails closed rather than issuing replacement actors.
 const actorKey='pve:actor:0',saved=eDisk.rows.get(actorKey);eDisk.rows.set(actorKey,{...saved,hp:NaN});await assert.rejects(new PrivateFarmStore(eDisk,owner).enter(),/actor-invalid/);
 console.log('Inactive private store: persisted UUIDs, stream/sequence/replay, no rerolls, ownership, storage failure/ambiguity, elite retirement and strict restore checked; damage/rewards/transport not activated');

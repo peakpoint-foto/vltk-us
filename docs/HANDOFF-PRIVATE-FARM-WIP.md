@@ -1,0 +1,34 @@
+# Bãi riêng: nền tảng quái do máy chủ giữ — đang triển khai
+
+Ngày14/11/2026, nhánh phase/server1-map-npc-drop. Đây là bàn giao phần nền, **chưa hoàn tất tính năng bãi riêng và chưa kích hoạt gameplay/deploy**. Staging vẫn5506e256-e7d7-489b-96cd-9b71f6d7a88d từf60db04. Không thay đổi map, NPC, chiến đấu hoặc rơi đồ đang chơi. Goal tổng và phase private authority vẫn active.
+
+## Lỗi gốc đã xác minh
+
+backend/src/api/nhip.js gom hit theo templateID trong srv.dmg. Kill[] không có mã nạn nhân do máy chủ cấp. capHeQuaiHopLe chỉ kiểm miền cấp/hệ, chưa chứng minh danh tính một con đã chết. Vì vậy roiTrangBiNguon vẫn dùng fallback hệ template cho private; không được đưa k[4] của client thẳng vào authority.series. Source factory/shape validator cũng không phải bằng chứng client đã hạ một actor. Phần này chưa sửa luồng kill đang chạy.
+
+## Đã có mã và kiểm chứng
+
+1. tools/chuan-hoa/private-farm-source.mjs --sinh/--kiem sinh backend/src/private-farm-source.json cho38map kind chính/phụ, có roster, không chiThuyen; loại thành, mission, dungeon và3360. Capacity từ GH.quai.soQuai40 hiện tại, có nhánh đọc backend overrideGH.quai.bai[z].soQuai. Không dùng sharedQCcap8.
+2. Trọng số template là tổng số bản ghi region nguồn của từng template trong roster thường đã xác minh hiện có, không uniform. Sau chọn template mới chọn cùng bản ghi cấp/hệ và auto override bằng sinhQuaiNguon. Chỉ áp trong roster hiện có: không tự đẩy boss tĩnhlevel90 hoặc scriptboss vào normalpool. Chưa khẳng định đã tái tạo mọi placement NPC/độ phủ toàn server1.
+3. Golden rate/type đã đối chiếu từ phase trước, Life lấy đúng dòng type-1 của npc/npcgoldtemplate. createPrivateSpawn chỉ nhận trusted owner/zone/slot/generation + RNG thử; không nhận template/cấp/hệ/kind/HP từ packet. UUID riêng và snapshot đóng băng gồm owner, level/series, role, HP nguyên dương, bảng rơi/Treasure và sourceKey. Không dùng HP ước lượng cho template lạ. HP tinh anh dùng Life% nguồn, khác chính sáchHP×2 của sharedQC; chưa nối đầy đủ combat/kháng/AI native.
+4. PrivateFarmStore dùng storage abstraction tương thích list/transaction của DO; **chưa có route/DO adapter chạy thật**. Metadata pve:meta và từng pve:actor:i được lưu nguyên tử,40actor/zone theo cấu hình. Actor giữ UUID/source/hp khi retire/reposition; tinh anh không được retire. enter chỉ tạo streamUUID mới và resetseq, không resetactor/generation/combat state.
+5. Command hiện chỉ có spawn/retire; mọi root hp/tpl/hit/kill/reward bị từ chối. Packet phải đúng streamUUID và seq kế tiếp. Replay đúng ack gần nhất + SHA256canonical payload trả trạng thái mà không RNG/ghi thêm. Cùng seq khác nội dung, seq cũ/gap hoặc stream cũ bị từ chối. Thứ tự key JSON khác không làm đổi hash. Tự resetseq không tạo quyền sinh mới.
+6. Coldload kiểm owner/cap/schema/UUID/slot/generation/HP và snapshot. sourceKey cũ được giữ như provenance, không tự redraw theo catalog mới. Thay capacity phải có migration riêng; hiện failclosed. Slot generation>0 mà mất actorrow cũng failclosed; tương lai chết thật cần tombstone/receipt rõ ràng để cho phép tái dùng. Không được chỉ xóa row rồi tăng generation.
+7. Queue từng store serialize yêu cầu; chỉ so/ghi các row đổi. Lỗi transaction trả lỗi/không ack, xóa cache và nạp lại authoritative storage trước lần sau. Mất phản hồi sau commit replay không quay mới. read() trả bản sao. Constructor owner cố định/đóng băng; API sau này vẫn bắt buộc lấy uid/slot/currentcharacterID/zone từ D1 đã xác thực và kiểm lại ở entry/command/claim.
+
+## Kiểm tra
+
+REDa20ecf5: thiếu sourcefactory. RED61638db: thiếu durable streamstore. private-spawn-source kiểm152snapshot/38map, trọng số source, cạnh khoảng vé, native joint level/series, HP và cap/generation/owner/RNG xấu. private-farm-store kiểm retry/race/canonicalkeys, stream/seq, normalretire không redraw, elite không bị xóa, HP bị thương/sourceKey cũ giữ nguyên, owner thay đổi bị chặn, lỗi trước commit và mất phản hồi sau commit, missingactor/corruptHP failclosed. Publisher --kiem và syntax đạt.
+
+70script hiện có trong runner đã chạy đạt;46file lịch sử vẫn thiếu. Sau review sửa missingactor, hai bộ private được chạy lại và reviewer xác nhận đạt. Báo cáo docs/CHUAN-HOA/private-farm-foundation-tests.json. Hai reviewer độc lập duyệt source/factory và store; finding missingusedactorrow có thể tạo generation2elite đã bị chặn và có regression. Chưa có E2E gameplay cho privateV2 vì chưa tích hợp; không dùng70test để tuyên bố đã sửa bãi riêng cho người chơi.
+
+## Bắt buộc nối tiếp trước khi bật
+
+- Bọc store vào private DO namespace do Worker lấy từ userID/slot/currentcharacterID, không namespace client. Xác thực D1 currentcharacter và map ở mọi pha; chặn ô xóa/tạo lại và response cũ. Chỉ registry lookup UUID đã lưu mới có giá trị authority.
+- Attack budget/cooldown thật phải được giữ qua stream reconnect và map movement; combat state hiện chỉ được bảo toàn, chưa có thuật toán nhận hit/damage. Dữ liệu reserve không được coi là chống gian lận đã hoàn chỉnh.
+- Actor death phải chứng minh bằng damage máy chủ; atomic death/tombstone/generation + EXP + immutable loot outbox. Chỗ thưởng đầy không chết/mấtquái/reroll. Replay, lỗi lưu, D1/DO phân pha và nhân vật thay thế phải kiểm lại.
+- Dùng hệ/level từ actor UUID tra trong registry khi phát đồ; không từ body hoặc shape/domain validation. Legacy kill[] không được trả thưởng thêm trên map đã bậtV2. Source boss/encounter/party có producer riêng, không trộn vào ordinarypool.
+- Client nhận state/pool từ máy chủ, giữ density/geometry gọn; dự đoán rồi reconcile HP, bind World/character/stream, bỏ response cũ. SharedQC/city wildlife/quest/boss/dungeon phải có giới hạn rõ và hồi quy tránh lỗi bất tử/HP0 cũ.
+- Fullgame từ sinh -> đánh/chết -> đúng hệ/level/drop -> nhặt, đổi map/reconnect/multi-tab/stale/capacity/deathrevival. Review code/security và rollout gate, rồi mới deploystaging/kiểm parity và viết handoff phát hành.
+
+Xem docs/superpowers/plans/2026-11-14-private-farm-authority.md cho thứ tự tổng. Không rollback staging về bản trước sharedloot/eliteSlots. Phần nền này chưa cần deploy vì không có callsite production, không migration D1/DO đang chạy và không thay hoạt động của bản staging.

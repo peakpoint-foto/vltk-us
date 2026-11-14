@@ -18,3 +18,7 @@ Private farms have40actors under current Worker GH.quai.soQuai, not shared cap8.
 6. Independent code/security review; all available regressions and fullgame journeys; staging deployment only after complete end-to-end activation gate, remote parity/auth checks, detailed handoff. Keep original goal active until all requirements actually verified.
 
 The initial catalog/model phase does not activate gameplay and does not justify trusting client-declared series. Tests/metadata alone are not proof of final private authority.
+
+## Current checkpoint
+
+Source/factory and inactive persistent spawn/stream model implemented and reviewed. REDa20ecf5 and61638db captured missing modules.152source snapshots across38maps, strict replay/owner/storagefail tests pass. Missing usedactorrows nowfailclosed; accepteddeath must introduce explicit tombstone/receipt proof before slot reuse.70available scripts pass,46historical runnerfiles missing; focused private tests rerun after reviewfix. No privateV2 route/combat/death/reward/client activation or deployment yet. Follow HANDOFF-PRIVATE-FARM-WIP.md; steps3–6 and combat parts ofstep2 remain mandatory.

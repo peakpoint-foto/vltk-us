@@ -14,7 +14,7 @@ for(const z of zones){
  for(const [tpl,weight] of config.normal){
   const sourceWeight=NATIVE.maps[z.id].records[tpl].reduce((n,r)=>n+r[2],0);assert.equal(weight,sourceWeight);
   const total=config.normal.reduce((n,r)=>n+r[1],0);
-  assert.equal(pickPrivateTemplate(z.id,()=>at/total),tpl);assert.equal(pickPrivateTemplate(z.id,()=>(at+weight-1)/total),tpl);at+=weight;
+  assert.equal(pickPrivateTemplate(z.id,()=>(at+.125)/total),tpl);assert.equal(pickPrivateTemplate(z.id,()=>(at+weight-.125)/total),tpl);at+=weight;
  }
  for(const value of [0,.25,.75,.999999]){
   const a=createPrivateSpawn(owner,z.id,0,1,()=>value);assert.ok(Object.isFrozen(a));assert.ok(a.id.length>=32);
@@ -28,6 +28,7 @@ assert.throws(()=>createPrivateSpawn({...owner,uid:0},145,0,1));
 assert.throws(()=>createPrivateSpawn(owner,53,0,1),'cities cannot mint ordinary training actors');
 assert.throws(()=>createPrivateSpawn(owner,3360,0,1),'boat-only map has its own producer');
 assert.throws(()=>createPrivateSpawn(owner,145,40,1));assert.throws(()=>createPrivateSpawn(owner,145,0,0));
+assert.throws(()=>createPrivateSpawn(owner,145,0,1,()=>1));assert.throws(()=>createPrivateSpawn(owner,145,0,1,()=>NaN));
 const a=createPrivateSpawn({...owner,tpl:99999,lvl:199,se:4,ta:1,hpMax:1},145,0,1,()=>.5);
 assert.notEqual(a.tpl,99999);assert.notEqual(a.lvl,199);assert.notEqual(a.hpMax,1);
 assert.notEqual(a.id,createPrivateSpawn(owner,145,0,1,()=>.5).id);
