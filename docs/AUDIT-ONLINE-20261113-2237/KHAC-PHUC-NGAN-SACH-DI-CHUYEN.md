@@ -17,3 +17,7 @@ File nhip.js đang có sửa song song về clearNpcLuck. Commit ngân sách ch�
 RED `17af6e1` chứng minh nhân vật có viTri lưu tại x=100 nhưng chưa có srv.vt nhận được nhịp đầu x=100.000. Đã dùng vị trí lưu với timestamp server hiện tại làm mốc khi thiếu srv.vt. Ca GREEN giữ x=100 khi từ chối nhảy xa rồi vẫn nhận x=200. put-position nay đạt bảy nhóm, movement-budget và zone-authority cũng đạt trên export index. Hai reviewer đã kiểm và chạy lại bảy nhóm. Nhân vật thiếu cả tọa độ lưu và chuyển bãi công cộng vẫn cần mô hình vị trí/cổng riêng.
 
 Hai sửa đã deploy staging version `e46b8d75-9b29-4eee-afae-ae0b630e368c`, exit 0. Bốn HTTP probe sau deploy đạt. Chi tiết gói và kiểm đang chờ tại HANDOFF-VI-TRI-VA-STAGING.md.
+
+## Nhịp đồng thời
+
+put-position bổ sung ca buộc hai yêu cầu đọc cùng version nhân vật, cùng timestamp server và cùng 400 dung sai ban đầu. Hai đề xuất đi ngược hướng, mỗi bước 300 pixel. Sau xử lý có ít nhất một lần đọc lại, vị trí cuối chỉ cách mốc 300 pixel và credit còn 100. Cổng chờ thử có timeout năm giây, clock và hook DB được phục hồi ở finally. Tám nhóm đạt trên export index. Hai reviewer đã thông qua. Đây là kiểm interleaving local qua handler và CAS thật của adapter SQLite.

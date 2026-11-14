@@ -66,4 +66,34 @@ await check('first pulse with a saved position cannot establish an arbitrary dis
   assert.equal((await call(nhip,{o:0,s:{z:319,x:200,y:100}},'POST')).status,200);
   assert.equal(read().viTri.x,200);
 });
+await check('concurrent pulses retry against the spent movement credit',async()=>{
+  const originalNow=Date.now,now=originalNow(),prepare=DB.prepare;
+  Date.now=()=>now;
+  let snapshots=0,release;
+  const gate=new Promise(resolve=>release=resolve);
+  const gateTimeout=setTimeout(()=>release(),5000);
+  const firstVersions=[];
+  DB.prepare=query=>{
+    const statement=prepare(query);
+    if(query!=='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?')return statement;
+    return {...statement,bind(...values){
+      const bound=statement.bind(...values);
+      return {...bound,async first(){
+        const row=await bound.first();snapshots++;
+        if(snapshots<=2){firstVersions.push(row.ver);if(snapshots===2)release();await gate;}
+        return row;
+      }};
+    }};
+  };
+  try{
+    save({...hero(),srv:{vt:{z:319,x:100,y:100,t:now,credit:400}}});
+    const responses=await Promise.all([400,-200].map(x=>call(nhip,{o:0,s:{z:319,x,y:100}},'POST')));
+    assert.ok(responses.every(response=>response.status===200));
+    const position=read().srv.vt;
+    assert.ok(snapshots>=3,'one request must retry after the shared snapshot');
+    assert.equal(firstVersions.length,2);assert.equal(firstVersions[0],firstVersions[1]);
+    assert.equal(Math.abs(position.x-100),300);
+    assert.equal(position.credit,100,'only one of two 300 pixel moves can spend the initial 400');
+  }finally{clearTimeout(gateTimeout);DB.prepare=prepare;Date.now=originalNow;}
+});
 DB.raw.close();process.exitCode=failed?1:0;
