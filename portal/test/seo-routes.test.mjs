@@ -39,7 +39,8 @@ test('verified wiki entries have specific descriptions and schema reflects guide
 });
 test('sitemap has only published/current pages and populated wiki categories',async()=>{
   const sitemap=await (await call('/sitemap.xml')).text();assert.match(sitemap,/<loc>https:\/\/seo.test\/wiki\/thuoc\/<\/loc>/);
-  assert.doesNotMatch(sitemap,/seo-draft|seo-hidden|seo-future|\/wiki\/ban-do\//);
+  assert.doesNotMatch(sitemap,/seo-draft|seo-hidden|seo-future|\/wiki\/mon-phai\//);
+  if(wikiCatalog.entries.some(e=>e.kind==='map'))assert.match(sitemap,/<loc>https:\/\/seo.test\/wiki\/ban-do\/<\/loc>/);
 });
 test('wiki browse pagination stays in the category while search pagination remains noindex surface',()=>{
   const result={items:wikiCatalog.entries.slice(0,1),page:1,total:21};

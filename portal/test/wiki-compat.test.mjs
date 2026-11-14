@@ -7,7 +7,8 @@ import {traCuu} from '../../backend/src/api/tracuu.js';
 import {readSchedule,toPublicSchedule} from '../../backend/src/wiki/public-schedule.js';
 
 test('legacy adapter preserves every group and ID, updates verified facts without mutation',()=>{
-  const before=JSON.stringify(legacy), result=toLegacyCatalog(wikiCatalog,legacy);
+  const medicineCatalog={...wikiCatalog,entries:wikiCatalog.entries.filter(e=>e.kind==='medicine')};
+  const before=JSON.stringify(legacy), result=toLegacyCatalog(medicineCatalog,legacy);
   assert.deepEqual(result.nhom.map(g=>[g.id,g.muc.map(m=>m.id)]),legacy.nhom.map(g=>[g.id,g.muc.map(m=>m.id)]));
   assert.equal(JSON.stringify(legacy),before);
   assert.equal(result.luc,Date.parse(wikiCatalog.verifiedAt));

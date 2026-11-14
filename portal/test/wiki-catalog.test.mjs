@@ -86,12 +86,12 @@ test('CLI rejects a changed source without replacing the verified artifact',()=>
   const root=mkdtempSync(join(tmpdir(),'wiki-build-'));
   try {
     for(const path of ['tools/wiki','backend/src/wiki','assets/data'])mkdirSync(join(root,path),{recursive:true});
-    for(const path of ['tools/wiki/build-catalog.mjs','tools/wiki/adapters.mjs','backend/src/wiki/schema.js'])copyFileSync(new URL('../../'+path,import.meta.url),join(root,path));
+    for(const path of ['tools/wiki/build-catalog.mjs','tools/wiki/adapters.mjs','tools/wiki/game-adapters.mjs','backend/src/wiki/schema.js'])copyFileSync(new URL('../../'+path,import.meta.url),join(root,path));
     const content=new Map([['assets/data/thuoc.json',JSON.stringify(sources.medicines)],['backend/src/thuoc-heal.json',JSON.stringify(sources.heal)],['backend/src/drink.js','verified runtime fixture']]);
     for(const [path,value] of content)writeFileSync(join(root,path),value);
     const verified={...manifest,sources:[...content].map(([path,value])=>({path,sha256:hash(value)}))};
     writeFileSync(join(root,'tools/wiki/source-manifest.json'),JSON.stringify(verified));
-    const run=()=>spawnSync(process.execPath,['tools/wiki/build-catalog.mjs'],{cwd:root,encoding:'utf8'});
+    const run=()=>spawnSync(process.execPath,['tools/wiki/build-catalog.mjs'],{cwd:root,env:{...process.env,WIKI_SOURCE_ROOT:root},encoding:'utf8'});
     assert.equal(run().status,0);
     const target=join(root,'backend/src/wiki/catalog.generated.json'),before=readFileSync(target,'utf8');
     writeFileSync(join(root,'backend/src/drink.js'),'unverified new formula');

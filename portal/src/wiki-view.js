@@ -1,11 +1,14 @@
 import {esc,articleLink} from './view.js';
+import {formatFactValue} from '../../backend/src/wiki/facts.js';
 export const groups={medicine:{slug:'thuoc',name:'Thuốc'},map:{slug:'ban-do',name:'Bản đồ'},monster:{slug:'quai',name:'Quái'},item:{slug:'vat-pham',name:'Vật phẩm'},guide:{slug:'huong-dan',name:'Hướng dẫn'},activity:{slug:'hoat-dong',name:'Hoạt động'},faction:{slug:'mon-phai',name:'Môn phái'},skill:{slug:'ky-nang',name:'Kỹ năng'}};
 export const entryUrl=e=>`/wiki/${groups[e.kind].slug}/${encodeURIComponent(e.sourceId)}/${e.slug}/`;
 export const searchForm=(q='')=>`<form class="wiki-search" action="/wiki/tim-kiem/" method="get"><label for="wiki-query">Tìm vật phẩm, thuốc, bản đồ</label><div><input id="wiki-query" name="q" type="search" value="${esc(q)}" maxlength="120" placeholder="Có thể nhập không dấu"><button>Tìm kiếm</button></div></form>`;
 const cards=entries=>`<ul class="wiki-cards">${entries.map(e=>`<li><a href="${esc(entryUrl(e))}"><span class="tag">${groups[e.kind].name}</span><h2>${esc(e.name)}</h2><p>${esc(e.summary)}</p></a></li>`).join('')}</ul>`;
 export function wikiHome(catalog) {
   const counts=Object.entries(groups).map(([kind,g])=>({kind,...g,count:catalog.entries.filter(e=>e.kind===kind).length})).filter(g=>g.count);
-  return `<section class="wiki-page"><p class="eyebrow">CẨM NANG HUYỀN THIẾT KHAI PHONG</p><h1>Tra cứu võ lâm</h1><p>Dữ liệu đã đối chiếu với bản web, giúp chư vị chuẩn bị trước khi vào giang hồ.</p>${searchForm()}<nav class="wiki-groups" aria-label="Nhóm tra cứu">${counts.map(g=>`<a href="/wiki/${g.slug}/">${g.name} <span>${g.count}</span></a>`).join('')}<a href="/wiki/hoat-dong/">Lịch hoạt động</a></nav><div class="wiki-start"><h2>Mới bắt đầu chơi?</h2><p>Từ tạo tài khoản đến những bước đầu trong game.</p><a href="/huong-dan/">Đọc hướng dẫn bắt đầu →</a></div><h2>Tra cứu nhanh</h2>${cards(catalog.entries.slice(0,6))}</section>`;
+  const pools=counts.map(g=>catalog.entries.filter(e=>e.kind===g.kind)),quick=[];
+  for(let row=0;quick.length<6;row++){const entries=pools.map(pool=>pool[row]).filter(Boolean);if(!entries.length)break;quick.push(...entries.slice(0,6-quick.length));}
+  return `<section class="wiki-page"><p class="eyebrow">CẨM NANG HUYỀN THIẾT KHAI PHONG</p><h1>Tra cứu võ lâm</h1><p>Dữ liệu đã đối chiếu với bản web, giúp chư vị chuẩn bị trước khi vào giang hồ.</p>${searchForm()}<nav class="wiki-groups" aria-label="Nhóm tra cứu">${counts.map(g=>`<a href="/wiki/${g.slug}/">${g.name} <span>${g.count}</span></a>`).join('')}<a href="/wiki/hoat-dong/">Lịch hoạt động</a></nav><div class="wiki-start"><h2>Mới bắt đầu chơi?</h2><p>Từ tạo tài khoản đến những bước đầu trong game.</p><a href="/huong-dan/">Đọc hướng dẫn bắt đầu →</a></div><h2>Tra cứu nhanh</h2>${cards(quick)}</section>`;
 }
 export function wikiResults(result,{q='',kind='',browse=false}={}) {
   const query=new URLSearchParams({q,...(kind?{nhom:groups[kind].slug}:{})});
@@ -14,11 +17,11 @@ export function wikiResults(result,{q='',kind='',browse=false}={}) {
 }
 export function renderWikiEntry(entry,related=[],dataVersion='',guides=[]) {
   const verifiedDate=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(entry.verifiedAt));
-  const note=entry.kind==='medicine'?'<p class="wiki-note">Lượng hồi phục thực nhận phụ thuộc chỉ số còn thiếu của nhân vật. Các số liệu trên áp dụng cho bản web đã đối chiếu.</p>':'';
+  const note=entry.kind==='medicine'?'<p class="wiki-note">Lượng hồi phục thực nhận phụ thuộc chỉ số còn thiếu của nhân vật. Các số liệu trên áp dụng cho bản web đã đối chiếu.</p>':entry.kind==='monster'?'<p class="wiki-note">Các con số là sinh lực gốc của quái thường ở cấp 50 theo ngũ hành. Chỉ số thực tế còn có thể thay đổi theo bãi; không áp dụng trực tiếp cho tinh anh hoặc trùm.</p>':entry.kind==='map'?'<p class="wiki-note">Cấp quái thường được ghi theo dữ liệu đã khớp với máy chủ, không phải dải cấp gợi ý trên giao diện. Các mục liên quan chỉ gồm quái đã được đối chiếu.</p>':'';
   return `<article class="wiki-page">
     <nav aria-label="Đường dẫn"><a href="/wiki/">Wiki</a> / <a href="/wiki/${groups[entry.kind].slug}/">${groups[entry.kind].name}</a></nav>
     <h1>${esc(entry.name)}</h1><p class="wiki-lead">${esc(entry.summary)}</p><h2>Thông tin trong bản web</h2>
-    <dl class="wiki-facts">${entry.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}${f.unit?' '+esc(f.unit):''}</dd></div>`).join('')}</dl>
+    <dl class="wiki-facts">${entry.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(formatFactValue(f.value))}${f.unit?' '+esc(f.unit):''}</dd></div>`).join('')}</dl>
     ${note}${related.length?'<h2>Liên quan</h2>'+cards(related):''}
     ${guides.length?'<h2>Đọc thêm trong cẩm nang</h2><ul>'+guides.map(g=>`<li><a href="${esc(articleLink(g))}">${esc(g.title)}</a></li>`).join('')+'</ul>':''}
     <p class="wiki-verified">Đối chiếu <time datetime="${esc(entry.verifiedAt)}">${esc(verifiedDate)}</time>${dataVersion?' · Phiên bản '+esc(dataVersion.slice(0,12)):''}</p>

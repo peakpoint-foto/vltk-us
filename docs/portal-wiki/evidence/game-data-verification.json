@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "verifiedAt": "2026-11-14T19:00:11.009Z",
+  "sourceVersion": "4cc38fa8-08b7-4dbf-92b8-2b09ad271012",
+  "dataVersion": "cfc00bd82cd2adedd8a4273cdb3dfb98066175284ca9a62a12ea316c16c5e702",
+  "sourceFilesVerified": 23,
+  "entries": 137,
+  "kinds": {
+    "medicine": 15,
+    "item": 1,
+    "map": 45,
+    "monster": 76
+  },
+  "held": 106,
+  "serverHealthComparisons": 380,
+  "scrollConsumptionVerified": true,
+  "deterministicAcrossBuildDates": true,
+  "legacyIdsPreserved": 159,
+  "sharedAdapterIds": 230,
+  "sharedClientEnabledInProduction": false
+}
