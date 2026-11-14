@@ -38,6 +38,7 @@ export function checkPrivateAction(body,allowed){
 }
 export function privateFarmFailure(error){
  if(error instanceof PrivateFarmError)return loi(error.status,error.message,error.code);
+ if(/^private-position-/.test(error?.message))return loi(409,'Phiên bản đồ đã thay đổi — hãy vào lại bãi riêng','private-position');
  if(error?.message==='private-unlearned-skill')return loi(403,'Nhân vật chưa học chiêu thức này','chieu-chua-hoc');
  if(/^private-cast-(required|missing|nondamaging|capacity|cooldown|resource|payload-mismatch|replay-expired|expired|exhausted)$/.test(error?.message))return loi(409,'Chiêu thức chưa được xác nhận hoặc chưa sẵn sàng, hãy đồng bộ lại','private-cast');
  if(/^private-skill-(id|level|unavailable)$/.test(error?.message))return loi(403,'Chiêu thức chưa đủ điều kiện sử dụng','private-skill');

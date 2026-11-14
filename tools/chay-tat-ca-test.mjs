@@ -22,6 +22,7 @@ const BO = [
   "server-progress-ui",
   "private-position-save",
   "private-position-order",
+  "private-farm-epoch",
   "private-position-client",
   "private-cast-envelope",
   "private-farm-casts",

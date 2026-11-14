@@ -107,3 +107,6 @@ Stale autosave checkpoint RED1af4a4d/b22c5a8/4ef901a: D1managed position retaine
 
 
 Position delivery order checkpoint REDaa30315/4409bab/a0f1e0a/638bd6e: opt-in server writerCID/nonce/seq/zoneepoch, D1CASorder andclient staleACK/cursor/leave filters; latesttabnonce invalidates oldposition writes.94available tests incl forcedCASrace+actualheldcityseq1→newmap145 reject→kill/claim/pickup/replay passed, freshlocalimages. No mainautobind/activation/deploy. Externalroom sideeffects beforeCAS andDOcast epoch A→B→A/globaltravel/mode authorization remain gates alongside paidresources/effects/geometry/lifecycle.
+
+
+Private DO epoch checkpoint REDa8ce744: optionalmeta.position binds serverCID/nonce/epoch; oldadoption/rebind/A→B→A stream/replay/peek denied beforepayment; freshpay/finalconfirm/gateway checks. Legacycompatible; reenter preservesactorHP/budget/deathproof/outbox and cancels oldcastidentities.95availabletests/raceboundaries+realpaidtravelreturn/reject/noextracharge/freshwoundedactor/killclaimpickup passed, freshlocalimages. Noautoactivation/deploy; fullclientlifecycle/servertravelrules/paidproducers/resources/geometry/fullgame remain. Already-legitprepay cancellation has no refund, postcommitresponse409 may follow acceptedHP: keep statedlimits.

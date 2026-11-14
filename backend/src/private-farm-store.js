@@ -1,3 +1,4 @@
+import {privatePositionBinding,validPositionBinding,samePositionBinding} from './private-position.js';
 import SOURCE from './private-farm-source.json';
 import {readPrivateCastPayment} from './private-cast-payment.js';
 import {PRIVATE_CASTS,validatePrivateCasts,privateCastShape,preparePrivateCasts,bindPrivateCastPayment,privateCastDamage,spendPrivateCast} from './private-farm-casts.js';
@@ -28,7 +29,8 @@ function validSpawn(a,owner,i,generation){
 function validate(state,owner){
  const m=state.meta,capacity=SOURCE.maps[owner.zone].capacity,slots=capacity+(m?.v===4?1:0);
  if(!ownerValid(m?.owner)||!sameOwner(m.owner,owner))throw Error('private-owner-mismatch');
- if(!keys(m,['v','owner','capacity','generations','stream','combat',...(m.v===4?['bossCredit']:[])])||![1,2,3,4].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==slots||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==slots)throw Error('private-meta-invalid');
+ if(!keys(m,['v','owner','capacity','generations','stream','combat',...(m.v===4?['bossCredit']:[]),...(Object.hasOwn(m,'position')?['position']:[])])||![1,2,3,4].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==slots||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==slots)throw Error('private-meta-invalid');
+ if(Object.hasOwn(m,'position')&&(!validPositionBinding(m.position)||m.position.cid!==owner.characterId))throw Error('private-meta-position');
  if(m.v===4&&!integer(m.bossCredit,0,BOSSES.maps[owner.zone].every))throw Error('private-boss-credit-invalid');
  const s=m.stream;
  if(s!==null&&(!keys(s,s.v===undefined?['id','ack','hash']:['v','id','ack','hash','casts'])||(s.v!==undefined&&![2,3].includes(s.v))||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
@@ -70,7 +72,8 @@ function packetShape(p,cap){
  if(p.boss!==undefined&&(!keys(p.boss,['x','y'])||!Number.isFinite(p.boss.x)||!Number.isFinite(p.boss.y)||Math.abs(p.boss.x)>1000000||Math.abs(p.boss.y)>1000000))throw Error('private-boss-shape');
  return{spawn,retire,hits,boss:p.boss,casts,finish};
 }
-const view=state=>structuredClone({stream:state.meta.stream?.id||null,ack:state.meta.stream?.ack||0,capacity:state.meta.capacity,bossCredit:state.meta.bossCredit,bossEvery:BOSSES.maps[state.meta.owner.zone].every,casts:state.meta.stream?.casts||[],actors:state.actors.filter(a=>a?.present)});
+function checkPosition(state,authority,owner){if(!samePositionBinding(state.meta.position??null,privatePositionBinding(authority?.hero,owner.characterId,owner.zone)))throw Error('private-position-stale');}
+const view=state=>structuredClone({...(state.meta.position?{position:state.meta.position}:{}),stream:state.meta.stream?.id||null,ack:state.meta.stream?.ack||0,capacity:state.meta.capacity,bossCredit:state.meta.bossCredit,bossEvery:BOSSES.maps[state.meta.owner.zone].every,casts:state.meta.stream?.casts||[],actors:state.actors.filter(a=>a?.present)});
 // Inactive rollout. The gateway derives D1 authority; cast event/mana/spatial
 // and frontend release gates still precede any deployment or activation.
 export class PrivateFarmStore{
@@ -142,8 +145,8 @@ export class PrivateFarmStore{
   });queues.set(this.storage,pending.catch(()=>{}));return pending;
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
- peek(admission={}){return this.work(state=>view(state),{...admission,write:false});}
- enter(admission={}){return this.work(state=>{state.meta.stream={v:3,id:crypto.randomUUID(),ack:0,hash:'',casts:[]};return view(state);},admission);}
+ peek(admission={}){return this.work((state,authority)=>{checkPosition(state,authority,this.owner);return view(state);},{...admission,write:false});}
+ enter(admission={}){return this.work((state,authority)=>{const binding=privatePositionBinding(authority?.hero,this.owner.characterId,this.owner.zone);if(state.meta.position&&!binding)throw Error('private-position-missing');if(binding)state.meta.position=binding;state.meta.stream={v:3,id:crypto.randomUUID(),ack:0,hash:'',casts:[]};return view(state);},admission);}
  reserveShared(packet,loadCharacter){
   const copy=structuredClone(packet);
   return this.work(async state=>{
@@ -204,6 +207,7 @@ export class PrivateFarmStore{
  command(packet,authority,admission={}){
   const copy=structuredClone(packet),trusted=authority===undefined?undefined:structuredClone(authority);
   return this.work(async (state,admitted)=>{
+   checkPosition(state,admitted??trusted,this.owner);
    const commands=packetShape(copy,state.meta.capacity),stream=state.meta.stream;
    if(!stream||copy.stream!==stream.id)throw Error('private-stale-stream');
    if(copy.seq<stream.ack)throw Error('private-stale-sequence');
@@ -218,7 +222,7 @@ export class PrivateFarmStore{
    const kept=preparePrivateCasts(stream,commands,combat,state.actors,Math.max(Date.now(),state.budget.last),recovered);
    if(commands.casts.length){
     if(typeof admission.pay!=='function')throw Error('private-cast-payment-required');
-    const receipt=await admission.pay(paidIntent);
+    const receipt=await admission.pay(paidIntent,admitted??trusted);
     // Re-read saved hero stats after the independent prepaid D1 commit. A failed
     // DO transaction later retries the same immutable D1 receipt, not a new charge.
     if(admission.admit)combat=privateCombatContext(await admission.admit(),this.owner);

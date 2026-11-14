@@ -1,3 +1,4 @@
+import {privatePositionEnabled,assertPositionBinding} from './private-position.js';
 // Internal prepaid phase, NOT a public API or a hit permit. The character DO
 // must first verify its exact owner, active stream, next seq and canonical whole
 // packet hash under its queue. Only then call this function. Paid receipts must
@@ -51,10 +52,11 @@ export function readPrivateCastPayment(hero,owner,intent){
  if(existing?.packets.some(q=>q.stream===p.stream&&q.seq>=p.seq))throw Error('private-cast-replay-expired');
  return null;
 }
-export async function payPrivateCastPacket(env,owner,intent){
+export async function payPrivateCastPacket(env,owner,intent,expectedPosition){
  const p=structuredClone(intent);shape(p);requirePrivateFarm(env);
  const {row,hero,owner:current}=await readPrivateCharacter(env.DB,owner.uid,owner.slot);requirePrivateFarm(env);
  if(!samePrivateOwner(owner,current)||hero.srv?.privateFarmV2!==1||hero.srv?.privateFarmBossV2!==1)throw Error('private-owner-mismatch');
+ if(expectedPosition!==undefined||privatePositionEnabled(hero))assertPositionBinding(hero,owner.characterId,owner.zone,expectedPosition);
  const srv=hero.srv,existing=srv.privateCastPayments,found=readPrivateCastPayment(hero,owner,p);if(found)return found;
  const now=Math.max(Date.now(),existing?.last||0);if(!int(now,1))throw Error('private-cast-clock');
  settlePrivateMana(hero,owner.characterId,now,{initialize:true});

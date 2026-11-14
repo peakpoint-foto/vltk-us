@@ -23,3 +23,14 @@ export function advancePrivatePosition(hero,cid,packet,zone){
  const epoch=s.epoch+(zone!==s.zone?1:0);if(!integer(epoch,1))throw Error('private-position-invalid');
  Object.assign(s,{seq:packet.seq,zone,epoch});return{...s};
 }
+export const validPositionBinding=b=>exact(b,'cid,epoch,stream')&&integer(b.cid,1)&&validDrinkStream(b.stream)&&integer(b.epoch,1);
+export function privatePositionBinding(hero,cid,zone){
+ if(!hero)return null;
+ const s=readPrivatePosition(hero,cid);if(!s)return null;
+ if(s.zone!==zone)throw Error('private-position-zone');
+ return{cid:s.cid,stream:s.stream,epoch:s.epoch};
+}
+export const samePositionBinding=(a,b)=>a===null&&b===null||validPositionBinding(a)&&validPositionBinding(b)&&a.cid===b.cid&&a.stream===b.stream&&a.epoch===b.epoch;
+export function assertPositionBinding(hero,cid,zone,expected){
+ if(!samePositionBinding(privatePositionBinding(hero,cid,zone),expected))throw Error('private-position-stale');
+}

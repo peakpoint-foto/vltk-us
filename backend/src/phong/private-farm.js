@@ -1,3 +1,4 @@
+import {privatePositionBinding,assertPositionBinding} from '../private-position.js';
 import {json} from '../util.js';
 import {PRIVATE_BUDGET_KEY} from '../private-farm-combat.js';
 import {PrivateFarmStore} from '../private-farm-store.js';
@@ -11,9 +12,9 @@ export async function privateFarmRoom(ph,request){
   const name=privateFarmRoomName(body.owner),expected=ph.env.PHONG.idFromName(name);
   if(ph.state.id?.toString()!==expected.toString())throw new PrivateFarmError(403,'Phòng luyện công không khớp nhân vật');
   // Both checks run inside the character queue; the second precedes save/return.
-  const admission={admit:()=>privateFarmAuthority(ph.env,body.owner),confirm:()=>privateFarmAuthority(ph.env,body.owner),pay:async intent=>{
+  const admission={admit:()=>privateFarmAuthority(ph.env,body.owner),confirm:async authority=>{const fresh=await privateFarmAuthority(ph.env,body.owner);assertPositionBinding(fresh.hero,body.owner.characterId,body.owner.zone,privatePositionBinding(authority.hero,body.owner.characterId,body.owner.zone));return fresh;},pay:async (intent,authority)=>{
    for(let i=0;i<SO_LAN_THU;i++){
-    try{return await payPrivateCastPacket(ph.env,body.owner,intent);}
+    try{return await payPrivateCastPacket(ph.env,body.owner,intent,privatePositionBinding(authority.hero,body.owner.characterId,body.owner.zone));}
     catch(error){if(!(error instanceof XungDot)||i===SO_LAN_THU-1)throw error;}
    }
   }};
