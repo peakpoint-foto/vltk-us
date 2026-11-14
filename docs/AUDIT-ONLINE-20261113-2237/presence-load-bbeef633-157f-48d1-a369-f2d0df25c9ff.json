@@ -1,0 +1,386 @@
+{
+  "id": "bbeef633-157f-48d1-a369-f2d0df25c9ff",
+  "scope": "local presence pulses and QC state reads for 60 seconds per phase",
+  "profile": true,
+  "userLevels": [
+    100
+  ],
+  "bundleSha256": "a26903dba4a0379e8cc8baa919ea72697c2d5f0cb120e648f8f7740de8f198ab",
+  "status": "failed",
+  "phases": [
+    {
+      "users": 100,
+      "startedAt": "2026-11-14T08:02:31.304Z",
+      "rounds": 0,
+      "pulseMs": [
+        6608.8750999999975,
+        6774.483899999999,
+        6839.8989,
+        7156.907500000001,
+        7157.0100999999995,
+        7250.901399999995,
+        7486.204800000007,
+        7486.3007,
+        7750.437099999996,
+        7750.523399999998,
+        8008.111799999999,
+        8008.1944,
+        8274.350299999998,
+        8274.434699999998,
+        8508.021699999998,
+        8508.116799999996,
+        8830.949200000003,
+        8831.088499999998,
+        9052.4703,
+        9365.207900000001,
+        9365.298999999999,
+        9450.978900000002,
+        9663.991000000002,
+        9664.0936,
+        9924.271099999998,
+        9924.371299999999
+      ],
+      "wsMs": [
+        163.86329999999725,
+        63.84070000000065,
+        165.06489999999758,
+        92.4951000000001,
+        236.91869999999471,
+        232.30089999999473,
+        197.5414000000019,
+        264.100400000003,
+        154.58570000000327,
+        255.04189999999653,
+        183.14680000000226,
+        263.4773999999961,
+        152.92439999999624,
+        231.03020000000106,
+        187.51920000000246,
+        253.33140000000276,
+        141.9745000000039,
+        219.62710000000516,
+        197.3538000000044,
+        84.39130000000296,
+        218.3481000000029,
+        210.0083999999988,
+        164.00090000000637,
+        256.5480000000025,
+        452.37019999999757,
+        452.2954000000027
+      ]
+    }
+  ],
+  "failureSql": {
+    "worker": [
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?",
+        "count": 100,
+        "failed": 0,
+        "totalMs": 114854,
+        "maxMs": 1169
+      },
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT id FROM characters WHERE user_id = ? AND slot = ?",
+        "count": 100,
+        "failed": 0,
+        "totalMs": 23785,
+        "maxMs": 355
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "INSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc",
+        "count": 6,
+        "failed": 0,
+        "totalMs": 6898,
+        "maxMs": 1151
+      },
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT den, ly_do FROM khoa_tk WHERE user_id = ?",
+        "count": 100,
+        "failed": 0,
+        "totalMs": 5433,
+        "maxMs": 732
+      },
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT u.id, u.ten, u.admin, COALESCE(v.version,0) AS phien_version, k.user_id AS locked, k.den AS locked_until FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id LEFT JOIN khoa_tk k ON k.user_id=u.id WHERE u.id = ?",
+        "count": 100,
+        "failed": 0,
+        "totalMs": 5171,
+        "maxMs": 58
+      },
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT gia FROM cau_hinh WHERE khoa = ?",
+        "count": 101,
+        "failed": 0,
+        "totalMs": 4361,
+        "maxMs": 252
+      },
+      {
+        "role": "worker",
+        "operation": "all",
+        "sql": "SELECT id,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ORDER BY id LIMIT 100",
+        "count": 34,
+        "failed": 0,
+        "totalMs": 3597,
+        "maxMs": 250
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?\nUPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?",
+        "count": 13,
+        "failed": 0,
+        "totalMs": 1126,
+        "maxMs": 99
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "CREATE TABLE IF NOT EXISTS nhat_ky (id INTEGER PRIMARY KEY AUTOINCREMENT, boi TEXT, viec TEXT, chi_tiet TEXT, luc TEXT)\nCREATE INDEX IF NOT EXISTS nhat_ky_luc ON nhat_ky(luc)\nCREATE TABLE IF NOT EXISTS ma_qua (id INTEGER PRIMARY KEY AUTOINCREMENT, ma TEXT, toi_da INTEGER DEFAULT 1, da_dung INTEGER DEFAULT 0, ngay TEXT, tien INTEGER DEFAULT 0, xu INTEGER DEFAULT 0, boi TEXT, luc TEXT)\nCREATE TABLE IF NOT EXISTS ma_qua_ct (ma TEXT PRIMARY KEY, mon TEXT, loi TEXT, het INTEGER DEFAULT 0, tat INTEGER DEFAULT 0)\nCREATE TABLE IF NOT EXISTS ma_qua_dung (ma TEXT NOT NULL, user_id INTEGER NOT NULL, slot INTEGER, ten TEXT, nv TEXT, luc TEXT, PRIMARY KEY (ma, user_id))\nCREATE TABLE IF NOT EXISTS cau_hinh (khoa TEXT PRIMARY KEY, gia TEXT)\nCREATE TABLE IF NOT EXISTS thong_bao (id INTEGER PRIMARY KEY AUTOINCREMENT, chu TEXT, boi TEXT, luc TEXT)\nCREATE TABLE IF NOT EXISTS online (user_id INTEGER PRIMARY KEY, ten TEXT, zone INTEGER, slot INTEGER, luc TEXT)\nCREATE TABLE IF NOT EXISTS so_nhip (id INTEGER PRIMARY KEY AUTOINCREMENT, ngay TEXT, phut INTEGER, user_id INTEGER, ten TEXT, zone INTEGER, giay REAL, kill INTEGER, cat INTEGER, cap INTEGER, vang REAL, luc TEXT)\nCREATE INDEX IF NOT EXISTS so_nhip_ngay ON so_nhip (ngay, zone)\nCREATE TABLE IF NOT EXISTS canh_bao (id INTEGER PRIMARY KEY AUTOINCREMENT, ten TEXT, loai TEXT, chi_tiet TEXT, luc TEXT)\nCREATE INDEX IF NOT EXISTS canh_bao_luc ON canh_bao (luc)\nCREATE TABLE IF NOT EXISTS khoa_tk (user_id INTEGER PRIMARY KEY, den TEXT, ly_do TEXT, boi TEXT, luc TEXT)\nCREATE TABLE IF NOT EXISTS thuong_dn (user_id INTEGER PRIMARY KEY, n INTEGER DEFAULT 1, da TEXT, luc TEXT)\nCREATE TABLE IF NOT EXISTS ruong_mk (user_id INTEGER NOT NULL, slot INTEGER NOT NULL, muoi TEXT, bam TEXT, sai INTEGER DEFAULT 0, cho_den INTEGER DEFAULT 0, luc TEXT, PRIMARY KEY (user_id, slot))\nCREATE TABLE IF NOT EXISTS lich_su_gd (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, slot INTEGER, ten TEXT, loai TEXT, chi_tiet TEXT, tien INTEGER DEFAULT 0, luc TEXT)\nCREATE INDEX IF NOT EXISTS lich_su_gd_nguoi ON lich_su_gd (user_id, id)\nCREATE TABLE IF NOT EXISTS ban_be (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, slot INTEGER, ban_user_id INTEGER, ban_slot INTEGER, ban_ten TEXT, luc TEXT, UNIQUE (user_id, slot, ban_user_id))\nCREATE TABLE IF NOT EXISTS loi_nhan (id INTEGER PRIMARY KEY AUTOINCREMENT, tu_user_id INTEGER, tu_ten TEXT, den_user_id INTEGER, den_ten TEXT, chu TEXT, doc INTEGER DEFAULT 0, luc TEXT)\nCREATE INDEX IF NOT EXISTS loi_nhan_hop ON loi_nhan (den_user_id, id)\nCREATE TABLE IF NOT EXISTS to_cao (id INTEGER PRIMARY KEY AUTOINCREMENT, tu_user_id INTEGER, tu_ten TEXT, bi_ten TEXT, loai TEXT, noi_dung TEXT, ngay INTEGER, trang_thai TEXT DEFAULT 'moi', boi TEXT, luc TEXT)\nCREATE INDEX IF NOT EXISTS to_cao_ngay ON to_cao (ngay, trang_thai)\nCREATE TABLE IF NOT EXISTS bao_loi (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, tai_khoan TEXT, ten_nv TEXT, slot INTEGER, loai TEXT, noi_dung TEXT, map_id INTEGER, x INTEGER, y INTEGER, thiet_bi TEXT, ban_dung TEXT, trang_thai TEXT DEFAULT 'moi', boi TEXT, luc TEXT)\nCREATE INDEX IF NOT EXISTS bao_loi_trang_thai ON bao_loi (trang_thai, id)\nCREATE TABLE IF NOT EXISTS diem_danh (user_id INTEGER NOT NULL, slot INTEGER NOT NULL, ngay INTEGER NOT NULL, chuoi INTEGER DEFAULT 1, thuong TEXT, luc TEXT, PRIMARY KEY (user_id, slot, ngay))\nCREATE TABLE IF NOT EXISTS thong_bao_hen (id INTEGER PRIMARY KEY AUTOINCREMENT, chu TEXT, luc_phat TEXT, boi TEXT, phat INTEGER DEFAULT 0, luc TEXT)\nCREATE INDEX IF NOT EXISTS thong_bao_hen_gio ON thong_bao_hen (phat, luc_phat)\nCREATE TABLE IF NOT EXISTS gioi_han_viec (user_id INTEGER NOT NULL, viec TEXT NOT NULL, cua INTEGER NOT NULL, dem INTEGER DEFAULT 0, PRIMARY KEY (user_id, viec, cua))\nCREATE TABLE IF NOT EXISTS ws_so (user_id INTEGER NOT NULL, sock TEXT NOT NULL, het INTEGER NOT NULL, PRIMARY KEY (user_id, sock))\nCREATE INDEX IF NOT EXISTS ws_so_het ON ws_so (het)\nCREATE TABLE IF NOT EXISTS bang_hoi (id INTEGER PRIMARY KEY AUTOINCREMENT, ten TEXT NOT NULL, chu_uid INTEGER, chu_slot INTEGER, chu_ten TEXT, chuc_danh TEXT, phe INTEGER DEFAULT 0, bots TEXT DEFAULT '[]', luc TEXT)\nCREATE TABLE IF NOT EXISTS bang_vien (user_id INTEGER NOT NULL, slot INTEGER NOT NULL, bang_id INTEGER NOT NULL, ten TEXT, lvl INTEGER DEFAULT 1, chuc INTEGER DEFAULT 0, luc TEXT, PRIMARY KEY (user_id, slot))\nCREATE INDEX IF NOT EXISTS bang_vien_bang ON bang_vien (bang_id)\nCREATE TABLE IF NOT EXISTS cong_thanh_tt (id INTEGER PRIMARY KEY, du_lieu TEXT)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 853,
+        "maxMs": 853
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?",
+        "count": 6,
+        "failed": 0,
+        "totalMs": 851,
+        "maxMs": 251
+      },
+      {
+        "role": "worker",
+        "operation": "first",
+        "sql": "SELECT c.data, c.id AS character_id, c.ver AS character_ver, g.* FROM characters c LEFT JOIN giao_dich g ON (g.a_user = c.user_id OR g.b_user = c.user_id) WHERE c.user_id = ? AND c.slot = ? ORDER BY g.id DESC LIMIT 1",
+        "count": 32,
+        "failed": 0,
+        "totalMs": 691,
+        "maxMs": 140
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "INSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 355,
+        "maxMs": 355
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "INSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc\nINSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 351,
+        "maxMs": 351
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "INSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))\nINSERT INTO so_nhip (ngay, phut, user_id, ten, zone, giay, kill, cat, cap, vang, luc) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 213,
+        "maxMs": 213
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "ALTER TABLE so_nhip ADD COLUMN vang REAL",
+        "count": 1,
+        "failed": 1,
+        "totalMs": 207,
+        "maxMs": 207
+      },
+      {
+        "role": "worker",
+        "operation": "all",
+        "sql": "SELECT id, chu FROM thong_bao_hen WHERE phat = 0 AND luc_phat <= datetime('now') ORDER BY id LIMIT 5",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 144,
+        "maxMs": 144
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "ALTER TABLE giao_dich ADD COLUMN rev INTEGER NOT NULL DEFAULT 0",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 120,
+        "maxMs": 120
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "ALTER TABLE giao_dich ADD COLUMN a_slot INTEGER",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 87,
+        "maxMs": 87
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "CREATE TRIGGER IF NOT EXISTS trade_single_account BEFORE INSERT ON giao_dich WHEN EXISTS (SELECT 1 FROM giao_dich WHERE a_user IN (NEW.a_user,NEW.b_user) OR b_user IN (NEW.a_user,NEW.b_user)) BEGIN SELECT RAISE(ABORT,'trade_account_busy'); END",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 65,
+        "maxMs": 65
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "ALTER TABLE giao_dich ADD COLUMN b_slot INTEGER",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 56,
+        "maxMs": 56
+      },
+      {
+        "role": "worker",
+        "operation": "all",
+        "sql": "PRAGMA table_info(giao_dich)",
+        "count": 3,
+        "failed": 0,
+        "totalMs": 5,
+        "maxMs": 3
+      },
+      {
+        "role": "worker",
+        "operation": "all",
+        "sql": "SELECT rowid AS id, chu FROM thong_bao WHERE luc >= datetime('now', '-60 seconds') ORDER BY rowid",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 2,
+        "maxMs": 2
+      },
+      {
+        "role": "worker",
+        "operation": "batch",
+        "sql": "CREATE TABLE IF NOT EXISTS room_rewards(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,character_id INTEGER,zone INTEGER NOT NULL,exp INTEGER NOT NULL,payload TEXT NOT NULL,claimed INTEGER NOT NULL DEFAULT 0)\nCREATE INDEX IF NOT EXISTS room_rewards_pending ON room_rewards(user_id,slot,claimed)\nCREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)\nCREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))\nCREATE TABLE IF NOT EXISTS room_reward_checkpoints(producer TEXT NOT NULL PRIMARY KEY,sequence INTEGER NOT NULL CHECK(sequence>=0),updated_at INTEGER NOT NULL CHECK(updated_at>=0))\nCREATE INDEX IF NOT EXISTS room_reward_positions_retention ON room_reward_positions(published_at,receipt_id)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 1,
+        "maxMs": 1
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "CREATE INDEX IF NOT EXISTS room_rewards_daily ON room_rewards(user_id,slot,character_id,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 1,
+        "maxMs": 1
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "CREATE INDEX IF NOT EXISTS room_rewards_sn_review ON room_rewards(user_id,slot,character_id) WHERE CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 1,
+        "maxMs": 1
+      },
+      {
+        "role": "worker",
+        "operation": "all",
+        "sql": "PRAGMA table_info(room_rewards)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      {
+        "role": "worker",
+        "operation": "run",
+        "sql": "CREATE INDEX IF NOT EXISTS room_reward_quarantine_account ON room_reward_quarantine(CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      }
+    ],
+    "room": [
+      {
+        "role": "room",
+        "operation": "run",
+        "sql": "UPDATE ws_so SET het=? WHERE user_id=? AND sock=? AND het>?",
+        "count": 13,
+        "failed": 0,
+        "totalMs": 3935,
+        "maxMs": 1182
+      },
+      {
+        "role": "room",
+        "operation": "first",
+        "sql": "SELECT c.id,c.data,c.ver,u.ten AS account,COALESCE(v.version,0) AS session_version,k.user_id AS locked,k.den,w.het FROM characters c JOIN users u ON u.id=c.user_id LEFT JOIN portal_account_versions v ON v.user_id=u.id LEFT JOIN khoa_tk k ON k.user_id=u.id LEFT JOIN ws_so w ON w.user_id=u.id AND w.sock=? WHERE c.user_id=? AND c.slot=?",
+        "count": 26,
+        "failed": 0,
+        "totalMs": 1055,
+        "maxMs": 107
+      },
+      {
+        "role": "room",
+        "operation": "first",
+        "sql": "SELECT id, data FROM characters WHERE user_id = ? AND slot = ?",
+        "count": 13,
+        "failed": 0,
+        "totalMs": 742,
+        "maxMs": 731
+      },
+      {
+        "role": "room",
+        "operation": "first",
+        "sql": "SELECT COALESCE(v.version,0) AS version, k.user_id AS locked, k.den, w.het FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id LEFT JOIN khoa_tk k ON k.user_id=u.id JOIN ws_so w ON w.user_id=u.id AND w.sock=? WHERE u.id=?",
+        "count": 13,
+        "failed": 0,
+        "totalMs": 663,
+        "maxMs": 351
+      },
+      {
+        "role": "room",
+        "operation": "batch",
+        "sql": "CREATE TABLE IF NOT EXISTS ground_items (id TEXT PRIMARY KEY, zone INTEGER NOT NULL, item TEXT NOT NULL, expires INTEGER NOT NULL)\nCREATE INDEX IF NOT EXISTS ground_items_zone_expiry ON ground_items(zone, expires)\nCREATE INDEX IF NOT EXISTS ground_items_expiry ON ground_items(expires)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 141,
+        "maxMs": 141
+      },
+      {
+        "role": "room",
+        "operation": "run",
+        "sql": "DELETE FROM ground_items WHERE id IN (SELECT id FROM ground_items WHERE expires <= ? LIMIT 100)",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 2,
+        "maxMs": 2
+      },
+      {
+        "role": "room",
+        "operation": "all",
+        "sql": "SELECT item, expires FROM ground_items WHERE zone = ? AND expires > ?",
+        "count": 1,
+        "failed": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      }
+    ]
+  },
+  "error": "Error: HTTP request exceeded 10 seconds\n    at Timeout.<anonymous> (file:///E:/ALL%20JX/NEWEST/.audit-release/combat-2825d01/backend/test/presence-load-runtime.mjs:38:35)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)"
+}
