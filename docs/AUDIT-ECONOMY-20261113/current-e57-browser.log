@@ -1,0 +1,21 @@
+PASS Chromium lost upgrade ACK then reload replays exact saved intent once
+PASS Chromium reload preserves an intent that failed before reaching the Worker
+PASS Chromium lost task reward ACK then reload preserves task completion and reward
+PASS Chromium lost refinement ACK and reload preserve rolled attributes, coins and materials
+PASS Chromium lost gold purchase ACK and reload preserve exact rolled item and one coin debit
+PASS Chromium lost goods ACK and reload preserve one item and one separate Tong Kim point debit
+PASS Chromium lost crystal ACK and reload preserve exact success/failure result and one material debit
+PASS Chromium lost seasonal purchase ACK and reload preserve one currency debit and exact inventory
+PASS Chromium lost Tin Su ACK and reload preserve one point debit and exact inventory
+PASS Chromium five-question ritual survives lost intermediate/final ACK and reload with one reward
+Starting server 1/1: node --import ./register.mjs npc-replay-browser-server.mjs
+Waiting for server on port 8797...
+Server ready on port 8797
+
+All 1 server(s) ready
+Running: python npc-replay-browser.py
+
+
+Stopping 1 server(s)...
+Server 1 stopped
+All servers stopped

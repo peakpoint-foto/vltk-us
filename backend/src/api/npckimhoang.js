@@ -78,10 +78,15 @@ async function handleKimHoang(c) {
   // Local UID may be reused by the output. Pin the selected input, including
   // attributes, so a retry cannot silently consume its replacement.
   const pin = items => {
+    if(items.some(item=>!item||item.n!==1))return false;
     const key = `kim-hoang:${nd.id}:${slot}`, intent = JSON.stringify(items.map(item=>item?{u:item.u,n:item.n,data:itemData(item)}:null)), memo = c.requestMemo;
     if (memo?.has(key) && memo.get(key) !== intent) return false;
     memo?.set(key, intent);return true;
   };
+  const pinFailure=items=>loi(409,items.some(item=>item&&item.n!==1)?'Trang bị có số lượng bất thường — vật phẩm và nguyên liệu được giữ nguyên':'Vật phẩm đã thay đổi — hãy mở lại giao dịch');
+  const rollKey='kim-hoang-roll:'+operation?.id,memo=c.requestMemo,draws=memo?.get(rollKey)||[];let drawIndex=0;
+  if(operation)memo?.set(rollKey,draws);
+  const capVang=id=>capMonVang(hero,id,()=>{if(drawIndex===draws.length)draws.push(Math.random());return draws[drawIndex++];});
 
   if (viec === "ds") {
     const dem = {};
@@ -99,7 +104,7 @@ async function handleKimHoang(c) {
     if (!validUID(body.u)) return loi(400, "Mã vật phẩm không hợp lệ");
     const u = Number(body.u);
     const b = bag().find((x) => x && Number(x.u) === u);
-    if (!pin([b])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
+    if (!pin([b])) return pinFailure([b]);
     const tt = b ? thongTinTS(idCua(b.k)) : null;
     if (!tt || tt.bac === "vs") return loi(409, "Cần 1 trang sức Vô Danh hoặc Càn Khôn trong hành trang", "thieu-nguyen-lieu");
     if (tt.cap >= 10) return loi(409, `${tenMon(b.k)} đã đạt cấp tối đa, không nâng tiếp được.`);
@@ -110,7 +115,7 @@ async function handleKimHoang(c) {
     const dich = idTS(tt.loai, tt.bac, tt.cap + 1);
     bag().splice(bag().indexOf(b), 1);
     truMon(hero, k1, a); if (c2 > 0) truMon(hero, k2, c2);
-    if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
+    if (!capVang(dich)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
     return tra(`Nâng cấp thành công ${tenMon("hk:" + dich)}!`, { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
   }
 
@@ -124,17 +129,17 @@ async function handleKimHoang(c) {
       // Càn Khôn Giới Chỉ: Chỉ Hoàn c10 + Giới Chỉ c10; còn lại: 2 món Vô Danh cùng loại c10
       const can = loaiK === "gioichi" ? [idTS("chihoan", "vd", 10), idTS("gioichi", "vd", 10)] : [idTS(loaiK, "vd", 10), idTS(loaiK, "vd", 10)];
       const m1 = lay(body.u1), m2 = lay(body.u2);
-      if (!pin([m1,m2])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
+      if (!pin([m1,m2])) return pinFailure([m1,m2]);
       if (!m1 || !m2 || m1 === m2) return loi(409, "Cần đặt đủ 2 món Vô Danh cấp 10", "thieu-nguyen-lieu");
       const co = [idCua(m1.k), idCua(m2.k)].sort(), muon = can.slice().sort();
       if (co[0] !== muon[0] || co[1] !== muon[1]) return loi(409, `Cần đúng ${can.map((i) => tenMon("hk:" + i)).join(" + ")}`, "thieu-nguyen-lieu");
       bag().splice(bag().indexOf(m1), 1); bag().splice(bag().indexOf(m2), 1);
       const id = idTS(loaiK, "ck", 0);
-      if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
+      if (!capVang(id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
       return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     const m1 = lay(body.u1);
-    if (!pin([m1])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
+    if (!pin([m1])) return pinFailure([m1]);
     if (!m1 || idCua(m1.k) !== idTS(loaiK, "ck", 10)) return loi(409, `Cần 1 ${tenMon("hk:" + idTS(loaiK, "ck", 10))}`, "thieu-nguyen-lieu");
     const [lh, nt] = TS.nl.ck, bc = V.vat_k.banCo, vs = TS.vs;
     if (coMon(hero, lh) < vs.lienHoa || coMon(hero, nt) < vs.nhatThach || coMon(hero, bc) < vs.banCo) {
@@ -143,7 +148,7 @@ async function handleKimHoang(c) {
     bag().splice(bag().indexOf(m1), 1);
     truMon(hero, lh, vs.lienHoa); truMon(hero, nt, vs.nhatThach); truMon(hero, bc, vs.banCo);
     const id = idTS(loaiK, "vs", 0);
-    if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
+    if (!capVang(id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
     return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
   }
 
@@ -152,7 +157,7 @@ async function handleKimHoang(c) {
     const u = Number(body.u), kieu = String(body.kieu || "");
     if (kieu !== "manh" && kieu !== "tiendong") return loi(400, "Kiểu phân tách không có");
     const b = bag().find((x) => x && Number(x.u) === u);
-    if (!pin([b])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
+    if (!pin([b])) return pinFailure([b]);
     const id = b ? idCua(b.k) : 0;
     if (!b || !V.items[b.k]) return loi(409, "Vật phẩm này không phải đồ Hoàng Kim, không thể phân tách!");
     const n = thuongPhanTach(tenMon(b.k), id);

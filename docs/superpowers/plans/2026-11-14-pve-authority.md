@@ -63,6 +63,8 @@
 
   E56 revalidatesE46committed SatThu replay guards and fixes separate request-local CASrerolls of full loot/attributes and acceptedboss/timestamp. Cache retainsdata notUID/hero; freshreceiver preservesconcurrentassets. Strict8,related215,runtime47,Chromium10 pass. Native killauthority/sourcefallbackparity remainopen. See PHASE-E56-SATTHU-RETRY-OUTCOMES.md.
 
+  E57 fixes KimHoang CASattribute rerolls and loss fromselectednonunit goldnodes. Operation-scoped drawcache keepsrolls; currentreceiver allocatesUID; n1selection guardpreservesmalformedlegacy assets. Strict12,related223,runtime48,Chromium10 pass. Legacyrepair/nativeitemparity/E09remainopen. See PHASE-E57-KIMHOANG-RETRY-COUNT.md.
+
 ## D. Client migration and release verification
 
 - [ ] World renders server roster and predicted attacks; authoritative HP/death and rollbacks reconcile late/out-of-order responses. Durable pending intentions persist until committed ACK.

@@ -1,0 +1,9 @@
+PASS claim CAS retry retains first reward keys counts and full equipment attributes
+PASS accept CAS retry retains first selected boss and task timestamp
+PASS cached reward data allocates fresh UIDs around concurrent equipped items
+PASS committed retried claim replays its exact receipt without any further RNG or award
+PASS task replacement during conflicted claim cannot consume cached reward or new task
+PASS full capacity leaves the completed task assets activity and receipt state unchanged
+PASS storage failure before commit retains all assets and makes the same operation retryable
+PASS different claim operations do not reuse another completed task random result
+8 SatThu retry outcome checks passed; 0 failed

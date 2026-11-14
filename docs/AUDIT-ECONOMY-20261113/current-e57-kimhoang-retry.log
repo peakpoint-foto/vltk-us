@@ -1,0 +1,13 @@
+PASS nang retains exact first rolled attributes through CAS retry
+PASS ck retains exact first rolled attributes through CAS retry
+PASS vs retains exact first rolled attributes through CAS retry
+PASS nang rejects non-unit legacy gold stack without deleting units or materials
+PASS ck rejects non-unit legacy gold stack without deleting units or materials
+PASS vs rejects non-unit legacy gold stack without deleting units or materials
+PASS phantach rejects non-unit legacy gold stack without deleting units or materials
+PASS craft also rejects a non-unit second ingredient without consuming the first
+PASS retry preserves concurrent equipped items and allocates a fresh UID for cached rolls
+PASS committed upgrade replay never rolls again or consumes another set of materials
+PASS normal upgrade and crafts retain exact native quantities and one target item
+PASS save failure leaves input materials and currency intact for retry of the same operation
+12 KimHoang retry/count checks passed; 0 failed
