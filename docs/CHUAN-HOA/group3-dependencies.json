@@ -982,5 +982,17 @@
     "tools/kiem/private-farm-density.mjs",
     "tools/kiem/private-farm-lifecycle.mjs",
     "tools/kiem/private-paid-skills.mjs"
-  ]
+  ],
+  "integrationObservation": {
+    "at": "2026-11-14T16:45:02.039Z",
+    "source": "wait_threads snapshot revision119; final assistant report, not independent test rerun",
+    "thread": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
+    "threadStatus": "active",
+    "reportedPass": 127,
+    "reportedTotal": 136,
+    "reportedFail": 9,
+    "reportedMissing": 3,
+    "candidate": "WIP; final says no GREEN commit or deploy",
+    "localCheckpointScope": "10focused plus local browser only; no new production work"
+  }
 }

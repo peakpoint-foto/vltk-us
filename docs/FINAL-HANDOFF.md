@@ -74,3 +74,10 @@ Theo thông tin điều phối, staging dùng SNhotfix80d4680/versionbac65ffc tr
 Cần final xử lý adapter revive MP/potion nêu trên; merge conflict theo ngữ nghĩa và kiểm fullsuite/candidate/parity. Còn full paid effects/status/DOT/aura/trigger, server geometry/range/cadence/travel/mode authorization, nguồn HP/ST/party/steal/shield/rest, error/retry UI, reconnect/multitab/deadlogin/revive/AI, regression NPC chức năng/wildlife/sharedQC/native và38map trên candidate/edge. Giữ quests đã kết thúc, không mở thêm. Không reset actor/bosscredit/seed/budget/outbox/receipts để ép xanh. Goal tổng chưa được chứng minh hoàn tất.
 
 Bước tiếp: final đọc manifest+contract này, ghép vào adapter của mình, kiểm revive+paid packet/callback cancellation+pending potion, chạy hồi quy candidate, sau đó quyết định deploy một lần và đọc lại version/assets/API/chụp ảnh edge. Không mở phase mới ở nhánh này theo yêu cầu chốt ngân sách.
+
+
+## Bổ sung trạng thái tích hợp đã quan sát — 2026-11-14T16:45:02.039Z
+
+Snapshot wait_threads của phiên final01a1da56-27f9-7333-877f-d9dd7fc4dbe3, revision119, xác nhận thread đang active. Trong thông báo mới nhất, final báo127/136 bộ đạt,9 bộ chưa đạt và3 tên test không có trong checkpoint được ghim. Final đang giữ candidate nhóm3 ở WIP, không commit GREEN hoặc deploy; còn chẩn đoán thuốc trong chuanhoa và HUD Sơ nhập theo bước thư420/430. Một số test giả định shared trên mọi map trong khi gate hiện chỉ mở319.
+
+Đây là trạng thái do final báo qua snapshot chat, không phải nhóm3 tự chạy lại hoặc phân loại9 lỗi ấy. Các GREEN94ea857/5851265 và10focused/localbrowser ở trên chỉ thuộc nhánh riêng; không dùng chúng để tuyên bố candidate/edge đã đạt. Không có sửa production hoặc phase mới trong lượt đối soát bàn giao này.
