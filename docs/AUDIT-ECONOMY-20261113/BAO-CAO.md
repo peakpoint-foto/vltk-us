@@ -367,3 +367,14 @@ GREENaf7a45a75a1446b0182f173b38e67d18054cb41e replaces cumulative score publicat
 ## E71: Da Tau atomic settlement, task CID and catalog input
 
 GREENf99a7eb2e91574193f8ee129222f749f54ab3da1 batches character/reward/task/history; captures CID on both manual and assistant creation, guards slot/cancel/quota, preserves nullable legacy owner evidence, uses full nhanMon output reservation and stable internal-retry base draw. Validates catalog ID/type/link/name. InitialRED08c93f9cde75b5f22ce9849b3bcb61681cd23b95:2PASS17FAIL each backend; forgedinput working-candidate RED2b2bd7f29PASS1FAIL. Final30strict+30actualD1+168related+12paidD1=240PASS, Workerbundle2859999bytes and independent scoped reviews passed. Native seasonnpc Task_Accept_01 requires supplieditem/check/consume, but final web completion probe still grants29528EXP+24000gold+1item from emptybag:DT-COMPLETION-AUTHORITY OPEN. Financialproof is not taskeligibility or nativebalance approval. PHASE-E71-DATAU-ATOMIC.md/E71-REPORT.png give sourcehashes/schema/dependencies/order/rollback. No staging/production deploy; E09 and legacy/native/fullgame gates remain OPEN.
+
+
+## E72 - Native Da Tau completion / submitted-item receipts (14/11/2026)
+
+Reviewed GREEN **fc7d92dcc0a8df0201855737e745f831da343293**, branch audit/online-economy-replay. Empty-bag reward bypass no longer reproduced; valid native item consumption/show control and exact replay verified. Six source tables/949 rows are pinned, including duplicate TaskIDs. Financial input/output/task/history/receipt commit together. Client captures owner/task/quote and reconciles lost replies.
+
+431 scoped checks PASS: 352 strict/branch/client/regression +69 actual local D1 +7 native-source Python +3 authenticated Chromium/Worker/D1 checks. Worker bundle3048955 bytes; client1629440 bytes. Independent JS/security and Python/source review approved. Browser fixture stopped; no staging/production deploy.
+
+Handoff: [PHASE-E72-DATAU-NATIVE-COMPLETION.md](PHASE-E72-DATAU-NATIVE-COMPLETION.md). Evidence: [E72-REPORT.png](E72-REPORT.png), [E72-BROWSER.png](E72-BROWSER.png), [current-e72-verification.log](current-e72-verification.log). Coordinator owns one combined staging order: schema -> reader -> resource -> authority -> death -> recipient -> reward -> outbox.
+
+Still OPEN: native pickup/team/map and task151/747 producers, full native reward/chain/selection/expiry policy, unsupported equipment variants, legacy migration and combined candidate. E09 still yields195EXP+118gold without actor/hit in zone19. Goal remains active; do not interpret this phase as complete online gameplay/native parity.

@@ -1,0 +1,457 @@
+STRICT datau-native
+PASS source table counts and exact native1001 properties
+PASS type1 compares native base and exact series
+PASS native type2 n level is wildcard but explicit series still binds
+PASS native type2 explicit level is checked without magic requirement
+PASS type2 numeric magic range is inclusive and checks base
+PASS type2 magic branch ignores level and series even when constrained
+PASS type3 checks inclusive bounds and first six magic slots
+PASS client-style d labels and unknown native magic versions cannot prove attributes
+PASS pcReward version4 native attributes also prove a show requirement
+PASS ambiguous duplicate bag UID preserves both objects
+PASS singleton item count is required
+PASS type4 clears fulfilled protected map counter
+PASS type4 insufficient progress and wrong map context preserve state
+PASS type5 same-level EXP uses canonical difference
+PASS native EXP crossover uses raw base table rather than award modifiers
+PASS native same/lower-level EXP branch subtracts baseline directly
+PASS invalid and unknown EXP levels fail without NaN success
+PASS native numeric baseline 5013 requires an earned difference
+PASS native numeric baseline 5021 requires an earned difference
+PASS native numeric baseline 5039 requires an earned difference
+PASS PK assignment is excluded by source configuration
+PASS type6 subtracts protected count and preserves excess
+PASS type6 fractional/negative/missing counters cannot grant
+PASS source-row identity distinguishes duplicate native task IDs
+PASS legacy and mismatched source/CID/type/context contracts hold
+25 native requirement branch checks passed
+STRICT datau-client
+PASS late Da Tau reply ignores changed hero
+PASS late Da Tau reply ignores changed world
+PASS late Da Tau reply ignores changed slot
+PASS live menu binds task key, canonical owner and issued quote
+PASS old menu cannot send for a replacement character
+PASS give dialog forwards exact task quote and full UID
+PASS delayed give callback ignores changed hero
+PASS delayed give callback ignores changed world
+PASS delayed give callback ignores changed slot
+PASS numeric reward metadata does not open a reward-choice dialog
+PASS native server path keeps the legacy give packet
+PASS nhan reconciles lost reply on reload through real handler without duplicate effects
+PASS xong reconciles lost reply on reload through real handler without duplicate effects
+PASS tra reconciles lost reply on reload through real handler without duplicate effects
+PASS huy reconciles lost reply on reload through real handler without duplicate effects
+PASS preview reconciles lost reply on reload through real handler without duplicate effects
+16 Da Tau client and durable request checks passed
+STRICT datau-completion
+PASS empty bag and forged completed flag cannot grant a return
+PASS valid source type1 consumes selected native item and rewards once
+PASS client item object and matching local UID cannot impersonate a weapon
+PASS wrong native element is preserved without payment
+PASS old client key from wrong catalog version is not a native requirement
+PASS multiple fractional or missing UIDs cannot consume any item
+PASS changed inventory invalidates give prompt instead of consuming a reused UID
+PASS exact submitted packet replays without another item or payment
+PASS same operation cannot change its selected item after payment
+PASS history failure restores submitted item and return right
+PASS native type2 wildcard level consumes matching ring
+PASS native type3 shows matching magic and keeps the item
+PASS native type3 inclusive range rejects a value above max
+PASS sixth native magic slot can satisfy task
+PASS seventh native magic slot cannot satisfy task
+PASS legacy task without a pinned native contract is retained
+PASS new contracts pin native row and canonical item properties
+PASS type4 body progress cannot substitute for protected native counter
+PASS type5 measures canonical EXP earned since acceptance
+PASS type6 consumes protected fragments only once and preserves remainder
+PASS type4 canonical counter completes and resets only on committed return
+PASS wrong protected context cannot redeem a sufficient counter
+PASS a second manual or assistant assignment cannot replace active proof
+PASS cancellation retains row and quota and exact replay is harmless
+PASS server1-disabled PK tasks and client-only map IDs cannot be assigned
+PASS type5 repute baseline ignores invented body increase
+26 strict SQLite native completion checks passed; 0 failed
+STRICT datau-atomic
+PASS replacement CID version0 preserves task and assets
+PASS replacement CID version7 preserves task and assets
+PASS characters failure rolls back whole settlement
+PASS characters ignored write cannot publish partial settlement
+PASS da_tau failure rolls back whole settlement
+PASS da_tau ignored write cannot publish partial settlement
+PASS da_tau_thuong failure rolls back whole settlement
+PASS da_tau_thuong ignored write cannot publish partial settlement
+PASS different slot cannot return or cancel another slot task
+PASS legacy ownerless task is preserved for reconciliation
+PASS full grid keeps return entitlement and every owned item
+PASS legacy overflow is never sliced or paid as completed
+PASS reward template ID cannot increase unrelated local UID stack
+PASS competing returns pay once and create one history row
+PASS changed bag keeps concurrent assets and input until a fresh submission
+PASS manual acceptance captures canonical CID
+PASS assistant assignment captures canonical CID
+PASS manual and assistant replacement cannot orphan an assignment
+PASS money-only CAS retry retains draw and allocates a fresh noncolliding UID
+PASS assistant CAS retry cannot assign a stale level band
+PASS milestone1000 credits all three configured items atomically
+PASS milestone output capacity failure preserves base stack and task
+PASS tenth weekly completion grants base and one round item once
+PASS two consecutive source-valid returns crossing milestone100 credit it once
+PASS same-day concurrent assignments cannot exceed existing50 limit
+PASS return versus cancellation cannot lose a paid reward or create a ghost reward
+PASS new character cannot claim a task owned before deletion
+PASS legacy schema adds nullable CID without inventing ownership
+PASS duplicate legacy reward history rejects upgrade without deleting rows
+PASS manual input cannot invent template type level or display name
+PASS fresh database declares task and reward history before use
+31 strict SQLite Da Tau settlement checks passed; 0 failed
+STRICT phonghoa-receipts
+PASS real actor death creates one owner receipt and claims EXP once
+PASS cumulative publisher rejects replay instead of restoring spent totals
+PASS restart and repeated actor packet cannot mint another receipt
+PASS next actor and next run with same actor UID each earn exactly once
+PASS receipt failure rolls back actor death score and persisted state
+PASS ignored receipt cannot publish actor death
+PASS room snapshot failure cannot orphan a claimable receipt
+PASS ignored room snapshot cannot orphan a claimable receipt
+PASS ambiguous committed response reloads canonical actor and pays once
+PASS another slot cannot receive the earning CID receipt
+PASS replacement CID preserves old unclaimed receipt and receives no EXP
+PASS in-flight owner replacement cannot publish actor kill or receipt
+PASS unpaid or forged character JSON cannot join or earn
+PASS closed admission cannot earn after exit
+PASS admission storage failure cannot publish fee or active character flag
+PASS ignored receipt claim cannot publish EXP or close admission
+PASS claim watermark leaves a concurrent newly earned receipt pending
+PASS pending previous-day receipt survives midnight and claims once
+PASS parallel room instances preserve two distinct deaths and receipts
+PASS concurrent same actor attempts create exactly one receipt
+PASS legacy aggregate is preserved and cannot bypass receipt ownership
+PASS unversioned room snapshot is retained and cannot create receipts
+PASS departed host reassignment survives the next canonical reload
+PASS transient tick commit failure keeps timer alive and next tick recovers
+PASS next UTC day entry charges existing daily fee and rotates server admission
+PASS legacy aggregate blocks a new paid admission before charging
+PASS stale exit retry cannot close a newly paid admission
+PASS ambiguous committed claim response cannot grant EXP twice on retry
+PASS ignored admission insert or renewal cannot publish a fee
+PASS canonical read failure never starts a replacement room
+PASS unrelated route never reads a corrupt Phong Hoa snapshot
+PASS broadcast never exposes a death while its financial commit is pending or fails
+32 strict SQLite Phong Hoa receipt checks passed; 0 failed
+STRICT phonghoa-atomic
+PASS vao replacement CID version0 preserves all financial state
+PASS vao replacement CID version7 preserves all financial state
+PASS vao hero failure rolls back attendance and scores
+PASS vao attendance failure rolls back character and scores
+PASS vao ignored attendance cannot publish financial mutation
+PASS ra replacement CID version0 preserves all financial state
+PASS ra replacement CID version7 preserves all financial state
+PASS ra hero failure rolls back attendance and scores
+PASS ra attendance failure rolls back character and scores
+PASS ra ignored attendance cannot publish financial mutation
+PASS ignored score consumption cannot grant EXP
+PASS score consumption failure preserves reward and active entry
+PASS concurrent receipt above watermark stays pending and is paid next claim
+PASS other slot receives zero and only earning CID consumes receipt
+PASS same CID retry preserves concurrent assets and reward right
+PASS competing entries pay once and keep one attendance row
+PASS competing exits grant current score once
+PASS insufficient gold and low level leave entry untouched
+PASS test bypass requires both flags and does not waive normal entry
+PASS menu and zero-score exit preserve currency and inventory
+PASS same CID entry retry preserves concurrent spending and charges one fee
+PASS existing exit then re-entry fee semantics remain unchanged
+PASS duplicate legacy attendance is rejected without deleting evidence or charging
+PASS fresh schema first entry declares attendance before charging
+24 strict SQLite Phong Hoa API checks passed; 0 failed
+STRICT tulam-unlock-atomic
+PASS dt replacement CID version0 preserves currency/history
+PASS dt replacement CID version7 preserves currency/history
+PASS st replacement CID version0 preserves currency/history
+PASS st replacement CID version7 preserves currency/history
+PASS history failure rolls back Xu and unlock flag
+PASS ignored history cannot publish debit
+PASS character failure cannot create unlock history
+PASS same CID retry preserves concurrent money and charges once
+PASS competing unlocks spend one fee
+PASS two unlock types retain fees and repeat without spending again
+PASS insufficient Xu leaves all state untouched
+PASS fresh database first unlock declares history and succeeds
+12 strict SQLite paid unlock checks passed; 0 failed
+STRICT phucduyen-identity
+PASS replacement CID version0 cannot receive old request or lose assets
+PASS replacement CID version7 cannot receive old request or lose assets
+PASS same CID retry preserves concurrent money and items
+PASS concurrent claims consume one time balance once
+PASS write failure preserves time balance points money and items
+PASS read-only menu and shop do not consume or persist time
+6 fuyuan identity checks passed; 0 failed
+STRICT inventory-conservation
+PASS fractional purchase is rejected without fractional money or items
+PASS TK purchase cannot add quantity to an unrelated item with the same local UID
+PASS sorting cannot launder bound or expiring items into another stack
+PASS sorting legacy numeric-string quantities does not multiply items
+PASS split preserves every restriction, expiry and custom charge attribute
+PASS failed item credit rolls back separately stored TK points
+PASS failed TK point debit cannot publish a credited item
+PASS concurrent replay charges once; a fresh intentional exchange charges again
+PASS local UID1427 cannot turn unrelated equipment into a partner-bag command
+PASS native partner-bag command unlocks permanently once and preserves the second command
+PASS unsupported item use fails without silently consuming a valuable item
+PASS KTC purchase preserves existing metadata and receives a separate normal stack
+PASS full bag and full99 stack cannot charge money for an unplaceable purchase
+PASS last free stack unit fits a full bag without creating overflow
+PASS automatic town purchase never charges for a full bag
+PASS sort rejects invalid persisted quantities without deleting other items
+PASS sort conserves legacy oversized stacks for later reconciliation
+PASS craft consumes materials across legal stacks and receives 99 plus 1
+PASS capacity rejection rolls back craft material removal
+PASS conditional TK debit racing another spender rolls back item credit
+PASS concurrent command activation consumes exactly one
+PASS activation persistence failure preserves command and locked bag
+PASS permanent bag remains accessible after legacy expiry and preserves item metadata
+PASS client save cannot forge or erase permanent partner-bag authorization
+PASS item purchase cannot apply stale request to a replacement character
+PASS NPC exchange cannot apply stale request to a replacement character
+26 inventory conservation checks passed; 0 failed
+STRICT npc-asset-conservation
+PASS receiver cannot add to a matching stack while another owned item has no cell
+PASS event bulk purchase splits 999 items and charges exact gold
+PASS event bulk purchase cannot buy 100 items into one remaining cell
+PASS event existing stack at 98 cannot hide overflow in a full bag
+PASS event grant never inherits metadata from same-key owned item
+PASS event cooking produces 100 drinks without overstack or ingredient loss
+PASS event cooking full bag rejects without consuming ingredients
+PASS Tin Su purchase cannot overstack or spend points with full bag
+PASS Ban Co crafting cannot append an item outside grid
+PASS Ban Co crafting uses freed material cells and exact quantities
+PASS Huyen Tinh output reserves all stacks before consuming input
+PASS Huyen Tinh 500 successes split output and conserve 1000 inputs
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+PASS level80 reward reserves all distinct rewards before setting claim bit
+PASS level reward splits existing 98-stack and never claims twice
+PASS gold NPC exchanges 120 speakers for two correctly placed stacks
+PASS gold NPC failed point exchange preserves points and stacks
+PASS event cannot overwrite replacement character with matching version
+PASS event cannot overwrite replacement character after CAS retry
+PASS event storage failure cannot persist payment, materials or claim flag
+PASS Tin Su cannot overwrite replacement character with matching version
+PASS Tin Su cannot overwrite replacement character after CAS retry
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+PASS Huyen Tinh cannot overwrite replacement character with matching version
+PASS Huyen Tinh cannot overwrite replacement character after CAS retry
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+PASS gold cannot overwrite replacement character with matching version
+PASS gold cannot overwrite replacement character after CAS retry
+PASS gold storage failure cannot persist payment, materials or claim flag
+PASS level reward cannot overwrite replacement character with matching version
+PASS level reward cannot overwrite replacement character after CAS retry
+PASS level reward storage failure cannot persist payment, materials or claim flag
+PASS simultaneous event replay pays once and fresh quote permits another purchase
+PASS simultaneous level rewards grant exactly once with the claim bit
+PASS numeric requests reject fractions, overflow and invalid slot without writes
+35 NPC asset checks passed; 0 failed
+STRICT legacy-cas-identity
+PASS central legacy writer rejects replacement CID version0
+PASS central legacy writer rejects replacement CID version7
+PASS same CID retry preserves concurrent assets and applies mutation once
+PASS competing legacy requests preserve both legitimate additions
+PASS reread in the same attempt cannot retarget the request to a replacement
+PASS version metadata stays numeric and sequential writes use refreshed version
+PASS request intent map is shared with explicit ownership handlers
+7 central CAS identity checks passed; 0 failed
+STRICT minhchu-atomic
+PASS hai CID replacement version0 preserves assets and quest
+PASS hai CID replacement version7 preserves assets and quest
+PASS hai quest write failure rolls back all assets
+PASS hai ignored quest write cannot publish rewards
+PASS hai character write failure preserves quest
+PASS thuong CID replacement version0 preserves assets and quest
+PASS thuong CID replacement version7 preserves assets and quest
+PASS thuong quest write failure rolls back all assets
+PASS thuong ignored quest write cannot publish rewards
+PASS thuong character write failure preserves quest
+PASS stale harvest-start cannot reopen completed rewarded quest
+PASS quest snapshot changed without hero version cannot grant stale reward
+PASS herb UID collision cannot grow unrelated item stack
+PASS full grid leaves every item and harvest entitlement unchanged
+PASS legacy overflow inventory is never truncated
+PASS full99 herb stack allocates another UID and no overstack
+PASS same CID retry preserves concurrent currency and items
+PASS competing reward claims grant gold and EXP once
+PASS different progress requests preserve both mutations
+PASS stale initial assignment cannot reset claimed same-day task
+PASS ignored initial assignment does not report success
+PASS menu is read-only and claimed assignment stays claimed
+PASS new UTC day can replace old completed task without changing assets
+PASS harvest then reward keeps existing EXP and gold formulas and denies repeats
+PASS all four configured herbs retain keys and avoid every carried UID
+PASS fresh schema first assignment creates intended task table
+26 strict SQLite Minh Chu checks passed; 0 failed
+STRICT npc-operation
+PASS signed quote binds raw CID, selected state and NPC family
+PASS committed replay returns receipt and current canonical hero
+PASS receipt retirement never reopens an old signed operation
+PASS missing identity, malformed receipts and replacement CID fail closed
+PASS refinement quote binds counters and lock arrays while sharing existing receipts
+PASS unknown operation families cannot be issued or committed into shared receipt state
+PASS period scope blocks uncommitted old quotes but preserves committed replay
+7 NPC operation checks passed
+STRICT npc-request
+PASS intent is saved before sending and cleared only for matching ACK
+PASS npc-kim-hoang recovers committed lost ACK on reload before opening menu
+PASS sat-thu recovers committed lost ACK on reload before opening menu
+PASS npc-tay-luyen recovers committed lost ACK on reload before opening menu
+PASS retry of same intent drains pending operation once
+PASS foreign ACK retains pending intent
+PASS quota failure prevents sending or consuming any input
+PASS another account never drains prior account intent
+PASS account switch on the same Net before queue execution cannot send
+PASS account switch preserves an existing pending intent before queued recovery
+PASS foreign account rejection during an in-flight request cannot clear old intent
+PASS native gateway request preserves its existing packet
+PASS gold tien-dong recovers lost ACK before menu without another debit
+PASS gold vo-danh recovers lost ACK before menu without another debit
+PASS gold truyen-thuyet recovers lost ACK before menu without another debit
+PASS gold vo-song recovers lost ACK before menu without another debit
+PASS goods thao-duoc drains exact pending packet before menu
+PASS goods tuy-tien drains exact pending packet before menu
+PASS goods duoc-su drains exact pending packet before menu
+PASS goods nong-dan drains exact pending packet before menu
+PASS crystal crafting recovers exact packet after lost ACK
+PASS event purchase recovers exact pending packet before next menu
+PASS Tin Su mua recovers exact pending operation
+PASS Tin Su doi-vat recovers exact pending operation
+PASS Tin Su ban-co recovers exact pending operation
+PASS unknown Cong Trang NPC preserves its request contract
+PASS Cot Co bat-dau recovers exact pending step
+PASS Cot Co tra-loi recovers exact pending step
+PASS Cot Co bo-do recovers exact pending step
+PASS Cot Co nhan-moc recovers exact pending step
+PASS native Cot Co keeps packet without outbox or quote
+31 NPC durable intent checks passed
+STRICT npc-client-owner
+PASS kimHoangLam ignores response after hero changes
+PASS kimHoangLam ignores response after world changes
+PASS kimHoangLam ignores response after slot changes
+PASS satThu ignores response after hero changes
+PASS satThu ignores response after world changes
+PASS satThu ignores response after slot changes
+PASS old upgrade menu cannot dispatch for replacement character
+PASS old task menu cannot dispatch for replacement character
+PASS live menu callback preserves its issued operation identity
+PASS refine menu preserves issued identity and selected lock array
+PASS refine callback for an old character cannot dispatch
+PASS refine ignores late response after hero changes
+PASS refine ignores late response after world changes
+PASS refine ignores late response after slot changes
+PASS gold callback preserves menu identity and full UID
+PASS old gold menu callback cannot send for a replacement character
+PASS gold late reply ignores changed hero
+PASS gold late reply ignores changed world
+PASS gold late reply ignores changed slot
+PASS goods menu callback carries captured quote
+PASS old goods menu cannot dispatch for new hero
+PASS goods late mutation reply ignores changed hero
+PASS goods late mutation reply ignores changed world
+PASS goods late mutation reply ignores changed slot
+PASS crystal callback captures issued quote
+PASS old crystal menu cannot dispatch after character replacement
+PASS crystal ignores late response after hero changes
+PASS crystal ignores late response after world changes
+PASS crystal ignores late response after slot changes
+PASS event quantity dialog preserves issued quote
+PASS old event menu cannot open quantity dialog for replacement hero
+PASS event quantity response after world change cannot dispatch
+PASS event ignores late mutation reply after hero change
+PASS event ignores late mutation reply after world change
+PASS event ignores late mutation reply after slot change
+PASS Tin Su callback preserves issued quote
+PASS old Tin Su menu cannot dispatch for new character
+PASS Tin Su late reply ignores changed hero
+PASS Tin Su late reply ignores changed world
+PASS Tin Su late reply ignores changed slot
+PASS Cot Co menu callback carries its own quote
+PASS Cot Co question callback carries the displayed step quote
+PASS old Cot Co menu cannot send for another hero
+PASS old Cot Co question cannot send for another hero
+PASS Cot Co ignores late mutation after hero changes
+PASS Cot Co ignores late mutation after world changes
+PASS Cot Co ignores late mutation after slot changes
+PASS Cot Co menu resumes a saved question with its fresh quote
+48 NPC client ownership checks passed
+REAL D1 datau-completion
+PASS empty bag and forged completed flag cannot grant a return
+PASS valid source type1 consumes selected native item and rewards once
+PASS client item object and matching local UID cannot impersonate a weapon
+PASS wrong native element is preserved without payment
+PASS old client key from wrong catalog version is not a native requirement
+PASS multiple fractional or missing UIDs cannot consume any item
+PASS changed inventory invalidates give prompt instead of consuming a reused UID
+PASS exact submitted packet replays without another item or payment
+PASS same operation cannot change its selected item after payment
+PASS history failure restores submitted item and return right
+PASS native type2 wildcard level consumes matching ring
+PASS native type3 shows matching magic and keeps the item
+PASS native type3 inclusive range rejects a value above max
+PASS sixth native magic slot can satisfy task
+PASS seventh native magic slot cannot satisfy task
+PASS legacy task without a pinned native contract is retained
+PASS new contracts pin native row and canonical item properties
+PASS type4 body progress cannot substitute for protected native counter
+PASS type5 measures canonical EXP earned since acceptance
+PASS type6 consumes protected fragments only once and preserves remainder
+PASS type4 canonical counter completes and resets only on committed return
+PASS wrong protected context cannot redeem a sufficient counter
+PASS a second manual or assistant assignment cannot replace active proof
+PASS cancellation retains row and quota and exact replay is harmless
+PASS server1-disabled PK tasks and client-only map IDs cannot be assigned
+PASS type5 repute baseline ignores invented body increase
+26 real D1 native completion checks passed; 0 failed
+REAL D1 datau-atomic
+PASS replacement CID version0 preserves task and assets
+PASS replacement CID version7 preserves task and assets
+PASS characters failure rolls back whole settlement
+PASS characters ignored write cannot publish partial settlement
+PASS da_tau failure rolls back whole settlement
+PASS da_tau ignored write cannot publish partial settlement
+PASS da_tau_thuong failure rolls back whole settlement
+PASS da_tau_thuong ignored write cannot publish partial settlement
+PASS different slot cannot return or cancel another slot task
+PASS legacy ownerless task is preserved for reconciliation
+PASS full grid keeps return entitlement and every owned item
+PASS legacy overflow is never sliced or paid as completed
+PASS reward template ID cannot increase unrelated local UID stack
+PASS competing returns pay once and create one history row
+PASS changed bag keeps concurrent assets and input until a fresh submission
+PASS manual acceptance captures canonical CID
+PASS assistant assignment captures canonical CID
+PASS manual and assistant replacement cannot orphan an assignment
+PASS money-only CAS retry retains draw and allocates a fresh noncolliding UID
+PASS assistant CAS retry cannot assign a stale level band
+PASS milestone1000 credits all three configured items atomically
+PASS milestone output capacity failure preserves base stack and task
+PASS tenth weekly completion grants base and one round item once
+PASS two consecutive source-valid returns crossing milestone100 credit it once
+PASS same-day concurrent assignments cannot exceed existing50 limit
+PASS return versus cancellation cannot lose a paid reward or create a ghost reward
+PASS new character cannot claim a task owned before deletion
+PASS legacy schema adds nullable CID without inventing ownership
+PASS duplicate legacy reward history rejects upgrade without deleting rows
+PASS manual input cannot invent template type level or display name
+PASS fresh database declares task and reward history before use
+31 real D1 Da Tau settlement checks passed; 0 failed
+REAL D1 tulam-unlock-atomic
+PASS dt replacement CID version0 preserves currency/history
+PASS dt replacement CID version7 preserves currency/history
+PASS st replacement CID version0 preserves currency/history
+PASS st replacement CID version7 preserves currency/history
+PASS history failure rolls back Xu and unlock flag
+PASS ignored history cannot publish debit
+PASS character failure cannot create unlock history
+PASS same CID retry preserves concurrent money and charges once
+PASS competing unlocks spend one fee
+PASS two unlock types retain fees and repeat without spending again
+PASS insufficient Xu leaves all state untouched
+PASS fresh database first unlock declares history and succeeds
+12 real D1 paid unlock checks passed; 0 failed

@@ -10,7 +10,9 @@
 
 **Remaining dependencies:** native collect-item/team producers, authoritative map/combat, complete native reward/chain/selection/expiry policy, unknown equipment variants and upgrade rehearsal must be explicitly proved, not declared done from checker tests. Valid single-player branches must have positive controls; no blanket 'disable all tasks' substitute.
 
-- [ ] Add API-level RED cases through current handlers for empty/wrong/forged submissions, consume/show, replay, stale quote, atomic failure and valid item/progress controls. Commit RED before production.
-- [ ] Implement/export six source contracts and source-row checks with independent source/data tests. Review Python exporter independently. Keep raw-source duplicates and sentinels.
-- [ ] Integrate immutable task contracts, checker/adapters, server-only context and signed operation/consumption batch; update manual/assistant creation and real client give flow. Preserve E71 conservation assertions with valid completion fixtures.
-- [ ] Run strict and actual local D1, relevant replay/inventory/assistant/client/bundle verification and independent JS/security review. Commit reviewed GREEN and detailed source/schema/dependency/order/rollback handoff plus image. Keep unproved native producers/full gameplay/E09 and migration gates open.
+- [x] Add API-level RED cases through current handlers for empty/wrong/forged submissions, consume/show, replay, stale quote, atomic failure and valid item/progress controls. Commit RED before production.
+- [x] Implement/export six source contracts and source-row checks with independent source/data tests. Review Python exporter independently. Keep raw-source duplicates and sentinels.
+- [x] Integrate immutable task contracts, checker/adapters, server-only context and signed operation/consumption batch; update manual/assistant creation and real client give flow. Preserve E71 conservation assertions with valid completion fixtures.
+- [x] Run strict and actual local D1, relevant replay/inventory/assistant/client/bundle verification and independent JS/security review. Commit reviewed GREEN and detailed source/schema/dependency/order/rollback handoff plus image. Keep unproved native producers/full gameplay/E09 and migration gates open.
+
+E72 reviewed GREEN fc7d92dcc0a8df0201855737e745f831da343293: 431 scoped checks PASS. See docs/AUDIT-ECONOMY-20261113/PHASE-E72-DATAU-NATIVE-COMPLETION.md and E72-REPORT.png. Native producers, complete reward/chain/selection parity, legacy migration, combined staging and E09 remain OPEN; overall goal continues.
