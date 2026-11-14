@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const main=readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8');
+const fn=name=>{const text=main.match(new RegExp(`(?:async )?function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?\\n\\}`))?.[0];assert.ok(text,'actual Main function '+name);return text;};
+for(const name of ['dungPhu','xeSat','xeToi','xeThanh','xaPhuFn'])assert.ok(fn(name).includes('travelAction('),'actual public consumer must use server travel: '+name);
+const adapter=fn('travelAction');assert.ok(adapter.includes('Net.pulse('));assert.ok(adapter.includes('sendTravel('));assert.ok(adapter.indexOf('Net.pulse(')<adapter.indexOf('queue.prepare('));
+const entry=fn('vaoGame');assert.ok(entry.includes('new TravelQueue('));assert.ok(entry.indexOf('await sendTravel(')<entry.indexOf('await gotoZone('),'unknown old intent is reconciled before choosing/loading the startup world');
+const automatic=fn('xeTick');assert.ok(!automatic.includes('performance.now() - d.t0 < 30000'),'timeout cannot bypass being near a provider');
+assert.ok(automatic.includes('Không tìm thấy Xa phu')&&automatic.includes('Chưa đến được Xa phu'));
+console.log('PASS actual Main public callers, startup recovery order, accepted-position flush and no timeout teleport bypass');
