@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeStrictDB} from './strict-db.mjs';
+import {Phong} from '../src/phong/index.js';
+const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+let reads=0;
+const env={DB:{...db,prepare(sql){if(sql==="SELECT data FROM phong_tt WHERE khoa = 'ph'")reads++;return db.prepare(sql);}}};
+const room=()=>new Phong({},env);
+const call=(p,path,body)=>p.fetch(new Request('https://room.test'+path,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{body:JSON.stringify(body)})}));
+try{
+  const ordinary=room();
+  for(let i=0;i<3;i++)assert.equal((await call(ordinary,'/nhip',{zone:319,ten:'test'})).status,200);
+  await call(ordinary,'/chat',{});await call(ordinary,'/online');await call(ordinary,'/roi',{});
+  assert.equal(reads,0,'ordinary room routes must not read Phong Hoa');
+  assert.equal(ordinary.phRoom,undefined);
+  const saved={u:17,pha:'danh',ds:[{u:4,hp:123}],nguoi:[['test',{giet:2}]]};
+  await db.prepare("INSERT INTO phong_tt(khoa,data) VALUES('ph',?)").bind(JSON.stringify(saved)).run();
+  await call(ordinary,'/nhip',{zone:319});
+  assert.equal(reads,0,'existing PH snapshot must not leak into ordinary room');
+  const ph=room();await call(ph,'/nhip',{zone:580});
+  assert.equal(reads,1);assert.equal(ph.phRoom.u,17);
+  assert.equal(ph.phRoom.ds.get(4).hp,123);assert.equal(ph.phRoom.nguoi.get('test').giet,2);
+  ph.phRoom.ds.get(4).hp=99;
+  await call(ph,'/nhip',{zone:580});assert.equal(reads,1);assert.equal(ph.phRoom.ds.get(4).hp,99);
+  await db.prepare("DELETE FROM phong_tt WHERE khoa='ph'").run();
+  const empty=room();await call(empty,'/nhip',{zone:580});assert.equal(reads,2);
+  await db.prepare("INSERT INTO phong_tt(khoa,data) VALUES('ph',?)").bind(JSON.stringify(saved)).run();
+  await call(empty,'/nhip',{zone:580});assert.equal(reads,3);assert.equal(empty.phRoom.u,17);
+  const denied=room();
+  assert.equal((await denied.fetch(new Request('https://room.test/?zone=580',{headers:{Upgrade:'websocket'}}))).status,401);
+  assert.equal(reads,3,'rejected handshake must not load PH');
+  console.log('PASS PH scoped reads, HTTP cold restore, live state, absent-row retry, denied handshake');
+}finally{db.raw.close();}
