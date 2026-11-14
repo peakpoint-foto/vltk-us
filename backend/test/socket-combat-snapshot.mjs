@@ -33,6 +33,13 @@ try{
     QUAI_CHUNG.dam(room,sock,319,{d:[[1,1]]});
     assert.equal(q.mobs.get(1).hp,9998);
   });
+  await test('removed optional combat fields clear previous permissions',async()=>{
+    const cleared={...original};
+    for(const field of ['skills','fac','lvl','attr'])delete cleared[field];
+    save(cleared);assert.equal(await room.dungBaiWS(sock),true);
+    assert.deepEqual(sock.skills,{});assert.equal(sock.fac,null);assert.equal(sock.lvl,1);
+    assert.equal(chieuChuaHoc(sock,11),true);assert.equal(satThuongPvp(sock,'',0),2);
+  });
   await test('invalid identity and malformed data never replace socket combat rights',async()=>{
     const before={chiso:structuredClone(sock.chiso),skills:structuredClone(sock.skills),fac:sock.fac,lvl:sock.lvl};
     for(const updated of [{...original,name:'OtherHero'},{...original,viTri:{z:37}},{...original,skills:{99:99},lvl:999}]){
@@ -65,6 +72,25 @@ try{
     db.prepare=sql=>{const statement=prepare(sql);return {bind:(...values)=>{const bound=statement.bind(...values);return {first:async()=>{const result=await bound.first();sock.closed=true;return result;}};}};};
     try{assert.equal(await room.dungBaiWS(sock),false);assert.deepEqual(sock.chiso,before);}
     finally{db.prepare=prepare;}
+  });
+  await test('delayed idle validation cannot overwrite a newer message snapshot',async()=>{
+    const prepare=db.prepare;let first=true,release,markCaptured;
+    const blocked=new Promise(resolve=>release=resolve);
+    const captured=new Promise(resolve=>markCaptured=resolve);
+    db.prepare=sql=>{const statement=prepare(sql);return {bind:(...values)=>{const bound=statement.bind(...values);return {first:async()=>{
+      const result=await bound.first();
+      if(first){first=false;markCaptured();await blocked;}
+      return result;
+    }};}};};
+    let idle;
+    try{
+      idle=room.dungBaiWS(sock,false);
+      await captured;
+      save({...original,attr:{str:0}});
+      assert.equal(await room.dungBaiWS(sock),true);assert.equal(satThuongPvp(sock,'',0),2);
+      release();assert.equal(await idle,true);
+      assert.equal(satThuongPvp(sock,'',0),2,'idle validation must not restore older combat fields');
+    }finally{release();if(idle)await idle;db.prepare=prepare;}
   });
 }finally{db.raw.close();}
 if(failed)throw Error(failed+' socket combat snapshot checks failed');
