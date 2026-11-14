@@ -1,0 +1,47 @@
+test_engine_guard_midread_change_and_stale_output (__main__.NativeDamageTests.test_engine_guard_midread_change_and_stale_output) ... ERROR
+test_js_independent_signed_integer_oracle (__main__.NativeDamageTests.test_js_independent_signed_integer_oracle) ... ERROR
+test_pinned_rng_and_full_damage_source (__main__.NativeDamageTests.test_pinned_rng_and_full_damage_source) ... ERROR
+
+======================================================================
+ERROR: test_engine_guard_midread_change_and_stale_output (__main__.NativeDamageTests.test_engine_guard_midread_change_and_stale_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-damage.py", line 40, in test_engine_guard_midread_change_and_stale_output
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-damage.py", line 19, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_damage.py'
+
+======================================================================
+ERROR: test_js_independent_signed_integer_oracle (__main__.NativeDamageTests.test_js_independent_signed_integer_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-damage.py", line 103, in test_js_independent_signed_integer_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(data), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativeRollDamage,nativeStaticShield,nativeDynamicShield,nativeResistedDamage}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-damage.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify({range:x.range.map(([a,b,r])=>nativeRollDamage(a,b,()=>r)),static:x.static.map(v=>nativeStaticShield(...v)),dynamic:x.dynamic.map(v=>nativeDynamicShield(...v)),resist:x.resist.map(v=>nativeResistedDamage(...v))}));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_pinned_rng_and_full_damage_source (__main__.NativeDamageTests.test_pinned_rng_and_full_damage_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-damage.py", line 25, in test_pinned_rng_and_full_damage_source
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-damage.py", line 19, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_damage.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.131s
+
+FAILED (errors=3)
