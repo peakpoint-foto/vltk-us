@@ -20,4 +20,9 @@ const refreshed={srv:{}},rw={hero:refreshed,player:{hp:50,hpMax:100,mp:50,mpMax:
 const main=fs.readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8'),path=main.slice(main.indexOf('function applyServer(j, at)'),main.indexOf('function nhanThuong()'));
 assert.ok(path.indexOf('applyHealthReply(hero,world,pending.uong.cid,j.nhipBo)')<path.indexOf('if (j.nv)'));
 assert.ok(path.indexOf('applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana)')>path.indexOf('if (j.nv)'),'actual main path reconciles MP after native stat changes');
+const ph={srv:{}},pw={hero:ph,player:{mp:10,mpMax:100,potMp:{v:99,n:99,t:0}}};
+assert.equal(applyManaSnapshot(ph,pw,10,{...s(1,15),potion:{value:5,left:19,delayMs:250}}),true);assert.deepEqual(pw.player.potMp,{v:5,n:19,t:.25},'server potion tail replaces already predicted ticks');
+applyManaSnapshot(ph,pw,10,{...s(2,20),potion:null},true);assert.equal(pw.player.potMp.n,19,'unacknowledged local drinks retain effect prediction');
+applyManaSnapshot(ph,pw,10,{...s(3,25),potion:null});assert.equal(pw.player.potMp,null,'server expiration clears predicted tail');
+for(const potion of [{value:5,left:0,delayMs:500},{value:5,left:19,delayMs:501},{value:NaN,left:1,delayMs:0}])assert.equal(applyManaSnapshot(ph,pw,10,{...s(4,30),potion}),false);
 console.log('Resource response: CID/world identity, monotonic revision, replay/prediction, old full HP packet, server-hero floor, malformed values and existing HP0/legacy behavior checked');
