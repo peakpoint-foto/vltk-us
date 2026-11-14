@@ -116,11 +116,13 @@ export const TONGKIM = {
 
   satThuongTK(sock, m) {
     const ph = sock.phongTK; if (!ph || ph.ket) return;
-    // chuyển tiếp cho người bị đánh (client tự trừ máu) + máy chủ cũng giữ máu để tính điểm/hạ
+    // Only an admitted hit may reach the victim. Rejected claims must not
+    // cause client damage or status effects before the server checks them.
+    const hit = this.satThuongNguoiTK(ph, sock, m);
+    if (!hit) return;
     for (const s2 of this.socks) if (s2.phongTK === ph && s2.ten === m.ai) {
-      try { s2.ws.send(JSON.stringify({ t: "tkt", ai: sock.ten, v: m.v | 0, crit: m.crit ? 1 : 0, st: m.st || null })); } catch {}
+      try { s2.ws.send(JSON.stringify({ t: "tkt", ai: sock.ten, v: hit.v, crit: m.crit ? 1 : 0, st: m.st || null })); } catch {}
     }
-    this.satThuongNguoiTK(ph, sock, m);
   },
 
   viTriTK(sock, m) {
@@ -159,13 +161,15 @@ export const TONGKIM = {
   satThuongNguoiTK(ph, sock, m) {
     const ai = String(m.ai || "");
     const dich = ph.nguoi.get(ai), ta = ph.nguoi.get(sock.ten);
-    if (!dich || !ta || dich.chet) return;
+    if (!dich || !ta || dich.chet || ta.chet || !(dich.hp > 0) || !(ta.hp > 0)
+        || ta.phe === dich.phe) return;
     // sát thương do MÁY CHỦ tính; số client gửi (m.v) chỉ để so cảnh báo
     if (chieuChuaHoc(sock, m.ref, this.env)) return;      // chiêu chưa học: bỏ đòn
     const that = this.satThuongCua(sock, m.ref, m.crit);
+    if (!(that > 0) || !Number.isFinite(that)) return;
     if (boDonLech(this.env, sock, Number(m.v) || 0, that)) return;
-    const v = that || Math.max(0, Math.min(5000000, Number(m.v) || 0));
-    const capped = gioiHanSatThuong(this.env, sock, v, dich.hpMax || dich.hp || 0, ai);
+    const capped = gioiHanSatThuong(this.env, sock, that, dich.hpMax || dich.hp || 0, ai);
+    if (!(capped > 0)) return;
     const target = [...(this.socks || [])].find(s => s.phongTK === ph && s.ten === ai);
     dich.hp = Math.max(0, dich.hp - satThuongSauHapThu(capped, target?.chiso));
     if (dich.hp <= 0) {
@@ -190,6 +194,9 @@ export const TONGKIM = {
       }
     }
     this.phatTK(ph);
+    // The receiver still applies its guard. Do not send the post-absorption
+    // amount here, which would apply absorption twice on that client.
+    return { v: capped };
   },
 
   // quân NPC 6 bậc + Nguyên Soái mỗi phe (dữ liệu tong-kim.json: binh.tpl / phe[i].hau.diem / dai.diem / soai)
