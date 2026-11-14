@@ -1,0 +1,49 @@
+test_independent_arithmetic_and_full_flow (__main__.NativeSkillExpTests.test_independent_arithmetic_and_full_flow) ... ERROR
+test_pinned_source_and_inherited_layout (__main__.NativeSkillExpTests.test_pinned_source_and_inherited_layout) ... ERROR
+test_readonly_guards_and_cleanup (__main__.NativeSkillExpTests.test_readonly_guards_and_cleanup) ... ERROR
+
+======================================================================
+ERROR: test_independent_arithmetic_and_full_flow (__main__.NativeSkillExpTests.test_independent_arithmetic_and_full_flow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 61, in test_independent_arithmetic_and_full_flow
+    module()
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_skill_exp.py'
+
+======================================================================
+ERROR: test_pinned_source_and_inherited_layout (__main__.NativeSkillExpTests.test_pinned_source_and_inherited_layout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 33, in test_pinned_source_and_inherited_layout
+    e = module().extract(SERVER)
+        ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_skill_exp.py'
+
+======================================================================
+ERROR: test_readonly_guards_and_cleanup (__main__.NativeSkillExpTests.test_readonly_guards_and_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 45, in test_readonly_guards_and_cleanup
+    audit = module()
+            ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-skill-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_skill_exp.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=3)
