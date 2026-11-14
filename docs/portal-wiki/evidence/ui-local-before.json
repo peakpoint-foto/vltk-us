@@ -1,0 +1,3646 @@
+{
+  "environment": "local",
+  "phase": "before",
+  "startedAt": "2026-11-14T19:12:51.123Z",
+  "complete": true,
+  "pages": [
+    {
+      "width": 375,
+      "path": "/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-moc-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp"
+      ],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/wiki/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/wiki/ban-do/?page=3",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/huong-dan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/dang-nhap/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/dang-ky/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/wiki/hoat-dong/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/dieu-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/chinh-sach/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/tai-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Đăng xuất",
+          "width": 63,
+          "height": 34
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "width": 253,
+          "height": 40
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "path": "/admin/operations/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Lưu cấu hình",
+          "width": 101,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Khóa",
+          "width": 55,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Mở khóa",
+          "width": 77,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-moc-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp"
+      ],
+      "accessibility": [
+        {
+          "id": "link-in-text-block",
+          "impact": "serious",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            {
+              "target": [
+                "section[aria-labelledby=\"portal-schedule-title\"] > a[href$=\"hoat-dong/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            },
+            {
+              "target": [
+                ".portal-school-note > a[href$=\"huong-dan/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/wiki/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "li:nth-child(1) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"phuong-tuong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"hoa-ho/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"thanh-do/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/wiki/ban-do/?page=3",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "li:nth-child(1) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"tuong-duong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"tien-cuc-dong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "a[href$=\"linh-mieu/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"kim-to-hau/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"huou-dom/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/huong-dan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/dang-nhap/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.11 (foreground color: #ffedbf, background color: #f1e2b6, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/dang-ky/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.11 (foreground color: #ffedbf, background color: #f1e2b6, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/wiki/hoat-dong/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "link-in-text-block",
+          "impact": "serious",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            {
+              "target": [
+                "section > a[href$=\"wiki/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/dieu-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/chinh-sach/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/tai-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Đăng xuất",
+          "width": 63,
+          "height": 34
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.01 (foreground color: #ffedbf, background color: #f8ecc8, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "width": 268,
+          "height": 40
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/operations/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 129,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Lưu cấu hình",
+          "width": 101,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Khóa",
+          "width": 55,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Mở khóa",
+          "width": 77,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-moc-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp"
+      ],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/wiki/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/wiki/ban-do/?page=3",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/huong-dan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/dang-nhap/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/dang-ky/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/wiki/hoat-dong/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/dieu-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/chinh-sach/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/tai-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Đăng xuất",
+          "width": 63,
+          "height": 34
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "width": 327,
+          "height": 40
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/admin/operations/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 46,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 27,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 31,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 40,
+          "height": 40
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Lưu cấu hình",
+          "width": 101,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Khóa",
+          "width": 55,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Mở khóa",
+          "width": 77,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-moc-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp"
+      ],
+      "accessibility": [
+        {
+          "id": "link-in-text-block",
+          "impact": "serious",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            {
+              "target": [
+                "section[aria-labelledby=\"portal-schedule-title\"] > a[href$=\"hoat-dong/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            },
+            {
+              "target": [
+                ".portal-school-note > a[href$=\"huong-dan/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/wiki/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "li:nth-child(1) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"phuong-tuong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"hoa-ho/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(5) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"thanh-do/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "impact": "serious",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            {
+              "target": [
+                ".wiki-start > a[href$=\"huong-dan/\"]"
+              ],
+              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.08:1 with the surrounding text. (Minimum contrast is 3:1, link text: #f2cd79, surrounding text: #f0d7a1)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/wiki/ban-do/?page=3",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "li:nth-child(1) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"tuong-duong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > a > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"tien-cuc-dong/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                "a[href$=\"linh-mieu/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"kim-to-hau/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "a[href$=\"huou-dom/\"] > .tag"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.81 (foreground color: #8e4927, background color: #1b0e06, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/huong-dan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/dang-nhap/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.11 (foreground color: #ffedbf, background color: #f1e2b6, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/dang-ky/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.11 (foreground color: #ffedbf, background color: #f1e2b6, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/wiki/hoat-dong/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/dieu-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/chinh-sach/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/tai-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Đăng xuất",
+          "width": 63,
+          "height": 34
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".play-button"
+              ],
+              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.01 (foreground color: #ffedbf, background color: #f8ecc8, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/admin/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "width": 600,
+          "height": 40
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/admin/operations/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Lưu cấu hình",
+          "width": 101,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Khóa",
+          "width": 55,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Mở khóa",
+          "width": 77,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        null,
+        "/portal/public/reference/element-kim-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-moc-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-hoa-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-tho-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp",
+        null,
+        null,
+        "/portal/public/reference/element-thuy-v3.webp"
+      ],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/ban-do/?page=3",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/huong-dan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/dang-nhap/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/dang-ky/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/wiki/hoat-dong/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/dieu-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/chinh-sach/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Đăng nhập ↗",
+          "width": 84,
+          "height": 20
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/tai-khoan/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Đăng xuất",
+          "width": 63,
+          "height": 34
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "INPUT",
+          "label": "",
+          "width": 691,
+          "height": 40
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/operations/",
+      "status": 200,
+      "overflow": false,
+      "overflowNodes": [],
+      "smallControls": [
+        {
+          "tag": "A",
+          "label": "劍HUYỀN THIẾTKHAI PHONG",
+          "width": 149,
+          "height": 37
+        },
+        {
+          "tag": "A",
+          "label": "Trang chủ",
+          "width": 79,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Wiki",
+          "width": 31,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Tin tức",
+          "width": 55,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Sự kiện",
+          "width": 54,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "Cẩm nang",
+          "width": 75,
+          "height": 20
+        },
+        {
+          "tag": "A",
+          "label": "preview_admin ↗",
+          "width": 106,
+          "height": 20
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Lưu cấu hình",
+          "width": 101,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Khóa",
+          "width": 55,
+          "height": 31
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Mở khóa",
+          "width": 77,
+          "height": 31
+        }
+      ],
+      "brokenImages": [],
+      "accessibility": [],
+      "errors": []
+    }
+  ],
+  "finishedAt": "2026-11-14T19:13:40.363Z"
+}

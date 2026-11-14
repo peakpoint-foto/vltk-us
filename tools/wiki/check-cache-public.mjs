@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 const environment=process.argv[2];if(!['staging','production'].includes(environment))throw Error('Select staging or production');
-const phase=process.argv[3]||'cache';if(!['cache','seo'].includes(phase))throw Error('Select cache or seo evidence');
+const phase=process.argv[3]||'cache';if(!['cache','seo','ui'].includes(phase))throw Error('Select cache or seo evidence');
 const origin=environment==='staging'?'https://vltk-web-portal-staging.khoa-vnd92.workers.dev':'https://vltk-web.khoa-vnd92.workers.dev';
 const result={complete:false,origin,reads:[]};let step='warm-cache';
 async function get(path,headers={}){for(let attempt=0;attempt<3;attempt++)try{const start=performance.now(),response=await fetch(origin+path,{headers,redirect:'manual',signal:AbortSignal.timeout(15000)});result.reads.push({path,status:response.status,cache:response.headers.get('x-portal-cache'),ms:Math.round(performance.now()-start),colo:response.headers.get('cf-ray')?.split('-').at(-1)});return response;}catch{if(attempt===2)throw Error('Read unavailable');}}

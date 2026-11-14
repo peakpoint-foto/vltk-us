@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {crawlPortal,parseSeoDocument} from './seo-crawl.mjs';
 const environment=process.argv[2];if(!['staging','production'].includes(environment))throw Error('Select staging or production');
-const phase=process.argv[3]||'final';if(!['baseline','final'].includes(phase))throw Error('Select baseline or final');
+const phase=process.argv[3]||'final';if(!['baseline','final','ui'].includes(phase))throw Error('Select baseline or final');
 const origin=environment==='staging'?'https://vltk-web-portal-staging.khoa-vnd92.workers.dev':'https://vltk-web.khoa-vnd92.workers.dev';
 const file='docs/portal-wiki/evidence/seo-'+environment+'-'+phase+'.json',checkedAt=new Date().toISOString();let browser,result={complete:false,ok:false,origin,checkedAt,issues:[{kind:'runner-failed'}]};
 writeFileSync(file,JSON.stringify(result,null,2)+'\n');

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 const portal = new URL('../', import.meta.url);
 const pub = new URL('public/', portal);
 
-const parts = ['style.css', 'asset-overrides.css', 'reference.css', 'inner.css', 'wiki.css', 'home.css', 'cms.css'].map(name => {
+const parts = ['style.css', 'asset-overrides.css', 'reference.css', 'inner.css', 'wiki.css', 'home.css', 'cms.css', 'ui.css'].map(name => {
   let css = readFileSync(new URL(name, pub), 'utf8');
   if (name === 'reference.css') css = css.replace(/^@import[^;]+;\s*/, '');
   return `/* ${name} */\n${css.trim()}\n`;

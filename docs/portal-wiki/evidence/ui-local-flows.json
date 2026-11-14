@@ -1,0 +1,75 @@
+{
+  "complete": true,
+  "origin": "http://127.0.0.1:8794",
+  "checks": [
+    "Skip link moves keyboard focus to content",
+    "Mobile menu Escape closes and restores focus",
+    "Menu closes when keyboard leaves header",
+    "Resize clears stale menu state",
+    "Collapsible mobile contents links to the requested section",
+    "Offline sign-in preserves input and offers a localized retry",
+    "Malformed server response has a localized error",
+    "Sign-in succeeds after retry",
+    "Late failure from an old article cannot interrupt the active editor",
+    "Filtering the list never hides a relevant current-draft save failure",
+    "Offline CMS save retains the draft and focuses its error",
+    "CMS save recovers after network retry",
+    "Hide action updates the visible public status",
+    "All ten school choices load visible artwork and update selection",
+    "News filter updates its active state and content",
+    "Offline sign-out remains retryable",
+    "Sign-out retry succeeds",
+    "Maximum-length username stays readable without pushing navigation offscreen"
+  ],
+  "zoom": [
+    {
+      "path": "/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/wiki/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/wiki/ban-do/140/duoc-vuong-coc/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/huong-dan/bat-dau-choi/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/dang-nhap/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/tai-khoan/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/admin/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    },
+    {
+      "path": "/admin/operations/",
+      "width": 640,
+      "dpr": 2,
+      "overflow": false
+    }
+  ],
+  "finishedAt": "2026-11-14T19:24:13.634Z"
+}

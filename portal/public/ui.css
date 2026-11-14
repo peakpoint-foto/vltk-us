@@ -1,0 +1,93 @@
+/* Portal refinements share the existing bronze, parchment and red seal palette. */
+body:has(.reference-home) .header :is(.brand,.account-link,nav a){min-height:44px;display:flex;align-items:center}
+body:has(.reference-home) .header nav{gap:14px;font-size:13px;letter-spacing:.025em}
+body:has(.reference-home) .header nav a{min-width:44px;justify-content:center;white-space:nowrap}
+body:has(.reference-home) .header .brand>span:last-child{display:block}
+body:has(.reference-home) .header .account-link{gap:8px}
+body:has(.reference-home) .header .account-link span{margin-left:0}
+body:has(.reference-home) .header .account-link .account-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skip{z-index:20;color:#211103;min-height:44px}
+main:focus{outline:none}
+footer>div:last-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+footer>div:last-child a{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
+body:has(.reference-home) :is(.header,footer) :focus-visible{outline:3px solid #fff0bd;outline-offset:3px}
+.reference-inner .page{font-size:16px;overflow-wrap:anywhere}
+.reference-inner .page :is(.account-grid,.editor-grid)>*,.reference-inner .page .two-fields>*{min-width:0}
+.reference-inner .page :is(input,textarea,select){max-width:100%}
+.reference-inner .page :is(input,textarea,select)::placeholder{color:#75603c;opacity:1}
+.reference-inner .page :is(.text-button,.pagination a,.admin-nav a){display:inline-flex;align-items:center;min-height:44px}
+.reference-inner .page .button-row{flex-wrap:wrap}
+.reference-inner .page .user-list>div{flex-wrap:wrap}
+.reference-inner .page label:has(>input[type=checkbox]){display:flex;align-items:center;gap:12px;min-height:44px}
+.reference-inner .page input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:#8b1e12}
+.reference-inner .page input[type=color]{min-height:44px;max-width:100px;padding:4px}
+.reference-inner .page input[type=file]{min-height:48px}
+.reference-inner .page .user-list button{min-height:44px;padding:8px 12px;font-size:15px}
+.reference-inner .page summary{min-height:44px;padding-block:10px;cursor:pointer}
+.reference-inner .page :is(.form-error,[data-cms-status]){scroll-margin-block:24px}
+.reference-inner .page .form-error:focus{outline:2px solid #8b1e12;outline-offset:4px}
+form[aria-busy=true] button[type=submit]{cursor:progress}
+.portal-v2 .news-row .tag{flex:0 0 70px;width:70px;white-space:nowrap;line-height:1.5}
+.portal-v2 .news-row strong{flex:1}
+.portal-v2 .portal-lookup input{font-size:16px}
+.portal-v2 .portal-paths>section>a,.portal-section-heading>a,.portal-school-note a{display:inline-flex;align-items:center;min-height:44px}
+.portal-section-heading>a{padding-bottom:0}
+.portal-news #news-status{color:#f0d7a1}
+.portal-paths>section>a,.portal-school-note a,.wiki-page>a,.wiki-start a{ text-decoration:underline;text-underline-offset:4px }
+.wiki-page .tag{color:#e1b66c;font-size:12px;line-height:1.5;letter-spacing:.04em}
+.reference-inner .page .play-button,.wiki-page .play-button{border-image:none!important;border:1px solid #a47b34!important;background:#712316!important;color:#fff0bd;min-height:48px;padding:12px 24px}
+.portal-hero-copy{max-width:100%}
+.portal-v2 h2{text-wrap:balance}
+.wiki-page .wiki-lead,.wiki-page .wiki-note{max-width:70ch}
+.wiki-article-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:40px;align-items:start}
+.wiki-article-body{min-width:0}
+.wiki-article-body>section{scroll-margin-top:24px}
+.wiki-article-body>section+section{margin-top:36px}
+.wiki-contents{grid-column:2;grid-row:1;position:sticky;top:24px;border-block:1px solid #825a2b;padding:8px 0}
+.wiki-contents summary{font-weight:700;min-height:44px;padding:8px;cursor:pointer}
+.wiki-contents nav{display:flex;flex-direction:column;padding:0 8px 8px}
+.wiki-contents a{display:flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5}
+.wiki-article-body{grid-column:1;grid-row:1}
+.wiki-page .wiki-facts dd{white-space:normal;overflow-wrap:anywhere;text-align:right;flex-shrink:0;max-width:55%}
+.wiki-page .wiki-facts dt{min-width:0}
+.wiki-page .wiki-verified{overflow-wrap:anywhere}
+.wiki-page .wiki-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wiki-page .wiki-cards p{font-size:15px}
+.reference-inner .page.cms-editor{max-width:1280px}
+.cms-editor .cms-posts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:16px 0}
+.cms-editor .cms-posts [data-cms-edit]{grid-column:1/-1;text-align:left;background:transparent;border:0;padding:0;color:#5b1a0e;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.cms-editor .cms-posts li>span{align-self:center;font-size:14px;color:#6b5636}
+.reference-inner .page :is(.cms-editor button,.cms-posts button){font:inherit}
+.reference-inner .page.cms-editor button,.reference-inner .page.admin form>button{border:1px solid #a47b34;border-radius:2px;background:#f1e2b6;color:#5b1a0e;min-height:44px;padding:10px 16px;font-weight:600}
+.reference-inner .page.cms-editor button:hover,.reference-inner .page.admin form>button:hover{background:#e7d39a;color:#5b1a0e}
+.reference-inner .page.cms-editor .button-row button[type=submit],.reference-inner .page.admin form>button{background:#712316;color:#fff0bd}
+.reference-inner .page.cms-editor .cms-posts [data-cms-edit]{background:transparent;border:0;padding:6px 0;color:#5b1a0e}
+.cms-editor .cms-posts [data-cms-edit]:hover{color:#8b1e12}
+.cms-editor details{border-block:1px solid #cdb273;margin-bottom:18px}
+.cms-editor .wiki-selection-hint{font-size:14px;color:#6b5636}
+.cms-editor button[aria-busy=true]{cursor:progress}
+.reference-inner .page.cms-editor [data-cms-error]:empty{padding:0;border:0}
+@media(max-width:1000px){
+  body:has(.reference-home) .header{gap:8px!important;--s:.34;min-height:52px}
+  body:has(.reference-home) .header .menu-toggle{display:flex;align-items:center;justify-content:center;margin-left:auto;min-width:44px!important;min-height:44px!important;padding:0;font-size:24px}
+  body:has(.reference-home) .header .account-link{min-width:0;max-width:150px}
+  body:has(.reference-home) .header nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:4px;padding:12px 16px;background:#211103;border:1px solid #a47b34;max-height:calc(100dvh - 100px);overflow-y:auto}
+  body:has(.reference-home) .header nav.open{display:flex}
+  body:has(.reference-home) .header nav a,body:has(.reference-home) .header nav a[aria-current]{color:#fff1cb;text-shadow:none;font-size:15px;justify-content:flex-start;padding:8px 12px}
+  body:has(.reference-home) .header nav a[aria-current]{color:#ffda83}
+  .reference-inner .page .editor-grid,.reference-inner .page .account-grid{grid-template-columns:1fr}
+  .wiki-article-layout{display:flex;flex-direction:column;gap:24px}
+  .wiki-contents{position:static;width:100%}
+  .wiki-article-body{width:100%}
+}
+@media(max-width:600px){
+  body:has(.reference-home) .header .account-link{max-width:100px}
+  .wiki-page .wiki-cards{grid-template-columns:1fr}
+  .wiki-page .wiki-facts dd{max-width:none;text-align:left}
+  .portal-v2 .news-row strong{flex-basis:100%}
+  .reference-inner .page .two-fields{grid-template-columns:1fr}
+  .reference-inner .page.cms-editor{padding:24px 18px}
+  .reference-inner .page.cms-editor .panel{padding:20px 16px}
+  footer>div:last-child{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

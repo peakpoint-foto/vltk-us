@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {readFileSync,writeFileSync} from 'node:fs';import {resolve} from 'node:path';import {createHash} from 'node:crypto';
 const origin=process.env.PORTAL_SMOKE_ORIGIN,stage=origin==='https://vltk-web-portal-staging.khoa-vnd92.workers.dev';if(!stage&&origin!=='https://vltk-web.khoa-vnd92.workers.dev')throw new Error('Unexpected target');
-const phase=process.env.PORTAL_SMOKE_PHASE||'security';if(!['security','cache','seo'].includes(phase))throw Error('Unexpected smoke phase');
+const phase=process.env.PORTAL_SMOKE_PHASE||'security';if(!['security','cache','seo','ui'].includes(phase))throw Error('Unexpected smoke phase');
 const release=readFileSync('backups/portal-wiki/latest-release.txt','utf8').trim(),checks=[];
 async function get(path,options={}){let error;for(let i=0;i<3;i++)try{return await fetch(origin+path,{...options,signal:AbortSignal.timeout(15000)});}catch(e){error=e;}throw error;}
 async function status(path,expected){const r=await get(path,{redirect:'manual'});assert.equal(r.status,expected,path);checks.push({path,status:r.status});return r;}
