@@ -1,0 +1,9 @@
+PASS binary32 ratio and original x87 precision are preserved before truncating int conversion
+PASS all original rounding directions are explicit and masked integer overflow stays native
+PASS team EXP chooses nearest eligible recipient and preserves captain/member tie order
+PASS solo EXP proximity is distinct from solo loot weights and includes exact boundary
+PASS repeated recipient remains separate ordered AddExp calls and preserves source arguments
+PASS nonpositive maximum HP skips calls and eligible nonpositive contributions do not win ownership
+PASS equal positive contributions keep the earlier eligible owner rather than the last call
+PASS unknown runtime profile malformed source inputs and missing snapshots cannot invent EXP
+8 native EXP checks passed; 0 failed

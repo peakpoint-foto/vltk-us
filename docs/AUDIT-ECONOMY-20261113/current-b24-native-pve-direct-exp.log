@@ -1,0 +1,11 @@
+test_engine_and_output_guards (__main__.NativeDirectExpTests.test_engine_and_output_guards) ... ok
+test_js_matches_independent_word_carry_borrow_oracle (__main__.NativeDirectExpTests.test_js_matches_independent_word_carry_borrow_oracle) ... ok
+test_pinned_source_and_signed64_fields (__main__.NativeDirectExpTests.test_pinned_source_and_signed64_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.117s
+
+OK
+{"sha256": "630d86a5ce7e548cedf381e17ef8b18ffd8bcce78b31793c83775a6b8af410b3", "check": false}
+{"sha256": "630d86a5ce7e548cedf381e17ef8b18ffd8bcce78b31793c83775a6b8af410b3", "check": true}
+{"independentDirectExpWordOracleCases": 22000}

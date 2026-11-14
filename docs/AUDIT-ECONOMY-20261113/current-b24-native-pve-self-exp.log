@@ -1,0 +1,15 @@
+test_bot_time_treatment_and_draw_order_oracle (__main__.NativeSelfExpTests.test_bot_time_treatment_and_draw_order_oracle) ... ok
+test_engine_and_output_guards (__main__.NativeSelfExpTests.test_engine_and_output_guards) ... ok
+test_integer_level_skill_and_enhance_oracle (__main__.NativeSelfExpTests.test_integer_level_skill_and_enhance_oracle) ... ok
+test_partner_fraction_oracle_all_x87_profiles (__main__.NativeSelfExpTests.test_partner_fraction_oracle_all_x87_profiles) ... ok
+test_source_pins_fields_and_actual_binary64_constants (__main__.NativeSelfExpTests.test_source_pins_fields_and_actual_binary64_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.973s
+
+OK
+{"independentExpTreatmentCases": 5000}
+{"sha256": "59cb90d6163882aa4df86f797e2fc6aa424b3a96c3b07e37ebe18c80864a9e69", "check": false}
+{"sha256": "59cb90d6163882aa4df86f797e2fc6aa424b3a96c3b07e37ebe18c80864a9e69", "check": true}
+{"independentSelfIntegerCases": 16000}
+{"independentPartnerX87Cases": 15000}

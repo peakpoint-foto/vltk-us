@@ -35,7 +35,8 @@ export function* nativeLevelUpFlow(input,bUp,table){
  return yield* nativeLevelUpSteps(structuredClone(input),bUp,table);
 }
 // Requires an exclusively owned transaction draft; cloned API remains above.
-export function* nativeLevelUpSteps(state,bUp,table){
+export function* nativeLevelUpSteps(state,bUp,table,teamField='teamEnabled'){
+ if(teamField!=='teamEnabled'&&teamField!=='teamFlag')throw new TypeError('Explicit native team flag field is required');
  bUp=int32(bUp);
  int64(state.experience);state.experience=0n;
  const level=int32(state.level);
@@ -66,7 +67,7 @@ export function* nativeLevelUpSteps(state,bUp,table){
  state.stamina=int32(state.staminaMax);
  state.mana=Math.max(...array(state.manaMax,2));
  yield {kind:'syncLevel',state};
- if(int32(state.teamEnabled)!==0)yield {kind:'teamLevel',level:int32(state.level),state};
+ if(int32(state[teamField])!==0)yield {kind:'teamLevel',level:int32(state.level),state};
  if(int32(state.tongEnabled)!==0)yield {kind:'tongLevel',level:int32(state.level),state};
  if(bUp!==0)yield {kind:'levelScript',path:'\\script\\global\\server_playerlevelup.lua',entry:'main',level:int32(state.level),state};
  if(byte(state.rebirth)!==0)yield {kind:'passiveTransLife',state};

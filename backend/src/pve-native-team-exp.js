@@ -42,7 +42,11 @@ const indexRows=(getRows,max,key)=>{
 };
 export function* nativeTeamExpFlow(input,receiverId,experience,targetLevel,attacker,table){
  experience=int32(experience);
- const state=structuredClone(input);
+ return yield* nativeTeamExpSteps(structuredClone(input),receiverId,experience,targetLevel,attacker,table);
+}
+// Exclusive owned scene draft; original cloned API remains above.
+export function* nativeTeamExpSteps(state,receiverId,experience,targetLevel,attacker,table){
+ experience=int32(experience);
  if(experience<0)return state;
  receiverId=playerIndex(receiverId);targetLevel=int32(targetLevel);attacker=int32(attacker);
  if(attacker<0||attacker>1199)throw new RangeError('Native attacker player index is required');

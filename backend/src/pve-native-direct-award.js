@@ -14,27 +14,28 @@ function dataGraph(root){
  }
 }
 const copy=state=>{dataGraph(state);return structuredClone(state);};
-function validate(state){
+function validate(state,teamField='teamEnabled'){
+ if(teamField!=='teamEnabled'&&teamField!=='teamFlag')throw new TypeError('Explicit native team flag field is required');
  dataGraph(state);
  const id=int32(own(state,'id')),npc=int32(own(state,'npcIndex'));if(id<1||id>1199||npc<1)throw new RangeError('Owned native player/NPC identity is required');
  for(const key of ['experience','nextLevelExp'])int64(own(state,key));
- for(const key of ['level','attributePoints','skillPoints','rebirth','series','sex','baseLife','baseMana','baseStamina','staminaMax','staminaSitAdd','staminaSitRate','rebirthResistanceFloor','camp','life','mana','stamina','teamEnabled','tongEnabled'])int32(own(state,key));
+ for(const key of ['level','attributePoints','skillPoints','rebirth','series','sex','baseLife','baseMana','baseStamina','staminaMax','staminaSitAdd','staminaSitRate','rebirthResistanceFloor','camp','life','mana','stamina',teamField,'tongEnabled'])int32(own(state,key));
  if(state.rebirth<0||state.rebirth>255)throw new RangeError('Native rebirth byte is required');
  for(const [key,size] of [['lifeMax',2],['manaMax',2],['resistance',5],['resistanceBaseline',5],['resistanceMax',5],['currentResistanceMax',5]]){const values=own(state,key);if(!Array.isArray(values)||values.length!==size)throw new RangeError('Native direct award word array is required');for(let i=0;i<size;i++)int32(own(values,String(i)));}
  return {id,npc};
 }
-export {validate as validateNativeDirectAwardState};
-function binding(state){
- const expected=validate(state);
- return(value=state)=>{const actual=validate(value);if(actual.id!==expected.id||actual.npc!==expected.npc)throw new TypeError('Replaced owned direct award player or NPC');};
+export {validate as validateNativeDirectAwardState,dataGraph as assertNativeDraftData};
+function binding(state,teamField='teamEnabled'){
+ const expected=validate(state,teamField);
+ return(value=state)=>{const actual=validate(value,teamField);if(actual.id!==expected.id||actual.npc!==expected.npc)throw new TypeError('Replaced owned direct award player or NPC');};
 }
 // Mutable Steps are for exclusive, uncommitted drafts used by native orchestration.
-export function* nativeDirectAwardSteps(state,delta,table){
- const stable=binding(state),transition=nativeDirectExpTransition(state,delta);
+export function* nativeDirectAwardSteps(state,delta,table,teamField='teamEnabled'){
+ const stable=binding(state,teamField),transition=nativeDirectExpTransition(state,delta);
  const finish=()=>({state,ignored:transition.ignored,levelUp:transition.levelUp,synced:transition.sync});
  if(transition.ignored)return finish();state.experience=transition.experience;
  if(transition.levelUp){
-  const inner=nativeLevelUpSteps(state,1,table);
+  const inner=nativeLevelUpSteps(state,1,table,teamField);
   try{for(;;){const next=inner.next();if(next.done){if(next.value!==state)throw new TypeError('Level flow must retain owned draft');break;}yield next.value;stable();}}finally{inner.return();}
  }else{yield{kind:'experienceSync',opcode:198,length:9,experience:state.experience,state};stable();}
  stable();return finish();

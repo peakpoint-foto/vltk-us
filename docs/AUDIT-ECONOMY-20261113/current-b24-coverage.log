@@ -1,0 +1,33 @@
+PASS captain self then live leadership then member self complete on one scene
+PASS all recipients and script RNG use one global seed in native sequence
+PASS level up reads canonical live teamFlag from same field as AddExp
+PASS leadership gate reads current actor action after captain script
+PASS captain and member changes reread live roles without deduplicating native repeated calls
+PASS native negative solo zero and single eligible paths retain original receiver
+PASS failure at every positive scene callback preserves all players and global assets
+PASS late member callback cannot corrupt earlier actor words or leadership
+PASS foreign owner and NPC identities must use canonical scene objects
+PASS missing handlers registry edits budget and detached references cannot publish partial world
+PASS manual scene ACK requires same scoped operation and immutable scene root args
+PASS mutable inline actor storage cannot alias another actor or another slot
+12 native team award checks passed; 0 failed
+✔ backend\test\pve-native-team-award.mjs (7065.4421ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7071.5039
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------------------
+ℹ file                       | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------------------
+ℹ backend                    |        |          |         | 
+ℹ  src                       |        |          |         | 
+ℹ   pve-native-team-award.js | 100.00 |    83.13 |  100.00 | 
+ℹ ---------------------------------------------------------------------------
+ℹ all files                  | 100.00 |    83.13 |  100.00 | 
+ℹ ---------------------------------------------------------------------------
+ℹ end of coverage report

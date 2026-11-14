@@ -16,13 +16,17 @@ export function nativeLeadLevel(table,experience,currentLevel=0){
  return 100;
 }
 export function* nativeLeadExpFlow(input,experience,table){
- experience=int32(experience);const state=structuredClone(input),level=uint32(state.level);
+ experience=int32(experience);return yield* nativeLeadExpSteps(structuredClone(input),experience,table);
+}
+// Leadership fields and actor action may be distinct views of one owned graph.
+export function* nativeLeadExpSteps(state,experience,table,actor=state){
+ experience=int32(experience);const level=uint32(state.level);
  if(level>99)return state;
- const action=int32(state.action);if(action===10||action===21||experience<=0)return state;
+ const action=int32(actor.action);if(action===10||action===21||experience<=0)return state;
  state.experience=(uint32(state.experience)+experience)>>>0;
  if(state.experience>=nativeLeadLevelExp(table,level))state.level=nativeLeadLevel(table,state.experience,level);
  yield {kind:'leadSync',opcode:127,experience:state.experience,state};
- uint32(state.experience);uint32(state.level);int32(state.action);
+ uint32(state.experience);uint32(state.level);int32(actor.action);
  return state;
 }
 export function nativeSkillExpDay(clock){

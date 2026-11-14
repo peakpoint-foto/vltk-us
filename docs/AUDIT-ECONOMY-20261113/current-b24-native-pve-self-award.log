@@ -1,0 +1,8 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 11.537s
+
+OK
+{"completeSelfAwardCases":1200}
+{"sha256": "fa8123a9ae556c0acb6c8462a71434f2d12c652662fd6387b618b511c1fb3399", "check": false}
+{"sha256": "fa8123a9ae556c0acb6c8462a71434f2d12c652662fd6387b618b511c1fb3399", "check": true}
