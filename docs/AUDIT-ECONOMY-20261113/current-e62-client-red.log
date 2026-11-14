@@ -1,0 +1,104 @@
+FAIL trade response ignores changed hero AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   },
++   msg: 'old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:713
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL trade error ignores changed hero AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:777
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL trade response ignores changed world AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   },
++   msg: 'old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:713
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL trade error ignores changed world AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:777
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL trade response ignores changed slot AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   },
++   msg: 'old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:713
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL trade error ignores changed slot AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:777
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:8:86
+FAIL old invitation answer cannot dispatch after hero changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:590
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:44
+FAIL old invitation answer cannot dispatch after world changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:590
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:44
+FAIL old invitation answer cannot dispatch after slot changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:590
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:44
+evalmachine.<anonymous>:9
+  // gửi danh sách món mình đặt; máy chủ không nhận (món đã bán / đã khóa…) -> lấy lại theo máy chủ};globalThis.TradeWindow=TradeWindow;
+                                                                                                                                        
+
+SyntaxError: Unexpected end of input
+    at new Script (node:vm:117:7)
+    at createScript (node:vm:269:10)
+    at Object.runInContext (node:vm:300:10)
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:10:146
+
+Node.js v25.9.0
