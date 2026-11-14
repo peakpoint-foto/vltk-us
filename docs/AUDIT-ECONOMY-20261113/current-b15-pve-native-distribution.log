@@ -1,0 +1,9 @@
+PASS team bonus weights retain truncation and native total counters
+PASS distance boundary and absent owner bonus are not redistributed
+PASS multiple contributor slots merge current team weights without mutating snapshots
+PASS native empty group team0 lookup remains ordered when earlier slot is empty
+PASS solo groups retain one owner and native signed multiplication overflow
+PASS zero bonus owner uses direct division while teammates retain native overflow path
+PASS solo loot weights have no proximity filter while an absent owner cannot receive a100percent team bonus
+PASS missing or malformed owned snapshots cannot silently allocate a different recipient
+8 native distribution checks passed; 0 failed
