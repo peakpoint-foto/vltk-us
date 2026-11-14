@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -62,6 +63,34 @@ class NativeResistanceTests(unittest.TestCase):
             self.assertEqual(output.read_text(encoding='utf-8'), '{}')
         finally:
             output.unlink()
+
+    def test_changed_function_and_dispatch_rejected_even_when_hash_check_is_mocked(self):
+        from elftools.elf.elffile import ELFFile
+        module = api()
+        with ENGINE.open('rb') as stream:
+            elf = ELFFile(stream)
+            positions = []
+            for address in (0x8090320, 0x824E958):
+                section = next(section for section in elf.iter_sections() if section['sh_addr'] <= address < section['sh_addr'] + section['sh_size'])
+                positions.append(section['sh_offset'] + address - section['sh_addr'])
+        with tempfile.NamedTemporaryFile(dir=ROOT / 'backend/test', prefix='resistance-engine-', suffix='.elf', delete=False) as stream:
+            changed = Path(stream.name)
+        try:
+            shutil.copyfile(ENGINE, changed)
+            for offset, message in zip(positions, ['Changed native resistance function', 'Changed native resistance dispatch']):
+                with changed.open('r+b') as stream:
+                    stream.seek(offset)
+                    original = stream.read(1)
+                    stream.seek(offset)
+                    stream.write(bytes([original[0] ^ 1]))
+                with patch.object(module, 'hash_file', return_value=module.ENGINE_SHA):
+                    with self.assertRaisesRegex(ValueError, message):
+                        module.extract(changed)
+                with changed.open('r+b') as stream:
+                    stream.seek(offset)
+                    stream.write(original)
+        finally:
+            changed.unlink()
 
     def test_js_matches_independent_integer_oracle(self):
         wrap = lambda value: ctypes.c_int32(value).value

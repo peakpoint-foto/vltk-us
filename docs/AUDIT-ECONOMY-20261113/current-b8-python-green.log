@@ -1,0 +1,13 @@
+test_changed_function_and_dispatch_rejected_even_when_hash_check_is_mocked (__main__.NativeResistanceTests.test_changed_function_and_dispatch_rejected_even_when_hash_check_is_mocked) ... ok
+test_js_matches_independent_integer_oracle (__main__.NativeResistanceTests.test_js_matches_independent_integer_oracle) ... ok
+test_output_guard_and_stale_evidence (__main__.NativeResistanceTests.test_output_guard_and_stale_evidence) ... ok
+test_pinned_functions_dispatch_dwarf_and_anti_layout (__main__.NativeResistanceTests.test_pinned_functions_dispatch_dwarf_and_anti_layout) ... ok
+test_unknown_engine_or_changed_during_extraction_fails (__main__.NativeResistanceTests.test_unknown_engine_or_changed_during_extraction_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.369s
+
+OK
+{"independentResistanceOracleCases": 10256}
+{"sha256": "99683a0b823ef6e82c8699bf280958ee114cb1022668f473292a3ad505aa1213", "check": false}
+{"sha256": "99683a0b823ef6e82c8699bf280958ee114cb1022668f473292a3ad505aa1213", "check": true}
