@@ -1,0 +1,5 @@
+PASS bodyless DELETE nv/0 has appropriate content type
+PASS bodyless POST dang-xuat has appropriate content type
+PASS bodyless PUT fixture has appropriate content type
+PASS bodyless GET toi has appropriate content type
+4 empty write protocol checks passed; 0 failed

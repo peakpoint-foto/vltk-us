@@ -1,0 +1,410 @@
+
+PASS legacy item offer preserves actual safe UID above uint32 instead of aliased rare item
+PASS absent high UID never places aliased rare equipment in escrow
+PASS invalid trade slots never alias another character
+PASS legacy offer cannot switch to replacement item during same CID retry
+PASS legacy offer preserves unrelated concurrent gold during retry
+PASS grid offer cannot switch to replacement item during same CID retry
+PASS grid offer preserves unrelated concurrent gold during retry
+PASS toggle cannot mutate replacement requester CID/version0
+PASS toggle cannot mutate replacement requester CID/version5
+PASS invite cannot mutate replacement requester CID/version0
+PASS invite cannot mutate replacement requester CID/version5
+PASS fund cannot mutate replacement requester CID/version0
+PASS fund cannot mutate replacement requester CID/version5
+PASS offer cannot mutate replacement requester CID/version0
+PASS offer cannot mutate replacement requester CID/version5
+PASS lock cannot mutate replacement requester CID/version0
+PASS lock cannot mutate replacement requester CID/version5
+PASS cancel cannot overwrite replacement refund recipient CID/version0
+PASS cancel cannot overwrite replacement refund recipient CID/version5
+PASS settlement persistence failure preserves both owners and escrow
+PASS settlement cannot overwrite replacement peer CID/version0
+PASS settlement cannot overwrite replacement peer CID/version5
+PASS missing final recipient retains escrow and does not credit the other owner
+23 trade identity checks passed; 0 failed
+PASS trade response ignores changed hero
+PASS trade error ignores changed hero
+PASS trade response ignores changed world
+PASS trade error ignores changed world
+PASS trade response ignores changed slot
+PASS trade error ignores changed slot
+PASS old invitation answer cannot dispatch after hero changes
+PASS old invitation answer cannot dispatch after world changes
+PASS old invitation answer cannot dispatch after slot changes
+PASS stale trade frame cannot dispatch after hero changes
+PASS queued trade action cannot dispatch after hero changes
+PASS late trade action cannot repaint after hero changes
+PASS old close callback cannot cancel for another hero
+PASS stale trade frame cannot dispatch after world changes
+PASS queued trade action cannot dispatch after world changes
+PASS late trade action cannot repaint after world changes
+PASS old close callback cannot cancel for another world
+PASS stale trade frame cannot dispatch after slot changes
+PASS queued trade action cannot dispatch after slot changes
+PASS late trade action cannot repaint after slot changes
+PASS old close callback cannot cancel for another slot
+PASS current trade action preserves viewed revision and clears busy state
+22 trade client owner checks passed; 0 failed
+PASS bodyless DELETE nv/0 has appropriate content type
+PASS bodyless POST dang-xuat has appropriate content type
+PASS bodyless PUT fixture has appropriate content type
+PASS bodyless GET toi has appropriate content type
+4 empty write protocol checks passed; 0 failed
+PASS read menu issues signed operation for canonical CID
+PASS replaying committed listing does not consume a second unit
+PASS unsigned asset mutation is rejected without consumption
+PASS changed intent cannot reuse committed operation
+PASS two simultaneous copies commit one listing and share acknowledgement
+PASS quote cannot mutate replacement CID at the same slot
+PASS stale quote cannot sell a different item reusing selected UID
+PASS failed escrow INSERT rolls back both receipt and removed unit
+PASS retired receipt cannot reopen original listing intent
+PASS old reprice receipt returns current state without reverting later price
+PASS withdrawal replay acknowledges committed result without returning another unit
+PASS purchase receipt replay preserves both owners balances and exact output
+PASS replay cannot return stale ACK and hero after CID changes while building view
+PASS same CID view conflict re-reads canonical hero without another listing
+14 market replay checks passed; 0 failed
+PASS lost committed listing ACK retains exact intent; a new client read recovers once
+PASS network failure before commit recovers selected unit after client recreation
+PASS repeated same logical action while pending returns receipt rather than listing again
+PASS a fresh explicit selection after ACK can intentionally list another unit
+PASS unwritable pending storage cannot consume assets
+PASS refreshing quote does not silently select a reused bag UID
+PASS incorrect acknowledgement keeps intent for later reconciliation
+PASS native mode retains direct UID contract without web selection or quotes
+8 market outbox checks passed; 0 failed
+PASS market response ignores changed hero
+PASS market error ignores changed hero
+PASS market response ignores changed world
+PASS market error ignores changed world
+PASS market response ignores changed slot
+PASS market error ignores changed slot
+6 market controller owner checks passed; 0 failed
+PASS dinhGia rejects replacement CID/version0
+PASS dinhGia rejects replacement CID/version5
+PASS thuHoi rejects replacement CID/version0
+PASS thuHoi rejects replacement CID/version5
+PASS mua rejects replacement CID/version0
+PASS mua rejects replacement CID/version5
+PASS listing retry cannot sell a replacement item with the same local UID
+PASS listing retry rejects changed stack count rather than another selection
+PASS same CID retry preserves concurrent gold and selected equipment
+PASS listing and withdrawing preserve all attributes and allocate fresh local UID
+PASS purchase transfers attributes and conserves seller gold plus configured tax
+PASS listing storage failure preserves original bag
+PASS withdrawal character failure preserves escrow listing
+PASS seller credit failure rolls back buyer debit, item and listing deletion
+PASS concurrent purchases settle exactly once
+PASS listing permits placement-only movement during retry
+PASS seller disappears before commit: buyer debit and listing removal roll back
+PASS full buyer bag preserves money and seller listing
+PASS concurrent withdrawal returns one escrowed item
+PASS high UID selects actual potion instead of aliased rare equipment
+PASS absent high UID cannot alias an existing rare item
+PASS mua preserves full safe integer listing ID
+PASS thuHoi preserves full safe integer listing ID
+PASS mua absent high listing ID never aliases low listing
+PASS thuHoi absent high listing ID never aliases low listing
+PASS malformed market numbers never select, price or consume a different asset
+PASS kbh item cannot bypass existing no-trade policy through listing API
+PASS het item cannot bypass existing no-trade policy through listing API
+PASS legacy listing of kbh item cannot transfer it to a different owner
+PASS legacy listing of het item cannot transfer it to a different owner
+PASS restricted legacy listing remains withdrawable by its owner
+PASS mua malformed listing IDs never modify escrow
+PASS thuHoi malformed listing IDs never modify escrow
+33 market ownership checks passed; 0 failed
+PASS market board provides full item, tax total and unambiguous listing and seller identities
+PASS own stall view uses server escrow with distinct display identities and valid grid positions
+PASS seller view contains complete escrow records and tax total
+PASS production ChoTroi purchase sends selected listing id and displayed total to real handler
+PASS production ChoTroi withdrawal sends selected listing id despite reused bag UID
+PASS changed displayed price cannot charge buyer a different total
+PASS owner reprices escrow item without selecting a same UID bag item
+PASS stale reprice and another owner cannot change listing
+PASS reprice persistence failure rolls back character version and escrow price
+PASS reprice cannot mutate replacement CID/version0
+PASS reprice cannot mutate replacement CID/version5
+PASS concurrent price change invalidates previously displayed purchase total
+PASS mutation view carries committed character revision rather than prior revision
+PASS native shaped purchase retains UID and stall key without web listing ID
+PASS native shaped withdrawal retains item UID without web listing ID
+15 market client contract checks passed; 0 failed
+PASS online rejects replacement CID with same version
+PASS online rejects replacement CID with different version
+PASS login rejects replacement CID with same version
+PASS login rejects replacement CID with different version
+PASS paid reset rejects replacement CID with same version
+PASS paid reset rejects replacement CID with different version
+PASS same CID conflict preserves concurrent assets and grants online EXP once
+PASS concurrent daily claims credit only once
+PASS marker storage failure rolls back login currency
+PASS paid reset debits once and keeps todays claim marker
+PASS same CID retry preserves concurrent gold while granting login currency
+PASS paid reset marker failure rolls back fee and progression
+PASS online storage failure preserves accumulated seconds and EXP
+PASS concurrent online claims cannot spend the same accumulated hour twice
+14 reward owner checks passed; 0 failed
+PASS confirmation without both locks preserves escrow
+PASS trade preserves attributes and receiver-local ID uniqueness
+PASS full receiver retains escrow and gold, cancellation returns exact item
+PASS missing refund character cannot destroy escrow
+PASS offer change clears both locks and confirmations
+PASS unlock honors client on=0 and clears confirmations
+PASS fractional item counts and nonfinite money are rejected
+PASS escrow refunds original slot and rejects funding from a different slot
+PASS DELETE character with active escrow is blocked atomically
+PASS concurrent invitations share at most one account trade
+PASS stale confirmation after an offer changes is rejected
+PASS old cancel cannot cancel a replacement trade
+PASS withdrawing confirmation invalidates replayed positive consent
+13 trade checks passed; 0 failed
+PASS client sends the viewed trade ID/revision, preserves rejected snapshots, refreshes explicitly, clears completed state
+PASS two-player UI contract: toggle, invite, accept, stage, view, reject duplicates, withdraw, money, lock, confirm, settle
+PASS Phu Quy stats failure rolls back charged gold
+PASS Phu Quy concurrent paid turns preserve every debit and counter
+PASS Viem De history failure rolls back reward and active entry
+PASS Viem De room communication failure retains unclaimed entry
+PASS Viem De missing room cannot silently forfeit reward
+PASS Viem De repeated entry cannot reset an active run
+PASS Viem De simultaneous exit settles once
+PASS malformed room result never closes or credits an entry
+PASS in-flight paid turn cannot overwrite a replacement character, including retry
+PASS new Viem De run cannot collect completed old room before admission
+PASS teammate can claim old completed room after another member starts the next
+PASS exit retry cannot silently settle a replacement run on the same character
+PASS reconnect resumes the same unfinished room after its last player left
+PASS old completed room cleanup cannot remove a newer room with the same key
+PASS runtime activity schema creates declared tables without SQL healing
+PASS upgrade rejects duplicate legacy statistics without deleting evidence
+16 activity checks passed; 0 failed
+PASS Kim Hoang fragments split at99 and conserve all108 fragments
+PASS Kim Hoang fragments cannot inherit owned metadata
+PASS unplaceable old item prevents dismantling from consuming gold equipment
+PASS dismantling into coins preserves native10 output and consumes one item
+PASS jewelry upgrade preserves exact native ingredients and complete gold attributes
+PASS Can Khon ring craft consumes two different native level10 jewelry pieces
+PASS Vo Song craft consumes exact10/5/1 native materials and one Can Khon
+PASS Sat Thu full bag cannot consume completed task or increment activity
+PASS Sat Thu reward keeps complete rolled equipment and atomically consumes task
+PASS Sat Thu plain reward never inherits same-key owned metadata
+PASS Kim dismantle pins CID with matching version
+PASS Kim dismantle pins CID across retry
+PASS Kim dismantle write failure preserves all assets and task flags
+PASS Kim upgrade pins CID with matching version
+PASS Kim upgrade pins CID across retry
+PASS Kim upgrade write failure preserves all assets and task flags
+PASS Sat Thu claim pins CID with matching version
+PASS Sat Thu claim pins CID across retry
+PASS Sat Thu claim write failure preserves all assets and task flags
+PASS Sat Thu cancel pins CID with matching version
+PASS Sat Thu cancel pins CID across retry
+PASS Sat Thu cancel write failure preserves all assets and task flags
+PASS Sat Thu accept pins CID with matching version
+PASS Sat Thu accept pins CID across retry
+PASS Sat Thu accept write failure preserves all assets and task flags
+PASS Sat Thu nhan cannot mutate a different task after CAS conflict
+PASS Sat Thu huy cannot mutate a different task after CAS conflict
+PASS concurrent Sat Thu submissions complete the task only once
+PASS concurrent dismantling consumes one input and grants exactly10 fragments
+PASS slots and item UIDs reject fractions and32bit aliases without writes
+PASS safe item UID above32bits selects exact owned item without truncation
+PASS competing upgrades cannot upgrade a reused output UID a second time during retry
+PASS Kim nang cannot consume changed item metadata at same UID after CAS conflict
+PASS Kim phantach cannot consume changed item metadata at same UID after CAS conflict
+PASS craft UID fractions and aliases cannot consume selected inputs
+PASS lost upgrade response cannot upgrade the committed output again in a new request
+PASS lost task completion response cannot accept a new task on replay
+PASS delayed cancel cannot cancel a subsequently accepted task
+38 remaining NPC checks passed; 0 failed
+PASS receiver cannot add to a matching stack while another owned item has no cell
+PASS event bulk purchase splits 999 items and charges exact gold
+PASS event bulk purchase cannot buy 100 items into one remaining cell
+PASS event existing stack at 98 cannot hide overflow in a full bag
+PASS event grant never inherits metadata from same-key owned item
+PASS event cooking produces 100 drinks without overstack or ingredient loss
+PASS event cooking full bag rejects without consuming ingredients
+PASS Tin Su purchase cannot overstack or spend points with full bag
+PASS Ban Co crafting cannot append an item outside grid
+PASS Ban Co crafting uses freed material cells and exact quantities
+PASS Huyen Tinh output reserves all stacks before consuming input
+PASS Huyen Tinh 500 successes split output and conserve 1000 inputs
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+PASS level80 reward reserves all distinct rewards before setting claim bit
+PASS level reward splits existing 98-stack and never claims twice
+PASS gold NPC exchanges 120 speakers for two correctly placed stacks
+PASS gold NPC failed point exchange preserves points and stacks
+PASS event cannot overwrite replacement character with matching version
+PASS event cannot overwrite replacement character after CAS retry
+PASS event storage failure cannot persist payment, materials or claim flag
+PASS Tin Su cannot overwrite replacement character with matching version
+PASS Tin Su cannot overwrite replacement character after CAS retry
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+PASS Huyen Tinh cannot overwrite replacement character with matching version
+PASS Huyen Tinh cannot overwrite replacement character after CAS retry
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+PASS gold cannot overwrite replacement character with matching version
+PASS gold cannot overwrite replacement character after CAS retry
+PASS gold storage failure cannot persist payment, materials or claim flag
+PASS level reward cannot overwrite replacement character with matching version
+PASS level reward cannot overwrite replacement character after CAS retry
+PASS level reward storage failure cannot persist payment, materials or claim flag
+PASS simultaneous event replay pays once and fresh quote permits another purchase
+PASS simultaneous level rewards grant exactly once with the claim bit
+PASS numeric requests reject fractions, overflow and invalid slot without writes
+35 NPC asset checks passed; 0 failed
+PASS fractional purchase is rejected without fractional money or items
+PASS TK purchase cannot add quantity to an unrelated item with the same local UID
+PASS sorting cannot launder bound or expiring items into another stack
+PASS sorting legacy numeric-string quantities does not multiply items
+PASS split preserves every restriction, expiry and custom charge attribute
+PASS failed item credit rolls back separately stored TK points
+PASS failed TK point debit cannot publish a credited item
+PASS concurrent replay charges once; a fresh intentional exchange charges again
+PASS local UID1427 cannot turn unrelated equipment into a partner-bag command
+PASS native partner-bag command unlocks permanently once and preserves the second command
+PASS unsupported item use fails without silently consuming a valuable item
+PASS KTC purchase preserves existing metadata and receives a separate normal stack
+PASS full bag and full99 stack cannot charge money for an unplaceable purchase
+PASS last free stack unit fits a full bag without creating overflow
+PASS automatic town purchase never charges for a full bag
+PASS sort rejects invalid persisted quantities without deleting other items
+PASS sort conserves legacy oversized stacks for later reconciliation
+PASS craft consumes materials across legal stacks and receives 99 plus 1
+PASS capacity rejection rolls back craft material removal
+PASS conditional TK debit racing another spender rolls back item credit
+PASS concurrent command activation consumes exactly one
+PASS activation persistence failure preserves command and locked bag
+PASS permanent bag remains accessible after legacy expiry and preserves item metadata
+PASS client save cannot forge or erase permanent partner-bag authorization
+PASS item purchase cannot apply stale request to a replacement character
+PASS NPC exchange cannot apply stale request to a replacement character
+26 inventory conservation checks passed; 0 failed
+PASS failed character credit does not consume room reward
+PASS published reward survives a fresh room after credit failure
+PASS replayed source receipt never awards twice
+PASS failed publication retains source queue for retry
+PASS claim marker failure rolls back character credit
+PASS a different character slot cannot take the reward
+PASS concurrent polls claim one reward exactly once
+PASS transient room numbers without durable receipt cannot grant EXP
+PASS replacement character cannot inherit published old receipts
+PASS normal character deletion is blocked while a receipt is pending
+PASS second slot cannot take over same-account combat contribution
+PASS hedgehog receipt preserves counters needed by client
+PASS unpublished stale incarnation is quarantined without blocking new character
+PASS legacy aggregate is retained for reconciliation when a new grant arrives
+14 room reward checks passed; 0 failed
+PASS intent is saved before sending and cleared only for matching ACK
+PASS npc-kim-hoang recovers committed lost ACK on reload before opening menu
+PASS sat-thu recovers committed lost ACK on reload before opening menu
+PASS npc-tay-luyen recovers committed lost ACK on reload before opening menu
+PASS retry of same intent drains pending operation once
+PASS foreign ACK retains pending intent
+PASS quota failure prevents sending or consuming any input
+PASS another account never drains prior account intent
+PASS account switch on the same Net before queue execution cannot send
+PASS account switch preserves an existing pending intent before queued recovery
+PASS foreign account rejection during an in-flight request cannot clear old intent
+PASS native gateway request preserves its existing packet
+PASS gold tien-dong recovers lost ACK before menu without another debit
+PASS gold vo-danh recovers lost ACK before menu without another debit
+PASS gold truyen-thuyet recovers lost ACK before menu without another debit
+PASS gold vo-song recovers lost ACK before menu without another debit
+PASS goods thao-duoc drains exact pending packet before menu
+PASS goods tuy-tien drains exact pending packet before menu
+PASS goods duoc-su drains exact pending packet before menu
+PASS goods nong-dan drains exact pending packet before menu
+PASS crystal crafting recovers exact packet after lost ACK
+PASS event purchase recovers exact pending packet before next menu
+PASS Tin Su mua recovers exact pending operation
+PASS Tin Su doi-vat recovers exact pending operation
+PASS Tin Su ban-co recovers exact pending operation
+PASS unknown Cong Trang NPC preserves its request contract
+PASS Cot Co bat-dau recovers exact pending step
+PASS Cot Co tra-loi recovers exact pending step
+PASS Cot Co bo-do recovers exact pending step
+PASS Cot Co nhan-moc recovers exact pending step
+PASS native Cot Co keeps packet without outbox or quote
+31 NPC durable intent checks passed
+PASS kimHoangLam ignores response after hero changes
+PASS kimHoangLam ignores response after world changes
+PASS kimHoangLam ignores response after slot changes
+PASS satThu ignores response after hero changes
+PASS satThu ignores response after world changes
+PASS satThu ignores response after slot changes
+PASS old upgrade menu cannot dispatch for replacement character
+PASS old task menu cannot dispatch for replacement character
+PASS live menu callback preserves its issued operation identity
+PASS refine menu preserves issued identity and selected lock array
+PASS refine callback for an old character cannot dispatch
+PASS refine ignores late response after hero changes
+PASS refine ignores late response after world changes
+PASS refine ignores late response after slot changes
+PASS gold callback preserves menu identity and full UID
+PASS old gold menu callback cannot send for a replacement character
+PASS gold late reply ignores changed hero
+PASS gold late reply ignores changed world
+PASS gold late reply ignores changed slot
+PASS goods menu callback carries captured quote
+PASS old goods menu cannot dispatch for new hero
+PASS goods late mutation reply ignores changed hero
+PASS goods late mutation reply ignores changed world
+PASS goods late mutation reply ignores changed slot
+PASS crystal callback captures issued quote
+PASS old crystal menu cannot dispatch after character replacement
+PASS crystal ignores late response after hero changes
+PASS crystal ignores late response after world changes
+PASS crystal ignores late response after slot changes
+PASS event quantity dialog preserves issued quote
+PASS old event menu cannot open quantity dialog for replacement hero
+PASS event quantity response after world change cannot dispatch
+PASS event ignores late mutation reply after hero change
+PASS event ignores late mutation reply after world change
+PASS event ignores late mutation reply after slot change
+PASS Tin Su callback preserves issued quote
+PASS old Tin Su menu cannot dispatch for new character
+PASS Tin Su late reply ignores changed hero
+PASS Tin Su late reply ignores changed world
+PASS Tin Su late reply ignores changed slot
+PASS Cot Co menu callback carries its own quote
+PASS Cot Co question callback carries the displayed step quote
+PASS old Cot Co menu cannot send for another hero
+PASS old Cot Co question cannot send for another hero
+PASS Cot Co ignores late mutation after hero changes
+PASS Cot Co ignores late mutation after world changes
+PASS Cot Co ignores late mutation after slot changes
+PASS Cot Co menu resumes a saved question with its fresh quote
+48 NPC client ownership checks passed
+PASS claim CAS retry retains first reward keys counts and full equipment attributes
+PASS accept CAS retry retains first selected boss and task timestamp
+PASS cached reward data allocates fresh UIDs around concurrent equipped items
+PASS committed retried claim replays its exact receipt without any further RNG or award
+PASS task replacement during conflicted claim cannot consume cached reward or new task
+PASS full capacity leaves the completed task assets activity and receipt state unchanged
+PASS storage failure before commit retains all assets and makes the same operation retryable
+PASS different claim operations do not reuse another completed task random result
+8 SatThu retry outcome checks passed; 0 failed
+PASS nang retains exact first rolled attributes through CAS retry
+PASS ck retains exact first rolled attributes through CAS retry
+PASS vs retains exact first rolled attributes through CAS retry
+PASS nang rejects non-unit legacy gold stack without deleting units or materials
+PASS ck rejects non-unit legacy gold stack without deleting units or materials
+PASS vs rejects non-unit legacy gold stack without deleting units or materials
+PASS phantach rejects non-unit legacy gold stack without deleting units or materials
+PASS craft also rejects a non-unit second ingredient without consuming the first
+PASS retry preserves concurrent equipped items and allocates a fresh UID for cached rolls
+PASS committed upgrade replay never rolls again or consumes another set of materials
+PASS normal upgrade and crafts retain exact native quantities and one target item
+PASS save failure leaves input materials and currency intact for retry of the same operation
+12 KimHoang retry/count checks passed; 0 failed
+PASS signed quote binds raw CID, selected state and NPC family
+PASS committed replay returns receipt and current canonical hero
+PASS receipt retirement never reopens an old signed operation
+PASS missing identity, malformed receipts and replacement CID fail closed
+PASS refinement quote binds counters and lock arrays while sharing existing receipts
+PASS unknown operation families cannot be issued or committed into shared receipt state
+PASS period scope blocks uncommitted old quotes but preserves committed replay
+7 NPC operation checks passed

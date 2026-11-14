@@ -1,0 +1,16 @@
+PASS Chromium stages exact item and money; bodyless DELETE reaches active escrow protection
+PASS Chromium both players lock and confirm; one exact item and money transfer settles
+PASS Chromium stale exchange money, lock and close callbacks cannot dispatch for changed owner
+PASS Chromium queued exchange action is discarded after owner switch and live cancellation remains usable
+PASS Chromium bodyless logout invalidates server session rather than only clearing local state
+Starting server 1/1: node --import ./register.mjs market-browser-server.mjs
+Waiting for server on port 8798...
+Server ready on port 8798
+
+All 1 server(s) ready
+Running: python trade-browser.py
+
+
+Stopping 1 server(s)...
+Server 1 stopped
+All servers stopped

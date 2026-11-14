@@ -58,7 +58,8 @@ export const Net = {
     let r;
     try {
       r = await fetch("/api/" + url, { method, credentials: "same-origin", cache: "no-store", keepalive: !!opt.keepalive,
-        ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+        ...((body || ["POST","PUT","PATCH","DELETE"].includes(method)) ? {headers:{"Content-Type":"application/json"}} : {}),
+        ...(body ? { body: JSON.stringify(body) } : {}) });
     } catch { throw Object.assign(new Error("Không kết nối được máy chủ"), { net: true }); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {

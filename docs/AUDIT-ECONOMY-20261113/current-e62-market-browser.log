@@ -1,0 +1,21 @@
+PASS Chromium seller lists selected bag item through rendered price dialog and sees escrow
+PASS Chromium owner reprices existing escrow without listing a bag item
+PASS Chromium stale displayed price is rejected without charging or closing confirmation
+PASS Chromium buyer confirms refreshed listing and receives exact item with one seller credit
+PASS Chromium lost committed purchase response and reload preserve assets; replay cannot pay twice
+PASS Chromium lost partial-stack listing ACK replays exact stored intent after reload without consuming a second unit
+PASS Chromium pending partial-stack listing survives failure before commit and commits once after reload
+PASS Chromium old price modal cannot dispatch after character, world or slot changes
+PASS Chromium old purchase confirmation cannot dispatch after character, world or slot changes
+PASS Chromium native-shaped rows retain UID/stall packets for board, purchase, withdrawal and reprice
+Starting server 1/1: node --import ./register.mjs market-browser-server.mjs
+Waiting for server on port 8798...
+Server ready on port 8798
+
+All 1 server(s) ready
+Running: python market-browser.py
+
+
+Stopping 1 server(s)...
+Server 1 stopped
+All servers stopped

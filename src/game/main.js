@@ -3832,6 +3832,8 @@ function doiLam(b, im) {
 // ��ầu m�nh (World.gdCo: 1 m�� / 2 ��ang giao d��ch); lời xin của người kh�c: khung hỏi 2 n�t, c�u client G_SysMsgCentre_3; phi�n -> khung giao d��ch
 const gdDaHoi = new Set();
 function gdApply(g) {
+  const owner=hero,scene=world,slot=hero?.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
   const mo = !!(g && g.mo);
   if (!!P.hud.toggles.Exchange !== mo) P.hud.setToggle("Exchange", mo);
   if (world) world.gdCo = g && g.p ? 2 : mo ? 1 : 0;
@@ -3839,14 +3841,16 @@ function gdApply(g) {
   for (const x of (g && g.xin) || []) {
     if (gdDaHoi.has(x.id) || !GW) continue;
     gdDaHoi.add(x.id);
-    GW.hoi(`<color=yellow>${x.tu}<color> hy vọng cùng với bạn giao dịch`, "Đồng ý", "Từ chối").then((ok) => gdLam({ viec: ok ? "nhan" : "tuChoi", id: x.id }));
+    GW.hoi(`<color=yellow>${x.tu}<color> hy vọng cùng với bạn giao dịch`, "Đồng ý", "Từ chối").then((ok) => {if(current())return gdLam({ viec: ok ? "nhan" : "tuChoi", id: x.id });});
   }
   if (GW) GW.giaoDichVe(g && g.p);
 }
 function gdLam(b) {
   if (!hero) return Promise.resolve(null);
-  return Net.giaoDich(hero.slot | 0, b).then((j) => { if (j.tui || j.nv) applyServer(j); gdApply(j.gd); if (j.msg) P.hud.msg(j.msg); return j; })
-    .catch((e) => { if ('gd' in e) gdApply(e.gd); if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
+  return Net.giaoDich(slot | 0, b).then((j) => { if(!current())return null;if (j.tui || j.nv) applyServer(j); gdApply(j.gd); if (j.msg) P.hud.msg(j.msg); return j; })
+    .catch((e) => { if(!current())return null;if ('gd' in e) gdApply(e.gd); if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
 }
 // menu người chơi (client Mouse_Menu ��� Ctrl + chu��t phải v�o người chơi; ��i��n thoại: chạm giữ người chơi): t�n + cấp, Giao d��ch (G_UIGAME_2), T�� ����i
 // (G_UIGAME_4 ��� mời v�o nh�m), Xem trang b�� (anh 03/11 ��� xemTrangBi). Người kia phải ��ang m�� giao d��ch (m�y chủ ki��m tra, b�o c�u nếu chưa)

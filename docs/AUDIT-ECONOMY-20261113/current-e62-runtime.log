@@ -1,0 +1,10 @@
+PASS trade route requires authenticated session
+PASS HTTP high UID moves selected potion and cancellation conserves original rare item
+PASS grid trade settles full metadata and exact balances once; old confirmation after D1 restart cannot settle twice
+PASS cancelling from another slot returns escrow to original slot and preserves the requesting actor
+Game API failed giao-dich D1_ERROR: fixture settlement failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 settlement failure keeps both owners assets and escrow available for exact refund
+PASS concurrent final confirm and cancellation choose one complete outcome without duplicating escrow
+PASS authenticated character deletion cannot replace original owner while trade escrow is active
+PASS missing final recipient fails closed without crediting the peer or destroying escrow
+8 trade identity workerd/D1 checks passed

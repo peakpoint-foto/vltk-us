@@ -1446,7 +1446,7 @@ export class GameWindows {
     for (const k of ["OtherItemsBox", "SelfItemsBox", "TakewithItemsBox"]) { const el = w.node(k); el.classList.add(k === "OtherItemsBox" ? "gd-xem" : "jw-box"); el.oncontextmenu = (e) => e.preventDefault(); }
     const minh = w.node("SelfItemsBox"), tui = w.node("TakewithItemsBox");
     minh.dataset.tha = "gd"; tui.dataset.tha = "tui"; // khung chỗ đặt (_oDat)
-    const khoa = () => { const g = this._gd; if (g?.cho) return true; if (g && g.p.khoa) { api.msg("Đã khóa giao dịch — bấm Đồng ý lần nữa để bỏ khóa rồi mới đổi món / tiền"); return true; } return false; };
+    const khoa = () => { const g = this._gd; if (g && (!g.current()||g.cho)) return true; if (g && g.p.khoa) { api.msg("Đã khóa giao dịch — bấm Đồng ý lần nữa để bỏ khóa rồi mới đổi món / tiền"); return true; } return false; };
     // lưới mình: đang cầm món -> đặt vào ô; tay trống -> cầm món đã đặt lên (đặt ô khác / bấm túi = trả về túi)
     minh.onclick = (e) => {
       const g = this._gd, H = this.hand; if (!g || khoa()) return;
@@ -1459,7 +1459,7 @@ export class GameWindows {
     };
     // túi mang theo: như lưới túi của khung Đồ dùng (cầm lên / đặt xuống ô khác của túi); món từ lưới mình: trả về túi
     tui.onclick = (e) => {
-      const g = this._gd, H = this.hand, h = api.hero(); if (!g || g.cho) return;
+      const g = this._gd, H = this.hand, h = api.hero(); if (!g || !g.current() || g.cho) return;
       const [cx, cy] = this._cellAt(tui, e);
       if (H && H.from === "gd") return void this._handDrop();
       if (H) return this._handToBag(cx, cy);
@@ -1495,8 +1495,9 @@ export class GameWindows {
       this._hideTip(); inp.blur();
       const g = this._gd; if (!g) return;
       this._gd = null;
+      if(!g.current()){if(this.hand?.from==='gd')this.hand=null;return;}
       if (this.hand && this.hand.from === "gd") this._handDrop();
-      this._gdGoi({ viec: "huy", id:g.id });
+      this._gdGoi({ viec: "huy", id:g.id },g.current);
       this._bagSig = null; this.refresh(true);
     };
   }
@@ -1510,10 +1511,10 @@ export class GameWindows {
       w.hide(); this._bagSig = null; this.refresh(true);
       return;
     }
-    if (!this._gd || this._gd.id !== p.id) {
+    if (!this._gd || this._gd.id !== p.id || !this._gd.current()) {
       if (this._gd) { this._gd = null; w.hide(); }
       this.closeAll();
-      this._gd = { id: p.id, p, ds: p.ds.slice(), tien: p.tien, cho: 0, sig: null };
+      this._gd = { id: p.id, p, ds: p.ds.slice(), tien: p.tien, cho: 0, sig: null,current:this._gdOwner() };
       const M = w.def.sec.Main;
       Object.assign(w.el.style, { left: Math.round((1024 - M.w) / 2) + "px", top: Math.round((768 - M.h) / 2) + "px" });
       w.show(); this.api.P.audio.ui("click");
@@ -1524,22 +1525,24 @@ export class GameWindows {
     this._gdVe();
   }
   get gdMo() { return !!this._gd; }
+  _gdOwner() { const hero=this.api.hero(),scene=this.api.world?.(),slot=hero?.slot;return()=>this.api.hero()===hero&&this.api.world?.()===scene&&hero?.slot===slot; }
   // gửi việc giao dịch lần lượt (đặt món rồi khóa ngay: máy chủ phải nhận đúng thứ tự) -> Promise<trả lời | null>
-  _gdGoi(b) {
+  _gdGoi(b,current=this._gd?.current||this._gdOwner()) {
+    if(!current())return Promise.resolve(null);
     if (this._gd?.cho || (this.hand?.from==='gd' && !['dat','huy','tuChoi'].includes(b.viec))) return Promise.resolve(null);
     const g = this._gd; if (g) g.cho++;
     if (g) b={id:g.id,rev:g.p.rev,...b};
-    const r = (this._gdHang || Promise.resolve()).then(() => this.api.gd(b)).then((j) => { if (g) { g.cho--; if(this._gd===g&&!g.cho) this.giaoDichVe(g.p); } return j; });
+    const r = (this._gdHang || Promise.resolve()).then(() => current()?this.api.gd(b):null).then(j=>current()?j:null).finally(()=>{if(g){g.cho--;if(current()&&this._gd===g&&!g.cho)this.giaoDichVe(g.p);}});
     this._gdHang = r.catch(() => null);
     return r;
   }
   // gửi danh sách món mình đặt; máy chủ không nhận (món đã bán / đã khóa…) -> lấy lại theo máy chủ
   _gdGui() {
-    const g = this._gd; if (!g) return;
+    const g = this._gd; if (!g || !g.current()) return;
     this._gdGoi({ viec: "dat", ds: g.ds.map(({ u, x, y }) => ({ u, x, y })) }).then((j) => { if (!j && this._gd === g && !g.cho) { g.ds = g.p.ds.slice(); this._gdVe(true); } });
   }
   _gdTien(n, gui) {
-    const g = this._gd, h = this.api.hero(); if (!g) return;
+    const g = this._gd, h = this.api.hero(); if (!g || !g.current()) return;
     if(g.cho || this.hand?.from==='gd') return;
     g.tien = Math.max(0, Math.min(Math.floor(n) || 0, (h.gold || 0)+(g.p.tien||0), 999999999));
     this._gdVe(true);
@@ -1554,7 +1557,7 @@ export class GameWindows {
   }
   // đặt món đang cầm (từ túi / từ lưới mình) vào ô (x, y) của lưới mình; đè đúng 1 món: món đó lên tay
   _gdDat(H, x, y) {
-    if(this._gd?.cho) return;
+    if(!this._gd||!this._gd.current()||this._gd.cho) return;
     const g = this._gd, de = this._gdCho(this._giaoCo(H.it.u), x, y);
     if (!de || de.length > 1) return;
     if (H.it.het) return this.api.msg("Vật phẩm này không thể giao dịch!"); // món có hạn dùng (ngựa Kỳ Trân Các)
@@ -1570,7 +1573,7 @@ export class GameWindows {
   }
   // chuột phải món trong túi mang theo: ô trống đầu tiên của lưới mình (trên xuống, trái sang)
   _gdThem(b) {
-    const g = this._gd; if (!g || g.ds.some((o) => o.u === b.u)) return;
+    const g = this._gd; if (!g || !g.current() || g.ds.some((o) => o.u === b.u)) return;
     if(g.cho || this.hand) return;
     if (g.p.khoa) return this.api.msg("Đã khóa giao dịch — bấm Đồng ý lần nữa để bỏ khóa rồi mới đổi món / tiền");
     if (b.het) return this.api.msg("Vật phẩm này không thể giao dịch!");
@@ -1584,7 +1587,7 @@ export class GameWindows {
   }
   // vẽ khung giao dịch (đổi gì mới vẽ lại — luon: vẽ ngay)
   _gdVe(luon) {
-    const g = this._gd, w = this.W.get("exchange"), h = this.api.hero(); if (!g || !w.visible || !h || !ItemDB.pack) return;
+    const g = this._gd, w = this.W.get("exchange"), h = this.api.hero(); if (!g || !g.current() || !w.visible || !h || !ItemDB.pack) return;
     const p = g.p, S = w.def.sec, tay = this.hand && (this.hand.from === "bag" || this.hand.from === "gd") ? this.hand.it.u : 0;
     const sig = JSON.stringify([p, g.ds, g.tien, h.bag, h.gold, tay, h.lvl, h.attr]);
     if (!luon && sig === g.sig) return;

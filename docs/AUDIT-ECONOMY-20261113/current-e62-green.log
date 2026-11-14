@@ -1,0 +1,21 @@
+PASS legacy item offer preserves actual safe UID above uint32 instead of aliased rare item
+PASS absent high UID never places aliased rare equipment in escrow
+PASS invalid trade slots never alias another character
+PASS legacy offer cannot switch to replacement item during same CID retry
+PASS legacy offer preserves unrelated concurrent gold during retry
+PASS grid offer cannot switch to replacement item during same CID retry
+PASS grid offer preserves unrelated concurrent gold during retry
+PASS toggle cannot mutate replacement requester CID/version0
+PASS toggle cannot mutate replacement requester CID/version5
+PASS invite cannot mutate replacement requester CID/version0
+PASS invite cannot mutate replacement requester CID/version5
+PASS fund cannot mutate replacement requester CID/version0
+PASS fund cannot mutate replacement requester CID/version5
+PASS offer cannot mutate replacement requester CID/version0
+PASS offer cannot mutate replacement requester CID/version5
+PASS lock cannot mutate replacement requester CID/version0
+PASS lock cannot mutate replacement requester CID/version5
+PASS cancel cannot overwrite replacement refund recipient CID/version0
+PASS cancel cannot overwrite replacement refund recipient CID/version5
+PASS settlement receipt failure preserves both owners and escrow
+20 trade identity checks passed; 0 failed

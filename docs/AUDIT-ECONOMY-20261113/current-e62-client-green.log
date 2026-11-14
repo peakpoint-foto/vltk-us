@@ -1,0 +1,23 @@
+PASS trade response ignores changed hero
+PASS trade error ignores changed hero
+PASS trade response ignores changed world
+PASS trade error ignores changed world
+PASS trade response ignores changed slot
+PASS trade error ignores changed slot
+PASS old invitation answer cannot dispatch after hero changes
+PASS old invitation answer cannot dispatch after world changes
+PASS old invitation answer cannot dispatch after slot changes
+PASS stale trade frame cannot dispatch after hero changes
+PASS queued trade action cannot dispatch after hero changes
+PASS late trade action cannot repaint after hero changes
+PASS old close callback cannot cancel for another hero
+PASS stale trade frame cannot dispatch after world changes
+PASS queued trade action cannot dispatch after world changes
+PASS late trade action cannot repaint after world changes
+PASS old close callback cannot cancel for another world
+PASS stale trade frame cannot dispatch after slot changes
+PASS queued trade action cannot dispatch after slot changes
+PASS late trade action cannot repaint after slot changes
+PASS old close callback cannot cancel for another slot
+PASS current trade action preserves viewed revision and clears busy state
+22 trade client owner checks passed; 0 failed
