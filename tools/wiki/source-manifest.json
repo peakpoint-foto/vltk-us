@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-11-14T14:22:13.299Z",
+  "sources": [
+    {
+      "path": "assets/data/thuoc.json",
+      "sha256": "9f253b0e58e1224f7df7932ffb6ba41ce55e8f7357724de6c58e2cb7cd18321e"
+    },
+    {
+      "path": "backend/src/thuoc-heal.json",
+      "sha256": "78e2cb8642f405e44da7d34496206ed71eaf940e4a1eb7d1d8f9105d876fc699"
+    },
+    {
+      "path": "backend/src/drink.js",
+      "sha256": "8affff3a00d1f1c498108eb9d8cc16380943b7d8d752451fed88e7de84dec403"
+    }
+  ],
+  "checks": [
+    "drink-runtime-hp-mp-product"
+  ],
+  "evidence": [
+    "backend/src/drink.js consumes HEAL.heal; hp/mp restored as pair[0]*pair[1], clamped to character maximum",
+    "assets/data/thuoc.json provides names; effect numbers come from backend/src/thuoc-heal.json",
+    "Stamina-only potion:16 retained for review because authoritative stamina consumption is not implemented"
+  ]
+}

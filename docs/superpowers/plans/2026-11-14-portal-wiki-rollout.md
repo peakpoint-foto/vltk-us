@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-14-portal-wiki-design.md`.
 
-**Trạng thái:** Hướng sản phẩm đã được chọn; thiết kế chi tiết và kế hoạch này chờ duyệt trước khi thực thi mã. Chưa có lịch cam kết hoặc kết quả kiểm thử mới.
+**Trạng thái:** Người dùng đã duyệt thiết kế/kế hoạch và yêu cầu bắt đầu. Tiến độ và bằng chứng tại `docs/portal-wiki/progress.md`; chưa có lịch phát hành cam kết.
 
 ## Ràng buộc chung
 

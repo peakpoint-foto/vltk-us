@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "3a9134e8e3de79b981695d35009038bf42fbdde8c05583a3774717d9874574fa",
+  "generatedAt": "2026-11-14T14:25:12.533Z",
+  "verifiedAt": "2026-11-14T14:22:13.299Z",
+  "sourceManifest": [
+    {
+      "path": "assets/data/thuoc.json",
+      "sha256": "9f253b0e58e1224f7df7932ffb6ba41ce55e8f7357724de6c58e2cb7cd18321e"
+    },
+    {
+      "path": "backend/src/thuoc-heal.json",
+      "sha256": "78e2cb8642f405e44da7d34496206ed71eaf940e4a1eb7d1d8f9105d876fc699"
+    },
+    {
+      "path": "backend/src/drink.js",
+      "sha256": "8affff3a00d1f1c498108eb9d8cc16380943b7d8d752451fed88e7de84dec403"
+    }
+  ],
+  "entries": [
+    {
+      "key": "medicine:potion:1",
+      "kind": "medicine",
+      "sourceId": "potion:1",
+      "slug": "kim-sang-duoc-tieu",
+      "name": "Kim Sáng Dược (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:10",
+      "kind": "medicine",
+      "sourceId": "potion:10",
+      "slug": "o-dau-hoan-than-dan",
+      "name": "Ô đầu Hoàn thần đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:11",
+      "kind": "medicine",
+      "sourceId": "potion:11",
+      "slug": "thua-tien-mat-tieu",
+      "name": "Thừa Tiên Mật (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 60,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:12",
+      "kind": "medicine",
+      "sourceId": "potion:12",
+      "slug": "thua-tien-mat-trung",
+      "name": "Thừa Tiên Mật (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 150,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:13",
+      "kind": "medicine",
+      "sourceId": "potion:13",
+      "slug": "thua-tien-mat-dai",
+      "name": "Thừa Tiên Mật (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 300,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:14",
+      "kind": "medicine",
+      "sourceId": "potion:14",
+      "slug": "that-khieu-bo-tam-dan",
+      "name": "Thất Khiếu Bổ tâm đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 600,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:15",
+      "kind": "medicine",
+      "sourceId": "potion:15",
+      "slug": "ngu-hoa-ngoc-lo-hoan",
+      "name": "Ngũ Hoa Ngọc Lộ Hoàn",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:2",
+      "kind": "medicine",
+      "sourceId": "potion:2",
+      "slug": "kim-sang-duoc-trung",
+      "name": "Kim Sáng Dược (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:3",
+      "kind": "medicine",
+      "sourceId": "potion:3",
+      "slug": "kim-sang-duoc-dai",
+      "name": "Kim Sáng Dược (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:4",
+      "kind": "medicine",
+      "sourceId": "potion:4",
+      "slug": "hoi-thien-dan",
+      "name": "Hồi Thiên đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:5",
+      "kind": "medicine",
+      "sourceId": "potion:5",
+      "slug": "cuu-chuyen-hoan-hon-dan",
+      "name": "Cửu Chuyển Hoàn Hồn đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:6",
+      "kind": "medicine",
+      "sourceId": "potion:6",
+      "slug": "ngung-than-dan-tieu",
+      "name": "Ngưng Thần đan (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:7",
+      "kind": "medicine",
+      "sourceId": "potion:7",
+      "slug": "ngung-than-dan-trung",
+      "name": "Ngưng Thần đan (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:8",
+      "kind": "medicine",
+      "sourceId": "potion:8",
+      "slug": "ngung-than-dan-dai",
+      "name": "Ngưng Thần đan (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    },
+    {
+      "key": "medicine:potion:9",
+      "kind": "medicine",
+      "sourceId": "potion:9",
+      "slug": "dai-bo-tan",
+      "name": "Đại Bổ tán",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-14T14:22:13.299Z"
+    }
+  ],
+  "review": [
+    {
+      "sourceId": "potion:16",
+      "reason": "Chưa có cơ chế hồi thể lực được máy chủ xác nhận"
+    }
+  ]
+}

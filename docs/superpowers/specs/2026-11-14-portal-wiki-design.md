@@ -1,6 +1,6 @@
 # Thiết kế nâng cấp portal và wiki Huyền Thiết Khai Phong
 
-Ngày: 14/11/2026 (UTC+7). Trạng thái: thiết kế chi tiết đề xuất để duyệt trước khi viết mã.
+Ngày: 14/11/2026 (UTC+7). Trạng thái: người dùng đã duyệt và yêu cầu bắt đầu triển khai.
 
 ## 1. Quyết định sản phẩm
 

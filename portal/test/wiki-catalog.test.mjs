@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { validateCatalog, publicCatalog, getEntry } from '../../backend/src/wiki/schema.js';
-import { buildCatalog, verifySources } from '../../tools/wiki/adapters.mjs';
+import { buildCatalog, verifySources, REQUIRED_SOURCES, hash } from '../../tools/wiki/adapters.mjs';
 
 const time = '2026-11-14T00:00:00Z';
 const entry = () => ({ key:'medicine:potion:1', kind:'medicine', sourceId:'potion:1', slug:'kim-sang-duoc-tieu', name:'Kim Sáng Dược (tiểu)', aliases:[], summary:'Thuốc hồi phục', icon:'', facts:[{label:'Hồi sinh lực',value:100,unit:'điểm'}], relations:[], verification:'verified', verifiedAt:time });
@@ -39,7 +43,7 @@ const sources={
   medicines:{items:{'potion:1':{n:'Kim Sáng Dược (tiểu)',intro:'Hồi phục chút ít khí huyết',ic:''},'potion:16':{n:'Thể lực',intro:'Thể lực',ic:''}}},
   heal:{heal:{'potion:1':{hp:[10,10]},'potion:16':{st:[50,20]}}},
 };
-const manifest={verifiedAt:time,sources:[],checks:['drink-runtime-hp-mp-product']};
+const manifest={verifiedAt:time,sources:REQUIRED_SOURCES.map(path=>({path,sha256:'a'.repeat(64)})),checks:['drink-runtime-hp-mp-product']};
 test('build medicine facts from web runtime semantics, hold unsupported stamina', () => {
   const c=buildCatalog({sources,manifest,generatedAt:time});
   assert.equal(c.entries.length,1);
@@ -59,6 +63,39 @@ test('version stable across build time and key ordering, changes with data', () 
 test('fail closed on malformed heal and changed or missing source', () => {
   const bad=structuredClone(sources);bad.heal.heal['potion:1'].hp=[-1,10];
   assert.throws(()=>buildCatalog({sources:bad,manifest,generatedAt:time}),/heal/);
-  assert.throws(()=>verifySources({sources:[{path:'missing',sha256:'a'.repeat(64)}]},new Map()),/missing/);
-  assert.throws(()=>verifySources({sources:[{path:'changed',sha256:'a'.repeat(64)}]},new Map([['changed','new content']])),/changed/);
+  assert.throws(()=>verifySources(manifest,new Map()),/missing/);
+  const files=new Map(REQUIRED_SOURCES.map(path=>[path,'new content']));
+  assert.throws(()=>verifySources(manifest,files),/changed/);
+});
+test('require every runtime dependency once; verified catalogs need provenance',()=>{
+  const files=new Map(REQUIRED_SOURCES.map(path=>[path,'source']));
+  const valid={sources:REQUIRED_SOURCES.map(path=>({path,sha256:hash('source')}))};
+  verifySources(valid,files);
+  assert.throws(()=>verifySources({sources:valid.sources.slice(0,-1)},files),/missing/);
+  assert.throws(()=>verifySources({sources:[...valid.sources,valid.sources[0]]},files),/duplicate/);
+  const c=catalog();c.sourceManifest=[];assert.equal(validateCatalog(c).ok,false);
+});
+test('reject malformed source maps and retain missing effects for review',()=>{
+  const bad=structuredClone(sources);bad.heal.heal=[];
+  assert.throws(()=>buildCatalog({sources:bad,manifest,generatedAt:time}),/source/);
+  const missing=structuredClone(sources);delete missing.heal.heal['potion:1'];
+  const result=buildCatalog({sources:missing,manifest,generatedAt:time});
+  assert.equal(result.review.find(e=>e.sourceId==='potion:1').reason,'Chưa có dữ liệu hồi phục từ máy chủ');
+});
+test('CLI rejects a changed source without replacing the verified artifact',()=>{
+  const root=mkdtempSync(join(tmpdir(),'wiki-build-'));
+  try {
+    for(const path of ['tools/wiki','backend/src/wiki','assets/data'])mkdirSync(join(root,path),{recursive:true});
+    for(const path of ['tools/wiki/build-catalog.mjs','tools/wiki/adapters.mjs','backend/src/wiki/schema.js'])copyFileSync(new URL('../../'+path,import.meta.url),join(root,path));
+    const content=new Map([['assets/data/thuoc.json',JSON.stringify(sources.medicines)],['backend/src/thuoc-heal.json',JSON.stringify(sources.heal)],['backend/src/drink.js','verified runtime fixture']]);
+    for(const [path,value] of content)writeFileSync(join(root,path),value);
+    const verified={...manifest,sources:[...content].map(([path,value])=>({path,sha256:hash(value)}))};
+    writeFileSync(join(root,'tools/wiki/source-manifest.json'),JSON.stringify(verified));
+    const run=()=>spawnSync(process.execPath,['tools/wiki/build-catalog.mjs'],{cwd:root,encoding:'utf8'});
+    assert.equal(run().status,0);
+    const target=join(root,'backend/src/wiki/catalog.generated.json'),before=readFileSync(target,'utf8');
+    writeFileSync(join(root,'backend/src/drink.js'),'unverified new formula');
+    const rejected=run();assert.notEqual(rejected.status,0);assert.match(rejected.stderr,/changed source/);
+    assert.equal(readFileSync(target,'utf8'),before);
+  } finally { rmSync(root,{recursive:true,force:true}); }
 });
