@@ -119,7 +119,7 @@ export async function nhip(c) {
                 canhBao(env, nd.ten, "di-chuyen", `nhảy ${Math.round(d)} px trong ${dt.toFixed(1)} s (tối đa ${Math.round(toiDa)}) — kéo về`);
               }
             }
-            srv.vt = { z: baiNay, x: vtKeo ? vtKeo.x : Math.round(xMoi), y: vtKeo ? vtKeo.y : Math.round(yMoi), t: Date.now() };
+            srv.vt = { z: baiNay, c: body.s?.c ? 1 : 0, x: vtKeo ? vtKeo.x : Math.round(xMoi), y: vtKeo ? vtKeo.y : Math.round(yMoi), t: Date.now() };
           }
           hero.viTri = { ...(hero.viTri || {}), z: baiNay,
             ...(srv.vt && srv.vt.z === baiNay ? { x: srv.vt.x, y: srv.vt.y } : {}) };

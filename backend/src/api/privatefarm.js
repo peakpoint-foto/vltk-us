@@ -1,0 +1,17 @@
+import {json} from '../util.js';
+import {activityOwner} from '../activity-schema.js';
+import {requirePrivateFarm,readPrivateBody,checkPrivateAction,readPrivateCharacter,privateFarmRoomName,samePrivateOwner,PrivateFarmError,privateFarmFailure} from '../private-farm-access.js';
+// Staged transport only. The environment switch remains absent in staging;
+// this endpoint grants no damage, death, EXP, money or item authority yet.
+export async function privateFarm(c){
+ try{
+  requirePrivateFarm(c.env);const body=await readPrivateBody(c.request);checkPrivateAction(body,['o','viec','packet']);
+  const db=c.env.DB.raw,initial=await readPrivateCharacter(db,c.nd.id,body.o);
+  if(!activityOwner(c,initial.row,body.o))throw new PrivateFarmError(409,'Nhân vật đã thay đổi, hãy vào lại nhân vật');
+  const name=privateFarmRoomName(initial.owner),id=c.env.PHONG.idFromName(name),room=c.env.PHONG.get(id);
+  const response=await room.fetch(new Request('https://phong/private-farm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({owner:initial.owner,viec:body.viec,...(body.packet!==undefined?{packet:body.packet}:{})})}));
+  const current=await readPrivateCharacter(db,c.nd.id,body.o);
+  if(!samePrivateOwner(initial.owner,current.owner))throw new PrivateFarmError(409,'Nhân vật hoặc bản đồ đã thay đổi, hãy đồng bộ lại');
+  const result=await response.json();return json(result,response.status);
+ }catch(error){return privateFarmFailure(error);}
+}

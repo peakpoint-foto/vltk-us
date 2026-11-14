@@ -25,6 +25,7 @@ import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
 import {moKho} from './api/mokho.js';
 import {openDrinkStream} from './api/drink-stream.js';
+import {privateFarm} from './api/privatefarm.js';
 import { quanTri } from "./api/quantri.js";
 import { tuLam } from "./api/tulam.js";
 import { minhChu } from "./api/minhchu.js";
@@ -140,6 +141,7 @@ const CONG_KHAI = {
 
 // Endpoint cần phiên đăng nhập; khoá = "<đường dẫn sau /api/>:<phương thức>"
 const RIENG = {
+  "private-farm:POST": privateFarm,
   "dang-xuat:POST": dangXuat,
   "toi:GET": toi,
   "nhip:POST": nhip,

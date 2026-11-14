@@ -9,7 +9,7 @@ const zones=docJson('assets/web/map/map.json').zones.filter(z=>['chính','phụ'
 assert.equal(Object.keys(SOURCE.maps).length,38);
 const owner={uid:1,slot:0,characterId:10};let snapshots=0;
 for(const z of zones){
- const config=SOURCE.maps[z.id];assert.ok(config);assert.equal(config.capacity,40);
+ const config=SOURCE.maps[z.id];assert.ok(config);assert.equal(config.capacity,40);const ml=docJson('assets/data/maplist.json').maps[z.id];assert.equal(config.entryLevel,(ml.autoLevel||ml.sourceLevelRange)[0]);
  let at=0;
  for(const [tpl,weight] of config.normal){
   const sourceWeight=NATIVE.maps[z.id].records[tpl].reduce((n,r)=>n+r[2],0);assert.equal(weight,sourceWeight);

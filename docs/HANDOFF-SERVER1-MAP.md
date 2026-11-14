@@ -4,7 +4,7 @@ Bản staging mới nhất: **5506e256-e7d7-489b-96cd-9b71f6d7a88d**, code **f60
 
 ## Bãi riêng đang chuẩn bị — chưa phát hành
 
-Đã tạo sourcefactory cho38map và store40slot/zone với UUID, HP/source snapshot lưu bền, stream/seq/replay và kiểm owner.152snapshot nguồn và70script hiện có đạt;46file lịch sử thiếu. Nền này chưa nối API/combat/death/loot/client, không thay staging5506e256 và chưa giải quyết xong hệ đồ rơi private. [Bàn giao phần đang triển khai](HANDOFF-PRIVATE-FARM-WIP.md). Bước kế tiếp là transport có authD1 và death/tombstone/receipt nguyên tử; không coi shape/domaincheck là danh tính actor thật. Goal vẫnactive.
+Đã tạo sourcefactory cho38map và store40slot/zone với UUID, HP/source snapshot lưu bền, stream/seq/replay và kiểm owner.152snapshot nguồn và70script hiện có đạt;46file lịch sử thiếu. Đã thêm API/DO adapter có authD1/namespace/cid/map/mode/replay qua71test hiện có, nhưng flag vẫn tắt và chưa deploy. Combat/death/loot/client còn thiếu, không thay staging5506e256 và chưa giải quyết xong hệ đồ rơi private. [Bàn giao phần đang triển khai](HANDOFF-PRIVATE-FARM-WIP.md). Bước kế tiếp là transport có authD1 và death/tombstone/receipt nguyên tử; không coi shape/domaincheck là danh tính actor thật. Goal vẫnactive.
 
 ## Tinh anh bãi chung theo nguồn — 14/11/2026
 

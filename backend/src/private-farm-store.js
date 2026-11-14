@@ -73,6 +73,7 @@ export class PrivateFarmStore{
   });this.queue=pending;return pending;
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
+ peek(){return this.work(state=>view(state),{write:false});}
  enter(){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);});}
  command(packet){
   const copy=structuredClone(packet);
