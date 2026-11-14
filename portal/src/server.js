@@ -8,9 +8,10 @@ import {readEditable} from './cms-revisions.js';
 import {cmsPage,revisionPreview,cmsOperationsPage} from './cms-view.js';
 import {inspectRaster,readImageForm} from './image-upload.js';
 import {listPostPage} from './cms-list.js';
+import {readJsonObject as readBody} from './request-policy.js';
+export {sameOriginWrite} from './request-policy.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
-const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const pageRoutes = new Set(['/', '/tin-tuc/', '/su-kien/', '/huong-dan/', '/dang-nhap/', '/dang-ky/', '/tai-khoan/', '/admin/', '/dieu-khoan/', '/chinh-sach/']);
 
 async function settingsFor(env) {
@@ -18,20 +19,16 @@ async function settingsFor(env) {
   return { ...DEFAULTS, ...(row ? JSON.parse(row.value) : {}) };
 }
 function redirect(path) { return new Response(null, { status: 303, headers: { Location: path, 'Cache-Control': 'no-store' } }); }
-async function readBody(request) {
-  if (!request.headers.get('Content-Type')?.includes('application/json')) throw Object.assign(new Error('Yêu cầu JSON'), { status: 415 });
-  const text = await request.text();
-  if (text.length > 130000) throw Object.assign(new Error('Nội dung quá dài'), { status: 413 });
-  try { return JSON.parse(text); }
-  catch { throw Object.assign(new Error('JSON chưa hợp lệ'), { status: 400 }); }
-}
 async function audit(env, user, action, target) {
   await env.DB.prepare('INSERT INTO portal_audit (user_id,action,target) VALUES (?,?,?)').bind(user.id, action, String(target)).run();
 }
 function validatePost(body) {
   const post = {};
-  for (const key of ['title','slug','type','status','excerpt','content','image','published_at','seo_title','seo_description','og_image']) post[key] = String(body[key] || '').trim();
-  if (!post.title || post.title.length > 180 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug) || post.slug.length > 160 || !TYPES[post.type] || !['draft','published','hidden'].includes(post.status) || !post.content || post.content.length > 100000 || post.excerpt.length > 500) throw Object.assign(new Error('Kiểm tra tiêu đề, slug, nội dung và trạng thái bài'), { status: 400 });
+  for (const key of ['title','slug','type','status','excerpt','content','image','published_at','seo_title','seo_description','og_image']) {
+    if(body[key]!=null&&typeof body[key]!=='string')throw Object.assign(new Error('Các trường bài viết cần là văn bản'),{status:400});
+    post[key] = String(body[key] || '').trim();
+  }
+  if (!post.title || post.title.length > 180 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug) || post.slug.length > 160 || !Object.hasOwn(TYPES,post.type) || !['draft','published','hidden'].includes(post.status) || !post.content || post.content.length > 100000 || post.excerpt.length > 500) throw Object.assign(new Error('Kiểm tra tiêu đề, slug, nội dung và trạng thái bài'), { status: 400 });
   if (post.image && (!safeUrl(post.image) || post.image.length > 2048)) throw Object.assign(new Error('URL ảnh chưa hợp lệ'), { status: 400 });
   if (post.seo_title.length > 70 || post.seo_description.length > 200) throw Object.assign(new Error('Tiêu đề SEO tối đa 70 ký tự, mô tả SEO tối đa 200'), { status: 400 });
   if (post.og_image && (!safeUrl(post.og_image) || post.og_image.length > 2048)) throw Object.assign(new Error('URL ảnh chia sẻ chưa hợp lệ'), { status: 400 });
@@ -40,6 +37,7 @@ function validatePost(body) {
   post.published_at = published.toISOString().slice(0,19).replace('T',' ');
   for(const key of ['starts_at','ends_at']){
     post[key]='';
+    if(body[key]!=null&&typeof body[key]!=='string')throw Object.assign(new Error('Thời gian cần là văn bản'),{status:400});
     if(body[key]){const date=new Date(body[key]);if(Number.isNaN(date.getTime()))throw Object.assign(new Error('Thời gian sự kiện chưa hợp lệ'),{status:400});post[key]=date.toISOString();}
   }
   if(!!post.starts_at!==!!post.ends_at||post.starts_at&&post.ends_at<=post.starts_at)throw Object.assign(new Error('Cần đủ thời gian bắt đầu và kết thúc hợp lệ'),{status:400});
@@ -203,9 +201,10 @@ export async function portal(request, env, ctx) {
       return render('Không tìm thấy trang', '<section class="page"><h1>Không tìm thấy trang</h1><p>Đường dẫn bạn mở không tồn tại hoặc đã được chuyển đi.</p><p><a class="outline-button" href="/">Về trang chủ</a></p></section>', 404, 'Đường dẫn không tồn tại.');
     }
   } catch (e) {
-    if(!e.status)console.error('Portal request failed', e.message);
-    const status=Number.isInteger(e.status)&&e.status>=400&&e.status<500?e.status:503;
-    return portalApi ? loi(e.status||500,e.status?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response(status<500?e.message:'Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
+    const expected=Number.isInteger(e.status)&&e.status>=400&&e.status<500;
+    if(!expected)console.error('Portal request failed',{kind:portalApi?'api':'page'});
+    const status=expected?e.status:503;
+    return portalApi ? loi(status,expected?e.message:'Không thể xử lý yêu cầu. Vui lòng thử lại.') : new Response(expected?e.message:'Cổng thông tin tạm thời chưa sẵn sàng. Vui lòng thử lại.',{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
   }
   return null;
 }
@@ -313,13 +312,3 @@ async function api(request, env, url, user) {
   return loi(404,'Không tìm thấy API');
 }
 
-export function sameOriginWrite(request) {
-  if (!methodWrites.has(request.method)) return null;
-  const origin = request.headers.get('Origin');
-  if ((origin && origin !== new URL(request.url).origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return loi(403,'Nguồn yêu cầu không hợp lệ');
-  const type = request.headers.get('Content-Type') || '';
-  // Tải ảnh lên dùng multipart/form-data (Origin vẫn được kiểm tra ở trên).
-  if (new URL(request.url).pathname === '/api/portal/admin/upload' && type.includes('multipart/form-data')) return null;
-  if (!type.includes('application/json')) return loi(415,'Yêu cầu JSON');
-  return null;
-}

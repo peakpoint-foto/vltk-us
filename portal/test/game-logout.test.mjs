@@ -10,7 +10,7 @@ test('game logout uses the accepted JSON transport and invalidates the shared se
   const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
   db.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'logout_fixture','unused','unused')");
   const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});
-  const env={SESSION_KEY:'logout-local-fixture',DB:{prepare:statement}},fetcher=globalThis.fetch,flush=Net.flush;
+  const env={SESSION_KEY:'logout-local-fixture',DB:{prepare:statement,batch:async queries=>Promise.all(queries.map(q=>q.run()))}},fetcher=globalThis.fetch,flush=Net.flush;
   let cookie='phien='+await ky(env,{u:1,t:Date.now()+60000,v:0});
   globalThis.fetch=(url,init)=>worker.fetch(new Request('https://game.test'+url,{...init,headers:{...init.headers,Cookie:cookie,Origin:'https://game.test'}}),env);
   Net.flush=async()=>{};Net.me={ten:'logout_fixture'};
