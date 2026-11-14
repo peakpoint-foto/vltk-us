@@ -52,4 +52,7 @@ await test('last partner callback cannot publish malformed earlier skill or task
 await test('one native player or NPC index cannot refer to conflicting snapshot objects',async()=>{
  const {evaluateNativeSelfAward:evaluate}=await api();for(const change of [s=>{s.partnerPool[0].owner={id:s.id,level:1};},s=>{s.partnerPool[0].owner={id:8,level:1};s.partnerPool.push({id:18,className:'KPartner',owner:{id:8,level:2}});},s=>{s.partnerPool[0].npc.id=s.npcIndex;},s=>{const p=structuredClone(s.partnerPool[0]);p.id=18;p.owner=s;s.partnerPool.push(p);}]){const s=state();change(s);await assert.rejects(evaluate(s,20,30,TABLE,handlers()));}
 });
+await test('partner vector slots cannot become sparse after final callback',async()=>{
+ const {evaluateNativeSelfAward:evaluate}=await api(),s=state();await assert.rejects(evaluate(s,20,30,TABLE,handlers(e=>{if(e.kind==='partnerInfo'&&e.subProtocol===19)delete e.root.partnerController.entries[0];})));assert.equal(s.partnerController.entries[0],s.partnerPool[0]);
+});
 console.log(`${passed} native self award checks passed; ${failed} failed`);if(failed)process.exitCode=1;
