@@ -80,3 +80,15 @@ Chromium đã chạy các module thật GameMap, ItemDB, NpcDialog và GameWindo
 4. Triển khai phần encounter Ninh Tướng Quân theo catalog long-khi-quai.json, xác minh kill receipt, thưởng tổ đội và chiêu120.
 5. Tiếp tục Chu Tiên Trấn, Vân Nhi và các NPC còn trong snapshot.
 6. Đối chiếu từng map luyện chưa có autoLevel native và các nhánh drop đặc biệt.
+
+## Bổ sung phát hành Chu Tiên Trấn và tuyến Vân Nhi
+
+Staging được cập nhật ngày 14/11/2026 sang phiên bản 09656002-7ebe-411f-90e1-299dce994515. Mã nguồn gameplay thuộc commit d165c54, gồm map100 ở commit91a6ef7 và dữ liệu thoạiVânNhi178d5e5.
+
+Chu Tiên Trấn có5NPC đã nối, gồmVânNhi352 và4XaPhu. Native45NPCscript đã được trích để tiếp tục bổ sung. Mapc100 có225tile và3735objects. LâmAn thêmTháiCôngCông714, sourceXY52096/102688.
+
+Luồng cần kiểm khi tiếp quản gồm task1003=10 gặpVânNhi ởChuTiên, đọc hết10câunam hoặc8câunữ rồi1003->20 vàxóamộtthư506. TớiTháiCôngCông ởLâmAn,đọchết8câu rồi->30. TháiCôngCông cũngnhận trực tiếpstage10theoscriptnguồn. Stage40đọchết3câu thì->50vàhiệntinnhậncao, nguồnchỉghitiếnđộ. CombatTiểuKỳNhi30->40vàVânNhistage50cònđangtriểnkhai.
+
+Đãkiểm HTTP200vàbytekhớplocal cho /assets/data/npc-them.json, /assets/web/map/full/index.json, /assets/web/map/full/100/mini.webp, /src/game/main.js, /src/game/net.js. /playtrả200, /api/van-nhi khichưađăngnhậptrả401. UIhelperthật đượcchạyquaVM bằngtools/kiem/van-nhi-ui.mjs, xácnhậnNPC/buocđúngvàbỏcallback/responsekhiđổinhânvật. APItestsD1tạm vàbrowserrenderfixturesghiởMAP-SERVER1-IMPLEMENTATION.md. Hànhtrìnhtàikhoảnstagingthựctếvẫncầnkiểmtiếp.
+
+Rollbackstagingvềphasehai thànhtrước dùngfe60c58a-94a3-4337-b953-4ae98b0bf830 trênbackend/wrangler.phase-deploy.toml. RollbackWorkerkhôngkhôiphụcD1. Productiontiếptụcđượcquảnlýriêng trongbướcrollout đãnêu.

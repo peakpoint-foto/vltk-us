@@ -512,3 +512,7 @@ Nối tpl714 theoautoexec addnewtasknpc tại1628/3209*32. Source路人_蔡公�
 APIvan-nhi nhậnđịnhdanhNPC,kiểmmap176/100tươngứng,allowlistaction/NPC,buocvàCAS. LuồngUIgiữactor/flushvàNPCD.talk đọchếtmớigửicallback. TestsD1thật cho3stage10/20/40,giữnguyêntrướckếtthúc,đổitiếnđộđúng,replaybịtừchối,khôngcấpvậtphẩm/EXPgiả. VânNhiregression2sex/racevẫnđạt. LongKhiUI/Sơnhậpthànhvàcửa hàngnguồnkiểmđạt.
 
 PublisherTháiCôngCông kiểmvịtríđiđược,sourcepath,ghiđúngWEBkểcảđượcgọitừcwdkhác theo sửaP2review. BrowserthậtGameMap176 nạp11SPR,TháiCôngCôngvẽđược,4đườngtớiXaPhu9/7/5/8waypoint,14131objects,4tile,khôngpageerror. ReviewJSAPPROVEsaufixpath. Ảnhthai-cong-cong-browser.png. Nhánhphaseđượccommitlocal, cácstagecombatvàNPCcònthiếutiếptụcgoal.
+
+## Kiểm phát hành staging Chu Tiên/Vân Nhi/Thái Công Công
+
+Wranglerdeploy75173hoànthành,version09656002-7ebe-411f-90e1-299dce994515,374fileupload. HTTP/byteparitymap/NPC/main/net/minimap100đạt,/play200,/api/van-nhiunauth401. Thêmtools/kiem/van-nhi-ui.mjschạyhelperthậtkhẳngđịnhNPC/stageđượcgiữvàguardđổinhânvậtởresponse/callback. ReviewerJSAPPROVE. Tài liệuHANDOFFđãbổsungURL/version/rollbackvàphầnnhiệmvụcònmở. Goalvẫnactive.

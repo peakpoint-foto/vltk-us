@@ -1,0 +1,18 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import vm from 'node:vm';
+const source=fs.readFileSync('src/game/main.js','utf8').replace(/\r\n/g,'\n');
+const start=source.indexOf('async function vanNhiGoi(');
+const code=source.slice(start,source.indexOf('\n}\n',start)+3);
+const calls=[],dialogs=[],applied=[],messages=[],actor={slot:0,name:'Test'};
+const response={lines:['First','Last'],buoc:20,action:'tiepTuc',nv:{taskPc:{1003:20}}};
+let resolve;
+const context=vm.createContext({hero:actor,Net:{flush:async()=>{},vanNhi:(slot,body)=>{calls.push([slot,body]);return new Promise(r=>{resolve=r;});}},applyServer:r=>applied.push(r),GW:{refresh:()=>{}},NPCD:{close:()=>{},talk:(...args)=>dialogs.push(args)},richText:t=>t,P:{hud:{msg:m=>messages.push(m)}}});
+vm.runInContext(code,context);
+const tick=()=>new Promise(r=>setImmediate(r));
+vm.runInContext('vanNhiGoi("ds",undefined,"thai-cong-cong")',context);await tick();resolve(response);await tick();
+assert.equal(dialogs.length,1);
+dialogs[0][2]();await tick();
+assert.deepEqual(JSON.parse(JSON.stringify(calls[1])),[0,{npc:'thai-cong-cong',viec:'tiepTuc',buoc:20}]);
+context.hero={slot:1};resolve(response);await tick();assert.equal(applied.length,1);
+dialogs[0][2]();await tick();assert.equal(calls.length,2);
+context.hero=actor;vm.runInContext('vanNhiGoi()',context);await tick();context.hero={slot:2};resolve(response);await tick();assert.equal(dialogs.length,1);
+console.log('OK actualUIfunction: preservedNPCandstage,callbackafterread,staleactorresponse/callbackdiscarded');
