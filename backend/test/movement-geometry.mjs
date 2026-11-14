@@ -27,5 +27,13 @@ try{
   await check('real pulse uses the client logical y scale when spending movement credit',async()=>{
     save(20);assert.equal((await call(2148,1734)).status,200);assert.deepEqual(read().viTri,{z:2,x:2148,y:1746});
   });
+  await check('invalid saved legacy anchors cannot be repaired by client coordinates or add cheat strikes',async()=>{
+    for(const [x,y] of [[2172,1746],[-100,1746],[100000,1746]]){
+      save(400);const h=read();h.viTri={z:2,x,y};Object.assign(h.srv.vt,{x,y});
+      DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));
+      assert.equal((await call(2196,1746)).status,200);const held=read();
+      assert.deepEqual(held.viTri,{z:2,x,y});assert.equal(held.srv.vtVi??0,0);
+    }
+  });
 }finally{Date.now=oldNow;DB.raw.close();}
 process.exitCode=failures?1:0;
