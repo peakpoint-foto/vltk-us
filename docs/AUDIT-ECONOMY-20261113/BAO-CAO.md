@@ -342,3 +342,8 @@ RED54b1570 3PASS4FAIL; GREENb82ff146cdd4d4f503d2a7764857566f8a130fab pins CID al
 ## E66: Gift/check-in/chest CID-bound batches and chest retry outcome
 
 REDce596db15PASS4FAIL on BOTH strictSQLite andactualD1:3same-versionreplacementwrites pluschestretryreroll. GREEN7cf2b763aaf823b6744c162978cfaed720b3c8e9 addsrawCID/ver reader+activityOwner/activityWrite toall3batches; keepsquota/markerguards; memoizesonlychestgold/itemkind andallocatesfreshUIDonretry. Strict19+actualD1 19+related147=185PASS; independentreviewsapproved. PHASE-E66-RAW-REWARD-IDENTITY.md/E66-REPORT.png containexactdependencies/order/rollback. Otherrawwritersstillneed audit; no staging/edgeclaim; E09OPEN.
+
+
+## E67: Atomic paid assistant unlock
+
+RED4038c4254b76208f9325846ceba55da046f1f2f8 reproduced debit-before-history, ignored-history success and missing-table loss:9PASS/3FAIL on each backend. GREENfedc11fc37ab3b1790773a0219b3c486931220ce uses rawCID/ver + request pin and one guarded batch for Xu/flag/history; declares missing history table without modifying existing rows. Strict12+actual localD1 12+related60=84PASS; independent review approved. See PHASE-E67-PAID-UNLOCK-ATOMIC.md and E67-REPORT.png for exact schema/dependencies/order/rollback. Fees unchanged; task generation and unavailable boss feature remain outside phase. No staging/production deploy or edge claim; E09 remains OPEN.

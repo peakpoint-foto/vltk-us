@@ -1,0 +1,66 @@
+
+PASS central legacy writer rejects replacement CID version0
+PASS central legacy writer rejects replacement CID version7
+PASS same CID retry preserves concurrent assets and applies mutation once
+PASS competing legacy requests preserve both legitimate additions
+PASS reread in the same attempt cannot retarget the request to a replacement
+PASS version metadata stays numeric and sequential writes use refreshed version
+PASS request intent map is shared with explicit ownership handlers
+7 central CAS identity checks passed; 0 failed
+PASS replacement CID version0 cannot receive old request or lose assets
+PASS replacement CID version7 cannot receive old request or lose assets
+PASS same CID retry preserves concurrent money and items
+PASS concurrent claims consume one time balance once
+PASS write failure preserves time balance points money and items
+PASS read-only menu and shop do not consume or persist time
+6 fuyuan identity checks passed; 0 failed
+PASS tayAttr rejects replacement CID version0
+PASS tayAttr rejects replacement CID version7
+PASS vao rejects replacement CID version0
+PASS vao rejects replacement CID version7
+PASS roi2 rejects replacement CID version0
+PASS roi2 rejects replacement CID version7
+PASS character write failure cannot leave a reset counter
+PASS counter write failure rolls back restored points and inventory
+PASS same CID conflict increments count once and preserves concurrent money
+PASS attribute and skill reset preserve total points and full items
+PASS concurrent resets restore allocated points once and count only committed operations
+PASS read-only menus do not alter character or counter
+PASS fresh database can create declared reset-history table before first reset
+PASS ignored counter write cannot publish character changes
+14 reset atomic checks passed; 0 failed
+PASS online rejects replacement CID with same version
+PASS online rejects replacement CID with different version
+PASS login rejects replacement CID with same version
+PASS login rejects replacement CID with different version
+PASS paid reset rejects replacement CID with same version
+PASS paid reset rejects replacement CID with different version
+PASS same CID conflict preserves concurrent assets and grants online EXP once
+PASS concurrent daily claims credit only once
+PASS marker storage failure rolls back login currency
+PASS paid reset debits once and keeps todays claim marker
+PASS same CID retry preserves concurrent gold while granting login currency
+PASS paid reset marker failure rolls back fee and progression
+PASS online storage failure preserves accumulated seconds and EXP
+PASS concurrent online claims cannot spend the same accumulated hour twice
+14 reward owner checks passed; 0 failed
+PASS gift replacement CID version0 preserves assets and markers
+PASS gift replacement CID version7 preserves assets and markers
+PASS gift competing claims credit once
+PASS gift hero failure leaves marker and quota untouched
+PASS gift marker failure rolls back all rewards
+PASS gift same CID conflict preserves concurrent assets
+PASS check-in replacement CID version0 preserves assets and markers
+PASS check-in replacement CID version7 preserves assets and markers
+PASS check-in competing claims credit once
+PASS check-in hero failure leaves marker and quota untouched
+PASS check-in marker failure rolls back all rewards
+PASS check-in same CID conflict preserves concurrent assets
+PASS chest replacement CID version0 preserves assets and markers
+PASS chest replacement CID version7 preserves assets and markers
+PASS chest competing claims credit once
+PASS chest hero failure leaves marker and quota untouched
+PASS chest marker failure rolls back all rewards
+PASS chest same CID conflict preserves concurrent assets
+PASS chest retry retains accepted money and item draw on fresh inventory
+19 strict SQLite raw reward checks passed; 0 failed
