@@ -1,11 +1,58 @@
-file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/src/game/net.js:218
-addEventListener("pagehide", () => {
-^
+FAIL lost committed listing ACK retains exact intent; a new client read recovers once AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
 
-ReferenceError: addEventListener is not defined
-    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/src/game/net.js:218:1
-    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
-    at async node:internal/modules/esm/loader:639:26
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+Caught error:
 
-Node.js v25.9.0
+Error: Giao dịch đã thay đổi hoặc hết hiệu lực — hãy mở lại menu NPC
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:28:136
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:28:1
+FAIL network failure before commit recovers selected unit after client recreation AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:29:258
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:29:1
+FAIL repeated same logical action while pending returns receipt rather than listing again AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+
+Caught error:
+
+Error: Giao dịch đã thay đổi hoặc hết hiệu lực — hãy mở lại menu NPC
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:30:156
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:30:1
+FAIL a fresh explicit selection after ACK can intentionally list another unit Error: Giao dịch đã thay đổi hoặc hết hiệu lực — hãy mở lại menu NPC
+    at Object.call (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:20:48)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:31:116
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:31:1
+FAIL unwritable pending storage cannot consume assets AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:32:254
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:32:1
+PASS refreshing quote does not silently select a reused bag UID
+FAIL incorrect acknowledgement keeps intent for later reconciliation AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:34:178
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:34:1
+FAIL native mode retains direct UID contract without web selection or quotes AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    gia: 100,
+    o: 0,
++   selection: 'web-only',
+    u: 123,
+    viec: 'dinhGia'
+  }
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:35:268
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:27:342)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-request.mjs:35:1
+1 market outbox checks passed; 7 failed
