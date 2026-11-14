@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const main=readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8');
+const fn=name=>{const text=main.match(new RegExp(`(?:async )?function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?\\n\\}`))?.[0];assert.ok(text,'actual Main '+name);return text;};
+assert.ok(fn('pld').includes("kind:'ferry'"),'ferry mutation must use the shared durable travel adapter');
+assert.ok(fn('xuLyPld').includes('trip: j.trip'),'menu callback captures the observed trip rather than choosing a later ticket');
+assert.ok(main.includes("pld({viec:'lich'})"),'loading a committed boat must fetch its current schedule');
+const load=fn('loadTravelSnapshot'),calls=[],world={zone:{id:337},chung:false,player:{x:1,y:1}},P={maps:{zones:[{id:337}]}};
+const run=Function('world','P','gotoZone',load+';return loadTravelSnapshot;')(world,P,async(...args)=>calls.push(args));
+const snapshot={nv:{viTri:{z:337,x:552,y:708}},character:{epoch:1},travel:{moved:false,effectEpoch:1}};
+await run(snapshot);assert.equal(calls.length,0,'same-effect no-op must not reload boat monsters/timers');assert.deepEqual(world.player,{x:552,y:708});
+await run({...snapshot,character:{epoch:2}});assert.equal(calls.length,1,'a no-op receipt from before another transfer still reconciles the current world');
+console.log('PASS actual Main ferry consumer, captured trip token, boat reload schedule and no-op/reconciliation semantics');
