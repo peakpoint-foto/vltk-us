@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import random
 import subprocess
+import tempfile
 import unittest
+from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = Path('E:/ALL JX/NEWEST/server clone/server1/jx_linux_y')
 
@@ -20,6 +22,7 @@ def api():
 class NativeResourceTests(unittest.TestCase):
     def test_source_layouts_and_order(self):
         result = api().extract(ENGINE)
+        self.assertEqual(result['baseEvidenceSha256'], 'c6480b057b2ab9784202a42425df3bc50537faab6b9f7043355c52841e47b86c')
         self.assertEqual(result['members']['m_CurrentLife'], '0x117c')
         self.assertEqual(result['members']['m_CurrentManaShield'], '0x1328')
         self.assertEqual(result['pvp'], {'symbol': 'NpcSet', 'address': '0x889f680', 'bytes': 8400, 'field': 'm_nPKDamageRate', 'offset': '0x1490', 'effectiveAddress': '0x88a0b10'})
@@ -27,6 +30,28 @@ class NativeResourceTests(unittest.TestCase):
         self.assertEqual(rows['0x809eb3f'], 'js 0x809f046')
         self.assertEqual(rows['0x809f050'], 'jmp 0x809eb47')
         self.assertEqual(rows['0x809eb45'], 'sub ebx, edx')
+
+    def test_engine_guards_output_scope_and_stale_evidence(self):
+        module = api()
+        with patch.object(module, 'hash_file', return_value='0' * 64):
+            with self.assertRaisesRegex(ValueError, 'Unaudited engine'):
+                module.extract(ENGINE)
+        with patch.object(module, 'hash_file', side_effect=[module.ENGINE_SHA, '0' * 64]):
+            with self.assertRaisesRegex(ValueError, 'changed during extraction'):
+                module.extract(ENGINE)
+        with self.assertRaisesRegex(ValueError, 'stay in this worktree'):
+            module.compile_evidence(ENGINE, ROOT.parent / 'outside-resources.json')
+        with tempfile.NamedTemporaryFile(dir=ROOT / 'backend/test', prefix='resource-evidence-', suffix='.json', delete=False) as stream:
+            output = Path(stream.name)
+        try:
+            module.compile_evidence(ENGINE, output)
+            module.compile_evidence(ENGINE, output, True)
+            output.write_text('{}', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Stale native resource evidence'):
+                module.compile_evidence(ENGINE, output, True)
+            self.assertEqual(output.read_text(encoding='utf-8'), '{}')
+        finally:
+            output.unlink()
 
     def test_js_independent_integer_oracle(self):
         wrap = lambda x: ctypes.c_int32(x).value

@@ -1,0 +1,5 @@
+PASS native zero denominator, negative AR/defense and integer thresholds
+PASS all100 rolls implement strict percent comparison; negative AR consumes no RNG
+PASS x86 signed32 arithmetic is retained rather than floating ratio or saturation
+PASS non-int32 inputs and invalid RNG values fail without fabricated hit outcome
+4 native hit checks passed; 0 failed

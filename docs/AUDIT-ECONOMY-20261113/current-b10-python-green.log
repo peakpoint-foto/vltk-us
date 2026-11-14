@@ -1,0 +1,11 @@
+test_engine_guards_output_scope_and_stale_evidence (__main__.NativeResourceTests.test_engine_guards_output_scope_and_stale_evidence) ... ok
+test_js_independent_integer_oracle (__main__.NativeResourceTests.test_js_independent_integer_oracle) ... ok
+test_source_layouts_and_order (__main__.NativeResourceTests.test_source_layouts_and_order) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.882s
+
+OK
+{"sha256": "82e0aba43bb40600e8dfd433e122f6b0312daf8ac2d1aa04325aa858e815cd4c", "check": false}
+{"sha256": "82e0aba43bb40600e8dfd433e122f6b0312daf8ac2d1aa04325aa858e815cd4c", "check": true}
+{"independentResourceOracleCases": 25000}
