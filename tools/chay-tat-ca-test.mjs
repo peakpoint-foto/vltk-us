@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE = process.execPath;
 const IMP = ["--import", "./backend/test/register.mjs"];
 const BO = [
+  "native-spawn-series",
   "map-native-record-levels",
   "city-storage",
   "city-storage-ui",

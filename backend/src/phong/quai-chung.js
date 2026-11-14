@@ -13,6 +13,7 @@ import EXP_TABLE from "../exp-table.json";
 import NPC_SERIES from "../npc-series.json";
 import BAI_CAP from "../bai-cap.json";
 import {capQuaiNguon,chonCapQuaiNguon,capQuaiRegion} from '../map-native-levels.js';
+import {nativeSpawnKey,sinhQuaiNguon,capHeQuaiHopLe} from '../native-spawns.js';
 import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
@@ -59,13 +60,14 @@ export const QUAI_CHUNG = {
     if (!q) { q = { seq: 0, mobs: new Map(), t: Date.now() }; (ph.qc || (ph.qc = new Map())).set(zone, q); }
     const profile = PROFILES.zones[zone], cap = BAI_CAP.bai[zone];
     const regionLevels=capQuaiRegion(zone);
-    const stamp = `${NPC_SERIES.sha256}:${cap ? cap.join(",") : "web"}:${JSON.stringify(regionLevels)}`;
+    const stamp = `${NPC_SERIES.sha256}:${cap ? cap.join(",") : "web"}:${JSON.stringify(regionLevels)}:${nativeSpawnKey(zone)}`;
     if (profile && q.nativeSpawnStamp !== stamp) {
       const allowed = new Set([...profile.normal, profile.boss]); let removed = false;
       for (const [id, mob] of q.mobs) {
         if (!allowed.has(mob.tpl)) continue;
         const series = NPC_SERIES.values[mob.tpl];
-        const badSeries = !Number.isInteger(series) || (series >= 0 ? mob.se !== series : !Number.isInteger(mob.se) || mob.se < 0 || mob.se > 4);
+        const nativeValid=capHeQuaiHopLe(zone,mob.tpl,mob.lvl,mob.se);
+        const badSeries = nativeValid!==null ? !nativeValid : !Number.isInteger(series) || (series >= 0 ? mob.se !== series : !Number.isInteger(mob.se) || mob.se < 0 || mob.se > 4);
         const nativeLevel=capQuaiNguon(zone,mob.tpl,mob.lvl,mob.boss?1:0);
         const badLevel = nativeLevel!==null ? mob.lvl!==nativeLevel : cap && (!Number.isInteger(mob.lvl) || mob.lvl < cap[0] || mob.lvl > cap[1]);
         if (!badSeries && !badLevel) continue;
@@ -126,12 +128,12 @@ export const QUAI_CHUNG = {
     const cap = BAI_CAP.bai[zone] || [profile.level, profile.level];
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
-      const tpl = Number(r[0]), lvl = chonCapQuaiNguon(zone,tpl) ?? (cap[0] === cap[1] ? cap[0] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1)));
+      const tpl = Number(r[0]), native=sinhQuaiNguon(zone,tpl), lvl = native?.level ?? chonCapQuaiNguon(zone,tpl) ?? (cap[0] === cap[1] ? cap[0] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1)));
       const x = Number(r[4]), y = Number(r[5]);
       if (!Number.isInteger(tpl) || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1000000 || Math.abs(y) > 1000000) continue;
       const templateSeries = NPC_SERIES.values[tpl];
       if (!Number.isInteger(templateSeries) || templateSeries < -1 || templateSeries > 4) continue;
-      const se = templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries;
+      const se = native?.series ?? (templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries);
       const boss = r[6] ? 1 : 0, ta = 0;
       // Elite spawning is not enabled in the server's current shared-zone rules.
       if (r[7]) continue;

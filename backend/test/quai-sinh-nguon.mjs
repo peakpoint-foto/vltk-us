@@ -6,7 +6,7 @@ const npcs = bangPc("settings/npcs.txt").rows, sourceSeries = docJson("backend/s
 const make = () => Object.assign(Object.create(World.prototype), {
   zone: { id: 179, m: [5], lo: 20, hi: 30 }, mobs: [], nextId: 1,
   P: { mons: mons.mons, mobstats: stats, reach: mons.reach, maplist: { maps: { 179: { autoLevel: [25, 25] } } }, npc: { ensure() {}, duration: () => 0.5 } },
-  // Buộc đường random khác hệ template, để test RED không phụ thuộc may rủi.
+  // Fixture không có nativeSpawns: kiểm fallback template cho producer chưa công bố.
   mapSeries: () => 4,
 });
 let count = 0;
@@ -25,4 +25,4 @@ assert.equal(w.mobs[0].lvl, 30, "cấp riêng NPC nhiệm vụ không bị ép x
 // Template -1 vẫn đi theo bộ sinh hệ bản đồ.
 const random = make(); random.P = { ...random.P, mobstats: { ...stats, mobs: { ...stats.mobs, 5: { ...stats.mobs[5], series: -1 } } } };
 assert.equal(random.spawnMob(false, 0, { id: 5, at: [400, 400] }).series, 4);
-console.log(`Sinh quái nguồn: ${count} trường hợp thường/tinh anh giữ hệ server1; autoLevel/override/random đạt`);
+console.log(`Sinh quái fallback: ${count} trường hợp không có nativeSpawns giữ template; autoLevel/override/random đạt`);

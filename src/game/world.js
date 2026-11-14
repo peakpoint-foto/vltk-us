@@ -28,6 +28,7 @@
 
 import { ldist } from "./map.js";
 import { pickRecordLevel } from "./spawn-levels.js";
+import { pickNativeSpawn } from "./native-spawn.js";
 import { doHoaThap } from "./dohoa.js";   // M5: chế độ đồ họa thấp
 import { dirOf } from "../dir.js";
 const SV_TEN = { "野猪": "heo rừng", "刺猬": "nhím" }; // tên quái máy chủ (Trung) -> tên quái web (chọn hình)
@@ -339,7 +340,7 @@ export class World {
   // opt (công cụ thử): id quái, lvl cấp, series hệ, near [x, y] = sinh quanh điểm đó (120–260 logic), aggro = lao vào đánh ngay.
   // Boss Sát thủ (main.js datBossSat): at [x, y] = đứng đúng chỗ đó, sat = số hiệu boss (báo giết loại 3), ten = tên hiện trên đầu.
   // quanh [x, y]: bản đồ dựng nguyên — chọn điểm đặt quái quanh chỗ đó thay vì quanh mình (quái chung: quanh 1 người trong bãi — quaichung.js thu).
-  // Template server1 cố định hệ; template -1 mới dùng bộ sinh hệ bản đồ.
+  // Published region placements keep paired level/series, then apply map overrides.
   spawnMob(boss, minDist = 320, opt = {}) {
     const Z = this.zone, id = opt.id ?? (boss ? Z.boss : Z.m && Z.m.length ? pick(Z.m) : null), def = this.P.mons[id];
     if (!def) return null;
@@ -356,9 +357,10 @@ export class World {
     // thức bãi 90–100, máu gấp 3)
     const capMap = this.P.maplist?.maps?.[Z.id]?.autoLevel;
     const nativeLevels = this.P.maplist?.maps?.[Z.id]?.spawnLevels?.[id];
-    const lvl = opt.lvl ?? (!capMap && nativeLevels ? pickRecordLevel(nativeLevels,rand) : Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi]))));
+    const native = !opt.sat && !opt.btg ? pickNativeSpawn(this.P.maplist?.maps?.[Z.id]?.nativeSpawns,id,rand) : null;
+    const lvl = opt.lvl ?? native?.level ?? (!capMap && nativeLevels ? pickRecordLevel(nativeLevels,rand) : Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi]))));
     const templateSeries = this.P.mobstats.mobs[id]?.series;
-    const series = opt.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
+    const series = opt.series ?? native?.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
     // tinh anh (opt.ta): quái thường của bãi × hệ số kiểu quái hoàng kim của bản đồ (client npcgoldtemplate.txt — vd "Thông dụng (thấp)": máu
     // × 20, sát thương × 2, chính xác × 1,5, phòng thủ × 2; kinh nghiệm × 10 máy chủ tính)
     const TA = opt.ta && !boss && cb && cb.ta ? cb.ta[Z.id] : null;

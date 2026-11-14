@@ -32,6 +32,26 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
+### Hệ quái theo region_s và NpcSeriesAuto — 38 bãi thường
+
+Đã thay giả định hệ cố định theo template bằng dữ liệu cặp cấp/hệ của điểm đặt cho 128 profile trên38map. Nguồn đã đọc25.448record kind0 trước khi lọc roster web. Chọn một điểm của mẫu quái đã chọn theo số lượng record, rồi áp autoLevel và NpcSeriesAuto theo INI. Bố cục, số quái trên màn hình và cách chọn mẫu trong roster vẫn giữ dạng web gọn; không khẳng định tái tạo mật độ/vị trí hay tần suất xuất hiện từng mẫu của map native.
+
+ELF cùng SHA đã đối chiếu ở phase cấp xác nhận: LoadServerNpc nhận byte hệ+57; với kind0 có thể ghi đè bằng GetNpcSeries; KNpcSet::Add ghi hệ hiện tại tại+0x28. GetNpcSeries bốc theo trọng số cộng dồn, tổng<=1 trả0. Bằng chứng native-spawn-series-engine.txt. Ví dụ Tuyết Báo145 chỉ Mộc20%/Thủy80%; Thục Cương92 Mộc80%/Hỏa20%; Linh Miêu Hoa Sơn giữ cặp15/Thủy2. Mô tả cũ coi mọi quái giữ Series của template đã được thay thế cho những profile này.
+
+Nguồn map lấy đường từ server1/settings/maplist.ini. Đã đọc đủ map342 bằng 江南区\西山屿; probe ban đầu theo metadata client không tìm thấy WOR, không phải thiếu dữ liệu server1. Alias web3360 (bờ Bắc Phong Lăng, goc336) ghi riêng trong excludedZones; chưa công bố như một map nguồn độc lập. Nếu bãi thường mới thiếu INI/WOR, bộ trích ghi missingMaps và publisher dừng, không im lặng bỏ qua. Reviewer đã phát hiện và kiểm lại việc này bằng RED/GREEN của test manifest.
+
+Sáu boss chưa tìm thấy trong static region_s vẫn nằm ở unsupported: map140/tpl31,225/566,226/563,227/565,19/568,224/567. Các producer ấy và các phòng/sự kiện chưa có profile giữ đường fallback trước đó, cần đối chiếu script sinh riêng. Không coi chúng là khớp nguồn vì vẫn sinh được hoặc vì template có dữ liệu.
+
+World dùng cùng cặp native trước khi áp override opt.lvl/opt.series; producer Sát thủ/boss thế giới vẫn đi luồng riêng. Bãi chung tự bốc cặp bằng RNG máy chủ và bỏ cấp/hệ client khai. Stamp gồm hash profile; các quái lưu có cặp không hợp lệ bị dọn một lần, quyền sinh lại boss chưa hạ được hoàn, pending grants giữ nguyên. API nhịp chặn cặp ngoài miền nguồn cho quái thường/tinh anh trước ngân sách máu và thưởng. Đây là kiểm miền hợp lệ, chưa chứng minh danh tính một con quái riêng lẻ trong chế độ private.
+
+Kiểm: native-spawn-series.mjs đối chiếu38map/128profile với snapshot/client/server, các khoảng record và biên20/80, cặp cấp/hệ/override/quirk tổng trọng số; quai-chung-he/cap kiểm258cấu hình nguồn hoặc fallback và dọn snapshot; qc-combat giữ kiểm ngân sách; map-native-record-levels và quai-sinh-nguon kiểm cấp/override/fallback cũ. chuanhoa.mjs60/60 gồm8case API đúng/sai hệ: sai cặp không EXP/tiền/drop, cặp đúng được nhận. Test Python npc_record_levels và native_spawn_manifest mỗi bộ3nhóm đều đạt; hai publisher/nguồn --kiem đạt. Drop-cap-do3600mẫu và trang-bi-native7920mẫu vẫn đạt. Reviewer JS/Python và bảo mật không còn phát hiện cần sửa trong phạm vi đợt này.
+
+Chromium cap-quai-region.mjs dùng World/GameMap/NpcPack thật ở2/145/92/342, kiểm16hình, nền và cặp cấp/hệ; nhãn tên/cấp/hệ được chụp native-level-<map>-browser.png, đã xem ảnh145. Đây là fixture module/render, chưa phải hành trình tài khoản staging hoặc chứng minh AI/chiến đấu xuyên suốt38map.
+
+Tái tạo: `python -X utf8 tools/giai-ma-map/trich-he-quai-region.py`, rồi `node tools/giai-ma-map/phat-hanh-he-quai-region.mjs`; cả hai có --kiem. Snapshot map-native-spawn-records.json; cấu hình runtime đồng bộ maplist.json.nativeSpawns và backend/src/native-spawns.json. Chạy parser/manifest bằng Python -X utf8; Node backend kèm --import ./backend/test/register.mjs.
+
+**Việc tiếp theo về đồ rơi:** LoseSingleItem truyền hệ hiện tại của quái vào gGenRandomItem; khi Series của dòng/bảng đều âm, món cần kế thừa hệ đó. Đường roiTrangBiNguon hiện còn dùng hệ template. Chưa đổi sang hệ private client tự khai: cần gắn kết với danh tính/quái do máy chủ cấp hoặc producer có thẩm quyền trước khi dùng cho thuộc tính món. Trọng số bảng rơi vẫn giữ, chưa tuyên bố toàn bộ đồ rơi/hệ vật phẩm đã chuẩn. Tiếp tục goal với phần này, nguồn sinh sáu boss, các dịch vụ NPC và những mục còn mở.
+
 ### Cấp quái từ điểm đặt nguồn — Hoa Sơn2/Tuyết Báo145
 
 Staging **4af1069f-fcf7-47d9-bf26-dec3bc80464b** từ **5888487**, upload4asset, Worker khởi động7ms. Sau deploy, maplist.json158485byte, world.js188181byte, map-levels.js554byte và spawn-levels.js358byte đều HTTP200 và khớp byte local. HEAD /play200, POST /api/nhip chưa đăng nhập401. Một lượt kiểm GET /play hết thời gian20giây; lượt kiểm độc lập sau đó xác nhận HEAD/API bình thường. Chưa kiểm hành trình đăng nhập trên staging. Không có migration hoặc ghi tài khoản thật.

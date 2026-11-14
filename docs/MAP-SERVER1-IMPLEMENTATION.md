@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Hệ quái theo điểm đặt và cấu hình map
+
+Trích25.448record ở38bãi bằng đường INI server1, công bố128profile cấp/hệ ghép. World/bãi chung áp record rồi autoLevel/NpcSeriesAuto, ví dụ Tuyết Báo Mộc20/Thủy80. API nhịp từ chối cặp sai cho quái thường/tinh anh. Bãi chung dọn trạng thái sai theo hash mà giữ pendinggrants. Sáu boss không có staticrecord và alias3360 vẫn để riêng, không tự suy đoán. Phần gán hệ cho món rơi còn phải nối với quái có danh tính máy chủ, hiện chưa sửa. 60kiểm Worker/D1,128profile,258cấu hình bãi chung và Chromium16hình trên4map đạt. Chi tiết nguồn/rebuild/giới hạn trong HANDOFF-SERVER1-MAP.md.
+
 ## Cấp từ region_s cho map2/145
 
 Đối chiếu ELF xác nhận uint16 cấp tạiNPCrecord+48; khi map không bật NpcAutoLevel, phải giữ cấp từng điểm đặt. Bổ sung snapshot/bộ trích và bộ công bố cấp cho roster hiện có ở Hoa Sơn2/Tuyết Báo145. World và bãi chung chọn theo số điểm từng cấp, Linh Miêu15 cố định, Thác Nhĩ Hán90; API dùng cấp nguồn cho HP/drop và chuẩn hóa cấp tự khai. Khoảng menu thường Hoa Sơn10–20, Tuyết Báo31–39. Không đổi hình học/số quái hay thêm nhiệm vụ. chuanhoa59/59, kiểm cấp/HP/bãi chung/migration/biên trọng số và Chromium8hình đạt. Chi tiết nguồn/tái tạo/giới hạn ở HANDOFF-SERVER1-MAP.md.

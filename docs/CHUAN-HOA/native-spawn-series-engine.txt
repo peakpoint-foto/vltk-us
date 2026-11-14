@@ -1,0 +1,212 @@
+SHA256 0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900
+LoadServerNpc reads record series byte+57, overrides kind0 via GetNpcSeries when map flag is enabled. KNpcSet::Add accepts that series, then writes current series +0x28. GetNpcSeries samples cumulative weights and returns0 when total<=1.
+Drop follow-up: KNpc::LoseSingleItem passes current series+0x28 as final gGenRandomItem argument; negative row/main Series inherits it. Existing private drop path still needs authoritative mob identity before using client-supplied series.
+0x80f91e0
+80f91e0: push ebp
+80f91e1: mov ebp, esp
+80f91e3: push edi
+80f91e4: push esi
+80f91e5: push ebx
+80f91e6: sub esp, 0xec
+80f91ec: mov esi, dword ptr [ebp + 0x10]
+80f91ef: test esi, esi
+80f91f1: je 0x80f9312
+80f91f7: cmp dword ptr [ebp + 0x14], 0xb
+80f91fb: jbe 0x80f9312
+80f9201: lea eax, [ebp - 0x18]
+80f9204: mov dword ptr [esp + 8], 0xc
+80f920c: mov dword ptr [esp + 4], eax
+80f9210: mov dword ptr [esp], esi
+80f9213: call 0x821eff0
+80f9218: mov ebx, dword ptr [ebp - 0x18]
+80f921b: test ebx, ebx
+80f921d: jle 0x80f9347
+80f9223: imul edi, dword ptr [ebp + 0xc], 0x63fc8
+80f922a: xor ebx, ebx
+80f922c: jmp 0x80f92c0
+80f9231: movzx eax, ax
+80f9234: mov dword ptr [esp + 8], eax
+80f9238: lea eax, [ebp - 0x98]
+80f923e: mov dword ptr [esp + 4], eax
+80f9242: mov dword ptr [esp], esi
+80f9245: call 0x821eff0
+80f924a: movzx eax, word ptr [ebp - 0x9a]
+80f9251: mov byte ptr [ebp + eax - 0x98], 0
+80f9259: cmp word ptr [ebp - 0x9e], 0
+80f9261: jne 0x80f928f
+80f9263: mov eax, edi
+80f9265: add eax, dword ptr [0x8cb7de0]
+80f926b: mov ecx, dword ptr [eax + 0x63f54]
+80f9271: test ecx, ecx
+80f9273: jne 0x80f9334
+80f9279: mov eax, edi
+80f927b: add eax, dword ptr [0x8cb7de0]
+80f9281: mov edx, dword ptr [eax + 0x63f6c]
+80f9287: test edx, edx
+80f9289: jne 0x80f9320
+80f928f: lea eax, [ebp - 0xd4]
+80f9295: add ebx, 1
+80f9298: mov dword ptr [esp + 0xc], 1
+80f92a0: mov dword ptr [esp + 8], eax
+80f92a4: mov eax, dword ptr [ebp + 0xc]
+80f92a7: mov dword ptr [esp], 0x889f680
+80f92ae: mov dword ptr [esp + 4], eax
+80f92b2: call 0x80b5ce0
+80f92b7: cmp dword ptr [ebp - 0x18], ebx
+80f92ba: jle 0x80f9347
+80f92c0: lea eax, [ebp - 0xd4]
+80f92c6: mov dword ptr [esp + 8], 0x3c
+80f92ce: mov dword ptr [esp + 4], eax
+80f92d2: mov dword ptr [esp], esi
+80f92d5: call 0x821eff0
+80f92da: movzx eax, word ptr [ebp - 0x9a]
+80f92e1: cmp ax, 0x7f
+80f92e5: jbe 0x80f9231
+80f92eb: mov byte ptr [ebp - 0x98], 0
+80f92f2: mov dword ptr [esp + 8], 1
+80f92fa: movzx eax, word ptr [ebp - 0x9a]
+80f9301: mov dword ptr [esp], esi
+80f9304: mov dword ptr [esp + 4], eax
+80f9308: call 0x821ef30
+80f930d: jmp 0x80f9259
+80f9312: add esp, 0xec
+80f9318: xor eax, eax
+80f931a: pop ebx
+80f931b: pop esi
+80f931c: pop edi
+80f931d: pop ebp
+80f931e: ret
+80f931f: nop
+80f9320: mov dword ptr [esp], eax
+80f9323: call 0x81089a0
+80f9328: mov word ptr [ebp - 0xa4], ax
+80f932f: jmp 0x80f928f
+80f9334: mov dword ptr [esp], eax
+80f9337: call 0x81089f0
+80f933c: mov byte ptr [ebp - 0x9b], al
+80f9342: jmp 0x80f9279
+80f9347: add esp, 0xec
+80f934d: mov eax, 1
+80f9352: pop ebx
+80f9353: pop esi
+80f9354: pop edi
+80f9355: pop ebp
+80f9356: ret
+0x80b5ce0
+80b5ce0: push ebp
+80b5ce1: mov ebp, esp
+80b5ce3: push edi
+80b5ce4: push esi
+80b5ce5: push ebx
+80b5ce6: sub esp, 0x9c
+80b5cec: mov edx, dword ptr [ebp + 0x10]
+80b5cef: mov ecx, dword ptr [ebp + 0xc]
+80b5cf2: movsx eax, word ptr [edx + 0x36]
+80b5cf6: mov dword ptr [esp + 0x18], eax
+80b5cfa: mov eax, dword ptr [edx + 8]
+80b5cfd: mov dword ptr [esp + 0x14], eax
+80b5d01: mov eax, dword ptr [edx + 4]
+80b5d04: mov dword ptr [esp + 0xc], ecx
+80b5d08: mov ecx, edx
+80b5d0a: mov dword ptr [esp + 0x10], eax
+80b5d0e: movzx eax, word ptr [edx]
+80b5d11: movzx edx, word ptr [edx + 0x30]
+80b5d15: shl eax, 0x10
+80b5d18: or eax, edx
+80b5d1a: mov dword ptr [esp + 8], eax
+80b5d1e: movzx eax, byte ptr [ecx + 0x39]
+80b5d22: mov dword ptr [esp + 4], eax
+80b5d26: mov eax, dword ptr [ebp + 8]
+80b5d29: mov dword ptr [esp], eax
+80b5d2c: call 0x80b5c20
+80b5d31: test eax, eax
+80b5d33: mov dword ptr [ebp - 0x80], eax
+80b5d36: jne 0x80b5d46
+80b5d38: mov eax, dword ptr [ebp - 0x80]
+80b5d3b: add esp, 0x9c
+80b5d41: pop ebx
+80b5d42: pop esi
+80b5d43: pop edi
+80b5d44: pop ebp
+80b5d45: ret
+80b5d46: imul edi, eax, 0x1924
+80b5d4c: mov eax, dword ptr [0x8320a00]
+80b5d51: mov esi, edi
+80b5d53: mov dword ptr [edi + eax + 0x14cc], 0
+80b5d5e: add esi, eax
+80b5d60: mov eax, dword ptr [ebp + 0x10]
+80b5d63: lea ebx, [esi + 0x1441]
+80b5d69: mov dword ptr [esp], ebx
+80b5d6c: mov dword ptr [esp + 8], 0x20
+80b5d74: add eax, 0x10
+80b5d77: mov dword ptr [esp + 4], eax
+80b5d7b: call 0x8220850
+80b5d80: mov dword ptr [esp], ebx
+80b5d83: mov ebx, edi
+80b5d85: call 0x8217fb0
+80b5d8a: mov ecx, dword ptr [ebp + 0x10]
+80b5d8d: mov edx, dword ptr [0x8320a00]
+80b5d93: add ebx, edx
+80b5d95: mov dword ptr [esi + 0x1464], eax
+80b5d9b: movsx eax, word ptr [ecx + 0x36]
+80b5d9f: cmp eax, 3
+80b5da2: mov dword ptr [edi + edx + 0x24], eax
+80b5da6: je 0x80b6052
+80b5dac: mov dword ptr [ebx + 0x17d4], 0
+80b5db6: mov ecx, dword ptr [ebp + 0x10]
+80b5db9: movzx eax, byte ptr [ecx + 0x38]
+80b5dbd: cmp byte ptr [ecx + 0xc], 0
+80b5dc1: mov dword ptr [edi + edx + 0x20c], eax
+80b5dc8: movzx eax, byte ptr [ecx + 0x38]
+80b5dcc: mov dword ptr [edi + edx + 0x210], eax
+80b5dd3: movzx eax, byte ptr [ecx + 0x39]
+80b5dd7: mov dword ptr [edi + edx + 0x28], eax
+80b5ddb: jne 0x80b6046
+80b5de1: mov eax, dword ptr [ebp + 0x14]
+0x81089f0
+81089f0: push ebp
+81089f1: mov ebp, esp
+81089f3: push ebx
+81089f4: sub esp, 4
+81089f7: mov ebx, dword ptr [ebp + 8]
+81089fa: mov eax, dword ptr [ebx + 0x63f54]
+8108a00: test eax, eax
+8108a02: je 0x8108a31
+8108a04: mov eax, dword ptr [ebx + 0x63f68]
+8108a0a: cmp eax, 1
+8108a0d: jle 0x8108a31
+8108a0f: mov dword ptr [esp], eax
+8108a12: call 0x8220470
+8108a17: mov edx, eax
+8108a19: xor eax, eax
+8108a1b: nop
+8108a1c: lea esi, [esi]
+8108a20: cmp edx, dword ptr [ebx + eax*4 + 0x63f58]
+8108a27: jl 0x8108a33
+8108a29: add eax, 1
+8108a2c: cmp eax, 5
+8108a2f: jne 0x8108a20
+8108a31: xor eax, eax
+8108a33: add esp, 4
+8108a36: pop ebx
+8108a37: pop ebp
+8108a38: ret
+0x8097491
+8097491: mov eax, dword ptr [ebx + 0x28]
+8097494: mov dword ptr [esp + 0xc], 0
+809749c: mov dword ptr [esp + 0x10], eax
+80974a0: mov eax, dword ptr [ebx + 0x20]
+80974a3: mov dword ptr [esp + 8], eax
+80974a7: mov eax, dword ptr [ebx + 0x1660]
+80974ad: mov dword ptr [esp], esi
+80974b0: mov dword ptr [esp + 4], eax
+80974b4: call 0x8094c40
+0x8095186
+8095186: mov edx, dword ptr [ebp + 0x18]
+8095189: cmp edx, 4
+809518c: mov dword ptr [ebp - 0x460], edx
+8095192: jbe 0x8094db2
+8095198: mov dword ptr [esp], 5
+809519f: call 0x8220470
+80951a4: mov dword ptr [ebp - 0x460], eax
+80951aa: jmp 0x8094db2

@@ -5,6 +5,7 @@ import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import BAI from "../bai-cap.json";
 import {capQuaiNguon} from '../map-native-levels.js';
+import {capHeQuaiHopLe} from '../native-spawns.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -232,6 +233,7 @@ export async function nhip(c) {
           const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
           const mobLvl = Math.min(lvThuong, lvl + G.vuotCapQuai);
           const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
+          if ((loaiThuong===0||loaiThuong===2)&&capHeQuaiHopLe(zone,mobId,lvThat,Number(k[4]))===false) {boQuaBai++;continue;}
           // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
           const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
           const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
