@@ -24,6 +24,10 @@ Việc tiếp theo: Lâm An còn lời thoại tạm ở thợ rèn và tiền t
 
 ## Bổ sung cửa hàng Lâm An
 
+Staging hiện tại **5bb565d8-58e0-430b-9be2-359d05c9f762**, triển khai ngày14/11/2026 từ **a0836c0** (cửa hàng ở **9e09a04**). Upload3asset; Worker khởi động5ms. Đã kiểm sau deploy: npc-them.json47.443byte, cua-hang-nguon.json44.834byte, full/index.json3.319.047byte đều200vàkhớp byte local. Remote xác nhận16NPC LâmAn với3thợrèn/1tạphóa/4dượcđiếm; Sale1/2đúng16/44hàng. /play200; mua hàng chưa đăng nhập401. Chưa xác minh hành trình tài khoản staging; giao dịch đã kiểm bằng Worker/D1 riêng. Production chưa cập nhật.
+
+Rollback về bản ngay trước: `npx --yes wrangler rollback 12aa6d03-ad7e-4f37-90d1-1b8d76983e4f --config backend/wrangler.phase-deploy.toml`. Worker rollback không khôi phục D1. Không có migration thủ công hoặc sửa dữ liệu tài khoản thật trong đợt này.
+
 Đã nối đủ 8 điểm mua bán trong snapshot nguồn: 3 thợ rèn (Sale1, 16 hàng mỗi nơi), 4 dược điếm (Sale99, 22 hàng mỗi nơi), 1 tạp hóa (Sale2, 44 hàng). Giữ nguyên các NPC hiện có và chức năng sửa áo/nhận áo đã hỗ trợ. Tổng Lâm An hiện16NPC, gồm cả Thái Công Công do publisher riêng quản lý. Bản đồ554tile/14.131objects giữ dữ liệu và hình nguồn.
 
 Thoại thợ rèn/tạp hóa lấy từ Lua. Say10855 của dược điếm được giải qua settings/stringresource.txt, không hiển thị số ID. Nhánh chế tạo Hỗn Nguyên Linh Lộ bị tắt bởi CFG_HONNGUYENLINHLO=0 trong server1; bộ kiểm yêu cầu rà lại chức năng nếu cấu hình này đổi. Không thêm nhiệm vụ mới vào các NPC dịch vụ.
@@ -35,6 +39,8 @@ Sinh lại: chuẩn bị staging map176 bằng dung-lam-an.py và dung-nen-that.
 Tiền trang Lâm An còn cần nối riêng. Nguồn dùng global/vn/gamebank_proc.lua để rút và xem Tiền đồng qua GetExtPoint(1), không phải API mở rương. Web chưa có mô hình ExtPoint tương ứng; không gán nhầm Xu hoặc rương cho dịch vụ này. Sau đó tiếp tục rà NPC dịch vụ các thành còn lại và bãi luyện.
 
 Kiểm tái tạo phối hợp thêm bằng `node backend/test/lam-an-publishers.mjs`: publisher Lâm An và publisher NPC giữ lại đều phải chấp nhận cùng dữ liệu đã công bố. Đã sửa publisher Thái Công Công cập nhật tại vị trí bản ghi đang có thay vì tự đẩy NPC xuống cuối danh sách. Đây là sửa tính ổn định của công cụ, không mở rộng nhiệm vụ.
+
+Rà tiếp xác nhận Phượng Tường1, Thành Đô11 và Tương Dương78 đã có bản đồ full (425/416/260tile) nhưng chưa có NPC dịch vụ thường được công bố trong mapnpcs/npc-them. Các NPC thêm hiện tại chủ yếu là sự kiện, dịch vụ đặc biệt và tuyến nhiệm vụ cũ. Ưu tiên trích region_s ba thành này và nối Xa phu/thợ rèn/dược điếm/tạp hóa theo script thật, rồi tiếp tục kiểm cấp/quái/drop bãi luyện. Tránh đánh đồng bản đồ có hình đầy đủ với việc đã đủ chức năng NPC.
 
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 

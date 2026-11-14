@@ -12,6 +12,8 @@ Tiếp nối NPC dịch vụ Lâm An: RED16640f2; thêm Sale1/2 vào danh mục 
 
 REDaa31f1e tái hiện hai publisher Lâm An/Thái từ chối cùng output vì thứ tự bản ghi. Thay kiểu cập nhật NPC giữ lại thành cập nhật tại chỗ; kiểm lam-an-publishers chạy hai CLI --kiem đạt. Review độc lập không phát hiện cần sửa; không đổi gameplay.
 
+Phát hành a0836c0 lên staging5bb565d8-58e0-430b-9be2-359d05c9f762:3asset,khởi động5ms. HTTP200vàbyteparity3JSON; remote16NPC LâmAn/3smith/1general/4pharmacy,Sale1/2đủ16/44hàng,/play200,muaunauth401. Handoff ghi rollback12aa6d03 và giới hạn kiểm. Rà thêm3thành1/11/78:fullmapđãcó425/416/260tile, chưa công bố NPC dịch vụ thường; ưu tiên bước tiếp theo là nguồnregion/chức năng hỗ trợ thay vì mở nhiệm vụ. Goal vẫn active, production chưa cập nhật.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026
