@@ -6,10 +6,10 @@ import {Lua} from '../../tools/chuan-hoa/lua.mjs';
 import {makeDB} from './d1shim.mjs';
 const stock=sourceShops(),maps=docJson('assets/data/mapnpcs.json'),extra=docJson('assets/data/npc-them.json');
 const source=docJson('docs/CHUAN-HOA/bien-kinh-ba-lang-npc-region.json'),sites=docJson('backend/src/cua-hang-vi-tri.json').sites;
-for(const sale of [7,8,37,38])assert.ok(stock.shops[sale],`Missing native Sale${sale}`);
-for(const[id,total,shops,stations]of [[37,68,4,4],[53,63,3,1]]){
+for(const sale of [7,8,37,38,46])assert.ok(stock.shops[sale],`Missing native Sale${sale}`);
+for(const[id,total,shops,stations]of [[37,68,5,4],[53,63,3,1]]){
  assert.equal(maps.maps[id].talk.length,total,'preserve base NPCs');
- const rows=source[id].filter(n=>/铁匠[12]?对话\.lua$|药店老板对话\.lua$|杂货店老板对话\.lua$|驿站车夫对话\.lua$/.test(n.script));
+ const rows=source[id].filter(n=>/铁匠[12]?对话\.lua$|药店老板对话\.lua$|杂货店老板对话\.lua$|驿站车夫对话\.lua$|马贩子对话\.lua$/.test(n.script));
  assert.equal(rows.length,shops+stations);
  for(const r of rows){
   const ns=[...maps.maps[id].talk,...extra.maps[id]].filter(n=>n.script===r.script&&n.tpl===r.tpl&&n.x===r.x&&n.y===r.y);assert.equal(ns.length,1,'no duplicate or relocated source NPC');
@@ -35,5 +35,5 @@ for(const site of sites.filter(s=>[37,53].includes(s.bai))){
   if(x.genre===0){assert.equal(done.bag[0].s,x.series);assert.equal(done.bag[0].ben,x.durability);assert.equal(done.bag[0].pcShop.goods,x.goods);}count++;
  }
 }
-assert.equal(count,171);
-console.log('OK Bien Kinh/Ba Lang source service overrides/no duplicated NPC/171 purchases/variants and prices');
+assert.equal(count,181);
+console.log('OK Bien Kinh/Ba Lang source service overrides/no duplicated NPC/181 purchases including horses/variants and prices');
