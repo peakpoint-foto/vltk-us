@@ -18,7 +18,7 @@ for(const activity of ['va','vd']){
   const alias=activity==='va'?vuotAi:viemDe;
   await check(activity+' exact entry retry after exit does not open another run',async()=>{
     reset();const body=entry(activity);assert.equal((await call({...body,viec:'vao'},alias)).status,200);const entered=row(),run=hero()[activity].dang.run;assert.equal((await call(body)).travel.replay,true);assert.deepEqual(row(),entered);
-    const info=await call({kind:'revive-info'});await call({kind:'activity-exit',activity,run:info.activity.run,intent:packet()});const closed=row();const replay=await call({...body,viec:'vao'},alias);assert.equal(replay.status,200);assert.deepEqual(row(),closed,'an old entry packet cannot start or charge run B');assert.equal(replay.nv[activity].dang,null);assert.equal(replay.travel.replay,true);assert.ok(run);
+    const h=hero();stream=issueDrinkStream(h,cid).stream;DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));const info=await call({kind:'revive-info'});await call({kind:'activity-exit',activity,run:info.activity.run,intent:packet()});const closed=row();const replay=await call({...body,viec:'vao'},alias);assert.equal(replay.status,200);assert.deepEqual(row(),closed,'an old entry packet cannot start or charge run B');assert.equal(replay.nv[activity].dang,null);assert.equal(replay.travel.replay,true);assert.ok(run);
   });
   await check(activity+' shared entry route keeps health and rolls back fee/receipt on failure',async()=>{
     reset();const body=entry(activity),before=row();DB.raw.exec("CREATE TRIGGER fail_entry BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'entry rollback'); END;");await assert.rejects(()=>call(body),/entry rollback/);assert.deepEqual(row(),before);DB.raw.exec('DROP TRIGGER fail_entry');const result=await call(body);assert.equal(result.status,200);assert.equal(hero().srv.mau.hp,123);assert.equal(hero().srv.mau.mp,4);assert.equal(hero().gold,100000-(activity==='va'?5000:0));assert.equal(hero().srv.travelEpoch,1);assert.equal(result.travel.kind,'activity-enter');
@@ -29,5 +29,8 @@ for(const activity of ['va','vd']){
 }
 await check('signed entry rejects missing stream, invalid cap, and stale origin without effects',async()=>{
   reset();const before=row();for(const body of [{kind:'activity-enter',activity:'va',cap:2},{...entry('va'),cap:'2'},{...entry('va'),intent:{...packet(),epoch:1}},{...entry('va'),intent:{...packet(),stream:crypto.randomUUID()}}]){assert.ok((await call(body)).status>=400);assert.deepEqual(row(),before);}
+});
+await check('signed eligibility denials return original canonical row for queue reconciliation',async()=>{
+  for(const activity of ['va','vd']){reset();const h=hero();if(activity==='va')h.gold=0;else h.vd={dang:{run:crypto.randomUUID()}};DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));const before=row(),reply=await call(entry(activity));assert.equal(reply.status,409);assert.deepEqual(reply.nv,JSON.parse(before.data));assert.equal(reply.character.cid,cid);assert.equal(reply.character.ver,before.ver);assert.equal(reply.drinks.cid,cid);assert.deepEqual(row(),before);}
 });
 if(failures)process.exitCode=1;

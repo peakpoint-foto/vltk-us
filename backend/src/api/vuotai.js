@@ -6,13 +6,14 @@ import {revive} from './revive.js';
 import {knownDead} from '../revive-state.js';
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {chayNT} from '../nguyentu.js';
+import {beginActivityEntry,commitActivityEntry,activityEntryReply,activityEntryDenial} from '../activity-entry.js';
 
-export async function vuotAi(c) {
+export async function vuotAi(c,parsedBody) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Vượt Ải — Thách thức thời gian (net.js vuotAi(o,b): {viec: "vao" | "ra" | "chet" | "xem"}).
     // Dữ liệu: assets/data/vuot-ai.json → backend/src/vuot-ai.json (2 bậc: 464 sơ cấp, 480 cao cấp;
     // mỗi bậc 28 đợt, tổng 617 quái; quái ải do client sinh từ hero.va.dang, máy chủ đếm kill loại 4).
-    const body = await request.json().catch(() => ({}));
+    const body = parsedBody===undefined?await request.json().catch(() => ({})):parsedBody;
     if(!body||typeof body!=='object'||Array.isArray(body))return loi(400,'Yêu cầu Vượt Ải không hợp lệ');
     const viec = String(body.viec || "xem");
     const slot = body.o??0;
@@ -23,6 +24,9 @@ export async function vuotAi(c) {
     if (!row) return loi(409, "Chưa có nhân vật ở ô này");
     if(!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy mở lại hoạt động');
     const hero = JSON.parse(row.data);
+    const entry=viec==='vao'?beginActivityEntry(hero,row,body,'va'):null;
+    if(entry?.response)return entry.response;
+    const deny=(status,message)=>entry?.ticket?activityEntryDenial(row,status,message):loi(status,message);
     const lvl = Math.max(1, Number(hero.lvl) || 1);
     const ngay = new Date().toISOString().slice(0, 10);
     const luu = () => chayNT(raw,activityWrite(raw,nd.id,slot,hero,row));
@@ -55,17 +59,17 @@ export async function vuotAi(c) {
 
     if (viec === "vao") {
       chuanHoa();
-      if (va.dang) return loi(409, "Đang trong ải, phải ra trước");
-      if(knownDead(hero))return loi(409,'Nhân vật đang trọng thương — hãy hồi sinh trước');
+      if (va.dang) return deny(409, "Đang trong ải, phải ra trước");
+      if(knownDead(hero))return deny(409,'Nhân vật đang trọng thương — hãy hồi sinh trước');
       const cap = Number(body.cap) || (lvl >= 90 ? 2 : 1);
       const B = bacCua(cap);
-      if (!B) return loi(400, "Bậc ải không hợp lệ");
-      if (lvl < B.lo || lvl > B.hi) return loi(409, `${B.ten} chỉ nhận cấp ${B.lo}–${B.hi} (bạn cấp ${lvl})`);
+      if (!B) return deny(400, "Bậc ải không hợp lệ");
+      if (lvl < B.lo || lvl > B.hi) return deny(409, `${B.ten} chỉ nhận cấp ${B.lo}–${B.hi} (bạn cấp ${lvl})`);
       const da = await soLanHomNay();
       // hook kiểm thử: tài khoản thử + cờ test được miễn giới hạn 4 lượt/ngày và lệ phí (chỉ ?test=1)
       const duocThu = body.test === 1 && env.TEST_MODE === "1";
-      if (da >= TOI_DA && !duocThu) return loi(409, `Hôm nay đã vào ải ${da}/${TOI_DA} lần`);
-      if ((Number(hero.gold) || 0) < PHI && !duocThu) return loi(409, `Cần ${PHI} vàng lệ phí vào ải`);
+      if (da >= TOI_DA && !duocThu) return deny(409, `Hôm nay đã vào ải ${da}/${TOI_DA} lần`);
+      if ((Number(hero.gold) || 0) < PHI && !duocThu) return deny(409, `Cần ${PHI} vàng lệ phí vào ải`);
       if (!duocThu) hero.gold = (Number(hero.gold) || 0) - PHI;
       va.dang = {
         run:crypto.randomUUID(),
@@ -74,7 +78,9 @@ export async function vuotAi(c) {
       };
       va.gio = Date.now();
       const di=serverTransfer(hero,B.bai,VA_DATA.vao[0],VA_DATA.vao[1]);
+      commitActivityEntry(hero,entry?.ticket,di,va.dang.run);
       await luu();
+      if(entry?.ticket)return activityEntryReply(hero,{...row,ver:row.ver+1},entry.ticket,{talk:[`${B.ten}: quái xuất hiện sau 15 giây.`]});
       return json({ di, talk: [`${B.ten}: quái xuất hiện sau 15 giây, cố thủ ${VA_DATA.han / 60} phút.`], nv: hero,...frame(true) });
     }
 
