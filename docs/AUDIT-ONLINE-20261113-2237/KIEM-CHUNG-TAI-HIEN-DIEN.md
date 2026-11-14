@@ -38,3 +38,5 @@ Profile chỉ chạy mức 30. Scope text của report 71934650 còn nhãn mặc
 Đã profile riêng mức 100: report 77416cb4 có 39 vòng và 3.900 DELETE đồ đất. Phase tiếp theo chặn dọn theo cửa sổ một giây: report 7fc828c5 có 37 vòng, 39 DELETE/3.700 nhịp. Mỗi lượt đều failed/dispose; chưa có cải thiện throughput được chứng minh. Chi tiết và giới hạn tại PROFILE-100-VA-KE-HOACH-DON-DO-DAT.md và KHAC-PHUC-TAN-SUAT-DON-DO-DAT.md. Cần xử lý các truy vấn còn lại, giữ xác thực/version và snapshot tài sản.
 
 Đọc xác thực phiên/khóa cùng snapshot tiếp tục tại KHAC-PHUC-DOC-PHIEN-VA-KHOA.md: giữ kiểm quyền mỗi request, giảm từ hai SELECT xuống một. Profile e25c38b0 có 38 vòng/100 người, vẫn failed/dispose; chưa có bằng chứng cải thiện throughput hoặc đạt tải 100.
+
+F12 làm mới quyền combat socket tại KHAC-PHUC-CHI-SO-COMBAT-CU.md. Profile candidate b0146a18 trước sửa idle-race có 33 vòng; profile bản cuối b89d5585 có 36 vòng/60,215 giây/100 người, nhịp p95 1.784,63 ms và WS p95 229,93 ms. Cả hai failed/dispose. Bản cuối giữ kiểm nhân vật mỗi tin, tính lại chỉ số từ hàng đã đọc và không thêm SQL; chưa giải quyết tải 100.

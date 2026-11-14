@@ -54,6 +54,8 @@ Checkpoint soak quan sát lúc 11:38 giờ Việt Nam: elapsed 4.140.041 ms, 4.1
 
 Các phase tiếp nối đã commit/kiểm local: đọc xác thực phiên/khóa cùng snapshot (KHAC-PHUC-DOC-PHIEN-VA-KHOA.md), rồi F12 làm mới quyền combat của socket và chặn idle read ghi đè (KHAC-PHUC-CHI-SO-COMBAT-CU.md). Luồng staging cần lấy đủ source cuối và chạy lại edge; chưa có bằng chứng deploy cho các phase này.
 
+Checkpoint 11:54 giờ Việt Nam: soak 54341 vẫn live, elapsed 5.160.034 ms, 5.161 pulse và 3 lease còn hạn; chưa xong 3 giờ. F12 GREEN 1561023 đã qua 7 nhóm snapshot/16 nhóm native, profile 100 cuối b89d5585 vẫn failed (36 vòng). Tiếp tục ma trận sâu quyền combat, tải và các gate gốc; chưa thể chốt toàn goal.
+
 ## Hoàn tác và phối hợp source
 
 Helper không đổi schema hoặc định dạng dữ liệu. Nếu cần bỏ gom, quay về đường UPDATE + chanNT + chayNT trước phase tại room-rewards.js, giữ CAS và transaction receipt. Kiểm lại unit/runtime trước triển khai. Không hoàn tác cả nhánh vì có nhiều phase audit khác và thay đổi của chat khác.

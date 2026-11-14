@@ -10,3 +10,5 @@ Spec: KHAC-PHUC-QUAI-THUONG.md và KHAC-PHUC-NHIP-DANH.md yêu cầu dữ liệu
 Không deploy staging (luồng kia sở hữu). Không dùng chỉ số client để ghi sock. Việc đọc nhân vật đã có sẵn, phase không thêm cache hoặc lượt đọc mới. Soak 3 giờ đang chạy bundle cũ nên không chứng minh phase này.
 
 Review phát hiện race trong candidate đầu: timer idle gọi dungBaiWS ngoài hàng đợi tin, có thể trả snapshot cũ sau message mới rồi ghi đè combat fields. Đã thêm ca chặn read idle bằng gate, hoàn tất read message mới rồi thả idle; RED 102 thay vì 2. Bước sửa bổ sung: timer chỉ validation, không refresh; message đã serialize mới refresh. Không coi native/profile candidate trước sửa race là bằng chứng bản cuối.
+
+Đã hoàn tất triển khai/review/native kiểm an toàn ở GREEN 1561023; 7 nhóm snapshot và 16 nhóm ws-runtime đạt. Profile cuối b89d5585 vẫn failed (36 vòng/100 người). Bằng chứng và bàn giao tại KHAC-PHUC-CHI-SO-COMBAT-CU.md; không đóng các gate còn mở.
