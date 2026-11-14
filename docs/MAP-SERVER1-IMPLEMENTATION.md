@@ -530,3 +530,4 @@ Thêm loại biên nhận nội bộ `tieuKyNhi`: khóa map 90, EXP 0, uid/slot/
 
 Chưa triển khai producer chiến đấu hoặc render encounter. Handoff ghi rõ yêu cầu chốt eligibility của tổ đội tại thời điểm chết và nối output ra client. Đây là phần nền tảng trên nhánh phase hiện tại, không phải xác nhận hoàn tất gameplay Tiểu Kỳ Nhi.
 
+Staging được triển khai từ bfe91c3 sang phiên bản 78685e1d-a9ac-458a-8fcd-b928c3274ea5. Không upload asset mới. Kiểm HTTP sau deploy: /play, npc-them.json và mini.webp map100 trả 200; /api/van-nhi chưa đăng nhập trả 401. Handoff đã ghi phiên bản, lệnh deploy và rollback về 09656002. Review bổ sung test lưu bền không có phát hiện cần sửa. Goal tiếp tục active, production chưa cập nhật.
