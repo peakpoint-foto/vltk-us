@@ -24,7 +24,7 @@ function facts(row,data,random=randomInt){
   return {tpl:row.tpl,kind:row.record_kind,level,series,hpMax,x:row.native_x,y:row.native_y,reviveFrames:template.reviveFrames};
 }
 const snapshot=q=>({v:2,zone:q.zone,epoch:q.epoch,rev:q.rev,nativeSource:q.nativeSource,hpSource:q.hpSource,coordinates:'native-mps',projection:structuredClone(q.projection),actors:[...q.mobs.values()].sort((a,b)=>a.u<b.u?-1:a.u>b.u?1:0).map(a=>({id:a.u,spawn:a.spawn,life:a.life,tpl:a.tpl,kind:a.kind,level:a.level,series:a.series,hpMax:a.hpMax,hp:a.hp,x:a.x,y:a.y,reviveFrames:a.reviveFrames}))});
-function validate(q,zone,data){
+export function validateSharedPveWorld(q,zone,data){
   const ref=CATALOG.zones[zone]?.nativeSpawns;
   if(q.v!==2||q.zone!==zone||q.nativeSource!==ref.sha256||q.hpSource!==hpSource||typeof q.epoch!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(q.epoch)||!Number.isSafeInteger(q.rev)||q.rev<1||q.seq!==data.spawns.length||q.mobs.size!==data.spawns.length)stateError();
   const projection=q.projection,expectedProjection=data.projection;
@@ -52,7 +52,7 @@ export async function admitSharedPveWorld(ph,zone){
       for(const row of data.spawns){const base=facts(row,data),id=q.epoch+':'+row.key+':1';if(q.mobs.has(id))sourceError();q.mobs.set(id,{...base,u:id,spawn:row.key,life:1,hp:base.hpMax,dmg:new Map(),rewardOwners:new Map()});}
       (ph.qc||(ph.qc=new Map())).set(zone,q);
     }
-    validate(q,zone,data);return snapshot(q);
+    validateSharedPveWorld(q,zone,data);return snapshot(q);
   });
 }
 export class PveWorld{

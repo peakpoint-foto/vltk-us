@@ -25,7 +25,7 @@ await test('parallel identical sequence applies once and altered intent conflict
 });
 await test('gaps, missing stream, client damage and malformed inputs cannot execute',async()=>{
   const {issuePveActionStream,runPveAction}=await api(),f=await fixture(),s=await issuePveActionStream(f.ph,f.context),p=packet(s,f.world.actors[0].id);
-  for(const bad of [{...p,seq:0},{...p,seq:2},{...p,stream:crypto.randomUUID()},{...p,damage:999},{...p,intent:{...p.intent,crit:1}},{...p,intent:{...p.intent,skill:'1'}},{...p,intent:{...p.intent,target:'x'.repeat(300)}}])await assert.rejects(runPveAction(f.ph,f.context,bad,()=>{throw Error('invalid action executed');}));
+  let executions=0;for(const bad of [{...p,seq:0},{...p,seq:2},{...p,stream:crypto.randomUUID()},{...p,damage:999},{...p,intent:{...p.intent,crit:1}},{...p,intent:{...p.intent,skill:'1'}},{...p,intent:{...p.intent,target:'x'.repeat(300)}}])await assert.rejects(runPveAction(f.ph,f.context,bad,()=>{executions++;return {ok:true};}));assert.equal(executions,0);
   assert.equal((await issuePveActionStream(f.ph,f.context)).seq,0);
 });
 await test('reentry retires old stream; stale visit and same-visit foreign membership fail',async()=>{
@@ -51,5 +51,24 @@ await test('failed or ambiguous commit reloads canonical stream before retry',as
 await test('bounded receipts retire old sequences without reopening them',async()=>{
   const {issuePveActionStream,runPveAction}=await api(),f=await fixture(),s=await issuePveActionStream(f.ph,f.context),target=f.world.actors[0].id,calls={n:0};for(let seq=1;seq<=12;seq++)await runPveAction(f.ph,f.context,packet(s,target,seq),damage(f.ph,target,calls));
   await assert.rejects(runPveAction(f.ph,f.context,packet(s,target,1),()=>{}));assert.equal(calls.n,12);assert.equal((await issuePveActionStream(f.ph,f.context)).seq,12);
+});
+await test('invalid or oversized executor outcomes roll back mutation and keep sequence available',async()=>{
+  const {issuePveActionStream,runPveAction}=await api(),f=await fixture(),s=await issuePveActionStream(f.ph,f.context),target=f.world.actors[0].id,p=packet(s,target);
+  for(const result of [undefined,{hp:NaN},{blob:'x'.repeat(4097)},{nested:()=>1}]){await assert.rejects(runPveAction(f.ph,f.context,p,()=>{f.ph.qc.get(19).mobs.get(target).hp--;return result;}));assert.equal((await issuePveActionStream(f.ph,f.context)).seq,0);assert.equal(f.ph.qc.get(19).mobs.get(target).hp,f.world.actors[0].hp);}
+});
+await test('corrupted receipt or sequence fails closed without resetting stream',async()=>{
+  const {issuePveActionStream,runPveAction}=await api();for(const kind of ['seq','receipt']){const f=await fixture(),s=await issuePveActionStream(f.ph,f.context),target=f.world.actors[0].id;await runPveAction(f.ph,f.context,packet(s,target),damage(f.ph,target,{n:0}));const row=[...f.storage.rows.values()].find(r=>r.type==='actor');if(kind==='seq')row.value.seq=2;else row.value.receipts[0].intent='corrupt';const before=structuredClone(f.storage.rows);await assert.rejects(issuePveActionStream(make(f.storage),f.context));assert.deepEqual(f.storage.rows,before);}
+});
+await test('valid executor result cannot commit invalid actor HP or world identity',async()=>{
+  const {issuePveActionStream,runPveAction}=await api();for(const kind of ['hp','epoch']){const f=await fixture(),s=await issuePveActionStream(f.ph,f.context),target=f.world.actors[0].id,before=structuredClone(f.storage.rows);await assert.rejects(runPveAction(f.ph,f.context,packet(s,target),()=>{const q=f.ph.qc.get(19);if(kind==='hp')q.mobs.get(target).hp=-1;else q.epoch=crypto.randomUUID();return {ok:true};}));assert.deepEqual(f.storage.rows,before);assert.equal((await issuePveActionStream(f.ph,f.context)).seq,0);}
+});
+await test('unknown, foreign generation or dead target is rejected before executor',async()=>{
+  const {issuePveActionStream,runPveAction}=await api(),{qcEvent}=await import('../src/phong/qc-storage.js'),f=await fixture(),s=await issuePveActionStream(f.ph,f.context),target=f.world.actors[0].id;let executions=0;
+  for(const id of [target.replace(f.world.epoch,crypto.randomUUID()),target.replace(/:1$/,':2'),f.world.epoch+':999:999:999:1'])await assert.rejects(runPveAction(f.ph,f.context,packet(s,id),()=>{executions++;return {ok:true};}));
+  await qcEvent(f.ph,()=>{f.ph.qc.get(19).mobs.get(target).hp=0;});await assert.rejects(runPveAction(f.ph,f.context,packet(s,target),()=>{executions++;return {ok:true};}));assert.equal(executions,0);assert.equal((await issuePveActionStream(f.ph,f.context)).seq,0);
+});
+await test('exact replay remains readable after the admitted action reduces target HP to zero',async()=>{
+  const {issuePveActionStream,runPveAction}=await api(),storage=memoryStorage(),ph=make(storage),world=await admitSharedPveWorld(ph,41),target=world.actors.find(a=>a.tpl===539&&a.kind===0),context={cid:1,zone:41,visit:0,membership:crypto.randomUUID(),world:world.epoch,nativeSource:world.nativeSource,hpSource:world.hpSource},s=await issuePveActionStream(ph,context),p=packet(s,target.id);assert.equal(target.hp,1);
+  const first=await runPveAction(ph,context,p,()=>{ph.qc.get(41).mobs.get(target.id).hp=0;return {hp:0};});let executed=false;const replay=await runPveAction(make(storage),context,p,()=>{executed=true;return {hp:0};});assert.equal(executed,false);assert.equal(replay.replayed,true);assert.deepEqual(replay.result,first.result);
 });
 console.log(`${passed} PvE action stream checks passed; ${failed} failed`);process.exitCode=failed?1:0;

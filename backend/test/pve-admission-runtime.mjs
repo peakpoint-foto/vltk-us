@@ -20,8 +20,17 @@ const bundle=await build({stdin:{resolveDir:root,contents:`
 export { default, Phong } from './backend/src/index.js';
 import {PveWorld} from './backend/src/phong/pve-world.js';
 import {qcEvent} from './backend/src/phong/qc-storage.js';
+import {issuePveActionStream,runPveAction} from './backend/src/phong/pve-action.js';
 export class FixturePveWorld extends PveWorld {
   async fetch(request){
+    if(new URL(request.url).pathname==='/_fixture/stream'){
+      return Response.json(await issuePveActionStream(this.host,await request.json()));
+    }
+    if(new URL(request.url).pathname==='/_fixture/action'){
+      const {context,packet}=await request.json();
+      // Fixed test mutation, not a native damage implementation or public route.
+      return Response.json(await runPveAction(this.host,context,packet,intent=>{const q=this.host.qc.get(context.zone),a=q.mobs.get(intent.target);a.hp--;q.rev++;return {target:a.u,hp:a.hp};}));
+    }
     if(new URL(request.url).pathname==='/_fixture/damage'){
       await qcEvent(this.host,()=>{const q=this.host.qc.get(19);q.mobs.get([...q.mobs.keys()].sort()[0]).hp-=1;q.rev++;});
       return new Response('committed');
@@ -74,6 +83,13 @@ try{
   for(const z of ['319','19',19]){const candidate=await read();candidate.viTri={...candidate.viTri,z,x:String(x),y:String(y),facing:'preserved'};await call('/api/nv/0',{hero:candidate},200,'PUT');const stored=await read();savedTypes.push([typeof stored.viTri.z,typeof stored.viTri.x,typeof stored.viTri.y]);assert.equal(stored.viTri.facing,'preserved');}
   const aliasReentry=(await call('/api/pve-world',body)).j.pve;assert.notEqual(aliasReentry.epoch,rotated.epoch);assert.equal(aliasReentry.visit,4);assert.deepEqual(aliasReentry.world,resumed.world);assert.ok(savedTypes.every(types=>types.every(type=>type==='number')));pass('HTTP PUT aliases retain reentry history and cannot heal or replace shared actors');
   await db.prepare('DELETE FROM characters WHERE user_id=1').run();assert.equal((await db.prepare('SELECT count(*) n FROM pve_visits WHERE character_id=?').bind(cid).first()).n,0);const replacement={...base,name:'Replacement',gold:777};await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(replacement)).run();await call('/api/pve-world',body,409);assert.deepEqual(await read(),replacement);pass('stale CID request cannot create actors on replacement character; old visit row cascades');
+  const actionContext={cid,zone:19,visit:4,membership:aliasReentry.epoch,world:resumed.world.epoch,nativeSource:resumed.world.nativeSource,hpSource:resumed.world.hpSource};
+  let actionNS=await mf.getDurableObjectNamespace('PVE_WORLDS'),actionStub=actionNS.get(actionNS.idFromName('field-19'));
+  const streamResponse=await actionStub.fetch('https://fixture/_fixture/stream',{method:'POST',body:JSON.stringify(actionContext)});assert.equal(streamResponse.status,200);const stream=await streamResponse.json(),actionPacket={stream:stream.id,seq:1,intent:{type:'attack',target:resumed.world.actors[0].id,skill:0}};
+  const applyResponse=await actionStub.fetch('https://fixture/_fixture/action',{method:'POST',body:JSON.stringify({context:actionContext,packet:actionPacket})});assert.equal(applyResponse.status,200);const applied=await applyResponse.json();assert.equal(applied.replayed,false);assert.equal(applied.result.hp,resumed.world.actors[0].hp-1);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');actionNS=await mf.getDurableObjectNamespace('PVE_WORLDS');actionStub=actionNS.get(actionNS.idFromName('field-19'));
+  const replayResponse=await actionStub.fetch('https://fixture/_fixture/action',{method:'POST',body:JSON.stringify({context:actionContext,packet:actionPacket})});assert.equal(replayResponse.status,200);const replay=await replayResponse.json();assert.equal(replay.replayed,true);assert.deepEqual(replay.result,applied.result);
+  const afterAction=await actionStub.fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone:19})});assert.equal((await afterAction.json()).world.actors[0].hp,applied.result.hp);assert.deepEqual(await read(),replacement);pass('internal sequencer commits actor mutation and ACK together; replay after real restart does not apply twice');
   const supplementalWorlds=[];
   for(const [zone,tpl,level,hp,count] of [[224,44,85,20420,5],[2,63,90,25800,5],[41,539,45,1,1],[179,544,25,420,10],[341,673,95,25000,281]]){
     const ns=await mf.getDurableObjectNamespace('PVE_WORLDS'),stub=ns.get(ns.idFromName('field-'+zone)),response=await stub.fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone})});
