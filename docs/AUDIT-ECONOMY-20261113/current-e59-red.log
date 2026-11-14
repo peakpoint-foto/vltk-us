@@ -1,0 +1,58 @@
+FAIL dinhGia rejects replacement CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
+PASS dinhGia rejects replacement CID/version5
+FAIL thuHoi rejects replacement CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
+FAIL thuHoi rejects replacement CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
+FAIL mua rejects replacement CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
+FAIL mua rejects replacement CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
+FAIL listing retry cannot sell a replacement item with the same local UID AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:27:275
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:27:1
+FAIL listing retry rejects changed stack count rather than another selection AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:28:305
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:28:1
+PASS same CID retry preserves concurrent gold and selected equipment
+PASS listing and withdrawing preserve all attributes and allocate fresh local UID
+PASS purchase transfers attributes and conserves seller gold plus configured tax
+PASS listing storage failure preserves original bag
+PASS withdrawal character failure preserves escrow listing
+PASS seller credit failure rolls back buyer debit, item and listing deletion
+PASS concurrent purchases settle exactly once
+8 market ownership checks passed; 7 failed
