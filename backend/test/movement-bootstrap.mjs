@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeStrictDB} from './strict-db.mjs';
+import {taoHeroMoi} from '../src/hero-moi.js';
+import {openDrinkStream} from '../src/api/drink-stream.js';
+import {nhip} from '../src/api/nhip.js';
+import {chayCoThu} from '../src/nguyentu.js';
+import {damBaoBang} from '../src/schema.js';
+const created=taoHeroMoi(0,{name:'AnchorNew',sex:'m',series:0,viTri:{z:319,x:9999,y:9999},srv:{vt:{z:319,x:9999,y:9999}}},1000).hero;
+const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));let forwarded=0;
+const env={DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>{forwarded++;return Response.json({});}})}};
+await damBaoBang(env);db.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'anchor','fixture','fixture')");
+const base={name:'AnchorLegacy',lvl:75,bag:[],equip:{},skills:{},attr:{},gold:0,exp:0};
+const save=h=>db.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').run(JSON.stringify(h));
+const read=()=>JSON.parse(db.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
+const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'anchor'},request:new Request('https://anchor.test',{method:'POST',body:JSON.stringify(body)})},handler);
+try{
+  save(base);const before=read();const rejected=await call(nhip,{o:0,s:{z:319,x:9999,y:9999},k:[[319,1,75,0,0,9999,9999]]});
+  assert.equal(rejected.status,409);assert.equal((await rejected.json()).ma,'can-khoi-tao-vi-tri');assert.deepEqual(read(),before);assert.equal(forwarded,0);
+  assert.equal(created.viTri?.z,53,'creation needs a server-owned initial map');
+  assert.equal(created.srv.vt.z,53);assert.equal(created.srv.vt.x,created.viTri.x);assert.equal(created.srv.vt.y,created.viTri.y);
+  const opened=await call(openDrinkStream,{o:0,zone:319,x:9999,y:9999});assert.equal(opened.status,200);
+  const initial=await opened.json();assert.equal(initial.nv.viTri.z,53);assert.ok(initial.drinks.stream);assert.deepEqual(read(),initial.nv);
+  const vt={...initial.nv.srv.vt};vt.credit=0;save({...initial.nv,srv:{...initial.nv.srv,vt}});
+  await call(openDrinkStream,{o:0});assert.deepEqual(read().srv.vt,vt,'re-entry cannot refill or redate a valid clock');
+  save({...base,viTri:{...initial.nv.viTri},srv:{other:17}});await call(openDrinkStream,{o:0});assert.deepEqual(read().viTri,initial.nv.viTri);assert.equal(read().srv.vt.credit,0);assert.equal(read().srv.other,17);
+  save({...base,viTri:{z:580,x:-1,y:-1}});const privateBefore=read();assert.equal((await call(openDrinkStream,{o:0})).status,409);assert.deepEqual(read(),privateBefore);
+  save(base);db.raw.exec("CREATE TRIGGER bootstrap_fail BEFORE UPDATE ON characters BEGIN SELECT RAISE(ABORT,'bootstrap aborted'); END");
+  await assert.rejects(call(openDrinkStream,{o:0}));assert.deepEqual(read(),base);db.raw.exec('DROP TRIGGER bootstrap_fail');
+  console.log('PASS creation and startup anchors, raw-first-pulse rejection, clock conservation, private fail-closed and atomic rollback');
+}finally{db.raw.close();}
