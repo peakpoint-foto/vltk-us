@@ -19,3 +19,5 @@ Ngày15/11 người dùng trả lời **“không công khai”** cho tên đơn
 ## Đã phát hành cùng phase UI
 
 Production1c46890e-09fb-4d86-b2e8-48b1d07aa9e3/runtime9e97670 đã phục vụ137 mục; API mỗi nhóm và crawl173 trang/164 URL sitemap đạt. Source manifest23 đầu vào vẫn khớp artifact game đã đóng băng;380 phép đối chiếu HP và hành vi tiêu hao phù đạt trong game-data-verification.json. Adapter mặc định trong game vẫn dùng dữ liệu cũ theo cờ0; chưa tuyên bố E2E gameplay với adapter chung. Nghiệm thu phát hành và các giới hạn được ghi ở ui-release-2026-11-15.md.
+
+Phase tiếp theo đã hoàn tất: runtime d3daf35/production5c00b376 bật cờ chung1 sau full game local và API/module staging thật, có diễn tập230→159→230. Game trả230 mục gồm137 verified cùng93 mục legacy riêng được bảo toàn; wiki public vẫn chỉ137 verified. Không nâng93 mục đó thành đã xác minh hoặc công khai chúng lên wiki chỉ để đồng nhất số lượng. Chi tiết và giới hạn remote/local tại client-release-2026-11-15.md.

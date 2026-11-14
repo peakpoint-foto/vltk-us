@@ -17,3 +17,13 @@ Gate phát hành: review độc lập; commit/freeze8 runtime blob và kiểm ng
 Nguồn6c15357 đã qua125 test artifact; kiểm full game trên artifact không override đạt8 nhóm,230 lựa chọn desktop/230 mobile và các fact verified. Stagingffa78b9d đã qua API/module thật:guest401,230 mục chính xác,private200/304,Net tái dùng object,quái37 đúng nhóm,gameplay write/ws503. Triển khai cùng gói với flag0 thành a52c15d1:159 mục legacy khớp nguyên bản;wiki public vẫn137. Rollback Worker vềffa78b9d100% và kiểm lại230 mục đạt. Mỗi lượt chỉ mở tài khoản QA không có nhân vật, admin0/editor0; logout rồi khóa/tăng account version trong finally.
 
 Sau bằng chứng trên, commit bật cờ production1 và freeze lại cùng8 nguồn trước staging cuối→production. Toàn bộ roadmap vẫn còn lịch runtime, nội dung/chính sách, đo performance5 lượt và các nghiệm thu F khác.
+
+## Đã phát hành và kiểm lại
+
+Runtime d3daf35: staginga04b2b72-726c-498c-b700-d8a3745d8b6e,production5c00b376-2db6-4f60-b125-7108f3eccf17; provider xác nhận mỗi môi trường100%. Cả hai cờ shared-client1. Trước production kiểm lại8 blob runtime đúng Git và422 nguồn/metadata còn lại giữ baseline; không thay schema hoặc nội dung.
+
+125/125 test trên artifact cuối đạt. Full game local không route override đạt8 nhóm/230 lựa chọn desktop/230 mobile, mọi fact verified khớp; giữ đủ159 ID cũ. Probe remote cuối xác nhận catalog230 mục chính xác, guest401, private200/304, Net tái sử dụng object, mở đúng quái37; staging vẫn chặn game write/socket503. Hai actor chỉ được mở khóa đọc, không có admin/editor/nhân vật; cuối lượt đã logout, khóa lại và tăng account version. Không dùng API tạo tài khoản/nhân vật trên remote trong phase.
+
+Crawl staging155 trang/147 URL sitemap và production173 trang/164 URL sitemap đều complete/ok=true, không lỗi trong phạm vi.25 smoke mỗi môi trường kiểm hash cả4 module client đã thay cùng main/net/logout/CMS/app cũ;4 probe cache/304/private/query mỗi môi trường đạt. Production vẫn8users/4characters/24posts/18published/10revisions, giống trước đợt này. Wiki public137 mục đã xác minh không đổi. Rollback flag drill và báo cáo shared/legacy/restored được lưu riêng; không diễn giải module probe trên selector remote thành full gameplay E2E remote.
+
+Phase tích hợp dữ liệu tra cứu chung đã hoàn tất trong phạm vi này. Người chơi đang mở game cần tải lại để nhận JavaScript mới. Những API/asset tùy chọn baseline nêu trên, nguồn lịch runtime,8 cẩm nang đang draft, hai trang thông tin sử dụng, đo performance5 lượt/field metrics và các hạng mục F còn lại chưa được coi là hoàn tất.

@@ -1,0 +1,16 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "state": "shared",
+  "cases": [
+    "Guest401; exact authenticated catalog; private200/304 without a body",
+    "Deployed HuongDan/UiWins/Net resolve scoped monster37 and reuse a304",
+    "Staging gameplay writes and socket remain503"
+  ],
+  "unexpectedWrites": [],
+  "startedAt": "2026-11-14T19:55:15.928Z",
+  "items": 230,
+  "dataVersion": "wiki-cfc00bd82cd2adedd8a4273cdb3dfb98066175284ca9a62a12ea316c16c5e702-6f69c0754f51",
+  "logoutConfirmed": true,
+  "finishedAt": "2026-11-14T19:55:22.489Z"
+}

@@ -1,0 +1,18 @@
+{
+  "complete": true,
+  "unchanged": true,
+  "before": {
+    "users": 8,
+    "characters": 4,
+    "posts": 24,
+    "published": 18,
+    "revisions": 10
+  },
+  "after": {
+    "users": 8,
+    "characters": 4,
+    "posts": 24,
+    "published": 18,
+    "revisions": 10
+  }
+}

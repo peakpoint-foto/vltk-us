@@ -1,0 +1,55 @@
+{
+  "revision": "d3daf356edd1b5535a13c3dfe260d1b06b3d6ce2",
+  "baseline": "9e97670",
+  "previousProduction": "1c46890e-09fb-4d86-b2e8-48b1d07aa9e3",
+  "artifact": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "untouched": {
+    "verifiedFiles": 422,
+    "manifestSha256": "cace93b04bcf379b623d5ac760eb42a1ba97a55a19e48b5f263caa04fc05865f",
+    "scopes": [
+      "backend/src",
+      "src",
+      "assets",
+      "portal"
+    ],
+    "normalization": "UTF-8 BOM and CRLF only for Git baseline; retained public files require exact bytes",
+    "staticMedia": "Untracked raster/font/sound/SPR assets retained without rehashing; active files and metadata require Git or live production proof"
+  },
+  "runtime": [
+    {
+      "path": "src/game/lookup-ref.js",
+      "sha256": "2328b8eae119f712c13bddffa4b1601f70c352d64c1a3db955a12daa07892dea"
+    },
+    {
+      "path": "src/game/huongdan.js",
+      "sha256": "a9c68129b5325c498682609f3079a78a5f79f1464447e70b34f025cd754003be"
+    },
+    {
+      "path": "src/game/trothu.js",
+      "sha256": "3b3883ba26f0e805506ee85b92fd79deeb674cb1fb134e65708bd9b70abcf13a"
+    },
+    {
+      "path": "src/game/hud.js",
+      "sha256": "aed8e866a8bf61dd0ad722daff5a00da76720e2a8f351503b64418dc0d99e1d0"
+    },
+    {
+      "path": "backend/src/api/tracuu.js",
+      "sha256": "983de6038ba54f9d53ad0180b0adc2ca87b85eeabf5833eb62f2c02c1a557047"
+    },
+    {
+      "path": "backend/src/portal-staging-entry.js",
+      "sha256": "1beb62ebf3c93b06c239b500cbdbade64b0db0b60be4424287693df67664a02b"
+    },
+    {
+      "path": "backend/wrangler.toml",
+      "sha256": "1216cee29305c39f61bd937e78b530e9351185224baeace2931bee45548b720b"
+    },
+    {
+      "path": "backend/wrangler.portal-staging.toml",
+      "sha256": "7814143f8951740b2c376fd9c747877f19647f18183156056bf84861aaf28054"
+    }
+  ],
+  "productionVersion": "5c00b376-2db6-4f60-b125-7108f3eccf17",
+  "stagingVersion": "a04b2b72-726c-498c-b700-d8a3745d8b6e",
+  "deploymentVerifiedAt": "2026-11-14T20:03:50.817Z"
+}

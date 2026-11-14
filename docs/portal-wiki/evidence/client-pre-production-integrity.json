@@ -1,0 +1,18 @@
+{
+  "complete": true,
+  "revision": "d3daf356edd1b5535a13c3dfe260d1b06b3d6ce2",
+  "runtimeFiles": 8,
+  "untouched": {
+    "verifiedFiles": 422,
+    "manifestSha256": "cace93b04bcf379b623d5ac760eb42a1ba97a55a19e48b5f263caa04fc05865f",
+    "scopes": [
+      "backend/src",
+      "src",
+      "assets",
+      "portal"
+    ],
+    "normalization": "UTF-8 BOM and CRLF only for Git baseline; retained public files require exact bytes",
+    "staticMedia": "Untracked raster/font/sound/SPR assets retained without rehashing; active files and metadata require Git or live production proof"
+  },
+  "checkedAt": "2026-11-14T20:01:36.218Z"
+}

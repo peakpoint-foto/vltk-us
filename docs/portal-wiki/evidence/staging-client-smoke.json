@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "checkedAt": "2026-11-14T20:01:46.292Z",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/wiki/",
+      "status": 200
+    },
+    {
+      "path": "/api/portal/wiki/search?q=kim%20sang",
+      "status": 200
+    },
+    {
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200
+    },
+    {
+      "path": "/wiki/tim-kiem/?q=kim+sang",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/portal/admin/posts",
+      "status": 401
+    },
+    {
+      "path": "/admin/",
+      "status": 303
+    },
+    {
+      "path": "/backend/src/index.js",
+      "status": 404
+    },
+    {
+      "path": "/portal/src/server.js",
+      "status": 404
+    },
+    {
+      "path": "/portal/test/cms-routes.test.mjs",
+      "status": 404
+    },
+    {
+      "path": "/tools/wiki/prepare-release.mjs",
+      "status": 404
+    },
+    {
+      "path": "/backups/portal-wiki/staging-qa.json",
+      "status": 404
+    },
+    {
+      "path": "/.env",
+      "status": 404
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200
+    },
+    {
+      "path": "/portal/public/cms.js?release-smoke=1794686505264",
+      "status": 200
+    },
+    {
+      "path": "/portal/public/app.js?release-smoke=1794686505365",
+      "status": 200
+    },
+    {
+      "path": "/src/game/main.js?release-smoke=1794686505450",
+      "status": 200
+    },
+    {
+      "path": "/src/game/net.js?release-smoke=1794686505634",
+      "status": 200
+    },
+    {
+      "path": "/src/game/logout-selector.js?release-smoke=1794686505737",
+      "status": 200
+    },
+    {
+      "path": "/src/game/hud.js?release-smoke=1794686505821",
+      "status": 200
+    },
+    {
+      "path": "/src/game/huongdan.js?release-smoke=1794686505933",
+      "status": 200
+    },
+    {
+      "path": "/src/game/trothu.js?release-smoke=1794686506019",
+      "status": 200
+    },
+    {
+      "path": "/src/game/lookup-ref.js?release-smoke=1794686506113",
+      "status": 200
+    },
+    {
+      "path": "/play/",
+      "status": 200
+    }
+  ],
+  "gameFilesMatchFrozenArtifact": true
+}

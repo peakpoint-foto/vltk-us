@@ -83,3 +83,11 @@ Theo yêu cầu mới “tối ưu và fix toàn bộ lỗi ui”, ưu tiên s�
 118/118 test artifact,19 luồng browser+8zoom thật200%,95lượt local/100staging/85production ở5kích thước đạt. Crawl155staging/173production không lỗi trong phạm vi;21smoke+4cacheprobe mỗi môi trường đạt. Đo lab6mẫu production LCP428–1016ms,CLS0; không thay đo thực địa hoặc kiểm Safari/iOS thật. Hai tài khoản QA staging đã khóa/thu hồi quyền/phiên. Production vẫn8users/4characters/24posts/18published/10revisions; game files và cấu hình giữ baseline, shared-client flag0. Chi tiết/evidence tại ui-release-2026-11-15.md.
 
 Mục tiêu tổng thể vẫn active. Tiếp theo còn E2E game trước bật adapter chung, đối chiếu lịch/nguồn đang held, hoàn thiện nội dung/chính sách theo lựa chọn không công khai, và nghiệm thu F/performance/accessibility còn lại. Không đánh dấu hoàn tất toàn bộ roadmap từ phase UI/catalog này.
+
+## Phase client dùng catalog chung đã triển khai
+
+Runtime d3daf35,production5c00b376-2db6-4f60-b125-7108f3eccf17;staginga04b2b72-726c-498c-b700-d8a3745d8b6e. Shared-client flag1 cả hai. Sửa lỗi bấm quái37 mở nhầm bản đồ37 bằng reference có nhóm trong UI, giữ nguyên mọi ID/API cũ; đồng bộ lựa chọn khi xoay màn hình và sửa URL ảnh HUD từ `/play/`. API game vẫn có đăng nhập, private,no-store ở200/304.
+
+125/125 test artifact; full game local bằng Worker/D1/DO thật với actor riêng: selector→nhân vật→HUD→230desktop/230mobile,mọi fact verified,tìm không dấu/Trợ Thủ/xoay/retry đạt. Stage thật230→flag0legacy159→rollbackshared230 đã kiểm; wiki137 không đổi. Remote probe chỉ đọc bằng actor0privilege/0character, không vào game remote; cuối lượt logout/khóa/thu hồi phiên.25smoke+4cacheprobe mỗi môi trường và crawl155staging/173production đạt.8blobruntime/422nguồnkhác đã freeze và kiểm trước phát hành. Production vẫn8users/4characters/24posts/18published/10revisions. Chi tiết tại client-release-2026-11-15.md.
+
+Mục tiêu toàn bộ vẫn active: cần đối chiếu/schema/consumer lịch, xuất bản bộ8cẩm nang sau duyệt thực tế, hoàn thiện điều khoản/chính sách mà không công khai danh tính/liên hệ cá nhân, đo5lượtprofileđồngnhất và chỉ kết luận fieldp75khi có bằng chứng thực, cùng các nghiệm thu F còn lại. Nguồn held không tự nâng verified; game baseline còn file server tùy chọn404 và preloader501 đã ghi rõ, không phải lỗi mới của adapter.

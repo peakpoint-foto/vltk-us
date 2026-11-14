@@ -1,0 +1,31 @@
+{
+  "complete": true,
+  "source": "d3daf356edd1b5535a13c3dfe260d1b06b3d6ce2",
+  "production": "5c00b376-2db6-4f60-b125-7108f3eccf17",
+  "staging": "a04b2b72-726c-498c-b700-d8a3745d8b6e",
+  "checkedAt": "2026-11-14T20:05:38.509Z",
+  "game": {
+    "cases": 8,
+    "desktop": 230,
+    "mobile": 230
+  },
+  "stagingChecks": {
+    "apiCases": 3,
+    "items": 230,
+    "actorLocked": true,
+    "crawlPages": 155,
+    "sitemap": 147,
+    "smoke": 25,
+    "cache": 4
+  },
+  "productionChecks": {
+    "apiCases": 2,
+    "items": 230,
+    "actorLocked": true,
+    "crawlPages": 173,
+    "sitemap": 164,
+    "smoke": 25,
+    "cache": 4
+  },
+  "artifactTests": 125
+}
