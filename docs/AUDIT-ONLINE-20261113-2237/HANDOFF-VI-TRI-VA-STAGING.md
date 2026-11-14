@@ -54,3 +54,9 @@ authRateLimit đăng ký có cửa sổ cố định 3.600 giây với trần 5 
 Đã đọc sqlite_master trên D1 cho chín bảng `room_rewards`, `room_reward_quarantine`, `room_reward_positions`, `room_reward_checkpoints`, `room_reward_retention_job`, `tong_kim`, `tk_tran`, `tk_nguoi`, `tk_thuong` cùng các chỉ mục. Capture chỉ chứa DDL, được lưu tại staging-combat-schema-capture.json. Kết quả và hash capture/baseline ở staging-combat-schema-verification.json.
 
 Dựng SQLite từ DDL remote và từ backend/schema.sql rồi đối chiếu PRAGMA table_info, foreign_key_list, index_list, index_xinfo cùng SQL định nghĩa chỉ mục. Chín bảng đều đạt. index_list được sắp theo tên và bỏ trường seq liệt kê vì thứ tự tạo chỉ mục giữa môi trường có thể khác nhau. Điều kiện partial index được so qua SQL đã chuẩn hóa khoảng trắng và IF NOT EXISTS. Kiểm này xác nhận cột, khóa ngoại và chỉ mục, các CHECK của bảng vẫn cần đối chiếu riêng nếu schema legacy thay đổi.
+
+## Version di chuyển mới nhất
+
+Đã deploy staging version `e46b8d75-9b29-4eee-afae-ae0b630e368c`, gồm commit `66a23bf` ngân sách dung sai và `8143779` mốc đầu từ viTri lưu. Deploy exit 0, startup 10 ms, Worker 2986,70 KiB, gzip 450,89 KiB. Assets dùng lại toàn bộ. SHA256 nhip.js trong gói khớp HEAD là `28de988af835120fa096c2387718fc560f309a5bcb4db28c43543169e9498e4d`. Ba file sửa song song vẫn được giữ riêng ngoài gói.
+
+Sau deploy, `/` và `/play` trả 200, `/api/toi` trả 401, WS thiếu Upgrade trả 426. Kiểm ngân sách/mốc đầu có bảy nhóm put-position và bộ movement-budget trên export local, hai reviewer đã thông qua. Cần kiểm ngân sách có đăng nhập trên edge sau khi cửa sổ đăng ký mở lại. Tiến trình phiên 75287 đang chờ epoch 1794628803, tức 11:00:03 ngày 14/11/2026 giờ Asia/Bangkok, rồi chạy lại qc-staging-contributors. Khi tiếp tục cần poll chính phiên này để lấy kết quả và xác nhận cleanup.
