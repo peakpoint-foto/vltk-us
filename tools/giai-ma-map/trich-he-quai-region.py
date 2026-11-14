@@ -27,13 +27,20 @@ def map_settings():
 
 def extract():
     zones = json.loads((ROOT / 'assets/web/map/map.json').read_text(encoding='utf-8'))['zones']
+    # Ba Lang is a Country with native low-level wildlife outside the village.
+    full_file = ROOT / 'assets/web/map/full/index.json'
+    if full_file.exists():
+        full = json.loads(full_file.read_text(encoding='utf-8'))
+        town = next((z for z in full['zones'] if z['id'] == 53), None)
+        if town and not any(z['id'] == 53 for z in zones):
+            zones = [*zones, town]
     settings = map_settings()
     archive = Pak(ROOT.parent / 'server clone/server1/pak/maps.pak')
     result, missing, excluded = {}, [], []
     try:
         for zone in zones:
             key = str(zone['id'])
-            if zone['kind'] not in ('chính', 'phụ'):
+            if zone['kind'] not in ('chính', 'phụ') and not (zone['id'] == 53 and zone['kind'] == 'thôn'):
                 continue
             if key not in settings:
                 if zone['id'] == 3360 and zone.get('goc') == 336 and zone.get('bo') == 'bac':

@@ -126,8 +126,8 @@ async function boot() {
     // Bản web tự chủ: bảo đảm mỗi vùng có danh sách quái HỢP LỆ.
     // maplist của bản gốc có sẵn zone.m nhưng id có thể không nằm trong monsters.json
     // (spawnMob: P.mons[id] không có -> trả null -> vùng không có quái, world.mobs = 0).
-    // Thôn/thành KHÔNG có quái: zone-mobs.json có khoá 53 (Ba Lăng huyện) từng làm Tật Vũ /
-    // Phiến Khách đứng giữa phố — chặn ở đây để mọi nguồn dữ liệu sau này cũng không sinh quái trong thành.
+    // Town rosters start empty. diemQuai only enables explicitly published native
+    // Country wildlife, such as Ba Lang; generic zone-mobs fallback cannot enable it.
     try {
       const zm = await j("assets/data/zone-mobs.json");
       const hopLe = (arr) => (arr || []).filter((id) => P.mons[id]);
@@ -2130,9 +2130,14 @@ function diemVao(z) {
 // ��i��m ��ặt qu�i của b�i tr�n bản ���� dựng nguy�n (assets/data/mapnpcs.json maps[m� client].mobs ��� qu�i của b�i), px bản ���� web
 const DIEM = new Map();
 function diemQuai(zone) {
+  if (TOWN_KINDS.has(zone.kind)) {
+    const nativeTown = zone.kind === "thôn" && P.maplist?.maps?.[zone.id]?.nativeSpawns?.townMobs;
+    zone.m = nativeTown?.length ? [...nativeTown] : []; zone.boss = null;
+    if (!zone.m.length) { DIEM.delete(zone.id); return null; }
+  }
   if (DIEM.has(zone.id)) return DIEM.get(zone.id);
   const m = P.maps.maps[zone.map], c = m && m.tiles && m.client, L = c && P.mapNpcs && P.mapNpcs.maps[c.id], s = P.maps.scale;
-  // Bãi chưa khai danh sách quái (`zone.m` rỗng — Ba Lăng huyện…): lấy mẫu quái từ dữ liệu đặt quái của bản đồ,
+  // Bãi luyện chưa khai danh sách quái: lấy mẫu từ dữ liệu đặt quái của bản đồ,
   // nếu không bãi sẽ không sinh quái nào (world.js chỉ sinh khi zone.m có phần tử).
   if (L && L.mobs && L.mobs.length && (!zone.m || !zone.m.length)) zone.m = [...new Set(L.mobs.map((q) => q[0]))];
   const ids = new Set([...(zone.m || []), zone.boss]);

@@ -32,6 +32,20 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
+### Sửa lỗi Hươu đốm bất tử và người chơi không chết ở Ba Lăng
+
+Tái hiện đúng bằng game đầy đủ với nhân vật Hỏa cấp1 ở Ba Lăng53, không dùng Xa phu: diemQuai thêm lại roster31/43/42 sau bootstrap đã xóa roster thôn; zone53 không có lo/hi. World lấy cấpNaN, dẫn tới hpMax/hp/sát thương quáiNaN. Khi quái đánh, hp người chơi cũng thànhNaN; so sánh <=0 không thể kích hoạt chết. Đây là lỗi luồng dựng game, không phải quái nhiều máu hay mộc nhân.
+
+Đối chiếu lại server1 cho thấy Ba Lăng loạiCountry có thú thật ngoài thôn: 782record gồm190Kim Miêu31 cấp6–10,290Hươu đốm42 cấp1–5,302Heo trắng43 cấp3–8; 30dummy413/414/415 để riêng. Đã công bố profile nguồn53 và marker townMobs[31,42,43]. diemQuai chỉ cho thú thôn khi có marker đã công bố; các thành/thôn khác không bị genericfallback bật quái. NativeSpawn chọn cặp cấp/hệ hợp lệ cho Ba Lăng; map thôn không cần khoảng cấp bãi giả. World không sinh quái có cấp không hợp lệ, và không cho sát thương không hữu hạn làm hỏng HP.
+
+Runtime catalog hiện39map/131profile (38bãi thường cộng Ba Lăng), snapshot26.260kind0record gồm cả nhóm ngoài roster; không đổi hình học, nguồn điểm đặt782thú và năm mộc nhân web hiện có. Không sửa dữ liệu nhân vật người dùng. Chẩn đoán staging chỉ đọc các trường trạng thái/chỉ số game, không ghi tài khoản.
+
+Kiểm town-combat.mjs: cachethành không bậtquái, Ba Lăng giữnguồn3loại, từchốiNaNlevel/damage, quái thật chết và HP0 gọi death/revive. Fullgame tools/kiem/ba-lang-combat.mjs mởgame.html, chọn nhân vật thật qua giao diện trên serveroffline localhost: có16thúHP/damagehữuhạn+5mộcnhân; Hươu đốm nguồn1–5 chết; quái bãi140 cũng chết; người0HP chuyểnactdie, hiện info2 “Bạn đã bị trọng thương!”, bấm nút hồi sinh thật trở về53HP21. Không pageerror. Ba ảnh ba-lang-combat-town/death/revive.png lưu cùng phase. Fixture chỉ cho phép localhost, dùng nhân vật thử, không tạo/sửa tài khoản staging. Source/publisher --kiem, manifest3test, native39map/131profile, map-native-record-levels, quai-chung-he và chuanhoa60/60đạt. Review JS/Python không có phát hiện cần sửa.
+
+Tái tạo nguồn Ba Lăng bằng trich-he-quai-region.py rồi phat-hanh-he-quai-region.mjs như đợt hệ trước. Đã mở rộng bộ trích lấy map53 từ full.zones và publisher chỉ công bố3loài thú; có kiểm Country. Code src/ không nằm trong cache asset của serviceworker; phiên đang mở cần tải lại để dựng World mới, loại trạng tháiNaN trong bộ nhớ.
+
+Đợt sửa lỗi ưu tiên theo báo cáo người dùng. Checkpoint RED87771d1 cho năm boss script cấp95 chưa có sửa production hoặc đăng ký vào runner; sẽ tiếp tục sau đợt lỗi này, không coi như đã hoàn tất boss. Mục tiêu map/NPC/drop vẫn hoạt động.
+
 ### Hệ quái theo region_s và NpcSeriesAuto — 38 bãi thường
 
 Đã deploy staging **4fdce98a-0eac-4040-84c6-13e2f91e7e4b** từ **19c0be2**: upload3asset, Worker khởi động9ms. Sau deploy, maplist.json178851byte, native-spawn.js1390byte và world.js188379byte đều HTTP200 và khớp byte local; HEAD /play200, POST /api/nhip chưa đăng nhập401. Không migration hoặc ghi tài khoản thật; chưa xác minh hành trình tài khoản staging.

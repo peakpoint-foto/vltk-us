@@ -359,6 +359,7 @@ export class World {
     const nativeLevels = this.P.maplist?.maps?.[Z.id]?.spawnLevels?.[id];
     const native = !opt.sat && !opt.btg ? pickNativeSpawn(this.P.maplist?.maps?.[Z.id]?.nativeSpawns,id,rand) : null;
     const lvl = opt.lvl ?? native?.level ?? (!capMap && nativeLevels ? pickRecordLevel(nativeLevels,rand) : Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi]))));
+    if (!Number.isInteger(lvl) || lvl < 1) return null;
     const templateSeries = this.P.mobstats.mobs[id]?.series;
     const series = opt.series ?? native?.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
     // tinh anh (opt.ta): quái thường của bãi × hệ số kiểu quái hoàng kim của bản đồ (client npcgoldtemplate.txt — vd "Thông dụng (thấp)": máu
@@ -1360,6 +1361,7 @@ export class World {
     if (src === this.player && dst.kind === "mob" && dmg.v > 0 && this.hitLog && this.hitLog.length < 300) this.hitLog.push([dst.id, dmg.ref | 0, dmg.crit ? 1 : 0]);
     if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
     if (dmg.none) return;
+    if (!Number.isFinite(dmg.v)) return;
     if (dst.unreachN && src === this.player) dst.unreachN = 0; // đánh trúng được: thôi tính bỏ qua dài (boMuc)
     if (dst.kind === "hero" && this.P.vc && dmg.v > 0) dmg = { ...dmg, v: this.shieldTake(dmg.v) }; // Lưỡng Nghi Chân Khí: nội lực đỡ đòn
     // "Nội lực hộ thân +N điểm" (dòng dynamicmagicshield_v — Côn Lôn Huyền Thiên Vô Cực; anh 09/11 "côn lôn còn 1 chiêu này nữa, em xem có bỏ sót hay k"): engine KNpc — mỗi đòn

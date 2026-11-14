@@ -8,7 +8,8 @@ if(JSON.stringify(source.excludedZones)!==JSON.stringify([{id:3360,source:336,re
 const expectedMissing=new Set(['140/31','225/566','226/563','227/565','19/568','224/567']),missing=new Set(),out={source:source.source,maps:{}};
 for(const[id,map]of Object.entries(source.maps)){
  if(ini[id]!==map.path)throw Error('Native map path differs '+id);
- const zone=zones.find(z=>String(z.id)===id),entry=list.maps[id];if(!zone?.m?.length||!entry)throw Error('Missing web zone '+id);
+ const zone=id==='53'?{m:[31,42,43],boss:null}:zones.find(z=>String(z.id)===id),entry=list.maps[id];if(!zone?.m?.length||!entry)throw Error('Missing web zone '+id);
+ if(id==='53'&&entry.type!=='Country')throw Error('Ba Lang must remain native Country');
  const autoLevel=Number(ini[id+'_NpcAutoLevelFlag'])===1?[Number(ini[id+'_NpcAutoLevelMin']),Number(ini[id+'_NpcAutoLevelMax'])]:null;
  if(JSON.stringify(autoLevel)!==JSON.stringify(entry.autoLevel))throw Error('Client autoLevel differs '+id);
  const autoSeries=Number(ini[id+'_NpcSeriesAuto'])===1?['Metal','Wood','Water','Fire','Earth'].map(s=>Number(ini[id+'_NpcSeries'+s]||0)):null;
@@ -21,6 +22,7 @@ for(const[id,map]of Object.entries(source.maps)){
   records[tpl]=rows;
  }
  const cfg={autoLevel,autoSeries,records,unsupported};
+ if(id==='53')cfg.townMobs=[31,42,43];
  cfg.key=createHash('sha256').update(JSON.stringify(cfg)).digest('hex');
  entry.nativeSpawns=cfg;out.maps[id]=cfg;
 }

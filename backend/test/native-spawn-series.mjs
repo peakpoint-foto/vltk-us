@@ -19,7 +19,7 @@ assert.equal(nativeSpawnAllowed(h,34,15,2.5),false);assert.equal(nativeSpawnAllo
 assert.equal(pickNativeSpawn(null,34),null);assert.equal(nativeSpawnAllowed(h,99999,15,2),null);
 for(const weights of [[0,0,0,0,0],[0,0,1,0,0]])assert.equal(pickNativeSpawn({...h,autoSeries:weights},34,()=>.9).series,0,'engine tổng trọng số<=1 trả hệ0');
 const source=docJson('docs/CHUAN-HOA/map-native-spawn-records.json'),server=docJson('backend/src/native-spawns.json');
-assert.equal(Object.keys(server.maps).length,38);assert.deepEqual(source.missingMaps,[]);
+assert.equal(Object.keys(server.maps).length,39);assert.deepEqual(source.missingMaps,[]);
 let profiles=0;
 for(const[zone,config]of Object.entries(server.maps)){
  assert.deepEqual(list.maps[zone].nativeSpawns,config);
@@ -45,4 +45,4 @@ try{
   const mob=[...q.mobs.values()][0];assert.equal(mob.se,random<.2?1:2);assert.ok(nativeSpawnAllowed(cfg,3,mob.lvl,mob.se));
  }
 }finally{Math.random=old;}
-console.log(`OK native spawn series: 38 maps/${profiles} profiles/source row boundaries/TuyetBao20/80/HoaSon joint pairs/shared spawns/explicit encounters`);
+console.log(`OK native spawn series: 39 maps/${profiles} profiles/source row boundaries/TuyetBao20/80/HoaSon joint pairs/shared spawns/explicit encounters`);
