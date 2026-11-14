@@ -1,3 +1,4 @@
+import {stagingAccess} from '../staging-access.js';
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
 import { movementBudget } from '../movement-budget.js';
@@ -42,6 +43,7 @@ const BAI_CAP = BAI.bai || {};   // { bãi: [cấp quái nhỏ nhất, lớn nh�
 
 export async function nhip(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
+  const stagingDenied=stagingAccess(env,nd);if(stagingDenied)return stagingDenied;
   // ---- nhịp (hiện diện + chat) qua Durable Object
     const body = await request.json().catch(() => ({}));
     const slotNhip = Number(body.o ?? 0);

@@ -1,3 +1,4 @@
+import {stagingAccess} from './staging-access.js';
 /**
  * Backend cho web client Võ Lâm Idle — Cloudflare Worker + D1 + Durable Object.
  *
@@ -243,6 +244,7 @@ const worker = {
       // G6: WebSocket PHẢI có phiên — trước đây khách ẩn danh vẫn mở được (uid 0) vào bất kỳ "zone-<số>"
       // (spam chat/hiện diện + tạo DO tuỳ ý → tốn phí). Chặn trước khi chạm DO.
       if (!nd) return loi(401, "Chưa đăng nhập", "het-phien");
+      const stagingDenied=stagingAccess(env,nd);if(stagingDenied)return stagingDenied;
       // G6: tối đa 3 kết nối mỗi tài khoản (DO xoá dòng khi đóng; hết hạn 5 phút là lưới an toàn)
       const sockId = await moWs(env, nd.id);
       if (!sockId) return loi(429, "Mở quá nhiều kết nối game — đóng bớt tab rồi thử lại", "thu-lai-sau");
@@ -270,6 +272,7 @@ const worker = {
 
         c.nd = await nguoiDung(request, env);
         if (!c.nd) return loi(401, "Chưa đăng nhập", "het-phien");
+        const stagingDenied=stagingAccess(env,c.nd);if(stagingDenied)return stagingDenied;
         if (!c.nd.admin) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
 
         // F1: công tắc tính năng (mặc định bật; quản trị tắt qua /api/quan-tri/cong-tac)
