@@ -1,0 +1,108 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "cases": [
+    {
+      "name": "missing-origin",
+      "status": 403
+    },
+    {
+      "name": "null-origin",
+      "status": 403
+    },
+    {
+      "name": "foreign-origin",
+      "status": 403
+    },
+    {
+      "name": "same-site-is-insufficient",
+      "status": 403
+    },
+    {
+      "name": "same-origin-metadata-fallback",
+      "status": 400
+    },
+    {
+      "name": "simple-content-type-spoof",
+      "status": 415
+    },
+    {
+      "name": "content-type-suffix-spoof",
+      "status": 415
+    },
+    {
+      "name": "non-object-json",
+      "status": 400
+    },
+    {
+      "name": "portal-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "login-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "register-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "inherited-type-rejected",
+      "status": 400
+    },
+    {
+      "name": "non-string-field-rejected",
+      "status": 400
+    },
+    {
+      "name": "script-url-rejected",
+      "status": 400
+    },
+    {
+      "name": "editor-cannot-publish",
+      "status": 403
+    },
+    {
+      "name": "editor-denied-settings",
+      "status": 403
+    },
+    {
+      "name": "editor-denied-users",
+      "status": 403
+    },
+    {
+      "name": "editor-denied-roles",
+      "status": 403
+    },
+    {
+      "name": "large-valid-browser-draft",
+      "status": 200,
+      "id": 70,
+      "characters": 100000,
+      "publicStatus": 404
+    },
+    {
+      "name": "spoofed-image",
+      "status": 415
+    },
+    {
+      "name": "multipart-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "offline-logout-visible",
+      "preservedIdentity": true,
+      "retryVisible": true
+    },
+    {
+      "name": "maintenance-error-visible",
+      "preservedIdentity": true
+    },
+    {
+      "name": "real-shared-logout",
+      "status": 200,
+      "oldCookieRejected": true
+    }
+  ],
+  "pageErrors": 0
+}

@@ -1,0 +1,236 @@
+{
+  "revision": "581a7d9537170e97a27eae9600769f7e9d76b952",
+  "branch": "codex/portal-security",
+  "baseline": "360c7c0",
+  "previousProduction": "51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5",
+  "artifact": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "untouched": {
+    "verifiedFiles": 414,
+    "manifestSha256": "f925fa5058e8010c979f69f6b1af9dc1ac944b00c220aeaad1f5dd889db20f02",
+    "scopes": [
+      "backend/src",
+      "src",
+      "assets",
+      "portal"
+    ],
+    "normalization": "UTF-8 BOM and CRLF only for Git baseline; retained public files require exact bytes",
+    "staticMedia": "Untracked raster/font/sound/SPR assets retained without rehashing; active files and metadata require Git or live production proof"
+  },
+  "retainedPublicFiles": [
+    {
+      "path": "assets/ui/bieu-cam.json",
+      "sha256": "2f4bb013321cc1f680859eed703e448b3e81b89a6233f7758135f99dc6a5267b"
+    },
+    {
+      "path": "assets/ui/dn-jx/dn-jx.json",
+      "sha256": "3c7fc6b6baf6e8c3379cd88e1b48ca060a76a5cfbdee1347de76e619798898a3"
+    },
+    {
+      "path": "assets/ui/fonts/inter-OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "path": "assets/ui/fonts/lora-OFL.txt",
+      "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716"
+    },
+    {
+      "path": "assets/ui/fonts/noto-serif-OFL.txt",
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "path": "assets/ui/hud/hud.json",
+      "sha256": "44291f38f4127fa7774e16392ef500cd03e08d444af8829d2879f16564ba112e"
+    },
+    {
+      "path": "assets/ui/tongkim/cb.json",
+      "sha256": "39245f193b66c8d89441b3c3baf65e8266554f8df2257e3d6b42c971a36da41a"
+    },
+    {
+      "path": "assets/ui/trang-thai.json",
+      "sha256": "bd317ce87e9e57142ddaf3c79f99bc5951c292b5f6faf2b1397152a36ff3bc70"
+    },
+    {
+      "path": "assets/ui/ui.json",
+      "sha256": "4f764733949d1b38bf23f23fe5adf8a9affa8a05e26dbe2f67f771995ebd6cac"
+    },
+    {
+      "path": "assets/ui/win/win.json",
+      "sha256": "19209874f62e9d60c4208e3c063d070dba1cda192ee44afb1ef983196c0dfaa2"
+    },
+    {
+      "path": "assets/web/fx/fx.json",
+      "sha256": "4112093f7724e8dbf19dc13dbb8fea9e916ea2cd9219a949d9c389952bdaf55c"
+    },
+    {
+      "path": "assets/web/icon/icon.json",
+      "sha256": "8bbc391543c7647a339d9e583b1788a13dade0ecccdc2834b9f94071bf93fcf4"
+    },
+    {
+      "path": "assets/web/icon/skill/so-nhap-0.svg",
+      "sha256": "4eed587af2a60fb72e1d49f386c72b20d3ab492234ba5ef16e16ab8172ffbc3b"
+    },
+    {
+      "path": "assets/web/icon/skill/so-nhap-1.svg",
+      "sha256": "11ef0f447f11d03ce0830f8a870ced1a465844a3a33dc9b7727cc3b132bf8a7c"
+    },
+    {
+      "path": "assets/web/icon/skill/so-nhap-2.svg",
+      "sha256": "b4404fdf6b092809f10f77072401c90d9d63627ab220faf557ee6f5268cfcf0a"
+    },
+    {
+      "path": "assets/web/icon/skill/so-nhap-3.svg",
+      "sha256": "eff441a54c968d665c5847d4d8b3f5cf0104301515b349c9e3f76b594eb8d409"
+    },
+    {
+      "path": "assets/web/icon/skill/so-nhap-4.svg",
+      "sha256": "db1b86a72ae0ababbd242992e17dd05e390abab5e8654c6539cb1a7ffe2138ee"
+    },
+    {
+      "path": "assets/web/icon/skill-icons.json",
+      "sha256": "ee4bbc9c58a673c49201f28d57188c1f7dc2cd73e94a35dfe092fd033db28d8b"
+    },
+    {
+      "path": "assets/web/item/items.json",
+      "sha256": "317a8ebd3f6bba26c70bcddb749fcd0c705a713f17df75d8cdd2760a725e6dc3"
+    },
+    {
+      "path": "assets/web/item/text.json",
+      "sha256": "9eb37f9f5442483ecb764e8cf691a78c7f9b59959d4f7daede36605110dfcb99"
+    },
+    {
+      "path": "assets/web/jxchar/jxchar.json",
+      "sha256": "b3ae013934387712f8fdca7697b03dfb94b7c08dcb3d9b75c2bf1b05962b45b6"
+    },
+    {
+      "path": "assets/web/map/full/1/objects.json",
+      "sha256": "bb0c878265eac770be09c523a9baa96b197b3078a017ebf70900023563f1cd76"
+    },
+    {
+      "path": "assets/web/map/full/11/objects.json",
+      "sha256": "bbb7623e3206fd592b0df54a076288f321b39d87ddc3ea01c1734755edef05ff"
+    },
+    {
+      "path": "assets/web/map/full/176/objects.json",
+      "sha256": "442a4bad9022014befe9e0a1e653ee3b7305bbccb24d6989bb1a019e2bee474e"
+    },
+    {
+      "path": "assets/web/map/full/242/objects.json",
+      "sha256": "af6c9a77be1b51e70e281138c1f8fc7b6e576ffa13c81aea122773c152fde99c"
+    },
+    {
+      "path": "assets/web/map/full/325/objects.json",
+      "sha256": "a1a39405397c31a069809efa6b62139750f07b8406e1b6b263bcdbcb99c7971f"
+    },
+    {
+      "path": "assets/web/map/full/336/objects.json",
+      "sha256": "092c2f2ef766ade81956a9389fea47e49de0381c25e98a3d894f856744143d92"
+    },
+    {
+      "path": "assets/web/map/full/337/objects.json",
+      "sha256": "2aa0ae9405351db7ac32e1804db03d5c5c5af41ebf4e5f35fb5f367fb51510c2"
+    },
+    {
+      "path": "assets/web/map/full/37/objects.json",
+      "sha256": "0f63450036ac310b19f787b66dc44b6ca422521e511a219019b78d1e0fb1f80f"
+    },
+    {
+      "path": "assets/web/map/full/380/objects.json",
+      "sha256": "6699805ed5004b08500c4ec14bd7202889332ebee40a2bafb334968fb2444d0b"
+    },
+    {
+      "path": "assets/web/map/full/464/objects.json",
+      "sha256": "e0e5b9ca87799e439d67053917328a802cb0859c289464f65ecd156b46943244"
+    },
+    {
+      "path": "assets/web/map/full/53/objects.json",
+      "sha256": "20f743b11f366d658ee30cfd69b5e08bdb467dd3aaa01277297965f8a6ae2f38"
+    },
+    {
+      "path": "assets/web/map/full/580/objects.json",
+      "sha256": "69b0c512093bb4436288ce6f342ca5481c0e7a6b519e4aade789f67eb4bcc303"
+    },
+    {
+      "path": "assets/web/map/full/78/objects.json",
+      "sha256": "151097f6403fdd54020572f88235082c5eaf0a942af8161ab68a83bb5ba9b9ee"
+    },
+    {
+      "path": "assets/web/map/full/853/objects.json",
+      "sha256": "8b5d173bc499442493e173e561687c6253be10cb8dbdadd4323c6b4505ff72e0"
+    },
+    {
+      "path": "assets/web/map/full/index.json",
+      "sha256": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b"
+    },
+    {
+      "path": "assets/web/npc/npc.json",
+      "sha256": "2ac77f6fafe2a46a78e19c681ef3d19a9a58472c02cc361a621176ac805c76e3"
+    },
+    {
+      "path": "assets/web/roi/roi.json",
+      "sha256": "6498bf63affc95cc29bc8c5a1057c3414e6287ea0c16682024676897e37c08f8"
+    },
+    {
+      "path": "assets/web/skill/tip.json",
+      "sha256": "77a5102fa9cc0964343c70a5c60d6707fd8f9c1ce285cbb39cc4012df4e2db1c"
+    },
+    {
+      "path": "assets/web/sound/sound.json",
+      "sha256": "33a0d27ffe302515008e676de627ba8e36693be4a4af4144fcbd9d67a30b288b"
+    },
+    {
+      "path": "assets/web/vocong/vocong.json",
+      "sha256": "b33fa29f8ca170e4623e40e1235bcebc4f4e4b732e4519600a5c06375976675d"
+    }
+  ],
+  "runtime": [
+    {
+      "path": "portal/src/request-policy.js",
+      "sha256": "04b1a74e996d49723aa9cc17ed10f4c87591731e46b82472166c03f617b3c201"
+    },
+    {
+      "path": "portal/src/server.js",
+      "sha256": "00989e5ea3ddffa9bb465022a8a787d8e553470e7260dd4186eff9bd466c9e08"
+    },
+    {
+      "path": "backend/src/api/taikhoan.js",
+      "sha256": "70ccdb256e4988d3109c2fca55fe2caf18685256b700219eb1c6649b138f81d3"
+    },
+    {
+      "path": "backend/src/index.js",
+      "sha256": "2cc1cf86912bd460baf99bfb912f9a78c95875a246072519d99248b4a5587066"
+    },
+    {
+      "path": "backend/src/portal-staging-entry.js",
+      "sha256": "deb0f462c2a782b1877472091ab1636013130905cdbcd5f3c8aff5c43daad330"
+    },
+    {
+      "path": "src/game/net.js",
+      "sha256": "1f9b5a7bdd5a726c7154f7c288dad84e5fcbe53639b7e96649966d3b9313c48e"
+    },
+    {
+      "path": "src/game/main.js",
+      "sha256": "68ea9584675c27429066afaebb67fc397c03d6ac84205dfc0404d38c87a64e85"
+    },
+    {
+      "path": "src/game/logout-selector.js",
+      "sha256": "2ddcd7de40506575489a5ddb65cae8d16dda28970aefaba117770b50ae9099d7"
+    },
+    {
+      "path": "backend/wrangler.toml",
+      "sha256": "7c9e70c5e91d3cedbdbc772e41452ab52ca29d7e231555f07b45ced29047a608"
+    },
+    {
+      "path": "backend/wrangler.portal-staging.toml",
+      "sha256": "906b6ea6a6b4349b1cfca5d144121f2fc5b33ddf7bb6f59b93f5ae3f6d95732a"
+    },
+    {
+      "path": "_headers",
+      "sha256": "1d70f5c04351feae1e779a39a9a4cf3f4dc44fc2fc316a5b71b597a4b5d81945"
+    },
+    {
+      "path": ".assetsignore",
+      "sha256": "bd11c5508cf4ff300fb02f9780685b7b3339324faf1a19c8de95f1fbd935a489"
+    }
+  ],
+  "reviewedChanges": "Request validation, logout transport/selector and read-only staging profile"
+}

@@ -1,0 +1,40 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "cases": [
+    {
+      "name": "missing-origin",
+      "status": 403
+    },
+    {
+      "name": "null-origin",
+      "status": 403
+    },
+    {
+      "name": "foreign-origin",
+      "status": 403
+    },
+    {
+      "name": "mime-spoof",
+      "status": 415
+    },
+    {
+      "name": "login-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "register-byte-limit",
+      "status": 413
+    },
+    {
+      "name": "login-object-only",
+      "status": 400
+    },
+    {
+      "name": "owned-actor-logout",
+      "status": 200,
+      "oldCookieRejected": true,
+      "noCharacterWrites": true
+    }
+  ]
+}

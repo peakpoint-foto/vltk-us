@@ -14,4 +14,12 @@ Nhánh `codex/portal-security` bắt đầu từ game7b85c2b, đồng bộ đún
 
 82/82 test local đạt, dùng `node --import ./backend/test/register.mjs --test portal/test/*.test.mjs`. Chạy thiếu loader sẽ lỗi JSON import; đó không phải cách chạy bộ test này. Gate integrity riêng100% dòng,92,59% nhánh; không suy diễn tỷ lệ cho cả dự án. Evidence giữ RED và GREEN cho các lỗ hổng phát hiện trong review. Runtime đã review độc lập; công cụ phát hành được kiểm tiếp trước sử dụng.
 
-Chưa deploy tại checkpoint nguồn này. Cần nghiệm thu trình duyệt staging, commit/deploy phase, xác minh production và khóa tài khoản vận hành trong finally. Không có migration mới, không xuất bản tám draft. Mục tiêu tổng thể vẫn gồm cache/SEO, mở rộng wiki, adapter game, accessibility, hiệu năng và rollback.
+## Nghiệm thu staging
+
+Runtime commit581a7d9 đã deploy staging version4a5c9718-c619-4cd1-9599-d2fb7dde2c8a. Chính artifact phát hành đạt82/82 test. Gate đối chiếu414 tệp nguồn/metadata còn lại;12 đường dẫn overlay khớp blob Git. Không rehash toàn bộ media.
+
+Trình duyệt thật đạt24 tình huống: Origin, MIME, body, type/URL/quyền, bài100000 ký tự tiếng Việt chỉ lưu nháp và guest404, ảnh giả, multipart quá lớn, lỗi mạng/bảo trì khi đăng xuất, đăng xuất thành công và cookie cũ401. Không pageerror.21 kiểm tra chỉ đọc đạt; hash main/net/helper/CMS khớp artifact.8 probe riêng gồm request lỗi và phiên của tài khoản vận hành cũng đạt. Mỗi lần sử dụng tài khoản đều có finally khóa, xóa editor và thu hồi phiên.
+
+Đã rollback Worker staging về a66e0fb1 rồi phục hồi4a5c9718 ở100% traffic. Wiki trả200 trong rollback, toàn bộ revision head/token và tổng lịch sử D1 trước/sau không đổi. Không rollback schema; tài khoản kiểm thử khóa trước diễn tập. Đây là diễn tập Worker staging, không phải khôi phục DB production.
+
+Production chưa deploy tại checkpoint staging này. Có backup private mới với hash evidence, không có migration mới, không xuất bản tám draft. Mục tiêu tổng thể vẫn gồm cache/SEO, mở rộng wiki, adapter game, accessibility, hiệu năng và nghiệm thu vận hành tiếp.
