@@ -1,4 +1,4 @@
-// Admission preview only; production Worker/auth/D1, real restart, no live service or combat claim.
+// Admission/HP observations only; real Worker/D1/DO restart, fixed test executor.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join,dirname,basename} from 'node:path';
@@ -18,11 +18,25 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 // Test-only server mutation exercises real DO durability; never exported by production.
 const bundle=await build({stdin:{resolveDir:root,contents:`
 export { default, Phong } from './backend/src/index.js';
-import {PveWorld} from './backend/src/phong/pve-world.js';
+import {PveWorld,admitSharedPveWorld} from './backend/src/phong/pve-world.js';
 import {qcEvent} from './backend/src/phong/qc-storage.js';
 import {issuePveActionStream,runPveAction} from './backend/src/phong/pve-action.js';
 export class FixturePveWorld extends PveWorld {
   async fetch(request){
+    if(new URL(request.url).pathname==='/_fixture/deaths'){
+      const {zone}=await request.json();await admitSharedPveWorld(this.host,zone);
+      return Response.json({observations:[...this.host.qc.get(zone).mobs.values()].filter(a=>a.pveDeath).map(a=>a.pveDeath)});
+    }
+    if(new URL(request.url).pathname==='/_fixture/fail-death'){
+      const {context,packet}=await request.json(),prior=this.host.state,storage=prior.storage;let staged=false;
+      this.host.state={storage:{list:(...args)=>storage.list(...args),transaction:work=>storage.transaction(tx=>work({
+        put:async(key,value)=>{await tx.put(key,value);if(value.type==='mob'&&value.value.pveDeath){staged=true;throw Error('fixture death row staged');}},
+        delete:key=>tx.delete(key),setAlarm:at=>tx.setAlarm(at),deleteAlarm:()=>tx.deleteAlarm()
+      }))}};
+      try{return Response.json(await runPveAction(this.host,context,packet,intent=>{const q=this.host.qc.get(context.zone),a=q.mobs.get(intent.target);a.hp--;q.rev++;return{target:a.u,hp:a.hp};}));}
+      catch(error){if(error.message!=='fixture death row staged')throw error;return Response.json({staged},{status:503});}
+      finally{this.host.state=prior;}
+    }
     if(new URL(request.url).pathname==='/_fixture/stream'){
       return Response.json(await issuePveActionStream(this.host,await request.json()));
     }
@@ -104,7 +118,22 @@ try{
   await mf.dispose();mf=start();db=await mf.getD1Database('DB');
   for(const prior of supplementalWorlds){const ns=await mf.getDurableObjectNamespace('PVE_WORLDS'),response=await ns.get(ns.idFromName('field-'+prior.zone)).fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone:prior.zone})});assert.equal(response.status,200);assert.deepEqual((await response.json()).world,prior);}
   assert.deepEqual(await read(),replacement);pass('five supplemental worlds survive real disk restart without changing character assets');
-  console.log(`${passed} PvE admission workerd/D1 checks passed; no combat/reward authority claim`);
+  const deathWorld=supplementalWorlds.find(w=>w.zone===41),deathActor=deathWorld.actors.find(a=>a.tpl===539&&a.kind===0),replacementCid=(await db.prepare('SELECT id FROM characters WHERE user_id=1 AND slot=0').first()).id;
+  const deathContext={cid:replacementCid,zone:41,visit:0,membership:crypto.randomUUID(),world:deathWorld.epoch,nativeSource:deathWorld.nativeSource,hpSource:deathWorld.hpSource};
+  let deathNS=await mf.getDurableObjectNamespace('PVE_WORLDS'),deathStub=deathNS.get(deathNS.idFromName('field-41'));
+  const deathIssued=await deathStub.fetch('https://fixture/_fixture/stream',{method:'POST',body:JSON.stringify(deathContext)});assert.equal(deathIssued.status,200);const deathStream=await deathIssued.json(),deathPacket={stream:deathStream.id,seq:1,intent:{type:'attack',target:deathActor.id,skill:0}};
+  const beforeDeathD1=(await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results;
+  const injected=await deathStub.fetch('https://fixture/_fixture/fail-death',{method:'POST',body:JSON.stringify({context:deathContext,packet:deathPacket})});assert.equal(injected.status,503);assert.equal((await injected.json()).staged,true);
+  const noDeaths=await deathStub.fetch('https://fixture/_fixture/deaths',{method:'POST',body:JSON.stringify({zone:41})});assert.deepEqual((await noDeaths.json()).observations,[]);
+  const alive=await deathStub.fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone:41})}),aliveWorld=(await alive.json()).world;assert.equal(aliveWorld.actors.find(a=>a.id===deathActor.id).hp,1);assert.equal(aliveWorld.rev,deathWorld.rev);
+  const unchangedStream=await deathStub.fetch('https://fixture/_fixture/stream',{method:'POST',body:JSON.stringify(deathContext)});assert.equal((await unchangedStream.json()).seq,0);assert.deepEqual((await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results,beforeDeathD1);pass('real SQLite mid-transaction death put failure rolls HP observation revision and ACK back');
+  const died=await deathStub.fetch('https://fixture/_fixture/action',{method:'POST',body:JSON.stringify({context:deathContext,packet:deathPacket})});assert.equal(died.status,200);const deathAck=await died.json();assert.equal(deathAck.replayed,false);assert.equal(deathAck.result.hp,0);
+  const observedResponse=await deathStub.fetch('https://fixture/_fixture/deaths',{method:'POST',body:JSON.stringify({zone:41})}),observed=(await observedResponse.json()).observations;assert.equal(observed.length,1);assert.equal(observed[0].facts.actor,deathActor.id);assert.equal(observed[0].facts.tpl,539);assert.equal(observed[0].fromHp,1);assert.deepEqual(observed[0].context,deathContext);assert.equal(observed[0].action.seq,1);assert.equal(observed[0].action.stream,deathStream.id);
+  const deadPublic=await deathStub.fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone:41})}),deadWorld=(await deadPublic.json()).world;assert.equal(deadWorld.actors.find(a=>a.id===deathActor.id).hp,0);assert.ok(deadWorld.actors.every(a=>!Object.hasOwn(a,'pveDeath')));assert.deepEqual((await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results,beforeDeathD1);pass('native HP1 crossing commits one private observation with ACK without economic side effects');
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');deathNS=await mf.getDurableObjectNamespace('PVE_WORLDS');deathStub=deathNS.get(deathNS.idFromName('field-41'));
+  const deathReplayResponse=await deathStub.fetch('https://fixture/_fixture/action',{method:'POST',body:JSON.stringify({context:deathContext,packet:deathPacket})});assert.equal(deathReplayResponse.status,200);const deathReplay=await deathReplayResponse.json();assert.equal(deathReplay.replayed,true);assert.deepEqual(deathReplay.result,deathAck.result);
+  const recovered=await deathStub.fetch('https://fixture/_fixture/deaths',{method:'POST',body:JSON.stringify({zone:41})});assert.deepEqual((await recovered.json()).observations,observed);assert.deepEqual((await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results,beforeDeathD1);pass('real workerd restart replays death ACK without a second observation or changed character assets');
+  console.log(`${passed} PvE admission/observation workerd/D1 checks passed; no combat/reward authority claim`);
 }finally{
   await mf.dispose();const absolute=resolve(temp);
   if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-pve-admission-'))throw new Error('Unsafe PvE fixture cleanup');

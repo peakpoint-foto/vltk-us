@@ -61,6 +61,7 @@
 ## C. Atomic deaths and economics
 
 - [ ] Derive death exclusively from committed HP crossing to zero. Consume each actor death once; replay, stale epoch, respawn, multi-tab and process restart cannot create another reward.
+  B25 adds private durable HP-crossing observations on native actor rows in the same DO transaction as HP/revision/action ACK, all AoE victims, immutable per-life/source/context facts and full stream/actor identity guards. Fixes Map key/value identity and host-owned revision consistency. New16JS; total156JS/runtime groups plus37catalog/5000HP checks pass; actualSQLite mid-put rollback/nativeHP1/restart proof in28runtime checks. Observation is NOTnative hit authorization or financial consumption; actual executor/callbacks/owned context/respawn and atomic all-recipient economic receipts remain gates. See E09-B25-DEATH-OBSERVATIONS.md. E09OPEN, no public execution/claim route or deployment.
 - [ ] Feed trusted actor facts to native weighted loot/EXP, money, ground items and special progress. Preserve full item metadata and capacity/claim invariants.
 - [ ] Migrate Sat Thu, Phong Lang Do, Vuot Ai, elites/bosses and room contexts. Audit remaining `themMon` writers including Sat Thu reward and Kim Hoang dismantling.
   E45 completed capacity/metadata/CID/CAS conservation and selected input/task pinning for Sat Thu and Kim Hoang (35strict/21runtime). Kill authority, cross-request expected generation/receipt and overloaded Sat Thu nhan remain OPEN; see PHASE-E45-NPC-REMAINING.md.

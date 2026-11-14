@@ -5,6 +5,7 @@ import {PveWorldError} from '../pve-world.js';
 import {loadNativePveSource} from '../pve-native-source.js';
 import {validateSharedPveWorld} from './pve-world.js';
 import {qcEvent} from './qc-storage.js';
+import {capturePveLife,observePveDeaths} from './pve-death.js';
 const LIMIT=256,KEEP=8,uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const fail=()=>{throw new PveWorldError('Phiên hoặc thứ tự hành động không hợp lệ — cần đối soát','pve-action');};
@@ -32,6 +33,13 @@ function state(ph,c){
   for(let i=0;i<s.receipts.length;i++){const r=s.receipts[i];if(!keys(r,['seq','intent','result'])||r.seq!==s.seq-s.receipts.length+i+1||typeof r.intent!=='string'||!/^[0-9a-f]{64}$/.test(r.intent))fail();resultCopy(r.result);}
   return s;
 }
+function controls(ph){
+  const map=ph.qcDon;if(!(map instanceof Map)||map.size>LIMIT)fail();const rows=[...map].map(([id,row])=>{
+    if(!row||!validContext(row.context)||id!=='pve:'+row.context.cid||state(ph,row.context)!==row)fail();
+    return{id,row,context:row.context,receipts:row.receipts,targets:row.targets,value:JSON.stringify([row.v,row.stream,row.seq,row.context,row.receipts])};
+  });
+  return()=>{if(ph.qcDon!==map||map.size!==rows.length)fail();for(const prior of rows){const row=map.get(prior.id);if(row!==prior.row||row.context!==prior.context||row.receipts!==prior.receipts||row.targets!==prior.targets||state(ph,row.context)!==row||JSON.stringify([row.v,row.stream,row.seq,row.context,row.receipts])!==prior.value)fail();}};
+}
 export async function issuePveActionStream(ph,context,verify=()=>{}){
   if(!validContext(context))fail();const c=structuredClone(context),data=await loadNativePveSource(ph.env,c.zone);
   return qcEvent(ph,async()=>{
@@ -45,13 +53,19 @@ export async function issuePveActionStream(ph,context,verify=()=>{}){
 }
 export async function runPveAction(ph,context,packet,apply){
   if(!validContext(context)||!keys(packet,['stream','seq','intent'])||typeof packet.stream!=='string'||!uuid.test(packet.stream)||!positive(packet.seq)||!keys(packet.intent,['type','target','skill'])||packet.intent.type!=='attack'||typeof packet.intent.target!=='string'||packet.intent.target.length>160||!new RegExp('^'+uuid.source.slice(1,-1)+':\\d+:\\d+:\\d+:[1-9]\\d*$').test(packet.intent.target)||!Number.isSafeInteger(packet.intent.skill)||packet.intent.skill<0||typeof apply!=='function')fail();
+  if(typeof ph.state?.storage?.transaction!=='function'||typeof ph.state?.storage?.list!=='function')throw new PveWorldError('Hành động cần bộ lưu trạng thái bền vững','pve-storage',503);
   const c=structuredClone(context),p=structuredClone(packet),intent=JSON.stringify([p.intent.type,p.intent.target,p.intent.skill]),fingerprint=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(intent)))].map(n=>n.toString(16).padStart(2,'0')).join(''),data=await loadNativePveSource(ph.env,c.zone);
   return qcEvent(ph,async()=>{
     world(ph,c,data);const s=state(ph,c);if(!s||!same(s.context,c)||s.stream!==p.stream)fail();
     if(p.seq<=s.seq){const receipt=s.receipts.find(r=>r.seq===p.seq);if(!receipt||receipt.intent!==fingerprint)fail();return {stream:s.stream,seq:p.seq,replayed:true,result:resultCopy(receipt.result)};}
     if(p.seq!==s.seq+1)fail();
     const actor=ph.qc.get(c.zone).mobs.get(p.intent.target);if(!actor||actor.kind!==0||actor.hp<=0)fail();
+    const before=capturePveLife(ph.qc.get(c.zone)),unchanged=controls(ph);
     const result=resultCopy(await apply(Object.freeze(p.intent)));
+    unchanged();
+    const current=ph.qc.get(c.zone);if(!current||!Number.isSafeInteger(before.revision+1)||(current.rev!==before.revision&&current.rev!==before.revision+1))fail();
+    observePveDeaths(current,before,c,{stream:s.stream,seq:p.seq,intent:fingerprint});
+    current.rev=before.revision+1;
     world(ph,c,data);
     s.seq=p.seq;s.receipts.push({seq:p.seq,intent:fingerprint,result});if(s.receipts.length>KEEP)s.receipts.shift();
     return {stream:s.stream,seq:p.seq,replayed:false,result:resultCopy(result)};

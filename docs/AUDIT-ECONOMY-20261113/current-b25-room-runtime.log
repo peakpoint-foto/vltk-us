@@ -1,0 +1,2 @@
+PASS local workerd D1 competing receipt claims credit full1250000 EXP exactly once
+PASS local workerd D1 receipt-marker failure rolls back EXP and retry grants once

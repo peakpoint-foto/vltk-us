@@ -1,0 +1,17 @@
+METRIC {"published":128,"receiptLookups":128,"retainedGrants":0,"retainedMessages":4}
+PASS published rewards leave bounded heap and linear database reads without pulses
+PASS unpublished compatible rewards coalesce without losing EXP
+PASS partial publication prunes only acknowledged receipts and retains the rest
+PASS lost publication acknowledgement seals identity before a new reward is merged
+PASS enqueue during an awaited publish survives cleanup of the old snapshot
+PASS pending-owner capacity refuses new rewards instead of evicting earned EXP
+PASS full recipient budget cannot kill a mob or mint a partial contributor reward
+PASS published summary eviction retains durable EXP and never evicts pending owners
+PASS full hedgehog and scenic reward queues leave kill state unchanged
+METRIC {"accounts":256,"pendingPerAccount":8,"serializedBytes":3047125}
+PASS payload and receipt limits bound a full-capacity long-message fixture
+PASS restored scenic snapshots cannot merge new EXP into a published receipt ID
+PASS whole flush snapshot seals later receipts before awaiting D1
+PASS whole flush snapshot seals later accounts before awaiting D1
+PASS mcvCho display consumption preserves rewards queued behind the room storage commit
+PASS qcCho display consumption preserves rewards queued behind the room storage commit

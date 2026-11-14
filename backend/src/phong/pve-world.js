@@ -7,6 +7,7 @@ import {loadNativePveSource} from '../pve-native-source.js';
 import {qcEvent,qcAlarm} from './qc-storage.js';
 import {issuePveActionStream} from './pve-action.js';
 import {readPveActionOwner,validPveOwnerRequest,samePveOwner} from '../pve-action-owner.js';
+import {validatePveDeathObservation} from './pve-death.js';
 const hpSource=CATALOG.hpSource;
 const sourceError=()=>{throw new PveWorldError('Chỉ số hoặc chính sách NPC native chưa được hỗ trợ đầy đủ','pve-source',503);};
 const stateError=()=>{throw new PveWorldError('World native đã hỏng hoặc thay nguồn — cần đối soát dữ liệu','pve-world',503);};
@@ -32,7 +33,8 @@ export function validateSharedPveWorld(q,zone,data){
   const projection=q.projection,expectedProjection=data.projection;
   if(!projection||Object.keys(projection).length!==4||!['width','height','scale'].every(key=>projection[key]===expectedProjection[key])||!Array.isArray(projection.originMps)||projection.originMps.length!==2||projection.originMps.some((v,i)=>v!==expectedProjection.originMps[i]))stateError();
   const records=new Map(data.spawns.map(r=>[r.key,r]));
-  for(const a of q.mobs.values()){
+  for(const [id,a] of q.mobs){
+    if(id!==a.u)stateError();
     const row=records.get(a.spawn);if(!row||a.life!==1||a.u!==q.epoch+':'+a.spawn+':1')stateError();
     const policy=data.worldPolicy,levelRange=row.record_kind===0&&policy.levelAuto!==0?policy.level:[row.level,row.level];
     const total=policy.seriesWeights.reduce((n,v)=>n+v,0),allowedSeries=row.record_kind===0&&policy.seriesAuto!==0?(total<=1?[0]:policy.seriesWeights.map((w,i)=>w>0?i:-1).filter(i=>i>=0)):[row.series];
@@ -40,6 +42,7 @@ export function validateSharedPveWorld(q,zone,data){
     const expected=facts({...row,level:a.level,series:a.series},{...data,worldPolicy:{...policy,levelAuto:0,seriesAuto:0}});
     for(const key of ['tpl','kind','level','series','hpMax','x','y','reviveFrames'])if(a[key]!==expected[key])stateError();
     if(a.kind===0?(!Number.isSafeInteger(a.hp)||a.hp<0||a.hp>a.hpMax):a.hp!==null)stateError();records.delete(a.spawn);
+    validatePveDeathObservation(q,a);
   }
   if(records.size)stateError();
 }
