@@ -24,4 +24,8 @@ rows.set('jx-travel-v1:corrupt','{"pending":');const corrupt=new TravelQueue(sto
 rows.clear();const rejected=queue();rejected.prepare({kind:'town',z:37},opened().nv);
 assert.equal(rejected.reconcile({character:{cid:18,ver:10},nv:reply.nv}).ok,false);assert.ok(rejected.pending);
 assert.equal(rejected.reconcile({...reply,drinks:opened().drinks}).ok,true);assert.equal(rejected.pending,null,'a definitive rejection reconciles state without reminting or sending the action');
-console.log('PASS persisted travel intent, exact reload retry, registration/CID fencing, coherent ACK and local persistence failures');
+rows.clear();const ferry=queue(),boarding=ferry.prepare({kind:'ferry',viec:'di',ben:1,trip:null},{viTri:{z:336},srv:{travelEpoch:3}});
+assert.deepEqual(boarding,{kind:'ferry',viec:'di',ben:1,trip:null,intent:{cid:17,stream:a,seq:1,from:336,epoch:3}});
+assert.deepEqual(queue().pending,boarding,'ferry and public transfers use the same durable queue');
+rows.clear();for(const value of [{kind:'ferry',viec:'di',ben:3,trip:null},{kind:'ferry',viec:'unknown',trip:null},{kind:'ferry',viec:'huy',trip:12}])assert.throws(()=>queue().prepare(value,opened().nv));
+console.log('PASS persisted public/ferry intent, exact reload retry, registration/CID fencing, coherent ACK and local persistence failures');
