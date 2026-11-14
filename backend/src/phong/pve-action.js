@@ -1,5 +1,5 @@
-// Internal sequencing only. Callers must obtain context from authenticated,
-// current D1 membership and validate combat in apply; no public route uses this.
+// Preview issuance obtains context from authenticated current D1 membership.
+// Action execution remains internal until combat validation in apply is complete.
 import CATALOG from '../pve-catalog.json';
 import {PveWorldError} from '../pve-world.js';
 import {loadNativePveSource} from '../pve-native-source.js';
@@ -32,9 +32,10 @@ function state(ph,c){
   for(let i=0;i<s.receipts.length;i++){const r=s.receipts[i];if(!keys(r,['seq','intent','result'])||r.seq!==s.seq-s.receipts.length+i+1||typeof r.intent!=='string'||!/^[0-9a-f]{64}$/.test(r.intent))fail();resultCopy(r.result);}
   return s;
 }
-export async function issuePveActionStream(ph,context){
+export async function issuePveActionStream(ph,context,verify=()=>{}){
   if(!validContext(context))fail();const c=structuredClone(context),data=await loadNativePveSource(ph.env,c.zone);
-  return qcEvent(ph,()=>{
+  return qcEvent(ph,async()=>{
+    await verify();
     world(ph,c,data);const prior=state(ph,c);
     if(prior&&same(prior.context,c))return {id:prior.stream,seq:prior.seq};
     if(prior&&c.visit<=prior.context.visit)fail();

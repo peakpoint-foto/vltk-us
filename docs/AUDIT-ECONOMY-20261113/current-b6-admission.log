@@ -1,0 +1,20 @@
+PASS navigation matches pre-change client grids and forbids diagonal wall corners
+PASS navigation rejects invalid geometry and never spawns in safe cells
+PASS API admits all828 native placements without changing owned assets
+PASS reconnect returns shared committed damage without character HP authority
+PASS competing same-CID admissions converge to one membership and one world
+PASS two authenticated CIDs share actors and world epoch with separate membership
+PASS leave and reenter rotates membership only and retains shared actor identity
+PASS forged facts, CID, map, slot and disabled or missing binding cannot mutate membership
+PASS legacy private preview fails closed without contacting shared world or deleting state
+PASS malformed membership or changed world cannot silently create fresh actors
+PASS raw zone aliases cannot reset admission
+PASS accepted character saves canonicalize aliases and retain real reentry history
+PASS missing or regressed visit history fails closed
+PASS failed D1 batch leaves no membership or economy mutation
+PASS CID pinned across initial read rejects replacement character
+PASS unchanged membership still rejects replacement during awaited world call
+PASS concurrent asset update during unchanged admission retries without overwriting assets
+PASS catalog excludes missing geometry and non-field contexts
+PASS declared, runtime and idempotent migration schemas have identical visit contracts
+19 PvE admission checks passed; 0 failed

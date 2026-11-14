@@ -42,4 +42,14 @@ await test('same CID unrelated update retries and reuses issued stream without o
 await test('DO checks D1 again when owner changes before its issuance begins',async()=>{
   const body=await admitted(),ns=env.PVE_WORLDS,get=ns.get.bind(ns);let changed=false;ns.get=id=>{const stub=get(id);return {fetch:async(input,init)=>{if(new URL(input).pathname==='/stream'&&!changed){changed=true;DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({...base(),gold:888}));}return stub.fetch(input,init);}};};assert.equal((await stream(body)).status,409);assert.equal(read().gold,888);assert.equal(ns.worlds.get('field-19').host.qcDon.size,0);
 });
+for(const boundary of [2,3])await test(`DO owner replacement at D1 read${boundary} cannot return an acknowledged stream`,async()=>{
+  const body=await admitted(),world=env.PVE_WORLDS.worlds.get('field-19');let reads=0;
+  world.env={...env,DB:{prepare(sql){const prepared=DB.prepare(sql);return {bind(...args){const bound=prepared.bind(...args);return {first:async()=>{reads++;if(reads===boundary){DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({...base(),gold:900+boundary}));}return bound.first();}};}};}}};
+  const response=await stream(body);assert.equal(response.status,409);assert.equal((await response.json()).action,undefined);assert.equal(read().gold,900+boundary);assert.equal(world.host.qcDon.size,boundary===2?0:1);
+});
+await test('internal DO route rejects client context and a different world identity',async()=>{
+  const body=await admitted(),ns=env.PVE_WORLDS,stub=ns.get(ns.idFromName('field-19'));
+  for(const [owner,status] of [[{...body,uid:1,context:{}},400],[{...body,uid:1,zone:2},409],[{...body,uid:2},409]]){const response=await stub.fetch('https://pve/stream',{method:'POST',body:JSON.stringify(owner)});assert.equal(response.status,status);}
+  assert.equal(ns.worlds.get('field-19').host.qcDon.size,0);
+});
 console.log(`${passed} PvE stream owner checks passed; ${failed} failed`);process.exitCode=failed?1:0;
