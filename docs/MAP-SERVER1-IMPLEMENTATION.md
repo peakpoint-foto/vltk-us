@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Boss Lua cấp95 và hồi quy Ba Lăng
+
+Năm prototype sinh boss19/224/225/226/227 giữ95/hệ riêng qua client, bãi chung và chuẩn hóa HP máy chủ; không bị autoLevel bãi thường thay đổi. Chưa xác minh lịch gọi Lua đang hoạt động, giữ cadence web; Kim Miêu140 vẫn chưa có producer nguồn. Ba Lăng53 đã có782điểm thú nguồn, chặn cấp/sát thươngNaN. Fullgame kiểm Hươu đốm chết, người chết và clickOK hồi sinh; chuanhoa60đạt. Commit73e7e82, staging8e301101-7e15-4ea9-a713-c62f5f402175. Bộ tổng thiếu nhiều filetest/baseline, không coi toàn repo xanh; chi tiết trong handoff.
+
 ## Hệ quái theo điểm đặt và cấu hình map
 
 Trích25.448record ở38bãi bằng đường INI server1, công bố128profile cấp/hệ ghép. World/bãi chung áp record rồi autoLevel/NpcSeriesAuto, ví dụ Tuyết Báo Mộc20/Thủy80. API nhịp từ chối cặp sai cho quái thường/tinh anh. Bãi chung dọn trạng thái sai theo hash mà giữ pendinggrants. Sáu boss không có staticrecord và alias3360 vẫn để riêng, không tự suy đoán. Phần gán hệ cho món rơi còn phải nối với quái có danh tính máy chủ, hiện chưa sửa. 60kiểm Worker/D1,128profile,258cấu hình bãi chung và Chromium16hình trên4map đạt. Chi tiết nguồn/rebuild/giới hạn trong HANDOFF-SERVER1-MAP.md.

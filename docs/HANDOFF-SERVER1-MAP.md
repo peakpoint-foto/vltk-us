@@ -1,6 +1,18 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **092497a1-17db-4263-8ba8-432cfe9debf7**, từ commit **d4c86f1**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa quái/HP NaN tại Ba Lăng và nối profile thú nguồn của thôn; bao gồm các đợt cấp/hệ/rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **8e301101-7e15-4ea9-a713-c62f5f402175**, từ commit **73e7e82**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất giữ cấp95/hệ riêng của năm boss Lua, bao gồm bản sửa Hươu đốm và HP Ba Lăng. Production chưa cập nhật.
+
+## Năm boss theo prototype Lua — 14/11/2026
+
+Commit73e7e82, staging8e301101-7e15-4ea9-a713-c62f5f402175. Nguồn script/missions/boss/makehelianpiao.lua (map19/tpl568/hệ2), makezhonglingxiu.lua (224/567/2), makegubo.lua (225/566/0), makeyelvpili.lua (226/563/3), makeduanmurui.lua (227/565/3). Chạy main thật với SubWorldID2Idx có/không map; kiểm AddNpcEx đủ9tham số, cấp95, tọa độ thuộc WOR. Chưa tìm được lịch gọi đang hoạt động: đây là prototype sinh nguồn, web vẫn giữ chu kỳ250kill, không khẳng định tái tạo lịch server1. Kim Miêu140/tpl31 vẫn chưa có producer xác minh.
+
+Công bố docs/CHUAN-HOA/native-boss-spawns.json bằng tools/chuan-hoa/boss-map-nguon.mjs --sinh; sau đó tools/giai-ma-map/phat-hanh-he-quai-region.mjs. Cả hai có --kiem. NativeSpawn ưu tiên dynamic trước autoLevel/autoSeries, trả95/hệ script; opt.lvl/series của encounter riêng vẫn ưu tiên. API dùng95 cho ngân sách HP, bãi chung tự chọn nguồn, không nhận cấp/hệ client. Hash đổi dọn boss cũ, hoàn credit đúng một lần, giữ pendinggrants. HP/EXP và nhịp boss vẫn theo chính sách web hiện tại; không phải toàn bộ cân bằng native.
+
+Kiểm native-boss-spawns:5World/5QC, HP, không random map override, encounter override, sourceartifact, boss không lọt roster thường, migration25/85 về95 và refund một lần. quai-chung-he/cap258cấu hình, quai-chung-migrate coldrestart/rollback, native-spawn-series131staticprofile, town-combat và chuanhoa60đạt. Fixture migration75 cũ dùng hệ template Thủy2 không hợp lệ với nguồn, sửa mob giữ lại sang Mộc1. Reviewer độc lập không có phát hiện cần sửa.
+
+Bộ tổng tools/chay-tat-ca-test.mjs không xanh toàn bộ: lần chạy đầu52đạt/50trượt;2test liên quan cấp/hệ đã sửa và chạy lại đạt;46test được liệt kê nhưng thiếu file, cùng2baseline phong/smoke thiếu hoặc lệch. Không dùng kết quả này tuyên bố toàn repo đạt. Fullgame localhost tools/kiem/ba-lang-combat.mjs kiểm lại Hươu đốm cấp4 chết HP0, người HP0 actdie, hộp trọng thương và clickOK hồi sinh53HP21;16thú+5dummy hữu hạn, không pageerror. Đây là hit có điều khiển trên fixture, chưa phải đăng nhập staging.
+
+Deploy2asset thành công; remote maplist180632byte, native-spawn1595byte, world188476byte, main422472byte200/khớp local; HEAD/play200. Rollback về092497a1-17db-4263-8ba8-432cfe9debf7 giữ bản sửa Ba Lăng, không hoàn lại D1/DO hoặc boss đã dọn. Yêu cầu tiếp theo: sửa nhận nhiệm vụ Dã Tẩu và ẩn NPC không chức năng toàn map; không mở rộng chuỗi nhiệm vụ cốt truyện.
 
 ## Mã phu tại bảy thành — 14/11/2026
 
