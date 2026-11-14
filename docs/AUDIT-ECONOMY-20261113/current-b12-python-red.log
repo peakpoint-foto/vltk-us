@@ -1,0 +1,47 @@
+test_engine_and_output_guards (__main__.NativeDistributionTests.test_engine_and_output_guards) ... ERROR
+test_function_and_output_layout_pins (__main__.NativeDistributionTests.test_function_and_output_layout_pins) ... ERROR
+test_js_matches_independent_integer_planner (__main__.NativeDistributionTests.test_js_matches_independent_integer_planner) ... ERROR
+
+======================================================================
+ERROR: test_engine_and_output_guards (__main__.NativeDistributionTests.test_engine_and_output_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-distribution.py", line 34, in test_engine_and_output_guards
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-distribution.py", line 18, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_distribution.py'
+
+======================================================================
+ERROR: test_function_and_output_layout_pins (__main__.NativeDistributionTests.test_function_and_output_layout_pins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-distribution.py", line 24, in test_function_and_output_layout_pins
+    result = api().extract(ENGINE)
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-distribution.py", line 18, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_distribution.py'
+
+======================================================================
+ERROR: test_js_matches_independent_integer_planner (__main__.NativeDistributionTests.test_js_matches_independent_integer_planner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-distribution.py", line 113, in test_js_matches_independent_integer_planner
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativeDistributionPlan}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-distribution.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify(x.map(v=>nativeDistributionPlan(...v))));']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.133s
+
+FAILED (errors=3)
