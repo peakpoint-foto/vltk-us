@@ -6,6 +6,7 @@ import { GH } from "../src/gioihan.js";
 const profiles = docJson("backend/src/quai-chung-config.json").zones, native = iniPc("settings/maplist.ini").List;
 const server = docJson("backend/src/bai-cap.json").bai, client = docJson("assets/data/maplist.json").maps;
 let count = 0, sourceMaps = 0, correctedMaps = 0;
+const oldRandom=Math.random;Math.random=()=>.999999;
 for (const [zone, profile] of Object.entries(profiles)) {
   const enabled = Number(native[`${zone}_NpcAutoLevelFlag`]) === 1;
   const expected = enabled ? [Number(native[`${zone}_NpcAutoLevelMin`]), Number(native[`${zone}_NpcAutoLevelMax`])] : [profile.level, profile.level];
@@ -24,10 +25,11 @@ for (const [zone, profile] of Object.entries(profiles)) {
     if(dynamic)assert.equal(mob.lvl,dynamic.level);
     else if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
     else assert.equal(mob.lvl, expected[0], `map${zone}/tpl${tpl}: cấp phải theo autoLevel server1`);
-    const hp = Math.max(1, Math.min(5e6, mauQuai(tpl, mob.se, mob.lvl) * (GH.qc.heSoMau || 10) * (boss ? 6 : 1)));
+    const hp = Math.max(1, Math.min(5e6, mauQuai(tpl, mob.se, mob.lvl) * (GH.qc.heSoMau || 10) * (boss ? 6 : mob.ta ? 2 : 1)));
     assert.equal(mob.hpMax, hp, `map${zone}/tpl${tpl}: máu phải dùng cấp đã sửa`); count++;
   }
 }
+Math.random=oldRandom;
 assert.equal(sourceMaps, 36); assert.equal(correctedMaps, 15);
 // Quái đã lưu trước bản sửa cũng phải rời bãi; không phát thưởng cho lần dọn.
 const profile = profiles[75], tpl = profile.normal[0], series = 1; // Khoả Lang: Mộc40/Hỏa40/Thổ20, không có Thủy2.

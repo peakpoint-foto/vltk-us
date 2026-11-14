@@ -4,10 +4,11 @@
   "victim": {
     "tpl": 3,
     "level": 32,
-    "series": 1
+    "series": 1,
+    "elite": false
   },
   "visible": {
-    "g": "qc:6f5343e7-0b7f-4463-97c4-3bc341693531:0",
+    "g": "qc:c88e4214-fc48-4682-a3c1-5c7eb71977cd:0",
     "name": "áo ăn mày",
     "lines": 1
   },

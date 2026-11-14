@@ -15,9 +15,10 @@ const sock={ten:'Owner',tk:'account',uid:1,o:0,characterId:1,zone:319,lvl:75,loo
 const q=QC.lay(ph,319);q.chu=sock.ten;
 const spawn=()=>QC.sinh(ph,319,[[588,199,4,1,400,400,0,0]],sock),old=Math.random;let draws=0;
 try{
- Math.random=()=>{draws++;return .999999;};spawn();assert.equal(q.mobs.size,1);const normal=[...q.mobs.values()][0];assert.equal(normal.ta,0);const after=draws;
+ Math.random=()=>{draws++;return .999999;};spawn();assert.equal(q.mobs.size,1);const normal=[...q.mobs.values()][0];assert.equal(normal.ta,0);const slot=normal.eliteSlot;
+ Math.random=()=>0;
  for(let i=0;i<30;i++){QC.bo(ph,319,[...q.mobs.keys()],sock);spawn();}
- assert.equal(draws,after,'normal replacement reuses ticket; no elite rerolls');
+ assert.equal([...q.mobs.values()][0].eliteSlot,slot);assert.equal([...q.mobs.values()][0].ta,0,'normal replacement reuses its ticket');
  Math.random=()=>0;const target=[...q.mobs.keys()][0];QC.dam(ph,sock,319,{d:[[target,1]]});assert.equal(q.mobs.size,0);spawn();
  const elite=[...q.mobs.values()][0];assert.equal(elite.ta,1);assert.equal(q.eliteSlots[elite.eliteSlot],1);
  QC.bo(ph,319,[elite.u],sock);assert.equal(q.mobs.size,1,'host cannot erase elite');

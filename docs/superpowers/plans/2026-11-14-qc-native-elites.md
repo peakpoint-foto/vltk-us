@@ -1,6 +1,6 @@
 # Native shared elite spawning
 
-Execute inline under the active goal. Source server1 remains read-only. Existing QC refuses all elite requests, so its elite drop path has no normal producer. ELF KNpcGold::RandChangeGold0x80b4890 calls g_Random(1000000), accepts ticket<AutoGoldenNpc, chooses GoldenType. Catalog ties source maplist rate/type to existing verified golden drop/Treasure tables. Do not multiply elite money by template EXP: LoseMoney uses NPC+0x1178, while golden Exp modifies+0x1180.
+Execute inline under the active goal. Source server1 remains read-only. Existing QC refuses all elite requests, so its elite drop path has no normal producer. ELF KNpcGold::RandChangeGold0x80b4890 calls g_Random(1000000), accepts ticket<AutoGoldenNpc, chooses GoldenType. Catalog ties source maplist rate/type to existing verified golden drop/Treasure tables. Do not multiply elite money by template EXP: LoseMoney uses NPC+0x1178, while golden Exp modifies+0x14e4 (GoldTemplate column2 at template+0); +0x1180 is LifeReplenish.
 
 Implement source catalog/publisher and server-only selector; no client flags influence type/probability. Preserve current webHP scaling and contributionEXP, do not claim native fullstats/AI parity. Only QC normal actors receive automatic golden draws; script bosses retain their producer/credit path. Private actor authority remains separate.
 

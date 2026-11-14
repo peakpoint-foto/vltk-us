@@ -20,6 +20,8 @@ import { mauQuai } from "../mobhp.js";
 import {queueRoomRewards} from '../room-rewards.js';
 import {ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import PROFILES from '../quai-chung-config.json';
+import {rollNativeElite} from '../native-elite-spawns.js';
+import {initEliteSlots,freeEliteSlot,releaseEliteSlot} from './qc-elite-slots.js';
 import {sendQc} from './qc-storage.js';
 import {hasQcLootTable,canQueueQcLoot,makeQcLoot,newQcLootGrant,readQcLoot} from '../qc-loot.js';
 
@@ -80,6 +82,7 @@ export const QUAI_CHUNG = {
       if (removed) q.seq++;
       q.nativeSpawnStamp = stamp;
     }
+    initEliteSlots(q);
     return q;
   },
 
@@ -130,24 +133,32 @@ export const QUAI_CHUNG = {
     const cap = BAI_CAP.bai[zone] || [profile.level, profile.level];
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
-      const tpl = Number(r[0]), native=sinhQuaiNguon(zone,tpl), lvl = native?.level ?? chonCapQuaiNguon(zone,tpl) ?? (cap[0] === cap[1] ? cap[0] : cap[0] + Math.floor(Math.random() * (cap[1] - cap[0] + 1)));
+      const tpl = Number(r[0]);
       const x = Number(r[4]), y = Number(r[5]);
       if (!Number.isInteger(tpl) || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1000000 || Math.abs(y) > 1000000) continue;
       const templateSeries = NPC_SERIES.values[tpl];
       if (!Number.isInteger(templateSeries) || templateSeries < -1 || templateSeries > 4) continue;
-      const se = native?.series ?? (templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries);
-      const boss = r[6] ? 1 : 0, ta = 0;
-      // Elite spawning is not enabled in the server's current shared-zone rules.
+
+      const boss = r[6] ? 1 : 0;
+      // The client cannot request an elite; the server rolls once per durable slot.
       if (r[7]) continue;
       if (boss) {
         if (tpl !== profile.boss || (q.bossCredit || 0) < profile.bossEvery || [...q.mobs.values()].some(m => m.boss)) continue;
-      } else if (!profile.normal.includes(tpl) || [...q.mobs.values()].filter(m => !m.boss && !m.ta).length >= (GH.qc.cap || 8)) continue;
+      } else if (!profile.normal.includes(tpl) || [...q.mobs.values()].filter(m => !m.boss).length >= (GH.qc.cap || 8)) continue;
+      const native=sinhQuaiNguon(zone,tpl),lvl=native?.level??chonCapQuaiNguon(zone,tpl)??(cap[0]===cap[1]?cap[0]:cap[0]+Math.floor(Math.random()*(cap[1]-cap[0]+1)));
+      const se = native?.series ?? (templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries);
+      const baseHp=mauQuai(tpl,se,lvl);
+      if(!Number.isFinite(baseHp)||baseHp<=0)continue;
+      const eliteSlot=boss?-1:freeEliteSlot(q);
+      if(!boss&&eliteSlot<0)continue;
+      const ta=boss?0:q.eliteSlots[eliteSlot]??rollNativeElite(zone);
       // Client level, HP and reward flags never define server difficulty.
-      const goc = Math.max(1, mauQuai(tpl, se, lvl)) * (GH.qc.heSoMau || 10) * (boss ? 6 : ta ? 2 : 1);
+      const goc = Math.max(1, baseHp) * (GH.qc.heSoMau || 10) * (boss ? 6 : ta ? 2 : 1);
       const hpMax = Math.max(1, Math.min(5_000_000, goc));
       if (boss) q.bossCredit -= profile.bossEvery;
+      else q.eliteSlots[eliteSlot]=ta;
       q.mobs.set(++q.seq, { u: q.seq, tpl, lvl, se, hpMax, hp: hpMax,
-        x: Number(r[4]) | 0, y: Number(r[5]) | 0, boss, ta, dmg: new Map() });
+        x: Number(r[4]) | 0, y: Number(r[5]) | 0, boss, ta, ...(!boss?{eliteSlot}:{}), dmg: new Map() });
     }
     this.gui(ph, zone);
   },
@@ -156,7 +167,7 @@ export const QUAI_CHUNG = {
     if (!this.laChu(ph, zone, sock)) return;
     const q = this.lay(ph, zone);
     if (!Array.isArray(ds)) return;
-    for (const u of ds.slice(0, 60)) q.mobs.delete(Number(u) | 0);
+    for (const u of ds.slice(0, 60)){const id=Number(u)|0;if(!q.mobs.get(id)?.ta)q.mobs.delete(id);}
     this.gui(ph, zone);
   },
 
@@ -197,6 +208,7 @@ export const QUAI_CHUNG = {
       if (it.hp <= 0) chet.push(it);
     }
     for (const it of chet) {
+      releaseEliteSlot(q,it);
       q.mobs.delete(it.u);
       if (!it.boss) q.bossCredit = (q.bossCredit || 0) + 1;
     }

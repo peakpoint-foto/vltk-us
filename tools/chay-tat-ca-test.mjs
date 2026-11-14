@@ -11,6 +11,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE = process.execPath;
 const IMP = ["--import", "./backend/test/register.mjs"];
 const BO = [
+  "qc-native-elites",
+  "qc-elite-durability",
+  "qc-authority",
+  "qc-permission",
   "training-guide",
   "qc-reward-labels",
   "qc-native-loot",

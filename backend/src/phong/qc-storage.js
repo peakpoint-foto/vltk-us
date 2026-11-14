@@ -4,6 +4,7 @@ import {flushRoomRewards} from '../room-rewards.js';
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
 import {validQcLootGrant,QC_LOOT} from '../qc-loot.js';
+import {initEliteSlots} from './qc-elite-slots.js';
 const storageOf=ph=>ph.state?.storage;
 const FIELDS=['qc','qcDon','qcCho','qcDrops','snh','snCho','mcv','mcvCho','mcvImported','qcRetry'];
 const REWARD_MAPS=['qcCho','snCho','mcvCho'];
@@ -72,6 +73,7 @@ export async function loadQc(ph){
         retry=value;
       }
     }
+    for(const q of qc.values())initEliteSlots(q);
     if(drops.size>QC_LOOT.pending)throw Error('qc-storage-drop-capacity');
     ph.qc=qc;ph.qcDon=actors;ph.qcCho=rewards;ph.qcDrops=drops;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
     ph.qcRetry=retry;ph.qcStored=known;seal(ph);
