@@ -1,0 +1,55 @@
+FAIL market board provides full item, tax total and unambiguous listing and seller identities AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'user:2'
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:19:288
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:19:1
+FAIL own stall view uses server escrow with distinct display identities and valid grid positions TypeError: Cannot read properties of undefined (reading 'ds')
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:20:202
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:20:1
+FAIL seller view contains complete escrow records and tax total TypeError: Cannot read properties of undefined (reading 'k')
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:21:205
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:21:1
+FAIL production ChoTroi purchase sends selected listing id and displayed total to real handler AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+400 !== 200
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:22:255
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:22:1
+FAIL production ChoTroi withdrawal sends selected listing id despite reused bag UID AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+400 !== 200
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:23:210
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:23:1
+FAIL changed displayed price cannot charge buyer a different total AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:24:189
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:24:1
+FAIL owner reprices escrow item without selecting a same UID bag item AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
+      k: 'potion:1',
++     n: 2,
+-     n: 3,
+      u: 1000000
+    }
+  ]
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:25:367
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:25:1
+PASS stale reprice and another owner cannot change listing
+1 market client contract checks passed; 7 failed
