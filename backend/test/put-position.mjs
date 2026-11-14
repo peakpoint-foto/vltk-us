@@ -50,4 +50,12 @@ await check('accepted movement pulse can still establish the next position and P
   assert.equal((await call(nhanVat,{hero:{...hero(),viTri:{z:319,x:999,y:999}}})).status,200);
   assert.deepEqual(read().viTri,accepted);
 });
+await check('many pulses at one server time cannot regenerate movement tolerance',async()=>{
+  const originalNow=Date.now,now=originalNow();Date.now=()=>now;
+  try{
+    save({...hero(),srv:{vt:{z:319,x:100,y:100,t:now}}});
+    for(let i=1;i<=10;i++)assert.equal((await call(nhip,{o:0,s:{z:319,x:100+i*300,y:100}},'POST')).status,200);
+    assert.ok(read().viTri.x<=500,`moved ${read().viTri.x-100} at one server timestamp`);
+  }finally{Date.now=originalNow;}
+});
 DB.raw.close();process.exitCode=failed?1:0;
