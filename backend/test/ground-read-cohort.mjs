@@ -21,7 +21,7 @@ try{
   const newer=await pulse();assert.ok(newer.some(row=>row.g==='new'),'request arriving after query start needs a new snapshot');
   release();assert.deepEqual((await old).map(row=>row.g),['old']);
   await db.prepare("DELETE FROM ground_items WHERE id='old'").run();assert.deepEqual((await pulse()).map(row=>row.g),['new']);
-  await insert('elsewhere',37,Date.now()+60000);
-  assert.deepEqual((await pulse(37)).map(row=>row.g),['elsewhere']);
+  await insert('elsewhere',320,Date.now()+60000);
+  assert.deepEqual((await pulse(320)).map(row=>row.g),['elsewhere']);
   console.log('PASS ground cohort reads, no completed/inflight cache, independent objects, zone isolation');
 }finally{release?.();await Promise.allSettled(tasks);db.raw.close();}

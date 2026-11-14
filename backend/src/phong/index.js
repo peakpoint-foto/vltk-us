@@ -12,6 +12,7 @@ import PH_DATA from '../phong-hoa.json';
 import { dongWs } from "../wslimit.js";
 import { quaNhanh } from "../msgrate.js";
 import { groundDB, cleanupExpiredGround } from "../dat-ben.js";
+import {readGroundCohort} from '../ground-read-cohort.js';
 import {applyCommittedPresence,presenceView} from '../committed-presence.js';
 import { phienWsHopLe } from "../ws-session.js";
 import { zoneNhanVat } from "../zone.js";
@@ -70,8 +71,8 @@ export class Phong {
       // Count is not a safe version: one item can replace another. Send a snapshot.
       const ground = await groundDB(this.env);
       await cleanupExpiredGround(ground);
-      const durable = await ground.prepare("SELECT item FROM ground_items WHERE zone = ? AND expires > ?").bind(z, Date.now()).all();
-      const dc = { v: Date.now(), ds: (durable.results || []).map(r => JSON.parse(r.item)) };
+      const ds=await readGroundCohort(ground,z,this.state);
+      const dc = { v: Date.now(), ds };
       await qcEvent(this,()=>flushRoomRewards(this,ten));
       const tg = BOSS_TG.tick(this, ten, body.zone | 0, body.lvl);
       const sn = (body.zone|0)===37 ? await qcEvent(this,async()=>SAN_NHIM.tick(this, ten, 37, body.lvl,await readSnQuota(this,{uid:body.uid,o:Number(body.o)|0,characterId:body.characterId,tk:body.tk||ten}))) : null;

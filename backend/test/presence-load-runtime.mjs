@@ -7,6 +7,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomUUID} from 'node:crypto';
 import {ky} from '../src/util.js';
+import {pulseTracePlugin} from './pulse-trace-build.mjs';
 
 const tooling=process.env.AUDIT_TOOL_MODULES;
 assert.ok(tooling,'AUDIT_TOOL_MODULES is required');
@@ -18,7 +19,7 @@ const profileMode=process.env.PROFILE_LOAD;
 assert.ok(profileMode===undefined||profileMode==='1'||profileMode==='100','PROFILE_LOAD must be unset, 1, or 100');
 const profile=profileMode==='1'||profileMode==='100';
 const entry=profile?'backend/test/presence-profile-entry.mjs':'backend/src/index.js';
-const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:profile?[pulseTracePlugin]:[]});
 const secret='local-presence-load-only';
 const options={cf:false,workers:[{name:'presence-load',modules:true,script:bundle.outputFiles[0].text,
   compatibilityDate:'2026-01-01',d1Databases:{DB:'local-presence-load'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},
@@ -63,8 +64,12 @@ try{
     const namespace=await mf.getDurableObjectNamespace('PHONG');
     const room=namespace.get(namespace.idFromName('zone-319'));
     const worker=await bounded(mf.dispatchFetch(origin+'/__profile/worker'));
+    const workerTrace=JSON.parse(worker.headers.get('X-Audit-Trace')||'null');
+    const workerProfile=await bounded(worker.json());
     const roomResult=await bounded(room.fetch(origin+'/__profile/room'));
-    return {worker:await bounded(worker.json()),room:await bounded(roomResult.json())};
+    const roomTrace=JSON.parse(roomResult.headers.get('X-Audit-Trace')||'null');
+    const roomPulse=JSON.parse(roomResult.headers.get('X-Audit-Room-Pulse')||'null');
+    return {worker:workerProfile,room:await bounded(roomResult.json()),trace:{pulse:workerTrace,qc:roomTrace,room:roomPulse}};
   }
   captureProfile=readProfile;
   try{
