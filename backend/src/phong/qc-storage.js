@@ -47,7 +47,11 @@ export async function loadQc(ph){
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
     const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
     for(const [key,row] of rows){
-      if(row?.v!==1&&!(row?.v===2&&row.type==='receiptState'))throw Error('qc-storage-version');
+      if(row?.v!==1&&!(row?.v===2&&row.type==='receiptState')){
+        const version=Number.isSafeInteger(row?.v)?row.v:typeof row?.v;
+        const type=typeof row?.type==='string'?row.type.slice(0,32):typeof row?.type;
+        throw Error('qc-storage-version '+JSON.stringify({version,type}));
+      }
       if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
       if(row.type==='receiptState'&&key!=='qc:receiptState:source')throw Error('receipt-sequence-state');
       known.set(key,JSON.stringify(row));
