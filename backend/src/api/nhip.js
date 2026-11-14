@@ -19,6 +19,7 @@ import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
+import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
 import { tinhChiso } from "../chiso.js";
 import { congLuyen, diemKyNang } from "../luyen.js";
 import { congTienDo } from "./nhiemvu.js";
@@ -53,6 +54,8 @@ export async function nhip(c) {
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000) return loi(400, "Bãi không hợp lệ");
     if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");
+    let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
+    if(position)mutation.persist=true;
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);
@@ -77,7 +80,7 @@ export async function nhip(c) {
       const slot = Number(body.o) | 0;
       const row = rowNhip;
       if (row) {
-        const hero = JSON.parse(row.data);
+        const hero = heroNhip;
         const groundClaims = [];
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
@@ -537,7 +540,7 @@ export async function nhip(c) {
     const ghOut = gh && gh.id && gh.id !== (Number(body.gh) || 0) ? { gh: { id: gh.id, t: gh.t || "" } } : {};
     const {hero:current,gd} = await tradeSnapshot(env,nd.id,slotNhip);
     if (current && (gd.id || body.tradeId)) tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
-    return json({ ...j, gd, drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    return json({ ...j, gd, ...(position?{position:{...readPrivatePosition(mutation.hero,rowNhip.id)}}:{}), drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

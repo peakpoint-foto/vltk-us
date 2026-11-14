@@ -25,6 +25,7 @@ import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
 import {moKho} from './api/mokho.js';
 import {openDrinkStream} from './api/drink-stream.js';
+import {openPrivatePosition} from './api/private-position.js';
 import {privateFarm} from './api/privatefarm.js';
 import { quanTri } from "./api/quantri.js";
 import { tuLam } from "./api/tulam.js";
@@ -148,6 +149,7 @@ const RIENG = {
   "chat:POST": chat,
   "do:POST": doVat,
   "drink-stream:POST": openDrinkStream,
+  "private-position:POST": openPrivatePosition,
   "tu-lam:POST": tuLam,
   "minh-chu:POST": minhChu,
   "nhat-chia-se:POST": nhatChiaSe,

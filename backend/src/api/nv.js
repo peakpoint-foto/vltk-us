@@ -8,7 +8,8 @@ import { tradeSchema } from "../trade-schema.js";
 import {roomRewardSchema} from '../room-rewards.js';
 import {privateFarmEnrolled} from '../private-farm-legacy.js';
 import {privateManaEnabled} from '../private-mana.js';
-const serverPositionOwned=hero=>privateFarmEnrolled(hero)||privateManaEnabled(hero);
+import {privatePositionEnabled} from '../private-position.js';
+const serverPositionOwned=hero=>privateFarmEnrolled(hero)||privateManaEnabled(hero)||privatePositionEnabled(hero);
 
 // Kiểm "nhân vật tự khai" khi lưu (11/11/2026): trước đây client gửi attr/skills/diemTk… sao lưu vậy.
 // - attr: tổng điểm đã cộng ≤ 5 × (cấp − 1) + điểm thêm (tiemNangThem)

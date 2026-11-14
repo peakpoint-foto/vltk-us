@@ -104,3 +104,6 @@ Reward UI checkpoint RED3a7c67d/6d0342f: reconcile tui+nv levelonce, preserve de
 
 
 Stale autosave checkpoint RED1af4a4d/b22c5a8/4ef901a: D1managed position retained across normal/admin delayedPUT, mana-only/absentposition/flagoff markers, safe legacyadminrepair and CASretry interleaving verified. Browser53→145 plus explicit oldcityPUT+ordinarykill/claim/itempickup/replay passed, freshlocalimages. Noadmission weakening/noactivation/deploy. Global oldpulse/modeepoch/CID/multitab andfullpaidresources/geometry/producers remain releasegates.
+
+
+Position delivery order checkpoint REDaa30315/4409bab/a0f1e0a/638bd6e: opt-in server writerCID/nonce/seq/zoneepoch, D1CASorder andclient staleACK/cursor/leave filters; latesttabnonce invalidates oldposition writes.94available tests incl forcedCASrace+actualheldcityseq1→newmap145 reject→kill/claim/pickup/replay passed, freshlocalimages. No mainautobind/activation/deploy. Externalroom sideeffects beforeCAS andDOcast epoch A→B→A/globaltravel/mode authorization remain gates alongside paidresources/effects/geometry/lifecycle.
