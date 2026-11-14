@@ -42,4 +42,30 @@ for(const alter of [p=>p.stream=crypto.randomUUID(),p=>p.seq=4,p=>p.hits[0].cast
 const passive=await harness();assert.equal((await passive.command({stream:passive.stream,seq:2,casts:[75],hits:[{id:passive.actors[0].spawn.id,cast:0}]})).status,409);assert.equal((await passive.read()).srv.mau.mp,1000);
 const cooldown=await harness(),coolPacket={stream:cooldown.stream,seq:2,casts:[20]};assert.equal((await cooldown.command(coolPacket)).status,200);const cdMp=(await cooldown.read()).srv.mau.mp;
 const cdEnter=await cooldown.call('private-farm',{o:0,viec:'vao'});assert.equal((await cooldown.command({stream:cdEnter.j.pve.stream,seq:1,casts:[20]})).status,409);assert.equal((await cooldown.read()).srv.mau.mp,cdMp);
+const unearned=await harness(),unearnedHero=await unearned.read(),unearnedRows=structuredClone(unearned.storage.rows);
+assert.equal((await unearned.command({stream:unearned.stream,seq:2,casts:[10],boss:{x:100,y:100}})).status,409);
+assert.deepEqual(await unearned.read(),unearnedHero,'known unearned boss eligibility must fail before charging a cast');assert.deepEqual(unearned.storage.rows,unearnedRows);
+const capacity=await harness();for(let seq=2;seq<=5;seq++)assert.equal((await capacity.command({stream:capacity.stream,seq,casts:Array(16).fill(10)})).status,200);
+const full=await capacity.farm.peek(),fullHero=await capacity.read();assert.equal(full.casts.length,64);
+assert.equal((await capacity.command({stream:capacity.stream,seq:6,casts:[10]})).status,409);assert.deepEqual(await capacity.read(),fullHero);
+assert.equal((await capacity.command({stream:capacity.stream,seq:6,finish:[full.casts[0].id],casts:[10],hits:[{id:capacity.actors[0].spawn.id,cast:full.casts[0].id}]})).status,409);assert.deepEqual(await capacity.read(),fullHero);
+const replaced=await capacity.command({stream:capacity.stream,seq:6,finish:[full.casts[0].id],casts:[10]});assert.equal(replaced.status,200);assert.equal(replaced.j.pve.casts.length,64);assert.equal((await capacity.read()).srv.mau.mp,fullHero.srv.mau.mp-2);
+// A paid cast keeps its original damage after gear/stat changes, never a new client claim.
+const frozen=await harness(),born=await frozen.command({stream:frozen.stream,seq:2,casts:[10]}),fh=await frozen.read();fh.start={...fh.start,str:1000};await frozen.save(fh);
+const frozenHit=await frozen.command({stream:frozen.stream,seq:3,hits:[{id:frozen.actors[0].spawn.id,cast:born.j.pve.casts[0].id}]});assert.equal(frozenHit.status,200);assert.equal(frozenHit.j.pve.actors[0].hp,frozen.actors[0].hp-born.j.pve.casts[0].damage);
+// Payment CAS races are retried within the queued DO, using the updated saved hero.
+const race=await harness(),rp=race.db.prepare.bind(race.db);let raceOnce=true;
+race.db.prepare=sql=>{const st=rp(sql);if(!sql.includes('AND id = ? AND ver = ?'))return st;return{bind(...args){const b=st.bind(...args);return{async run(){if(raceOnce){raceOnce=false;const hero=await race.read();hero.gold=123;await race.save(hero);}return b.run();}};}};};
+assert.equal((await race.command({stream:race.stream,seq:2,casts:[10]})).status,200);assert.equal((await race.read()).gold,123);assert.equal((await race.read()).srv.mau.mp,998);
+// Ambiguous D1 commit and a mode change AFTER payment never apply unpaid/denied HP.
+for(const mode of ['response-lost','mode-changed']){
+ const q=await harness(),prepare=q.db.prepare.bind(q.db),p={stream:q.stream,seq:2,casts:[10],hits:[{id:q.actors[0].spawn.id,cast:0}]},before=structuredClone(q.storage.rows);let once=true;
+ q.db.prepare=sql=>{const st=prepare(sql);if(!sql.includes('AND id = ? AND ver = ?'))return st;return{bind(...args){const b=st.bind(...args);return{async run(){const result=await b.run();if(once){once=false;if(mode==='response-lost')throw Error(mode);const hero=await q.read();hero.srv.vt.c=1;await q.save(hero);}return result;}};}};};
+ assert.equal((await q.command(p)).status,mode==='response-lost'?503:409);assert.deepEqual(q.storage.rows,before);assert.equal((await q.read()).srv.mau.mp,998);
+ const hero=await q.read();hero.srv.vt.c=0;await q.save(hero);assert.equal((await q.command(p)).status,200);assert.equal((await q.read()).srv.mau.mp,998);
+}
+// Corrupt cast rows cannot be silently discarded or reconstructed on cold load.
+for(const mutate of [s=>delete s.casts,s=>s.casts.push(structuredClone(s.casts[0])),s=>s.casts[0].damage=NaN,s=>s.casts[0].seq=999]){
+ const q=await harness();assert.equal((await q.command({stream:q.stream,seq:2,casts:[10]})).status,200);mutate(q.storage.rows.get('pve:v2:zone:145:meta').stream);await assert.rejects(new PrivateFarmStore(q.storage,q.owner).peek());
+}
 console.log('Private gateway paid-cast binding: real D1 debit once for AOE/delayed hits, durable UUID and damage, strict index/ID/legacy-skill rejection, replay, coldload, finish, reenter cooldown, prepayment denial and ambiguous DO persistence checked. Native event lifetime/pulse/spatial and authoritative pulse mana remain activation gates.');
