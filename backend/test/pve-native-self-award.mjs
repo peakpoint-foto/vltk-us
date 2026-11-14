@@ -49,4 +49,7 @@ await test('fixed handlers operation budget and final detachment apply to whole 
 await test('last partner callback cannot publish malformed earlier skill or task native words',async()=>{
  const {evaluateNativeSelfAward:evaluate}=await api();for(const change of [s=>{s.dailyExp=.5;},s=>{s.skills[1].experience=NaN;},s=>{s.lastDay=-1;},s=>{s.maximumLevels[709]=-1;},s=>{s.allSkillIncrease=.5;},s=>{s.skills.pop();}]){const s=state(),before=structuredClone(s);await assert.rejects(evaluate(s,20,30,TABLE,handlers(e=>{if(e.kind==='partnerInfo'&&e.subProtocol===19)change(e.root);})));assert.deepEqual(s,before);}
 });
+await test('one native player or NPC index cannot refer to conflicting snapshot objects',async()=>{
+ const {evaluateNativeSelfAward:evaluate}=await api();for(const change of [s=>{s.partnerPool[0].owner={id:s.id,level:1};},s=>{s.partnerPool[0].owner={id:8,level:1};s.partnerPool.push({id:18,className:'KPartner',owner:{id:8,level:2}});},s=>{s.partnerPool[0].npc.id=s.npcIndex;},s=>{const p=structuredClone(s.partnerPool[0]);p.id=18;p.owner=s;s.partnerPool.push(p);}]){const s=state();change(s);await assert.rejects(evaluate(s,20,30,TABLE,handlers()));}
+});
 console.log(`${passed} native self award checks passed; ${failed} failed`);if(failed)process.exitCode=1;
