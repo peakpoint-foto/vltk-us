@@ -19,6 +19,7 @@ import PROFILES from '../quai-chung-config.json';
 import {validQcSpawn} from '../quai-chung-spawn.js';
 import {sendQc} from './qc-storage.js';
 import {takeCombatCredit} from './combat-budget.js';
+import {qcZoneEnabled} from '../quai-chung-rules.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
 
@@ -44,6 +45,7 @@ export const QUAI_CHUNG = {
   },
 
   gui(ph, zone) {
+    if (!qcZoneEnabled(zone)) return;
     const q = this.lay(ph, zone), p = this.trangThai(q, zone);
     for (const s of ph.socks) {
       if ((s.zone | 0) !== (zone | 0) || !s.ws) continue;
@@ -53,6 +55,12 @@ export const QUAI_CHUNG = {
 
   vao(ph, sock, zone) {
     if(!sock||sock.closed||!sock.ten||(sock.zone|0)!==(zone|0))return;
+    if (!qcZoneEnabled(zone)) {
+      // Keep a read-only protocol reply without loading/appointing a host or
+      // exposing legacy monsters. Existing reward outboxes remain recoverable.
+      try { sendQc(ph,sock,JSON.stringify({t:'qc',p:{bai:zone,gio:Date.now(),sv:0,chu:'',cap:0,q:[],hp:[]}})); } catch { /* closed */ }
+      return;
+    }
     const q = this.lay(ph, zone);
     // CHỦ BÃI: client chỉ sinh quái khi `p.chu === tên nhân vật` (quaichung.js laChu). Trước đây server
     // không có trường này ⇒ không ai là chủ bãi ⇒ bãi chung luôn 0 quái.
@@ -66,7 +74,7 @@ export const QUAI_CHUNG = {
 
   laChu(ph, zone, sock) {
     const q = ph.qc && ph.qc.get(zone);
-    return !!sock && !sock.closed && !!sock.ten && (sock.zone | 0) === (zone | 0) && q?.chu === sock.ten;
+    return qcZoneEnabled(zone) && !!sock && !sock.closed && !!sock.ten && (sock.zone | 0) === (zone | 0) && q?.chu === sock.ten;
   },
 
   sinh(ph, zone, ds, sock) {
@@ -115,7 +123,7 @@ export const QUAI_CHUNG = {
   },
 
   dam(ph, sock, zone, m) {
-    if (!sock || sock.closed || !sock.ten || (sock.zone | 0) !== (zone | 0) || !Array.isArray(m?.d)) return;
+    if (!qcZoneEnabled(zone) || !sock || sock.closed || !sock.ten || (sock.zone | 0) !== (zone | 0) || !Array.isArray(m?.d)) return;
     const q = this.lay(ph, zone);
     const toiDa = satThuongPvp(sock, "", 0);
     if (!Number.isFinite(toiDa) || toiDa <= 0) return;

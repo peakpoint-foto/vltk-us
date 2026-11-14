@@ -95,3 +95,5 @@ Phase gom ghi nhân vật local: HANDOFF-GOM-GHI-NHAN-VAT.md. Đã giữ CAS t�
 Đã giảm xác thực HTTP còn một SELECT đọc cùng snapshot phiên và khóa: KHAC-PHUC-DOC-PHIEN-VA-KHOA.md. Không cache quyền; kiểm thu hồi/khóa và runtime đạt. Profile 100 vẫn failed (38 vòng); các gate giữ mở.
 
 F12 tại KHAC-PHUC-CHI-SO-COMBAT-CU.md: socket làm mới chỉ số/chiêu/phái/cấp từ hàng nhân vật đã kiểm ở mỗi tin, không giữ quyền lúc join sau khi dữ liệu server thay đổi. Đã sửa race idle read cũ ghi đè combat mới; unit và native runtime đạt. Đây chưa phải mô hình đầy đủ quyền chiêu/vị trí/tầm đánh hoặc transaction D1/DO; các gate tiếp tục mở, chưa deploy.
+
+F13 tại KHAC-PHUC-BAI-QUAI-CHUNG-CHUA-BAT.md: danh sách bãi QC bật trên server và luật gửi client cùng một nguồn (hiện 319), không cho mở tính năng qua 44 profile còn lại. Legacy state được giữ; native xác nhận reward đã kiếm được ở bãi tắt vẫn publish/nhận đúng một lần. 8 nhóm unit và native đạt; điều kiện bật bãi mới, quyền actor/combat và các gate cuối còn mở. Chưa deploy.

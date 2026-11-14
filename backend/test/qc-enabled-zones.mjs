@@ -3,6 +3,7 @@ import {QUAI_CHUNG as QC} from '../src/phong/quai-chung.js';
 import PROFILES from '../src/quai-chung-config.json';
 import {validQcSpawn} from '../src/quai-chung-spawn.js';
 import {svInfo} from '../src/util.js';
+import {QC_ENABLED_ZONES,qcZoneEnabled} from '../src/quai-chung-rules.js';
 
 const enabled=svInfo({}).luat.quaiChung.bai;
 const disabled=Object.keys(PROFILES.zones).map(Number).filter(zone=>!enabled.includes(zone));
@@ -36,16 +37,21 @@ test('a valid host and walkable spawn cannot activate a disabled profile',()=>{
   }
 });
 test('disabled attacks cannot alter legacy HP, budget, boss credit or rewards',()=>{
-  const zone=disabled[0],{ph,sock}=setup(zone,true),before=structuredClone(ph.qc);
-  const pending={_grants:[{id:'already-earned',kn:5}],kn:5,tin:[]};ph.qcCho=new Map([['earlier',pending]]);
-  QC.dam(ph,sock,zone,{d:[[1,1]]});
-  assert.deepEqual(ph.qc,before);assert.equal(ph.qcDon,undefined);
-  assert.deepEqual(ph.qcCho,new Map([['earlier',pending]]));
+  for(const zone of disabled){
+    const {ph,sock}=setup(zone,true),before=structuredClone(ph.qc);
+    const pending={_grants:[{id:'already-earned',kn:5}],kn:5,tin:[]};ph.qcCho=new Map([['earlier',pending]]);
+    const oldRewards=structuredClone(ph.qcCho);
+    QC.dam(ph,sock,zone,{d:[[1,1]]});
+    assert.deepEqual(ph.qc,before);assert.equal(ph.qcDon,undefined);
+    assert.deepEqual(ph.qcCho,oldRewards);
+  }
 });
 test('disabled cleanup and broadcasts preserve legacy monsters without exposing them',()=>{
-  const zone=disabled[0],{ph,sock,messages}=setup(zone,true),before=structuredClone(ph.qc);
-  QC.bo(ph,zone,[1],sock);QC.gui(ph,zone);
-  assert.deepEqual(ph.qc,before);assert.equal(messages.length,0);
+  for(const zone of disabled){
+    const {ph,sock,messages}=setup(zone,true),before=structuredClone(ph.qc);
+    QC.bo(ph,zone,[1],sock);QC.gui(ph,zone);
+    assert.deepEqual(ph.qc,before);assert.equal(messages.length,0);
+  }
 });
 test('the advertised enabled zone retains host, spawn and combat behavior',()=>{
   assert.deepEqual(enabled,[319]);
@@ -59,5 +65,18 @@ test('mutating a client rules response cannot change the enabled-zone policy',()
   const rules=svInfo({}).luat.quaiChung;rules.bai.push(disabled[0]);
   assert.deepEqual(svInfo({}).luat.quaiChung.bai,[319]);
   const {ph,sock}=setup(disabled[0]);QC.vao(ph,sock,disabled[0]);assert.equal(ph.qc.size,0);
+});
+test('the policy is immutable and does not coerce malformed zone identifiers',()=>{
+  assert.equal(Object.isFrozen(QC_ENABLED_ZONES),true);
+  assert.throws(()=>QC_ENABLED_ZONES.push(disabled[0]),TypeError);
+  for(const value of ['319',319.5,NaN,Infinity,null,undefined,{},[],true])assert.equal(qcZoneEnabled(value),false);
+  assert.equal(qcZoneEnabled(319),true);
+});
+test('ordinary, hedgehog and scenery rooms retain a stateless QC read reply',()=>{
+  for(const zone of [0,37,53]){
+    const {ph,sock,messages}=setup(zone);QC.vao(ph,sock,zone);
+    assert.equal(ph.qc.size,0);assert.equal(messages.length,1);
+    assert.deepEqual({...messages[0].p,gio:0},{bai:zone,gio:0,sv:0,chu:'',cap:0,q:[],hp:[]});
+  }
 });
 if(failed)throw Error(failed+' enabled-zone checks failed');

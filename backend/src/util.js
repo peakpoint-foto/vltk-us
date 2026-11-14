@@ -6,6 +6,7 @@ import IX from "./tb-index.json";
 import QVC from "./quai-vc.json";
 import TC from "./thuong-cap.json";
 import { RUONG_MO_GIA, LUONG_MOT_XU } from "./kho.js";
+import { QC_ENABLED_ZONES } from './quai-chung-rules.js';
 export const TEN_COOKIE = "phien";
 
 // Giá gốc vũ khí theo bậc (1…10) cho client (luat().vuKhi.gia[cl-1], dùng khi sửa đồ):
@@ -147,7 +148,7 @@ export function svInfo(env) {
       // QUÁI CHUNG (11/11/2026): bãi chạy chế độ "quái dùng chung" như PC (mọi người thấy cùng một con,
       // máu do máy chủ giữ). Trước đây để {} nên client KHÔNG BAO GIỜ vào chế độ chung ⇒ phòng quái chung
       // (backend/src/phong/quai-chung.js) là mã chết. Thí điểm bãi 319 (Lâm Du Quan).
-      quaiChung: { bai: [319], thuong: 1 },
+      quaiChung: { bai: [...QC_ENABLED_ZONES], thuong: 1 },
       satThu: {},
       mua: 60,
       mang: 0,

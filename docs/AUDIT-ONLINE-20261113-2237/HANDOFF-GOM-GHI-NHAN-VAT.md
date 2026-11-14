@@ -56,6 +56,8 @@ Các phase tiếp nối đã commit/kiểm local: đọc xác thực phiên/khó
 
 Checkpoint 11:54 giờ Việt Nam: soak 54341 vẫn live, elapsed 5.160.034 ms, 5.161 pulse và 3 lease còn hạn; chưa xong 3 giờ. F12 GREEN 1561023 đã qua 7 nhóm snapshot/16 nhóm native, profile 100 cuối b89d5585 vẫn failed (36 vòng). Tiếp tục ma trận sâu quyền combat, tải và các gate gốc; chưa thể chốt toàn goal.
 
+Tiếp nối F13: KHAC-PHUC-BAI-QUAI-CHUNG-CHUA-BAT.md thống nhất policy bãi QC đang bật giữa server và svInfo. Bãi chưa bật nhận snapshot rỗng cap=0, không tạo chủ/quái/budget/EXP mới qua lệnh client; thưởng cũ không bị xóa hoặc chặn nhận. Luồng staging lấy source policy mới cùng các guard; không deploy qc-enabled-entry.mjs (chỉ là entry inspector/seed cho kiểm local).
+
 ## Hoàn tác và phối hợp source
 
 Helper không đổi schema hoặc định dạng dữ liệu. Nếu cần bỏ gom, quay về đường UPDATE + chanNT + chayNT trước phase tại room-rewards.js, giữ CAS và transaction receipt. Kiểm lại unit/runtime trước triển khai. Không hoàn tác cả nhánh vì có nhiều phase audit khác và thay đổi của chat khác.
