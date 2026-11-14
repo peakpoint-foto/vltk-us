@@ -34,6 +34,7 @@ try{
   const signup=await mf.dispatchFetch('http://127.0.0.1:8797/api/dang-ky',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ten:'npcbrowser',mk:'fixture-password-123'})});if(signup.status!==200)throw Error(await signup.text());
   const hero={name:'NPCBrowser',lvl:25,exp:0,gold:1000,xu:1000,bag:[{u:999998,k:'ms:9106',n:99,x:0,y:0},{u:999999,k:'ms:9108',n:99,x:1,y:0},{u:1000000,k:'hk:5443',n:1,x:2,y:0}],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100},satThu:{nv:1,cap:20,luc:777,xong:1,lucXong:778}};
   hero.bag.push({u:2000000,k:'meleeweapon:1',n:1,d:[['lifemax_v',7],['manamax_v',9]],x:3,y:0},{u:2000001,k:'ms:9119',n:4,x:4,y:0},{u:2000002,k:'ms:9120',n:2,x:5,y:0});
+  hero.bag.push({u:2000010,k:'ms:9118',n:20,x:0,y:1});
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();
   await db.prepare('INSERT INTO tong_kim(user_id,slot,diem) VALUES(1,0,2000)').run();
   seeded();await mf.ready;console.log('NPC replay browser fixture ready');

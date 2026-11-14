@@ -22,12 +22,15 @@ with sync_playwright() as playwright:
         errors = []
         replay_requests = []
         replay_acks = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang')) else None)
+        replay_outcomes = []
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang')):
-                ack = response.json().get('npcAck')
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh')):
+                payload = response.json()
+                ack = payload.get('npcAck')
                 if ack:
                     replay_acks.append(ack)
+                    replay_outcomes.append(payload)
         page.on('response', capture_ack)
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(URL, wait_until='networkidle')
@@ -172,6 +175,46 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost goods ACK and reload preserve one item and one separate Tong Kim point debit')
+
+        before_crystal = page.evaluate('audit.db()')
+        page.evaluate("""async()=>{
+            const menu=await audit.Net.npcHuyenTinh(0,{viec:'ds'});
+            audit.crystal={viec:'cap10',n:3,cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+        }""")
+        crystal_commit = {}
+        def lose_crystal_ack(route):
+            response = route.fetch()
+            assert response.status == 200, response.text()
+            crystal_commit.update(response.json())
+            assert crystal_commit['npcAck']['replayed'] is False
+            route.abort('failed')
+        page.route('**/api/npc-huyen-tinh', lose_crystal_ack, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcHuyenTinh(0,audit.crystal);}catch(e){return e.net;}}") is True
+        selected_crystal = page.evaluate('audit.crystal')
+        crafted = page.evaluate('audit.db()')
+        result = crystal_commit['dong'][0]
+        assert result['ok'] + result['xit'] == 3
+        def count_crystal(hero, key):
+            return sum(item['n'] for item in hero['bag'] if item['k'] == key)
+        assert count_crystal(crafted, 'ms:9118') == count_crystal(before_crystal, 'ms:9118') - result['ok'] * 2 - result['xit']
+        assert count_crystal(crafted, 'ms:9119') == count_crystal(before_crystal, 'ms:9119') + result['ok']
+        assert crafted['gold'] == before_crystal['gold']
+        assert crafted['xu'] == before_crystal['xu']
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        replay_outcomes.clear()
+        menu = page.evaluate("audit.Net.npcHuyenTinh(0,{viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_crystal}
+        assert replay_acks[0]['replayed'] is True
+        assert replay_outcomes[0]['dong'] == crystal_commit['dong']
+        assert menu['nv'] == crafted
+        assert page.evaluate('audit.db()') == crafted
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost crystal ACK and reload preserve exact success/failure result and one material debit')
     finally:
         try:
             if browser is not None:

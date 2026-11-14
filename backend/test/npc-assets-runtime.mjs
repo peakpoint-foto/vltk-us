@@ -37,7 +37,7 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang'].includes(path)){
+    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh'].includes(path)){
       const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(path==='/api/npc-vang'?{npc:body.npc}:{}),npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
@@ -139,5 +139,9 @@ try{
   const goodsMenu=await call('/api/npc-hang',{npc:'duoc-su',viec:'ds'}),goodsIntent={npc:'duoc-su',viec:'doi',ra:'ms:9007',cid:goodsMenu.j.npcOp.cid,npcToken:goodsMenu.j.npcOp.token};assert.equal(goodsMenu.status,200);
   const goodsCommit=await call('/api/npc-hang',goodsIntent);assert.equal(goodsCommit.status,200,JSON.stringify(goodsCommit));const savedGoods=await read();assert.equal(goodsCommit.j.npcAck.replayed,false);assert.equal((await db.prepare('SELECT diem FROM tong_kim WHERE user_id=1 AND slot=0').first()).diem,1500);
   await mf.dispose();mf=start();db=await mf.getD1Database('DB');const goodsReplay=await call('/api/npc-hang',goodsIntent);assert.equal(goodsReplay.status,200,JSON.stringify(goodsReplay));assert.equal(goodsReplay.j.npcAck.replayed,true);assert.equal(goodsReplay.j.npcAck.id,goodsCommit.j.npcAck.id);assert.deepEqual(await read(),savedGoods);assert.equal((await db.prepare('SELECT diem FROM tong_kim WHERE user_id=1 AND slot=0').first()).diem,1500);passedCase('goods receipt survives real workerd restart and cannot repeat the external Tong Kim debit');
+  hero=base();add(hero,'ms:9118',20);await write(hero);
+  const crystalMenu=await call('/api/npc-huyen-tinh',{viec:'ds',npcToken:'read-only'}),crystalIntent={viec:'cap10',n:3,cid:crystalMenu.j.npcOp.cid,npcToken:crystalMenu.j.npcOp.token};
+  const crystalCommit=await call('/api/npc-huyen-tinh',crystalIntent);assert.equal(crystalCommit.status,200,JSON.stringify(crystalCommit));const savedCrystal=await read(),outcome=crystalCommit.j.dong[0];assert.equal(outcome.ok+outcome.xit,3);assert.equal(count(savedCrystal,'ms:9118'),20-outcome.ok*2-outcome.xit);assert.equal(count(savedCrystal,'ms:9119'),outcome.ok);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const crystalReplay=await call('/api/npc-huyen-tinh',crystalIntent);assert.equal(crystalReplay.status,200,JSON.stringify(crystalReplay));assert.equal(crystalReplay.j.npcAck.replayed,true);assert.equal(crystalReplay.j.npcAck.id,crystalCommit.j.npcAck.id);assert.deepEqual(crystalReplay.j.dong,crystalCommit.j.dong);assert.deepEqual(await read(),savedCrystal);passedCase('crystal success/failure receipt survives real workerd restart without reroll or extra material debit');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

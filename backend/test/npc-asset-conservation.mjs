@@ -25,7 +25,7 @@ const seed=(extra={})=>{
 };
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const save=hero=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(hero));
-const call=async(handler,body)=>{if(handler===npcVang&&!body.npcToken){const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),op=await issueNpcOperation(row,'vang:'+body.npc,env.SESSION_KEY,read());body={...body,cid:op.cid,npcToken:op.token};}return chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
+const call=async(handler,body)=>{if((handler===npcVang||handler===npcHuyenTinh)&&!body.npcToken){const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),op=await issueNpcOperation(row,handler===npcVang?'vang:'+body.npc:'huyen-tinh',env.SESSION_KEY,read());body={...body,cid:op.cid,npcToken:op.token};}return chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
 let nextUID=1_000_000;
 const add=(hero,k,n=1,extra={})=>{const item={u:nextUID++,k,n,...extra};assert.ok(dat(hero.bag,item),'fixture must fit');return item;};
 const addStacks=(hero,k,n)=>{while(n>0){const take=Math.min(99,n);add(hero,k,take);n-=take;}};

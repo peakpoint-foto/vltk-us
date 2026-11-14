@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam','huyenTinhMo'].map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -21,6 +21,7 @@ function fixture(){
   context.Net.npcTayLuyen=context.Net.npcKimHoang;
   context.Net.npcVang=context.Net.npcKimHoang;
   context.Net.npcHang=context.Net.npcKimHoang;
+  context.Net.npcHuyenTinh=context.Net.npcKimHoang;
   return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
 }
 for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
@@ -61,4 +62,9 @@ const goodsMenu={npcOp:{cid:12,token:'goods-A'},ten:'Goods',gold:1000000,ban:[{k
 await test('goods menu callback carries captured quote',async()=>{const f=fixture();f.context.npcHangGoi('thao-duoc');f.resolve(goodsMenu);await new Promise(setImmediate);f.options()[0][1]();assert.equal(f.calls[1].body.npcToken,'goods-A');assert.equal(f.calls[1].body.cid,12);});
 await test('old goods menu cannot dispatch for new hero',async()=>{const f=fixture();f.context.npcHangGoi('thao-duoc');f.resolve(goodsMenu);await new Promise(setImmediate);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,1);});
 for(const change of ['hero','world','slot'])await test('goods late mutation reply ignores changed '+change,async()=>{const f=fixture();f.context.npcHangLam('npcHangAct|thao-duoc|mua|ms:9001|1',goodsMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
+const crystalMenu={npcOp:{cid:12,token:'crystal-A'},dem:[0,0,0,0,0,0,0,0,20,0],toiDa:500};
+async function crystalCallback(f){f.context.huyenTinhMo();f.resolve(crystalMenu);await new Promise(setImmediate);return f.options()[0][1];}
+await test('crystal callback captures issued quote',async()=>{const f=fixture();(await crystalCallback(f))();assert.equal(f.calls[1].body.npcToken,'crystal-A');assert.equal(f.calls[1].body.cid,12);});
+await test('old crystal menu cannot dispatch after character replacement',async()=>{const f=fixture(),callback=await crystalCallback(f);f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,1);});
+for(const change of ['hero','world','slot'])await test('crystal ignores late response after '+change+' changes',async()=>{const f=fixture();(await crystalCallback(f))();if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,2);});
 console.log(`${passed} NPC client ownership checks passed`);

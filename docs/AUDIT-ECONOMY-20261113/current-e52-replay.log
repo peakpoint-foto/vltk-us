@@ -1,0 +1,10 @@
+PASS antoan lost ACK returns saved outcome without consuming more crystals
+PASS tatca lost ACK returns saved outcome without consuming more crystals
+PASS cap10 lost ACK returns saved outcome without consuming more crystals
+PASS menu issues canonical quote; missing/forged/foreign CID cannot craft
+PASS CAS retry does not reroll success into failure after unrelated gold update
+PASS save failure preserves input and quote can retry once
+PASS changed intent fails while exact replay returns current canonical hero
+PASS partial bulk result stopped by capacity replays without repeating completed levels
+PASS malformed slot cannot redirect a quoted craft to slot zero
+9 crystal replay checks passed; 0 failed

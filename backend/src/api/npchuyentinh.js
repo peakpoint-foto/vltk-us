@@ -4,9 +4,10 @@
 import { SO_O, json, loi } from "../util.js";
 import { conCho } from "../luoi.js";
 import { nhanMon } from "../tui.js";
-import { chayNT } from "../nguyentu.js";
+import { chayNT, XungDot } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import { coMon, truMon } from "./npchang.js";
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
 
 export const HT_MAX_MOI_CAP = 500;
 export const HT_KEY = (lvl) => "ms:" + (9109 + lvl); // cấp 1 -> ms:9110 … cấp 10 -> ms:9119
@@ -46,9 +47,12 @@ export function htChayTu(hero, tu, den, rnd = Math.random) {
 }
 
 export async function npcHuyenTinh(c) {
+  try{return await runNpcHuyenTinh(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message);throw error;}
+}
+async function runNpcHuyenTinh(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o ?? 0);
+  const slot = body.o ?? 0;
   if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
   const raw = env.DB.raw;
   const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
@@ -57,24 +61,33 @@ export async function npcHuyenTinh(c) {
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
   const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const viec = String(body.viec || "ds");
-  const tra = (msg, extra = {}) => json({ ok: true, msg, dem: htThongKe(hero), nv: { bag: hero.bag }, ...extra });
-  if (viec === "ds") return json({ dem: htThongKe(hero), toiDa: HT_MAX_MOI_CAP });
+  if (viec === "ds") return json({ dem: htThongKe(hero), toiDa: HT_MAX_MOI_CAP,npcOp:await issueNpcOperation(row,'huyen-tinh',env.SESSION_KEY,hero),nv:hero });
+  const operation=await checkNpcOperation(hero,row,'huyen-tinh',body,env.SESSION_KEY);
+  if(operation.replay){
+    const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+    if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+    if(current.ver!==row.ver)throw new XungDot();
+    return json(operation.response);
+  }
+  const key='huyen-tinh-roll:'+operation.id,draws=c.requestMemo?.get(key)||[];let index=0;
+  c.requestMemo?.set(key,draws);
+  const rnd=()=>{if(index===draws.length)draws.push(Math.random());return draws[index++];};
 
   const bak = JSON.stringify(hero.bag || []);
   const hoan = () => { hero.bag = JSON.parse(bak); };
   let kq;
-  if (viec === "antoan") kq = htChayTu(hero, 1, 9);
-  else if (viec === "tatca") kq = htChayTu(hero, 1, 10);
+  if (viec === "antoan") kq = htChayTu(hero, 1, 9,rnd);
+  else if (viec === "tatca") kq = htChayTu(hero, 1, 10,rnd);
   else if (viec === "cap10") {
     const n = Number(body.n ?? 1);
     if (!Number.isSafeInteger(n) || n < 1 || n > HT_MAX_MOI_CAP) return loi(400, `Số lần ghép 1..${HT_MAX_MOI_CAP}`);
     if (Math.floor(coMon(hero, HT_KEY(9)) / 2) < 1) return loi(409, "Cần ít nhất 2 viên Huyền Tinh cấp 9 để ghép lên cấp 10.", "thieu-nguyen-lieu");
-    const r = htGhepCap(hero, 9, n);
+    const r = htGhepCap(hero, 9, n,rnd);
     if (r.het) { hoan(); return loi(409, "Hành trang hết ô trống, hãy dọn ít nhất 1 ô rồi ghép lại.", "het-o"); }
     kq = { co: true, het: false, dong: [{ cap: 10, ok: r.ok, xit: r.xit }] };
   } else return loi(400, "việc chưa hỗ trợ: " + viec);
 
   if (!kq.co) return loi(409, "Trong hành trang không có đủ 2 viên Huyền Tinh cùng cấp để ghép!", "thieu-nguyen-lieu");
-  await luu();
-  return tra("Ghép Huyền Tinh hoàn tất!", { dong: kq.dong, het: kq.het });
+  const response=commitNpcOperation(hero,row,operation,{ok:true,msg:'Ghép Huyền Tinh hoàn tất!',dem:htThongKe(hero),nv:hero,dong:kq.dong,het:kq.het});
+  await luu();return json(response);
 }

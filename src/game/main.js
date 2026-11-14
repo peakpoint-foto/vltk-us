@@ -1577,16 +1577,21 @@ function npcHangLam(id, operation) {
 // Cụm 2 (12/11): Thợ Rèn Huyền Tinh (route /api/npc-huyen-tinh, luật ở backend/src/api/npchuyentinh.js; PC npcghephuyentin.lua)
 function huyenTinhMo(kq) {
   if (!hero) return;
-  Net.npcHuyenTinh(hero.slot | 0, { viec: "ds" }).then((j) => {
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcHuyenTinh(slot | 0, { viec: "ds" }).then((j) => {
+    if(!current())return;
+    if(j.nv)applyServer(j);
     const Y = (s) => `<color=yellow>${s}<color>`;
     const co = (j.dem || []).map((n, i) => (n > 0 ? `Cấp ${i + 1}: ${Y(n)}` : "")).filter(Boolean).join("   ") || "<color=gray>chưa có viên nào<color>";
     const dau = (kq ? kq + "<br><br>" : "") + `${Y("Ghép Huyền Tinh Khoáng Thạch")}<br>2 viên cùng cấp = 1 viên cao hơn. Lên cấp 2..9: ${Y("100%")}; lên cấp 10: ${Y("35%")}, thất bại mất 1 viên.<br>Trong hành trang: ${co}`;
-    const lam = (body) => Net.npcHuyenTinh(hero.slot | 0, body).then((r) => {
+    const lam = (body) => {if(!current())return;const packet=Net.server?body:{...body,cid:j.npcOp?.cid,npcToken:j.npcOp?.token};return Net.npcHuyenTinh(slot | 0, packet).then((r) => {
+      if(!current())return;
       applyServer(r);
       if (GW) GW.refresh(true);
       const t = (r.dong || []).map((d) => d.het ? `<color=red>- Dừng trước cấp ${d.cap}: hành trang hết ô trống.<color>` : `- Lên cấp ${d.cap}: thành công ${Y(d.ok)}` + (d.xit ? `, thất bại <color=red>${d.xit}<color>` : "")).join("<br>");
       huyenTinhMo("Kết quả ghép:<br>" + t);
-    }).catch((e) => { P.hud.msg(e.loi || e.message || "Không ghép được"); huyenTinhMo(); });
+    }).catch((e) => {if(!current())return;P.hud.msg(e.loi || e.message || "Không ghép được");huyenTinhMo();});};
     const opts = [
       ["Ghép an toàn từ cấp 1 lên cấp 9", () => lam({ viec: "antoan" })],
       ["Ghép tất cả lên cấp 10 (cấp 10: 35%)", () => lam({ viec: "tatca" })],
@@ -1595,7 +1600,7 @@ function huyenTinhMo(kq) {
     if (m9 > 0) opts.push([`Ghép cấp 9 lên cấp 10 (${Math.min(m9, j.toiDa || 500)} lần)`, () => lam({ viec: "cap10", n: Math.min(m9, j.toiDa || 500) })]);
     opts.push(["Kết thúc", null]);
     if (NPCD) NPCD.choose("msgsel", "InfoText", dau, opts);
-  }).catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  }).catch((e) => {if(current())P.hud.msg(e.loi || e.message || "Không mở được");});
 }
 // Cụm 2 (12/11): Thợ Luyện Đồ Xanh — tẩy luyện (route /api/npc-tay-luyen, luật ở backend/src/api/npctayluyen.js; PC npc_tho_luyen_doxanh.lua)
 // Chọn món xanh trong túi -> bật/tắt khoá dòng (Đá Giữ Dòng, tối đa 3) -> chọn Thủy Tinh / Phúc Duyên Lộ (tuỳ chọn) -> tẩy luyện.
