@@ -40,3 +40,11 @@ Harness cuối thêm thời hạn HTTP 20 giây, handshake 15 giây, chờ snaps
 Mob ID 3. Tài khoản `qa2376446eff06` và `qa828c366bffeb` đã xóa nhân vật qua API và đăng xuất. Tài khoản cùng receipt đã claim được giữ lại để đối chiếu. Mật khẩu ngẫu nhiên chỉ tồn tại trong bộ nhớ tiến trình. Test này kiểm hai người và một lượt hạ quái. Restart DO, CCU, tải dài, chi phí và các quyền combat còn mở.
 
 D1 đọc độc lập sau cleanup xác nhận cả hai receipt claimed=1, sequence lần lượt 4 và 3, số nhân vật còn lại mỗi tài khoản bằng 0. Review đã bổ sung predicate đợi mục tiêu biến mất trước publication barrier để tránh nhận broadcast cũ. Lượt chạy lại sau sửa bị chặn ở đăng ký tài khoản thứ hai bởi HTTP 429. Nhân vật của tài khoản đầu `qaf3eb1e29ff57` đã được xóa và đăng xuất qua cleanup. Bản predicate cuối được kiểm cú pháp, cần chạy lại đầy đủ sau khi cửa sổ rate limit kết thúc. Giữ nguyên giới hạn đăng ký khi tiếp tục.
+
+## Đồng bộ lịch sử migration staging
+
+Đã thêm staging migrations 0012_tong_kim tới 0016_room_reward_retention_job, tương ứng portal 0009 tới 0013. Hai reviewer xác nhận năm cặp file giống từng byte và chỉ có CREATE TABLE/INDEX IF NOT EXISTS. Kiểm local khôi phục backup rồi chạy staging 0007–0016 hai lần vẫn giữ một nhân vật và tạo đủ các bảng/chỉ mục receipt.
+
+Đã chạy `wrangler d1 migrations apply DB --remote --config backend/wrangler.staging.toml` exit 0. Lệnh list tiếp theo trả `No migrations to apply`. Đọc ledger remote sau đó có bốn receipt, cả bốn claimed, tổng EXP 23.423, tương ứng các lượt smoke đã ghi phía trên. Năm file portal từng áp tay nay có lịch sử tương ứng trong staging 0012–0016.
+
+authRateLimit đăng ký có cửa sổ cố định 3.600 giây với trần 5 lần/IP. Khi kiểm lại ở epoch 1794626189, bucket hiện tại có count 6. Thời điểm hết bucket tính bằng `(floor(now/3600)+1)*3600`, còn expires_at phục vụ dọn hàng. Tiếp tục lượt predicate cuối ở cửa sổ mới, không xóa bucket để tạo bằng chứng vượt giới hạn.
