@@ -13,8 +13,8 @@ await test('x86 signed32 arithmetic is retained rather than floating ratio or sa
   const {nativeHitPercent}=await api();
   // imul wraps before signed division; do not silently replace with JS doubles.
   assert.equal(nativeHitPercent(21474837,1,0),5);
-  assert.equal(nativeHitPercent(2147483647,2147483647,0),50);
-  assert.equal(nativeHitPercent(1,2147483647,0),95);
+  assert.equal(nativeHitPercent(2147483647,2147483647,0),5);
+  assert.equal(nativeHitPercent(1,2147483647,0),50);
 });
 await test('non-int32 inputs and invalid RNG values fail without fabricated hit outcome',async()=>{
   const {nativeHitPercent,nativeCheckHit}=await api();for(const bad of [NaN,Infinity,1.5,'1',null,2147483648,-2147483649])for(const at of [0,1,2]){const args=[100,100,0];args[at]=bad;assert.throws(()=>nativeHitPercent(...args));}

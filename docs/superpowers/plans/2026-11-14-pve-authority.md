@@ -37,6 +37,7 @@
   B5 supplies an internal qcEvent-backed sequencer with14strict/21runtime checks, including actor mutation+ACK durability and exact replay after restart/HP0. It has no public route or authenticated D1-context integration yet; this gate stays open. See E09-B5-ACTION-SEQUENCER.md.
   B6 adds authenticated default-off stream issuance with joined D1 owner/visit checks in Worker and DO, queued precheck and postcommit recheck, 11owner/25runtime checks. Execution remains internal; per-action authority and cross-store resource atomicity keep this gate open. See E09-B6-AUTHENTICATED-STREAM.md.
 - [ ] Validate actor/generation/context, learned skill, resource costs, cast interval, range/line of sight, actor/player states. Compute damage, hit/crit/RNG and effects on server from owned stats/native tables.
+  B7 pins actual server1 CheckHitTarget bytes/DWARF and implements signed32 hit math with4JS/4Python tests,3,728independent integer oracle cases and reviewer100,000BigIntcases. Not yet integrated into an executor; other combat rules and full action authority remain open. See E09-B7-NATIVE-HIT-MATH.md.
 - [ ] Model normal hits, multi-target attacks, projectiles, DoT, pets/companions and interruption explicitly. Do not treat one fabricated `hit` field as proof.
 - [ ] Server AI/movement/attacks, player HP/death/revive and map transition rules. Reconcile canonical positions without breaking legitimate gameplay.
 

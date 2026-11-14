@@ -1,0 +1,12 @@
+test_actual_pinned_function_and_dwarf_parameters (__main__.NativeHitTests.test_actual_pinned_function_and_dwarf_parameters) ... ok
+test_js_matches_independent_signed_integer_oracle (__main__.NativeHitTests.test_js_matches_independent_signed_integer_oracle) ... ok
+test_output_guard_and_stale_evidence_check (__main__.NativeHitTests.test_output_guard_and_stale_evidence_check) ... ok
+test_unknown_engine_rejected_and_midread_change_detected (__main__.NativeHitTests.test_unknown_engine_rejected_and_midread_change_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.450s
+
+OK
+{"independentIntegerOracleCases": 3728}
+{"function": "_ZN4KNpc14CheckHitTargetEiii", "sha256": "f6c1cead551d8fcf664f58c96bb3c49e0e03062a687a6db6bb8d1e4106adbccc", "check": false}
+{"function": "_ZN4KNpc14CheckHitTargetEiii", "sha256": "f6c1cead551d8fcf664f58c96bb3c49e0e03062a687a6db6bb8d1e4106adbccc", "check": true}
