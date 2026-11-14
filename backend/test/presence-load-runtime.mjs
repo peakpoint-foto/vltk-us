@@ -97,6 +97,7 @@ try{
         before=performance.now();const state=await snapshot(player);assert.equal(state.bai,319);phase.wsMs.push(performance.now()-before);
       }));
       phase.rounds++;
+      if(phase.rounds===1){phase.onlineCount=Number((await db.prepare('SELECT COUNT(*) n FROM online').first()).n);assert.equal(phase.onlineCount,users,'completed pulses must have acknowledged their online rows');}
       await wait(Math.max(0,started+phase.rounds*1000-performance.now()));
     }
     phase.elapsedMs=performance.now()-started;

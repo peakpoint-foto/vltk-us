@@ -11,7 +11,6 @@ const mf=new Miniflare(convertV4MiniflareOptions({cf:false,workers:[{name:'onlin
 const call=async(uid,zone=319)=>{const res=await mf.dispatchFetch('https://online-native.test/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,zone})});return {status:res.status,data:await res.json()};};
 try{
   const db=await mf.getD1Database('DB');
-  if(process.env.ONLINE_WARMUP==='1'){await call(1000);await (await mf.dispatchFetch('https://online-native.test/profile')).json();}
   const first=await Promise.all(Array.from({length:40},(_,i)=>call(i+1)));assert.ok(first.every((r,i)=>r.status===200&&r.data.uid===i+1));
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM online WHERE user_id<=40').first()).n,40);
   const profile=await (await mf.dispatchFetch('https://online-native.test/profile')).json(),writes=profile.filter(row=>row.operation==='batch'&&row.sql.startsWith('INSERT INTO online'));

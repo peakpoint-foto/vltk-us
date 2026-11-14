@@ -12,6 +12,13 @@ const owner={uid:1,o:0,characterId:1,lvl:75,tk:'durableqc',ten:'Hero',zone:319};
 function room(store){const sent=[],sock={...owner,ws:{send:value=>sent.push(value)}};return {state:{storage:store},env:{DB},socks:new Set([sock]),sent,sock};}
 function kill(ph){ph.qc=new Map([[319,{seq:1,t:100,bossCredit:1,chu:'Hero',mobs:new Map()}]]);assert.ok(queueRoomReward(ph,'qcCho','durableqc',owner,'qcKq',319,10,['earned']));sendQc(ph,ph.sock,'dead');}
 let failed=0;async function test(name,fn){DB.raw.exec('DROP TRIGGER IF EXISTS fail_qc_publish; DELETE FROM room_rewards');try{await fn();console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.message);}}
+await test('100 actor fences write only the changed row and no-op actions do not rewrite them',async()=>{
+ const store=storage(),ph=room(store),now=Date.now();
+ await qcEvent(ph,()=>{ph.qcActorViews=new Map(Array.from({length:100},(_,n)=>{const id=n+1;return [id+':0',{uid:id,slot:0,characterId:id,version:0,name:'Actor'+id,zone:319,digest:id.toString(16).padStart(64,'0'),position:{z:319,x:100,y:100},health:{hp:null,mp:null,dead:false},seenAt:now}];}));});
+ assert.equal(store.writes,100);assert.equal(store.rows.size,100);
+ await qcEvent(ph,()=>{const view=ph.qcActorViews.get('1:0');view.version=1;view.digest='f'.repeat(64);});assert.equal(store.writes,101);
+ await qcEvent(ph,()=>{});assert.equal(store.writes,101);
+});
 await test('commit kill and receipt before sending output, restore pending after restart',async()=>{
  const store=storage(),ph=room(store);let observed=false;ph.sock.ws.send=()=>{assert.ok(store.rows.size>0);observed=true;};
  await qcEvent(ph,()=>kill(ph));assert.ok(observed);assert.equal(DB.raw.prepare('SELECT COUNT(*) n FROM room_rewards').get().n,0);

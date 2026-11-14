@@ -56,7 +56,7 @@ export async function nhip(c) {
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);
     if (khoa) return loi(403, "Tài khoản đang bị khoá" + (khoa.den ? " tới " + khoa.den : " vĩnh viễn") + (khoa.lyDo ? ": " + khoa.lyDo : ""), "bi-khoa");
-    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip });
+    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip },c.ctx);
 
     // Quái đã giết (client gửi k: [[zone, mobId, lvl, kind, series, x, y], …]):
     // bản gốc để máy chủ tính EXP/rơi đồ; bản Cloudflare tính tại đây và trả `tui`

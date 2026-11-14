@@ -9,6 +9,7 @@
 // Mất lô khi isolate bị thu hồi là chấp nhận được: cần xu hướng, không cần kế toán.
 
 import { damBaoBang } from "./schema.js";
+import {queueOnlineWrite} from './online-write-batch.js';
 
 const HANG = [];
 const HAN_DONG = 20;
@@ -17,7 +18,7 @@ let lanGhi = 0;
 let dangGhi = null;
 
 const ONLINE_MS = 60_000;
-const daGhiOnline = new Map(); // user_id -> lần ghi cuối (trong isolate)
+const daGhiOnline = new WeakMap(); // DB binding -> user_id -> reserved write
 
 export function ghiSoNhip(env, r) {
   HANG.push({ ...r, ngay: new Date().toISOString().slice(0, 10), phut: Math.floor(Date.now() / 60_000) });
@@ -44,18 +45,25 @@ export function xaHang(env) {
   return dangGhi;
 }
 
-export async function ghiOnline(env, { uid, ten, zone, slot }) {
+export async function ghiOnline(env, { uid, ten, zone, slot },context) {
   const now = Date.now();
-  if (!uid || now - (daGhiOnline.get(uid) || 0) < ONLINE_MS) return;
-  daGhiOnline.set(uid, now);
-  if (daGhiOnline.size > 5000) for (const [k, t] of daGhiOnline) if (now - t > ONLINE_MS) daGhiOnline.delete(k);
+  const db=typeof env.DB.raw?.batch==='function'?env.DB.raw:env.DB;
+  let written=daGhiOnline.get(db);if(!written){written=new Map();daGhiOnline.set(db,written);}
+  const previous=written.get(uid);if(!uid||(previous&&now-previous.at<ONLINE_MS))return;
+  const reservation={at:now};written.set(uid,reservation);
+  if(written.size>5000)for(const [key,value] of written)if(now-value.at>ONLINE_MS)written.delete(key);
   try {
-    await damBaoBang(env);
-    await env.DB.prepare(
-      "INSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,datetime('now')) " +
-      "ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=datetime('now')"
-    ).bind(uid | 0, String(ten || ""), zone | 0, slot | 0).run();
-  } catch { /* bảng chưa có: bỏ qua */ }
+    const stamp=new Date(now).toISOString().replace('T',' ').slice(0,-1);
+    await queueOnlineWrite(db,async()=>{
+      await damBaoBang(env);
+      return db.prepare("INSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) " +
+        "ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc")
+        .bind(uid | 0, String(ten || ""), zone | 0, slot | 0,stamp);
+    },context);
+  } catch(error) {
+    if(written.get(uid)===reservation)written.delete(uid);
+    console.error('online-write-failed',['online-write-batch-ack','online-write-batch-timeout'].includes(error?.message)?error.message:'storage');
+  }
 }
 
 // Số người đang chơi thật: có nhịp trong 3 phút gần nhất.
