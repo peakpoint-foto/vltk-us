@@ -1,0 +1,157 @@
+
+legacy-cas-identity
+PASS central legacy writer rejects replacement CID version0
+PASS central legacy writer rejects replacement CID version7
+PASS same CID retry preserves concurrent assets and applies mutation once
+PASS competing legacy requests preserve both legitimate additions
+PASS reread in the same attempt cannot retarget the request to a replacement
+PASS version metadata stays numeric and sequential writes use refreshed version
+PASS request intent map is shared with explicit ownership handlers
+7 central CAS identity checks passed; 0 failed
+activity-atomic
+PASS Phu Quy stats failure rolls back charged gold
+PASS Phu Quy concurrent paid turns preserve every debit and counter
+PASS Viem De history failure rolls back reward and active entry
+PASS Viem De room communication failure retains unclaimed entry
+PASS Viem De missing room cannot silently forfeit reward
+PASS Viem De repeated entry cannot reset an active run
+PASS Viem De simultaneous exit settles once
+PASS malformed room result never closes or credits an entry
+PASS in-flight paid turn cannot overwrite a replacement character, including retry
+PASS new Viem De run cannot collect completed old room before admission
+PASS teammate can claim old completed room after another member starts the next
+PASS exit retry cannot silently settle a replacement run on the same character
+PASS reconnect resumes the same unfinished room after its last player left
+PASS old completed room cleanup cannot remove a newer room with the same key
+PASS runtime activity schema creates declared tables without SQL healing
+PASS upgrade rejects duplicate legacy statistics without deleting evidence
+16 activity checks passed; 0 failed
+minhchu-atomic
+PASS hai CID replacement version0 preserves assets and quest
+PASS hai CID replacement version7 preserves assets and quest
+PASS hai quest write failure rolls back all assets
+PASS hai ignored quest write cannot publish rewards
+PASS hai character write failure preserves quest
+PASS thuong CID replacement version0 preserves assets and quest
+PASS thuong CID replacement version7 preserves assets and quest
+PASS thuong quest write failure rolls back all assets
+PASS thuong ignored quest write cannot publish rewards
+PASS thuong character write failure preserves quest
+PASS stale harvest-start cannot reopen completed rewarded quest
+PASS quest snapshot changed without hero version cannot grant stale reward
+PASS herb UID collision cannot grow unrelated item stack
+PASS full grid leaves every item and harvest entitlement unchanged
+PASS legacy overflow inventory is never truncated
+PASS full99 herb stack allocates another UID and no overstack
+PASS same CID retry preserves concurrent currency and items
+PASS competing reward claims grant gold and EXP once
+PASS different progress requests preserve both mutations
+PASS stale initial assignment cannot reset claimed same-day task
+PASS ignored initial assignment does not report success
+PASS menu is read-only and claimed assignment stays claimed
+PASS new UTC day can replace old completed task without changing assets
+PASS harvest then reward keeps existing EXP and gold formulas and denies repeats
+PASS all four configured herbs retain keys and avoid every carried UID
+PASS fresh schema first assignment creates intended task table
+26 strict SQLite Minh Chu checks passed; 0 failed
+tulam-unlock-atomic
+PASS dt replacement CID version0 preserves currency/history
+PASS dt replacement CID version7 preserves currency/history
+PASS st replacement CID version0 preserves currency/history
+PASS st replacement CID version7 preserves currency/history
+PASS history failure rolls back Xu and unlock flag
+PASS ignored history cannot publish debit
+PASS character failure cannot create unlock history
+PASS same CID retry preserves concurrent money and charges once
+PASS competing unlocks spend one fee
+PASS two unlock types retain fees and repeat without spending again
+PASS insufficient Xu leaves all state untouched
+PASS fresh database first unlock declares history and succeeds
+12 strict SQLite paid unlock checks passed; 0 failed
+raw-reward-identity
+PASS gift replacement CID version0 preserves assets and markers
+PASS gift replacement CID version7 preserves assets and markers
+PASS gift competing claims credit once
+PASS gift hero failure leaves marker and quota untouched
+PASS gift marker failure rolls back all rewards
+PASS gift same CID conflict preserves concurrent assets
+PASS check-in replacement CID version0 preserves assets and markers
+PASS check-in replacement CID version7 preserves assets and markers
+PASS check-in competing claims credit once
+PASS check-in hero failure leaves marker and quota untouched
+PASS check-in marker failure rolls back all rewards
+PASS check-in same CID conflict preserves concurrent assets
+PASS chest replacement CID version0 preserves assets and markers
+PASS chest replacement CID version7 preserves assets and markers
+PASS chest competing claims credit once
+PASS chest hero failure leaves marker and quota untouched
+PASS chest marker failure rolls back all rewards
+PASS chest same CID conflict preserves concurrent assets
+PASS chest retry retains accepted money and item draw on fresh inventory
+19 strict SQLite raw reward checks passed; 0 failed
+room-reward-atomic
+PASS failed character credit does not consume room reward
+PASS published reward survives a fresh room after credit failure
+PASS replayed source receipt never awards twice
+PASS failed publication retains source queue for retry
+PASS claim marker failure rolls back character credit
+PASS a different character slot cannot take the reward
+PASS concurrent polls claim one reward exactly once
+PASS transient room numbers without durable receipt cannot grant EXP
+PASS replacement character cannot inherit published old receipts
+PASS normal character deletion is blocked while a receipt is pending
+PASS second slot cannot take over same-account combat contribution
+PASS hedgehog receipt preserves counters needed by client
+PASS unpublished stale incarnation is quarantined without blocking new character
+PASS legacy aggregate is retained for reconciliation when a new grant arrives
+14 room reward checks passed; 0 failed
+durable-ground
+PASS fresh room sees durable equipment with attributes
+PASS two characters racing receive exactly one item total
+PASS full grid rejects new item but accepts matching stack
+PASS numeric string count normalizes without multiplying items
+PASS ground insert failure rolls back debit
+PASS ground delete failure rolls back credit
+PASS expiry cleanup keeps live rows
+PASS two accounts racing last gift quota award exactly once
+PASS same account concurrent gift replay awards once
+9 transaction regression checks passed
+mcv-storage
+PASS fresh scenic state commits death and receipt before any D1 publication
+PASS failed scenic commit preserves living HP and no pending receipt
+PASS failed D1 publication survives restart and shared alarm retries the same receipt
+PASS legacy D1 snapshot is imported once and later stale snapshots cannot revive mobs
+PASS corrupt legacy data fails visibly without marking migration complete
+PASS explicit legacy save errors propagate instead of acknowledging unpersisted state
+PASS scenic notices preserve pending grants across storage and reload
+PASS closed actors, missing server stats and contributor overflow cannot mutate scenic HP
+PASS invalid legacy metadata, mob IDs, contributions and reward pairs remain untouched for reconciliation
+PASS missing DB binding or empty legacy snapshot cannot install an empty import checkpoint
+PASS an unrelated room never reads or imports a corrupt global scenic snapshot
+sannhim
+  ok  mở đợt săn: 6 con ở bãi 37, máu do bảng quái, có hạn giờ
+  ok  sát thương săn nhím: khai 9.999.999 bị cắt, máu trừ đúng, nhan cộng theo người
+  ok  bắt được nhím: máy chủ đánh dấu ai, cộng lượt, xếp thưởng EXP vào nhịp
+  ok  bắt hết đợt: đóng đợt + nghỉ; bãi khác không có snh; người khác không nhận thưởng
+  ok  mẫu nhím gửi client phải có trong monsters.json (id 242 cũ không tồn tại nên client không sinh được con nào)
+  ok  đòn 'nst' từ WS: máu nhím do máy chủ trừ, hạ con thì thưởng ghi theo KHOÁ TÀI KHOẢN và nhịp đọc được
+  ok  hai lỗi gốc đã sửa còn nguyên trong mã: kênh WS mở đúng zone, và thưởng máy chủ không bị kẹp 5.000
+tất cả 7 kiểm tra đạt
+room-reward-budget
+METRIC {"published":128,"receiptLookups":128,"retainedGrants":0,"retainedMessages":4}
+PASS published rewards leave bounded heap and linear database reads without pulses
+PASS unpublished compatible rewards coalesce without losing EXP
+PASS partial publication prunes only acknowledged receipts and retains the rest
+PASS lost publication acknowledgement seals identity before a new reward is merged
+PASS enqueue during an awaited publish survives cleanup of the old snapshot
+PASS pending-owner capacity refuses new rewards instead of evicting earned EXP
+PASS full recipient budget cannot kill a mob or mint a partial contributor reward
+PASS published summary eviction retains durable EXP and never evicts pending owners
+PASS full hedgehog and scenic reward queues leave kill state unchanged
+METRIC {"accounts":256,"pendingPerAccount":8,"serializedBytes":3047125}
+PASS payload and receipt limits bound a full-capacity long-message fixture
+PASS restored scenic snapshots cannot merge new EXP into a published receipt ID
+PASS whole flush snapshot seals later receipts before awaiting D1
+PASS whole flush snapshot seals later accounts before awaiting D1
+PASS mcvCho display consumption preserves rewards queued behind the room storage commit
+PASS qcCho display consumption preserves rewards queued behind the room storage commit
