@@ -1,4 +1,7 @@
 import SOURCE from './private-farm-source.json';
+import QC from './quai-chung-config.json';
+import {tinhChiso} from './chiso.js';
+import {dropLuck} from './npc-luck.js';
 import {publishPrivateDeaths} from './private-farm-receipts.js';
 import {PRIVATE_RETRY_KEY,freshPrivateRetry,validatePrivateRetry,nextPrivateRetry} from './private-farm-retry.js';
 import {createPrivateSpawn} from './private-spawn.js';
@@ -125,6 +128,19 @@ export class PrivateFarmStore{
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(){return this.work(state=>view(state),{write:false});}
  enter(){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);});}
+ reserveShared(packet,loadCharacter){
+  const copy=structuredClone(packet);
+  return this.work(async state=>{
+   if(!keys(copy,['zone','targets'])||!integer(copy.zone,1,99999)||!QC.zones[copy.zone]||!Array.isArray(copy.targets)||copy.targets.length>PRIVATE_COMBAT.hits||copy.targets.some(u=>!integer(u,1,0x7fffffff))||new Set(copy.targets).size!==copy.targets.length||typeof loadCharacter!=='function')throw Error('private-shared-shape');
+   const {row,hero,owner}=await loadCharacter();
+   if(owner.uid!==this.owner.uid||owner.slot!==this.owner.slot||owner.characterId!==this.owner.characterId||owner.zone!==copy.zone)throw Error('private-owner-mismatch');
+   const stats=tinhChiso(hero).dmg,average=(stats[0]+stats[1])/2;
+   if(!stats.every(Number.isFinite)||!Number.isFinite(average)||average<0||average>5000000)throw Error('private-combat-stats');
+   const now=Date.now(),accepted=copy.targets.filter(u=>spendPrivateHit(state.budget,`qc:${copy.zone}:${u}`,now));
+   // No permit replay cache: a dropped response may cost tokens, never grant free hits.
+   return{owner,accepted,damage:Math.max(1,Math.round(average)),luck:Math.min(255,dropLuck(hero)),level:Number(hero.lvl),version:Number(row.ver)||0};
+  });
+ }
  async publicationZones(state){
   // Raw loaders run under the existing character queue: never enqueue nested work.
   const zones=new Map([[this.owner.zone,state]]);this.related=[];

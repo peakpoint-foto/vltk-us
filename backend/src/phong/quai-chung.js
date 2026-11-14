@@ -9,6 +9,8 @@
 //   qcd {d: [[u, dmg]], …} -> sát thương từng người
 //   nhận: {t:"qc", p:{bai, gio, sv, q:[[u,tpl,lvl,se,hpMax,x,y,boss,ta],…], hp:[[u,hp],…]}}
 //         {t:"qcKq", kn, tin} khi hạ được quái
+import {reserveQcCombat} from '../qc-combat-authority.js';
+const RESERVED=Symbol('server-combat-reservation');
 import EXP_TABLE from "../exp-table.json";
 import NPC_SERIES from "../npc-series.json";
 import BAI_CAP from "../bai-cap.json";
@@ -171,10 +173,25 @@ export const QUAI_CHUNG = {
     this.gui(ph, zone);
   },
 
-  dam(ph, sock, zone, m) {
+  async damReserved(ph,sock,zone,m){
+    if(!sock||sock.closed||!sock.ten||sock.zone!==zone||!Array.isArray(m?.d))return;
+    const identity={uid:sock.uid,o:sock.o,characterId:sock.characterId,zone:sock.zone},q=this.lay(ph,zone),targets=[],seen=new Set(),account=sock.tk||sock.ten;
+    for(const r of m.d.slice(0,80)){
+      if(!Array.isArray(r))continue;const u=Number(r[0])|0,it=q.mobs.get(u),owner=it?.rewardOwners?.get(account);
+      if(u<=0||seen.has(u)||!it||it.hp<=0||!(Number(r[1])>0)||owner&&(owner.o!==sock.o||owner.uid&&owner.uid!==sock.uid||owner.characterId&&owner.characterId!==sock.characterId)||!it.dmg.has(account)&&it.dmg.size>=ROOM_REWARD_LIMITS.accounts)continue;
+      seen.add(u);targets.push(u);if(targets.length>=64)break;
+    }
+    if(!targets.length)return;
+    const reservation=await reserveQcCombat(ph,sock,zone,targets);
+    if(!reservation||sock.closed||Object.keys(identity).some(k=>sock[k]!==identity[k]))return;
+    sock.lootLuck=reservation.luck;sock.lootVersion=reservation.version;sock.lvl=reservation.level;
+    return this.dam(ph,sock,zone,m,{[RESERVED]:true,allowed:new Set(reservation.accepted),damage:reservation.damage});
+  },
+  dam(ph, sock, zone, m, reservation) {
     if (!sock || sock.closed || !sock.ten || (sock.zone | 0) !== (zone | 0) || !Array.isArray(m?.d)) return;
+    if(ph.env?.PRIVATE_FARM_V2==='1'&&!reservation?.[RESERVED])return this.damReserved(ph,sock,zone,m);
     const q = this.lay(ph, zone);
-    const toiDa = satThuongPvp(sock, "", 0);
+    const toiDa = reservation?.[RESERVED]?reservation.damage:satThuongPvp(sock, "", 0);
     if (!Number.isFinite(toiDa) || toiDa <= 0) return;
     let chet = [];
     const seen = new Set();
@@ -188,7 +205,7 @@ export const QUAI_CHUNG = {
       const account=sock.tk||sock.ten,owner=it.rewardOwners?.get(account);
       if(owner&&(owner.o!==sock.o||(owner.uid&&owner.uid!==sock.uid)||(owner.characterId&&owner.characterId!==sock.characterId))) continue;
       if(!it.dmg.has(account)&&it.dmg.size>=ROOM_REWARD_LIMITS.accounts)continue;
-      if (!choDon(ph, q, sock, u)) continue;
+      if (reservation?.[RESERVED]?!reservation.allowed.has(u):!choDon(ph,q,sock,u))continue;
       // SÁT THƯƠNG DO MÁY CHỦ TÍNH (như PvP/Phong Hỏa/Tống Kim): số client khai chỉ để cảnh báo,
       // không dùng để trừ máu — trước đây `min(khai, toiDa)` nên client khai 1 là chỉ mất 1 máu.
       if (khai > toiDa * GH.pvp.lechBoDon) canhBao(ph.env, sock.ten, "qc-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);

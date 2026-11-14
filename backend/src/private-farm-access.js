@@ -1,4 +1,7 @@
 import SOURCE from './private-farm-source.json';
+import QC from './quai-chung-config.json';
+import {zoneNhanVat} from './zone.js';
+export const PRIVATE_BUDGET_ANCHOR=Number(Object.keys(SOURCE.maps)[0]);
 import {loi} from './util.js';
 export const PRIVATE_FARM_ACCESS=Object.freeze({positionMs:15000,futureMs:1000,bodyBytes:32768});
 const integer=(n,lo,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
@@ -38,4 +41,14 @@ export function privateFarmFailure(error){
  if(/^private-(packet|spawn|retire)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
  if(/^private-(stale-stream|stale-sequence|sequence-gap|payload-mismatch)$/.test(error?.message))return loi(409,'Phiên luyện công đã thay đổi, hãy đồng bộ lại','private-stream');
  console.error('Private farm unavailable:',error?.message||'unknown');return loi(503,'Bãi luyện công tạm thời không khả dụng','thu-lai-sau');
+}
+
+// Shared damage admission uses the actual QC zone, never the private anchor's level.
+export async function readSharedFarmCharacter(db,uid,slot,zone){
+ if(!integer(uid,1)||!integer(slot,0,2)||!integer(zone,1,99999)||!QC.zones[zone])throw new PrivateFarmError(400,'Thông tin bãi chung không hợp lệ');
+ const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=?').bind(uid,slot).first();
+ if(!row)throw new PrivateFarmError(409,'Nhân vật đã thay đổi');
+ const hero=JSON.parse(row.data),vt=hero.srv?.vt,now=Date.now();
+ if(!integer(Number(hero.lvl),1,200)||!vt||vt.z!==zone||zoneNhanVat(hero)!==zone||vt.c!==1||!Number.isFinite(vt.x)||!Number.isFinite(vt.y)||!Number.isFinite(vt.t)||vt.t<=0||now-vt.t< -PRIVATE_FARM_ACCESS.futureMs||now-vt.t>PRIVATE_FARM_ACCESS.positionMs||hero.srv?.chet||(hero.srv?.mau?.hp!==undefined&&(!Number.isFinite(Number(hero.srv.mau.hp))||Number(hero.srv.mau.hp)<=0)))throw new PrivateFarmError(409,'Chờ đồng bộ nhân vật và bãi chung');
+ return{row,hero,owner:{uid,slot,characterId:row.id,zone}};
 }

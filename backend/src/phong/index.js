@@ -20,6 +20,7 @@ import {takeRoomRewardNotice} from '../room-reward-budget.js';
 import {loadQc,qcEvent,qcAlarm,migrateMcv} from './qc-storage.js';
 import {readSnQuota} from './sn-quota.js';
 
+import {privateBudgetRoom} from './private-budget.js';
 import {privateFarmRoom,privateFarmAlarm} from './private-farm.js';
 
 export class Phong {
@@ -39,6 +40,7 @@ export class Phong {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if(url.pathname==='/private-budget')return privateBudgetRoom(this,request);
     if(url.pathname==='/private-farm')return privateFarmRoom(this,request);
     await loadQc(this);
     await PHONG_HOA.nap(this);   // nạp trận Phong Hỏa (DO có thể bị reset)

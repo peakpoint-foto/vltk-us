@@ -1,6 +1,7 @@
 // Inactive web combat model. The caller must supply the current authenticated D1 hero.
 // Native skill/mana/range/AI and cross-mode budget admission remain activation gates.
 import SOURCE from './private-farm-source.json';
+import QC from './quai-chung-config.json';
 import DROPS from './drops-source.json';
 import {tinhChiso} from './chiso.js';
 import {dropLuck} from './npc-luck.js';
@@ -14,6 +15,11 @@ const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const keys=(o,list)=>object(o)&&Object.keys(o).sort().join(',')===[...list].sort().join(',');
 const int=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export const privateUuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(s);
+export function validFarmBudgetTarget(id){
+ if(privateUuid(id))return true;
+ const match=typeof id==='string'&&/^qc:([1-9]\d*):([1-9]\d*)$/.exec(id);
+ return !!match&&int(Number(match[1]),1,99999)&&!!QC.zones[match[1]]&&int(Number(match[2]),1,0x7fffffff);
+}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).byteLength;
 const character=o=>({uid:o.uid,slot:o.slot,characterId:o.characterId});
 const sameCharacter=(a,b)=>a?.uid===b?.uid&&a?.slot===b?.slot&&a?.characterId===b?.characterId;
@@ -31,7 +37,7 @@ export function validPrivateDeath(g){
 export function validatePrivateLedger(budget,deaths,owner){
  const p=PRIVATE_COMBAT;
  if(!keys(budget,['v','owner','last','tokens','targets','pending'])||![1,2].includes(budget.v)||!keys(budget.owner,['uid','slot','characterId'])||!sameCharacter(budget.owner,owner))throw Error('private-owner-mismatch');
- if(!int(budget.last,0)||!Number.isFinite(budget.tokens)||budget.tokens<0||budget.tokens>p.burst||!Array.isArray(budget.targets)||budget.targets.length>p.targets||budget.targets.some(t=>!Array.isArray(t)||t.length!==3||!privateUuid(t[0])||!int(t[1],0)||t[1]>budget.last||!Number.isFinite(t[2])||t[2]<0||t[2]>p.targetBurst)||new Set(budget.targets.map(t=>t[0])).size!==budget.targets.length||!Array.isArray(budget.pending)||budget.pending.length>p.pending||budget.pending.some(id=>!privateUuid(id))||new Set(budget.pending).size!==budget.pending.length)throw Error('private-budget-invalid');
+ if(!int(budget.last,0)||!Number.isFinite(budget.tokens)||budget.tokens<0||budget.tokens>p.burst||!Array.isArray(budget.targets)||budget.targets.length>p.targets||budget.targets.some(t=>!Array.isArray(t)||t.length!==3||!validFarmBudgetTarget(t[0])||!int(t[1],0)||t[1]>budget.last||!Number.isFinite(t[2])||t[2]<0||t[2]>p.targetBurst)||new Set(budget.targets.map(t=>t[0])).size!==budget.targets.length||!Array.isArray(budget.pending)||budget.pending.length>p.pending||budget.pending.some(id=>!privateUuid(id))||new Set(budget.pending).size!==budget.pending.length)throw Error('private-budget-invalid');
  if(!Array.isArray(deaths)||deaths.length!==budget.pending.length||deaths.some(g=>!validPrivateDeath(g)||!sameCharacter(g.owner,owner))||new Set(deaths.map(g=>g.id)).size!==deaths.length||budget.pending.some(id=>!deaths.some(g=>g.id===id))||bytes(deaths)>p.totalBytes)throw Error('private-death-index-invalid');
  const victims=deaths.map(g=>g.owner.zone+':'+g.victim.actorSlot+':'+g.victim.generation),ids=deaths.map(g=>g.victim.id);
  if(new Set(victims).size!==victims.length||new Set(ids).size!==ids.length)throw Error('private-death-duplicate');
