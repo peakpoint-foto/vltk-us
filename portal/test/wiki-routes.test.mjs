@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import worker from '../../backend/src/index.js';
+import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
+import {entryUrl} from '../src/wiki-view.js';
+const sql=new DatabaseSync(':memory:');
+for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql'])sql.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+const statement=(s,args=[])=>({bind:(...a)=>statement(s,a),first:async()=>sql.prepare(s).get(...args)||null,all:async()=>({results:sql.prepare(s).all(...args)}),run:async()=>({meta:{changes:Number(sql.prepare(s).run(...args).changes)}})});
+const env={DB:{prepare:statement},SESSION_KEY:'wiki-test-only',PORTAL_WIKI_ENABLED:'1',ASSETS:{fetch:async()=>new Response('missing',{status:404})}};
+const call=(path,options={},bindings=env)=>worker.fetch(new Request('https://wiki.test'+path,options),bindings);
+test('public wiki works without login and default flag keeps it disabled',async()=>{
+  const r=await call('/wiki/');assert.equal(r.status,200);assert.match(await r.text(),/Tra cứu võ lâm/);
+  assert.equal((await call('/wiki/',{}, {...env,PORTAL_WIKI_ENABLED:'0'})).status,404);
+  assert.equal((await call('/api/tra-cuu')).status,401);
+});
+test('SSR entry contains facts, canonical, version and no game bundle or manifest',async()=>{
+  const url=entryUrl(wikiCatalog.entries[0]),r=await call(url),body=await r.text();
+  assert.equal(r.status,200);assert.match(body,/Hồi sinh lực|Hồi nội lực/);assert.match(body,/Đối chiếu/);
+  assert.ok(body.includes('href="https://wiki.test'+url+'"'));
+  assert.doesNotMatch(body,/sourceManifest|backend\/src|src\/game\/main/);
+  const old=await call(url.replace(/[^/]+\/$/,'old-slug/'));assert.equal(old.status,301);assert.equal(old.headers.get('location'),url);
+});
+test('search supports HTML and JSON; invalid input and unknown entry are controlled',async()=>{
+  const html=await call('/wiki/tim-kiem/?q=kim+sang');assert.equal(html.status,200);assert.match(await html.text(),/noindex/);
+  const api=await call('/api/portal/wiki/search?q=kim+sang');assert.equal(api.status,200);assert.ok((await api.json()).total>0);
+  assert.equal(api.headers.get('set-cookie'),null);
+  assert.equal((await call('/api/portal/wiki/search?page=0')).status,400);
+  assert.equal((await call('/wiki/thuoc/missing/no/')).status,404);
+  assert.equal((await call('/wiki/%ZZ/')).status,400);
+  assert.equal((await call('/wiki/',{method:'POST'})).status,405);
+  assert.equal(await (await call('/wiki/',{method:'HEAD'})).text(),'');
+});
+test('public JSON ETag, private HTML cache and sitemap are correct',async()=>{
+  const r=await call('/api/portal/wiki/search?q=kim');
+  const hit=await call('/api/portal/wiki/search?q=kim',{headers:{'If-None-Match':r.headers.get('etag')}});assert.equal(hit.status,304);
+  assert.equal(await hit.text(),'');
+  const html=await call('/wiki/',{headers:{Cookie:'unrelated=1'}});assert.match(html.headers.get('cache-control'),/no-store/);
+  const sitemap=await (await call('/sitemap.xml')).text();assert.ok(sitemap.includes(entryUrl(wikiCatalog.entries[0])));
+  const hidden=await (await call('/sitemap.xml',{}, {...env,PORTAL_WIKI_ENABLED:'0'})).text();assert.ok(!hidden.includes('/wiki/'));
+});
