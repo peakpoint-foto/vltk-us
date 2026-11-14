@@ -1,5 +1,6 @@
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
+import { movementBudget } from '../movement-budget.js';
 import { dropLuck, npcStateView } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -103,20 +104,15 @@ export async function nhip(c) {
           const D = GH.diChuyen, S = body.s || {}, xMoi = Number(S.x), yMoi = Number(S.y);
           const cu = srv.vt;
           if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
-            if (cu && Number(cu.z) === baiNay) {
-              const dt = Math.max(0.25, (Date.now() - (Number(cu.t) || 0)) / 1000);
-              const d = Math.hypot(xMoi - Number(cu.x), yMoi - Number(cu.y));
-              const toiDa = D.pxGiay * D.bien * dt + D.dungSai;
-              if (d > toiDa) {
-                const k = toiDa / d;
+            const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D);
+            if (movement.rejected) {
                 // SIẾT: không cho "đi bù" quãng đường — giữ nguyên chỗ cũ, đếm vi phạm; tái phạm nhiều thì cảnh báo nặng
                 vtKeo = { x: Math.round(Number(cu.x)), y: Math.round(Number(cu.y)) };
                 srv.vtVi = (Number(srv.vtVi) || 0) + 1;
                 if (srv.vtVi === 5) canhBao(env, nd.ten, "di-chuyen-nang", `${srv.vtVi} lần nhảy quá tốc độ trong phiên`);
-                canhBao(env, nd.ten, "di-chuyen", `nhảy ${Math.round(d)} px trong ${dt.toFixed(1)} s (tối đa ${Math.round(toiDa)}) — kéo về`);
-              }
+                canhBao(env, nd.ten, "di-chuyen", `nhảy ${Math.round(movement.distance)} px (ngân sách ${Math.round(movement.available)}) — kéo về`);
             }
-            srv.vt = { z: baiNay, x: vtKeo ? vtKeo.x : Math.round(xMoi), y: vtKeo ? vtKeo.y : Math.round(yMoi), t: Date.now() };
+            srv.vt = movement.position;
           }
           hero.viTri = { ...(hero.viTri || {}), z: baiNay,
             ...(srv.vt && srv.vt.z === baiNay ? { x: srv.vt.x, y: srv.vt.y } : {}) };

@@ -85,3 +85,5 @@ Biên sinh QC tiếp tục tại KHAC-PHUC-BIEN-SINH-QUAI.md: tọa độ nguyê
 F11 tại KHAC-PHUC-XOA-QUAI-CO-CONG-HIEN.md: chủ bãi không còn dùng qcBo xóa quái đã có sát thương/người góp công hoặc thủ lĩnh đã tiêu credit. Dọn hợp lệ chỉ giữ cho quái thường nguyên trạng; client tránh gửi lặp yêu cầu dọn quái đã đánh. Lifecycle/AI/tầm đánh và các gate khác vẫn mở.
 
 Đã deploy staging version `97e5d722-c380-43e2-a141-d76f46e497b4` và kiểm có đăng nhập, hạ quái, nhận EXP đúng một lần. Ca hai tài khoản trên edge xác nhận người góp công ngắt kết nối vẫn có receipt trước nhịp claim, cả hai nhận đúng một lần. Chi tiết tại HANDOFF-VI-TRI-VA-STAGING.md. Restart DO, tải dài, quyền combat và gate phát hành còn mở.
+
+Đã chặn nhịp spam cấp lại dung sai di chuyển ở KHAC-PHUC-NGAN-SACH-DI-CHUYEN.md. Ngân sách lưu cùng srv.vt và chỉ hồi theo thời gian server. Cổng bản đồ, vật cản, tầm đánh và quyền vị trí quái vẫn mở.

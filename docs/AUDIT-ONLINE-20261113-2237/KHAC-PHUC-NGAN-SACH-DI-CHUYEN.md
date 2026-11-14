@@ -1,0 +1,13 @@
+# Dung sai di chuyển dùng chung giữa các nhịp
+
+RED `55dac3b` tái hiện mười nhịp cùng timestamp server đi được 3.000 pixel. Kiểm cũ cấp lại 400 pixel dung sai cùng tối thiểu 0,25 giây ở mỗi request.
+
+Đã thêm movement-budget.js vào đường `/api/nhip`. `srv.vt.credit` lưu phần dung sai còn lại cùng vị trí/timestamp trong JSON nhân vật. Tốc độ vẫn lấy GH.diChuyen với 600 × 2 = 1.200 pixel/giây và dung sai tối đa 400. Lượt di chuyển được nhận trừ đúng khoảng cách giữa hai tọa độ đã làm tròn. Thời gian thực từ server cấp thêm ngân sách. Sau mỗi nhịp chỉ giữ tối đa 400 dung sai dư. Nhịp bị từ chối giữ nguyên vị trí, đồng hồ lùi giữ mốc thời gian lớn hơn. CAS nhân vật hiện có lưu ngân sách cùng vị trí.
+
+Dữ liệu cũ chưa có credit nhận 400 dung sai một lần, các nhịp tiếp theo dùng phần đã lưu. Cách đo khoảng cách Euclid được giữ theo đường kiểm cũ. Nhịp đổi bãi và nhịp đầu chưa có mốc vẫn thiết lập mốc mới. Kiểm cổng, vật cản, khoảng cách logic trục y, tầm đánh và vị trí quái còn cần xử lý.
+
+Bốn bộ movement-budget, put-position 6 nhóm, zone-authority 8 nhóm, qc-removal 5 nhóm đạt trên export index. Các ca bao gồm spam cùng giờ, cấp lại sau 250 ms, lưu/nạp lại ngân sách, đồng hồ lùi, nhịp cách mười giây, đứng yên và credit vượt trần. Hai reviewer độc lập đã kiểm và chạy hai bộ liên quan, không có phát hiện cần sửa.
+
+WebSocket/DO/D1 local trên export đạt 15 dòng PASS, exit 0, đã dispose. Các kiểm sinh quái, công hiến, ngân sách combat, ràng buộc bãi và thu hồi phiên vẫn đạt.
+
+File nhip.js đang có sửa song song về clearNpcLuck. Commit ngân sách chỉ lấy import helper và phần kiểm di chuyển, bản export đã xác nhận loại các hunk của chat khác. Staging đang chạy bản trước thay đổi này. Tiến trình kiểm staging hai người vẫn chờ cửa sổ đăng ký mới.
