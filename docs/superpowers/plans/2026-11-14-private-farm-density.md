@@ -13,3 +13,5 @@ Files: create src/game/private-farm-density.js and backend/test/private-farm-den
 - [ ] Commit code and detailed handoff with manifest and fresh local screenshots. No branch deploy, candidate merge or PRIVATE_FARM_V2 activation; session final owns staging rollout.
 
 Remaining release gates are unchanged: full paid/effect/resource producers, authoritative geometry/travel/cadence, UI/capability bootstrap, reconnect/multitab/death/revive and candidate/edge regression. This phase alone cannot prove the whole goal complete.
+
+Browser evidence changed the cutoff: the walkable component of compact map145 has no reachable point2820–3000 from the fixture actor. The legacy2700 policy therefore cannot maintain this compact pool. Use1240 (twice the620 spawn radius), plus the exact padded viewport rectangle captured by World.draw; visible actors remain fixed. Protect both authoritative and current rendered positions during interpolation. Update tests for1400-distance relocation,1240 boundary and a far actor inside the viewport. This supersedes the2700 choice above. No map/source/drop schema changes.
