@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+      "status": 200,
+      "cssVersion": "2a62a3c159",
+      "sha256": "2a62a3c159291cecaa5f274724f9da70a4cd1eb8bcbd1c1e36e759cd179c3929",
+      "htmlReferencesCurrentCSS": true
+    },
+    {
+      "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+      "status": 200,
+      "cssVersion": "2a62a3c159",
+      "sha256": "2a62a3c159291cecaa5f274724f9da70a4cd1eb8bcbd1c1e36e759cd179c3929",
+      "htmlReferencesCurrentCSS": true
+    }
+  ]
+}

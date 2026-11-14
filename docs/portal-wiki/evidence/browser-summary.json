@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/",
+    "runs": 5,
+    "medianLcpMs": 2196,
+    "medianTransferBytes": 31036.0,
+    "allStatuses": "200,200,200,200,200",
+    "errors": 0,
+    "maxCls": 0.0
+  },
+  {
+    "route": "/dang-nhap/",
+    "runs": 5,
+    "medianLcpMs": 2600,
+    "medianTransferBytes": 22953.0,
+    "allStatuses": "200,200,200,200,200",
+    "errors": 0,
+    "maxCls": 0.0
+  },
+  {
+    "route": "/huong-dan/",
+    "runs": 5,
+    "medianLcpMs": 2848,
+    "medianTransferBytes": 23096.0,
+    "allStatuses": "200,200,200,200,200",
+    "errors": 0,
+    "maxCls": 0.0
+  },
+  {
+    "route": "/huong-dan/bat-dau-choi/",
+    "runs": 5,
+    "medianLcpMs": 2144,
+    "medianTransferBytes": 24215.0,
+    "allStatuses": "200,200,200,200,200",
+    "errors": 0,
+    "maxCls": 0.0
+  }
+]

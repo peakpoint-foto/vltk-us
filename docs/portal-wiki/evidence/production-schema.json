@@ -1,0 +1,80 @@
+[
+  {
+    "results": [
+      {
+        "name": "d1_migrations",
+        "sql": "CREATE TABLE \"d1_migrations\"(\n\t\tid         INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\tname       TEXT UNIQUE,\n\t\tapplied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL\n)"
+      },
+      {
+        "name": "portal_posts",
+        "sql": "CREATE TABLE portal_posts (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  type TEXT NOT NULL CHECK(type IN ('news','event','guide')),\n  title TEXT NOT NULL,\n  slug TEXT NOT NULL UNIQUE,\n  excerpt TEXT NOT NULL DEFAULT '',\n  content TEXT NOT NULL DEFAULT '',\n  image TEXT NOT NULL DEFAULT '',\n  status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','hidden')),\n  published_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  author_id INTEGER NOT NULL REFERENCES users(id)\n, seo_title TEXT NOT NULL DEFAULT '', seo_description TEXT NOT NULL DEFAULT '', og_image TEXT NOT NULL DEFAULT '')"
+      },
+      {
+        "name": "portal_audit",
+        "sql": "CREATE TABLE portal_audit (\n  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,\n  action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+      },
+      {
+        "name": "portal_account_versions",
+        "sql": "CREATE TABLE portal_account_versions (user_id INTEGER PRIMARY KEY REFERENCES users(id), version INTEGER NOT NULL DEFAULT 0)"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.8974
+      },
+      "duration": 0.8974,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 103,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "0001_portal.sql"
+      },
+      {
+        "name": "0002_nguyen_tu.sql"
+      },
+      {
+        "name": "0003_kho_ruong.sql"
+      },
+      {
+        "name": "0004_tinh_nang_nho.sql"
+      },
+      {
+        "name": "0005_cms_seo.sql"
+      },
+      {
+        "name": "0006_bao_loi.sql"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2924
+      },
+      "duration": 0.2924,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 6,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

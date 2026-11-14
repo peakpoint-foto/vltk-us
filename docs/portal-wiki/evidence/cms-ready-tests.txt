@@ -1,0 +1,89 @@
+✔ browse beyond old 200 article limit without duplicate IDs (5.808ms)
+✔ history exposes revisions older than 100 through pages (2.7816ms)
+✔ query input is bounded and SQL wildcard characters remain literal (1.9437ms)
+✔ editor role does not grant game admin and only admin may assign roles (2.2791ms)
+✔ editor creates draft, cannot publish and stale edit is rejected (7.1671ms)
+✔ publish is atomic, draft edits never change public article, restore creates new draft (3.1577ms)
+✔ transaction failure rolls back snapshot, public projection and audit together (1.6119ms)
+✔ unknown entity, missing version and role revocation fail closed (0.7613ms)
+✔ first edit of a legacy article preserves original content and history is immutable (2.7003ms)
+✔ two writers with the same revision produce one success and one conflict (2.0219ms)
+✔ editor sees content tools only and cannot reach game/account/role controls (41.4982ms)
+✔ old posts route enforces revision workflow and no cross-origin write (8.1697ms)
+✔ draft preview is private and publication requires admin (6.419ms)
+✔ admin hides atomically; old save cannot bypass CAS; preview remains private (5.4735ms)
+✔ migration copies match and old code can read the additive schema (0.3892ms)
+✔ old CMS renderer still reads the upgraded schema when the rollout flag is off (15.3676ms)
+✔ additive migration preserves existing article data and populates safe defaults (6.3105ms)
+✔ homepage balances newcomers and returning players before character gallery (2.5581ms)
+✔ wiki links disappear when disabled; unverified schedules never look configured (0.5272ms)
+✔ content escapes user input and old homepage remains selectable (1.3782ms)
+✔ news section does not present guides as announcements; schedules are ordered (23.5726ms)
+✔ accept real PNG, JPEG and WebP and extract bounded dimensions (2.7266ms)
+✔ upload reader bounds streamed bodies even without Content-Length (33.2156ms)
+✔ reject spoofed, truncated, animated and oversized containers without decoding pixels (0.8061ms)
+PASS SSR homepage and brand
+PASS play route keeps root asset base
+PASS source files cannot be requested
+PASS asset-first visual pack is available
+PASS homepage references all 22 available character portraits
+PASS cross-origin registration rejected
+PASS register returns HttpOnly Secure game cookie
+PASS shared game identity works
+PASS ordinary user blocked from CMS
+PASS CMS authenticated admin access
+PASS tải ảnh lên kho và phục vụ lại qua /media/
+PASS chỉ quản trị mới được tải ảnh
+PASS tệp giả dạng ảnh bị từ chối
+PASS draft hidden from public
+PASS xem trước bản nháp chỉ dành cho quản trị
+PASS trường SEO ghi đè thẻ meta bài viết
+PASS published article SSR escapes scripts
+PASS future article remains unpublished
+PASS settings reject javascript URLs
+PASS password change revokes prior game session
+PASS new password logs in, old password fails
+PASS tìm không dấu vẫn ra bài (khớp slug)
+PASS ký tự đại diện của LIKE không lọt vào tìm kiếm
+PASS nhập sai nhiều lần bị chặn theo tài khoản
+PASS account lock blocks portal and login
+PASS admin unlock uses existing account and invalidates sessions
+PASS hide removes article from sitemap
+27 checks passed
+✔ portal\test\portal.test.mjs (679.5456ms)
+✔ asset gate includes responsive images and CSS decorations (2.3297ms)
+✔ asset gate rejects missing files, remote 404 and HTML fallback for images (27.7964ms)
+✔ scripts, fonts, manifests and images require correct MIME types (2.0799ms)
+✔ CMS module loaded on demand is part of the required asset set (0.286ms)
+✔ accept valid catalog and lookup without inherited object keys (2.7824ms)
+✔ reject duplicates, unresolved links and unexpected fields (0.6478ms)
+✔ reject invalid dates, facts, aliases, icon URLs and malformed input (0.7844ms)
+✔ public projection excludes review entries and internal provenance (0.9603ms)
+✔ build medicine facts from web runtime semantics, hold unsupported stamina (14.8847ms)
+✔ version stable across build time and key ordering, changes with data (0.8702ms)
+✔ fail closed on malformed heal and changed or missing source (0.4331ms)
+✔ require every runtime dependency once; verified catalogs need provenance (0.4174ms)
+✔ reject malformed source maps and retain missing effects for review (0.4053ms)
+✔ CLI rejects a changed source without replacing the verified artifact (131.4767ms)
+✔ legacy adapter preserves every group and ID, updates verified facts without mutation (2.5917ms)
+✔ enabled game adapter honors conditional GET and defaults to old contract (26.1639ms)
+✔ public schedule handles UTC+7 rollover, disabled and malformed hours (0.692ms)
+✔ schedule distinguishes database failure from labelled defaults (1.0396ms)
+✔ CLS starts at first shift, splits session gaps, ignores recent input (3.2867ms)
+✔ public wiki works without login and default flag keeps it disabled (28.855ms)
+✔ homepage rollout flags select the new design without exposing disabled wiki (2.8992ms)
+✔ news feed remains separate from guides after filter requests (1.4854ms)
+✔ SSR entry contains facts, canonical, version and no game bundle or manifest (13.0473ms)
+✔ schedule errors remain explicit and untrusted text cannot become markup (1.9375ms)
+✔ search supports HTML and JSON; invalid input and unknown entry are controlled (9.3767ms)
+✔ public JSON ETag, private HTML cache and sitemap are correct (4.2887ms)
+✔ Vietnamese normalization and deterministic name-before-description ranking (1.8ms)
+✔ search limits input, pagination and groups; empty query lists entries (0.6187ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 713.1764

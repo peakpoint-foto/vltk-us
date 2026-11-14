@@ -1,0 +1,54 @@
+{
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "applied": false,
+  "complete": true,
+  "bundleSha256": "c2e3b3e0830b6628f9613ca6c5aee2470bb28424e19f3977964ce239e7fae26f",
+  "checkedAt": "2026-11-14T16:42:10.431Z",
+  "results": [
+    {
+      "slug": "bat-dau-choi",
+      "action": "update",
+      "id": 2,
+      "revision": 0
+    },
+    {
+      "slug": "dieu-khien-pc-mobile",
+      "action": "create",
+      "revision": 0
+    },
+    {
+      "slug": "chon-mon-phai",
+      "action": "create",
+      "revision": 0
+    },
+    {
+      "slug": "ngu-hanh-co-ban",
+      "action": "update",
+      "id": 3,
+      "revision": 0
+    },
+    {
+      "slug": "luyen-cap-di-chuyen",
+      "action": "create",
+      "revision": 0
+    },
+    {
+      "slug": "vat-pham-trang-bi",
+      "action": "create",
+      "revision": 0
+    },
+    {
+      "slug": "lich-hoat-dong",
+      "action": "create",
+      "revision": 0
+    },
+    {
+      "slug": "tai-khoan-ho-tro",
+      "action": "create",
+      "revision": 0
+    }
+  ],
+  "publicUnchanged": null,
+  "publicBefore": null,
+  "publicAfter": null
+}

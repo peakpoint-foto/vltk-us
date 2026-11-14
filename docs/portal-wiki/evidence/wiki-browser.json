@@ -1,0 +1,19 @@
+{
+  "measuredAt": "2026-11-14T15:13:29.987Z",
+  "results": [
+    {
+      "width": 390,
+      "noJavaScript": true,
+      "searchAndEntry": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "noJavaScript": true,
+      "searchAndEntry": true,
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}

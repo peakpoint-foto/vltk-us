@@ -1,0 +1,102 @@
+[
+  {
+    "results": [
+      {
+        "posts": 18
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.4167
+      },
+      "duration": 0.4167,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 18,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "users": 7
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.3987
+      },
+      "duration": 0.3987,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 7,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "characters": 4
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.0943
+      },
+      "duration": 0.0943,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 4,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "existing_cms_schema": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2744
+      },
+      "duration": 0.2744,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 675840,
+      "rows_read": 103,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

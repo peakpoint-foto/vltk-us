@@ -1,0 +1,2113 @@
+{
+  "measuredAt": "2026-11-14T14:25:20.625Z",
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "profile": {
+    "viewport": "390x844",
+    "cpuSlowdown": 4,
+    "latencyMs": 150,
+    "downloadBytesPerSecond": 200000,
+    "coldBrowserContext": true
+  },
+  "runs": [
+    {
+      "route": "/",
+      "run": 1,
+      "status": 200,
+      "errors": [],
+      "lcp": 6204,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 4483.5,
+          "dcl": 6216.60000000149,
+          "load": 9328.69999999553,
+          "transfer": 4315
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14146,
+          "duration": 1114.0999999940395,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 1154.8999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 1040.5,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4950,
+          "duration": 1191.5,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-logo-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 1019.2999999970198,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 2852.89999999851,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 3660,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 2851.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 326.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/phoenix-landscape.webp",
+          "transfer": 300,
+          "duration": 372.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-v3.webp",
+          "transfer": 300,
+          "duration": 339.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-frame.webp",
+          "transfer": 300,
+          "duration": 387.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-top.webp",
+          "transfer": 300,
+          "duration": 386,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 400.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 367.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 350.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 398.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-frame.webp",
+          "transfer": 300,
+          "duration": 380.90000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-top.webp",
+          "transfer": 300,
+          "duration": 412.20000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabN-frame.webp",
+          "transfer": 300,
+          "duration": 473.19999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ui-character-circle-v4.webp",
+          "transfer": 300,
+          "duration": 596.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-effect-moc.webp",
+          "transfer": 300,
+          "duration": 344.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/news-frame.webp",
+          "transfer": 300,
+          "duration": 313.19999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+          "transfer": 300,
+          "duration": 403.70000000298023,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+          "transfer": 300,
+          "duration": 202.59999999403954,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-moc-v3.webp",
+          "transfer": 300,
+          "duration": 193.39999999850988,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/news-thumbnail.webp",
+          "transfer": 300,
+          "duration": 210.89999999850988,
+          "type": "img"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "run": 2,
+      "status": 200,
+      "errors": [],
+      "lcp": 2196,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1292.1000000014901,
+          "dcl": 1615.8000000044703,
+          "load": 2336.7000000029802,
+          "transfer": 4221
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14136,
+          "duration": 279.8999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 158.70000000298023,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 168.5,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4949,
+          "duration": 236.70000000298023,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-logo-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 175.39999999850988,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 463.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 485.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 674.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 528.3999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/phoenix-landscape.webp",
+          "transfer": 300,
+          "duration": 501.3999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-v3.webp",
+          "transfer": 300,
+          "duration": 443.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-frame.webp",
+          "transfer": 300,
+          "duration": 527.7000000029802,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-top.webp",
+          "transfer": 300,
+          "duration": 412.69999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 405.19999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 463.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 426.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 478.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-frame.webp",
+          "transfer": 300,
+          "duration": 418.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-top.webp",
+          "transfer": 300,
+          "duration": 494.40000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabN-frame.webp",
+          "transfer": 300,
+          "duration": 658.7000000029802,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ui-character-circle-v4.webp",
+          "transfer": 300,
+          "duration": 477.69999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-effect-moc.webp",
+          "transfer": 300,
+          "duration": 683.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/news-frame.webp",
+          "transfer": 300,
+          "duration": 450.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.20000000298023224,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+          "transfer": 300,
+          "duration": 192.59999999403954,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+          "transfer": 300,
+          "duration": 174.5,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-moc-v3.webp",
+          "transfer": 300,
+          "duration": 255,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/news-thumbnail.webp",
+          "transfer": 300,
+          "duration": 174.60000000149012,
+          "type": "img"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "run": 3,
+      "status": 200,
+      "errors": [],
+      "lcp": 1680,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 809.8000000044703,
+          "dcl": 1598.8999999985099,
+          "load": 1803.8000000044703,
+          "transfer": 4289
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14079,
+          "duration": 361.80000000447035,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 170.10000000149012,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 171.69999999552965,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 201.10000000149012,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-logo-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 798.0999999940395,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 383.40000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 586.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 351.69999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 413.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/phoenix-landscape.webp",
+          "transfer": 300,
+          "duration": 373.20000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-v3.webp",
+          "transfer": 300,
+          "duration": 347.90000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-frame.webp",
+          "transfer": 300,
+          "duration": 394.19999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-top.webp",
+          "transfer": 300,
+          "duration": 393.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 362,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 408,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 321.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 360.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-frame.webp",
+          "transfer": 300,
+          "duration": 488.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-top.webp",
+          "transfer": 300,
+          "duration": 529.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabN-frame.webp",
+          "transfer": 300,
+          "duration": 507.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ui-character-circle-v4.webp",
+          "transfer": 300,
+          "duration": 341.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-effect-moc.webp",
+          "transfer": 300,
+          "duration": 482,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/news-frame.webp",
+          "transfer": 300,
+          "duration": 525.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.10000000149011612,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+          "transfer": 300,
+          "duration": 199,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+          "transfer": 300,
+          "duration": 198.30000000447035,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-moc-v3.webp",
+          "transfer": 300,
+          "duration": 166.79999999701977,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/news-thumbnail.webp",
+          "transfer": 300,
+          "duration": 181.79999999701977,
+          "type": "img"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "run": 4,
+      "status": 200,
+      "errors": [],
+      "lcp": 4488,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1562.6000000014901,
+          "dcl": 4497.29999999702,
+          "load": 4658.29999999702,
+          "transfer": 4221
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 1011.2000000029802,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 422.8999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 423.70000000298023,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 983,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-logo-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 432.79999999701977,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 415.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 445.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 414.3999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 522.1999999955297,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/phoenix-landscape.webp",
+          "transfer": 300,
+          "duration": 535.1999999955297,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-v3.webp",
+          "transfer": 300,
+          "duration": 353.69999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-frame.webp",
+          "transfer": 300,
+          "duration": 507.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-top.webp",
+          "transfer": 300,
+          "duration": 422.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 523.7000000029802,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 387.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 333.20000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 512.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-frame.webp",
+          "transfer": 300,
+          "duration": 384.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-top.webp",
+          "transfer": 300,
+          "duration": 415.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabN-frame.webp",
+          "transfer": 300,
+          "duration": 366.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ui-character-circle-v4.webp",
+          "transfer": 300,
+          "duration": 365.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-effect-moc.webp",
+          "transfer": 300,
+          "duration": 365.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/news-frame.webp",
+          "transfer": 300,
+          "duration": 332,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.3999999985098839,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+          "transfer": 300,
+          "duration": 406.79999999701977,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+          "transfer": 300,
+          "duration": 199.5,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/news-thumbnail.webp",
+          "transfer": 300,
+          "duration": 184.70000000298023,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-moc-v3.webp",
+          "transfer": 300,
+          "duration": 199,
+          "type": "img"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "run": 5,
+      "status": 200,
+      "errors": [],
+      "lcp": 2144,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 935.2000000029802,
+          "dcl": 2183.5,
+          "load": 2388,
+          "transfer": 4221
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 650.5999999940395,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 539.8999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 1167.7000000029802,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 790.3000000044703,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-logo-mobile-v3.webp",
+          "transfer": 300,
+          "duration": 553,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 162.60000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 170.19999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 317.3999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 300,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/phoenix-landscape.webp",
+          "transfer": 300,
+          "duration": 172.60000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/hero-v3.webp",
+          "transfer": 300,
+          "duration": 243.89999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-frame.webp",
+          "transfer": 300,
+          "duration": 233.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/action-top.webp",
+          "transfer": 300,
+          "duration": 218.10000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 184.89999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 322.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 292.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 173,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-frame.webp",
+          "transfer": 300,
+          "duration": 484.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabA-top.webp",
+          "transfer": 300,
+          "duration": 228,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/tabN-frame.webp",
+          "transfer": 300,
+          "duration": 297.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ui-character-circle-v4.webp",
+          "transfer": 300,
+          "duration": 193.39999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-effect-moc.webp",
+          "transfer": 300,
+          "duration": 192.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/news-frame.webp",
+          "transfer": 300,
+          "duration": 205.59999999403954,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+          "transfer": 300,
+          "duration": 169.29999999701977,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+          "transfer": 300,
+          "duration": 168.80000000447035,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/element-moc-v3.webp",
+          "transfer": 300,
+          "duration": 184.5,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/news-thumbnail.webp",
+          "transfer": 300,
+          "duration": 183.69999999552965,
+          "type": "img"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.4000000059604645,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/",
+      "run": 1,
+      "status": 200,
+      "errors": [],
+      "lcp": 2296,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1498.4000000059605,
+          "dcl": 2294.8000000044703,
+          "load": 3108.2000000029802,
+          "transfer": 2284
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 443.6000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 276.1000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4949,
+          "duration": 207,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 790.1999999955297,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 788.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 804.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 1090.0999999940395,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.5,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/",
+      "run": 2,
+      "status": 200,
+      "errors": [],
+      "lcp": 2848,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1795.5,
+          "dcl": 2345.2999999970198,
+          "load": 2852.2999999970198,
+          "transfer": 2284
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 512.6000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 403.20000000298023,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 465,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 171.79999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 171.90000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 203.60000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 202.39999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.7000000029802322,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/",
+      "run": 3,
+      "status": 200,
+      "errors": [],
+      "lcp": 6784,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1013.7000000029802,
+          "dcl": 6321.70000000298,
+          "load": 6919.20000000298,
+          "transfer": 2284
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14146,
+          "duration": 5259.80000000447,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 5156,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 5196.29999999702,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 175.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 158.60000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 173.89999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 174.69999999552965,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.30000000447034836,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/",
+      "run": 4,
+      "status": 200,
+      "errors": [],
+      "lcp": 2532,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1734.8999999985099,
+          "dcl": 3460.3000000044703,
+          "load": 3460.5,
+          "transfer": 2284
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 259.5,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 201.39999999850988,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 1684.0999999940395,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 1372.2000000029802,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 1207,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 1170.8999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 1205.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.7999999970197678,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/",
+      "run": 5,
+      "status": 200,
+      "errors": [],
+      "lcp": 3268,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 2244.7999999970198,
+          "dcl": 3256.1999999955297,
+          "load": 3423.39999999851,
+          "transfer": 2284
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 737.1000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 642.2000000029802,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 744.6000000014901,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 371.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 183,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 182.89999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 305.3999999985099,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.10000000149011612,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/bat-dau-choi/",
+      "run": 1,
+      "status": 200,
+      "errors": [],
+      "lcp": 4660,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 3669.10000000149,
+          "dcl": 4652.80000000447,
+          "load": 4822,
+          "transfer": 2499
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 611.1999999955297,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 501.80000000447035,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 563.2999999970198,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 337.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 177.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 288.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 259.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 393.20000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 416.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 267.40000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.3999999985098839,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/bat-dau-choi/",
+      "run": 2,
+      "status": 200,
+      "errors": [],
+      "lcp": 2348,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1425,
+          "dcl": 2348.1999999955297,
+          "load": 2517.5999999940395,
+          "transfer": 2499
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14136,
+          "duration": 251.79999999701977,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 871.8999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4949,
+          "duration": 864.5,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 508.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 580.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 520.2000000029802,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 443.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 457.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 630,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 417.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.5,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/bat-dau-choi/",
+      "run": 3,
+      "status": 200,
+      "errors": [],
+      "lcp": 2144,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1566.5,
+          "dcl": 4633.19999999553,
+          "load": 4633.5,
+          "transfer": 2499
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14148,
+          "duration": 253.39999999850988,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 174.69999999552965,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 3026.60000000149,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 2312.89999999851,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 2322.60000000149,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 2291.39999999851,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 2691.0999999940395,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 2706.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 2706.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 2310,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.29999999701976776,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/bat-dau-choi/",
+      "run": 4,
+      "status": 200,
+      "errors": [],
+      "lcp": 2140,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1011.6000000014901,
+          "dcl": 2147.5,
+          "load": 2414.2999999970198,
+          "transfer": 2499
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14136,
+          "duration": 814.0999999940395,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 767.2000000029802,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 906.2999999970198,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 171,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 306.1000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 179.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 183,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 478,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 166,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 181.10000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.10000000149011612,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/huong-dan/bat-dau-choi/",
+      "run": 5,
+      "status": 200,
+      "errors": [],
+      "lcp": 928,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 292.29999999701977,
+          "dcl": 928,
+          "load": 1388.5999999940395,
+          "transfer": 2499
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14148,
+          "duration": 289.1000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 181.70000000298023,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 240.60000000149012,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 174.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 193.10000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 172.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-frame.webp",
+          "transfer": 300,
+          "duration": 461.40000000596046,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-top.webp",
+          "transfer": 300,
+          "duration": 428.6000000014901,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn2-bot.webp",
+          "transfer": 300,
+          "duration": 428.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 443.29999999701977,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.30000000447034836,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/dang-nhap/",
+      "run": 1,
+      "status": 200,
+      "errors": [],
+      "lcp": 3956,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/dang-nhap/",
+      "title": "Đăng nhập | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1982.8999999985099,
+          "dcl": 3945.2999999970198,
+          "load": 4289.19999999553,
+          "transfer": 1839
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14146,
+          "duration": 1655.8000000044703,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 1403.1000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 1433.3000000044703,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 179.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 179,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 337,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 570.1999999955297,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 534.6999999955297,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.20000000298023224,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/dang-nhap/",
+      "run": 2,
+      "status": 200,
+      "errors": [],
+      "lcp": 2096,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/dang-nhap/",
+      "title": "Đăng nhập | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 965.1000000014901,
+          "dcl": 2095.9000000059605,
+          "load": 2257.9000000059605,
+          "transfer": 1839
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 237.19999999552965,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 1082.6000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 865,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 188,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 219.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 165.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 173.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 208.39999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.4000000059604645,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/dang-nhap/",
+      "run": 3,
+      "status": 200,
+      "errors": [],
+      "lcp": 1672,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/dang-nhap/",
+      "title": "Đăng nhập | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 615.1000000014901,
+          "dcl": 1279.9000000059605,
+          "load": 1663.1000000014901,
+          "transfer": 1839
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 610.1000000014901,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 679.3000000044703,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4949,
+          "duration": 560.3999999985099,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 174.39999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 174.10000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 176.39999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 192.10000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 219.60000000149012,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.3999999985098839,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/dang-nhap/",
+      "run": 4,
+      "status": 200,
+      "errors": [],
+      "lcp": 2600,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/dang-nhap/",
+      "title": "Đăng nhập | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1692.4000000059605,
+          "dcl": 2590,
+          "load": 2757.4000000059605,
+          "transfer": 1839
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14144,
+          "duration": 279.70000000298023,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 211.40000000596046,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4949,
+          "duration": 233.30000000447035,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 217.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 160.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 176.5,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 187,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 181.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.5,
+          "type": "css"
+        }
+      ]
+    },
+    {
+      "route": "/dang-nhap/",
+      "run": 5,
+      "status": 200,
+      "errors": [],
+      "lcp": 2960,
+      "cls": 0,
+      "finalUrl": "https://vltk-web.khoa-vnd92.workers.dev/dang-nhap/",
+      "title": "Đăng nhập | Huyền Thiết Khai Phong",
+      "horizontalOverflow": false,
+      "timing": [
+        {
+          "ttfb": 1984.1999999955297,
+          "dcl": 2952.7999999970198,
+          "load": 3127.0999999940395,
+          "transfer": 1839
+        }
+      ],
+      "resources": [
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/portal.css?v=4847747d7d",
+          "transfer": 14136,
+          "duration": 549.3999999985099,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.woff2",
+          "transfer": 300,
+          "duration": 441.29999999701977,
+          "type": "link"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/app.js?v=ec82f5412d",
+          "transfer": 4868,
+          "duration": 516.1000000014901,
+          "type": "script"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-frame.webp",
+          "transfer": 300,
+          "duration": 191.80000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-top.webp",
+          "transfer": 300,
+          "duration": 175,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/head-bot.webp",
+          "transfer": 300,
+          "duration": 174.70000000298023,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ns/btn1-frame.webp",
+          "transfer": 300,
+          "duration": 171.30000000447035,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/reference/ink-silk-pattern.webp",
+          "transfer": 300,
+          "duration": 244.89999999850988,
+          "type": "css"
+        },
+        {
+          "name": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/lora-bold.ttf",
+          "transfer": 300,
+          "duration": 0.3999999985098839,
+          "type": "css"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "environment": "staging",
+  "backupSha256": "adae01bfffcb5e564a7b2154ec9825d615f521ab665d2fb59a9e2a3f9228e0af",
+  "restored": true,
+  "migration": "backend/staging-migrations/0018_cms_revisions.sql",
+  "tables": {
+    "portal_posts": {
+      "rows": 0,
+      "unchanged": true
+    },
+    "users": {
+      "rows": 14,
+      "unchanged": true
+    },
+    "characters": {
+      "rows": 3,
+      "unchanged": true
+    }
+  },
+  "cmsTables": [
+    "portal_post_entities",
+    "portal_post_revisions",
+    "portal_post_state",
+    "portal_roles"
+  ],
+  "reopenedAndIntegrityVerified": true
+}

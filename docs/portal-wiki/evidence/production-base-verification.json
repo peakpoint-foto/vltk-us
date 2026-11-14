@@ -1,0 +1,10 @@
+{
+  "base": "7b85c2b78a8c05741607ae9ccd79a72ff00121cf",
+  "version": "fcc564c5-7e68-4d29-8b67-6456c404a871",
+  "matchedModules": 181,
+  "different": [],
+  "unmapped": [],
+  "backendEntryMatched": true,
+  "normalization": "BOM and CRLF only",
+  "ok": true
+}

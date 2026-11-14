@@ -1,0 +1,1115 @@
+[
+  {
+    "group": "banDo",
+    "sourceId": "1",
+    "name": "Phượng Tường",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "2",
+    "name": "Hoa Sơn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "3",
+    "name": "Kiếm Các Tây Bắc",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "4",
+    "name": "Kim Quang động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "5",
+    "name": "Kinh Hoàng động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "6",
+    "name": "Tỏa Vân động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "7",
+    "name": "Tần Lăng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "8",
+    "name": "Lăng Tần Thủy Hoàng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "9",
+    "name": "Trường Giang Nguyên Đầu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "10",
+    "name": "Nhạn Thạch động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "11",
+    "name": "Thành Đô",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "12",
+    "name": "Địa đạo hậu viện Tín Tướng tự",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "13",
+    "name": "Nga My phái",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "14",
+    "name": "Mãnh Hổ động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "15",
+    "name": "Giảng Kinh Đường",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "16",
+    "name": "Tiền điện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "17",
+    "name": "Chính điện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "18",
+    "name": "Tả Thiên điện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "19",
+    "name": "Kiếm Các Tây Nam",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "20",
+    "name": "Giang Tân Thôn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "21",
+    "name": "Thanh Thành sơn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "22",
+    "name": "Bạch Vân động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "23",
+    "name": "Thần Tiên động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "24",
+    "name": "Hưởng Thủy động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "25",
+    "name": "Đường Môn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "26",
+    "name": "Trúc Tơ động tầng 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "27",
+    "name": "Trúc Tơ động tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "28",
+    "name": "Trúc Tơ động tầng 3",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "29",
+    "name": "ám khí phòng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "30",
+    "name": "Hỏa khí phòng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "31",
+    "name": "Võ công phòng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "32",
+    "name": "Y dược phòng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "33",
+    "name": "Phòng khách",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "34",
+    "name": "Phòng nghị sự",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "35",
+    "name": "Chính phòng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "36",
+    "name": "Tế tổ đường",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "37",
+    "name": "Biện Kinh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "38",
+    "name": "Thiết tháp tầng 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "39",
+    "name": "Thiết tháp tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "40",
+    "name": "Thiết tháp tầng 3",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "41",
+    "name": "Phục Ngưu Sơn Tây",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "42",
+    "name": "Thiên Tâm động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "43",
+    "name": "Kiếm Các Trung Nguyên",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "44",
+    "name": "Chiến trường Tống Kim",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "45",
+    "name": "Thiên Nhẫn giáo",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "46",
+    "name": "Thiên Nhẫn Giáo tầng 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "47",
+    "name": "Thiên Nhẫn Giáo tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "48",
+    "name": "Thiên Nhẫn Giáo tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "49",
+    "name": "Thiên Nhẫn Giáo tầng 3",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "50",
+    "name": "Thất Sát động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "51",
+    "name": "Thánh động tầng 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "52",
+    "name": "Thánh động tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "53",
+    "name": "Ba Lăng huyện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "54",
+    "name": "Nam Nhạc trấn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "55",
+    "name": "Đào Hoa Nguyên",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "56",
+    "name": "Hoành Sơn Phái",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "57",
+    "name": "Hoành Sơn đại đình",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "58",
+    "name": "Độc Cô Kiếm Ngọa thất",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "59",
+    "name": "Thiên Vương Bang",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "60",
+    "name": "Tiền điện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "61",
+    "name": "Thiên Vương Đại điện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "62",
+    "name": "Tẩm cung",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "63",
+    "name": "Phòng đệ tử 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "64",
+    "name": "Phòng đệ tử 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "65",
+    "name": "Thiên Vương đảo sơn động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "66",
+    "name": "Đáy Động Đình hồ tầng 1",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "67",
+    "name": "Đáy Động Đình hồ tầng 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "68",
+    "name": "Thanh Loa đảo",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "69",
+    "name": "Thanh Loa đảo sơn động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "70",
+    "name": "Vũ Lăng sơn",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "71",
+    "name": "Bạch Thủy động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "72",
+    "name": "Đại Tù động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "73",
+    "name": "Phục Lưu động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "74",
+    "name": "Miêu Lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "75",
+    "name": "Khoả Lang động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "76",
+    "name": "Sơn Bảo động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "77",
+    "name": "Yến Tử động",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "78",
+    "name": "Tương Dương",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "79",
+    "name": "Mật đạo Nha môn Tương Dương",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "banDo",
+    "sourceId": "80",
+    "name": "Dương Châu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "0",
+    "name": "Đông Bắc hổ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "1",
+    "name": "Hoa Nam hổ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "2",
+    "name": "Bạch Hổ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "3",
+    "name": "Kim Tiền báo",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "4",
+    "name": "Báo trắng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "5",
+    "name": "Sói xám",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "6",
+    "name": "Sói đỏ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "7",
+    "name": "Sói xanh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "8",
+    "name": "Sói tuyết",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "9",
+    "name": "Hồ ly",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "10",
+    "name": "Hỏa Hồ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "11",
+    "name": "Heo rừng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "12",
+    "name": "Nhím",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "13",
+    "name": "Đại Tượng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "14",
+    "name": "Voi Hoàng hà",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "15",
+    "name": "Gấu nâu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "16",
+    "name": "Gấu đen",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "17",
+    "name": "Trâu rừng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "18",
+    "name": "Cá sấu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "19",
+    "name": "Thằn lằn đỏ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "20",
+    "name": "Nhãn Kính Mãng xà",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "21",
+    "name": "Rắn xanh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "22",
+    "name": "Kim Hoàn Mãng Xà",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "23",
+    "name": "Xích Luyện Xà",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "24",
+    "name": "Kim Điêu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "25",
+    "name": "Thương ưng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "26",
+    "name": "Kền Kền",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "27",
+    "name": "Dơi chúa",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "28",
+    "name": "Dơi chúa đỏ",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "29",
+    "name": "Dơi Dong",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "30",
+    "name": "Dơi hút máu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "31",
+    "name": "Kim Miêu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "32",
+    "name": "Xá Lị",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "33",
+    "name": "Hoán hùng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "34",
+    "name": "Linh Miêu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "35",
+    "name": "Tàng Vực hầu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "36",
+    "name": "Khỉ xám",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "37",
+    "name": "Hắc Diệp Hầu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "38",
+    "name": "Kim Tơ Hầu",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "39",
+    "name": "Sài",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "40",
+    "name": "Tuyết Quái",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "41",
+    "name": "Cóc",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "42",
+    "name": "Hươu đốm",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "43",
+    "name": "Heo trắng",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "45",
+    "name": "Nhện",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "46",
+    "name": "Rết",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "52",
+    "name": "Bát Bì",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "140",
+    "name": "Khoái Thối",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "141",
+    "name": "Tây Nam sơn tặc đầu lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "142",
+    "name": "Giang Nam sơn tặc đầu lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "143",
+    "name": "Đông Bắc sơn tặc đầu lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "144",
+    "name": "Hoa Bắc sơn tặc đầu lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "145",
+    "name": "Nam bộ sơn tặc đầu lĩnh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "146",
+    "name": "Đoạt Mệnh Liêm",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "147",
+    "name": "Đao khách",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "148",
+    "name": "Báo đốm",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "149",
+    "name": "Trường Thương",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "150",
+    "name": "Thanh Mi",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "151",
+    "name": "Mãng Hán",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "quai",
+    "sourceId": "152",
+    "name": "Tây Nam sơn tặc 2",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:1",
+    "name": "Kim Sáng Dược (tiểu)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:2",
+    "name": "Kim Sáng Dược (trung)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:3",
+    "name": "Kim Sáng Dược (đại)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:4",
+    "name": "Hồi Thiên đan",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:5",
+    "name": "Cửu Chuyển Hoàn Hồn đan",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:6",
+    "name": "Ngưng Thần đan (tiểu)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:7",
+    "name": "Ngưng Thần đan (trung)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:8",
+    "name": "Ngưng Thần đan (đại)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:9",
+    "name": "Đại Bổ tán",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:10",
+    "name": "Ô đầu Hoàn thần đan",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:11",
+    "name": "Thừa Tiên Mật (tiểu)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:12",
+    "name": "Thừa Tiên Mật (trung)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:13",
+    "name": "Thừa Tiên Mật (đại)",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:14",
+    "name": "Thất Khiếu Bổ tâm đan",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "thuoc",
+    "sourceId": "potion:15",
+    "name": "Ngũ Hoa Ngọc Lộ Hoàn",
+    "status": "verified",
+    "evidence": "tools/wiki/source-manifest.json"
+  },
+  {
+    "group": "vatPham",
+    "sourceId": "townportal:1",
+    "name": "Thổ địa phù",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "huongDan",
+    "sourceId": "baiTrain",
+    "name": "Bãi luyện công",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "huongDan",
+    "sourceId": "tuDanh",
+    "name": "Tự đánh",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  },
+  {
+    "group": "huongDan",
+    "sourceId": "luu",
+    "name": "Lưu tiến trình",
+    "status": "needs-review",
+    "evidence": "Legacy catalog only; runtime source not yet verified"
+  }
+]

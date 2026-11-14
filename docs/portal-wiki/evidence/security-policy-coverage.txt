@@ -1,0 +1,24 @@
+✔ portal writes require an exact Origin or same-origin Fetch Metadata (25.9065ms)
+✔ media types match their essence, not a parameter or substring; game JSON stays compatible (2.6351ms)
+✔ bounded JSON accepts a full Vietnamese article and rejects non-object roots (4.3969ms)
+✔ JSON reader cancels oversized streams without Content-Length and on declared oversize (2.6278ms)
+✔ bad length, encoding and read failures produce controlled errors without input details (0.7864ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.7429
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------
+ℹ file                | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------
+ℹ portal              |        |          |         | 
+ℹ  src                |        |          |         | 
+ℹ   request-policy.js | 100.00 |    94.55 |   85.71 | 
+ℹ --------------------------------------------------------------------
+ℹ all files           | 100.00 |    94.55 |   85.71 | 
+ℹ --------------------------------------------------------------------
+ℹ end of coverage report

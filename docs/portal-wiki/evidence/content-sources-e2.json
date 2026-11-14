@@ -1,0 +1,87 @@
+{
+  "status": "reviewed",
+  "reviewScope": "draft import only; publication not approved",
+  "reviewer": "/root/review_e2_content",
+  "productionVersion": "51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5",
+  "gameBase": "7b85c2b78a8c05741607ae9ccd79a72ff00121cf",
+  "releaseRoot": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "bundleSha256": "c2e3b3e0830b6628f9613ca6c5aee2470bb28424e19f3977964ce239e7fae26f",
+  "checkedAt": "2026-11-14T16:35:52.706Z",
+  "sources": [
+    {
+      "path": "backend/src/api/lichhd.js",
+      "sha256": "e5c387c1118e4fcb5e8f0e9f1c6a8227ce68779ebb6c08c6f3dcb1e8efb24d96"
+    },
+    {
+      "path": "backend/src/api/taikhoan.js",
+      "sha256": "1697ff3445f79ab59880d2d24a6992687e10ee02533da049636a26373b5dedb8"
+    },
+    {
+      "path": "backend/src/drink.js",
+      "sha256": "8affff3a00d1f1c498108eb9d8cc16380943b7d8d752451fed88e7de84dec403"
+    },
+    {
+      "path": "backend/src/nhap-phai.json",
+      "sha256": "fd78dcb16ddb3eb180c0d7229caad38b71f8a1354c8039a835b6b1e0e3e00d31"
+    },
+    {
+      "path": "backend/src/thuoc-heal.json",
+      "sha256": "78e2cb8642f405e44da7d34496206ed71eaf940e4a1eb7d1d8f9105d876fc699"
+    },
+    {
+      "path": "backend/src/wiki/catalog.generated.json",
+      "sha256": "f9388f97ff257acfc5f4d5945bb8a60a496e4a4c13298cfcb5d8143c8ce64c51"
+    },
+    {
+      "path": "backend/src/wiki/public-schedule.js",
+      "sha256": "5fd309b21d972b315e65da72e82517047596250d54f86b6c10a46443dc807c7c"
+    },
+    {
+      "path": "portal/public/app.js",
+      "sha256": "783ba90f5491e8bcb1e7841bf3e15291571c892c440f6e1ec463bb01590d73a6"
+    },
+    {
+      "path": "portal/src/character-view.js",
+      "sha256": "f27ae2cf0ac2e012ad2688bc1b9ea2bf5ed38d46521b9cf3c1ccbca2bb14ddfa"
+    },
+    {
+      "path": "portal/src/server.js",
+      "sha256": "0438e24a02219ffcc3ba312d2d4ce17a84d1fee88a7db76e0e50dc6827d64063"
+    },
+    {
+      "path": "portal/src/view.js",
+      "sha256": "ed68687de47cc3212dfd6bedc22ec6e1dcfc1f81717765f3b8af8006649b424e"
+    },
+    {
+      "path": "portal/src/wiki-view.js",
+      "sha256": "9f89d4da24676280f5ae08393f00eb572b15e73c2c0b6625f550fa602826d98b"
+    },
+    {
+      "path": "src/game/dienthoai.js",
+      "sha256": "eaf4f702297a37f88039ff5de0cc36978b38164396d020371af2852e6941ef0d"
+    },
+    {
+      "path": "src/game/hotkeys.js",
+      "sha256": "a5223a5375bb7650ca449042abcf136316428d772fcb59601a57624da573df7a"
+    },
+    {
+      "path": "src/game/huongdan.js",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "path": "src/game/itemtip.js",
+      "sha256": "fab68edf3f129ee1266167ed678f7a5b37cf6153444343d0a63f521a9b2623f1"
+    },
+    {
+      "path": "src/game/map.js",
+      "sha256": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32"
+    },
+    {
+      "path": "src/game/trothu.js",
+      "sha256": "784d2499a858507744710f7bd36c7ac8037ff68dbaaee025ddb68656c4ce3819"
+    }
+  ],
+  "importedOnProductionVersion": "a975f632-79a2-4562-8b8e-359b2d9256b3",
+  "presentationOnlyUpdate": "4959d89; all 18 reviewed source files unchanged",
+  "recheckedAt": "2026-11-14T16:50:30.980Z"
+}

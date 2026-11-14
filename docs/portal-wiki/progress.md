@@ -1,0 +1,55 @@
+# Tiến độ portal/wiki
+
+Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duyệt. Mục tiêu đầy đủ vẫn bao gồm dữ liệu chung, wiki, giao diện, CMS, nội dung, bảo mật, hiệu năng và phát hành từng phần.
+
+## Đã thực hiện
+
+- A1: kiểm thử local 27/27; xác minh Worker deployed; đọc schema/ledger thật ở cả staging và production; kiểm kê đủ 159 ID; đo 20 lượt trình duyệt production và phát hiện asset portal không hiển thị. Lượt đo bổ sung dừng sau 8 lượt do connection reset; lưu rõ complete=false, 150 phản hồi HTTP lỗi và 125 lần ảnh hỏng được quan sát.
+- B1: validator/allowlist, kiểm nguồn bắt buộc, build có hash ổn định, public projection, lookup; catalog 15 thuốc verified và 1 mục giữ review.
+- TDD: đã ghi checkpoint test đỏ trước implementation. 10 test catalog và 1 test metric đạt, gồm CLI thay nguồn không được thay artifact trước. Coverage ở schema/adapters: 100% dòng, 86,39% nhánh; không áp con số này cho toàn bộ dự án.
+- Đã review độc lập hai lượt và kiểm lại lần cuối: sửa yêu cầu đủ nguồn runtime, source map sai kiểu, ID thiếu và tính CLS; reviewer xác nhận không còn finding actionable trong phần đã review.
+- B2/C1 tiếp tục: adapter legacy giữ đủ 159 ID/nhóm; cập nhật 15 thuốc từ catalog chung sau cờ riêng; tìm kiếm không dấu và xếp hạng ổn định; wiki HTML public, kết quả tìm, trang thuốc, lịch nguồn rõ, canonical/JSON-LD/sitemap và ETag cho JSON. Các API game vẫn yêu cầu đăng nhập.
+- Cờ `PORTAL_WIKI_ENABLED` và `PORTAL_WIKI_SHARED_CLIENT_ENABLED` mặc định 0 ở cả hai cấu hình; chưa bật trên staging/production. HTML wiki vẫn no-store trong giai đoạn này, chưa triển khai shared HTML cache.
+- Kiểm tra asset trước phát hành: `node tools/wiki/check-assets.mjs` đạt 71/71 tài nguyên local; tùy chọn `PORTAL_ASSET_ORIGIN` kiểm HTTP HEAD và MIME để chặn 404 hoặc HTML fallback cho ảnh/CSS/JS/font/manifest. Chưa sửa thiếu ảnh trên production.
+- Kiểm chứng mới: 25 test wiki và 27 kiểm tra portal đạt. Browser flow tìm không dấu → trang thuốc → đọc 100 điểm chạy khi tắt JavaScript ở 390px và 1440px; không lỗi HTTP/overflow, có assertion header không che breadcrumb. Evidence `wiki-browser.json`, `wiki-entry-390.png`, `wiki-entry-1440.png`.
+- Review độc lập phần route/tương thích/asset tools đã hoàn tất; sửa CTA tới bài chưa có và kiểm MIME tất cả loại tài nguyên; không còn finding actionable trong phạm vi đã review.
+- D1 local: trang chủ V2 giữ art cổ phong, đưa Chơi ngay/Bắt đầu/tìm kiếm lên sớm, hai luồng người dùng, lịch có nguồn rõ và tin news/event riêng. Cờ V2 mặc định 0; cache key phân biệt V2/wiki. Gallery giữ cơ chế tải khi chọn.
+- D1 trình duyệt: 5 kích thước đạt; tiêu đề tin dài xuống dòng và >=16px; mọi phái/nhánh chọn được bằng bàn phím; reduced-motion và menu Esc đạt; không overflow/HTTP lỗi. 5 lượt lab mobile mới nhất median LCP1904ms, CLS0, transfer480116B; đây chưa phải field/staging. Có 1 lượt LCP2696ms, không tuyên bố mọi lượt đạt ngưỡng.
+- E nội dung khởi đầu: 8 bài draft theo 17 file nguồn, nạp vào DB preview trong bộ nhớ; chưa xuất bản remote. Review độc lập nội dung không thấy claim sai rõ ràng trong phần đã đối chiếu. Nguồn/hash và evidence tại `home-validation.md` và `evidence/starter-guides-sources.json`.
+- E1 local: quyền editor riêng, CMS mới, phiên bản bất biến, CAS, bảo toàn public khi sửa nháp, xem trước riêng, phục hồi thành nháp, xuất bản/ẩn/role chỉ admin, và gắn guide đã đăng vào wiki. Bản gốc legacy được giữ ở revision0.
+- E1 kiểm chứng: 14 test CMS đạt; browser editor/admin/guest qua toàn luồng, gồm race khi đổi bài, mở bài mới, gõ khi POST/GET đang chờ. Review độc lập đã kiểm lại các sửa đổi. Migration0014prod/0018staging mới chỉ chuẩn bị; ledger remote đã đọc lại, chưa ghi remote. Chi tiết và giới hạn tại `cms-validation.md`.
+- Asset gate cập nhật: 72/72 local, bao gồm module CMS nạp khi cần. Cờ CMS V2 mặc định0, chưa gán quyền editor thật.
+
+## Chưa hoàn tất
+
+- B1 vẫn cần mở rộng adapter cho các nhóm dữ liệu theo bằng chứng. Đã có adapter tra cứu nhưng cờ chuyển client còn tắt, chưa E2E màn tra cứu game sau chuyển.
+- B2 cần kiểm thử trong game và đối chiếu nguồn lịch/runtime; schema khai báo hiện chưa có bảng lich_hd nên lỗi thiếu bảng được báo unavailable thay vì giả thành lịch cấu hình.
+- C1 hiện chỉ có nhóm thuốc đã xác minh. C2 còn shared HTML cache, liên kết bài CMS theo thực thể và nghiệm thu đầy đủ cache/SEO.
+- D: đã có UI và bằng chứng local; còn zoom thực, staging/field, kiểm asset trên bundle triển khai và xử lý thiếu ảnh trên production.
+- E: core CMS/revision đã có và kiểm local; còn migration trên bản sao/staging, UI upload, nhập tám draft vào workflow thật, phân trang, audit bảo mật và vận hành.
+- F: test staging, rollback và phát hành. Chưa thay đổi production, chưa áp migration mới.
+
+## Bước tiếp theo
+
+Tiếp tục mở rộng dữ liệu, hoàn thiện CMS/upload/phân trang và cache; chuẩn bị bản sao/staging để nghiệm thu migration/asset/rollback trước phát hành. Preview tại `http://127.0.0.1:8793/`, `/wiki/`, `/admin/` dùng DB riêng trong bộ nhớ; tài khoản fixture chỉ có trong công cụ local. Mục tiêu đầy đủ vẫn còn các phần chưa hoàn tất ở trên.
+
+## Phase CMS/upload/phân trang — chuẩn bị phát hành
+
+- Chính sách được người dùng chỉ định: commit và deploy sau mỗi phase đã kiểm thử; staging trước production.
+- Upload giới hạn cả luồng multipart, định dạng ảnh tĩnh, kích thước và số điểm ảnh; trình duyệt tạo WebP bỏ metadata. Danh sách bài và lịch sử có phân trang, tìm kiếm không làm mất bản đang soạn.
+- Kiểm chứng mới: 53/53 test đạt; asset gate 72/72. Review độc lập đã xử lý các lỗi và không còn finding Critical/High trong phạm vi phase.
+- Backup remote staging/production đã phục hồi vào bản sao riêng, áp migration, đóng/mở lại và kiểm integrity; dữ liệu bài/tài khoản/nhân vật không đổi. Chưa áp migration remote tại checkpoint này.
+- Gói phát hành tách riêng, giữ bản game đang chạy: 181 tệp nguồn khớp production, giữ Phong/PveWorld và cấu hình vận hành. Không phát hành các sửa đổi game đang làm song song.
+- Staging portal riêng sẽ được dùng để kiểm quyền, upload, nháp/xuất bản/phục hồi, xung đột và phân trang trước production. Khóa tài khoản QA sau kiểm thử.
+
+## Trạng thái sau phát hành production
+
+Portal V2 + wiki15 thuốc verified + CMS revision/upload/phân trang đã phát hành. Production version `a975f632-79a2-4562-8b8e-359b2d9256b3`; migration0014 đã áp dụng, staging0018 đã áp dụng. Gói phát hành đạt53/53; browser staging complete=true; production đạt20 kiểm tra và bốn lượt hiển thị mobile/desktop. Tài khoản QA staging đã khóa/thu hồi quyền. Chi tiết và các giới hạn chưa xong nằm trong `deployment-2026-11-14.md`; các dòng “chưa remote” ở checkpoint trước phản ánh trạng thái lúc đó.
+
+Tiếp theo: đưa tám bài draft vào workflow thật, rà phân loại bài hiện có, mở rộng wiki theo nguồn game đã xác minh; rồi cache/SEO/accessibility/hiệu năng và E2E client dùng dữ liệu chung. Mục tiêu tổng thể vẫn đang thực hiện.
+
+## Phase E2a đã triển khai
+
+Tám bài đã review với18 nguồn, nhập nháp cả staging/production bằng quyền editor tạm thời; nhập lại skip8. Hai URL cũ/id2,id3 giữ public và author3; sáu bài mới chưa public. Production24 bài, vẫn18 published; thêm một tài khoản vận hành đã khóa/thu hồi quyền, không tạo nhân vật. Worker hiện51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5. Nhãn xem trước bị CSS cũ ẩn đã được sửa, kiểm thấy rõ trên16 preview;61 test đạt và20 kiểm tra production đạt. Chi tiết: `content-release-2026-11-14.md`. Những dòng “chưa nhập tám guide” ở checkpoint trước đã hoàn tất cho trạng thái draft; chưa xuất bản.
+
+Bước tiếp: E2b audit Origin/body/upload/quyền/audit; C2 cache/SEO; mở rộng wiki theo nguồn, E2E game dùng adapter chung, accessibility/hiệu năng và F. Mục tiêu tổng thể vẫn đang thực hiện, không thu hẹp còn phần đã phát hành.
