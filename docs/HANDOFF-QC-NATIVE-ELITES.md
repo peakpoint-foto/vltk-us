@@ -1,6 +1,6 @@
 # Bàn giao tinh anh bãi chung theo nguồn — 14/11/2026
 
-Nhánh phase/server1-map-npc-drop; RED81fbac0. GREEN và mã staging được ghi ở mục phát hành. Chỉ staging, không sửa server1 hoặc nhân vật thật. Phase trước đã nối loot bãi chung nhưng ta luôn0 và yêu cầu tinh anh bị từ chối, nên bảng rơi Hoàng Kim chưa có producer tự nhiên.
+Nhánh phase/server1-map-npc-drop; RED81fbac0. GREENf60db04; staging5506e256-e7d7-489b-96cd-9b71f6d7a88d. Chỉ staging, không sửa server1 hoặc nhân vật thật. Phase trước đã nối loot bãi chung nhưng ta luôn0 và yêu cầu tinh anh bị từ chối, nên bảng rơi Hoàng Kim chưa có producer tự nhiên.
 
 ## Hành vi mới
 
@@ -52,3 +52,7 @@ Theo dõi qc-elite-slots-invalid, qc-elite-slot-owner-invalid, qc-elite-legacy-c
 Không rollback nguyên backend về trước phase này khi đã tạo eliteSlots: Worker cũ bỏ qua vòng đời ticket, có thể giữ ticket1 sau khi quái chết hoặc xóa tinh anh, làm dữ liệu lệch và khi triển khai lại quay/sinh không đúng. Muốn dừng tinh anh, deploy bản vá tắt quay mới nhưng giữ reader/validator/slotrelease, publisher/claimer và pickup. Ticket đã cấp phải được hoàn tất đúng vòng đời, không reset kiếm lượt. Có thể khôi phục riêng giao diện bằng bản vá nhưng phải giữ backend tương thích. Không xóa earned pending loot/D1.
 
 Goal tổng còn active: nguồn danh tính private, native party/distance, chỉ số/AI tinh anh và boss scheduler, producer encounter còn thiếu, NPC hỗ trợ và map chưa công bố cần tiếp tục. Không phát triển thêm NPC nhiệm vụ hoặc mở lại chuỗi đã đóng.
+
+## Phát hành
+
+Đã deploy f60db04 bằng backend/wrangler.phase-deploy.toml, version5506e256-e7d7-489b-96cd-9b71f6d7a88d, một static asset mới(src/game/quaichung.js), Worker startup8ms. URL https://vltk-web-staging.khoa-vnd92.workers.dev/play . Sau deploy, quaichung28321byte/main423618/world188632/maplist180632 đềuHTTP200/khớp byte local; HEAD/play200; POSTnhip/da-tau/mo-kho không phiên401. Artifact qc-elite-staging-check.json. Chưa kiểm gameplay bằng tài khoản thật staging; scope fullgame local đã ghi rõ. Production chưa cập nhật. Không dùng các lệnh rollback lịch sử trong handoff cũ mà bỏ qua vòng đời eliteSlots mới.

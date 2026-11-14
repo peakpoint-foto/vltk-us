@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Tinh anh nguồn ở bãi chung
+
+Commitf60db04, staging5506e256-e7d7-489b-96cd-9b71f6d7a88d.45policy nguồn với AutoGoldenNpc/GoldenType, quay máy chủ theo Random(1000000)<rate; bãi319đang mở0,2%,type15,16lượt bảngHoàngKim.8slot lưu bền ngăn client xóa/sinh để quay lặp; load/migration/handoff/queuefull không reset, chỉ chết server nhận mới clear. Clientta/dacBiet và cap gồmta; bỏ50killclientproducer.68script hiện có và browserfullgame golden spawn75/hệ0/HP360000->death->loot->pickup đạt,0pageerror; normal145đạt. HANDOFF-QC-NATIVE-ELITES.md ghi giới hạnHP/EXP/AIweb, nguồn moneyExp1178/GoldExp14e4 và quy tắc rollback tương thích. Goal tổng tiếp tục.
+
 ## Hướng dẫn cấp map và thưởng bãi chung
 
 Commitded648f, staging2101ef80-58c3-4234-b521-81d6eb891f29. Bảng Help đã dùng trainingMapGuide với cùng authority autoLevel/sourceLevelRange của Xa phu:38bãi trực tiếp không lặp, bổ sung12map trước bị bỏ; danh mục46dòng/26map cũ bị thay. Publisher sinh/kiểm đã phục hồi. Không còn nhãn hứa cộng phẳng EXP/ngân lượng ở QC khi Worker không áp hệ số đó.64script có thật và browser fullgame desktop/mobile firstopen+travel140cấp15 đạt,0pageerror. HANDOFF-TRAINING-GUIDE.md ghi source audit, retry/rollback liên quan phase trước và phần goal còn mở.
