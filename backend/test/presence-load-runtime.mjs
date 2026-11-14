@@ -1,13 +1,14 @@
 // Local real HTTP/WS/D1/DO at 30/60/100 concurrent users. Credentials are fixtures.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {join,resolve} from 'node:path';
+import {join,resolve,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomUUID} from 'node:crypto';
 import {ky} from '../src/util.js';
 import {pulseTracePlugin} from './pulse-trace-build.mjs';
+import {startNativeCpu,summarizeCpu} from './native-cpu-profile.mjs';
 
 const tooling=process.env.AUDIT_TOOL_MODULES;
 assert.ok(tooling,'AUDIT_TOOL_MODULES is required');
@@ -18,10 +19,11 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const profileMode=process.env.PROFILE_LOAD;
 assert.ok(profileMode===undefined||profileMode==='1'||profileMode==='100','PROFILE_LOAD must be unset, 1, or 100');
 const profile=profileMode==='1'||profileMode==='100';
+const cpuMode=process.env.PROFILE_CPU==='1';assert.ok(!cpuMode||profile,'PROFILE_CPU requires PROFILE_LOAD');
 const entry=profile?'backend/test/presence-profile-entry.mjs':'backend/src/index.js';
 const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',plugins:profile?[pulseTracePlugin]:[]});
 const secret='local-presence-load-only';
-const options={cf:false,workers:[{name:'presence-load',modules:true,script:bundle.outputFiles[0].text,
+const options={cf:false,...(cpuMode?{inspectorPort:0}:{}),workers:[{name:'presence-load',modules:true,script:bundle.outputFiles[0].text,
   compatibilityDate:'2026-01-01',d1Databases:{DB:'local-presence-load'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},
   bindings:{SESSION_KEY:secret},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
@@ -57,7 +59,8 @@ function snapshot(player){
     player.ws.send(JSON.stringify({t:'qcVao'}));
   });
 }
-let failure,captureProfile;
+let failure,captureProfile,cpu,cpuPhase;
+async function finishCpu(){if(!cpu)return;const active=cpu;cpu=null;const result=await active.stop();if(result){const path=output.replace(/\.json$/,'.cpuprofile');writeFileSync(path,JSON.stringify(result));cpuPhase.cpu={file:basename(path),summary:summarizeCpu(result)};}}
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
   async function readProfile(){
@@ -92,6 +95,7 @@ try{
     const phase={users,startedAt:new Date().toISOString(),rounds:0,pulseMs:[],wsMs:[]};
     if(profile)await readProfile();
     report.phases.push(phase);save();
+    if(cpuMode){cpuPhase=phase;cpu=await startNativeCpu(mf,'presence-load');}
     const started=performance.now();
     while(performance.now()-started<60000){
       await Promise.all(players.map(async player=>{
@@ -108,6 +112,7 @@ try{
     phase.elapsedMs=performance.now()-started;
     phase.pulseStats=stats(phase.pulseMs);phase.wsStats=stats(phase.wsMs);
     if(profile)phase.sql=await readProfile();
+    await finishCpu();
     assert.ok(phase.rounds>=60,`only ${phase.rounds} rounds completed for the requested 1 Hz profile`);
     phase.leaseCount=Number((await db.prepare('SELECT COUNT(*) n FROM ws_so WHERE het>?').bind(Date.now()).first()).n);
     assert.equal(phase.leaseCount,users);
@@ -127,6 +132,7 @@ try{
   }
 }
 finally{
+  try{await finishCpu();}catch(error){report.cpuError=String(error);failure=failure||error;}
   for(const player of players)try{player.ws.close();}catch{}
   try{await mf.dispose();}catch(error){failure=failure?new AggregateError([failure,error]):error;}
   report.status=failure?'failed':'passed';
