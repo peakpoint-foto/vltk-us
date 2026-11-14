@@ -8,15 +8,21 @@ Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duy�
 - B1: validator/allowlist, kiểm nguồn bắt buộc, build có hash ổn định, public projection, lookup; catalog 15 thuốc verified và 1 mục giữ review.
 - TDD: đã ghi checkpoint test đỏ trước implementation. 10 test catalog và 1 test metric đạt, gồm CLI thay nguồn không được thay artifact trước. Coverage ở schema/adapters: 100% dòng, 86,39% nhánh; không áp con số này cho toàn bộ dự án.
 - Đã review độc lập hai lượt và kiểm lại lần cuối: sửa yêu cầu đủ nguồn runtime, source map sai kiểu, ID thiếu và tính CLS; reviewer xác nhận không còn finding actionable trong phần đã review.
+- B2/C1 tiếp tục: adapter legacy giữ đủ 159 ID/nhóm; cập nhật 15 thuốc từ catalog chung sau cờ riêng; tìm kiếm không dấu và xếp hạng ổn định; wiki HTML public, kết quả tìm, trang thuốc, lịch nguồn rõ, canonical/JSON-LD/sitemap và ETag cho JSON. Các API game vẫn yêu cầu đăng nhập.
+- Cờ `PORTAL_WIKI_ENABLED` và `PORTAL_WIKI_SHARED_CLIENT_ENABLED` mặc định 0 ở cả hai cấu hình; chưa bật trên staging/production. HTML wiki vẫn no-store trong giai đoạn này, chưa triển khai shared HTML cache.
+- Kiểm tra asset trước phát hành: `node tools/wiki/check-assets.mjs` đạt 71/71 tài nguyên local; tùy chọn `PORTAL_ASSET_ORIGIN` kiểm HTTP HEAD và MIME để chặn 404 hoặc HTML fallback cho ảnh/CSS/JS/font/manifest. Chưa sửa thiếu ảnh trên production.
+- Kiểm chứng mới: 25 test wiki và 27 kiểm tra portal đạt. Browser flow tìm không dấu → trang thuốc → đọc 100 điểm chạy khi tắt JavaScript ở 390px và 1440px; không lỗi HTTP/overflow, có assertion header không che breadcrumb. Evidence `wiki-browser.json`, `wiki-entry-390.png`, `wiki-entry-1440.png`.
+- Review độc lập phần route/tương thích/asset tools đã hoàn tất; sửa CTA tới bài chưa có và kiểm MIME tất cả loại tài nguyên; không còn finding actionable trong phạm vi đã review.
 
 ## Chưa hoàn tất
 
-- B1 vẫn cần mở rộng adapter cho các nhóm dữ liệu theo bằng chứng. Chưa chuyển API tra cứu client sang catalog chung.
-- B2: adapter legacy và lịch nguồn rõ; C: route wiki/SSR/search/cache/SEO.
+- B1 vẫn cần mở rộng adapter cho các nhóm dữ liệu theo bằng chứng. Đã có adapter tra cứu nhưng cờ chuyển client còn tắt, chưa E2E màn tra cứu game sau chuyển.
+- B2 cần kiểm thử trong game và đối chiếu nguồn lịch/runtime; schema khai báo hiện chưa có bảng lich_hd nên lỗi thiếu bảng được báo unavailable thay vì giả thành lịch cấu hình.
+- C1 hiện chỉ có nhóm thuốc đã xác minh. C2 còn shared HTML cache, liên kết bài CMS theo thực thể và nghiệm thu đầy đủ cache/SEO.
 - D: giao diện trang chủ, mobile, tài nguyên và kiểm chứng budget; ưu tiên xử lý thiếu asset được phát hiện trên production.
 - E: quyền CMS/revision, tám bài và audit bảo mật theo luồng.
 - F: test staging, rollback và phát hành. Chưa thay đổi production, chưa áp migration mới.
 
 ## Bước tiếp theo
 
-Xây kiểm tra bộ asset bắt buộc trước release; tiếp tục B2/C trên local/staging, giữ API game hiện tại và không đụng các file game đang có thay đổi ngoài phạm vi. Không coi nền dữ liệu ban đầu là hoàn thành toàn bộ mục tiêu.
+Mở rộng nhóm dữ liệu có bằng chứng, hoàn thiện CMS/nội dung và trang chủ hai hành trình; tiếp tục staging E2E và đóng gói asset. Bản local có thể xem bằng `node --import ./backend/test/register.mjs tools/wiki/preview.mjs` tại `http://127.0.0.1:8793/wiki/`, dùng DB riêng trong bộ nhớ. Không coi wiki thuốc ban đầu là hoàn thành toàn bộ mục tiêu.

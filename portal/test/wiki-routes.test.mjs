@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import worker from '../../backend/src/index.js';
 import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
 import {entryUrl} from '../src/wiki-view.js';
+import {renderWikiEntry} from '../src/wiki-view.js';
 const sql=new DatabaseSync(':memory:');
 for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql'])sql.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 const statement=(s,args=[])=>({bind:(...a)=>statement(s,a),first:async()=>sql.prepare(s).get(...args)||null,all:async()=>({results:sql.prepare(s).all(...args)}),run:async()=>({meta:{changes:Number(sql.prepare(s).run(...args).changes)}})});
@@ -20,7 +21,16 @@ test('SSR entry contains facts, canonical, version and no game bundle or manifes
   assert.equal(r.status,200);assert.match(body,/Hồi sinh lực|Hồi nội lực/);assert.match(body,/Đối chiếu/);
   assert.ok(body.includes('href="https://wiki.test'+url+'"'));
   assert.doesNotMatch(body,/sourceManifest|backend\/src|src\/game\/main/);
+  assert.ok(body.includes(wikiCatalog.dataVersion.slice(0,12)));
   const old=await call(url.replace(/[^/]+\/$/,'old-slug/'));assert.equal(old.status,301);assert.equal(old.headers.get('location'),url);
+});
+test('schedule errors remain explicit and untrusted text cannot become markup',async()=>{
+  const schedule=await call('/api/portal/activities',{}, {...env,DB:{prepare:()=>({all:async()=>({results:[]})})}});assert.equal(schedule.status,200);assert.equal((await schedule.json()).source,'default');
+  const failure=await call('/api/portal/activities',{}, {...env,DB:{prepare:()=>{throw new Error('private SQL');}}});
+  assert.equal(failure.status,503);assert.equal((await failure.json()).source,'unavailable');assert.match(failure.headers.get('cache-control'),/no-store/);
+  const html=await (await call('/wiki/hoat-dong/')).text();assert.match(html,/Chưa đọc được lịch hoạt động/);
+  const malicious=structuredClone(wikiCatalog.entries[0]);malicious.summary='<script>alert(1)</script>';
+  assert.doesNotMatch(renderWikiEntry(malicious),/<script>alert/);
 });
 test('search supports HTML and JSON; invalid input and unknown entry are controlled',async()=>{
   const html=await call('/wiki/tim-kiem/?q=kim+sang');assert.equal(html.status,200);assert.match(await html.text(),/noindex/);

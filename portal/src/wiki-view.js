@@ -1,0 +1,29 @@
+import {esc} from './view.js';
+export const groups={medicine:{slug:'thuoc',name:'Thuốc'},map:{slug:'ban-do',name:'Bản đồ'},monster:{slug:'quai',name:'Quái'},item:{slug:'vat-pham',name:'Vật phẩm'},guide:{slug:'huong-dan',name:'Hướng dẫn'},activity:{slug:'hoat-dong',name:'Hoạt động'},faction:{slug:'mon-phai',name:'Môn phái'},skill:{slug:'ky-nang',name:'Kỹ năng'}};
+export const entryUrl=e=>`/wiki/${groups[e.kind].slug}/${encodeURIComponent(e.sourceId)}/${e.slug}/`;
+export const searchForm=(q='')=>`<form class="wiki-search" action="/wiki/tim-kiem/" method="get"><label for="wiki-query">Tìm vật phẩm, thuốc, bản đồ</label><div><input id="wiki-query" name="q" type="search" value="${esc(q)}" maxlength="120" placeholder="Có thể nhập không dấu"><button>Tìm kiếm</button></div></form>`;
+const cards=entries=>`<ul class="wiki-cards">${entries.map(e=>`<li><a href="${esc(entryUrl(e))}"><span class="tag">${groups[e.kind].name}</span><h2>${esc(e.name)}</h2><p>${esc(e.summary)}</p></a></li>`).join('')}</ul>`;
+export function wikiHome(catalog) {
+  const counts=Object.entries(groups).map(([kind,g])=>({kind,...g,count:catalog.entries.filter(e=>e.kind===kind).length})).filter(g=>g.count);
+  return `<section class="wiki-page"><p class="eyebrow">CẨM NANG HUYỀN THIẾT KHAI PHONG</p><h1>Tra cứu võ lâm</h1><p>Dữ liệu đã đối chiếu với bản web, giúp chư vị chuẩn bị trước khi vào giang hồ.</p>${searchForm()}<nav class="wiki-groups" aria-label="Nhóm tra cứu">${counts.map(g=>`<a href="/wiki/${g.slug}/">${g.name} <span>${g.count}</span></a>`).join('')}<a href="/wiki/hoat-dong/">Lịch hoạt động</a></nav><div class="wiki-start"><h2>Mới bắt đầu chơi?</h2><p>Từ tạo tài khoản đến những bước đầu trong game.</p><a href="/huong-dan/">Đọc hướng dẫn bắt đầu →</a></div><h2>Tra cứu nhanh</h2>${cards(catalog.entries.slice(0,6))}</section>`;
+}
+export function wikiResults(result,{q='',kind=''}={}) {
+  const query=new URLSearchParams({q,...(kind?{nhom:groups[kind].slug}:{})});
+  const pageLink=page=>{const p=new URLSearchParams(query);p.set('page',page);return '/wiki/tim-kiem/?'+p;};
+  return `<section class="wiki-page"><a href="/wiki/">← Wiki</a><h1>${kind?groups[kind].name:'Kết quả tra cứu'}</h1>${searchForm(q)}<p role="status">${result.total} kết quả${q?' cho “'+esc(q)+'”':''}</p>${result.items.length?cards(result.items):'<p>Chưa tìm thấy mục phù hợp. Hãy thử tên ngắn hơn hoặc xem các nhóm tra cứu.</p>'}<nav class="pagination" aria-label="Trang kết quả">${result.page>1?`<a href="${esc(pageLink(result.page-1))}">← Trang trước</a>`:''}<span>Trang ${result.page}</span>${result.page*20<result.total?`<a href="${esc(pageLink(result.page+1))}">Trang sau →</a>`:''}</nav></section>`;
+}
+export function renderWikiEntry(entry,related=[],dataVersion='') {
+  const verifiedDate=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(entry.verifiedAt));
+  const note=entry.kind==='medicine'?'<p class="wiki-note">Lượng hồi phục thực nhận phụ thuộc chỉ số còn thiếu của nhân vật. Các số liệu trên áp dụng cho bản web đã đối chiếu.</p>':'';
+  return `<article class="wiki-page">
+    <nav aria-label="Đường dẫn"><a href="/wiki/">Wiki</a> / <a href="/wiki/${groups[entry.kind].slug}/">${groups[entry.kind].name}</a></nav>
+    <h1>${esc(entry.name)}</h1><p class="wiki-lead">${esc(entry.summary)}</p><h2>Thông tin trong bản web</h2>
+    <dl class="wiki-facts">${entry.facts.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}${f.unit?' '+esc(f.unit):''}</dd></div>`).join('')}</dl>
+    ${note}${related.length?'<h2>Liên quan</h2>'+cards(related):''}
+    <p class="wiki-verified">Đối chiếu <time datetime="${esc(entry.verifiedAt)}">${esc(verifiedDate)}</time>${dataVersion?' · Phiên bản '+esc(dataVersion.slice(0,12)):''}</p>
+    <a href="/play/" class="play-button">Vào game</a></article>`;
+}
+export function wikiSchedule(schedule) {
+  const notice=schedule.source==='unavailable'?'Chưa đọc được lịch hoạt động. Vui lòng thử lại sau.':schedule.source==='default'?'Lịch mặc định dự kiến; giờ mở thực tế có thể thay đổi.':'Giờ bắt đầu theo lịch máy chủ (UTC+7).';
+  return `<section class="wiki-page"><a href="/wiki/">← Wiki</a><h1>Lịch hoạt động</h1><p role="status">${notice}</p><ul class="wiki-cards">${schedule.items.map(item=>`<li><h2>${esc(item.name)}</h2><p>${item.enabled?esc(item.hours||'Chưa có giờ hợp lệ'):'Đang tắt'}</p><p>${item.nextStart?'Lần bắt đầu tiếp theo: '+esc(new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}).format(new Date(item.nextStart))):''}</p></li>`).join('')}</ul><p>Trạng thái tham gia được xác nhận trong game.</p></section>`;
+}

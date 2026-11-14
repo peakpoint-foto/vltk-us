@@ -1,5 +1,6 @@
 import { nguoiDung, json, loi, bamMatKhau, unb64u, b64u, ky, docCookie, lenhThuHoiPhien } from '../../backend/src/util.js';
 import { BRAND, TYPES, ROUTES, DEFAULTS, esc, safeUrl, paragraphs, postRows, shell, home, authPage, accountPage, adminPage, articleLink, siteLd, articleLd } from './view.js';
+import {wikiRoute,wikiEnabled,wikiUrls} from './wiki-server.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
 const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -63,6 +64,9 @@ export async function authRateLimit(request, env) {
 export async function portal(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const wikiApi=path.startsWith('/api/portal/wiki/')||path==='/api/portal/activities';
+  const wikiPage=path==='/wiki'||path.startsWith('/wiki/');
+  if(wikiApi)return wikiRoute(request,env,ctx);
   if (pageRoutes.has(path + '/') && path !== '/') return redirect(path + '/' + url.search);
   if (path.startsWith('/portal/') && !/^\/portal\/public\/(?:[a-z0-9.-]+|reference\/(?:[A-Za-z0-9-]+\.(?:webp|png|svg)|ns\/[A-Za-z0-9-]+\.(?:webp|json))|characters\/skill-effects\/[a-z0-9-]+\.(?:png|webp))$/.test(path)) return new Response('Not found', { status: 404 });
   const portalApi = path.startsWith('/api/portal/');
@@ -78,7 +82,7 @@ export async function portal(request, env, ctx) {
   let cacheKey = null;
   if (cacheable && typeof caches !== 'undefined' && caches.default) {
     try {
-      cacheKey = new Request(url.origin + path, { method: 'GET' });
+      cacheKey = new Request(url.origin + path + (wikiEnabled(env)?'?portal-wiki=1':''), { method: 'GET' });
       const hit = await caches.default.match(cacheKey);
       if (hit) return hit;
     } catch { cacheKey = null; }
@@ -104,7 +108,8 @@ export async function portal(request, env, ctx) {
     if (path === '/sitemap.xml') {
       const posts = await env.DB.prepare(`SELECT type,slug,updated_at FROM portal_posts WHERE ${PUBLIC_POST}`).all();
       const urls = ['/', '/tin-tuc/', '/su-kien/', '/huong-dan/'].map(p => ({ loc: p, lastmod: '' }))
-        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: p.updated_at.replace(' ', 'T') + 'Z' })));
+        .concat(posts.results.map(p => ({ loc: articleLink(p), lastmod: p.updated_at.replace(' ', 'T') + 'Z' })))
+        .concat(wikiEnabled(env)?[{loc:'/wiki/',lastmod:''},...wikiUrls()]:[]);
       return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>`<url><loc>${esc(url.origin+u.loc)}</loc>${u.lastmod?`<lastmod>${esc(u.lastmod)}</lastmod>`:''}</url>`).join('')+'</urlset>', {headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=1800'}});
     }
     const settingsPromise = portalApi ? null : settingsFor(env);
@@ -118,7 +123,8 @@ export async function portal(request, env, ctx) {
     }
     if (portalApi) return await api(request, env, url, user);
     const [settings, homeFeed] = await Promise.all([settingsPromise, homePromise]);
-    const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,...meta});
+    const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,wikiEnabled:wikiEnabled(env),...meta});
+    if(wikiPage)return wikiRoute(request,env,ctx,render);
     if (path === '/') return withCache(render(BRAND, home(settings, homeFeed.results), 200, '', { jsonld: siteLd(settings, url.origin) }));
     if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');

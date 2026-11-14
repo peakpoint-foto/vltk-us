@@ -1,4 +1,4 @@
-﻿# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
+# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
 name = "vltk-web"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
@@ -11,7 +11,7 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 # Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
 # (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
-run_worker_first = ["/api/*", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
+run_worker_first = ["/api/*", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/wiki", "/wiki/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
 
 [[r2_buckets]]
 binding = "MEDIA"
@@ -35,6 +35,8 @@ new_sqlite_classes = ["Phong"]
 crons = ["*/10 * * * *"]
 
 [vars]
+PORTAL_WIKI_ENABLED = "0"
+PORTAL_WIKI_SHARED_CLIENT_ENABLED = "0"
 SESSION_TTL = "604800"
 ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates
 
