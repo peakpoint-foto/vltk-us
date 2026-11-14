@@ -10,6 +10,8 @@ Phát hành staging từ 04dd816: version12aa6d03-ad7e-4f37-90d1-1b8d76983e4f, u
 
 Tiếp nối NPC dịch vụ Lâm An: RED16640f2; thêm Sale1/2 vào danh mục nguồn,8vịtrí kiểm giao dịch và5NPC mới;3thợrèn cũ có nút giao dịch thật. Lời thuốcID10855 lấy đúng stringresource; cấu hình refine nguồn0. Kiểm180lượt mua trên8NPC, source Sale/tọađộ/giá/hệ/độbền và vịtrí srv;8nhóm regression đạt. Browser16sprites/15paths,10cửa hàng/275ảnh/mãgoodsđúng; publisher/danhmục --kiem đạt. Đã xác minh Sale1/2 không bị trùng với hành vi Sale khác trong npcdialog và npc-them hiện có. Không sửa nhiệm vụ. Tiền trang nguồn VN dùng ExtPoint, cần nối riêng và không được tự đồng nhất với Xu/rương.
 
+REDaa31f1e tái hiện hai publisher Lâm An/Thái từ chối cùng output vì thứ tự bản ghi. Thay kiểu cập nhật NPC giữ lại thành cập nhật tại chỗ; kiểm lam-an-publishers chạy hai CLI --kiem đạt. Review độc lập không phát hiện cần sửa; không đổi gameplay.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026

@@ -22,7 +22,8 @@ if(!map.walkable(...web(x,y))){
 if(!pcPath(data.source))throw Error('Thiếu script nguồn');
 const extra=docJson('assets/data/npc-them.json');
 const npc={tpl:data.tpl,res:bangPc('settings/npcs.txt').rows[data.tpl].NpcResType,name:'Thái Công Công',x,y,sourceXY:data.sourceXY,script:'s1:thai-cong-cong',scriptGoc:'\\'+data.source.replaceAll('/','\\'),kind:'talk',nguon:'pc-lua'};
-extra.maps[176]=[...(extra.maps[176]||[]).filter(n=>n.script!==npc.script),npc];
+const npcs=extra.maps[176]||[],index=npcs.findIndex(n=>n.script===npc.script);
+extra.maps[176]=index<0?[...npcs,npc]:npcs.map((n,i)=>i===index?npc:n);
 extra.scripts[npc.script]={entry:'main',nodes:{main:{t:'say',text:data.dialogs.find(d=>d.stage===0).lines,opts:[['Kết thúc',null]]}}};
 const file=path.join(WEB,'assets/data/npc-them.json'),expected=JSON.stringify(extra);
 if(process.argv.includes('--kiem')){if(fs.readFileSync(file,'utf8')!==expected)throw Error('Thái Công Công lệch');}

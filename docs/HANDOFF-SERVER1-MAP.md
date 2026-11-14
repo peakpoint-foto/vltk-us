@@ -34,6 +34,8 @@ Sinh lại: chuẩn bị staging map176 bằng dung-lam-an.py và dung-nen-that.
 
 Tiền trang Lâm An còn cần nối riêng. Nguồn dùng global/vn/gamebank_proc.lua để rút và xem Tiền đồng qua GetExtPoint(1), không phải API mở rương. Web chưa có mô hình ExtPoint tương ứng; không gán nhầm Xu hoặc rương cho dịch vụ này. Sau đó tiếp tục rà NPC dịch vụ các thành còn lại và bãi luyện.
 
+Kiểm tái tạo phối hợp thêm bằng `node backend/test/lam-an-publishers.mjs`: publisher Lâm An và publisher NPC giữ lại đều phải chấp nhận cùng dữ liệu đã công bố. Đã sửa publisher Thái Công Công cập nhật tại vị trí bản ghi đang có thay vì tự đẩy NPC xuống cuối danh sách. Đây là sửa tính ổn định của công cụ, không mở rộng nhiệm vụ.
+
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 
 ## Kiểm tra trong game
