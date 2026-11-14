@@ -1,0 +1,23 @@
+PASS daily cap and inner progression complete on one clone without losing either update
+PASS every async callback shares the same task skill and asset draft in native order
+PASS cap rejection after day reset preserves draft reset despite acceptedfalse
+PASS unknown learned skill still consumes native wrapper budget without skill notification
+PASS negative skill EXP leaves daily budget intact while progressing the inner loss path
+PASS missing definition handler aborts budget and skill evaluation without touching caller
+PASS missing later effect handler cannot publish a partially advanced skill
+PASS thrown async script rolls back draft money items counters and skill changes together
+PASS NPC replacement in final callback invalidates every staged change
+PASS manual composition cannot silently skip an operation without an explicit ACK
+PASS cross-flow stale and malformed ACKs cannot acknowledge another operation
+PASS bad resolver reply cannot consume the daily budget in a completed result
+PASS final result detaches all references retained by callbacks
+PASS operation budget inherited handlers and unknown handler names fail closed
+PASS mutation steps retain identity while original clone APIs remain isolated
+INFO callback failure boundaries 8
+PASS every encountered callback failure discards counters skills money and items together
+INFO independent skill award combinations 540
+PASS 540 whole-draft budget and skill combinations match independent native integer expectations
+FAIL replacing an operation draft or changing its source arguments cannot be ACKed as completed: Missing expected rejection.
+FAIL handler functions are captured once and accessor ACKs or registries are rejected: changed external registry
+PASS zero delta retains native no-operation guard without requiring handlers
+18 native skill award composition checks passed; 2 failed
