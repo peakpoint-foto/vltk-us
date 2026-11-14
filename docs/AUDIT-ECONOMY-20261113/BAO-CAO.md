@@ -332,3 +332,8 @@ Confirmed same-version slot replacement overwrites replacement assets and differ
 ## E64: Atomic reset points/history and character ownership
 
 REDa2853fc 3PASS11FAIL reproduced reset/travel replacement-CID writes, orphan/duplicated counts, ignoredcounter publication and missingfreshschema. GREENb94b329bc5a8b717f59d430bc502933134afe719 binds CID+CAS for all3writers and batches reset points/history/guards; declares missinghistorytable idempotently. Strict14,real localD1 13,Fuyuan6,online/login14:47checksPASS; source/runtime reviewsapproved. See PHASE-E64-RESET-ATOMIC.md/E64-REPORT.png for exactdependency hashes/schema/integrationorder/rollback. No deploy/edgeclaim; E09stillOPEN.
+
+
+## E65: Central recognized legacy read/write CID binding
+
+RED54b1570 3PASS4FAIL; GREENb82ff146cdd4d4f503d2a7764857566f8a130fab pins CID alongside numericversion and includes CID in recognized legacyJSONwrites, sharing requestintent across retries and stopping changedCID. Newstrict7/localD1 5,broad15suites223,E63/E64realD1 18:253checksPASS; independentreviewsapproved. PHASE-E65-CENTRAL-CAS-IDENTITY.md/E65-REPORT.png record exact changedsharedhelper hash and finalintegration order. Rawbatches/lenhGhi/unmatchedSQL/unreadfallback remain OUTSIDE thisgate. No stage/edgeclaim; E09stillOPEN.
