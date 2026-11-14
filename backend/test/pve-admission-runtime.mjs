@@ -74,6 +74,15 @@ try{
   for(const z of ['319','19',19]){const candidate=await read();candidate.viTri={...candidate.viTri,z,x:String(x),y:String(y),facing:'preserved'};await call('/api/nv/0',{hero:candidate},200,'PUT');const stored=await read();savedTypes.push([typeof stored.viTri.z,typeof stored.viTri.x,typeof stored.viTri.y]);assert.equal(stored.viTri.facing,'preserved');}
   const aliasReentry=(await call('/api/pve-world',body)).j.pve;assert.notEqual(aliasReentry.epoch,rotated.epoch);assert.equal(aliasReentry.visit,4);assert.deepEqual(aliasReentry.world,resumed.world);assert.ok(savedTypes.every(types=>types.every(type=>type==='number')));pass('HTTP PUT aliases retain reentry history and cannot heal or replace shared actors');
   await db.prepare('DELETE FROM characters WHERE user_id=1').run();assert.equal((await db.prepare('SELECT count(*) n FROM pve_visits WHERE character_id=?').bind(cid).first()).n,0);const replacement={...base,name:'Replacement',gold:777};await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(replacement)).run();await call('/api/pve-world',body,409);assert.deepEqual(await read(),replacement);pass('stale CID request cannot create actors on replacement character; old visit row cascades');
+  const supplementalWorlds=[];
+  for(const [zone,tpl,level,hp,count] of [[224,44,85,20420,5],[2,63,90,25800,5],[41,539,45,1,1],[179,544,25,420,10],[341,673,95,25000,281]]){
+    const ns=await mf.getDurableObjectNamespace('PVE_WORLDS'),stub=ns.get(ns.idFromName('field-'+zone)),response=await stub.fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone})});
+    assert.equal(response.status,200,await response.clone().text());const world=(await response.json()).world,actors=world.actors.filter(a=>a.tpl===tpl&&a.kind===0);assert.equal(actors.length,count);
+    for(const a of actors){assert.equal(a.level,level);assert.equal(a.hpMax,hp);assert.equal(a.hp,hp);}assert.equal(world.hpSource,CATALOG.hpSource);supplementalWorlds.push(world);pass(`real DO admission uses native HP for zone${zone}/template${tpl}`);
+  }
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');
+  for(const prior of supplementalWorlds){const ns=await mf.getDurableObjectNamespace('PVE_WORLDS'),response=await ns.get(ns.idFromName('field-'+prior.zone)).fetch('https://fixture/admit',{method:'POST',body:JSON.stringify({zone:prior.zone})});assert.equal(response.status,200);assert.deepEqual((await response.json()).world,prior);}
+  assert.deepEqual(await read(),replacement);pass('five supplemental worlds survive real disk restart without changing character assets');
   console.log(`${passed} PvE admission workerd/D1 checks passed; no combat/reward authority claim`);
 }finally{
   await mf.dispose();const absolute=resolve(temp);

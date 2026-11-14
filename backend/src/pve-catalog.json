@@ -1,5 +1,6 @@
 {
   "v": 1,
+  "hpSource": "1bd77dc471b8e0d274c4a040bd33e5fe8a9977d1adc3f9918f2cde6570d04216",
   "sources": [
     {
       "path": "assets/web/map/map.json",
@@ -20,6 +21,14 @@
     {
       "path": "assets/data/pve-native/manifest.json",
       "sha256": "913bff6539439fd19a3e07398cbf4fe18733540307cdf005548c95709ee98bd6"
+    },
+    {
+      "path": "docs/AUDIT-ECONOMY-20261113/native-hp-evidence.json",
+      "sha256": "03eba6a5e7b7fb3dda0ccbf7c634c61849270f4c16cd0ffccc58ffa57c738997"
+    },
+    {
+      "path": "backend/src/pve-native-hp.json",
+      "sha256": "29e87daeb8ed0d60627b9f7a63ac85cac1b25b3cd3d039e29c737fbf38e176ae"
     }
   ],
   "zones": {
@@ -1192,5 +1201,5 @@
       "reason": "missing-geometry"
     }
   ],
-  "hash": "c7e6778d2b7f703e65131fe7cad2a5cd82680729d24ee7a063de48d5895a81c1"
+  "hash": "e5612ad468487e7f21ac684377194d12fa7f875017ae0fc8618be8e8cfc48ebd"
 }

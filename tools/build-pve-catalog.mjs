@@ -11,6 +11,17 @@ if(profiles.sha256!==files[0].sha256)throw new Error('Shared profile map source 
 const nativePath='assets/data/pve-native/manifest.json',nativeBytes=readFileSync(new URL(nativePath,root)),native=JSON.parse(nativeBytes);
 if(native.v!==1||native.sources?.map?.sha256!==files[0].sha256||native.sources?.profiles?.sha256!==files[1].sha256||native.sources?.engine?.sha256!=='0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900')throw new Error('Native NPC sources do not match the audited source profile');
 files.push({path:nativePath,sha256:hash(nativeBytes),data:native});
+// Audited source evidence is pinned separately from generated output.
+const evidencePath='docs/AUDIT-ECONOMY-20261113/native-hp-evidence.json',evidenceBytes=readFileSync(new URL(evidencePath,root)),evidenceHash=hash(evidenceBytes),evidence=JSON.parse(evidenceBytes);
+if(evidenceHash!=='03eba6a5e7b7fb3dda0ccbf7c634c61849270f4c16cd0ffccc58ffa57c738997'||evidence.v!==1||evidence.legacyHpSha256!==files[3].sha256||evidence.nativeManifestSha256!==hash(nativeBytes)||evidence.npcsSha256!==native.sources.npcs.sha256||evidence.engine.engineSha256!==native.sources.engine.sha256)throw new Error('Native HP evidence differs from audited placement/HP sources');
+const supplemental={v:1,maxLevel:hp.maxLevel,evidenceSha256:evidenceHash,templates:Object.fromEntries(Object.entries(evidence.templates).map(([tpl,row])=>{
+  if(hp.mobs[tpl]||row.percent!==100||!Array.isArray(row.hp)||row.hp.length!==hp.maxLevel||row.hp.some(n=>!Number.isSafeInteger(n)||n<1))throw new Error('Invalid supplemental native HP profile');
+  return [tpl,row.hp];
+}))},supplementOutput=JSON.stringify(supplemental,null,2)+'\n',supplementPath='backend/src/pve-native-hp.json',supplementTarget=new URL(supplementPath,root);
+if(process.argv.includes('--check')){if(readFileSync(supplementTarget,'utf8')!==supplementOutput)throw new Error('Supplemental native HP is stale');}
+else writeFileSync(supplementTarget,supplementOutput);
+files.push({path:evidencePath,sha256:evidenceHash},{path:supplementPath,sha256:hash(supplementOutput)});
+const hpSource=hash(JSON.stringify([files[3].sha256,hash(supplementOutput)]));
 for(const zone of [...meta.zones].sort((a,b)=>a.id-b.id)){
   const skip=reason=>skipped.push({zone:zone.id,reason});
   if(!['chính','phụ'].includes(zone.kind)){skip('non-field-context');continue;}
@@ -37,7 +48,7 @@ for(const zone of [...meta.zones].sort((a,b)=>a.id-b.id)){
   if(data.v!==1||data.zone!==zone.id||!Array.isArray(data.spawns)||data.spawns.length!==ref.count||Object.keys(data.regions||{}).length!==ref.regions)throw new Error(`Native NPC source count or identity differs for zone${zone.id}`);
   zones[zone.id]={map:String(zone.map),templates,level,navigation,nativeSpawns:{file,sha256:ref.sha256,bytes:ref.bytes,count:ref.count,viewportCount:ref.viewportCount,regions:ref.regions,status:ref.status}};
 }
-const data={v:1,sources:files.map(({path,sha256})=>({path,sha256})),zones,skipped},output=JSON.stringify({...data,hash:hash(JSON.stringify(data))},null,2)+'\n',target=new URL('backend/src/pve-catalog.json',root);
+const data={v:1,hpSource,sources:files.map(({path,sha256})=>({path,sha256})),zones,skipped},output=JSON.stringify({...data,hash:hash(JSON.stringify(data))},null,2)+'\n',target=new URL('backend/src/pve-catalog.json',root);
 if(process.argv.includes('--check')){
   if(readFileSync(target,'utf8')!==output)throw new Error('PvE catalog is stale; regenerate and review before use');
 }else writeFileSync(target,output);

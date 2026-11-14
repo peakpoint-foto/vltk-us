@@ -1,6 +1,6 @@
 // CID admission references a shared world; it never owns an actor herd.
 import CATALOG from './pve-catalog.json';
-const hpSource=CATALOG.sources.find(row=>row.path==='backend/src/mob-hp.json')?.sha256;
+const hpSource=CATALOG.hpSource;
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
 const positive=value=>Number.isSafeInteger(value)&&value>0,nonnegative=value=>Number.isSafeInteger(value)&&value>=0;
 export class PveWorldError extends Error{

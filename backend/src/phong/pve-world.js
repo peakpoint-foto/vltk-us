@@ -1,10 +1,11 @@
 import CATALOG from '../pve-catalog.json';
 import HP from '../mob-hp.json';
+import {nativePveHp} from '../pve-hp.js';
 import {json,loi} from '../util.js';
 import {PveWorldError} from '../pve-world.js';
 import {loadNativePveSource} from '../pve-native-source.js';
 import {qcEvent,qcAlarm} from './qc-storage.js';
-const hpSource=CATALOG.sources.find(row=>row.path==='backend/src/mob-hp.json')?.sha256;
+const hpSource=CATALOG.hpSource;
 const sourceError=()=>{throw new PveWorldError('Chỉ số hoặc chính sách NPC native chưa được hỗ trợ đầy đủ','pve-source',503);};
 const stateError=()=>{throw new PveWorldError('World native đã hỏng hoặc thay nguồn — cần đối soát dữ liệu','pve-world',503);};
 function randomInt(max){
@@ -19,7 +20,7 @@ function facts(row,data,random=randomInt){
   if(row.record_kind===0&&policy.seriesAuto!==0){const weights=policy.seriesWeights;if(!Array.isArray(weights)||weights.length!==5||weights.some(n=>!Number.isSafeInteger(n)||n<0))sourceError();const total=weights.reduce((n,v)=>n+v,0);series=0;if(total>1){const roll=random(total);let sum=0;for(let i=0;i<5;i++){sum+=weights[i];if(roll<sum){series=i;break;}}}}
   if(!Number.isSafeInteger(level)||level<1||level>HP.maxLevel||!Number.isInteger(series)||series<0||series>4)sourceError();
   let hpMax=null;
-  if(row.record_kind===0){const life=HP.mobs[String(row.tpl)]?.life,pool=Array.isArray(life)&&life.length===5?HP.pool[String(life[series])]:null;hpMax=Array.isArray(pool)?pool[level-1]:null;if(!Number.isSafeInteger(hpMax)||hpMax<1||!Number.isSafeInteger(template.reviveFrames))sourceError();}
+  if(row.record_kind===0){hpMax=nativePveHp(row.tpl,series,level);if(!Number.isSafeInteger(hpMax)||hpMax<1||!Number.isSafeInteger(template.reviveFrames))sourceError();}
   return {tpl:row.tpl,kind:row.record_kind,level,series,hpMax,x:row.native_x,y:row.native_y,reviveFrames:template.reviveFrames};
 }
 const snapshot=q=>({v:2,zone:q.zone,epoch:q.epoch,rev:q.rev,nativeSource:q.nativeSource,hpSource:q.hpSource,coordinates:'native-mps',projection:structuredClone(q.projection),actors:[...q.mobs.values()].sort((a,b)=>a.u<b.u?-1:a.u>b.u?1:0).map(a=>({id:a.u,spawn:a.spawn,life:a.life,tpl:a.tpl,kind:a.kind,level:a.level,series:a.series,hpMax:a.hpMax,hp:a.hp,x:a.x,y:a.y,reviveFrames:a.reviveFrames}))});
