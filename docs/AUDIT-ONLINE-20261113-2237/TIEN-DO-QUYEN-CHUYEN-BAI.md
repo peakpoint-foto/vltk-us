@@ -18,11 +18,13 @@ Original server1/maps là thư mục trống nhưng server clone/server1/pak/map
 
 Python review phát hiện bản scan script sau offset2100 có thể đọc nhầm section khác. Đã sửa parser đọc section table và NPC section riêng:header12byte/count, record60byte+length, bound/endcursor chính xác. 21carriages giữ nguyên; regression có fake carriage hợp lệ ở section kế bên phải bị bỏ qua, cùng bad count/length/header/trailing bytes.3unittest đạt, review recheck clear. Không nhập dữ liệu game từ parser scan cũ.
 
-Resource của các template237/238/239/393 đều đã có stand sprite trong assets/web/npc. Script carriage gốc của các thành Include global/station.lua và gọi CityStationCommon/NewcomerStationCommon; chức năng chính WayPointFun/StationFun/TownPortalFun có trong shared script. Chưa thêm NPC hay dialogue mới vào assets/data/npc-them.json; chưa sinh catalog backend/client. Cần giữ cùng tọa độ provider phía server và zoneNpcs thật, không tự đặt NPC hoặc tin vị trí client.
+Resource của các template237/238/239/393 đều đã có stand sprite trong assets/web/npc. Script carriage gốc của các thành Include global/station.lua và gọi CityStationCommon/NewcomerStationCommon; chức năng chính WayPointFun/StationFun/TownPortalFun có trong shared script.
+
+RED8526969 lưu kiểm thử actual zoneNpcs/dialog báo thiếu78/1/11. tools/bo-sung-xa-phu.mjs đã bổ sung đúng12NPC vào npc-them.json, giữ provider cũ và lấy3dịch vụ/cancel từ dialogue Ba Lăng hiện có. Chạy lại generator giữ nguyên hash42a132078d387cf81bf763c5c590c0a4bfb2f2989ed6e25e9e798f587fab49d5. travel-carriage-client.mjs đạt7townprovider và12NPC xuất hiện đúng1lần ở tọa độ projection gốc; source/sprite test và3Python unittest đạt. JS review không có finding. Đây là kiểm dữ liệu/hàm consumer, chưa là ảnh render, proof di chuyển hay quyền chuyển bãi. Chưa sinh catalog backend/client; cần giữ cùng tọa độ provider server, không tin vị trí client.
 
 ## Bước tiếp theo bắt buộc
 
-- Hoàn thiện kiểm source/client provider, nhập12NPC thiếu và đồng bộ thoại/service/source hash, không nhân đôi NPC Lâm An hoặc2scriptNPC325. Xác nhận sprites/actual consumer và mọi town có đường ra.
+- Dữ liệu/provider đã nhập và kiểm consumer; còn cần render và đường đi thực tế đến NPC, đồng bộ catalog server, giữ Lâm An/325 không nhân đôi.
 - Sinh catalog server landing/NPC/điều kiện từ nguồn, gồm PLDsouth override/TKsignup. Không coi cổng trong/ngoài thành là map graph.
 - Nối intent CID+server-registered stream/seq, atomic phù/return point/vị trí, replay/unknown ACK; sửa canonical ACKrace đã ghi ởF25.
 - Adapter Net/main/World cho mọi đường đi hợp lệ rồi mới bật guard cấm nhip đổi bãi trước source. Giữ foreign main luckyIcon và nhip clearNpcLuck nguyên vẹn.
