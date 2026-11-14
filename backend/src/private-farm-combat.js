@@ -8,6 +8,7 @@ import {canLenCap} from './thuong.js';
 import {GH,killCanThiet} from './gioihan.js';
 import {makeQcLoot,readQcLoot} from './qc-loot.js';
 export const PRIVATE_COMBAT=Object.freeze({hits:64,rate:64,burst:16,targetRate:8,targetBurst:2,targets:256,pruneMs:2000,pending:56,grantBytes:72*1024,totalBytes:4*1024*1024});
+export const PRIVATE_DEATH_KIND='pveDeath';
 export const PRIVATE_BUDGET_KEY='pve:v2:budget',PRIVATE_DEATH_PREFIX='pve:v2:death:';
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const keys=(o,list)=>object(o)&&Object.keys(o).sort().join(',')===[...list].sort().join(',');

@@ -60,7 +60,7 @@ const beforeReject=structuredClone(bd.rows);bd.mode='reject';await assert.reject
 const legacy=storage();legacy.rows=structuredClone(bd.rows);const lm=legacy.rows.get(prefix(145)+'meta');lm.v=1;
 for(const [key,row]of legacy.rows)if(key.startsWith(prefix(145)+'actor:')){row.v=1;delete row.death;}
 const beforeLegacy=structuredClone(legacy.rows.get(prefix(145)+'actor:0'));
-await new PrivateFarmStore(legacy,owner,options).enter();const afterLegacy=legacy.rows.get(prefix(145)+'actor:0');assert.equal(afterLegacy.v,2);assert.equal(afterLegacy.hp,beforeLegacy.hp);assert.equal(afterLegacy.spawn.id,beforeLegacy.spawn.id);assert.equal(afterLegacy.death,null);
+await new PrivateFarmStore(legacy,owner,options).enter();const afterLegacy=legacy.rows.get(prefix(145)+'actor:0');assert.equal(afterLegacy.v,3);assert.equal(afterLegacy.hp,beforeLegacy.hp);assert.equal(afterLegacy.spawn.id,beforeLegacy.spawn.id);assert.equal(afterLegacy.death,null);
 console.log('Private total/target budgets persist across maps/streams/cold stores; clock rollback and missing budget cannot create extra bursts; rejected writes and legacy HP migration checked');
 
 // Target limits apply even with spare total budget; refill is earned by server time.

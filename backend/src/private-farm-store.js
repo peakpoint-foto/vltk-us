@@ -1,4 +1,5 @@
 import SOURCE from './private-farm-source.json';
+import {publishPrivateDeaths} from './private-farm-receipts.js';
 import {createPrivateSpawn} from './private-spawn.js';
 import {PRIVATE_COMBAT,PRIVATE_BUDGET_KEY,PRIVATE_DEATH_PREFIX,freshPrivateBudget,validatePrivateLedger,privateCombatContext,privateHitDamage,spendPrivateHit,checkPrivateDeathSource,makePrivateDeath,privateVictim} from './private-farm-combat.js';
 // One serialization chain per character storage, shared by every zone/store instance.
@@ -12,14 +13,14 @@ const ownerValid=o=>keys(o,['uid','slot','characterId','zone'])&&integer(o.uid,1
 const sameOwner=(a,b)=>a.uid===b.uid&&a.slot===b.slot&&a.characterId===b.characterId&&a.zone===b.zone;
 const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':isObject(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 async function hash(packet){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(packet)));return[...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');}
-function fresh(owner){const capacity=SOURCE.maps[owner.zone].capacity;return{meta:{v:2,owner:{...owner},capacity,generations:Array(capacity).fill(0),stream:null,combat:{last:0,tokens:0,targets:[]}},actors:Array(capacity).fill(null),budget:freshPrivateBudget(owner),deaths:[]};}
+function fresh(owner){const capacity=SOURCE.maps[owner.zone].capacity;return{meta:{v:3,owner:{...owner},capacity,generations:Array(capacity).fill(0),stream:null,combat:{last:0,tokens:0,targets:[]}},actors:Array(capacity).fill(null),budget:freshPrivateBudget(owner),deaths:[]};}
 function validSpawn(a,owner,i,generation){
  return keys(a,['v','id','uid','slot','characterId','zone','actorSlot','generation','tpl','lvl','se','ta','goldenType','hpMax','hp','dropFile','treasure','sourceKey'])&&a.v===1&&uuid(a.id)&&sameOwner(a,owner)&&a.actorSlot===i&&a.generation===generation&&integer(generation,1)&&integer(a.tpl,1,100000)&&integer(a.lvl,1,200)&&integer(a.se,0,4)&&(a.ta===0||a.ta===1)&&integer(a.goldenType,a.ta?1:0,a.ta?1000:0)&&integer(a.hpMax,1,0x7fffffff)&&a.hp===a.hpMax&&integer(a.treasure,0,24)&&typeof a.dropFile==='string'&&a.dropFile.length<=512&&/^\\settings\\droprate\\.+\.ini$/i.test(a.dropFile)&&typeof a.sourceKey==='string'&&a.sourceKey.length>0&&a.sourceKey.length<=256;
 }
 function validate(state,owner){
  const m=state.meta,capacity=SOURCE.maps[owner.zone].capacity;
  if(!ownerValid(m?.owner)||!sameOwner(m.owner,owner))throw Error('private-owner-mismatch');
- if(!keys(m,['v','owner','capacity','generations','stream','combat'])||![1,2].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==capacity||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==capacity)throw Error('private-meta-invalid');
+ if(!keys(m,['v','owner','capacity','generations','stream','combat'])||![1,2,3].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==capacity||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==capacity)throw Error('private-meta-invalid');
  const s=m.stream;
  if(s!==null&&(!keys(s,['id','ack','hash'])||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
  const b=m.combat;
@@ -34,7 +35,9 @@ function validate(state,owner){
    if(row.hp>0){if(row.death!==null)throw Error('private-live-death-proof');}
    else{
     const proof=row.death,g=state.deaths.find(g=>g.id===proof?.id);
-    if(row.present||!keys(proof,['id','victim','generation','at'])||!uuid(proof.id)||proof.victim!==row.spawn.id||proof.generation!==row.spawn.generation||!integer(proof.at,1)||!g||g.at!==proof.at||g.owner.zone!==owner.zone||canonical(g.victim)!==canonical(privateVictim(row.spawn)))throw Error('private-death-proof-invalid');
+    if(row.present||!keys(proof,m.v===3?['id','victim','generation','at','settled']:['id','victim','generation','at'])||!uuid(proof.id)||proof.victim!==row.spawn.id||proof.generation!==row.spawn.generation||!integer(proof.at,1))throw Error('private-death-proof-invalid');
+    const settled=m.v===3?proof.settled:null;
+    if(![null,'published','quarantined'].includes(settled)||(settled?!!g:!g||g.at!==proof.at||g.owner.zone!==owner.zone||canonical(g.victim)!==canonical(privateVictim(row.spawn))))throw Error('private-death-proof-invalid');
    }
   }
   ids.add(row.spawn.id);
@@ -76,18 +79,23 @@ export class PrivateFarmStore{
   if(!globalRows.has(PRIVATE_BUDGET_KEY)){
    // A missing established budget cannot mint a fresh burst by entering a new zone.
    const zones=await this.storage.list({prefix:'pve:v2:zone:'});
-   if([...zones].some(([key,value])=>key.endsWith(':meta')&&value?.v===2))throw Error('private-budget-missing');
+   if([...zones].some(([key,value])=>key.endsWith(':meta')&&[2,3].includes(value?.v)))throw Error('private-budget-missing');
   }
   if(globalRows.has(PRIVATE_BUDGET_KEY)){state.budget=structuredClone(globalRows.get(PRIVATE_BUDGET_KEY));encoded.set(PRIVATE_BUDGET_KEY,JSON.stringify(state.budget));}
   for(const[key,g]of deathRows){if(key!==PRIVATE_DEATH_PREFIX+g?.id)throw Error('private-death-key-invalid');state.deaths.push(structuredClone(g));encoded.set(key,JSON.stringify(g));}
   validate(state,this.owner);
-  // Explicit local v1 migration: only positive-HP actors existed in that schema.
-  if(state.meta.v===1){state.meta.v=2;for(const row of state.actors)if(row){row.v=2;row.death=null;}}
+  // v1 had only living actors; v2 added pending death proofs. Never infer settlement.
+  if(state.meta.v<3){state.meta.v=3;for(const row of state.actors)if(row){row.v=3;row.death=row.death?{...row.death,settled:null}:null;}}
   this.cached=state;this.encoded=encoded;return state;
  }
  async save(state){
   validate(state,this.owner);const rows=new Map([[this.prefix+'meta',state.meta]]);
   state.actors.forEach((row,i)=>{if(row)rows.set(this.prefix+'actor:'+i,row);});
+  for(const related of this.related||[]){
+   related.budget=state.budget;related.deaths=state.deaths;validate(related,related.meta.owner);
+   const prefix=`pve:v2:zone:${related.meta.owner.zone}:`;rows.set(prefix+'meta',related.meta);
+   related.actors.forEach((row,i)=>{if(row)rows.set(prefix+'actor:'+i,row);});
+  }
   rows.set(PRIVATE_BUDGET_KEY,state.budget);for(const g of state.deaths)rows.set(PRIVATE_DEATH_PREFIX+g.id,g);
   const encoded=new Map(),changes=[];
   for(const[key,value]of rows){const text=JSON.stringify(value);if(new TextEncoder().encode(text).length>96*1024)throw Error('private-storage-row-too-large');encoded.set(key,text);if(this.encoded.get(key)!==text)changes.push([key,value]);}
@@ -98,12 +106,30 @@ export class PrivateFarmStore{
  work(action,{write=true}={}){
   const pending=(queues.get(this.storage)||Promise.resolve()).then(async()=>{
    try{const next=structuredClone(await this.load()),result=await action(next);if(write)await this.save(next);return result;}
-   finally{this.cached=null;this.encoded=null;}
+   finally{this.cached=null;this.encoded=null;this.related=null;}
   });queues.set(this.storage,pending.catch(()=>{}));return pending;
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(){return this.work(state=>view(state),{write:false});}
  enter(){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);});}
+ publish(db){return this.work(async state=>{
+  // Raw loaders run under the existing character queue: never enqueue nested work.
+  const zones=new Map([[this.owner.zone,state]]);this.related=[];
+  for(const zone of new Set(state.deaths.map(g=>g.owner.zone))){
+   if(zones.has(zone))continue;
+   const store=new PrivateFarmStore(this.storage,{...this.owner,zone}),related=await store.load();
+   zones.set(zone,related);this.related.push(related);
+   for(const[key,value]of store.encoded)this.encoded.set(key,value);
+  }
+  const settlements=await publishPrivateDeaths(db,state.deaths),ack=new Map(settlements.map(s=>[s.id,s.status]));
+  for(const g of state.deaths){
+   const status=ack.get(g.id);if(!status)continue;
+   const row=zones.get(g.owner.zone).actors[g.victim.actorSlot];
+   if(row.spawn.generation===g.victim.generation)row.death.settled=status;
+  }
+  state.deaths=state.deaths.filter(g=>!ack.has(g.id));state.budget.pending=state.budget.pending.filter(id=>!ack.has(id));
+  return settlements;
+ });}
  command(packet,authority){
   const copy=structuredClone(packet),trusted=authority===undefined?undefined:structuredClone(authority);
   return this.work(async state=>{
@@ -119,7 +145,7 @@ export class PrivateFarmStore{
    for(const id of commands.retire){const row=state.actors.find(a=>a?.spawn.id===id);if(row&&row.hp>0&&!row.spawn.ta)row.present=false;}
    for(const r of commands.spawn){
     let row=state.actors[r.i];if(row?.present)continue;
-    if(!row||row.hp===0){const generation=state.meta.generations[r.i]+1,spawn=createPrivateSpawn(this.owner,this.owner.zone,r.i,generation,this.random);row={v:2,i:r.i,spawn,hp:spawn.hpMax,x:r.x,y:r.y,present:true,death:null};state.meta.generations[r.i]=generation;state.actors[r.i]=row;}
+    if(!row||row.hp===0){const generation=state.meta.generations[r.i]+1,spawn=createPrivateSpawn(this.owner,this.owner.zone,r.i,generation,this.random);row={v:3,i:r.i,spawn,hp:spawn.hpMax,x:r.x,y:r.y,present:true,death:null};state.meta.generations[r.i]=generation;state.actors[r.i]=row;}
     else{row.x=r.x;row.y=r.y;row.present=true;}
    }
    const lethal=[];
@@ -133,7 +159,7 @@ export class PrivateFarmStore{
    for(const row of lethal){
     const grant=makePrivateDeath(this.owner,row,combat,this.lootSeed());
     state.deaths.push(grant);state.budget.pending.push(grant.id);row.present=false;
-    row.death={id:grant.id,victim:row.spawn.id,generation:row.spawn.generation,at:grant.at};
+    row.death={id:grant.id,victim:row.spawn.id,generation:row.spawn.generation,at:grant.at,settled:null};
    }
    stream.ack=copy.seq;stream.hash=digest;return view(state);
   });

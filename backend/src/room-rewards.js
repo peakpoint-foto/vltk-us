@@ -4,6 +4,8 @@ import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
 import {TIEU_KY_NHI_REWARD,validRoomRewardExp,applyQuestRoomReward} from './quest-room-reward.js';
 import {flushQcLoot} from './qc-loot-receipts.js';
 import {QC_LOOT} from './qc-loot.js';
+import {PRIVATE_DEATH_KIND} from './private-farm-combat.js';
+import {preparePrivateDeathClaim} from './private-farm-claim.js';
 import {pruneClaimGround,prepareQcLootClaim} from './qc-loot-claim.js';
 import {groundDB} from './dat-ben.js';
 import {GH} from './gioihan.js';
@@ -97,11 +99,11 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   outer:while(page.results.length){
     for(const grant of page.results){
       cursor=grant.id;scanned++;
-      const payload=JSON.parse(grant.payload),key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,loot=key===QC_LOOT.kind;
+      const payload=JSON.parse(grant.payload),key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,privateDeath=key===PRIVATE_DEATH_KIND,loot=key===QC_LOOT.kind||privateDeath;
       if(!validRoomRewardExp({kind:key,zone:grant.zone,kn:grant.exp}))throw Error(quest?'invalid-room-quest-reward':'invalid-room-reward-value');
       let tin=payload.tin||[],lootResult;
       if(loot){
-        lootResult=prepareQcLootClaim(hero,grant,payload,now,{uid,slot,characterId:row.id});
+        lootResult=(privateDeath?preparePrivateDeathClaim:prepareQcLootClaim)(hero,grant,payload,now,{uid,slot,characterId:row.id});
         if(!lootResult){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
         if(lootResult.ground.length&&!groundReady){await groundDB(env);groundReady=true;}
         for(const item of lootResult.ground)commands.push(raw.prepare('INSERT INTO ground_items(id,zone,item,expires) VALUES(?,?,?,?)').bind(item.g,item.z,JSON.stringify(item),now+GH.pve.datPhut*60000));
@@ -111,7 +113,7 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
       commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));claimed++;
       if(tin!==null){
         const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;
-        if(loot){result.items=(result.items||0)+lootResult.ground.length;result.money=(result.money||0)+lootResult.money;result.tin=[`Quái chung: rơi ${result.items} vật phẩm, nhận ${result.money} lượng.`];}
+        if(loot){result.items=(result.items||0)+lootResult.ground.length;result.money=(result.money||0)+lootResult.money;result.tin=[privateDeath?`Bãi riêng: nhận ${result.kn} EXP, rơi ${result.items} vật phẩm và ${result.money} lượng.`:`Quái chung: rơi ${result.items} vật phẩm, nhận ${result.money} lượng.`];}
         else{result.tin.push(...tin);result.events.push({...payload,tin,kn:grant.exp});}
       }
       if(scanned>=ROOM_CLAIM_LIMITS.scan||claimed>=ROOM_CLAIM_LIMITS.claims)break outer;

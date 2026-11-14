@@ -366,7 +366,7 @@ export async function nhip(c) {
               pickupResult.mat.push(g); nhatLa++; continue;
             }
             let ownedRecord;
-            if(g.startsWith('qc:')||d.groundOwner){
+            if(g.startsWith('qc:')||g.startsWith('pve:')||d.groundOwner){
               const registry=await groundDB(env);
               ownedRecord=groundClaims.some(it=>it.id===g)?null:await registry.prepare('SELECT id,item FROM ground_items WHERE id=? AND zone=? AND expires>?').bind(g,baiNay,Date.now()).first();
               if(!ownedRecord||ownedRecord.item!==JSON.stringify(d)||!ownsQcGround(d,g,nd.id,slot,row.id)){pickupResult.day.push(g);continue;}
@@ -503,10 +503,11 @@ export async function nhip(c) {
     const j = structuredClone(roomReply);
     // quái chung / Săn Nhím: EXP do MÁY CHỦ cộng (client chỉ hiện tin) — kẹp 5.000/nhịp
     // Transient room responses are display data, never an authority to credit.
-    delete j.qcKq;delete j.qcLoot;delete j.snThuong;delete j.mcvKq;
+    delete j.pveKq;delete j.qcKq;delete j.qcLoot;delete j.snThuong;delete j.mcvKq;
     const claimed=await claimRoomRewards(env,nd.id,slotNhip,mutation);
     if(claimed) {
       const h=claimed.hero;tui={exp:h.exp,lvl:h.lvl,gold:h.gold,bag:h.bag,...(h.taskPc?{taskPc:h.taskPc}:{}),...(h.npcStates?npcStateView(h):{})};
+      if(claimed.output.pveDeath)j.pveKq=claimed.output.pveDeath;
       if(claimed.output.qcKq) j.qcKq=claimed.output.qcKq;
       if(claimed.output.qcLoot){const loot=claimed.output.qcLoot,exp=j.qcKq||{kn:0,tin:[]};j.qcKq={...exp,tin:[...exp.tin,...loot.tin]};}
       if(claimed.ground?.length)datGui=[...(datGui||[]),...claimed.ground.filter(d=>d.z===zone)];
