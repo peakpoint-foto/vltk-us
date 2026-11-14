@@ -1,4 +1,4 @@
-# C2 — cache HTML và SEO
+# C2a — cache HTML; SEO còn nghiệm thu tiếp
 
 Thực thi tiếp C2 đã duyệt trong thiết kế/kế hoạch14/11. Cache API chỉ giữ HTML guest60 giây cho wiki tĩnh, danh sách và bài công khai không có query. Cookie hoặc Authorization luôn bỏ qua; tài khoản/CMS/preview/search/lịch/trang chủ động không được giữ chung. Browser vẫn nhận no-store; phản hồi có tài khoản nhận private,no-store. Bản lưu nội bộ có TTL public60 giây.
 
@@ -21,3 +21,11 @@ Runtime22d748a (GREEN68a4634 và sửa revalidation), staging versiond49ce415-72
 Chạy lại7 nhóm browser sau bản sửa đạt, fixtureCleanup=true, không pageerror. Native fetch5 lượt gồm MISS/HIT,304 khi bypass shared cache, Cookie private/no-store và query bypass đạt.21 smoke ở bản68a4634 trước sửa revalidation cũng đạt; cần smoke production trên bản cuối. Hai lượt browser tạo tổng4 bài fixture, tất cả đã hidden; staging19users/3characters/74posts/1published. Ba tài khoản QA khớp prefix được kiểm đều admin0/editor0/locked. Không tạo tài khoản/nhân vật mới.
 
 Có backup production mới. Cờ cache có thể tắt bằng PORTAL_HTML_CACHE_ENABLED=0; rollback Worker về securityc72968c6 không đổi schema/revision CMS. Production chưa deploy cache tại checkpoint này. SEO crawl/canonical và số đo field vẫn chưa nghiệm thu, thuộc phần tiếp theo của C2/F.
+
+## Production đã triển khai
+
+Production `bc30e1bc-e9f9-42b0-8e41-1191059d9ac5`,100% traffic; staging `d49ce415-721e-4b5d-b9db-392d690ceb9c`. Runtime22d748a; checkpoint nghiệm thu staging b9a36ff. Đã đối chiếu phiên bản active sau deploy ở cả hai môi trường.
+
+Native fetch production5 lượt đạt: MISS/HIT,304 không body khi revalidate, Cookie private/no-store và query bypass. Smoke21 mục đạt trên bản cuối, gồm route/auth/private paths, JSON ETag/sitemap/play và hash main/net/logout-helper/CMS so với artifact. Không ghi bài hoặc tài khoản QA mới trên production trong phase này.
+
+Production vẫn8 users/4 characters/24 posts/18 published, cả8 revision cẩm nang giữ draft; tài khoản vận hành admin0/editor0/locked. Schema không đổi. C2a cache đã hoàn tất trong phạm vi nêu trên. C2b crawl sitemap/canonical/liên kết, mở rộng dữ liệu wiki, adapter game dùng chung, accessibility và đo hiệu năng còn tiếp tục. Không coi phần cache này là hoàn tất mục tiêu portal/wiki tổng thể.
