@@ -322,3 +322,8 @@ Từ workspace: `node --import "./WEB VERSION/backend/test/register.mjs" "./WEB 
 Từ backend/test: `node --import ./register.mjs durable-ground.mjs` và `node --import ./register.mjs chuanhoa.mjs`.
 
 `source-before.csv` lưu SHA256 nguồn trước sửa. Chưa chứng minh sẵn sàng online toàn diện; không đánh dấu mục tiêu hoàn tất.
+
+
+## E63: Fuyuan replacement-character identity repair
+
+Confirmed same-version slot replacement overwrites replacement assets and different-version retry applies old exchange to new CID. RED98ec0a3 4PASS2FAIL; GREEN44d4fb799ad3dbca816650cb43d9a4666150361a uses request CIDpin and atomic CID+CAS writer. Strict6,existingendpoint9,real localD1 5,online/login14:34checksPASS; independentreview approved. Handoff PHASE-E63-FUYUAN-IDENTITY.md and E63-REPORT.png include exact dependencies, integration order and rollback. No schema/flag/balance change, no sharedstaging deployment, no edge claim. E09 remains OPEN.
