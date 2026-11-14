@@ -1,0 +1,27 @@
+{
+  "environment": "production",
+  "backupSha256": "c03ca672c3cd68d534753ac188778268e2e554c1fe8e290431be1929a6a43175",
+  "restored": true,
+  "migration": "portal/migrations/0014_cms_revisions.sql",
+  "tables": {
+    "portal_posts": {
+      "rows": 18,
+      "unchanged": true
+    },
+    "users": {
+      "rows": 7,
+      "unchanged": true
+    },
+    "characters": {
+      "rows": 4,
+      "unchanged": true
+    }
+  },
+  "cmsTables": [
+    "portal_post_entities",
+    "portal_post_revisions",
+    "portal_post_state",
+    "portal_roles"
+  ],
+  "reopenedAndIntegrityVerified": true
+}

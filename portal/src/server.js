@@ -6,6 +6,8 @@ import {cmsEnabled,contentRole,requireContent} from './cms-policy.js';
 import {cmsApi} from './cms-api.js';
 import {readEditable} from './cms-revisions.js';
 import {cmsPage,revisionPreview,cmsOperationsPage} from './cms-view.js';
+import {inspectRaster,readImageForm} from './image-upload.js';
+import {listPostPage} from './cms-list.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
 const methodWrites = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -44,12 +46,6 @@ function validatePost(body) {
   return post;
 }
 
-function imageKind(bytes) {
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { type: 'image/png', ext: 'png' };
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { type: 'image/jpeg', ext: 'jpg' };
-  if (bytes.length > 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return { type: 'image/webp', ext: 'webp' };
-  return null;
-}
 
 function postImage(post, origin) {
   const custom = safeUrl(post.og_image || '') || safeUrl(post.image || '');
@@ -148,8 +144,8 @@ export async function portal(request, env, ctx) {
       if (!user) return redirect('/dang-nhap/');
       if(cmsEnabled(env)&&path==='/admin/'){
         const role=await requireContent(env,user);
-        const posts=await env.DB.prepare(`SELECT p.id,COALESCE(json_extract(r.snapshot,'$.title'),p.title) AS title,p.status,COALESCE(s.revision,0) AS revision FROM portal_posts p LEFT JOIN portal_post_state s ON s.post_id=p.id LEFT JOIN portal_post_revisions r ON r.post_id=p.id AND r.revision=s.revision ORDER BY p.updated_at DESC,p.id DESC LIMIT 200`).all();
-        return render('Biên tập nội dung',cmsPage(posts.results,role),200,'',{noindex:true});
+        const page=await listPostPage(env,{page:Number(url.searchParams.get('page')??1),q:url.searchParams.get('q')||''});
+        return render('Biên tập nội dung',cmsPage(page.items,role,page),200,'',{noindex:true});
       }
       if (!user.admin) return render('Không có quyền', '<section class="page"><h1>Bạn chưa có quyền quản trị.</h1><a href="/">Về trang chủ</a></section>',403);
       if(cmsEnabled(env)&&path==='/admin/operations/'){
@@ -252,13 +248,13 @@ async function api(request, env, url, user) {
   if (!user.admin&&!editorUpload) return loi(403,'Bạn chưa có quyền quản trị');
   if (path === '/api/portal/admin/upload' && request.method === 'POST') {
     if (!env.MEDIA) return loi(503, 'Kho ảnh chưa được cấu hình');
-    const form = await request.formData().catch(() => null);
+    const form = await readImageForm(request);
     const file = form?.get('file');
     if (!file || typeof file === 'string') return loi(400, 'Thiếu tệp ảnh');
     if (file.size > 8 * 1024 * 1024) return loi(413, 'Ảnh tối đa 8 MB');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const kind = imageKind(bytes);
-    if (!kind) return loi(415, 'Chỉ nhận ảnh WebP, PNG hoặc JPEG');
+    const kind = inspectRaster(bytes);
+    if (!kind) return loi(415, 'Chỉ nhận ảnh tĩnh WebP, PNG hoặc JPEG hợp lệ, tối đa 4096 px mỗi chiều và 16 triệu điểm ảnh');
     const key = `posts/${new Date().toISOString().slice(0,7)}/${crypto.randomUUID().replace(/-/g,'').slice(0,16)}.${kind.ext}`;
     await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: kind.type, cacheControl: 'public, max-age=31536000, immutable' } });
     await audit(env, user, 'media.uploaded', key);

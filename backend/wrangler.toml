@@ -35,9 +35,9 @@ new_sqlite_classes = ["Phong"]
 crons = ["*/10 * * * *"]
 
 [vars]
-PORTAL_CMS_V2_ENABLED = "0"
-PORTAL_V2_ENABLED = "0"
-PORTAL_WIKI_ENABLED = "0"
+PORTAL_CMS_V2_ENABLED = "1"
+PORTAL_V2_ENABLED = "1"
+PORTAL_WIKI_ENABLED = "1"
 PORTAL_WIKI_SHARED_CLIENT_ENABLED = "0"
 SESSION_TTL = "604800"
 ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates

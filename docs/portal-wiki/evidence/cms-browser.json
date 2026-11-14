@@ -11,5 +11,10 @@
   "newFormPreserved": true,
   "typingWhileSavingPreserved": true,
   "typingDuringRefreshPreserved": true,
-  "mobileDesktop": true
+  "imageUpload": true,
+  "postPaginationPreservesForm": true,
+  "historyPaginationPreservesCAS": true,
+  "postSearch": true,
+  "mobileDesktop": true,
+  "origin": "http://127.0.0.1:8793"
 }

@@ -1,5 +1,6 @@
 import {requireContent,canPublish} from './cms-policy.js';
-import {readEditable,listRevisions,saveRevision,restoreRevision,setEditorRole} from './cms-revisions.js';
+import {readEditable,saveRevision,restoreRevision,setEditorRole} from './cms-revisions.js';
+import {listPostPage,listRevisionPage} from './cms-list.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 const error=(status,message)=>Object.assign(new Error(message),{status});
 export async function cmsApi(request,env,url,user,{readBody,validatePost}) {
@@ -7,8 +8,13 @@ export async function cmsApi(request,env,url,user,{readBody,validatePost}) {
   if(!['posts','revisions','restore','hide','roles'].includes(name))return null;
   if(!user)throw error(401,'Chưa đăng nhập');
   await requireContent(env,user);
-  if(name==='posts'&&request.method==='GET')return json({data:await readEditable(env,Number(url.searchParams.get('id')))});
-  if(name==='revisions'&&request.method==='GET')return json({data:await listRevisions(env,Number(url.searchParams.get('id')))});
+  if(name==='posts'&&request.method==='GET'){
+    if(url.searchParams.has('id'))return json({data:await readEditable(env,Number(url.searchParams.get('id')))});
+    const result=await listPostPage(env,{page:Number(url.searchParams.get('page')??1),q:url.searchParams.get('q')||''});return json({data:result.items,pagination:result.pagination,q:result.q});
+  }
+  if(name==='revisions'&&request.method==='GET'){
+    const result=await listRevisionPage(env,Number(url.searchParams.get('id')),{page:Number(url.searchParams.get('page')??1)});return json({data:result.items,pagination:result.pagination});
+  }
   if(request.method!=='POST')return json({loi:'Phương thức chưa hỗ trợ'},405);
   const body=await readBody(request);
   if(name==='roles'){

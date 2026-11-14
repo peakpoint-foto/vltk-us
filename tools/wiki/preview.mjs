@@ -29,7 +29,9 @@ const DB={prepare:statement,batch:queries=>{
   batchQueue=task.catch(()=>{}); // release the queue; the caller still receives the rejected task
   return task;
 }};
-const env={PORTAL_CMS_V2_ENABLED:'1',PORTAL_V2_ENABLED:'1',PORTAL_WIKI_ENABLED:'1',PORTAL_WIKI_SHARED_CLIENT_ENABLED:'1',SESSION_KEY:'local-preview-only-not-production',DB,ASSETS:{fetch:async request=>{
+const images=new Map();
+const MEDIA={put:async(key,bytes,options)=>{images.set(key,{bytes,options});},get:async key=>{const image=images.get(key);return image?{body:image.bytes,httpEtag:'"preview"',writeHttpMetadata:headers=>headers.set('Content-Type',image.options.httpMetadata.contentType)}:null;}};
+const env={PORTAL_CMS_V2_ENABLED:'1',PORTAL_V2_ENABLED:'1',PORTAL_WIKI_ENABLED:'1',PORTAL_WIKI_SHARED_CLIENT_ENABLED:'1',SESSION_KEY:'local-preview-only-not-production',DB,MEDIA,ASSETS:{fetch:async request=>{
   const path=decodeURIComponent(new URL(request.url).pathname),file=resolve(root,'.'+path);
   if(!path.startsWith('/portal/public/')||relative(root,file).startsWith('..')||!existsSync(file))return new Response('Not found',{status:404});
   return new Response(readFileSync(file),{headers:{'Content-Type':types[extname(file)]||'application/octet-stream'}});

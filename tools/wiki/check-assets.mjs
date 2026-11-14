@@ -5,7 +5,7 @@ import {referenceHome} from '../../portal/src/reference-view.js';
 import {portalHome} from '../../portal/src/home-view.js';
 import {CMS_JS_V} from '../../portal/src/asset-version.js';
 import {DEFAULTS,shell} from '../../portal/src/view.js';
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+const root=resolve(process.env.PORTAL_ASSET_ROOT||resolve(dirname(fileURLToPath(import.meta.url)),'../..'));
 const mimeTypes={png:['image/png'],webp:['image/webp'],jpg:['image/jpeg'],svg:['image/svg+xml'],css:['text/css'],js:['text/javascript','application/javascript'],woff2:['font/woff2','application/font-woff2'],ttf:['font/ttf','application/x-font-ttf'],webmanifest:['application/manifest+json','application/json']};
 export function collectAssets(html,css) {
   const found=new Set();

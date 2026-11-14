@@ -32,3 +32,12 @@ Thiết kế và kế hoạch ngày 14/11/2026 đã được người dùng duy�
 ## Bước tiếp theo
 
 Tiếp tục mở rộng dữ liệu, hoàn thiện CMS/upload/phân trang và cache; chuẩn bị bản sao/staging để nghiệm thu migration/asset/rollback trước phát hành. Preview tại `http://127.0.0.1:8793/`, `/wiki/`, `/admin/` dùng DB riêng trong bộ nhớ; tài khoản fixture chỉ có trong công cụ local. Mục tiêu đầy đủ vẫn còn các phần chưa hoàn tất ở trên.
+
+## Phase CMS/upload/phân trang — chuẩn bị phát hành
+
+- Chính sách được người dùng chỉ định: commit và deploy sau mỗi phase đã kiểm thử; staging trước production.
+- Upload giới hạn cả luồng multipart, định dạng ảnh tĩnh, kích thước và số điểm ảnh; trình duyệt tạo WebP bỏ metadata. Danh sách bài và lịch sử có phân trang, tìm kiếm không làm mất bản đang soạn.
+- Kiểm chứng mới: 53/53 test đạt; asset gate 72/72. Review độc lập đã xử lý các lỗi và không còn finding Critical/High trong phạm vi phase.
+- Backup remote staging/production đã phục hồi vào bản sao riêng, áp migration, đóng/mở lại và kiểm integrity; dữ liệu bài/tài khoản/nhân vật không đổi. Chưa áp migration remote tại checkpoint này.
+- Gói phát hành tách riêng, giữ bản game đang chạy: 181 tệp nguồn khớp production, giữ Phong/PveWorld và cấu hình vận hành. Không phát hành các sửa đổi game đang làm song song.
+- Staging portal riêng sẽ được dùng để kiểm quyền, upload, nháp/xuất bản/phục hồi, xung đột và phân trang trước production. Khóa tài khoản QA sau kiểm thử.

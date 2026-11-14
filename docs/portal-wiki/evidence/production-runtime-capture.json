@@ -1,0 +1,17 @@
+{
+  "deployment": "4e896f60-1517-4857-b1b2-0d590e5fb3fa",
+  "version": "fcc564c5-7e68-4d29-8b67-6456c404a871",
+  "modules": [
+    {
+      "name": "index.js",
+      "bytes": 2813755,
+      "sha256": "d4acd70a8f44300eb0f1f0d66ed368048cfb7a714fa34adc764f84fb0054747e"
+    },
+    {
+      "name": "index.js.map",
+      "bytes": 4974393,
+      "sha256": "4b38d702f5c64af31ce397934d7c93f590a95f7e09418ba807aa3afcfb9672f4"
+    }
+  ],
+  "capturedAt": "2026-11-14T15:47:21.900Z"
+}
