@@ -6,6 +6,8 @@ Người dùng yêu cầu ưu tiên đủ NPC chức năng hỗ trợ người c
 
 Đã chuyển sang NPC dịch vụ Chu Tiên: Thợ rèn 387, Tạp hóa 215, Dược điếm 203. Sale nguồn 86/87/99, số hàng 18/33/22. RED 9303f4e; GREEN kiểm 73 lần mua đúng giá/hệ/độ bền/đúng vị trí và script Sale nguyên Lua. Danh mục mở rộng thành 193 hàng qua 7 Sale, có 43 định nghĩa món mới; đã lưu 27 icon tham chiếu. Browser dùng module thật mở 7 cửa hàng, đủ 193 ảnh và request mua; kiểm map8NPC có hình, các đường đi [18,12,16,14,9,15,2], 4 tile quanh khung hình, 3735 objects, không pageerror. Kiểm publisher và generator --kiem đạt, reviewer không có phát hiện cần sửa. Không mở rộng nhánh nhiệm vụ của các NPC mới.
 
+Phát hành staging từ 04dd816: version12aa6d03-ad7e-4f37-90d1-1b8d76983e4f, upload2asset. Dữ liệu NPC/cửa hàng remote khớp byte local, map100có8NPC và stock86/87đúng18/33hàng; /play200, ketThuc unauth401. Handoff có version/rollback và giới hạn kiểm. Đã trích lại106NPCregionLâmAn để tiếp tục ưu tiên dịch vụ: 3thợrènSale1,4dượcđiếmSale99,1và1tạphóaSale2. Goal tiếp tục theo ưu tiên mới, chưa cập nhật production.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026
