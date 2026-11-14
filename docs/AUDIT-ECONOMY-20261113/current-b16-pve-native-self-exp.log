@@ -1,0 +1,12 @@
+PASS native self EXP gate blocks nonpositive dead-state and peace-mode rewards
+PASS player level scaling retains source boundaries and the55to69level valley
+PASS partner level gate and native binary64 slope are modeled with explicit x87 profile
+PASS exact binary64 linear path handles zero subnormal overflow and rejects nonfinite constants
+PASS partner scaling starts from incoming EXP rather than the reduced player amount
+PASS skill120 and normal EXP enhancements use their different divide-first thresholds
+PASS enhance point draws are unsigned upper-exclusive and preserve source arithmetic
+PASS bot punishment bypasses enhance fields and RNG but keeps source minimum1
+PASS normal treatment consumes player draw then partner draw and time state changes only player
+PASS world flag bypasses time classifier and missing partner consumes no second RNG
+PASS invalid native integers ranges RNG or profiles cannot return a fabricated amount
+11 native self EXP checks passed; 0 failed

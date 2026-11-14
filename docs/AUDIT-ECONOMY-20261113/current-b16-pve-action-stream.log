@@ -1,0 +1,15 @@
+PASS server issuance is idempotent for one membership and persists across reload
+PASS lost ACK exact replay returns durable result without applying damage twice
+PASS parallel identical sequence applies once and altered intent conflicts
+PASS gaps, missing stream, client damage and malformed inputs cannot execute
+PASS reentry retires old stream; stale visit and same-visit foreign membership fail
+PASS CID/world/source mismatch cannot bind or consume a foreign stream
+PASS executor exception rolls actor mutation and ACK back together
+PASS failed or ambiguous commit reloads canonical stream before retry
+PASS bounded receipts retire old sequences without reopening them
+PASS invalid or oversized executor outcomes roll back mutation and keep sequence available
+PASS corrupted receipt or sequence fails closed without resetting stream
+PASS valid executor result cannot commit invalid actor HP or world identity
+PASS unknown, foreign generation or dead target is rejected before executor
+PASS exact replay remains readable after the admitted action reduces target HP to zero
+14 PvE action stream checks passed; 0 failed

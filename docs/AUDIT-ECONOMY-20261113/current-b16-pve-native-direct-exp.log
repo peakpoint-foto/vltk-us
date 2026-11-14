@@ -1,0 +1,9 @@
+PASS ordinary signed64 addition preserves input and requests native EXP sync
+PASS positive current EXP caps at next requirement while losses clamp to native debt limit
+PASS debt repayment retains native asymmetric upper path before LevelUp callback
+PASS word carries and values above safe Number range remain exact
+PASS level200 ignores positive rewards unless repaying negative EXP
+PASS zero delta still synchronizes or requests pending level-up instead of being skipped
+PASS native64 extrema and signed32 delta conversion retain exact source bits
+PASS lossy Numbers strings out-of-range integers and malformed state cannot update EXP
+8 native direct EXP checks passed; 0 failed
