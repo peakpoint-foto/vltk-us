@@ -140,3 +140,7 @@ Bước tiếp theo sau bàn giao: final nhận explicit patch/migration, kiểm
 ## 8. Bổ sung kiểm ghép sau bàn giao
 
 Đã kiểm đúng9patch trên bản sao commit final620eb97, không sửa worktree/index/branch final: tree `d2f4c4069a975ddd8e9f791b0f4909a50fcb7f2b`, Worker `aef54413e10bca31d0130a8c4507574b5c79317729be76f5c8bd3e48f08f2678`. 15focused +4native/QA exit0; gate QA và `/ws` của final còn hiệu lực. Chi tiết/ảnh bảng đo/log tại [KIEM-GHEP-GROUP2-TREN-FINAL-620EB97.md](KIEM-GHEP-GROUP2-TREN-FINAL-620EB97.md). Đây là composite export local chưa nhập nhánh final, chưa kiểm actualMain browser/edge/tải100; không thay thế ảnh gameplay nguồn hoặc quyền staging của final.
+
+## 9. Điểm dừng bàn giao và WIP mới
+
+Theo phương án chốt ngân sách đã duyệt, đã ngừng kiểm mới và lưu phần chuẩn bị browser composite riêng tại [WIP-BROWSER-COMPOSITE-20261114/README.md](WIP-BROWSER-COMPOSITE-20261114/README.md). Nhánh `codex/wip-tk-composite-browser-20261114`, commit **5c38a1973722ec28605a2091951990802156a2e2**, chỉ là driver test **chưa chạy/chưa GREEN**; không nhập vào deployment. Copy assets local đã bị dừng và export có marker không dùng nghiệm thu. Có patch/fullfile/hash/nextstep để tiếp tục trên cloud hoặc phiên sau. Không có deploy hay ảnh browser mới; goal chưa complete, tạm dừng sau hand-off.

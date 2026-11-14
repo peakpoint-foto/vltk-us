@@ -1,0 +1,12 @@
+{
+  "status": "WIP_NOT_GREEN_NOT_TESTED",
+  "branch": "codex/wip-tk-composite-browser-20261114",
+  "commit": "5c38a1973722ec28605a2091951990802156a2e2",
+  "base": "882202c9a540d38d6169603439df1957b85682ca",
+  "tree": "107b47de78f51627ca41c90fd67ead465feb2fd3",
+  "file": "backend/test/tk-pvp-browser.py",
+  "blob": "49de6a711d785fcbed14d2045e86506ca4baa5b3",
+  "fileSha256": "633615bc23de1aea9a8ed8d0be0085de446bea1849a806a6f5b279c135c184c7",
+  "activeIndexUnchanged": true,
+  "browserRunsForThisDelta": 0
+}

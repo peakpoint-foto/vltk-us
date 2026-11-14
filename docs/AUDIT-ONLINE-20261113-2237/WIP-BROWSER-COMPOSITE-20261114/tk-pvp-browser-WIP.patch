@@ -1,0 +1,49 @@
+diff --git a/backend/test/tk-pvp-browser.py b/backend/test/tk-pvp-browser.py
+index 23407c6..49de6a7 100644
+--- a/backend/test/tk-pvp-browser.py
++++ b/backend/test/tk-pvp-browser.py
+@@ -9,10 +9,14 @@ from browser_saved_state import wait_saved_state
+ 
+ parser = argparse.ArgumentParser()
+ parser.add_argument('url')
++parser.add_argument('--mobile', action='store_true', help='Chromium touch/mobile emulation at 390x844; not a physical phone')
++parser.add_argument('--output', type=Path)
++parser.add_argument('--expected-sources', type=Path, help='Assert exact served game source hashes from a pinned tree')
+ args = parser.parse_args()
+-output = Path(__file__).resolve().parents[3] / '.audit-release/tmp'
++output = args.output.resolve() if args.output else Path(__file__).resolve().parents[3] / '.audit-release/tmp'
+ output.mkdir(parents=True, exist_ok=True)
+ errors, lost = [], []
++viewport = {'width':390, 'height':844} if args.mobile else {'width':1366, 'height':900}
+ 
+ 
+ def saved(page):
+@@ -44,7 +48,7 @@ def enter(page, login=False):
+ with sync_playwright() as playwright:
+     browser = playwright.chromium.launch(headless=True)
+     try:
+-        page = browser.new_page(viewport={'width':1366, 'height':900})
++        page = browser.new_page(viewport=viewport,is_mobile=args.mobile,has_touch=args.mobile)
+         page.add_init_script("""(()=>{window.__auditWS=[];const Native=window.WebSocket;window.WebSocket=class extends Native{constructor(...args){super(...args);this.addEventListener('open',()=>window.__auditWS.push({type:'open',url:this.url}));this.addEventListener('close',event=>window.__auditWS.push({type:'close',code:event.code,reason:event.reason}));}};})()""")
+         page.on('pageerror', lambda error: errors.append(str(error)))
+         page.goto(args.url + 'play/?test=1', wait_until='domcontentloaded')
+@@ -134,9 +138,17 @@ with sync_playwright() as playwright:
+         sockets = first_sockets + page.evaluate('() => window.__auditWS')
+         assert not any(event.get('code') in (1008,1011) for event in sockets), sockets
+         sources = {name:hashlib.sha256(page.request.get(args.url+'src/game/'+name).body()).hexdigest() for name in ('main.js','tongkim.js','tkbot.js','tk-attack.js','canonical-health.js')}
+-        report = {'phase':'TK durable PvP base-hit / real Main victim', 'before':before, 'normal':normal, 'normal_sent':normal_sent, 'stale':stale, 'lethal_sent':lethal_sent, 'dead':dead, 'replay_dead':replay_dead, 'replay_dead_ack':replay_dead_ack, 'lost':lost, 'committed':committed, 'final':final, 'replay_alive':replay_alive, 'replay_alive_ack':replay_alive_ack, 'actual':actual, 'sources':sources, 'sockets':sockets, 'errors':errors}
++        if args.expected_sources:
++            expected_sources = json.loads(args.expected_sources.read_text(encoding='utf-8-sig'))
++            assert sources == expected_sources, (sources,expected_sources)
++        layout = page.evaluate('() => {const r=document.querySelector("#cv").getBoundingClientRect();return {innerWidth,innerHeight,touch:navigator.maxTouchPoints,canvas:{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom},scrollWidth:document.documentElement.scrollWidth};}')
++        assert layout['innerWidth'] == viewport['width']
++        assert layout['canvas']['width'] > 0 and layout['canvas']['height'] > 0
++        assert layout['canvas']['x'] >= -1 and layout['canvas']['y'] >= -1
++        assert layout['canvas']['right'] <= viewport['width']+1 and layout['canvas']['bottom'] <= viewport['height']+1
++        report = {'phase':'TK durable PvP base-hit / real Main victim', 'browserMode':'Chromium mobile emulation' if args.mobile else 'Chromium desktop', 'viewport':viewport, 'layout':layout, 'before':before, 'normal':normal, 'normal_sent':normal_sent, 'stale':stale, 'lethal_sent':lethal_sent, 'dead':dead, 'replay_dead':replay_dead, 'replay_dead_ack':replay_dead_ack, 'lost':lost, 'committed':committed, 'final':final, 'replay_alive':replay_alive, 'replay_alive_ack':replay_alive_ack, 'actual':actual, 'sources':sources, 'sockets':sockets, 'errors':errors}
+         (output/'tk-pvp-browser.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+         page.screenshot(path=str(output/'tk-pvp-revived.png'))
+-        print(json.dumps({'result':'PASS actual Main PvP hit, death, readonly replay, signed revive lost ACK/reload', 'sources':sources}),flush=True)
++        print(json.dumps({'result':'PASS actual Main PvP hit, death, readonly replay, signed revive lost ACK/reload', 'browserMode':report['browserMode'], 'viewport':viewport, 'sources':sources}),flush=True)
+     finally:
+         browser.close()

@@ -1,0 +1,14 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : Saturday, November 14, 2026 11:52:07 PM
+   Source : E:\ALL JX\NEWEST\WEB VERSION\assets\
+     Dest : E:\ALL JX\NEWEST\.audit-release\tk-integration-620eb97-d2f4c406\assets\
+
+    Files : *.*
+	    
+  Options : *.* /NDL /NFL /S /E /DCOPY:DA /COPY:DAT /NP /XO /XN /XC /R:0 /W:0 
+
+------------------------------------------------------------------------------
