@@ -24,4 +24,10 @@ try{
     assert.deepEqual(migrated.prepare("SELECT name,sql FROM sqlite_master WHERE name IN ('phong_hoa','vuot_ai','phong_hoa_daily','vuot_ai_daily') ORDER BY name").all(),before);
   }finally{migrated.close();}
   console.log('PASS fresh declarations and additive migration have identical PH/VA definitions');
+  db.exec('DROP INDEX phong_hoa_daily');
+  db.exec("INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi) VALUES(1,0,'2026-11-14',90,1000000)");
+  assert.throws(()=>db.exec(read('../staging-migrations/0017_phong_hoa_vuot_ai.sql')),/UNIQUE/);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM phong_hoa').get().n,2);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM vuot_ai').get().n,2);
+  console.log('PASS duplicate legacy PH rows stop migration without silently deleting history');
 }finally{db.close();}

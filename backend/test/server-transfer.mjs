@@ -15,11 +15,6 @@ import VA from '../src/vuot-ai.json';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 const env={DB,TEST_MODE:'1',PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
 await damBaoBang(env);
-// These two activity tables are absent from the repository's declared schema.
-// Explicit fixture DDL exercises the handlers; it is not schema healing or
-// evidence that a clean deployment supports PH/VA. Track that gate separately.
-DB.raw.exec(`CREATE TABLE phong_hoa(id INTEGER PRIMARY KEY,user_id INTEGER,slot INTEGER,ngay TEXT,cap INTEGER,phi INTEGER,ket INTEGER,diem INTEGER,vao_luc TEXT,ra_luc TEXT);
-CREATE TABLE vuot_ai(id INTEGER PRIMARY KEY,user_id INTEGER,slot INTEGER,cap INTEGER,bai INTEGER,ket INTEGER,kn INTEGER,ngay TEXT,luc TEXT);`);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'transfer','fixture','fixture')");
 DB.raw.exec('INSERT INTO tong_kim(user_id,slot,phe,diem) VALUES(1,0,0,0)');
 const clock=Date.now,now=1800000000000;Date.now=()=>now;

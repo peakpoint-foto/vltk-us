@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS giao_dich (
   luc       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Tr?ng thái Quái C?nh (mcv) b?n v?ng: DO có th? b? reset nên không gi? trong b? nh?
+-- Tr?ng thï¿½i Quï¿½i C?nh (mcv) b?n v?ng: DO cï¿½ th? b? reset nï¿½n khï¿½ng gi? trong b? nh?
 CREATE TABLE IF NOT EXISTS mcv (
   zone INTEGER PRIMARY KEY,
   data TEXT NOT NULL,
@@ -253,3 +253,33 @@ CREATE TABLE IF NOT EXISTS room_reward_retention_job(
  total_scanned INTEGER NOT NULL DEFAULT 0,total_deleted INTEGER NOT NULL DEFAULT 0,
  CHECK((cursor_at IS NULL AND cursor_id IS NULL) OR (cursor_at IS NOT NULL AND typeof(cursor_at)='integer' AND cursor_at>=0 AND cursor_id IS NOT NULL AND length(cursor_id) BETWEEN 1 AND 128))
 );
+
+-- Additive activity history. Never delete/recreate existing tables here.
+-- Inventory legacy columns and reconcile duplicate PH daily registrations first.
+CREATE TABLE IF NOT EXISTS phong_hoa (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2),
+  ngay TEXT NOT NULL,
+  cap INTEGER NOT NULL,
+  phi INTEGER NOT NULL DEFAULT 0,
+  ket INTEGER NOT NULL DEFAULT 0 CHECK(ket IN (0,1)),
+  diem INTEGER NOT NULL DEFAULT 0,
+  vao_luc TEXT NOT NULL DEFAULT (datetime('now')),
+  ra_luc TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS phong_hoa_daily ON phong_hoa(user_id,slot,ngay);
+CREATE INDEX IF NOT EXISTS phong_hoa_active ON phong_hoa(ngay,ket);
+
+CREATE TABLE IF NOT EXISTS vuot_ai (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2),
+  cap INTEGER NOT NULL,
+  bai INTEGER NOT NULL,
+  ket INTEGER NOT NULL CHECK(ket IN (0,1)),
+  kn INTEGER NOT NULL DEFAULT 0,
+  ngay TEXT NOT NULL,
+  luc TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS vuot_ai_daily ON vuot_ai(user_id,slot,ngay);

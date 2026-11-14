@@ -28,3 +28,5 @@ Luồng staging lấy helper cùng cả năm endpoint, không chỉ lấy một 
 Kiểm edge trên đúng version: vào Tống Kim từ bãi khác, gửi nhịp xa trước nhịp đúng điểm, vào lại cùng bãi, rồi kiểm vào/ra VD/Tẩy Tủy và các hoạt động đủ schema. Kiểm dữ liệu nhân vật sau commit, không chỉ nhìn tọa độ client. Nếu hoàn tác riêng F16, khôi phục năm call-site/helper cùng nhau và chạy lại kiểm; việc đó sẽ mở lại lỗi mốc cũ. Không hoàn tác toàn nhánh audit.
 
 Goal vẫn active, tải 100 vẫn failed theo F15. Tiếp tục schema hoạt động còn thiếu và hợp đồng chuyển bãi/cổng trước khi coi vị trí D1 là nguồn quyền đủ dùng cho tầm đánh.
+
+F17 tại KHAC-PHUC-SCHEMA-PH-VA.md bổ sung bảng/index phong_hoa/vuot_ai còn thiếu và bỏ DDL fixture F16. Schema 4, transfer 12, zone 9 và native PH/VA 4 đạt trên DB khai báo mới. Migration 0017 chỉ thêm, phải kiểm shape/index/duplicate legacy trước cutover; không tự xóa lịch sử. Chưa deploy hoặc đóng quyền hoàn thành/thưởng/chuyển bãi. Goal và các gate cuối tiếp tục mở.
