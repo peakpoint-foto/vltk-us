@@ -8,6 +8,8 @@ import {createPrivateSpawn} from '../src/private-spawn.js';
 import SOURCE from '../src/private-farm-source.json';
 import SAT from '../src/sat-thu.json';
 import PROFILES from '../src/quai-chung-config.json';
+import BAI from '../src/bai-cap.json';
+import {capQuaiNguon} from '../src/map-native-levels.js';
 async function harness(){
  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='',privateCalls=0;
  env.PHONG={idFromName:n=>n,get:id=>({fetch:async request=>{if(!id.startsWith('private-farm-v2:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));privateCalls++;if(!rooms.has(id)){const storage={rows:new Map(),async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});this.rows=next;}};rooms.set(id,new Phong({id,storage},env));}return rooms.get(id).fetch(request);}})};
@@ -43,6 +45,9 @@ const unknown=structuredClone(marked);unknown.srv.privateFarmV2={v:999};await h.
 await h.call('nv/1',{hero:{name:'OtherSlot',series:0,sex:'m'}});await h.call('nv/1',{hero:{name:'OtherSlot',series:0,sex:'m',srv:{privateFarmV2:1}}},'PUT');const other=JSON.parse((await h.db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=1').bind(h.uid).first()).data);assert.equal(other.srv?.privateFarmV2,undefined,'client cannot enroll another slot by saving srv');
 for(const [z,p]of overlaps){await h.save(marked);const r=await h.call('nhip',h.pulse(+z,PROFILES.zones[z].boss,PROFILES.zones[z].level,0,1));assert.equal((await h.read()).exp,0);assert.equal(r.j.nhipBo.privateFarm,1);}
 assert.ok(Object.values(SAT.boss).every(b=>!SOURCE.maps[b.bai]?.normal.some(([tpl])=>tpl===b.tpl)));
+// Verify every permitted nonpool native mapping, including fixed map-auto-level fallback.
+const separate=Object.entries(SOURCE.maps).filter(([z,p])=>!p.normal.some(([tpl])=>tpl===PROFILES.zones[z].boss));assert.equal(separate.length,17);
+for(const[z]of separate){const tpl=PROFILES.zones[z].boss,level=capQuaiNguon(+z,tpl,199,1)??BAI.bai[z]?.[1];assert.ok(Number.isInteger(level));await h.save(marked);await h.call('nhip',h.pulse(+z,tpl,level,0,1,false));const canonical=(await h.read()).exp;await h.save(marked);await h.call('nhip',h.pulse(+z,tpl,199,0,1,false));assert.equal((await h.read()).exp,canonical,'native boss level binding '+z+'/'+tpl);}
 // Enrollment write errors cannot issue a DO stream first.
 const failed=await harness();failed.env.PRIVATE_FARM_V2='1';await failed.db.prepare("CREATE TRIGGER enrollment_fail BEFORE UPDATE OF data ON characters WHEN json_extract(NEW.data,'$.srv.privateFarmV2')=1 BEGIN SELECT RAISE(ABORT,'test-enrollment-failed'); END").run();assert.equal((await failed.call('private-farm',{o:0,viec:'vao'})).status,503);assert.equal(failed.privateCalls(),0);assert.equal((await failed.read()).srv.privateFarmV2,undefined);
 // CID replacement between enrollment read/write must never issue a stream for the new hero.
