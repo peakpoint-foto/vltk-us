@@ -1,0 +1,49 @@
+test_guards_deterministic_checks_and_cleanup (__main__.NativeSecondaryExpTests.test_guards_deterministic_checks_and_cleanup) ... ERROR
+test_independent_lead_and_daily_skill_word_oracle (__main__.NativeSecondaryExpTests.test_independent_lead_and_daily_skill_word_oracle) ... ERROR
+test_pinned_parser_unsigned_layout_and_lead_catalog (__main__.NativeSecondaryExpTests.test_pinned_parser_unsigned_layout_and_lead_catalog) ... ERROR
+
+======================================================================
+ERROR: test_guards_deterministic_checks_and_cleanup (__main__.NativeSecondaryExpTests.test_guards_deterministic_checks_and_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 46, in test_guards_deterministic_checks_and_cleanup
+    audit = module()
+            ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_secondary_exp.py'
+
+======================================================================
+ERROR: test_independent_lead_and_daily_skill_word_oracle (__main__.NativeSecondaryExpTests.test_independent_lead_and_daily_skill_word_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 65, in test_independent_lead_and_daily_skill_word_oracle
+    module()
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_secondary_exp.py'
+
+======================================================================
+ERROR: test_pinned_parser_unsigned_layout_and_lead_catalog (__main__.NativeSecondaryExpTests.test_pinned_parser_unsigned_layout_and_lead_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 34, in test_pinned_parser_unsigned_layout_and_lead_catalog
+    evidence, catalog = module().extract(SERVER)
+                        ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-secondary-exp.py", line 18, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_secondary_exp.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=3)
