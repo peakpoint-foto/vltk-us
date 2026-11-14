@@ -7,9 +7,10 @@ assert.ok(start>0&&end>start);
 const fragment='(function(){'+code.slice(start,end)+'})()';
 const hero={locDo:0,bag:[]},pharmacy={script:'pharmacy'},general={script:'general'},w={npcs:[pharmacy,general]};
 const calls=[],walks=[];let resolve,walking=false;
+const scripts={pharmacy:{nodes:{yes:{acts:[['Sale',99,1]]}}},general:{nodes:{yes:{acts:[['Sale',38]]}}}};
 const context=vm.createContext({hero,world:w,w,thanh:{buoc:'di',t0:0},
  T:{ban:false,mua:[{on:true,k:'potion:1',n:2}],sua:{thanh:false},phu:{on:true,n:1},cat:{on:false},catDo:false},
- A:{nhat:{kieu:'none'}},P:{npcDlg:{scripts:{pharmacy:{nodes:{yes:{acts:[['Sale',99,1]]}}},general:{nodes:{yes:{acts:[['Sale',38]]}}}}},
+ A:{nhat:{kieu:'none'}},P:{npcDlg:{scripts}},
  ItemDB:{shops:{99:[{k:'potion:1'}],38:[{k:'townportal:1'}]}},performance:{now:()=>100},
  shopNpc:()=>pharmacy,chayToi:n=>{walks.push(n);return walking;},doItem:b=>{calls.push(JSON.parse(JSON.stringify(b)));return new Promise(r=>{resolve=r;});},
  freeCells:()=>50,hpPotions:()=>0,mpPotions:()=>0,potCount:()=>1,quickAdd:()=>{},ruongNpc:()=>null,nghiThanh:()=>{context.thanh.buoc='nghi';},giuLai:()=>false,
