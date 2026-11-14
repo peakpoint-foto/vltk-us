@@ -8,7 +8,7 @@
 
 **Files:** new `backend/src/datau-schema.js`; `api/datau.js` return/accept/cancel; `api/tulam.js` task creation (paid unlock unchanged); new strict+actualD1 fixture; phase evidence and image.
 
-- [ ] Reproduce failures/ignored marker and history, wrong-slot return/cancel, CID replacement, legacy owner hold, safe capacity/UID, competing claims, retry and fresh schema on SQLite and actualD1. Commit valid RED before source.
-- [ ] Implement schema/CID-bound creation and guarded atomic settlement. Serialize new manual/assistant assignment with character CAS and conditional quota/duplicate guards. Keep all configured milestone outputs and stable base draw under retries; preserve legacy data.
-- [ ] Review independently and run both runtimes plus related economy/assistant/inventory regressions. Reviewed GREEN code commit, full dependency/schema/order/rollback handoff and local image.
+- [x] Initial RED08c93f9cde75b5f22ce9849b3bcb61681cd23b95:2PASS17FAIL on each backend; additional working-candidate forged-input RED29PASS1FAIL checkpoint2b2bd7f60d580590d3a18e5dbc256a23b64a1680.
+- [x] Implement schema/CID-bound creation and guarded atomic settlement. Serialize manual/assistant assignment with character CAS and conditional quota/duplicate guards; validate catalog ID/type/current link/name. Keep all configured milestone outputs, reserve inventory and memoize base outcome through internal retries; preserve legacy rows.
+- [x] Final30strict+30actualD1+168related+12paidD1=240PASS; Worker bundle2859999bytes passed. Independent scoped review approved. GREENf99a7eb2e91574193f8ee129222f749f54ab3da1; PHASE-E71-DATAU-ATOMIC.md/E71-REPORT.png record dependencies/schema/order/rollback and open authority gates.
 - [ ] Continue authoritative native task acceptance/completion/consumption, full native reward model and legacy reconciliation. These are NOT closed by financial persistence; E09/full online goal stay active.
