@@ -10,7 +10,7 @@ await test('native entry gates suppress all reward mutations and operations',asy
  const {evaluateNativeSelfAward:evaluate}=await api();for(const change of [s=>{s.action=10;},s=>{s.action=21;},s=>{s.fightMode=0;},()=>{}]){const s=state();change(s);const before=structuredClone(s),got=await evaluate(s,s.action===0&&s.fightMode===1?0:20,30,TABLE,{});assert.equal(got.accepted,false);assert.deepEqual(got.state,before);}
 });
 await test('partner EXP uses raw incoming and owner level fallback rather than player adjusted amount',async()=>{
- const {evaluateNativeSelfAward:evaluate}=await api(),s=state();s.level=100;s.partnerPool[0].npc.level=100;s.partnerPool[0].currentExp=0;s.partnerPool[0].nextLevelExp=194495000;s.experience=0n;s.nextLevelExp=1000000n;const got=await evaluate(s,1000,89,TABLE,handlers());assert.equal(got.playerExp,1);assert.equal(got.partnerExp,873);assert.equal(got.state.partnerPool[0].currentExp,873);
+ const {evaluateNativeSelfAward:evaluate}=await api(),s=state();s.level=100;s.partnerPool[0].npc.level=100;s.partnerPool[0].currentExp=0;s.partnerPool[0].nextLevelExp=194495000;s.experience=0n;s.nextLevelExp=1000000n;const got=await evaluate(s,1000,89,TABLE,handlers());assert.equal(got.playerExp,1);assert.equal(got.partnerExp,873);assert.equal(got.state.partnerPool[0].currentExp,0); // Prepared873 is rejected by native partner level100 cap.
  const t=state();t.partnerPool[0].owner=null;t.partnerPool[0].npc.level=60;t.experience=0n;t.nextLevelExp=1000000n;const fallback=await evaluate(t,1000,60,TABLE,handlers());assert.equal(fallback.partnerExp,1000);
 });
 await test('skill callbacks change live level modifiers and partner selection before preparation',async()=>{
@@ -45,5 +45,8 @@ await test('final identity aliases pool membership and typed fields are preserve
 });
 await test('fixed handlers operation budget and final detachment apply to whole graph',async()=>{
  const {evaluateNativeSelfAward:evaluate}=await api(),s=state(),before=structuredClone(s);await assert.rejects(evaluate(s,20,30,TABLE,handlers(),{maxOperations:1}),/budget/i);assert.deepEqual(s,before);const h=handlers();let retained;h.skillTaskSync=e=>{retained=e.root;h.levelScript=()=>{throw Error('changed registry');};};const got=await evaluate(s,20,30,TABLE,h);retained.gold=0;retained.partnerPool[0].currentExp=999;assert.equal(got.state.gold,123);assert.equal(got.state.partnerPool[0].currentExp,0);
+});
+await test('last partner callback cannot publish malformed earlier skill or task native words',async()=>{
+ const {evaluateNativeSelfAward:evaluate}=await api();for(const change of [s=>{s.dailyExp=.5;},s=>{s.skills[1].experience=NaN;},s=>{s.lastDay=-1;},s=>{s.maximumLevels[709]=-1;},s=>{s.allSkillIncrease=.5;},s=>{s.skills.pop();}]){const s=state(),before=structuredClone(s);await assert.rejects(evaluate(s,20,30,TABLE,handlers(e=>{if(e.kind==='partnerInfo'&&e.subProtocol===19)change(e.root);})));assert.deepEqual(s,before);}
 });
 console.log(`${passed} native self award checks passed; ${failed} failed`);if(failed)process.exitCode=1;
