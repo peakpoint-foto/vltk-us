@@ -92,6 +92,15 @@ try{
   const shards=await call('/api/npc-kim-hoang',{viec:'phantach',u:goldUID,kieu:'manh'});assert.equal(shards.status,200,JSON.stringify(shards));hero=await read();assert.equal(count(hero,V.trangSuc.phanTach.manh),108);assert.equal(count(hero,'hk:5443'),0);valid(hero);passedCase('HTTP dismantle splits108 fragments into valid stacks and consumes exact input');
   hero=base();add(hero,'hk:5443');const concurrentUID=hero.bag[0].u;await write(hero);const dismantles=await Promise.all([call('/api/npc-kim-hoang',{viec:'phantach',u:concurrentUID,kieu:'tiendong'}),call('/api/npc-kim-hoang',{viec:'phantach',u:concurrentUID,kieu:'tiendong'})]);assert.deepEqual(dismantles.map(r=>r.status).sort(),[200,409]);hero=await read();assert.equal(hero.xu,100010);assert.equal(count(hero,'hk:5443'),0);passedCase('competing HTTP dismantles cannot sell the same gold item twice');
   hero=base();add(hero,'hk:5443');const upgradeUID=hero.bag[0].u;add(hero,V.trangSuc.nl.vd[0],2);await write(hero);const upgraded=await call('/api/npc-kim-hoang',{viec:'nang',u:upgradeUID});assert.equal(upgraded.status,200,JSON.stringify(upgraded));hero=await read();assert.equal(count(hero,V.trangSuc.nl.vd[0]),1);assert.equal(count(hero,'hk:5443'),0);assert.ok(hero.bag.find(b=>b.k==='hk:5444').d.length>0);valid(hero);passedCase('HTTP jewelry upgrade conserves native ingredients and rolled output attributes');
+  for(const kind of ['nang','ck','vs','phantach']){
+    hero=base();const ts=V.trangSuc,ring=ts.loai.find(row=>row.loai==='gioichi'),band=ts.loai.find(row=>row.loai==='chihoan');let action;
+    if(kind==='nang'){add(hero,'hk:'+ring.ck);add(hero,ts.nl.ck[0],2);add(hero,ts.nl.ck[1],6);action={viec:'nang',u:hero.bag[0].u};}
+    else if(kind==='ck'){add(hero,'hk:'+(band.vd+10));add(hero,'hk:'+(ring.vd+10));action={viec:'chetao',dich:'ck',loai:'gioichi',u1:hero.bag[0].u,u2:hero.bag[1].u};}
+    else if(kind==='vs'){add(hero,'hk:'+(ring.ck+10));add(hero,ts.nl.ck[0],11);add(hero,ts.nl.ck[1],6);add(hero,V.vat_k.banCo,2);action={viec:'chetao',dich:'vs',loai:'gioichi',u1:hero.bag[0].u};}
+    else{add(hero,'hk:5443');action={viec:'phantach',u:hero.bag[0].u,kieu:'manh'};}
+    hero.bag[0].n=2;await write(hero);assert.equal((await call('/api/npc-kim-hoang',action)).status,409,kind);assert.deepEqual(await read(),hero);
+  }
+  passedCase('HTTP Kim Hoang rejects non-unit equipment counts in upgrade both crafts and dismantle without asset loss');
   hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};fill(hero);await write(hero);const fullTask=await call('/api/sat-thu',{viec:'nhan'});assert.equal(fullTask.status,409,JSON.stringify(fullTask));assert.deepEqual(await read(),hero);passedCase('full-grid Sat Thu submission preserves task, activity and all assets');
   hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);const submissions=await Promise.all([call('/api/sat-thu',{viec:'nhan'}),call('/api/sat-thu',{viec:'nhan'})]);
   // Legacy nhan also accepts a new task if its first read follows completion.

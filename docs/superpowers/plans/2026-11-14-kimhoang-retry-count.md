@@ -1,0 +1,7 @@
+# E57 — Kim Hoang retry outcomes and non-unit equipment counts
+
+Baseline72077b5. Audit actual economic writers before returning to E09 dependencies. Current KimHoang imports capMonVang directly without E50 npc-vang retry RNG cache. Hypothesis: Càn Khôn upgrade/craft and Vô Song craft reroll attributes across unrelated CAS updates. Vô Danh early attributes can be fixed; use genuinely ranged CK/VS source rows in regression. Also selected gold equipment n!=1 is deleted as a whole node but only one recipe/reward is issued, risking loss of malformed legacy stacks; native gold inputs are individual items, reject non-unit counts preserving assets, as npc-vang already does.
+
+Reproduce with actual handler/schema/quote before edits; keep native thorensieunhan.lua recipe quantities/target IDs and do-vang catalog unchanged. Cache per-operation RNG draw sequence through requestMemo, inject into every capMonVang call so current hero/UID/grid remains fresh. Add exact selected count invariant before consumption/input pin. Preserve receipt/owner/CID/version and client protocol.
+
+RED/GREEN commits, strict cases for three stochastic branches, four count-rejection paths, current UID allocation and concurrent assets, exact recipe conservation, receipt replay/storage failure. Runtime authenticated checks, existing browser lost-ACK upgrade, independent review and handoff. Malformed historical stacks need separate reconciliation; do not silently mint/reconstruct attributes. No deploy; E09/overall goal stay open.

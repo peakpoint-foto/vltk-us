@@ -1,0 +1,128 @@
+FAIL nang retains exact first rolled attributes through CAS retry: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    d: [
+      [
+        'lifemax_yan_v',
+        230
+...
+        'skill_enhance',
++       30
+-       21
+      ]
+    ],
+    k: 'hk:5466'
+  }
+
+FAIL ck retains exact first rolled attributes through CAS retry: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    d: [
+      [
+        'indestructible_b',
+        1
+...
+        'skill_enhance',
++       30
+-       21
+      ]
+    ],
+    k: 'hk:5465'
+  }
+
+FAIL vs retains exact first rolled attributes through CAS retry: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    d: [
+      [
+        'skill_enhance',
++       50
+-       41
+      ],
+      [
+        'stuntimereduce_p',
++       115
+-       110
+      ],
+      [
+        'lifemax_v',
+        999
+      ],
+...
+        'lucky_v',
++       10
+-       6
+      ],
+      [
+        'add_boss_damage',
++       30
+-       20
+      ]
+    ],
+    k: 'hk:5476'
+  }
+
+FAIL nang rejects non-unit legacy gold stack without deleting units or materials: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL ck rejects non-unit legacy gold stack without deleting units or materials: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL vs rejects non-unit legacy gold stack without deleting units or materials: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL phantach rejects non-unit legacy gold stack without deleting units or materials: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL craft also rejects a non-unit second ingredient without consuming the first: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL retry preserves concurrent equipped items and allocates a fresh UID for cached rolls: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    d: [
+      [
+        'skill_enhance',
++       50
+-       41
+      ],
+      [
+        'stuntimereduce_p',
++       115
+-       110
+      ],
+      [
+        'lifemax_v',
+        999
+      ],
+...
+        'lucky_v',
++       10
+-       6
+      ],
+      [
+        'add_boss_damage',
++       30
+-       20
+      ]
+    ],
+    k: 'hk:5476'
+  }
+
+PASS committed upgrade replay never rolls again or consumes another set of materials
+PASS normal upgrade and crafts retain exact native quantities and one target item
+PASS save failure leaves input materials and currency intact for retry of the same operation
+3 KimHoang retry/count checks passed; 9 failed
