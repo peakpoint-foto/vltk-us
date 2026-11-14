@@ -1,0 +1,35 @@
+✔ runtime gate verifies untouched sources while allowing only declared overlays and media (26.5305ms)
+✔ runtime gate catches altered formulas, unexpected source/public/data entries and missing files (120.2034ms)
+✔ runtime gate normalizes only BOM/CRLF and does not hide changed UTF-8 bytes (22.2535ms)
+✔ untracked metadata requires exact public production proof and rejects stale or forged proofs (26.5599ms)
+✖ deployment config drift is rejected even when Worker source is unchanged (17.492ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.0379
+
+✖ failing tests:
+
+test at portal\test\runtime-tree.test.mjs:31:1
+✖ deployment config drift is rejected even when Worker source is unchanged (17.492ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/runtime-tree.test.mjs:33:10
+      at fixture (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/runtime-tree.test.mjs:10:52)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/runtime-tree.test.mjs:31:85)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Runtime differs/,
+    operator: 'throws',
+    diff: 'simple'
+  }

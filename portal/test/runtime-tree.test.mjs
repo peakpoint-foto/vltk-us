@@ -28,3 +28,8 @@ test('untracked metadata requires exact public production proof and rejects stal
   assert.throws(()=>verifyRuntimeTree({...paths,retainedPublicFiles:[{path:'src/game/net.js',sha256}]}),/Invalid retained/);
   assert.throws(()=>verifyRuntimeTree({...paths,retainedPublicFiles:[{path,sha256},{path:'assets/missing.json',sha256}]}),/Unused retained/);
 }));
+test('deployment config drift is rejected even when Worker source is unchanged',()=>fixture(paths=>{
+  const file='backend/wrangler.toml';writeFileSync(join(paths.expectedRoot,file),'name = "approved-worker"\n');writeFileSync(join(paths.actualRoot,file),'name = "wrong-worker"\n');
+  assert.throws(()=>verifyRuntimeTree(paths),/Runtime differs/);
+  writeFileSync(join(paths.actualRoot,file),'name = "approved-worker"\n');assert.equal(verifyRuntimeTree(paths).verifiedFiles,7);
+}));
