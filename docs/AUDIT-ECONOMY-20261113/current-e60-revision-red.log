@@ -1,0 +1,20 @@
+PASS market board provides full item, tax total and unambiguous listing and seller identities
+PASS own stall view uses server escrow with distinct display identities and valid grid positions
+PASS seller view contains complete escrow records and tax total
+PASS production ChoTroi purchase sends selected listing id and displayed total to real handler
+PASS production ChoTroi withdrawal sends selected listing id despite reused bag UID
+PASS changed displayed price cannot charge buyer a different total
+PASS owner reprices escrow item without selecting a same UID bag item
+PASS stale reprice and another owner cannot change listing
+PASS reprice persistence failure rolls back character version and escrow price
+PASS reprice cannot mutate replacement CID/version0
+PASS reprice cannot mutate replacement CID/version5
+PASS concurrent price change invalidates previously displayed purchase total
+12 market client contract checks passed; 1 failed
+FAIL mutation view carries committed character revision rather than prior revision AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:30:255
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:18:291)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-contract.mjs:30:1
