@@ -6,7 +6,15 @@
 
 Tuyến Vân Nhi–Thái Công Công được kết thúc sớm bằng đoạn kết riêng cho web, do người dùng cho phép. Sau phần giao thư nguồn, tại Vân Nhi ở bước 30/40/50 hoặc Thái Công Công ở bước 30/50, đọc hết lời thoại rồi callback `ketThuc` ghi cờ máy chủ `taskPc.webXiepaiDone=1`. Thái bước 40 vẫn đọc thoại nguồn để sang 50 rồi có thể kết thúc. Cờ này không giả lập hoàn thành các chương native phía sau, không đổi bước 1003 và không phát EXP/tiền/đồ. Sau khi hoàn thành, cả hai NPC chỉ hiện lời chào kết tuyến và không mở nhiệm vụ mới. Phần này là kịch bản web, không phải bản sao Lua server1.
 
-Đã kiểm callback, mở thoại không tự ghi, tranh chấp hai lần hoàn thành, replay, sai bước/sai map, không đổi thưởng và UI giữ NPC/bước khi gọi `ketThuc`. Không triển khai producer combat đã dự kiến trong mục lịch sử bên dưới. Việc tiếp theo là bổ sung Thợ rèn, Tạp hóa và Dược điếm Chu Tiên Trấn theo nguồn.
+Đã kiểm callback, mở thoại không tự ghi, tranh chấp hai lần hoàn thành, replay, sai bước/sai map, không đổi thưởng và UI giữ NPC/bước khi gọi `ketThuc`. Không triển khai producer combat đã dự kiến trong mục lịch sử bên dưới.
+
+## NPC dịch vụ Chu Tiên Trấn
+
+Đã bổ sung Thợ rèn 387 (Sale 86, 18 mặt hàng), Tạp hóa 215 (Sale 87, 33 mặt hàng) và Dược điếm 203 (Sale 99, 22 mặt hàng). Cả ba lấy vị trí, script và chức năng giao dịch từ dữ liệu region/server1. Tọa độ có thể dịch tới ô đi được gần nhất. Chu Tiên hiện có 8 NPC đã nối gồm 4 Xa phu, 3 NPC dịch vụ và Vân Nhi. Không thêm nhánh nhiệm vụ vào ba NPC dịch vụ này.
+
+Danh mục phía máy chủ và trình duyệt dùng buysell/goods cùng item version004. Mã goods giữ các biến thể hệ, giá mua, chỉ số nền và độ bền; vị trí giao dịch được kiểm phía máy chủ trong bán kính 160. Toàn bộ 73 lượt mua của ba cửa hàng đã kiểm qua API với D1 riêng. Các kiểm cửa hàng cũ Đại Lý/Dương Châu vẫn đạt. Chromium dùng module thật NpcDialog, GameWindows, ItemDB để mở 7 cửa hàng, giải mã đủ 193 ảnh món và kiểm request mua nhanh. Map Chu Tiên tải đủ 8 hình NPC; cả 7 NPC còn lại đều có đường đi từ Vân Nhi, không có lỗi trình duyệt.
+
+Sinh lại theo thứ tự: `node tools/giai-ma-map/phat-hanh-chu-tien.mjs`, rồi `node tools/chuan-hoa/cua-hang-nguon.mjs --sinh`. Kiểm bằng tùy chọn `--kiem` của hai công cụ, `backend/test/chu-tien-services.mjs`, `tools/kiem/chu-tien.mjs` và `tools/kiem/cua-hang-thanh.mjs`. Bộ test backend chạy kèm `node --import ./backend/test/register.mjs`. Có 43 định nghĩa món bổ sung, tham chiếu 27 ảnh icon được lưu cùng phase.
 
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 

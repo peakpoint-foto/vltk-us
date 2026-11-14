@@ -4,6 +4,8 @@
 
 Người dùng yêu cầu ưu tiên đủ NPC chức năng hỗ trợ người chơi và bản đồ chuẩn; không tập trung phát triển NPC nhiệm vụ. Hoàn tất tuyến đang làm bằng kịch bản kết thúc sớm được cho phép, rồi dừng phát triển sâu nhiệm vụ. Tuyến Vân Nhi–Thái Công Công có đoạn kết web riêng sau phần giao thư: callback CAS ghi `taskPc.webXiepaiDone=1`, giữ bước nguồn và không phát thưởng mới. Cả hai NPC dừng tại lời thoại kết thúc. Test RED ở 199a872; API và UI helper kiểm callback, replay, sai bước/map, không mở nhánh sau đều đạt; reviewer không có phát hiện cần sửa. Các mục lịch sử về dự kiến triển khai encounter và chương nhiệm vụ tiếp theo được hoãn theo ưu tiên mới.
 
+Đã chuyển sang NPC dịch vụ Chu Tiên: Thợ rèn 387, Tạp hóa 215, Dược điếm 203. Sale nguồn 86/87/99, số hàng 18/33/22. RED 9303f4e; GREEN kiểm 73 lần mua đúng giá/hệ/độ bền/đúng vị trí và script Sale nguyên Lua. Danh mục mở rộng thành 193 hàng qua 7 Sale, có 43 định nghĩa món mới; đã lưu 27 icon tham chiếu. Browser dùng module thật mở 7 cửa hàng, đủ 193 ảnh và request mua; kiểm map8NPC có hình, các đường đi [18,12,16,14,9,15,2], 4 tile quanh khung hình, 3735 objects, không pageerror. Kiểm publisher và generator --kiem đạt, reviewer không có phát hiện cần sửa. Không mở rộng nhánh nhiệm vụ của các NPC mới.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026

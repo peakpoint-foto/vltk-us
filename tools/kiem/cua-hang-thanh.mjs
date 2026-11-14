@@ -8,7 +8,7 @@ try{
   const [{ItemDB},{GameWindows},{NpcDialog},extra]=await Promise.all([import('/src/game/itemdb.js'),import('/src/game/windows.js'),import('/src/game/npcdlg.js'),fetch('/assets/data/npc-them.json').then(r=>r.json())]);await ItemDB.load();
   document.body.innerHTML='<style>.jw-it{position:absolute;border:1px solid #6e6147}.jw-icon{max-width:100%;max-height:100%}</style><h2>Cửa hàng thành thị — server1</h2><div id="items"></div><div id="left"></div><div id="right"></div>';document.body.style.cssText='background:#27231e;color:#f4e1ad;font:18px sans-serif;padding:24px';const box=document.getElementById('items');box.style.cssText='position:relative;width:336px;height:560px;background:#18140f;border:1px solid #b09b62';
   const nodes={ItemBox:box,LeftBtn:document.getElementById('left'),RightBtn:document.getElementById('right')},out=[];
-  for(const[z,alias,sale]of [[80,'duong-chau-smith',4],[80,'duong-chau-general',5],[162,'dai-ly-smith',16],[162,'dai-ly-general',17]]){
+  for(const[z,alias,sale]of [[80,'duong-chau-smith',4],[80,'duong-chau-general',5],[162,'dai-ly-smith',16],[162,'dai-ly-general',17],[100,'chu-tien-smith',86],[100,'chu-tien-general',87],[100,'chu-tien-pharmacy',99]]){
    const calls=[],opened=[],win={def:{sec:{ItemBox:{hUnits:6,vUnits:10}}},node:k=>nodes[k],show:()=>{}};
    const gw=Object.create(GameWindows.prototype);gw.W={get:k=>k==='shop'?win:{show:()=>{}}};gw.api={doItem:b=>{calls.push(b);return Promise.resolve(true);},bought:()=>{},hero:()=>({gold:999999})};gw._shopMode=()=>{};gw._ngang=()=>{};gw.refresh=()=>{};gw._hideTip=()=>{};
    const npc=extra.maps[z].find(n=>n.script==='s1:'+alias),nd=Object.create(NpcDialog.prototype);nd.W={get:()=>({hide:()=>{}})};nd.api={hero:()=>({name:'Test'}),sale:id=>{opened.push(id);return gw.openShop(id);},msg:t=>{throw Error(t);}};nd.cur={npc,n:extra.scripts[npc.script]};nd.close=()=>{};nd.show('yes');let decoded=0;
@@ -18,6 +18,6 @@ try{
   }
   return out;
  });
- for(const r of results){assert.deepEqual(r.opened,[r.sale]);assert.equal(r.count,[4,16].includes(r.sale)?16:44);assert.equal(r.decoded,r.count);assert.equal(r.calls[0].shop,r.sale);assert.equal(r.calls[0].goods,({4:584,5:585,16:582,17:583})[r.sale]);}
+ for(const r of results){assert.deepEqual(r.opened,[r.sale]);assert.equal(r.count,({4:16,5:44,16:16,17:44,86:18,87:33,99:22})[r.sale]);assert.equal(r.decoded,r.count);assert.equal(r.calls[0].shop,r.sale);if(r.sale!==99)assert.equal(r.calls[0].goods,({4:584,5:585,16:582,17:583,86:107,87:748})[r.sale]);}
  assert.deepEqual(errors,[]);await page.screenshot({path:path.join(root,'docs/CHUAN-HOA/cua-hang-thanh-browser.png')});console.log('Chromium cửa hàng thành:',JSON.stringify(results));
 }finally{await browser.close();}
