@@ -46,4 +46,7 @@ await test('refinement quote binds counters and lock arrays while sharing existi
   const next=await issueNpcOperation(row,'kim-hoang',secret,hero);assert.equal((await checkNpcOperation(hero,row,'kim-hoang',{...body,cid:row.id,npcToken:next.token},secret)).replay,false);
   await assert.rejects(checkNpcOperation(hero,row,'tay-luyen',{...request,khoa:[3,1]},secret));
 });
+await test('unknown operation families cannot be issued or committed into shared receipt state',async()=>{
+  const hero={bag:[]};for(const kind of ['vang:__proto__','constructor','unknown']){await assert.rejects(issueNpcOperation(row,kind,secret,hero));assert.throws(()=>commitNpcOperation(hero,row,{id:crypto.randomUUID(),kind,intent:'{}'},{ok:true}));assert.deepEqual(hero,{bag:[]});}
+});
 console.log(`${passed} NPC operation checks passed`);

@@ -1,0 +1,14 @@
+PASS coin shop exact lost-ACK replay returns receipt without another mutation
+PASS honour exchange exact lost-ACK replay returns receipt without another mutation
+PASS speaker exchange exact lost-ACK replay returns receipt without another mutation
+PASS craft exact lost-ACK replay returns receipt without another mutation
+PASS Vo Danh upgrade exact lost-ACK replay returns receipt without another mutation
+PASS Can Khon upgrade exact lost-ACK replay returns receipt without another mutation
+PASS all four menus issue family-bound operations with canonical hero
+PASS missing, forged, foreign CID or cross-NPC token cannot spend assets
+PASS changed intent and retired receipt cannot reopen a committed operation
+PASS replay after map and gold change returns current canonical hero
+PASS CAS retry reuses the first roll after unrelated gold update
+PASS failed save leaves quote reusable with no consumed receipt or currency
+PASS inherited NPC names cannot issue quotes or corrupt the shared receipt state
+13 gold replay checks passed; 0 failed

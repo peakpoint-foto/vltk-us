@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe'].map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -19,6 +19,7 @@ function fixture(){
   });
   vm.runInContext(functions,context);
   context.Net.npcTayLuyen=context.Net.npcKimHoang;
+  context.Net.npcVang=context.Net.npcKimHoang;
   return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
 }
 for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
@@ -51,4 +52,8 @@ await test('refine callback for an old character cannot dispatch',()=>{
 for(const change of ['hero','world','slot'])await test('refine ignores late response after '+change+' changes',async()=>{
   const f=fixture();refineCallback(f)();if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);
 });
+const goldMenu={npcOp:{cid:12,token:'gold-A'},ten:'Gold',gold:100000000,dem:{lienHoa:3,nhatThach:1,banCo:1},chiPhi:{nangCanKhon:{lienHoa:3,nhatThach:1,tien:100000000},nangVoSong:{banCo:1,tien:200000000}},vodanh:[{u:4294967297,ten:'Selected'}],cankhon:[]};
+await test('gold callback preserves menu identity and full UID',()=>{const f=fixture();f.context.npcVangVe('vo-song',{},goldMenu);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'gold-A');assert.equal(f.calls[0].body.u,4294967297);});
+await test('old gold menu callback cannot send for a replacement character',()=>{const f=fixture();f.context.npcVangVe('vo-song',{},goldMenu);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);});
+for(const change of ['hero','world','slot'])await test('gold late reply ignores changed '+change,async()=>{const f=fixture();f.context.npcVangLam('vo-song',{viec:'nang',u:1},{},goldMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
 console.log(`${passed} NPC client ownership checks passed`);

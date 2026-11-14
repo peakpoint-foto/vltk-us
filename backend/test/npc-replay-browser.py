@@ -22,9 +22,9 @@ with sync_playwright() as playwright:
         errors = []
         replay_requests = []
         replay_acks = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen')) else None)
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen')):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang')):
                 ack = response.json().get('npcAck')
                 if ack:
                     replay_acks.append(ack)
@@ -115,6 +115,35 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost refinement ACK and reload preserve rolled attributes, coins and materials')
+
+        before_gold = page.evaluate('audit.db()')
+        price = page.evaluate("""async()=>{
+            const menu=await audit.Net.npcVang(0,{npc:'tien-dong',viec:'ds'});
+            const group=menu.bo[0];
+            audit.gold={npc:'tien-dong',viec:'mua',bo:group.i,id:group.mon[0].id,cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+            return group.gia;
+        }""")
+        page.route('**/api/npc-vang', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcVang(0,audit.gold);}catch(e){return e.net;}}") is True
+        selected_gold = page.evaluate('audit.gold')
+        bought = page.evaluate('audit.db()')
+        assert bought['xu'] == before_gold['xu'] - price
+        key = 'hk:' + str(selected_gold['id'])
+        assert sum(item['n'] for item in bought['bag'] if item['k'] == key) == 1
+        assert next(item for item in bought['bag'] if item['k'] == key)['d']
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcVang(0,{npc:'tien-dong',viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_gold}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == bought
+        assert page.evaluate('audit.db()') == bought
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost gold purchase ACK and reload preserve exact rolled item and one coin debit')
     finally:
         try:
             if browser is not None:

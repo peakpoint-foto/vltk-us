@@ -1,0 +1,50 @@
+PASS all eight asset routes require authenticated session
+Game API failed npc-su-kien D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-su-kien failed D1 write preserves currency, materials and reward flags
+Game API failed npc-cong-trang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-cong-trang failed D1 write preserves currency, materials and reward flags
+Game API failed npc-huyen-tinh D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-huyen-tinh failed D1 write preserves currency, materials and reward flags
+Game API failed npc-vang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-vang failed D1 write preserves currency, materials and reward flags
+Game API failed thuong-cap D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/thuong-cap failed D1 write preserves currency, materials and reward flags
+Game API failed npc-kim-hoang D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-kim-hoang failed D1 write preserves currency, materials and reward flags
+Game API failed sat-thu D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/sat-thu failed D1 write preserves currency, materials and reward flags
+Game API failed npc-tay-luyen D1_ERROR: fixture NPC save aborted: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS /api/npc-tay-luyen failed D1 write preserves currency, materials and reward flags
+PASS concurrent HTTP event purchases conserve both debits and 150 outputs
+PASS multi-item level reward cannot consume claim flag when only one cell remains
+PASS concurrent HTTP level claim grants all outputs and marker once
+PASS native level10 recipe conserves inputs across actual server success/failure rolls
+PASS full-grid Ban Co craft retains both ingredient stacks
+PASS gold equipment shop commits exact coin debit and complete rolled attributes
+PASS Cot Co milestone still commits EXP, coins and claim flag exactly once
+PASS HTTP dismantle splits108 fragments into valid stacks and consumes exact input
+PASS competing HTTP dismantles cannot sell the same gold item twice
+PASS HTTP jewelry upgrade conserves native ingredients and rolled output attributes
+PASS full-grid Sat Thu submission preserves task, activity and all assets
+PASS HTTP Sat Thu requests grant one reward and activity; legacy sequential next-task behavior remains explicit
+PASS authenticated task acceptance and cancellation remain playable without economic grants
+PASS lost upgrade ACK replays from durable receipt after real workerd restart without a second debit
+PASS consumed menu identity cannot authorize a different operation after restart
+PASS HTTP completion replay returns committed acknowledgement without accepting a new task
+PASS HTTP refinement preserves locked attribute and conserves native coin, crystal and lock-stone costs
+PASS malformed HTTP refine numeric inputs cannot consume coins or materials
+PASS refine receipt survives real workerd restart and replays exact committed random outcome without another debit
+PASS authenticated PUT cannot change, erase or introduce unearned tinSu
+PASS authenticated PUT cannot change, erase or introduce unearned vinhDu
+PASS authenticated PUT cannot change, erase or introduce unearned tayLuyen
+PASS authenticated PUT cannot change, erase or introduce unearned cotCo
+PASS forged HTTP tinSu cannot mint items, EXP or coins through NPC
+PASS forged HTTP vinhDu cannot mint items, EXP or coins through NPC
+PASS forged HTTP cotCo cannot mint items, EXP or coins through NPC
+PASS HTTP vo-song rejects wrapped UID without losing selected item, materials or gold
+PASS HTTP vo-song preserves full safe integer UID and performs exact native-cost upgrade
+PASS HTTP truyen-thuyet rejects wrapped UID without losing selected item, materials or gold
+PASS HTTP truyen-thuyet preserves full safe integer UID and performs exact native-cost upgrade
+PASS gold purchase receipt and exact item attributes survive real workerd restart without another coin debit
+PASS gold quote cannot cross NPC family after durable commit
+41 NPC workerd/D1 checks passed

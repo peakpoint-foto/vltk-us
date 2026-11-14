@@ -37,8 +37,8 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen'].includes(path)){
-      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',npcToken:'read-only'});
+    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang'].includes(path)){
+      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(path==='/api/npc-vang'?{npc:body.npc}:{}),npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
     }
@@ -130,5 +130,10 @@ try{
     for(const u of [1.5,'1']){assert.equal((await call('/api/npc-vang',{...action,u})).status,400);assert.deepEqual(await read(),hero);}
     hero.bag[0].u=4294967297;await write(hero);const upgraded=await call('/api/npc-vang',{...action,u:4294967297});assert.equal(upgraded.status,200,JSON.stringify(upgraded));const after=await read();assert.equal(after.gold,hero.gold-(kind==='vo-song'?V.chiPhi.nangCanKhon.tien:0));assert.ok(after.bag.some(b=>b.k==='hk:'+(kind==='vo-song'?vd+V.khoang.offset:vd)));assert.ok(!after.bag.some(b=>b.origin==='runtime-selection'));valid(after);passedCase(`HTTP ${kind} preserves full safe integer UID and performs exact native-cost upgrade`);
   }
+  hero=base();await write(hero);
+  const goldMenu=await call('/api/npc-vang',{npc:'tien-dong',viec:'ds',npcToken:'read-only'}),goldIntent={npc:'tien-dong',viec:'mua',bo:0,id:V.shopDong.bo[0].mon[0],cid:goldMenu.j.npcOp.cid,npcToken:goldMenu.j.npcOp.token};
+  const goldCommit=await call('/api/npc-vang',goldIntent);assert.equal(goldCommit.status,200,JSON.stringify(goldCommit));const savedGold=await read();assert.equal(goldCommit.j.npcAck.replayed,false);assert.equal(savedGold.xu,hero.xu-V.shopDong.bo[0].gia);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const goldReplay=await call('/api/npc-vang',goldIntent);assert.equal(goldReplay.status,200,JSON.stringify(goldReplay));assert.equal(goldReplay.j.npcAck.replayed,true);assert.equal(goldReplay.j.npcAck.id,goldCommit.j.npcAck.id);assert.deepEqual(await read(),savedGold);assert.deepEqual(goldReplay.j.nv,savedGold);passedCase('gold purchase receipt and exact item attributes survive real workerd restart without another coin debit');
+  assert.equal((await call('/api/npc-vang',{...goldIntent,npc:'vo-danh',id:'kt'})).status,409);assert.deepEqual(await read(),savedGold);passedCase('gold quote cannot cross NPC family after durable commit');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

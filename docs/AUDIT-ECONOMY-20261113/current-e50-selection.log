@@ -1,0 +1,13 @@
+PASS vo-song: UID alias cannot consume a different low-UID item
+PASS vo-song: real UID above32bits upgrades exactly that item
+PASS vo-song: malformed UID and stacked input never consume assets
+PASS vo-song: CAS retry cannot substitute changed metadata under same UID
+PASS vo-song: unrelated gold update and bag reorder retry preserve valid selection
+PASS truyen-thuyet: UID alias cannot consume a different low-UID item
+PASS truyen-thuyet: real UID above32bits upgrades exactly that item
+PASS truyen-thuyet: malformed UID and stacked input never consume assets
+PASS truyen-thuyet: CAS retry cannot substitute changed metadata under same UID
+PASS truyen-thuyet: unrelated gold update and bag reorder retry preserve valid selection
+PASS craft and upgrade catalog IDs cannot wrap or truncate to a valid recipe
+PASS Can Khon to Vo Song also supports exact high UID and rejects stacked input
+12 gold selection checks passed; 0 failed

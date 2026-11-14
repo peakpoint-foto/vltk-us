@@ -1,0 +1,20 @@
+PASS kimHoangLam ignores response after hero changes
+PASS kimHoangLam ignores response after world changes
+PASS kimHoangLam ignores response after slot changes
+PASS satThu ignores response after hero changes
+PASS satThu ignores response after world changes
+PASS satThu ignores response after slot changes
+PASS old upgrade menu cannot dispatch for replacement character
+PASS old task menu cannot dispatch for replacement character
+PASS live menu callback preserves its issued operation identity
+PASS refine menu preserves issued identity and selected lock array
+PASS refine callback for an old character cannot dispatch
+PASS refine ignores late response after hero changes
+PASS refine ignores late response after world changes
+PASS refine ignores late response after slot changes
+PASS gold callback preserves menu identity and full UID
+PASS old gold menu callback cannot send for a replacement character
+PASS gold late reply ignores changed hero
+PASS gold late reply ignores changed world
+PASS gold late reply ignores changed slot
+19 NPC client ownership checks passed

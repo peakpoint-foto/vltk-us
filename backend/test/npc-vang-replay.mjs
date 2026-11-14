@@ -43,4 +43,7 @@ await test('CAS retry reuses the first roll after unrelated gold update',async()
 await test('failed save leaves quote reusable with no consumed receipt or currency',async()=>{
   const p=await packet(shop),before=read(),batch=DB.batch;DB.batch=async()=>{throw Error('fixture write failed');};try{await assert.rejects(call(p),/fixture write failed/);assert.deepEqual(read(),before);}finally{DB.batch=batch;}assert.equal((await call(p)).status,200);
 });
+await test('inherited NPC names cannot issue quotes or corrupt the shared receipt state',async()=>{
+  for(const npc of ['__proto__','constructor','toString','hasOwnProperty']){const before=read(),menu=await call({npc,viec:'ds'});assert.equal(menu.status,400);assert.equal((await menu.json()).npcOp,undefined);assert.equal((await call({npc,viec:'nang',buoc:'cankhon',u:1})).status,400);assert.deepEqual(read(),before);}assert.equal((await call({npc:'vo-song',viec:'ds'})).status,200);
+});
 DB.raw.close();console.log(`${passed} gold replay checks passed; ${failed} failed`);process.exitCode=failed?1:0;

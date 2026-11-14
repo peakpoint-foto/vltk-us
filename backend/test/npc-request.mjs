@@ -58,5 +58,8 @@ await test('foreign account rejection during an in-flight request cannot clear o
 await test('native gateway request preserves its existing packet',async()=>{
   const calls=[],net={server:true,call:async(...args)=>{calls.push(args);return {ok:true};}};await npcRequest(net,'sat-thu',0,{viec:'nhan'});assert.deepEqual(calls[0],['POST','sat-thu',{o:0,viec:'nhan'}]);
 });
+for(const npc of ['tien-dong','vo-danh','truyen-thuyet','vo-song'])await test('gold '+npc+' recovers lost ACK before menu without another debit',async()=>{
+  const f=fixture(),body={...packet('vang:'+npc),npc,viec:npc==='truyen-thuyet'?'che':npc==='vo-song'?'nang':'mua'};f.drop();await assert.rejects(npcRequest(f.makeNet(),'npc-vang',0,body));assert.equal(f.rows.size,1);await npcRequest(f.makeNet(),'npc-vang',0,{npc,viec:'ds'});assert.equal(f.debit(),1);assert.equal(f.rows.size,0);assert.deepEqual(f.calls[0].body,f.calls[1].body);
+});
 delete globalThis.sessionStorage;
 console.log(`${passed} NPC durable intent checks passed`);

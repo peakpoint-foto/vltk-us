@@ -7,11 +7,12 @@
 // tung ngẫu nhiên trong khoảng của magicattrib_ge.txt lúc cấp món (như AddGoldItem). Điểm Vinh Dự = hero.vinhDu (PC: task WLLS_TASKID_HONOUR).
 import { SO_O, json, loi } from "../util.js";
 import { nhanMon } from "../tui.js";
-import { chayNT } from "../nguyentu.js";
+import { chayNT, XungDot } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import { coMon, truMon } from "./npchang.js";
 import V from "../do-vang.json";
 import {itemData} from '../item-data.js';
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
 
 const BAN_DO = 78;
 const NPC = {
@@ -39,17 +40,20 @@ export function tungDong(dm, rnd = Math.random) {
   });
 }
 // cấp 1 món vàng vào túi (mỗi món một ô, dòng đã tung). Trả false nếu hết chỗ (túi không đổi).
-export function capMonVang(hero, id) {
+export function capMonVang(hero, id, rnd = Math.random) {
   const k = "hk:" + id, m = V.items[k];
   if (!m) return false;
   // Gold catalog always supplies attributes; receiving the complete item keeps each roll distinct.
   if (!Array.isArray(m.dm) || !m.dm.length) return false;
-  return nhanMon(hero, {k, n: 1, d: tungDong(m.dm)});
+  return nhanMon(hero, {k, n: 1, d: tungDong(m.dm,rnd)});
 }
 const monTrongTui = (hero, loc) => (hero.bag || []).filter((b) => b && loc(idCua(b.k)))
   .map((b) => ({ u: b.u, id: idCua(b.k), ten: tenMon(b.k) }));
 
 export async function npcVang(c) {
+  try{return await runNpcVang(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message);throw error;}
+}
+async function runNpcVang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
   const slot = body.o ?? 0;
@@ -69,17 +73,32 @@ export async function npcVang(c) {
   const validId=value=>Number.isSafeInteger(value)&&value>0;
 
   const npcK = String(body.npc || "").slice(0, 20);
-  const cfg = NPC[npcK];
+  const cfg = Object.hasOwn(NPC,npcK)?NPC[npcK]:null;
   if (!cfg) return loi(400, "NPC không có hệ trang bị vàng");
+  const viec = String(body.viec || "ds"),family='vang:'+npcK;
+  let operation;
+  if(viec!=='ds'){
+    operation=await checkNpcOperation(hero,row,family,body,env.SESSION_KEY);
+    if(operation.replay){
+      const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+      if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+      if(current.ver!==row.ver)throw new XungDot();
+      return json(operation.response);
+    }
+  }
   const z = Number((hero.srv && hero.srv.vt && hero.srv.vt.z) || (hero.viTri && hero.viTri.z) || 0) | 0;
   if (z !== BAN_DO) return loi(409, `Phải tới Tương Dương (bản đồ ${BAN_DO}) mới giao dịch được`, "sai-ban-do");
 
-  const viec = String(body.viec || "ds");
+  const menu=async value=>json({...value,npcOp:await issueNpcOperation(row,family,env.SESSION_KEY,hero),nv:hero});
+  const finish=async value=>{const response=commitNpcOperation(hero,row,operation,{...value,nv:hero});await luu();return json(response);};
+  const rollKey='npc-vang-roll:'+operation?.id,memo=c.requestMemo,draws=memo?.get(rollKey)||[];let drawIndex=0;
+  if(operation)memo?.set(rollKey,draws);
+  const cap=id=>capMonVang(hero,id,()=>{if(drawIndex===draws.length)draws.push(Math.random());return draws[drawIndex++];});
   if (npcK === "tien-dong") {
     const shop = V.shopDong;
     if (!shop?.bat) return loi(409, "Thương Nhân Trang Bị đang tạm nghỉ");
     const xu = Math.max(0, Number(hero.xu) || 0);
-    if (viec === "ds") return json({ npc: npcK, ten: cfg.ten, xu,
+    if (viec === "ds") return menu({ npc: npcK, ten: cfg.ten, xu,
       bo: shop.bo.map((b, i) => ({ i, ten: b.ten, gia: b.gia, mon: b.mon.map((id) => ({ id, ten: tenMon("hk:" + id) })) })) });
     if (viec !== "mua") return loi(400, "việc chưa hỗ trợ");
     const bo = Number.isInteger(body.bo) ? shop.bo[body.bo] : null;
@@ -90,22 +109,21 @@ export async function npcVang(c) {
     if (xu < gia) return loi(409, "Không đủ Tiền Đồng", "thieu-tien");
     // Tất cả thay đổi ở bản nhân vật trong bộ nhớ; chỉ ghi một lần khi đủ
     // chỗ cho toàn bộ bộ trang bị, tránh trừ tiền/cấp dở dang.
-    for (const id of ids) if (!capMonVang(hero, id)) return loi(409, "Hành trang không đủ chỗ trống", "het-o");
+    for (const id of ids) if (!cap(id)) return loi(409, "Hành trang không đủ chỗ trống", "het-o");
     hero.xu = xu - gia;
-    await luu();
-    return json({ ok: true, msg: `Đã mua ${ids.length} trang bị với giá ${gia} Tiền Đồng`, nv: { bag: hero.bag, xu: hero.xu } });
+    return finish({ ok: true, msg: `Đã mua ${ids.length} trang bị với giá ${gia} Tiền Đồng` });
   }
   const gold = () => Math.max(0, Number(hero.gold) || 0);
   const diem = () => Math.max(0, Number(hero.vinhDu) || 0);
   const VT = V.vat;
-  const tra = (msg, extra = {}) => json({ ok: true, msg, gold: gold(), vinhDu: diem(), nv: { bag: hero.bag, gold: hero.gold, vinhDu: hero.vinhDu }, ...extra });
+  const tra = (msg, extra = {}) => finish({ ok: true, msg, gold: gold(), vinhDu: diem(), ...extra });
   const chua = (k) => ({ k, ten: tenMon(k), co: coMon(hero, k) });
 
   // ---------------- danh sách ----------------
   if (viec === "ds") {
     if (npcK === "vo-danh") {
       const vd = V.vinhDu;
-      return json({
+      return menu({
         npc: npcK, ten: cfg.ten, gold: gold(), vinhDu: diem(),
         hang: [{ id: "kt", ten: `${vd.ktThach.n} ${tenMon(VT_KT())}`, diem: vd.ktThach.diem },
           ...vd.trangSuc.map((x) => ({ id: "ts:" + x.id, ten: tenMon("hk:" + x.id), diem: x.diem }))],
@@ -114,7 +132,7 @@ export async function npcVang(c) {
     }
     if (npcK === "truyen-thuyet") {
       const cp = V.chiPhi;
-      return json({
+      return menu({
         npc: npcK, ten: cfg.ten, gold: gold(),
         dem: { manh: coMon(hero, VT_MANH()), ht10: coMon(hero, VT_HT10()), ktThach: coMon(hero, VT_KT()) },
         chiPhi: { cheHKMP: cp.cheHKMP, nangVoDanh: cp.nangVoDanh }, tenVat: { manh: tenMon(VT_MANH()), ht10: tenMon(VT_HT10()), ktThach: tenMon(VT_KT()) },
@@ -125,7 +143,7 @@ export async function npcVang(c) {
     }
     // vo-song
     const cp = V.chiPhi;
-    return json({
+    return menu({
       npc: npcK, ten: cfg.ten, gold: gold(),
       dem: { lienHoa: coMon(hero, VT_LH()), nhatThach: coMon(hero, VT_NT()), banCo: coMon(hero, VT_BC()) },
       tenVat: { lienHoa: tenMon(VT_LH()), nhatThach: tenMon(VT_NT()), banCo: tenMon(VT_BC()) },
@@ -147,15 +165,13 @@ export async function npcVang(c) {
         if (diem() < vd.ktThach.diem) return loi(409, `Không đủ ${nf(vd.ktThach.diem)} điểm Vinh Dự (đang có ${nf(diem())})`, "thieu-diem");
         if (!nhanMon(hero, {k: VT_KT(), n: vd.ktThach.n})) return loi(409, "Hành trang không đủ ô cho toàn bộ vật phẩm", "het-o");
         hero.vinhDu = diem() - vd.ktThach.diem;
-        await luu();
         return tra(`Mua thành công ${vd.ktThach.n} ${tenMon(VT_KT())}`, { nhan: { k: VT_KT(), ten: tenMon(VT_KT()), n: vd.ktThach.n } });
       }
       const ts = vd.trangSuc.find((x) => "ts:" + x.id === id);
       if (!ts) return loi(409, "NPC không bán món này");
       if (diem() < ts.diem) return loi(409, `Không đủ ${nf(ts.diem)} điểm Vinh Dự (đang có ${nf(diem())})`, "thieu-diem");
-      if (!capMonVang(hero, ts.id)) return loi(409, "Hành trang không đủ ô cho trang bị", "het-o");
+      if (!cap(ts.id)) return loi(409, "Hành trang không đủ ô cho trang bị", "het-o");
       hero.vinhDu = diem() - ts.diem;
-      await luu();
       return tra(`Đổi thành công ${tenMon("hk:" + ts.id)}!`, { nhan: { k: "hk:" + ts.id, ten: tenMon("hk:" + ts.id), n: 1 } });
     }
     if (viec === "loa") { // đổi hết Loa Truyền Tin lấy Vô Danh Ký Thạch 1:1 (PC: doi_loa_ok; bản web bỏ ràng buộc nhiệm vụ Tiêu Dao Tử)
@@ -163,7 +179,6 @@ export async function npcVang(c) {
       if (n < 1) return loi(409, "Trong hành trang không có Loa Truyền Tin", "khong-co-mon");
       truMon(hero, V.vat_k.loa, n);
       if (!nhanMon(hero, {k: VT_KT(), n})) { hoan(); return loi(409, "Hành trang không đủ ô cho toàn bộ vật phẩm", "het-o"); }
-      await luu();
       return tra(`Đã đổi ${n} Loa Truyền Tin lấy ${n} ${tenMon(VT_KT())}`, { nhan: { k: VT_KT(), ten: tenMon(VT_KT()), n } });
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);
@@ -181,8 +196,7 @@ export async function npcVang(c) {
         return loi(409, `Cần ${c1.manh} ${tenMon(VT_MANH())} và ${c1.ht10} ${tenMon(VT_HT10())} (đang có ${coMon(hero, VT_MANH())} và ${coMon(hero, VT_HT10())})`, "thieu-nguyen-lieu");
       }
       truMon(hero, VT_MANH(), c1.manh); truMon(hero, VT_HT10(), c1.ht10);
-      if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-      await luu();
+      if (!cap(id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
       return tra(`Chế tạo thành công ${tenMon("hk:" + id)} - Hoàng Kim Môn Phái (hệ mới)!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     if (viec === "nang") { // nâng 1 HKMP bất kỳ -> Vô Danh tuỳ chọn
@@ -197,8 +211,7 @@ export async function npcVang(c) {
       }
       hero.bag.splice(hero.bag.indexOf(phoi), 1);
       truMon(hero, VT_MANH(), c2.manh); truMon(hero, VT_KT(), c2.ktThach);
-      if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-      await luu();
+      if (!cap(id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
       return tra(`Nâng cấp thành công ${tenMon("hk:" + id)}!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);
@@ -221,8 +234,7 @@ export async function npcVang(c) {
       truMon(hero, VT_LH(), cp.lienHoa); truMon(hero, VT_NT(), cp.nhatThach);
       hero.gold = gold() - cp.tien;
       const dich = id + KH.offset;
-      if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
-      await luu();
+      if (!cap(dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
       return tra("Nâng cấp thành công Trang bị Càn Khôn!", { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
     }
     if (buoc === "vosong") { // Càn Khôn -> Vô Song
@@ -234,8 +246,7 @@ export async function npcVang(c) {
       truMon(hero, VT_BC(), cp.banCo);
       hero.gold = gold() - cp.tien;
       const dich = id + KH.offset;
-      if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
-      await luu();
+      if (!cap(dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
       return tra("Nâng cấp thành công Trang bị Vô Song!", { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
     }
     return loi(400, "bước nâng chưa hỗ trợ");

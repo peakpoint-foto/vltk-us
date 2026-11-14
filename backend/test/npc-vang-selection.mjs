@@ -5,9 +5,10 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {npcVang} from '../src/api/npcvang.js';
 import {dat} from '../src/luoi.js';
 import V from '../src/do-vang.json';
+import {issueNpcOperation} from '../src/npc-operation.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'gold-selection','fixture','fixture')");
-const env={DB},read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data),save=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
-const call=body=>chayCoThu({env,nd:{id:1,ten:'gold-selection'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},npcVang);
+const env={DB,SESSION_KEY:'isolated-gold-selection'},read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data),save=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
+const call=async body=>{const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),op=await issueNpcOperation(row,'vang:'+body.npc,env.SESSION_KEY,read());return chayCoThu({env,nd:{id:1,ten:'gold-selection'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body,cid:op.cid,npcToken:op.token})})},npcVang);};
 const vd=V.vodanh[0].nhanh[0].mon[0],hk=V.hkmp[0].mon[0];
 function fixture(kind='vo-song',uid=1){
   const hero={name:'Gold',lvl:200,gold:3_000_000_000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}},k=kind==='vo-song'?'hk:'+vd:'hk:'+hk;

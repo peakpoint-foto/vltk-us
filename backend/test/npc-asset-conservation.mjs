@@ -12,10 +12,11 @@ import {dat,kichO} from '../src/luoi.js';
 import {coMon} from '../src/api/npchang.js';
 import {nhanMon} from '../src/tui.js';
 import V from '../src/do-vang.json';
+import {issueNpcOperation} from '../src/npc-operation.js';
 
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'npc-fixture','fixture','fixture')");
-const env={DB,SKN_THANG_TEST:'11'}; // Pin event calendar only; production handlers and reward tables remain unchanged.
+const env={DB,SKN_THANG_TEST:'11',SESSION_KEY:'isolated-gold-assets'}; // Pin event calendar only; production handlers and reward tables remain unchanged.
 const seed=(extra={})=>{
   const hero={name:'Original',lvl:200,exp:0,gold:3_000_000_000,xu:10000,tinSu:100000,vinhDu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100},...extra};
   DB.raw.exec('DELETE FROM characters');
@@ -24,7 +25,7 @@ const seed=(extra={})=>{
 };
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const save=hero=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(hero));
-const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);
+const call=async(handler,body)=>{if(handler===npcVang&&!body.npcToken){const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get(),op=await issueNpcOperation(row,'vang:'+body.npc,env.SESSION_KEY,read());body={...body,cid:op.cid,npcToken:op.token};}return chayCoThu({env,nd:{id:1,ten:'npc-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);};
 let nextUID=1_000_000;
 const add=(hero,k,n=1,extra={})=>{const item={u:nextUID++,k,n,...extra};assert.ok(dat(hero.bag,item),'fixture must fit');return item;};
 const addStacks=(hero,k,n)=>{while(n>0){const take=Math.min(99,n);add(hero,k,take);n-=take;}};

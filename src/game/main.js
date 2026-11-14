@@ -1971,16 +1971,23 @@ const NV_TRANG = 8;
 function npcVangMo(npc, man) {
   if (!hero) return;
   man = man || {};
-  Net.npcVang(hero.slot | 0, { npc, viec: "ds" }).then((j) => npcVangVe(npc, man, j))
-    .catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcVang(slot | 0, { npc, viec: "ds" }).then((j) => {if(current()){if(j.nv)applyServer(j);npcVangVe(npc,man,j);}})
+    .catch((e) => {if(current())P.hud.msg(e.loi || e.message || "Không mở được");});
 }
-function npcVangLam(npc, body, man) {
-  Net.npcVang(hero.slot | 0, { npc, ...body }).then((j) => {
+function npcVangLam(npc, body, man, operation) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=Net.server?{npc,...body}:{npc,...body,cid:operation?.cid,npcToken:operation?.token};
+  Net.npcVang(slot | 0, packet).then((j) => {
+    if(!current())return;
     applyServer(j);
     if (GW) GW.refresh(true);
     P.hud.msg(j.msg || "Xong");
     npcVangMo(npc, man);
-  }).catch((e) => { P.hud.msg(e.loi || e.message || "Không thực hiện được"); npcVangMo(npc, man); });
+  }).catch((e) => {if(!current())return;P.hud.msg(e.loi || e.message || "Không thực hiện được");npcVangMo(npc,man);});
 }
 // danh sách nhiều mục chia trang: mục = [nhãn, hàm]; trang trước / sau + Quay lại
 function npcVangDs(head, muc, trang, doiTrang, quayLai) {
@@ -1991,8 +1998,12 @@ function npcVangDs(head, muc, trang, doiTrang, quayLai) {
   if (NPCD) NPCD.choose("msgsel", "InfoText", head, opts);
 }
 function npcVangVe(npc, man, j) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const lam=(body,menu)=>{if(current())npcVangLam(npc,body,menu,j.npcOp);};
   const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
-  const mo = (m) => npcVangMo(npc, m);
+  const mo = (m) => {if(current())npcVangMo(npc,m);};
   const Y = (s) => `<color=yellow>${s}<color>`;
   if (npc === "tien-dong") {
     const bo = (j.bo || []).find((b) => b.i === man.bo);
@@ -2000,15 +2011,15 @@ function npcVangVe(npc, man, j) {
     if (!bo) {
       NPCD.choose("msgsel", "InfoText", head, [...(j.bo || []).map((b) => [b.ten, () => mo({ bo: b.i })]), ["Kết thúc", null]]);
     } else {
-      const opts = bo.mon.map((m) => [`${m.ten} (${nf(bo.gia)} Tiền Đồng)`, () => npcVangLam(npc, { viec: "mua", bo: bo.i, id: m.id }, man)]);
-      opts.push([`Mua cả bộ (${nf(bo.gia * bo.mon.length)} Tiền Đồng)`, () => npcVangLam(npc, { viec: "mua", bo: bo.i, caBo: true }, man)]);
+      const opts = bo.mon.map((m) => [`${m.ten} (${nf(bo.gia)} Tiền Đồng)`, () => lam({ viec: "mua", bo: bo.i, id: m.id }, man)]);
+      opts.push([`Mua cả bộ (${nf(bo.gia * bo.mon.length)} Tiền Đồng)`, () => lam({ viec: "mua", bo: bo.i, caBo: true }, man)]);
       npcVangDs(head, opts, man.trang || 0, (trang) => mo({ ...man, trang }), () => mo({}));
     }
     return;
   }
   if (npc === "vo-danh") {
-    const opts = (j.hang || []).map((x) => [`Mua ${x.ten} (${nf(x.diem)} điểm)`, () => npcVangLam(npc, { viec: "mua", id: x.id }, man)]);
-    if (j.loa > 0) opts.push([`Đổi ${j.loa} Loa Truyền Tin lấy Vô Danh Ký Thạch`, () => npcVangLam(npc, { viec: "loa" }, man)]);
+    const opts = (j.hang || []).map((x) => [`Mua ${x.ten} (${nf(x.diem)} điểm)`, () => lam({ viec: "mua", id: x.id }, man)]);
+    if (j.loa > 0) opts.push([`Đổi ${j.loa} Loa Truyền Tin lấy Vô Danh Ký Thạch`, () => lam({ viec: "loa" }, man)]);
     opts.push(["Kết thúc", null]);
     NPCD.choose("msgsel", "InfoText", `<b>${j.ten}</b><br>Điểm Vinh Dự của ngươi: ${Y(nf(j.vinhDu) + " điểm")}`, opts);
     return;
@@ -2016,8 +2027,8 @@ function npcVangVe(npc, man, j) {
   if (npc === "vo-song") {
     const c1 = j.chiPhi.nangCanKhon, c2 = j.chiPhi.nangVoSong, d = j.dem;
     const opts = [];
-    (j.vodanh || []).forEach((x) => opts.push([`Nâng ${x.ten} lên Càn Khôn (${c1.lienHoa} Liên Hoa + ${c1.nhatThach} Nhất Thạch + ${nf(c1.tien)} lượng)`, () => npcVangLam(npc, { viec: "nang", buoc: "cankhon", u: x.u }, man)]));
-    (j.cankhon || []).forEach((x) => opts.push([`Nâng ${x.ten} lên Vô Song (${c2.banCo} Bàn Cổ Thạch + ${nf(c2.tien)} lượng)`, () => npcVangLam(npc, { viec: "nang", buoc: "vosong", u: x.u }, man)]));
+    (j.vodanh || []).forEach((x) => opts.push([`Nâng ${x.ten} lên Càn Khôn (${c1.lienHoa} Liên Hoa + ${c1.nhatThach} Nhất Thạch + ${nf(c1.tien)} lượng)`, () => lam({ viec: "nang", buoc: "cankhon", u: x.u }, man)]));
+    (j.cankhon || []).forEach((x) => opts.push([`Nâng ${x.ten} lên Vô Song (${c2.banCo} Bàn Cổ Thạch + ${nf(c2.tien)} lượng)`, () => lam({ viec: "nang", buoc: "vosong", u: x.u }, man)]));
     opts.push(["Kết thúc", null]);
     NPCD.choose("msgsel", "InfoText", `<b>${j.ten}</b><br>Lượng: ${Y(nf(j.gold))} · Liên Hoa ${Y(d.lienHoa)} · Nhất Thạch ${Y(d.nhatThach)} · Bàn Cổ ${Y(d.banCo)}${(j.vodanh || []).length + (j.cankhon || []).length ? "" : "<br>Chưa có trang bị Vô Danh / Càn Khôn."}`, opts);
     return;
@@ -2044,7 +2055,7 @@ function npcVangVe(npc, man, j) {
       return NPCD.choose("msgsel", "InfoText", `${dau}<br>Bộ ${Y(s.ten)} — chọn món:`, opts);
     }
     return NPCD.choose("msgsel", "InfoText", `${dau}<br>Chế tạo ${Y(man.ten)} cần ${Y(cp.cheHKMP.manh + " " + tv.manh)} và ${Y(cp.cheHKMP.ht10 + " " + tv.ht10)}.`, [
-      ["Chế tạo", () => npcVangLam(npc, { viec: "che", id: man.id }, { t: "che", b: "mon", bo: man.bo })],
+      ["Chế tạo", () => lam({ viec: "che", id: man.id }, { t: "che", b: "mon", bo: man.bo })],
       ["Quay lại", () => mo({ t: "che", b: "mon", bo: man.bo })], ["Kết thúc", null]]);
   }
   // nang: Vô Danh
@@ -2065,7 +2076,7 @@ function npcVangVe(npc, man, j) {
   }
   // xác nhận + chọn phôi
   const c2 = cp.nangVoDanh, phoi = j.hkmpTrongTui || [];
-  const opts = phoi.map((x) => [`Dùng ${x.ten} làm phôi`, () => npcVangLam(npc, { viec: "nang", id: man.id, u: x.u }, { t: "nang", b: "mon", p: man.p, n: man.n })]);
+  const opts = phoi.map((x) => [`Dùng ${x.ten} làm phôi`, () => lam({ viec: "nang", id: man.id, u: x.u }, { t: "nang", b: "mon", p: man.p, n: man.n })]);
   opts.push(["Quay lại", () => mo({ t: "nang", b: "mon", p: man.p, n: man.n })], ["Kết thúc", null]);
   NPCD.choose("msgsel", "InfoText", `${dau}<br>Nâng cấp ${Y(man.ten)} cần: 1 trang bị Hoàng Kim Môn Phái (hệ mới) bất kỳ làm phôi, ${Y(c2.manh + " " + tv.manh)} và ${Y(c2.ktThach + " " + tv.ktThach)}.${phoi.length ? "" : "<br>Trong hành trang chưa có trang bị Hoàng Kim Môn Phái (hệ mới)."}`, opts);
 }
