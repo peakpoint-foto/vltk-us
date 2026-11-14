@@ -15,4 +15,13 @@ assert.deepEqual(JSON.parse(JSON.stringify(calls[1])),[0,{npc:'thai-cong-cong',v
 context.hero={slot:1};resolve(response);await tick();assert.equal(applied.length,1);
 dialogs[0][2]();await tick();assert.equal(calls.length,2);
 context.hero=actor;vm.runInContext('vanNhiGoi()',context);await tick();context.hero={slot:2};resolve(response);await tick();assert.equal(dialogs.length,1);
+context.hero=actor;vm.runInContext('vanNhiGoi()',context);await tick();
+resolve({...response,buoc:30,action:'ketThuc'});await tick();
+const beforeEnding=calls.length;assert.equal(dialogs.length,2);
+dialogs[1][2]();await tick();
+assert.equal(calls.length,beforeEnding+1);
+assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1))),[0,{npc:'van-nhi',viec:'ketThuc',buoc:30}]);
+resolve({...response,action:null,buoc:30,msg:'Đã hoàn thành chuyến giao thư.',nv:{taskPc:{1003:30,webXiepaiDone:1}}});await tick();
+const beforeClosed=calls.length;dialogs.at(-1)[2]();await tick();assert.equal(calls.length,beforeClosed);
+assert.ok(messages.includes('Đã hoàn thành chuyến giao thư.'));
 console.log('OK actualUIfunction: preservedNPCandstage,callbackafterread,staleactorresponse/callbackdiscarded');

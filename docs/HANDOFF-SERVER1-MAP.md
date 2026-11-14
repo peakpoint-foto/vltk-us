@@ -1,5 +1,13 @@
 # Bàn giao map và NPC server1
 
+## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
+
+Ưu tiên bản đồ chuẩn và đủ NPC dịch vụ hỗ trợ người chơi: di chuyển, mua bán, kho và các dịch vụ có trong nguồn. Bãi luyện tiếp tục bố cục gọn, tập trung đúng cấp/quái/drop. Không tiếp tục mở rộng NPC nhiệm vụ, encounter Tiểu Kỳ Nhi hay Ninh Tướng Quân trong giai đoạn này. Các mục bàn giao cũ về phát triển sâu nhiệm vụ được hoãn theo yêu cầu mới.
+
+Tuyến Vân Nhi–Thái Công Công được kết thúc sớm bằng đoạn kết riêng cho web, do người dùng cho phép. Sau phần giao thư nguồn, tại Vân Nhi ở bước 30/40/50 hoặc Thái Công Công ở bước 30/50, đọc hết lời thoại rồi callback `ketThuc` ghi cờ máy chủ `taskPc.webXiepaiDone=1`. Thái bước 40 vẫn đọc thoại nguồn để sang 50 rồi có thể kết thúc. Cờ này không giả lập hoàn thành các chương native phía sau, không đổi bước 1003 và không phát EXP/tiền/đồ. Sau khi hoàn thành, cả hai NPC chỉ hiện lời chào kết tuyến và không mở nhiệm vụ mới. Phần này là kịch bản web, không phải bản sao Lua server1.
+
+Đã kiểm callback, mở thoại không tự ghi, tranh chấp hai lần hoàn thành, replay, sai bước/sai map, không đổi thưởng và UI giữ NPC/bước khi gọi `ketThuc`. Không triển khai producer combat đã dự kiến trong mục lịch sử bên dưới. Việc tiếp theo là bổ sung Thợ rèn, Tạp hóa và Dược điếm Chu Tiên Trấn theo nguồn.
+
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 
 ## Kiểm tra trong game

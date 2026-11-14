@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Điều chỉnh phạm vi ưu tiên 14/11/2026
+
+Người dùng yêu cầu ưu tiên đủ NPC chức năng hỗ trợ người chơi và bản đồ chuẩn; không tập trung phát triển NPC nhiệm vụ. Hoàn tất tuyến đang làm bằng kịch bản kết thúc sớm được cho phép, rồi dừng phát triển sâu nhiệm vụ. Tuyến Vân Nhi–Thái Công Công có đoạn kết web riêng sau phần giao thư: callback CAS ghi `taskPc.webXiepaiDone=1`, giữ bước nguồn và không phát thưởng mới. Cả hai NPC dừng tại lời thoại kết thúc. Test RED ở 199a872; API và UI helper kiểm callback, replay, sai bước/map, không mở nhánh sau đều đạt; reviewer không có phát hiện cần sửa. Các mục lịch sử về dự kiến triển khai encounter và chương nhiệm vụ tiếp theo được hoãn theo ưu tiên mới.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026
