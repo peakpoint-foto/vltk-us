@@ -1,0 +1,281 @@
+[
+  {
+    "eventTimestamp": 1794628860860,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/dang-ky",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794628861250,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794628863691,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": [
+      [
+        "Game API failed",
+        "nhip",
+        "qc-storage-version"
+      ]
+    ]
+  },
+  {
+    "eventTimestamp": 1794628864050,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "exception",
+    "path": "/nhip",
+    "exceptions": [
+      {
+        "name": "Error",
+        "message": "qc-storage-version"
+      }
+    ],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794628865539,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "exception",
+    "path": "/nhip",
+    "exceptions": [
+      {
+        "name": "Error",
+        "message": "qc-storage-version"
+      }
+    ],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794628865278,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": [
+      [
+        "Game API failed",
+        "nhip",
+        "qc-storage-version"
+      ]
+    ]
+  },
+  {
+    "eventTimestamp": 1794628865957,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794628866162,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/dang-xuat",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629111276,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/dang-ky",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629111935,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629127968,
+    "version": "5bb565d8-58e0-430b-9be2-359d05c9f762",
+    "outcome": "ok",
+    "path": "/",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629149701,
+    "version": "93fcc357-7c73-4611-bd7e-e96169fd93dc",
+    "outcome": "ok",
+    "path": "/nhip",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629149231,
+    "version": "93fcc357-7c73-4611-bd7e-e96169fd93dc",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629193582,
+    "version": "93fcc357-7c73-4611-bd7e-e96169fd93dc",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629193209,
+    "version": "93fcc357-7c73-4611-bd7e-e96169fd93dc",
+    "outcome": "ok",
+    "path": "/api/dang-ky",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629194211,
+    "version": "93fcc357-7c73-4611-bd7e-e96169fd93dc",
+    "outcome": "ok",
+    "path": "/",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629195837,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": [
+      [
+        "Game API failed",
+        "nhip",
+        "qc-storage-version"
+      ]
+    ]
+  },
+  {
+    "eventTimestamp": 1794629196233,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "exception",
+    "path": "/nhip",
+    "exceptions": [
+      {
+        "name": "Error",
+        "message": "qc-storage-version"
+      }
+    ],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629197168,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "exception",
+    "path": "/nhip",
+    "exceptions": [
+      {
+        "name": "Error",
+        "message": "qc-storage-version"
+      }
+    ],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629196899,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": [
+      [
+        "Game API failed",
+        "nhip",
+        "qc-storage-version"
+      ]
+    ]
+  },
+  {
+    "eventTimestamp": 1794629197573,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629197774,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/dang-xuat",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629233015,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/play",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629233486,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/do",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629233108,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/play/",
+    "exceptions": [],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629234676,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "exception",
+    "path": "/nhip",
+    "exceptions": [
+      {
+        "name": "Error",
+        "message": "qc-storage-version"
+      }
+    ],
+    "logs": []
+  },
+  {
+    "eventTimestamp": 1794629233991,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/nhip",
+    "exceptions": [],
+    "logs": [
+      [
+        "Game API failed",
+        "nhip",
+        "qc-storage-version"
+      ]
+    ]
+  },
+  {
+    "eventTimestamp": 1794629273789,
+    "version": "5b6e1720-0918-4809-9a33-519fb79f8f5a",
+    "outcome": "ok",
+    "path": "/api/nv/0",
+    "exceptions": [],
+    "logs": []
+  }
+]

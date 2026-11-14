@@ -1,5 +1,7 @@
 # Bàn giao phase lưu vị trí và triển khai staging
 
+Cập nhật quyền triển khai 14/11/2026. Người dùng giao staging cho luồng kia. Bằng chứng version xen kẽ, lỗi qc-storage-version và cleanup nằm ở BAN-GIAO-XUNG-DOT-STAGING.md. Các version thành công bên dưới là lịch sử từng lượt kiểm. Chat audit tiếp tục local và soak phiên 54341.
+
 Nhánh `audit/sn-mcv-combat-budget`. Commit `bfd663a` giữ tọa độ và bãi đã lưu khi người chơi gọi PUT nhân vật. Ca hồi quy trước sửa nằm ở `79961ed`. `viTri.c` vẫn lưu được khi client gửi cùng bãi đã lưu. PUT quản trị giữ đường sửa riêng hiện có. Khi thoát giữa hai nhịp, lần vào sau bắt đầu từ vị trí ở nhịp cuối đã được chấp nhận. Luồng thoát hiện gửi `s:null`.
 
 ## Kiểm lại phase
