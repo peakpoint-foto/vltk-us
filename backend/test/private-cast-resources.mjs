@@ -5,6 +5,7 @@ import worker from '../src/index.js';
 import {Phong} from '../src/phong/index.js';
 import {privateResourceProfile} from '../src/private-resource-profile.js';
 import {privateFarmResourceReply} from '../src/private-farm-resource-reply.js';
+import {PrivateFarmLifecycle} from '../../src/game/private-farm-lifecycle.js';
 import {applyCastResources} from '../../src/game/resource-sync.js';
 const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',PRIVATE_FARM_V2:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 env.PHONG={idFromName:n=>n,get:id=>({fetch:async req=>{if(!id.startsWith('private-farm-v2:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));if(!rooms.has(id)){const storage={rows:new Map(),async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});this.rows=next;}};rooms.set(id,new Phong({id,storage},env));}return rooms.get(id).fetch(req);}})};
@@ -21,3 +22,5 @@ const back={hero,player:{hp:0,hpMax:1,mp:0,mpMax:1}};assert.equal(applyCastResou
 console.log('Paid resource replies: real Worker/D1/DO MP and HP costs, exact replay, CID/revision/World guards and atomic stale/malformed resource reconciliation passed');
 
 const tail={v:7,n:3,t:.2};world.player.potMp=tail;const next=structuredClone(hp);next.mana.rev++;next.mana.potion=null;assert.equal(applyCastResources(hero,world,row.id,next,true),true);assert.equal(world.player.potMp,tail,'unACKed drink prediction must survive a newer paid reply');
+
+const local={slot:0,srv:{}},w={hero:local,zone:{id:145},player:{x:100,y:100,hp:100,hpMax:100,mp:100,mpMax:100},P:{mons:{3:{},4:{},9:{}},vc:{}},map:{w:10000,h:10000,walkable:()=>true},mobs:[],auto:false,castStart(){},skDef:()=>null,setAct(m,a){m.act=a;},spotNear:()=>[400,100],spawnMob(b,d,o){const m={id:o.id,x:o.at[0],y:o.at[1],alive:true};this.mobs.push(m);return m;}};const net={_privatePosition:null,usePrivatePosition(p,o){this._privatePosition=p?{...p,slot:o}:null;},pulse:async()=>({}),async call(method,path,body){const r=await call(path,body);if(r.status!==200)throw Error(r.j.loi||'worker-error');return r.j;}};const life=new PrivateFarmLifecycle({net,eligible:()=>true,isCurrent:v=>v===w,onError:e=>{throw e;}});assert.equal(await life.enter(w,{onPulse:()=>{}}),true);assert.equal(typeof w.onPrivateCast,'function','lifecycle must install paid attack hooks for a skill-capable World');life.leave(w);assert.equal(w.onPrivateCast,undefined);
