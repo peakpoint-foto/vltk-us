@@ -46,6 +46,7 @@ function nativeState(state){
  const damage=own(npc,'physicalDamage');word(damage,'type');
  for(const [object,key,size] of [[damage,'values',3],[npc,'baseResists',5],[npc,'yinResists',5]]){const values=own(object,key);if(!Array.isArray(values)||values.length!==size)throw new RangeError('Native partner word array is required');for(let i=0;i<size;i++)word(values,String(i));}
 }
+export {nativeState as validateNativePartnerState};
 function binding(state){
  nativeState(state);
  const partner=id(state.id),npc=state.npc,npcId=npc===null?null:id(npc?.id),owner=state.owner,ownerId=owner===null?null:id(owner?.id),word=state.controlWord;
@@ -95,11 +96,19 @@ export function* nativePartnerLevelUpFlow(input,table){
  const state=cloneData(input),stable=binding(state);yield* levelSteps(state,table);const result=cloneData(state);stable(true,result);return result;
 }
 export function* nativePartnerExpFlow(input,experience,stacking,table,options={}){
- experience=int32(experience);stacking=int32(stacking);
+ experience=int32(experience);stacking=int32(stacking);partnerBudget(options);
+ const state=cloneData(input),stable=binding(state),result=yield* nativePartnerExpSteps(state,experience,stacking,table,options);
+ const detached=cloneData(state);stable(true,detached);return{...result,state:detached};
+}
+function partnerBudget(options){
  if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>k!=='maxLevelCalls'))throw new RangeError('Owned partner flow budget is required');
- const maximum=options.maxLevelCalls??256;if(!Number.isInteger(maximum)||maximum<1||maximum>4096)throw new RangeError('Owned partner level budget1..4096 is required');
- const state=cloneData(input),stable=binding(state);let levelCalls=0;
- const finish=()=>{const result=cloneData(state);stable(true,result);return{state:result,levelCalls};};
+ const maximum=options.maxLevelCalls??256;if(!Number.isInteger(maximum)||maximum<1||maximum>4096)throw new RangeError('Owned partner level budget1..4096 is required');return maximum;
+}
+// Requires an exclusively owned, uncommitted draft; clone API remains above.
+export function* nativePartnerExpSteps(state,experience,stacking,table,options={}){
+ experience=int32(experience);stacking=int32(stacking);
+ const maximum=partnerBudget(options),stable=binding(state);let levelCalls=0;
+ const finish=()=>({state,levelCalls});
  if(state.npc===null||int32(state.npc.level)>99&&experience>0)return finish();
  let remaining=(int32(state.currentExp)+experience)|0;state.currentExp=remaining;
  const level=function*(){if(++levelCalls>maximum)throw new RangeError('Native partner level budget exhausted');yield* levelSteps(state,table);stable(true);};

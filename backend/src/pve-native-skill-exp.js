@@ -14,7 +14,7 @@ export function nativeSkillExpTransition(experience,amount,threshold){
  const reached=candidate>=(threshold|0);
  return {experience:reached?threshold|0:candidate,reached};
 }
-function frame(state,index){
+function frame(state,index,levelField='npcLevel'){
  const skills=state.skills;if(!Array.isArray(skills)||skills.length!==80)throw new TypeError('Owned80slot native skill list is required');
  const slot=skills[index];if(!slot)throw new TypeError('Missing owned skill slot');
  const id=int32(slot.id),npc=int32(state.npcIndex),kind=int32(state.npcKind),owner=state.owner,ownerId=owner?int32(owner.id):null;
@@ -29,7 +29,7 @@ function frame(state,index){
   if(!response||response.skillId!==skillId||response.level!==level||!Object.hasOwn(response,'definition')||(response.definition!==null&&(typeof response.definition!=='object'||Array.isArray(response.definition))))throw new TypeError('Owned matching skill definition reply is required');
   return response.definition;
  }
- return {state,slot,operation,resolve,stable,owner:(kind===1||kind===2)?owner:null};
+ return {state,slot,operation,resolve,stable,npcLevel:()=>int32(state[levelField]),owner:(kind===1||kind===2)?owner:null};
 }
 function* percent(context){
  const {slot,resolve}=context;if(int32(slot.experience)<=0||!validId(slot.id)||int32(slot.level)<=0||slot.level>63)return 0;
@@ -50,7 +50,7 @@ function* increase(context,index,amount){
  style=int32(definition.style);
  if(style===3){
   if(int32(slot.currentLevel)>0){
-   if(int32(state.npcLevel)>=uint16(definition.requiredLevel))yield* operation({kind:'castPassiveSkill',skillId:slot.id,definitionLevel,launcher:state.npcIndex,param1:-1,param2:state.npcIndex,waitTime:0,launcherType:0,force:1});
+   if(context.npcLevel()>=uint16(definition.requiredLevel))yield* operation({kind:'castPassiveSkill',skillId:slot.id,definitionLevel,launcher:state.npcIndex,param1:-1,param2:state.npcIndex,waitTime:0,launcherType:0,force:1});
   }else yield* operation({kind:'removeSkillState',skillId:slot.id,mode:0});
  }
  return true;
@@ -65,13 +65,14 @@ export function* nativeSkillExpFlow(input,skillId,amount,flags=0,percentage=0){
  return yield* nativeSkillExpSteps(structuredClone(input),skillId,amount,flags,percentage);
 }
 // Requires an exclusively owned transaction draft; external callers use the clone flow.
-export function* nativeSkillExpSteps(state,skillId,amount,flags=0,percentage=0){
+export function* nativeSkillExpSteps(state,skillId,amount,flags=0,percentage=0,levelField='npcLevel'){
+ if(levelField!=='npcLevel'&&levelField!=='level')throw new TypeError('Explicit native skill level field is required');
  skillId=int32(skillId);amount=int32(amount);flags=int32(flags);percentage=int32(percentage);const finish=changed=>({state,changed});
  const npc=int32(state.npcIndex);if(npc<=0||npc>=int32(state.maxNpc)||!validId(skillId))return finish(false);
  if(!Array.isArray(state.skills)||state.skills.length!==80)throw new TypeError('Owned80slot native skill list is required');
  let index=0;for(let i=1;i<80;i++)if(int32(state.skills[i]?.id)===skillId){index=i;break;}
  if(!index)return finish(false);
- const context=frame(state,index),{slot,resolve,operation,owner}=context;
+ const context=frame(state,index,levelField),{slot,resolve,operation,owner}=context;
  if(int32(slot.level)<=0||slot.level>63)return finish(false);
  const definition=yield* resolve(skillId,slot.level);if(!definition||int32(definition.expSkill)===0)return finish(false);
  const oldLevel=int32(slot.level),oldPercent=yield* percent(context),threshold=uint32(definition.threshold);

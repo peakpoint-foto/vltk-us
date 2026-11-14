@@ -1,0 +1,18 @@
+PASS full native skill player and partner progression preserve one cyclic owned graph
+PASS native entry gates suppress all reward mutations and operations
+PASS partner EXP uses raw incoming and owner level fallback rather than player adjusted amount
+PASS skill callbacks change live level modifiers and partner selection before preparation
+PASS skill passive level check reads shared player level rather than stale npcLevel mirror
+PASS native bot branch skips enhance RNG and time classifier only affects player
+PASS native player then partner RNG draws advance owned seed exactly twice
+PASS time branch needs explicit typed classifier and world bit4 bypasses it
+PASS captured partner receives final award even if direct level script changes current selection
+PASS base partner and absent NPC/current index do not receive fight EXP
+PASS every callback failure discards skill RNG EXP resources and staged assets together
+PASS manual ACK missing cross-flow or changed operation cannot publish full award
+PASS final identity aliases pool membership and typed fields are preserved
+PASS fixed handlers operation budget and final detachment apply to whole graph
+PASS last partner callback cannot publish malformed earlier skill or task native words
+PASS one native player or NPC index cannot refer to conflicting snapshot objects
+PASS partner vector slots cannot become sparse after final callback
+17 native self award checks passed; 0 failed

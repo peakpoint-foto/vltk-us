@@ -1,0 +1,14 @@
+PASS threshold award and level changes share one draft and discard overflow once
+PASS nonlevel exact64 sync retains low and high words without Number conversion
+PASS zero and negative delta retain native sync and asymmetric debt floor
+PASS capped positive award is ignored without sync but zero can still call LevelUp
+PASS live callbacks rebuild resource maxima and reread team tong script level
+PASS failure at all7positive callback boundaries preserves caller assets and EXP
+PASS encountered handlers are required and registry is fixed before first await
+PASS manual flow requires scoped explicit ACK for each operation
+PASS operation state and source arguments cannot be replaced or rewritten
+PASS actor identity and native scalar types remain valid after final callback and clone
+PASS operation budget aborts draft and final result detaches callback references
+PASS Steps mutate the exact owned draft while legacy LevelUp Flow still clones
+PASS staged script asset changes and earlier resource changes survive together
+13 native direct award checks passed; 0 failed

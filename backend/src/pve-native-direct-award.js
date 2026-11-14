@@ -23,6 +23,7 @@ function validate(state){
  for(const [key,size] of [['lifeMax',2],['manaMax',2],['resistance',5],['resistanceBaseline',5],['resistanceMax',5],['currentResistanceMax',5]]){const values=own(state,key);if(!Array.isArray(values)||values.length!==size)throw new RangeError('Native direct award word array is required');for(let i=0;i<size;i++)int32(own(values,String(i)));}
  return {id,npc};
 }
+export {validate as validateNativeDirectAwardState};
 function binding(state){
  const expected=validate(state);
  return(value=state)=>{const actual=validate(value);if(actual.id!==expected.id||actual.npc!==expected.npc)throw new TypeError('Replaced owned direct award player or NPC');};

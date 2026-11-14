@@ -1,0 +1,14 @@
+test_determinism_output_guards_and_readonly_sources (__main__.NativeLevelUpTests.test_determinism_output_guards_and_readonly_sources) ... ok
+test_independent_full_draft_oracle (__main__.NativeLevelUpTests.test_independent_full_draft_oracle) ... ok
+test_source_catalog_and_function_pins (__main__.NativeLevelUpTests.test_source_catalog_and_function_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.138s
+
+OK
+{"file": "evidence.json", "sha256": "05453bf3cf17bb2db714c9ee4e4fc7867d53a7ea6db79a5311b10afc032d3828", "check": false}
+{"file": "catalog.json", "sha256": "f35a7aa8b22f8c03aeb31bc2bb3345d85ae580b79343a5a5b156736014971639", "check": false}
+{"file": "evidence.json", "sha256": "05453bf3cf17bb2db714c9ee4e4fc7867d53a7ea6db79a5311b10afc032d3828", "check": true}
+{"file": "catalog.json", "sha256": "f35a7aa8b22f8c03aeb31bc2bb3345d85ae580b79343a5a5b156736014971639", "check": true}
+{"file": "evidence.json", "sha256": "05453bf3cf17bb2db714c9ee4e4fc7867d53a7ea6db79a5311b10afc032d3828", "check": true}
+{"independentFullLevelUpDraftCases": 6000}

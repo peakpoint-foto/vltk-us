@@ -1,0 +1,12 @@
+PASS lead catalog uses actual native signed32 table parser saturation
+PASS lead threshold/member getters and cached-level scan match source boundaries
+PASS lead EXP remains cumulative unsigned32 and synchronizes only EXP opcode127
+PASS lead cap dead actions and nonpositive delta do not mutate or sync
+PASS skill day uses source unsigned32 time offset and disabled clock returns day0
+PASS positive skill EXP clamps to remaining budget then syncs before captured skill callback
+PASS skill daily reset is committed in returned draft even if new cap0 rejects reward
+PASS negative skill EXP bypasses positive budget but does not subtract daily counter
+PASS skill zero invalid NPC invalid skill and exhausted cap preserve native early guards
+PASS unsigned cap and signed remaining comparison preserve native high-bit behavior
+PASS lossy input malformed callback state and replaced NPC cannot complete a draft
+11 native secondary EXP checks passed; 0 failed
