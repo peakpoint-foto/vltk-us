@@ -34,6 +34,7 @@ import { chiso } from "./api/chiso.js";
 import { nhiemVu } from "./api/nhiemvu.js";
 import { soNhap } from "./api/sonhap.js";
 import { duocDiem } from "./api/duocdiem.js";
+import { vanNhi } from "./api/vannhi.js";
 import { longKhi } from "./api/longkhi.js";
 import { nhapPhai } from "./api/nhapphai.js";
 import { phongHoa } from "./api/phonghoa.js";
@@ -154,6 +155,7 @@ const RIENG = {
   "nhiem-vu:POST": nhiemVu,
   "so-nhap:POST": soNhap,
   "long-khi:POST": longKhi,
+    "van-nhi:POST": vanNhi,
     "duoc-diem:POST": duocDiem,
   "nhap-phai:POST": nhapPhai,
   "phong-hoa:POST": phongHoa,

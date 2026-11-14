@@ -18,7 +18,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     cities = {176: ("Lâm An", r"江南区\临安\临安"),
               162: ("Đại Lý", r"西南南区\大理\大理府"),
-              80: ("Dương Châu", r"中原南区\扬州")}
+              80: ("Dương Châu", r"中原南区\扬州"),
+              100: ("Chu Tiên trấn", r"中原北区\朱仙镇")}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--city", type=int, choices=sorted(cities), default=176)
     parser.add_argument("--finish-existing", action="store_true")
@@ -36,7 +37,7 @@ def main():
     meta = {"name": city_name, "w": width, "h": height,
             "tiles": {"dir": f"full/{city_id}/", "size": 768,
                       "nx": math.ceil(width / 768), "ny": math.ceil(height / 768), "ext": "webp"},
-            "objects": f"full/{city_id}/objects.json", "type": "Capital", "nguon": "giai-ma",
+            "objects": f"full/{city_id}/objects.json", "type": "Country" if city_id == 100 else "Capital", "nguon": "giai-ma",
             "client": {"id": city_id, "path": city_path, "rect": [x0, y0, x1, y1], "region": [x0, y0]},
             "mini": {"file": f"full/{city_id}/mini.webp", "w": (x1 - x0 + 1) * 32, "h": (y1 - y0 + 1) * 32},
             "jmo": f"c{city_id}"}

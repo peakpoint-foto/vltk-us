@@ -708,6 +708,7 @@ async function loadZone(zone, opt, L) {
     const soNhapGuide = { "s1:passerby_liunanyun": "liunanyun", "s1:passerby_aoyunzong": "aoyunzong", "s1:passerby_tuoba": "tuoba" };
     if (soNhapGuide[n.script]) return soNhapGoi(soNhapGuide[n.script]);
     if ((zone.id === 80 && n.script === "s1:duong-chau-pharmacy") || (zone.id === 162 && n.script === "s1:dai-ly-pharmacy")) return duocDiemGoi();
+    if (zone.id === 100 && n.script === "s1:van-nhi") return vanNhiGoi();
     if (zone.id === 37 && n.script?.endsWith("汴京_路人11傅南冰对话.lua") && [10, 20, 30].includes(Number(hero.taskPc?.[1002]))) return longKhiGoi();
     if (zone.id === 162 && n.script === "s1:mochou" && [10, 20, 30].includes(Number(hero.taskPc?.[1001]))) return longKhiGoi("ds", undefined, "mochou", 1001);
     if (n.script?.endsWith("路人_武林盟传人.lua")) {
@@ -3398,6 +3399,22 @@ function chucNangFn(id) {
 }
 // l�n xe t��i b�i z (at = ch�� ��ứng: "Tr�� lại ����a ��i��m cũ"; chung = bản qu�i chung). Đ��i vi�n m� ����i trư��ng ��ang �� b�i z: v�o c�ng bản v��i ����i
 // trư��ng (anh 03/11 ��� bản kh�c th� kh�ng thấy nhau, kh�ng theo sau / chia kinh nghi��m ��ược)
+async function vanNhiGoi(viec = "ds", buoc) {
+  const actor = hero;
+  try {
+    await Net.flush();
+    if (hero !== actor) return;
+    const response = await Net.vanNhi(actor.slot | 0, { viec, ...(buoc != null ? { buoc } : {}) });
+    if (hero !== actor) return;
+    applyServer(response);
+    if (GW) GW.refresh(true);
+    const text = response.lines.map(line => richText(line, actor.name));
+    NPCD.close();
+    NPCD.talk(text, 0, () => {
+      if (hero === actor && response.action) vanNhiGoi(response.action, response.buoc);
+    });
+  } catch (error) { if (hero === actor) P.hud.msg(error.loi || error.message); }
+}
 async function longKhiGoi(viec = "ds", buoc, npc = "funanbing", task = 1002) {
   const actor = hero;
   try {

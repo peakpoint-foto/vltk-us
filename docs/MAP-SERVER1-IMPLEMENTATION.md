@@ -494,3 +494,13 @@ Goal vẫnđầyđủvàactive: NPC/dịchvụthànhcònthiếu(ngânhàng,kho,b
 ## Chu Tiên Trấn và dữ liệu thoại Vân Nhi
 
 Tiếp tục sau bản staging fe60c58a. Map100 lấy đường 中原北区\朱仙镇 từ maplist.ini, loạiCountry. Script朱仙镇_云儿对话.lua gọi task_level20_00 ởtask1003=10. Corpus van-nhi.json chạy Lua nguồn với2giới vàstage0/10/20. Nam10câu, nữ8câu, callback task_level20_01 xóa qk506 vàđặt1003=20, khôngcộngEXP. Stage20 nhắc tớiTháiCôngCông ởLâmAn. Khác bướcgiaoPhóNamBăng/MạcSầu, callbackVânNhi mớiđổitiếnđộ20. Generator vàtest đãchạykhớp. Chưa nốiNPC/map100/API ởlượt catalognày. Tiếp theo dựngmap100, tríchvịtríNPC vànốihoàn tấtchuỗithoại theođúngcallback.
+
+## Chu Tiên Trấn100 và Vân Nhi vào gameplay
+
+Dựng nguồn rect79/86/121/109,16512x9216,812region,225tile,3735objects,lưới688x768. Country theoMapList. Thiếu1frameRegionTileDefault nhưhai thànhtrước. Trích45NPCscript từmaps.pak, phát hành5NPC gồmVânNhi352 và4XaPhu237/238/239. Snapshotchu-tien-npc-region.json. GiữscriptGoc/sourceXY, dờisangôđiđượcgầnnguồn khi cần.
+
+APIvan-nhi dùngCAScharacterid/version, đúngmap100,srvvtưu tiên. Mởstage10giữtask10, trả10câunam/8câunữ. Khi người chơiđọchết, callbackgiaoThu mớixóamộtqk506nếucó vàđổi1003->20, khôngthưởngEXP. Hộpthoạicóactor guard,flushtrướcrequest,callbackcũ sauđổinhânvật bịbỏ. MainhookNPCs1:van-nhi,map100,Netendpointnốiđủ. API2giới/race/replay/saimapGREEN, catalogparity vàLongKhiregressionGREEN.
+
+Chromium dùngGameMap/NpcPack thật đãnạp5SPR,3735objects,4tilekhungnhìn. VânNhi cóđườngtới4XaPhu18/12/9/2waypoint,khôngpageerror. Publisher--kiemđạt. JS/PythonreviewerAPPROVE. CôngcụPythonthêmmap100vàCountry, bỏkhoảngtrắngEOFtheoreview. Newmapassets đượcversionnhư2thànhtrước.
+
+Giớihạnphase này gồmcuộcnóichuyệnđầuvàstage20. Cácstage50/120/130củaVânNhi,TháiCôngCông,combatTiểuKỳNhi vàphầnNPC100khác cònmở. Phần này ởnhánhlocal, cầndeploytiếpsaunghĩavụcommit/deployhandoffphase trước đãchốtstaging. Goaltoànbộvẫnactive.
