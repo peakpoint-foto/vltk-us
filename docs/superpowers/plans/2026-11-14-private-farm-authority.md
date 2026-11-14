@@ -92,3 +92,6 @@ Mana potion checkpoint RED296515d/44175b7/8888835/4c8d2a8/7ce6305: managed MP fi
 
 
 Private actor view checkpoint RED07ce6f6/ceb6133/ff4956e: exact source tpl/level/series/HP/roles rendered on compact map, owner/World/stream/ack and identity guards, privateActor survives local culling and local spawning disabled. Isolated realbrowser map145 six actors and serverhit1005→996 verified, freshlocalimages. Noautoactivation/mainwiring/deploy. NEXT build transport/command queue+ACK recovery and hit/cast callbacks, continue resource/effect/spatial/mapepoch+fullgame release gates.
+
+
+Private client transport checkpoint RED3ae86d3/a10cfe9/03a0dbd: immutable bounded serialization, retained pending exactpacket retry, strictACK/context/mode close, view binding.89available tests +real Net/Worker/D1/DO browser simulated lostresponse after paidcommit: victim1005→984, MP118→116 once, freshlocalimages. Dryrunpassed, inactive/no mainwiring/deploy. NEXT integrate gameplay hit/cast callbacks+map lifecycle/density, resource/effect/geometry/mapepoch/loot UI and fullcycle gates.
