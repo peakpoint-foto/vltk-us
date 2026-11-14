@@ -1,6 +1,6 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **4fdce98a-0eac-4040-84c6-13e2f91e7e4b**, từ commit **19c0be2**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa cặp cấp/hệ sinh quái trên38bãi theo server1; bao gồm các đợt cấp/rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **092497a1-17db-4263-8ba8-432cfe9debf7**, từ commit **d4c86f1**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa quái/HP NaN tại Ba Lăng và nối profile thú nguồn của thôn; bao gồm các đợt cấp/hệ/rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Mã phu tại bảy thành — 14/11/2026
 
@@ -33,6 +33,10 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 ### Sửa lỗi Hươu đốm bất tử và người chơi không chết ở Ba Lăng
+
+Deploy staging **092497a1-17db-4263-8ba8-432cfe9debf7** từ **d4c86f1** thành công, upload3asset, Worker khởi động7ms. Sau deploy main.js422472byte, world.js188476byte và maplist.json179741byte đều200/khớp byte local; HEAD /play200. Fullgame đã kiểm bằng fixture localhost, chưa đăng nhập tài khoản staging trong lượt kiểm. Phiên người dùng đang mở cần Ctrl+F5 để dựng World mới, vì HPNaN đang nằm trong bộ nhớ cũ.
+
+Rollback đợt lỗi: `npx --yes wrangler rollback 4fdce98a-0eac-4040-84c6-13e2f91e7e4b --config backend/wrangler.phase-deploy.toml`. Rollback sẽ đưa lại lỗi dựng quái Ba Lăng; chỉ dùng khi cần xử lý sự cố khác, không coi là phục hồi HP hợp lệ. Không migration hay sửa nhân vật thật.
 
 Tái hiện đúng bằng game đầy đủ với nhân vật Hỏa cấp1 ở Ba Lăng53, không dùng Xa phu: diemQuai thêm lại roster31/43/42 sau bootstrap đã xóa roster thôn; zone53 không có lo/hi. World lấy cấpNaN, dẫn tới hpMax/hp/sát thương quáiNaN. Khi quái đánh, hp người chơi cũng thànhNaN; so sánh <=0 không thể kích hoạt chết. Đây là lỗi luồng dựng game, không phải quái nhiều máu hay mộc nhân.
 
