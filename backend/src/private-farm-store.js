@@ -1,5 +1,6 @@
 import SOURCE from './private-farm-source.json';
 import {publishPrivateDeaths} from './private-farm-receipts.js';
+import {PRIVATE_RETRY_KEY,freshPrivateRetry,validatePrivateRetry,nextPrivateRetry} from './private-farm-retry.js';
 import {createPrivateSpawn} from './private-spawn.js';
 import {PRIVATE_COMBAT,PRIVATE_BUDGET_KEY,PRIVATE_DEATH_PREFIX,freshPrivateBudget,validatePrivateLedger,privateCombatContext,privateHitDamage,spendPrivateHit,checkPrivateDeathSource,makePrivateDeath,privateVictim} from './private-farm-combat.js';
 // One serialization chain per character storage, shared by every zone/store instance.
@@ -13,7 +14,7 @@ const ownerValid=o=>keys(o,['uid','slot','characterId','zone'])&&integer(o.uid,1
 const sameOwner=(a,b)=>a.uid===b.uid&&a.slot===b.slot&&a.characterId===b.characterId&&a.zone===b.zone;
 const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':isObject(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 async function hash(packet){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(packet)));return[...new Uint8Array(bytes)].map(n=>n.toString(16).padStart(2,'0')).join('');}
-function fresh(owner){const capacity=SOURCE.maps[owner.zone].capacity;return{meta:{v:3,owner:{...owner},capacity,generations:Array(capacity).fill(0),stream:null,combat:{last:0,tokens:0,targets:[]}},actors:Array(capacity).fill(null),budget:freshPrivateBudget(owner),deaths:[]};}
+function fresh(owner){const capacity=SOURCE.maps[owner.zone].capacity;return{meta:{v:3,owner:{...owner},capacity,generations:Array(capacity).fill(0),stream:null,combat:{last:0,tokens:0,targets:[]}},actors:Array(capacity).fill(null),budget:freshPrivateBudget(owner),deaths:[],retry:null};}
 function validSpawn(a,owner,i,generation){
  return keys(a,['v','id','uid','slot','characterId','zone','actorSlot','generation','tpl','lvl','se','ta','goldenType','hpMax','hp','dropFile','treasure','sourceKey'])&&a.v===1&&uuid(a.id)&&sameOwner(a,owner)&&a.actorSlot===i&&a.generation===generation&&integer(generation,1)&&integer(a.tpl,1,100000)&&integer(a.lvl,1,200)&&integer(a.se,0,4)&&(a.ta===0||a.ta===1)&&integer(a.goldenType,a.ta?1:0,a.ta?1000:0)&&integer(a.hpMax,1,0x7fffffff)&&a.hp===a.hpMax&&integer(a.treasure,0,24)&&typeof a.dropFile==='string'&&a.dropFile.length<=512&&/^\\settings\\droprate\\.+\.ini$/i.test(a.dropFile)&&typeof a.sourceKey==='string'&&a.sourceKey.length>0&&a.sourceKey.length<=256;
 }
@@ -26,6 +27,7 @@ function validate(state,owner){
  const b=m.combat;
  if(!keys(b,['last','tokens','targets'])||!finite(b.last,Number.MAX_SAFE_INTEGER)||!finite(b.tokens)||!Array.isArray(b.targets)||b.targets.length>capacity||b.targets.some(t=>!Array.isArray(t)||t.length!==3||typeof t[0]!=='string'||t[0].length>128||!finite(t[1],Number.MAX_SAFE_INTEGER)||!finite(t[2]))||new Set(b.targets.map(t=>t[0])).size!==b.targets.length)throw Error('private-combat-invalid');
  validatePrivateLedger(state.budget,state.deaths,owner);
+ validatePrivateRetry(state.budget,state.deaths,state.retry);
  const ids=new Set();
  for(let i=0;i<capacity;i++){
   const row=state.actors[i];if(row===null){if(m.generations[i]!==0)throw Error('private-actor-missing');continue;}
@@ -83,24 +85,35 @@ export class PrivateFarmStore{
   }
   if(globalRows.has(PRIVATE_BUDGET_KEY)){state.budget=structuredClone(globalRows.get(PRIVATE_BUDGET_KEY));encoded.set(PRIVATE_BUDGET_KEY,JSON.stringify(state.budget));}
   for(const[key,g]of deathRows){if(key!==PRIVATE_DEATH_PREFIX+g?.id)throw Error('private-death-key-invalid');state.deaths.push(structuredClone(g));encoded.set(key,JSON.stringify(g));}
+  const retries=await this.storage.list({prefix:PRIVATE_RETRY_KEY});
+  if([...retries.keys()].some(key=>key!==PRIVATE_RETRY_KEY))throw Error('private-retry-key-invalid');
+  if(retries.has(PRIVATE_RETRY_KEY)){state.retry=structuredClone(retries.get(PRIVATE_RETRY_KEY));encoded.set(PRIVATE_RETRY_KEY,JSON.stringify(state.retry));}
   validate(state,this.owner);
+  // Unpublished v1 budgets predate scheduling. Never overwrite a malformed marker.
+  if(state.budget.v===1){state.budget.v=2;state.retry=state.deaths.length?freshPrivateRetry():null;}
   // v1 had only living actors; v2 added pending death proofs. Never infer settlement.
   if(state.meta.v<3){state.meta.v=3;for(const row of state.actors)if(row){row.v=3;row.death=row.death?{...row.death,settled:null}:null;}}
   this.cached=state;this.encoded=encoded;return state;
  }
- async save(state){
+ async save(state,{forceAlarm=false}={}){
+  if(!state.deaths.length)state.retry=null;else if(!state.retry)state.retry=freshPrivateRetry();
   validate(state,this.owner);const rows=new Map([[this.prefix+'meta',state.meta]]);
   state.actors.forEach((row,i)=>{if(row)rows.set(this.prefix+'actor:'+i,row);});
   for(const related of this.related||[]){
-   related.budget=state.budget;related.deaths=state.deaths;validate(related,related.meta.owner);
+   related.budget=state.budget;related.deaths=state.deaths;related.retry=state.retry;validate(related,related.meta.owner);
    const prefix=`pve:v2:zone:${related.meta.owner.zone}:`;rows.set(prefix+'meta',related.meta);
    related.actors.forEach((row,i)=>{if(row)rows.set(prefix+'actor:'+i,row);});
   }
   rows.set(PRIVATE_BUDGET_KEY,state.budget);for(const g of state.deaths)rows.set(PRIVATE_DEATH_PREFIX+g.id,g);
+  if(state.retry)rows.set(PRIVATE_RETRY_KEY,state.retry);
   const encoded=new Map(),changes=[];
   for(const[key,value]of rows){const text=JSON.stringify(value);if(new TextEncoder().encode(text).length>96*1024)throw Error('private-storage-row-too-large');encoded.set(key,text);if(this.encoded.get(key)!==text)changes.push([key,value]);}
   const removed=[...this.encoded.keys()].filter(k=>!rows.has(k));
-  if(changes.length||removed.length)await this.storage.transaction(async tx=>{for(const[k,v]of changes)await tx.put(k,v);for(const k of removed)await tx.delete(k);});
+  const retryChanged=changes.some(([key])=>key===PRIVATE_RETRY_KEY)||removed.includes(PRIVATE_RETRY_KEY);
+  if(changes.length||removed.length||forceAlarm)await this.storage.transaction(async tx=>{
+   for(const[k,v]of changes)await tx.put(k,v);for(const k of removed)await tx.delete(k);
+   if(forceAlarm||retryChanged){if(state.retry)await tx.setAlarm(state.retry.at);else await tx.deleteAlarm();}
+  });
   this.encoded=encoded;this.cached=state;
  }
  work(action,{write=true}={}){
@@ -112,7 +125,7 @@ export class PrivateFarmStore{
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(){return this.work(state=>view(state),{write:false});}
  enter(){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);});}
- publish(db){return this.work(async state=>{
+ async publicationZones(state){
   // Raw loaders run under the existing character queue: never enqueue nested work.
   const zones=new Map([[this.owner.zone,state]]);this.related=[];
   for(const zone of new Set(state.deaths.map(g=>g.owner.zone))){
@@ -121,15 +134,41 @@ export class PrivateFarmStore{
    zones.set(zone,related);this.related.push(related);
    for(const[key,value]of store.encoded)this.encoded.set(key,value);
   }
-  const settlements=await publishPrivateDeaths(db,state.deaths),ack=new Map(settlements.map(s=>[s.id,s.status]));
+  return zones;
+ }
+ settlePublication(state,zones,settlements){
+  const ack=new Map(settlements.map(s=>[s.id,s.status]));
   for(const g of state.deaths){
    const status=ack.get(g.id);if(!status)continue;
    const row=zones.get(g.owner.zone).actors[g.victim.actorSlot];
    if(row.spawn.generation===g.victim.generation)row.death.settled=status;
   }
   state.deaths=state.deaths.filter(g=>!ack.has(g.id));state.budget.pending=state.budget.pending.filter(id=>!ack.has(id));
-  return settlements;
+ }
+ publish(db){return this.work(async state=>{
+  const zones=await this.publicationZones(state),settlements=await publishPrivateDeaths(db,state.deaths);
+  this.settlePublication(state,zones,settlements);return settlements;
  });}
+ retry(db,{verify=()=>{}}={}){return this.work(async state=>{
+  await verify(state.meta.owner);
+  if(!state.deaths.length){await this.save(state,{forceAlarm:true});return[];}
+  const now=Date.now();
+  if(state.retry.at>now){await this.save(state,{forceAlarm:true});return[];}
+  // Validate all owning zones before scheduling/publication, under this same queue.
+  const zones=await this.publicationZones(state);
+  state.retry=nextPrivateRetry(state.retry);
+  await this.save(state,{forceAlarm:true});
+  let settlements;
+  try{settlements=await publishPrivateDeaths(db,state.deaths);}
+  catch(error){
+   // Only downstream publication may wait for the durably confirmed next wake-up.
+   if(state.retry.at>Date.now()){console.error('private-retry-publication-pending');return[];}
+   throw error;
+  }
+  this.settlePublication(state,zones,settlements);
+  // Storage or scheduling failure here must propagate, even if D1 committed.
+  await this.save(state,{forceAlarm:true});return settlements;
+ },{write:false});}
  command(packet,authority){
   const copy=structuredClone(packet),trusted=authority===undefined?undefined:structuredClone(authority);
   return this.work(async state=>{

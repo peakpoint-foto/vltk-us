@@ -4,7 +4,7 @@ import {tinhChiso} from '../src/chiso.js';
 import {readQcLoot} from '../src/qc-loot.js';
 const owner={uid:1,slot:0,characterId:10,zone:145},hero={lvl:40,series:0,str:20,dex:20,vit:20,eng:20,equip:{},skills:{1:1},srv:{mau:{hp:100}}};
 const prefix=z=>`pve:v2:zone:${z}:`;
-function storage(){return{rows:new Map(),mode:'',async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k)});if(this.mode==='reject')throw Error('storage-rejected');this.rows=next;if(this.mode==='commit')throw Error('response-lost');}};}
+function storage(){return{rows:new Map(),mode:'',async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});if(this.mode==='reject')throw Error('storage-rejected');this.rows=next;if(this.mode==='commit')throw Error('response-lost');}};}
 let now=100000,seeds=0;const disk=storage(),options={random:()=>.5,lootSeed:()=>{seeds++;return 123456;}},farm=new PrivateFarmStore(disk,owner,options);
 const authority=()=>({owner,hero:structuredClone(hero),now}),wound=(d,z,i,hp=1)=>{const key=prefix(z)+'actor:'+i;const r=d.rows.get(key);r.hp=hp;d.rows.set(key,r);};
 let entry=await farm.enter(),seq=0;

@@ -20,7 +20,7 @@ const sameCharacter=(a,b)=>a?.uid===b?.uid&&a?.slot===b?.slot&&a?.characterId===
 const ownerValid=o=>keys(o,['uid','slot','characterId','zone'])&&int(o.uid,1)&&int(o.slot,0,2)&&int(o.characterId,1)&&int(o.zone,1)&&!!SOURCE.maps[o.zone];
 const victimFields=['id','actorSlot','generation','tpl','lvl','se','ta','dropFile','treasure','sourceKey'];
 export const privateVictim=spawn=>Object.fromEntries(victimFields.map(k=>[k,spawn[k]]));
-export const freshPrivateBudget=owner=>({v:1,owner:character(owner),last:0,tokens:PRIVATE_COMBAT.burst,targets:[],pending:[]});
+export const freshPrivateBudget=owner=>({v:2,owner:character(owner),last:0,tokens:PRIVATE_COMBAT.burst,targets:[],pending:[]});
 export function validPrivateDeath(g){
  try{
   const v=g?.victim;
@@ -30,7 +30,7 @@ export function validPrivateDeath(g){
 }
 export function validatePrivateLedger(budget,deaths,owner){
  const p=PRIVATE_COMBAT;
- if(!keys(budget,['v','owner','last','tokens','targets','pending'])||budget.v!==1||!keys(budget.owner,['uid','slot','characterId'])||!sameCharacter(budget.owner,owner))throw Error('private-owner-mismatch');
+ if(!keys(budget,['v','owner','last','tokens','targets','pending'])||![1,2].includes(budget.v)||!keys(budget.owner,['uid','slot','characterId'])||!sameCharacter(budget.owner,owner))throw Error('private-owner-mismatch');
  if(!int(budget.last,0)||!Number.isFinite(budget.tokens)||budget.tokens<0||budget.tokens>p.burst||!Array.isArray(budget.targets)||budget.targets.length>p.targets||budget.targets.some(t=>!Array.isArray(t)||t.length!==3||!privateUuid(t[0])||!int(t[1],0)||t[1]>budget.last||!Number.isFinite(t[2])||t[2]<0||t[2]>p.targetBurst)||new Set(budget.targets.map(t=>t[0])).size!==budget.targets.length||!Array.isArray(budget.pending)||budget.pending.length>p.pending||budget.pending.some(id=>!privateUuid(id))||new Set(budget.pending).size!==budget.pending.length)throw Error('private-budget-invalid');
  if(!Array.isArray(deaths)||deaths.length!==budget.pending.length||deaths.some(g=>!validPrivateDeath(g)||!sameCharacter(g.owner,owner))||new Set(deaths.map(g=>g.id)).size!==deaths.length||budget.pending.some(id=>!deaths.some(g=>g.id===id))||bytes(deaths)>p.totalBytes)throw Error('private-death-index-invalid');
  const victims=deaths.map(g=>g.owner.zone+':'+g.victim.actorSlot+':'+g.victim.generation),ids=deaths.map(g=>g.victim.id);

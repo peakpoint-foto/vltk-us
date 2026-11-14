@@ -20,10 +20,10 @@ import {takeRoomRewardNotice} from '../room-reward-budget.js';
 import {loadQc,qcEvent,qcAlarm,migrateMcv} from './qc-storage.js';
 import {readSnQuota} from './sn-quota.js';
 
-import {privateFarmRoom} from './private-farm.js';
+import {privateFarmRoom,privateFarmAlarm} from './private-farm.js';
 
 export class Phong {
-  async alarm(){await qcAlarm(this);}
+  async alarm(){if(!await privateFarmAlarm(this))await qcAlarm(this);}
   vdEvent(action,room){return vdEvent(this,action,room);}
   constructor(state, env) {
     this.state = state;
