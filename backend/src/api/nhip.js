@@ -511,7 +511,19 @@ export async function nhip(c) {
     const gh = await docCauHinh(env, "ghim");
     const ghOut = gh && gh.id && gh.id !== (Number(body.gh) || 0) ? { gh: { id: gh.id, t: gh.t || "" } } : {};
     const snapshot=await tradeSnapshot(env,nd.id,slotNhip),{hero:current,gd}=snapshot;
-    if (current && (gd.id || body.tradeId)) tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
+    const committedVersion=rowNhip.ver+(claimed?1:0);
+    if(!current||snapshot.characterId!==rowNhip.id||!Number.isSafeInteger(snapshot.characterVersion)||snapshot.characterVersion<committedVersion)
+      return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật','nhan-vat-da-thay-doi');
+    // A later sort/trade may have consumed another drink after this pulse's
+    // commit. Inventory, health and ACK must describe this one CID/version.
+    if(tui||gd.id||body.tradeId||snapshot.characterVersion>committedVersion){
+      tui={exp:current.exp,lvl:current.lvl,gold:current.gold,bag:current.bag,...(current.taskPc?{taskPc:current.taskPc}:{}),...(current.npcStates?npcStateView(current):{})};
+      const health=current.srv?.mau;
+      if(Number.isFinite(health?.hp)&&Number.isFinite(health?.mp)){
+        const stats=tinhChiso(current);
+        nhipBo={...nhipBo,hp:{hp:health.hp,mp:health.mp,hpMax:stats.hpMax,mpMax:stats.mpMax}};
+      }
+    }
     const projection=committedPresence(nd.id,slotNhip,snapshot,body.s);
     if(projection&&projection.characterId===rowNhip.id&&projection.zone===zone){
       try{
@@ -528,7 +540,7 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, gd, drinks:drinkSnapshot(mutation.hero,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    return json({ ...j, gd, drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {
