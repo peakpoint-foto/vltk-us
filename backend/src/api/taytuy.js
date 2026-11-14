@@ -1,5 +1,6 @@
 // Endpoint /api/tay-tuy  (tách từ index.js)
 import { json, loi, mo } from "../util.js";
+import {serverTransfer} from '../server-transfer.js';
 
 export async function tayTuy(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -18,7 +19,7 @@ export async function tayTuy(c) {
     const luu = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
       .bind(JSON.stringify(hero), nd.id, slot).run();
     const di = (z, at) => {
-      hero.viTri = { z, x: at[0], y: at[1] };
+      serverTransfer(hero,z,at[0],at[1]);
       return { z, at };
     };
     const HUONG_DAN = [

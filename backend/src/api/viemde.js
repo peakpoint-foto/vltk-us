@@ -5,6 +5,7 @@ import VD_DATA from "../viem-de.json";
 import { KHOA_VD } from "../phong/viemde.js";
 import {chayNT} from '../nguyentu.js';
 import {activitySchema,activityOwner,activityWrite} from '../activity-schema.js';
+import {serverTransfer} from '../server-transfer.js';
 
 export async function viemDe(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -45,7 +46,7 @@ export async function viemDe(c) {
       // phòng theo tổ đội: cả đội vào cùng một phòng, người ngoài đội có phòng riêng (DO đọc lại id này từ D1 khi nối kênh tức thời)
       const dv = await env.DB.prepare("SELECT doi_id FROM doi_thanh_vien WHERE user_id = ?").bind(nd.id).first();
       V.dang = { phong: dv ? `${KHOA_VD}-d${dv.doi_id}` : `${KHOA_VD}-u${nd.id}`, run:crypto.randomUUID(), cap: 1, bai: VD_DATA.bai | 0, bd: Date.now() + 15000, han: 1800 };
-      hero.viTri = { z: VD_DATA.bai | 0, x: VD_DATA.vao[0], y: VD_DATA.vao[1] };
+      serverTransfer(hero,VD_DATA.bai|0,VD_DATA.vao[0],VD_DATA.vao[1]);
       await luu();
       return json({ di: { z: VD_DATA.bai | 0, at: VD_DATA.vao },
                     talk: ["Bình Bình cô nương: Quái sẽ xuất hiện sau 15 giây — đi theo đường, hạ hết từng ải."],
@@ -86,7 +87,7 @@ export async function viemDe(c) {
         while (lv < EXP_TABLE.length && hero.exp >= can(lv)) { hero.exp -= can(lv); lv += 1; }
         hero.lvl = lv;
       }
-      hero.viTri = { z: 37, x: 5000, y: 5000 };
+      serverTransfer(hero,37,5000,5000);
       await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),
         raw.prepare("INSERT INTO viem_de (user_id, slot, ngay, cap, ket, kn, luc) VALUES (?,?,?,?,?,?,datetime('now'))")
           .bind(nd.id, slot, ngay, CAP, viec === "chet" ? 0 : 1, kn)]);

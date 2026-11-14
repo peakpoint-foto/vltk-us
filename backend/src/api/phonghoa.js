@@ -3,6 +3,7 @@ import { json, loi, mo } from "../util.js";
 import PH_DATA from "../phong-hoa.json";
 import EXP_TABLE from "../exp-table.json";
 import { GH } from "../gioihan.js";
+import {serverTransfer} from '../server-transfer.js';
 
 export async function phongHoa(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -51,7 +52,7 @@ export async function phongHoa(c) {
           .bind(nd.id, slot, ngay, l.cap, PH_DATA.phi).run();
       }
       hero.ph = { ngay, cap: l.cap, diem: Number((hero.ph || {}).diem) || 0, vao: Date.now() };
-      hero.viTri = { z: PH_DATA.bai, x: PH_DATA.vao[0], y: PH_DATA.vao[1] };
+      serverTransfer(hero,PH_DATA.bai,PH_DATA.vao[0],PH_DATA.vao[1]);
       await luu();
       return json({ nv: hero, msg: "Đã vào chiến trường thủ thành", vao: { zone: PH_DATA.bai, at: PH_DATA.vao } });
     }
@@ -73,7 +74,7 @@ export async function phongHoa(c) {
       await env.DB.prepare("UPDATE phong_hoa SET ket = 1, diem = ?, ra_luc = datetime('now') WHERE user_id = ? AND slot = ? AND ngay = ? AND ket = 0")
         .bind(diem, nd.id, slot, ngay).run();
       hero.ph = null;
-      hero.viTri = { z: 37, x: 5000, y: 5000 };
+      serverTransfer(hero,37,5000,5000);
       await luu();
       return json({ nv: hero, diem, giet, exp: expThem, msg: `Rời chiến trường thủ thành — ${diem} điểm, +${expThem} EXP`, di: { z: 37, at: [5000, 5000] } });
     }

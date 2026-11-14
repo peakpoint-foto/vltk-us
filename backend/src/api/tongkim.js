@@ -2,6 +2,7 @@
 import { json, loi, mo } from "../util.js";
 import EXP_TABLE from "../exp-table.json";
 import TK_SHOP from "../tong-kim-shop.json";
+import {serverTransfer} from '../server-transfer.js';
 
 export async function tongKim(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -51,7 +52,7 @@ export async function tongKim(c) {
       if (trangThai.phe < 0) return loi(409, "Chưa chọn phe");
       const t = await tranSong();
       const bai = t ? t.bai : 380;
-      hero.viTri = { z: bai, x: 1600, y: 1600 };
+      serverTransfer(hero,bai,1600,1600);
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?").bind(JSON.stringify(hero), nd.id, slot).run();
       return json({ ok: true, vao: { zone: bai, at: [1600, 1600] }, tran: docTran(t), mo: trangThai, nv: hero });
     }

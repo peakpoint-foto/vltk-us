@@ -2,6 +2,7 @@
 import { json, loi, mo } from "../util.js";
 import EXP_TABLE from "../exp-table.json";
 import VA_DATA from "../vuot-ai.json";
+import {serverTransfer} from '../server-transfer.js';
 
 export async function vuotAi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -65,7 +66,7 @@ export async function vuotAi(c) {
         bd: Date.now() + 15000, han: VA_DATA.han, ket: 0,
       };
       va.gio = Date.now();
-      hero.viTri = { z: B.bai, x: VA_DATA.vao[0], y: VA_DATA.vao[1] };
+      serverTransfer(hero,B.bai,VA_DATA.vao[0],VA_DATA.vao[1]);
       await luu();
       return json({ di: { z: B.bai, at: VA_DATA.vao }, talk: [`${B.ten}: quái xuất hiện sau 15 giây, cố thủ ${VA_DATA.han / 60} phút.`], nv: hero });
     }
@@ -117,7 +118,7 @@ export async function vuotAi(c) {
         while (lvlHt < EXP_TABLE.length && hero.exp >= need(lvlHt)) { hero.exp -= need(lvlHt); lvlHt += 1; }
         hero.lvl = lvlHt;
       }
-      hero.viTri = { z: VA_DATA.ve.z, x: VA_DATA.ve.at[0], y: VA_DATA.ve.at[1] };
+      serverTransfer(hero,VA_DATA.ve.z,VA_DATA.ve.at[0],VA_DATA.ve.at[1]);
       await luu();
       await ghiSo(D.cap, xong, kn, D.bai);
       return json({
