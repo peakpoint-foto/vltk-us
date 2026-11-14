@@ -1,10 +1,10 @@
 # Bàn giao tích hợp nhóm3: map/NPC, mana, cast/payment và private client
 
-Checkpoint mã: d2e18a626863b0f7da331512c037c7a18e2e8361. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
+Checkpoint mã: 0a0410a18c310c8dc630c891e049f3a3116611e0. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
 
 ## Cách lấy đủ dependency
 
-Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 93 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
+Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 96 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
 
 Prerequisite map/NPC đã có trước base:
 
@@ -53,7 +53,7 @@ Chuỗi GREEN private/resource/client (full ordered ancestry trong JSON là chu�
 - Cast: private-skill-policy.js/json, private-farm-casts.js, private-cast-payment.js, private-combat-limits.js và tool compiler envelope/policy. Sau đổi vocong.js cần sinh lại/check source fingerprint; lần gần nhất chỉ SHA đổi,5160skill-level chính sách giữ nguyên. 63root thiếu pack bị từ chối rõ, không fallback miễn phí.
 - Map/source: private-farm-source.json/private-boss-source.json và private-spawn.js/native-spawns/map-native-levels/mobhp/drop-weighted/drops-source/trangbi source data. Npc functional filter, Dã Tẩu UI/API, revival crate/point và training guide nằm ancestry trước base; xem các HANDOFF-DA-TAU-NPC-FUNCTIONS/CITY-REVIVAL/TRAINING-GUIDE/QC-NATIVE-LOOT/QC-NATIVE-ELITES/SERVER1-MAP.md. Không mở thêm questchain; chuỗi Vân Nhi đã kết thúc.
 - Durable: private-farm-store/combat/retry/receipts/claim/legacy/access và api/privatefarm +phong/private-farm/index; room-rewards và qc-loot/claim/pickup là dependency cho loot riêng. Client private-farm-view/client/basic/lifecycle/density là opt-in, chưa main autoactivation. server-progress/main/World là sửa nhận thưởng/cấp, không tự cộng tài sản.
-- Manifest changedFiles ghi toàn bộ delta186file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
+- Manifest changedFiles ghi toàn bộ delta200file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
 
 ## Schema, flag và tương thích trạng thái
 
@@ -69,11 +69,11 @@ DO caststream v3 đóng băng source lifetime/quota/usage. V2 cũ bỏ danh tín
 
 ## Kiểm chứng và ảnh đúng checkpoint
 
-97script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo mới nhất CHUAN-HOA/private-farm-density-tests.json. Build Wrangler4.162.0 --dry-run exit0,5065.09KiB/gzip642.57KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
+98script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo mới nhất CHUAN-HOA/private-boss-client-tests.json. Build Wrangler4.162.0 --dry-run exit0,5065.09KiB/gzip642.57KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
 
-Browser LOCAL mới nhất đi bộ thật bằng World.clickGround trong145: từ972/1038 đến344/1656, điểm đến cách actor nguồn1499.908 logicalunits;17normal actor được reposition, giữsource/HP/UUID. Victim template4 cấp36/hệ2 giữHP908 từ1110, sau53→145 vẫn cùngUUID/HP; ordinarykill/refill/alarm/claim lên40→41,source armor:53 rơi rồi nhặt1món, replay không tăngEXP/đồ. 0pageerror/0lifecycleerror. Lượt browser này không cóelite, nên không dùng nó để khẳng định elite/boss đã được thử trên browser; test store/view/lifecycle có actualsourceelite và earnedbossfixture giữvịtrí/source.
+Browser LOCAL mới nhất seed249 priorcredit trong storagefixture, rồi actualnormal animationkill chạm250. Main tự gửi đúng1birthpacket, chỉboss x/y; nguồn sinh Hồ ly template9 level39/hệ2, HP7290 (nativebase×6webpolicy). Sau một ordinaryintent HP7088, đi145→53→145 vẫn cùngUUID/HP/vịtrí vàkhôngbirthlại. Đánh animation đầy đủ phầnHPcòn lại đếnchết; đúng2deathgrants (normal+boss), boss2809EXP vàsource armor:53 gắnđúngbossgrant rơiđất/nhặt1món; alarm/claimreplay không thêm tài sản.0pageerror/0lifecycleerror; save.json không đổi. Browser không thực hiện249kills đầu; full250counter/re-earn được kiểm ở private-farm-boss trong suite. STR1000/EXPgầnmốc/selecteditemseed chỉfixture, không thống kêdroprate.
 
-Ảnh LOCAL mới: CHUAN-HOA/private-farm-density-before.png, private-farm-density-moved.png và private-farm-density-picked.png. Browser JSON/private-farm-density-browser.json; suite/private-farm-density-tests.json; coverage/build metadata/private-farm-density-verification.json. Helperdensity coverage100%line/97.67%branch/100%function, không phải coverage toànrepo. Fixture STR1000/EXP sátmốc và selectedRNGseed chỉ để quan sát itempath, không thống kêdroprate;save.json không đổi. Không dùng ảnh local thay candidate/edgeproof. Chi tiết contract/dependency xem HANDOFF-PRIVATE-FARM-DENSITY.md.
+Ảnh LOCAL mới: CHUAN-HOA/private-boss-client-born.png, private-boss-client-return.png, private-boss-client-ground.png, private-boss-client-picked.png. JSONbrowser/private-boss-client-browser.json, suite/private-boss-client-tests.json, verification/private-boss-client-verification.json vàcoverage transcript/private-boss-client-coverage.txt. Coverage chỉdensity/lifecycle: cảhai100%line/100%function, branch98.33%/89.53%; không phải toànrepo. Không dùng ảnh này thaycandidate/edgeproof. Xem HANDOFF-PRIVATE-BOSS-CLIENT.md trước merge.
 
 ## Điều kiện chưa đạt: cấm bật privateV2
 
@@ -136,3 +136,10 @@ Chưa merge candidate, chưa deploy, không edgeproof mới; stagingversion cũ 
 Checkpoint d2e18a626863b0f7da331512c037c7a18e2e8361; 93 commit sau base, delta186file đến codeCheckpoint. Module private-farm-density.js thay plannerfill cũ trong lifecycle; World.draw có1dòng optional ghi paddedviewport để quái đang thấy không bị dời. Cutoff1240=2×620, không dùng2700legacy vì browser compact145 không có reachablepoint đủxa cho policy đó. Actor phải plain, idle, ngoài cả viewportsource/render và ngoài cutoff; target/aggro/attack/elite/boss giữtại chỗ theo snapshot lúcplan. Chỉ retire khi đã có spotvalid, và retire+spawn cùngpacket; server không redrawsource/generation/HP/budget/deathproof.
 
 97availabletests/46missing/0failed, reviewer không cònfinding, builddryrunexit0. Browser có17normalmoves/giữwoundedHP/itempickup; ảnh mới ở mục evidence. Chưa candidate/deploy/edgeproof hoặc activation. Goal active; session final vẫn là một bên deploy staging chung. Xem HANDOFF-PRIVATE-FARM-DENSITY.md trước khi merge: bắt buộc mang cả densitymodule +lifecycleimport +Worldviewport và các dependency cũ, không chỉ main hook.
+
+
+## Earned boss producer trên client — mới nhất
+
+Code 0a0410a18c310c8dc630c891e049f3a3116611e0, 96orderedcommits sau base, delta200file đếncheckpoint. Planner ưu tiên spotcho boss trướcnormalvacancy khi snapshotbossCredit đạtbossEvery vàkhông cóbossalive. Lifecycle gửi đượcboss-onlyplan; no validspot giữcredit. Server vẫnquyết role/level/series/HP/drop/slotcapacity; exactpendingbirthretry khôngdoublebirth/debit. Đây là lịch250/roster/HP×6 của webencounter hiệncó, không phải nativebossschedule. No catalog/schema/flagchange.
+
+98availabletests/46missing/0failed, review vàbuilddryrunexit0. Localbrowser normalfinalkill→bossbirth→wound/travel→fullfight→sourcebossdrop/pickup/replay đạt, ảnhmớiđãghi ởevidence. Chưa nhập candidate/deploy/edgeproof, khôngautoenablecontroller. Goalactive; cácgatespaid/effects/resources/geometry/travel/cadence/UI/reconnect/death/candidate vẫnchưađạtđầyđủ.

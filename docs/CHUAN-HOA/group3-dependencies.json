@@ -2,7 +2,7 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "d2e18a626863b0f7da331512c037c7a18e2e8361",
+  "codeCheckpoint": "0a0410a18c310c8dc630c891e049f3a3116611e0",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
   "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
@@ -144,6 +144,10 @@
     {
       "sha": "d2e18a626863b0f7da331512c037c7a18e2e8361",
       "subject": "feat: keep compact private pools near movement without rerolling native victims"
+    },
+    {
+      "sha": "0a0410a18c310c8dc630c891e049f3a3116611e0",
+      "subject": "feat: surface earned private bosses with source identity and guarded placement"
     }
   ],
   "orderedCommits": [
@@ -518,6 +522,18 @@
     {
       "sha": "d2e18a626863b0f7da331512c037c7a18e2e8361",
       "subject": "feat: keep compact private pools near movement without rerolling native victims"
+    },
+    {
+      "sha": "471a52069e28c89d82f4fe6af9b37b3d7c292244",
+      "subject": "docs: hand off compact density movement with fresh local screenshots"
+    },
+    {
+      "sha": "06a7563be4e478c3c567e5b8833922bf3970a3fe",
+      "subject": "test(red): surface earned private bosses through the main lifecycle"
+    },
+    {
+      "sha": "0a0410a18c310c8dc630c891e049f3a3116611e0",
+      "subject": "feat: surface earned private bosses with source identity and guarded placement"
     }
   ],
   "changedFiles": [
@@ -562,6 +578,7 @@
     "backend/test/private-farm-alarm.mjs",
     "backend/test/private-farm-api.mjs",
     "backend/test/private-farm-basic.mjs",
+    "backend/test/private-farm-boss-client.mjs",
     "backend/test/private-farm-boss.mjs",
     "backend/test/private-farm-casts.mjs",
     "backend/test/private-farm-client.mjs",
@@ -587,6 +604,16 @@
     "backend/test/server-progress-ui.mjs",
     "docs/CHUAN-HOA/farm-combat-budget-tests.json",
     "docs/CHUAN-HOA/group3-dependencies.json",
+    "docs/CHUAN-HOA/private-boss-client-born.png",
+    "docs/CHUAN-HOA/private-boss-client-browser.json",
+    "docs/CHUAN-HOA/private-boss-client-city.png",
+    "docs/CHUAN-HOA/private-boss-client-coverage.txt",
+    "docs/CHUAN-HOA/private-boss-client-dead.png",
+    "docs/CHUAN-HOA/private-boss-client-ground.png",
+    "docs/CHUAN-HOA/private-boss-client-picked.png",
+    "docs/CHUAN-HOA/private-boss-client-return.png",
+    "docs/CHUAN-HOA/private-boss-client-tests.json",
+    "docs/CHUAN-HOA/private-boss-client-verification.json",
     "docs/CHUAN-HOA/private-cast-envelope-tests.json",
     "docs/CHUAN-HOA/private-cast-payment-tests.json",
     "docs/CHUAN-HOA/private-farm-admission-tests.json",
@@ -666,12 +693,14 @@
     "docs/CHUAN-HOA/private-skill-policy-tests.json",
     "docs/CHUAN-HOA/qc-elite-staging-check.json",
     "docs/HANDOFF-GROUP3-INTEGRATION.md",
+    "docs/HANDOFF-PRIVATE-FARM-DENSITY.md",
     "docs/HANDOFF-PRIVATE-FARM-LIFECYCLE.md",
     "docs/HANDOFF-PRIVATE-FARM-WIP.md",
     "docs/HANDOFF-PRIVATE-MANA-WIP.md",
     "docs/HANDOFF-QC-NATIVE-ELITES.md",
     "docs/HANDOFF-SERVER1-MAP.md",
     "docs/MAP-SERVER1-IMPLEMENTATION.md",
+    "docs/superpowers/plans/2026-11-14-private-boss-client.md",
     "docs/superpowers/plans/2026-11-14-private-client-lifecycle.md",
     "docs/superpowers/plans/2026-11-14-private-farm-authority.md",
     "docs/superpowers/plans/2026-11-14-private-farm-density.md",
@@ -695,6 +724,7 @@
     "tools/chuan-hoa/private-cast-envelope.mjs",
     "tools/chuan-hoa/private-farm-source.mjs",
     "tools/chuan-hoa/private-skill-policy.mjs",
+    "tools/kiem/private-boss-client.mjs",
     "tools/kiem/private-farm-basic.mjs",
     "tools/kiem/private-farm-client.mjs",
     "tools/kiem/private-farm-density.mjs",
@@ -709,13 +739,15 @@
     "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-farm-density-tests.json",
-    "browser": "private-farm-density-browser.json",
-    "verification": "private-farm-density-verification.json",
+    "tests": "private-boss-client-tests.json",
+    "browser": "private-boss-client-browser.json",
+    "verification": "private-boss-client-verification.json",
+    "coverage": "private-boss-client-coverage.txt",
     "images": [
-      "private-farm-density-before.png",
-      "private-farm-density-moved.png",
-      "private-farm-density-picked.png"
+      "private-boss-client-born.png",
+      "private-boss-client-return.png",
+      "private-boss-client-ground.png",
+      "private-boss-client-picked.png"
     ]
   }
 }

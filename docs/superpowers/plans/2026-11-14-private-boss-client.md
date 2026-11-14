@@ -10,6 +10,8 @@ The250 threshold, roster and native baseHP×6 are existing web encounter policy,
 - [x] GREEN: modify private-farm-density.js and lifecycle boss-only submission, add runner entry; same test passes with prior density/lifecycle tests.
 - [x] Review: existing JavaScript reviewer checks production/test changes; fix actionable findings.
 - [x] Verify: isolated browser seeds249prior credit, actual final normal animation kill triggers main boss birth; wound/travel/return/full boss kill/source drop+pickup+replay; explicitly label seeded setup. Full available tests, targeted coverage and Worker dry-run.
-- [ ] Commit code, fresh LOCAL screenshots and detailed handoff/manifest. No PRIVATE_FARM_V2 activation, candidate merge or branch deploy; final session owns staging rollout.
+- [x] Commit code, fresh LOCAL screenshots and detailed handoff/manifest. No PRIVATE_FARM_V2 activation, candidate merge or branch deploy; final session owns staging rollout.
 
 Remaining full release gates stay explicit: paid/effect/resource producers, authoritative geometry/travel/cadence, capability/error UI, reconnect/multitab/dead/revive and candidate/edge whole-game regression. Goal remains active.
+
+Verified code 0a0410a18c310c8dc630c891e049f3a3116611e0:98available/46missing/0failed; density/lifecycle100%line/100%function, branch98.33%/89.53%; browser seeded249 then actualfinalkill/mainbirth, sameboss HP7088/7290 through travel, fullboss fight/grant-linkedsourceitem/pickup/replay; build5065.09KiB/gzip642.57KiB exit0, reviewer no findings. Fresh local images and handoff/manifest follow in separate docs commit. No candidate/deploy/activation.

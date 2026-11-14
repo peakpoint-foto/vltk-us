@@ -428,3 +428,8 @@ Chưa mainautoactivation hoặc deploy, PRIVATE_FARM_V2 vẫn giữtắt. Fullcl
 ## Compact density — checkpoint d2e18a626863b0f7da331512c037c7a18e2e8361
 
 Lifecycle nay dùng planner source-preserving với cutoff1240 và paddedviewport. Plain actor quáxa/ngoàikhungnhìn được retire+spawn tại vị trí mới trong cùngpacket, khôngđổiUUID/cấp/hệ/sourceKey/HP/generation/budget. Elite/boss/target/aggro/attack giữ tại thời điểmplan; không biếnpresenter thành servergeometryauthority.97availabletests và browser đi bộ thật/17normalmoves/woundedHP908/itempickup đạt; ảnh private-farm-density-before/moved/picked.png đềuLOCAL. Xem HANDOFF-PRIVATE-FARM-DENSITY.md và manifest mới. Những mục trước nói chưa có retire/reposition đã được thay thế trong phạm vi opt-in này; toànrelease vẫn chưa hoàn tất. Không deploy/bậtflag.
+
+
+## Earned boss client — checkpoint 0a0410a18c310c8dc630c891e049f3a3116611e0
+
+Lifecycle đã gửi boss-only/combinedplan từ authoritativecredit, plannerưu tiênbossvalidspot vàkhôngbirthkhibossalive.98tests hiệncóđạt/46missing; browser249fixture+finalnormaldeath→1sourceboss→giữwoundedHPquamap→fullfight/sourcebossdrop/pickup/replay, ảnhprivate-boss-client-*LOCAL. Xem HANDOFF-PRIVATE-BOSS-CLIENT.md vàmanifest mới. Counter250/HP×6 làwebpolicy, khôngnative schedule. Khôngdeploy/activation; goalactive.
