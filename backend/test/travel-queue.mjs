@@ -21,4 +21,7 @@ failed.prepare({kind:'town',z:37},opened().nv);storage.setItem=()=>{throw Error(
 assert.deepEqual(failed.complete(reply),{ok:true,persisted:false});assert.ok(failed.pending,'failed local ACK persistence keeps the original intent for safe replay');storage.setItem=save;
 assert.deepEqual(failed.complete(reply),{ok:true,persisted:true});assert.equal(failed.pending,null);
 rows.set('jx-travel-v1:corrupt','{"pending":');const corrupt=new TravelQueue(storage);assert.equal(corrupt.open('corrupt'),false);assert.throws(()=>corrupt.prepare({kind:'town',z:37},opened().nv));
+rows.clear();const rejected=queue();rejected.prepare({kind:'town',z:37},opened().nv);
+assert.equal(rejected.reconcile({character:{cid:18,ver:10},nv:reply.nv}).ok,false);assert.ok(rejected.pending);
+assert.equal(rejected.reconcile({...reply,drinks:opened().drinks}).ok,true);assert.equal(rejected.pending,null,'a definitive rejection reconciles state without reminting or sending the action');
 console.log('PASS persisted travel intent, exact reload retry, registration/CID fencing, coherent ACK and local persistence failures');

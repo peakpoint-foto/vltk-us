@@ -36,7 +36,7 @@ assert.equal((await call(phu)).status,200);assert.equal(read().bag[0].n,1);
 assert.equal((await call({kind:'return',intent:packet(2)})).status,200);assert.deepEqual(read().viTri,origin);assert.equal(read().srv.portal,undefined);
 reset();{const h=read();h.diemCu={z:319,x:12,y:12};write(h);}assert.equal((await call({kind:'return',intent:packet()})).status,403);
 reset(176);{const h=read();h.srv.portal={cid,z:319,x:CATALOG.zones[319].at[0],y:CATALOG.zones[319].at[1]};write(h);}
-assert.equal((await call({kind:'return',intent:packet()})).status,403,'a WayPoint provider cannot authorize an unadvertised TownPortal service');
+{const before=read(),rejected=await call({kind:'return',intent:packet()});assert.equal(rejected.status,403,'a WayPoint provider cannot authorize an unadvertised TownPortal service');assert.deepEqual(rejected.nv,before,'denial returns the untouched committed character for reconciliation');assert.equal(rejected.character.cid,cid);}
 reset(319);const rollbackBefore=read(),retry={kind:'phu',z:37,u:1,intent:packet()};
 DB.raw.exec("CREATE TRIGGER fail_travel BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'travel rollback'); END;");
 await assert.rejects(()=>call(retry),/travel rollback/);assert.deepEqual(read(),rollbackBefore);DB.raw.exec('DROP TRIGGER fail_travel');
