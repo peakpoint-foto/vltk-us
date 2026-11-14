@@ -1,8 +1,12 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **d48bdb5a-66c7-44eb-aac1-81ed2be2ae84**, từ commit **763f0f4**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất chuẩn hóa Biện Kinh/Ba Lăng và Trợ Thủ mua vật tư theo NPC nguồn; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **a1239fb6-3be9-44c7-8f8b-38880f431e21**, từ commit **a475470**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất bổ sung Mã phu tại các thành theo server1; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Mã phu tại bảy thành — 14/11/2026
+
+Deploy staging thành công: phiên bản **a1239fb6-3be9-44c7-8f8b-38880f431e21**, 2 asset cập nhật, Worker khởi động 7 ms. Sau deploy, npc-them.json (74.557 byte), cua-hang-nguon.json (86.725 byte), full/index.json (3.319.118 byte) và 4 icon ngựa đều HTTP200, khớp byte local. /play trả200; mua hàng chưa đăng nhập trả401. Chưa xác minh hành trình tài khoản thật trên staging.
+
+Rollback về bản trước đợt Mã phu: `npx --yes wrangler rollback d48bdb5a-66c7-44eb-aac1-81ed2be2ae84 --config backend/wrangler.phase-deploy.toml`. Rollback Worker không khôi phục D1. Không triển khai production trong đợt này.
 
 Bổ sung 7 điểm Mã phu từ region_s vào 6 thành; giữ điểm Biện Kinh có sẵn, tổng cộng 8 điểm. Không thêm nhiệm vụ. Vị trí nguồn được giữ trong sourceXY/scriptGoc; nếu nằm trên vật cản thì dịch tới ô đi được gần nhất, không thay lưới bản đồ.
 
