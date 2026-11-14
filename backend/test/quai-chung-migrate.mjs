@@ -3,11 +3,11 @@ import { QUAI_CHUNG } from "../src/phong/quai-chung.js";
 import { qcEvent } from "../src/phong/qc-storage.js";
 import { docJson } from "../../tools/chuan-hoa/lib.mjs";
 const profile = docJson("backend/src/quai-chung-config.json").zones[75], source = docJson("backend/src/npc-series.json").values;
-const tpl = profile.normal[0], se = source[tpl];
+const tpl = profile.normal[0], se = 1; // Source map75 permits Wood, not the template's Water fallback.
 function storage() {
   const rows = new Map(), row = (type, value) => ({ v: 1, type, zone: 75, value });
   rows.set("qc:meta:75", row("meta", { seq: 3, t: 100, bossCredit: 0 }));
-  for (const [u, id, lvl, boss] of [[1, tpl, 125, 0], [2, profile.boss, 125, 1], [3, tpl, 95, 0]]) rows.set(`qc:mob:75:${u}`, row("mob", { u, tpl: id, lvl, se: source[id], boss, hp: 200, hpMax: 1000, dmg: [["account", 800]], rewardOwners: [] }));
+  for (const [u, id, lvl, boss] of [[1, tpl, 125, 0], [2, profile.boss, 125, 1], [3, tpl, 95, 0]]) rows.set(`qc:mob:75:${u}`, row("mob", { u, tpl: id, lvl, se: u===3?se:source[id], boss, hp: 200, hpMax: 1000, dmg: [["account", 800]], rewardOwners: [] }));
   rows.set("qc:reward:account", { v: 1, type: "reward", value: { account: "account", entry: { kn: 100, tin: ["earned"], _published: true } } });
   return { rows, fail: false, alarm: null, async list() { return structuredClone(this.rows); },
     async transaction(fn) {

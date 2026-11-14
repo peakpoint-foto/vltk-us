@@ -20,7 +20,9 @@ for (const [zone, profile] of Object.entries(profiles)) {
     QUAI_CHUNG.sinh(ph, +zone, [[tpl, 199, 0, 1, 400, 400, boss, 0]], sock);
     const mob = [...q.mobs.values()][0]; assert.ok(mob);
     const recordLevels=client[zone]?.spawnLevels?.[tpl];
-    if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
+    const dynamic=client[zone]?.nativeSpawns?.dynamic?.[tpl];
+    if(dynamic)assert.equal(mob.lvl,dynamic.level);
+    else if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
     else assert.equal(mob.lvl, expected[0], `map${zone}/tpl${tpl}: cấp phải theo autoLevel server1`);
     const hp = Math.max(1, Math.min(5e6, mauQuai(tpl, mob.se, mob.lvl) * (GH.qc.heSoMau || 10) * (boss ? 6 : 1)));
     assert.equal(mob.hpMax, hp, `map${zone}/tpl${tpl}: máu phải dùng cấp đã sửa`); count++;

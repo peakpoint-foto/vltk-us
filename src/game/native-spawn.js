@@ -1,5 +1,6 @@
 // Sample one source placement first, then apply the engine's map overrides.
 export function pickNativeSpawn(config,mob,random=Math.random){
+ const dynamic=config?.dynamic?.[mob];if(dynamic)return {level:dynamic.level,series:dynamic.series};
  const rows=config?.records?.[mob];if(!rows?.length)return null;
  let ticket=Math.floor(random()*rows.reduce((n,r)=>n+r[2],0)),chosen=rows[rows.length-1];
  for(const row of rows){if(ticket<row[2]){chosen=row;break;}ticket-=row[2];}
@@ -14,6 +15,7 @@ export function pickNativeSpawn(config,mob,random=Math.random){
 
 // null means there is no published placement for this producer/template.
 export function nativeSpawnAllowed(config,mob,level,series){
+ const dynamic=config?.dynamic?.[mob];if(dynamic)return level===dynamic.level&&series===dynamic.series;
  const rows=config?.records?.[mob];if(!rows?.length)return null;
  if(!Number.isInteger(level)||!Number.isInteger(series)||series<0||series>4)return false;
  if(config.autoLevel&&(level<config.autoLevel[0]||level>config.autoLevel[1]))return false;
