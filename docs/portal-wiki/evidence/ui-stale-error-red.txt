@@ -1,0 +1,6 @@
+UI interaction audit failed: Expected values to be strictly equal:
++ actual - expected
+
++ 'Không kết nối được máy chủ. Nội dung đang nhập vẫn được giữ lại. Hãy kiểm tra mạng và thử lại.'
+- ''
+
