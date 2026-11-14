@@ -1,0 +1,16 @@
+PASS raw EXP handles signed overflow negative loss and signed threshold comparison
+PASS percent uses1024scale uint16 and exact64bit percentage delta product
+PASS ordinary skill EXP syncs percent bucket without level notice and preserves caller
+PASS threshold increases one level discards remainder then scripts current base+1 before sync
+PASS flagbit1 leaves level/EXP at threshold but still calls native level script
+PASS native gates skip absent unlearned nonEXP capped and out-of-range slots
+PASS global increase enters/leaves base0 and invalid post-write level is retained on false
+PASS passive style3 uses current level requirement then casts or removes after addition
+PASS style and final percent level are reread after addition and script callbacks
+PASS passive cast retains the definition resolved before current-level changes in addition callback
+PASS partner owner branch finds current partner and emits source dd level script
+PASS no owner still changes EXP/level but produces no player notification or true result
+PASS small percent changes may mutate EXP without a sync or true notice result
+PASS resolved player owners must use canonical native player indices
+PASS unresolved or mismatched definitions replaced owner and changed skill identity abort clone
+15 native skill EXP checks passed; 0 failed

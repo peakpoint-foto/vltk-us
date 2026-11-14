@@ -1,0 +1,16 @@
+test_day_magic_at_every_uint32_quotient_boundary (__main__.NativeSecondaryExpTests.test_day_magic_at_every_uint32_quotient_boundary) ... ok
+test_guards_deterministic_checks_and_cleanup (__main__.NativeSecondaryExpTests.test_guards_deterministic_checks_and_cleanup) ... ok
+test_independent_lead_and_daily_skill_word_oracle (__main__.NativeSecondaryExpTests.test_independent_lead_and_daily_skill_word_oracle) ... ok
+test_pinned_parser_unsigned_layout_and_lead_catalog (__main__.NativeSecondaryExpTests.test_pinned_parser_unsigned_layout_and_lead_catalog) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.056s
+
+OK
+{"nativeDayMagicBoundaryCases": 149133}
+{"file": "source.json", "sha256": "b6ad013357d08e0148b97bb4d84bf99e976699b514d0bb3d29ade24aa82902a5", "check": false}
+{"file": "lead.json", "sha256": "f8202adb18e2f1416e0978887fa5ffff8246dd87bd1f10b415736981fcda2ae0", "check": false}
+{"file": "source.json", "sha256": "b6ad013357d08e0148b97bb4d84bf99e976699b514d0bb3d29ade24aa82902a5", "check": true}
+{"file": "lead.json", "sha256": "f8202adb18e2f1416e0978887fa5ffff8246dd87bd1f10b415736981fcda2ae0", "check": true}
+{"file": "source.json", "sha256": "b6ad013357d08e0148b97bb4d84bf99e976699b514d0bb3d29ade24aa82902a5", "check": true}
+{"independentLeadCases": 10000, "independentSkillDailyCases": 10000}

@@ -1,0 +1,9 @@
+PASS native bounded RNG preserves uint32 seed update and zero-bound no advance
+PASS raw range is upper-exclusive in either order; equal bounds consume no draw
+PASS native range gates before RNG and rejects nonpositive rolled damage
+PASS signed range difference and unsigned RNG bound retain the INT_MIN edge
+PASS static shield covers below threshold and breaks at equality before later effects
+PASS dynamic shield allocates by floored average and only then floors remaining damage to1
+PASS resistance preserves the native20million branch and negative results
+PASS invalid stage inputs and invalid server RNG fail without a fabricated damage
+8 native damage stage checks passed; 0 failed

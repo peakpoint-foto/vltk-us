@@ -35,6 +35,39 @@ function integerResult(value){
  const result=value.n/value.d;
  return result< -2147483648n||result>2147483647n?-2147483648:Number(result);
 }
+const float32=value=>{
+ if(typeof value!=='number'||!Number.isFinite(value)||!Object.is(Math.fround(value),value))throw new RangeError('Owned finite binary32 value is required');
+ return value;
+};
+function storedFloat32(value,mode,negativeZero=false){
+ if(value.n===0n)return negativeZero?-0:0;
+ const magnitude=value.n<0n?-value.n:value.n;
+ let exponent=magnitude.toString(2).length-value.d.toString(2).length;
+ if(exponent>=0?magnitude<(value.d<<BigInt(exponent)):(magnitude<<BigInt(-exponent))<value.d)exponent--;
+ // Subnormals use a fixed 2^-149 quantum, not24 significant bits.
+ const rounded=roundBinary(value.n,value.d,Math.min(24,exponent+150),mode);
+ if(rounded.n===0n)return value.n<0n?-0:0;
+ const number=Number(rounded.n)/Number(rounded.d),maximum=16777215*2**104;
+ if(Math.abs(number)<=maximum)return number;
+ const negative=value.n<0n,outward=mode===0||(mode===1&&negative)||(mode===2&&!negative);
+ return negative?-(outward?Infinity:maximum):(outward?Infinity:maximum);
+}
+const floatResult=(value,mode,negativeZero)=>({stored:storedFloat32(value,mode,negativeZero),integer:integerResult(value)});
+export function nativeX87Float32Add(left,right,controlWord){
+ left=float32(left);right=float32(right);const {precision,mode}=profile(controlWord),a=exactBinary64(left),b=exactBinary64(right);
+ const result=roundBinary(a.n*b.d+b.n*a.d,a.d*b.d,precision,mode);
+ const negativeZero=Object.is(left,-0)&&Object.is(right,-0)||mode===1&&!(left===0&&right===0&&!Object.is(left,-0)&&!Object.is(right,-0));
+ return floatResult(result,mode,negativeZero);
+}
+export function nativeX87Float32Product(integer,coefficient,controlWord){
+ integer=int32(integer);coefficient=float32(coefficient);const {precision,mode}=profile(controlWord),a=exactBinary64(coefficient);
+ return floatResult(roundBinary(BigInt(integer)*a.n,a.d,precision,mode),mode,(integer<0)!==(coefficient<0||Object.is(coefficient,-0)));
+}
+export function nativeX87Float32Ratio(integer,divisor,controlWord){
+ integer=int32(integer);divisor=float32(divisor);if(divisor===0)throw new RangeError('Owned nonzero binary32 divisor is required');
+ const {precision,mode}=profile(controlWord),a=exactBinary64(divisor);let n=BigInt(integer)*a.d,d=a.n;if(d<0n){n=-n;d=-d;}
+ return floatResult(roundBinary(n,d,precision,mode),mode,(integer<0)!==(divisor<0));
+}
 export function nativeX87LinearProduct(experience,term,coefficient,intercept,controlWord){
  experience=int32(experience);term=int32(term);
  const {precision,mode}=profile(controlWord),a=exactBinary64(coefficient),b=exactBinary64(intercept);
