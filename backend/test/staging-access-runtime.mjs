@@ -32,8 +32,7 @@ try{
  }
  assert.deepEqual((await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results,before);
  console.log('PASS authenticated outsider denied across gameplay HTTP including E09; no character/assets mutation');
- const negativeWs=await mf.dispatchFetch('https://stage-guard.test/api/ws?zone=319',{headers:{Upgrade:'websocket',Cookie:cookies['stage_outside'],'X-Uid':'1','X-Tk':'stage_owner'}});
- assert.equal(negativeWs.status,403);
+ for(const alias of ['/api/ws','/ws']){const negativeWs=await mf.dispatchFetch('https://stage-guard.test'+alias+'?zone=319',{headers:{Upgrade:'websocket',Cookie:cookies['stage_outside'],'X-Uid':'1','X-Tk':'stage_owner'}});assert.equal(negativeWs.status,403,alias);}
  const anonymous=await mf.dispatchFetch('https://stage-guard.test/api/ws?zone=319',{headers:{Upgrade:'websocket','X-Uid':'1','X-Tk':'stage_owner'}});assert.equal(anonymous.status,401);
  console.log('PASS outsider and spoofed identity cannot admit WebSocket');
  const allowed=await mf.dispatchFetch('https://stage-guard.test/api/ws?zone=53',{headers:{Upgrade:'websocket',Cookie:cookies['stage_owner']}});assert.equal(allowed.status,101);socket=allowed.webSocket;socket.accept();
