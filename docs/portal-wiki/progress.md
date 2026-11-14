@@ -47,3 +47,9 @@ Tiếp tục mở rộng dữ liệu, hoàn thiện CMS/upload/phân trang và c
 Portal V2 + wiki15 thuốc verified + CMS revision/upload/phân trang đã phát hành. Production version `a975f632-79a2-4562-8b8e-359b2d9256b3`; migration0014 đã áp dụng, staging0018 đã áp dụng. Gói phát hành đạt53/53; browser staging complete=true; production đạt20 kiểm tra và bốn lượt hiển thị mobile/desktop. Tài khoản QA staging đã khóa/thu hồi quyền. Chi tiết và các giới hạn chưa xong nằm trong `deployment-2026-11-14.md`; các dòng “chưa remote” ở checkpoint trước phản ánh trạng thái lúc đó.
 
 Tiếp theo: đưa tám bài draft vào workflow thật, rà phân loại bài hiện có, mở rộng wiki theo nguồn game đã xác minh; rồi cache/SEO/accessibility/hiệu năng và E2E client dùng dữ liệu chung. Mục tiêu tổng thể vẫn đang thực hiện.
+
+## Phase E2a đã triển khai
+
+Tám bài đã review với18 nguồn, nhập nháp cả staging/production bằng quyền editor tạm thời; nhập lại skip8. Hai URL cũ/id2,id3 giữ public và author3; sáu bài mới chưa public. Production24 bài, vẫn18 published; thêm một tài khoản vận hành đã khóa/thu hồi quyền, không tạo nhân vật. Worker hiện51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5. Nhãn xem trước bị CSS cũ ẩn đã được sửa, kiểm thấy rõ trên16 preview;61 test đạt và20 kiểm tra production đạt. Chi tiết: `content-release-2026-11-14.md`. Những dòng “chưa nhập tám guide” ở checkpoint trước đã hoàn tất cho trạng thái draft; chưa xuất bản.
+
+Bước tiếp: E2b audit Origin/body/upload/quyền/audit; C2 cache/SEO; mở rộng wiki theo nguồn, E2E game dùng adapter chung, accessibility/hiệu năng và F. Mục tiêu tổng thể vẫn đang thực hiện, không thu hẹp còn phần đã phát hành.

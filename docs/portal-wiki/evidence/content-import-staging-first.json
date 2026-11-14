@@ -1,0 +1,162 @@
+{
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "applied": true,
+  "complete": true,
+  "bundleSha256": "c2e3b3e0830b6628f9613ca6c5aee2470bb28424e19f3977964ce239e7fae26f",
+  "checkedAt": "2026-11-14T16:39:54.012Z",
+  "results": [
+    {
+      "slug": "bat-dau-choi",
+      "action": "create",
+      "id": 62,
+      "revision": 1
+    },
+    {
+      "slug": "dieu-khien-pc-mobile",
+      "action": "create",
+      "id": 63,
+      "revision": 1
+    },
+    {
+      "slug": "chon-mon-phai",
+      "action": "create",
+      "id": 64,
+      "revision": 1
+    },
+    {
+      "slug": "ngu-hanh-co-ban",
+      "action": "create",
+      "id": 65,
+      "revision": 1
+    },
+    {
+      "slug": "luyen-cap-di-chuyen",
+      "action": "create",
+      "id": 66,
+      "revision": 1
+    },
+    {
+      "slug": "vat-pham-trang-bi",
+      "action": "create",
+      "id": 67,
+      "revision": 1
+    },
+    {
+      "slug": "lich-hoat-dong",
+      "action": "create",
+      "id": 68,
+      "revision": 1
+    },
+    {
+      "slug": "tai-khoan-ho-tro",
+      "action": "create",
+      "id": 69,
+      "revision": 1
+    }
+  ],
+  "publicUnchanged": true,
+  "publicBefore": [
+    {
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 404,
+      "sha256": "a723912b87df5424cb73fab09c32371f63a9f787c112e4a46a4639ac28dae594"
+    },
+    {
+      "path": "/huong-dan/dieu-khien-pc-mobile/",
+      "status": 404,
+      "sha256": "bf52bbe096a5b83e9591ff9c5645c9459443af592b2ea06ff3935714b35a1e06"
+    },
+    {
+      "path": "/huong-dan/chon-mon-phai/",
+      "status": 404,
+      "sha256": "13f46a94bc3823de3af45fe778b4d11237235ed71d81d619b0e4efd6def0dbff"
+    },
+    {
+      "path": "/huong-dan/ngu-hanh-co-ban/",
+      "status": 404,
+      "sha256": "090f369ab3bdc6025b0938c7885daf039610251e44ce5018ef5ed4cadf85e874"
+    },
+    {
+      "path": "/huong-dan/luyen-cap-di-chuyen/",
+      "status": 404,
+      "sha256": "051e76af7bc04174d86bc3e7b3e4c1a4ff91b2c72a526a7901a0a2bfab104157"
+    },
+    {
+      "path": "/huong-dan/vat-pham-trang-bi/",
+      "status": 404,
+      "sha256": "3b9f6bf8b09f201db92555a1c09e06bc033483e703e1eea10fe485a581826b53"
+    },
+    {
+      "path": "/huong-dan/lich-hoat-dong/",
+      "status": 404,
+      "sha256": "df9eadb06396b53477751b802632bde20682e0fd6e84b2be749214ecd7cefde7"
+    },
+    {
+      "path": "/huong-dan/tai-khoan-ho-tro/",
+      "status": 404,
+      "sha256": "557be78dcc7a60e19c4fabc2f45fa45491df8c18143b8f40d6b4f47baf756dc0"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "sha256": "e056160abaefc5ee133fd00852115544da32488a3196fba1435ba578a25697ae"
+    },
+    {
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "sha256": "901893610569645ece060617994c4f74cfea38d87c436c0a57157a1d6210d81d"
+    }
+  ],
+  "publicAfter": [
+    {
+      "path": "/huong-dan/bat-dau-choi/",
+      "status": 404,
+      "sha256": "a723912b87df5424cb73fab09c32371f63a9f787c112e4a46a4639ac28dae594"
+    },
+    {
+      "path": "/huong-dan/dieu-khien-pc-mobile/",
+      "status": 404,
+      "sha256": "bf52bbe096a5b83e9591ff9c5645c9459443af592b2ea06ff3935714b35a1e06"
+    },
+    {
+      "path": "/huong-dan/chon-mon-phai/",
+      "status": 404,
+      "sha256": "13f46a94bc3823de3af45fe778b4d11237235ed71d81d619b0e4efd6def0dbff"
+    },
+    {
+      "path": "/huong-dan/ngu-hanh-co-ban/",
+      "status": 404,
+      "sha256": "090f369ab3bdc6025b0938c7885daf039610251e44ce5018ef5ed4cadf85e874"
+    },
+    {
+      "path": "/huong-dan/luyen-cap-di-chuyen/",
+      "status": 404,
+      "sha256": "051e76af7bc04174d86bc3e7b3e4c1a4ff91b2c72a526a7901a0a2bfab104157"
+    },
+    {
+      "path": "/huong-dan/vat-pham-trang-bi/",
+      "status": 404,
+      "sha256": "3b9f6bf8b09f201db92555a1c09e06bc033483e703e1eea10fe485a581826b53"
+    },
+    {
+      "path": "/huong-dan/lich-hoat-dong/",
+      "status": 404,
+      "sha256": "df9eadb06396b53477751b802632bde20682e0fd6e84b2be749214ecd7cefde7"
+    },
+    {
+      "path": "/huong-dan/tai-khoan-ho-tro/",
+      "status": 404,
+      "sha256": "557be78dcc7a60e19c4fabc2f45fa45491df8c18143b8f40d6b4f47baf756dc0"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "sha256": "e056160abaefc5ee133fd00852115544da32488a3196fba1435ba578a25697ae"
+    },
+    {
+      "path": "/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "sha256": "901893610569645ece060617994c4f74cfea38d87c436c0a57157a1d6210d81d"
+    }
+  ]
+}

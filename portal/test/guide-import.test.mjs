@@ -51,7 +51,9 @@ test('import stops on concurrent edits and refuses a publish action',async()=>{
   await assert.rejects(applyGuideImport(prepared,concurrent),/409/);assert.equal(concurrent.writes.length,1);
 });
 test('CMS client restricts origin, keeps cookies local and never retries mutations',async()=>{
-  for(const origin of ['https://evil.example','http://vltk-web.khoa-vnd92.workers.dev','https://vltk-web.khoa-vnd92.workers.dev/path','https://x@vltk-web.khoa-vnd92.workers.dev'])assert.throws(()=>createCMSClient(origin,{username:'actor',password:'private'}));
+  for(const origin of ['https://evil.example','http://vltk-web.khoa-vnd92.workers.dev','https://vltk-web.khoa-vnd92.workers.dev/path','https://x@vltk-web.khoa-vnd92.workers.dev','ftp://127.0.0.1','https://vltk-web.khoa-vnd92.workers.dev:8443'])assert.throws(()=>createCMSClient(origin,{username:'actor',password:'private'}));
+  const adminClient=createCMSClient('http://127.0.0.1:8793',{username:'admin_fixture',password:'private'},{fetcher:async()=>Response.json({admin:true},{headers:{'Set-Cookie':'phien=fixture.signed; Secure'}})});
+  await assert.rejects(adminClient.login(),/content editor/);
   let gets=0,posts=0;const calls=[];
   const fetcher=async(url,init)=>{calls.push({url,init});assert.equal(init.redirect,'error');
     if(url.endsWith('/api/dang-nhap'))return Response.json({ok:true},{headers:{'Set-Cookie':'phien=fixture.signed; HttpOnly; Secure'}});

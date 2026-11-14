@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-11-14T16:55:44.537Z",
+  "contentCommit": "095c12f",
+  "presentationCommit": "4959d89",
+  "productionVersion": "51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5",
+  "stagingVersion": "a66e0fb1-22c0-45a6-8e35-c80ec1ff7769",
+  "gameBase": "7b85c2b78a8c05741607ae9ccd79a72ff00121cf",
+  "catalogVersion": "3a9134e8e3de79b981695d35009038bf42fbdde8c05583a3774717d9874574fa",
+  "bundleSha256": "c2e3b3e0830b6628f9613ca6c5aee2470bb28424e19f3977964ce239e7fae26f",
+  "migrationsAdded": [],
+  "flags": {
+    "PORTAL_CMS_V2_ENABLED": "1",
+    "PORTAL_V2_ENABLED": "1",
+    "PORTAL_WIKI_ENABLED": "1",
+    "PORTAL_WIKI_SHARED_CLIENT_ENABLED": "0"
+  },
+  "backups": {
+    "staging": {
+      "sha256": "f9dfabefc481012a59688c816f43cd4aff1c5a774adec8fa8cd6c671bb537652",
+      "private": true
+    },
+    "production": {
+      "sha256": "d321e7e82694e021b4b901eaa54b15a58b28b7aeac33799cdaba63fa9fe14f9c",
+      "private": true
+    }
+  }
+}

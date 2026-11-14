@@ -2,7 +2,7 @@
   "status": "reviewed",
   "reviewScope": "draft import only; publication not approved",
   "reviewer": "/root/review_e2_content",
-  "productionVersion": "a975f632-79a2-4562-8b8e-359b2d9256b3",
+  "productionVersion": "51249cd0-ab3a-4a14-9b4a-7d2b97c1eff5",
   "gameBase": "7b85c2b78a8c05741607ae9ccd79a72ff00121cf",
   "releaseRoot": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
   "bundleSha256": "c2e3b3e0830b6628f9613ca6c5aee2470bb28424e19f3977964ce239e7fae26f",
@@ -80,5 +80,8 @@
       "path": "src/game/trothu.js",
       "sha256": "784d2499a858507744710f7bd36c7ac8037ff68dbaaee025ddb68656c4ce3819"
     }
-  ]
+  ],
+  "importedOnProductionVersion": "a975f632-79a2-4562-8b8e-359b2d9256b3",
+  "presentationOnlyUpdate": "4959d89; all 18 reviewed source files unchanged",
+  "recheckedAt": "2026-11-14T16:50:30.980Z"
 }
