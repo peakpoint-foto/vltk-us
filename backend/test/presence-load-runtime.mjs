@@ -14,7 +14,9 @@ const require=createRequire(join(resolve(tooling),'_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const {build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
+const profile=process.env.PROFILE_LOAD==='1';
+const entry=profile?'backend/test/presence-profile-entry.mjs':'backend/src/index.js';
+const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const secret='local-presence-load-only';
 const options={cf:false,workers:[{name:'presence-load',modules:true,script:bundle.outputFiles[0].text,
   compatibilityDate:'2026-01-01',d1Databases:{DB:'local-presence-load'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},
@@ -22,7 +24,7 @@ const options={cf:false,workers:[{name:'presence-load',modules:true,script:bundl
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
 const origin='https://local-presence-load.test';
 const players=[];
-const report={id:randomUUID(),scope:'local presence pulses and QC state reads, 30/60/100 users for 60 seconds each',
+const report={id:randomUUID(),scope:'local presence pulses and QC state reads for 60 seconds per phase',profile,userLevels:profile?[30]:[30,60,100],
   bundleSha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'),status:'running',phases:[]};
 const output=join(root,'docs/AUDIT-ONLINE-20261113-2237/presence-load-'+report.id+'.json');
 const save=()=>writeFileSync(output,JSON.stringify(report,null,2)+'\n');
@@ -52,15 +54,23 @@ function snapshot(player){
     player.ws.send(JSON.stringify({t:'qcVao'}));
   });
 }
-let failure;
+let failure,captureProfile;
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
+  async function readProfile(){
+    const namespace=await mf.getDurableObjectNamespace('PHONG');
+    const room=namespace.get(namespace.idFromName('zone-319'));
+    const worker=await bounded(mf.dispatchFetch(origin+'/__profile/worker'));
+    const roomResult=await bounded(room.fetch(origin+'/__profile/room'));
+    return {worker:await bounded(worker.json()),room:await bounded(roomResult.json())};
+  }
+  captureProfile=readProfile;
   try{
     for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,path),'utf8'));
     const objects=schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all();
     for(const object of objects)await db.prepare(object.sql).run();
   }finally{schema.close();}
-  for(const users of [30,60,100]){
+  for(const users of report.userLevels){
     while(players.length<users){
       const id=players.length+1;
       await db.prepare("INSERT INTO users(id,ten,muoi,bam) VALUES(?,?,?,?)").bind(id,'load'+id,'fixture','fixture').run();
@@ -73,6 +83,7 @@ try{
       player.ws.send(JSON.stringify({t:'vao',o:0,zone:319}));await snapshot(player);
     }
     const phase={users,startedAt:new Date().toISOString(),rounds:0,pulseMs:[],wsMs:[]};
+    if(profile)await readProfile();
     report.phases.push(phase);save();
     const started=performance.now();
     while(performance.now()-started<60000){
@@ -88,6 +99,7 @@ try{
     }
     phase.elapsedMs=performance.now()-started;
     phase.pulseStats=stats(phase.pulseMs);phase.wsStats=stats(phase.wsMs);
+    if(profile)phase.sql=await readProfile();
     assert.ok(phase.rounds>=60,`only ${phase.rounds} rounds completed for the requested 1 Hz profile`);
     phase.leaseCount=Number((await db.prepare('SELECT COUNT(*) n FROM ws_so WHERE het>?').bind(Date.now()).first()).n);
     assert.equal(phase.leaseCount,users);
@@ -99,7 +111,13 @@ try{
     assert.ok(performance.now()<deadline,'leases remained after closing all sockets');await wait(100);
   }
   report.finalLeaseCount=0;
-}catch(error){failure=error;}
+}catch(error){
+  failure=error;
+  if(profile&&!report.phases.at(-1)?.sql&&captureProfile){
+    try{report.failureSql=await captureProfile();}
+    catch(profileError){report.profileCaptureError=String(profileError);}
+  }
+}
 finally{
   for(const player of players)try{player.ws.close();}catch{}
   try{await mf.dispose();}catch(error){failure=failure?new AggregateError([failure,error]):error;}

@@ -15,3 +15,18 @@ Sau review đã thêm thời hạn chờ 10 giây cho từng thao tác HTTP disp
 Hai báo cáo JSON đầy đủ mang run ID trên được lưu cùng thư mục. Harness đặt trạng thái cuối sau khi đóng socket và await dispose Miniflare, cả hai report đều failed. Hai reviewer đã kiểm harness, phát hiện về thiếu deadline/cadence đã được bổ sung trước lượt cuối. Deadline HTTP dispatch và đọc body áp riêng, tổng một request có thể gần 20 giây.
 
 Gate tải hiện mở. Cần profile số lần gọi và độ trễ D1/DO, so tác động đồng bộ burst và tài nguyên máy, xử lý nguyên nhân rồi chạy lại đúng hồ sơ 1 Hz. Đo edge/chi phí, combat/claim, tải dài nhiều người và các mức 60/100 vẫn cần bằng chứng tiếp theo.
+
+## Profile D1 và thử nghiệm đã bỏ
+
+Đã thêm entry local `presence-profile-entry.mjs` cùng wrapper `profile-db.mjs`. Wrapper giữ định danh DB theo role, chuyển nguyên tham số bind và kết quả phương thức, gỡ wrapper trước native batch. Chỉ ghi SQL, số lần gọi, số lỗi và thời gian chờ API, không ghi tham số bind. Profile chụp sau vòng tải hoặc trong đường lỗi trước dispose. `profile-db-check` đạt các kiểm giữ kết quả, bind, batch, identity, lỗi và loại giá trị riêng khỏi báo cáo. Hai reviewer đã kiểm.
+
+| Profile | Nhân vật/nhịp | Đường ghi chính | Số lần | Chờ API trung bình | Vòng | Nhịp p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 71934650 | 30 | Batch UPDATE + guard | 1.200 | 761,20 ms | 40 | 1.769,07 ms |
+| 8823a9c2 | 30 | UPDATE RETURNING một câu | 1.050 | 818,35 ms | 35 | 2.926,54 ms |
+
+Thời gian trên bao gồm chờ API dưới tải đồng thời, chưa tách thời gian chạy SQL khỏi hàng đợi hoặc I/O. Các thời gian cộng dồn chồng lấp giữa request. Cả hai lượt vẫn không đạt 60 vòng. Profile thứ hai chạy cùng bộ kiểm WS local trong một phần thời gian, nên chưa đủ điều kiện suy ra mức chênh lệch nhân quả giữa hai cách ghi.
+
+Thử nghiệm UPDATE RETURNING giữ CAS và vượt qua kiểm atomic/retry, nhưng chưa chứng minh cải thiện tải. Đã bỏ thay đổi sản phẩm và kiểm yêu cầu một câu ghi tự đặt trong RED `9716e9e`. Patch thử nghiệm được giữ tại empty-claim-returning-experiment.patch, hai report đầy đủ 71934650 và 8823a9c2 được lưu cùng thư mục. Sản phẩm tiếp tục dùng transaction cũ.
+
+Profile chỉ chạy mức 30. Scope text của report 71934650 còn nhãn mặc định 30/60/100, cần đọc profile=true và danh sách phase thực tế. Metadata harness cuối dùng userLevels riêng. Bước tiếp theo cần kiểm cách giảm số commit độc lập, giữ CAS theo từng nhân vật và transaction đầy đủ cho receipt/kho, rồi đo lại cùng tải.

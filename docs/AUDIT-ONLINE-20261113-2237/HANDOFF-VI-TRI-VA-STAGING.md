@@ -78,3 +78,5 @@ Harness edge chờ phiên 75287 thêm probe có đăng nhập gửi bãi 99999 v
 ## Tải hiện diện local chưa đạt
 
 KIEM-CHUNG-TAI-HIEN-DIEN.md ghi hai lượt tải local. Bản kiểm cuối có timeout và assertion 60 vòng nhưng chỉ đạt 31 vòng ở mức 30 người trong 61,89 giây, p95 HTTP nhịp 2.997,88 ms. Exit 1 sau dispose. Mức 60/100 chưa chạy ở bản cuối. Giữ gate tải mở và profile D1/DO trước khi chọn thay đổi sản phẩm. Report raw của cả hai lượt đã lưu, hai tiến trình dài 54341 và 75287 vẫn tiếp tục độc lập.
+
+Profile D1 đã chỉ ra đường ghi nhân vật chờ API trung bình khoảng 761 ms dưới tải. Thử nghiệm đổi batch hai câu thành một UPDATE RETURNING không chứng minh cải thiện, đã bỏ trước deploy. Các kiểm CAS/thưởng/WS của thử nghiệm đạt nhưng hai profile tải vẫn thất bại. Patch, raw report và phạm vi đo được lưu ở KIEM-CHUNG-TAI-HIEN-DIEN.md. Chưa có tối ưu tải mới trên staging.
