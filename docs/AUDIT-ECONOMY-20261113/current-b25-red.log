@@ -1,0 +1,35 @@
+FAIL only server HP crossing creates source-bound durable observation with action ACK: The expression evaluated to a falsy value:
+
+  assert.ok(record)
+
+PASS executor result cannot invent a death while server HP remains positive
+FAIL restart lost ACK and parallel exact replay cannot create another observation: The expression evaluated to a falsy value:
+
+  assert.ok(before)
+
+FAIL two server-owned streams racing one living actor create one life observation: Cannot read properties of undefined (reading 'context')
+FAIL one owned area action records each actual crossing with its own victim facts: The expression evaluated to a falsy value:
+
+  assert.ok(a&&b)
+
+FAIL stream rotation keeps old life evidence and never resurrects the dead target: The expression evaluated to a falsy value:
+
+  assert.ok(before)
+
+FAIL executor cannot forge an observation or replace actor identity inside admitted action: Missing expected rejection.
+FAIL executor cannot replace stream bookkeeping and commit HP without its ACK: Missing expected rejection.
+FAIL old death evidence cannot be edited removed or revived by a later action: The expression evaluated to a falsy value:
+
+  assert.ok(mob(f).pveDeath)
+
+PASS exception invalid result and failed storage roll HP observation and ACK back together
+FAIL ambiguous committed write reloads one observation and replays without re-execution: The expression evaluated to a falsy value:
+
+  assert.ok(row.value.pveDeath)
+
+FAIL corrupt persisted evidence fails closed rather than healing or recreating it: The expression evaluated to a falsy value:
+
+  assert.ok(row.value.pveDeath)
+
+FAIL legacy dead actors gain no retroactive observation and RAM-only execution is refused: Missing expected rejection.
+2 PvE death observation checks passed; 11 failed
