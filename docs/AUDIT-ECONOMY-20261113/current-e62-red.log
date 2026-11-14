@@ -1,0 +1,136 @@
+FAIL legacy item offer preserves actual safe UID above uint32 instead of aliased rare item AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- {
+-   d: [
+-     [
+-       'life',
+-       50
+-     ]
+-   ],
+-   k: 'armor:1',
+-   m: 90,
+-   n: 1,
+-   u: 1
+- }
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:19:267
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:19:1
+FAIL absent high UID never places aliased rare equipment in escrow AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:20:126
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:20:1
+FAIL invalid trade slots never alias another character AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 400
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:21:138
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:21:1
+FAIL legacy offer cannot switch to replacement item during same CID retry AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:23:164
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:23:3
+PASS legacy offer preserves unrelated concurrent gold during retry
+FAIL grid offer cannot switch to replacement item during same CID retry AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:23:164
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:23:3
+PASS grid offer preserves unrelated concurrent gold during retry
+FAIL toggle cannot mutate replacement requester CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL toggle cannot mutate replacement requester CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL invite cannot mutate replacement requester CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL invite cannot mutate replacement requester CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL fund cannot mutate replacement requester CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL fund cannot mutate replacement requester CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL offer cannot mutate replacement requester CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL offer cannot mutate replacement requester CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL lock cannot mutate replacement requester CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL lock cannot mutate replacement requester CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:467
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:26:239
+FAIL cancel cannot overwrite replacement refund recipient CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:27:273
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:27:28
+FAIL cancel cannot overwrite replacement refund recipient CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:27:273
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:17:333)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-identity.mjs:27:28
+PASS settlement receipt failure preserves both owners and escrow
+3 trade identity checks passed; 17 failed

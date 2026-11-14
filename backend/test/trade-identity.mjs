@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeStrictDB} from './strict-db.mjs';
+import {giaoDich} from '../src/api/giaodich.js';
+import {chayCoThu} from '../src/nguyentu.js';
+import {tradeSchema} from '../src/trade-schema.js';
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await tradeSchema(DB);
+DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'actor','fixture','fixture'),(2,'peer','fixture','fixture')");
+const equipment={u:1,k:'armor:1',n:1,d:[['life',50]],m:90};
+const read=(uid=1)=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').get(uid).data);
+const write=(h,uid=1)=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=?').run(JSON.stringify(h),uid);
+const trade=()=>DB.raw.prepare('SELECT * FROM giao_dich').get();
+const call=async(body,uid=1)=>{const g=trade();const response=await chayCoThu({env,nd:{id:uid,ten:uid===1?'actor':'peer'},request:new Request('https://local.invalid',{method:'POST',body:JSON.stringify({o:0,id:g?.id,rev:g?.rev,...body})})},giaoDich);return{status:response.status,...await response.json()};};
+async function afterRead(body,change,uid=1,target=uid){const prepare=DB.prepare;let once=true;DB.prepare=query=>{const st=prepare(query);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE user_id/.test(query))return st;return{...st,bind:(...args)=>{const bound=st.bind(...args);return{...bound,first:async()=>{const row=await bound.first();if(once&&args[0]===target){once=false;change(row);}return row;}};}};};try{return await call(body,uid);}finally{DB.prepare=prepare;}}
+const replacement=(uid,ver)=>{DB.raw.prepare('DELETE FROM characters WHERE user_id=?').run(uid);const h={name:'Replacement'+uid,gold:777,bag:[{...equipment,d:[['life',5000]]}],equip:{}};DB.raw.prepare('INSERT INTO characters(user_id,slot,data,ver) VALUES(?,0,?,?)').run(uid,JSON.stringify(h),ver);return h;};
+let passed=0,failed=0;
+async function test(name,fn){DB.raw.exec('DELETE FROM giao_dich;DELETE FROM characters;DROP TRIGGER IF EXISTS fail_trade');for(const uid of [1,2])DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').run(uid,JSON.stringify({name:'Actor'+uid,gold:10000,bag:uid===1?[structuredClone(equipment)]:[],equip:{}}));try{await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e.stack);}}
+const open=()=>call({viec:'xin',ten:'peer'});
+await test('legacy item offer preserves actual safe UID above uint32 instead of aliased rare item',async()=>{const h=read();h.bag.push({u:4294967297,k:'potion:1',n:3});write(h);await open();assert.equal((await call({viec:'dat',u:4294967297,n:1})).status,200);assert.deepEqual(read().bag.find(x=>x.u===1),equipment);assert.equal(read().bag.find(x=>x.u===4294967297).n,2);assert.equal(JSON.parse(trade().a_do)[0].k,'potion:1');});
+await test('absent high UID never places aliased rare equipment in escrow',async()=>{await open();const before=read();assert.equal((await call({viec:'dat',u:4294967297,n:1})).status,409);assert.deepEqual(read(),before);assert.deepEqual(JSON.parse(trade().a_do||'[]'),[]);});
+await test('invalid trade slots never alias another character',async()=>{const before=read();for(const o of [.5,4294967296,-1,3]){assert.equal((await call({viec:'mo',on:1,o})).status,400);assert.deepEqual(read(),before);assert.equal(trade(),undefined);}});
+for(const [label,body] of [['legacy offer',{viec:'dat',u:1,n:1}],['grid offer',{viec:'dat',ds:[{u:1,x:0,y:0}]}]]){
+  await test(`${label} cannot switch to replacement item during same CID retry`,async()=>{await open();const changed={...equipment,d:[['life',5000]],m:150};assert.equal((await afterRead(body,()=>{const h=read();h.bag=[changed];write(h);})).status,409);assert.deepEqual(read().bag,[changed]);assert.deepEqual(JSON.parse(trade().a_do||'[]'),[]);});
+  await test(`${label} preserves unrelated concurrent gold during retry`,async()=>{await open();assert.equal((await afterRead(body,()=>{const h=read();h.gold=777;write(h);})).status,200);assert.equal(read().gold,777);assert.deepEqual(read().bag,[]);assert.deepEqual(JSON.parse(trade().a_do)[0].d,equipment.d);});
+}
+for(const [label,body,needsTrade]of [['toggle',{viec:'mo',on:1},false],['invite',{viec:'xin',ten:'peer'},false],['fund',{viec:'tien',n:100},true],['offer',{viec:'dat',u:1,n:1},true],['lock',{viec:'khoa'},true]])for(const version of [0,5])await test(`${label} cannot mutate replacement requester CID/version${version}`,async()=>{if(needsTrade)await open();const before=trade();let fresh;const response=await afterRead(body,()=>{fresh=replacement(1,version);});assert.equal(response.status,409);assert.deepEqual(read(),fresh);assert.deepEqual(trade(),before);});
+for(const version of [0,5])await test(`cancel cannot overwrite replacement refund recipient CID/version${version}`,async()=>{await open();await call({viec:'tien',n:100});let fresh;const response=await afterRead({viec:'huy'},()=>{fresh=replacement(1,version);},2,1);assert.equal(response.status,409);assert.deepEqual(read(),fresh);assert.equal(trade().a_tien,100);assert.equal(read(2).gold,10000);});
+await test('settlement receipt failure preserves both owners and escrow',async()=>{await open();await call({viec:'tien',n:100});await call({viec:'khoa'});await call({viec:'khoa'},2);await call({viec:'xn'});const a=read(),b=read(2);DB.raw.exec("CREATE TRIGGER fail_trade BEFORE UPDATE OF data ON characters WHEN OLD.user_id=1 BEGIN SELECT RAISE(ABORT,'trade writer failure');END");await assert.rejects(()=>call({viec:'xn'},2),/trade writer failure/);assert.deepEqual(read(),a);assert.deepEqual(read(2),b);assert.equal(trade().a_tien,100);});
+console.log(`${passed} trade identity checks passed; ${failed} failed`);DB.raw.close();process.exitCode=failed?1:0;
