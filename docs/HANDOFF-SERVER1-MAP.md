@@ -1,6 +1,10 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **f0e8c5d0-5a55-4dce-8ccc-88c8f459e57e**, từ commit **d9fcd33**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Sửa Dã Tẩu nhận/giao vật phẩm và ẩn NPC không chức năng; bao gồm các bản sửa Ba Lăng và boss95 trước đó. Production chưa cập nhật.
+Bản staging mới nhất: **e381c23c-044e-4d65-adee-b38584b387a2**, từ commit **9d5933a**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Ghi điểm hồi sinh nguồn khi mở32rương và hồi sinh đúng điểm ở9thành/thôn; gồm các bản sửa Dã Tẩu, NPC không chức năng, Ba Lăng và boss95 trước đó. Production chưa cập nhật.
+
+## Điểm hồi sinh nguồn tại32rương — 14/11/2026
+
+API/mo-kho chỉ ghi map/ID nguồn khi đứng gần đúng rương bằng srv.vt, CAS và trường máy chủ giữ. Hồi sinh về đúng thành/điểm đã đăng ký, kể cảID0 và lúcauto; rương chiến trường giữ riêng.59script backend hiện có đạt; Chromium32lần mở/9lượt chết–OK–hồi sinh có sai lệch0, cùng hồi quy Dã Tẩu/Ba Lăng đạt. Commit9d5933a, staginge381c23c-044e-4d65-adee-b38584b387a2. NguồnELF/Lua/INI, tái tạo, kiểm tra, giới hạn map phái/login/Thổ Địa Phù và khôi phục: [HANDOFF-CITY-REVIVAL.md](HANDOFF-CITY-REVIVAL.md). Không coi goal tổng hoàn tất; chuyển tiếp sang drop gắn danh tính/hệ quái máy chủ.
 
 ## Dã Tẩu và ẩn NPC không chức năng — 14/11/2026
 

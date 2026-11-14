@@ -54,7 +54,7 @@ _Z22LuaSetPlayerRevivalPosP9lua_State
 0x812b70b mov edi, dword ptr [ebp - 4]
 0x812b70e mov esp, ebp
 0x812b710 pop ebp
-0x812b711 ret 
+0x812b711 ret
 0x812b712 jne 0x812b703
 0x812b714 mov dword ptr [esp + 4], 1
 0x812b71c mov ebx, 0xffffffff
@@ -99,7 +99,7 @@ _ZN7KPlayer13SetRevivalPosEii
 0x80c492f mov edi, dword ptr [ebp - 4]
 0x80c4932 mov esp, ebp
 0x80c4934 pop ebp
-0x80c4935 ret 
+0x80c4935 ret
 0x80c4936 mov dword ptr [ebx + 0x10], edi
 0x80c4939 mov dword ptr [esp + 4], 0x824900f
 0x80c4941 mov dword ptr [esp], 0x8250502
@@ -185,7 +185,7 @@ _ZN12KSubWorldSet19GetRevivalPosFromIdEmiP8tagPOINT
 0x8110cfc mov edi, dword ptr [ebp - 4]
 0x8110cff mov esp, ebp
 0x8110d01 pop ebp
-0x8110d02 ret 
+0x8110d02 ret
 0x8110d03 xor eax, eax
 0x8110d05 jmp 0x8110cf6
 
@@ -203,7 +203,7 @@ _ZN7KPlayer18GetLoginRevivalPosEPiS0_S0_
 0x80bf1d9 mov edx, dword ptr [edx + 0x1c]
 0x80bf1dc mov dword ptr [eax], edx
 0x80bf1de pop ebp
-0x80bf1df ret 
+0x80bf1df ret
 
 _ZN7KPlayer18GetDeathRevivalPosEPiS0_S0_
 0x80bf1e0 push ebp
@@ -219,4 +219,4 @@ _ZN7KPlayer18GetDeathRevivalPosEPiS0_S0_
 0x80bf1f9 mov edx, dword ptr [edx + 0x2c]
 0x80bf1fc mov dword ptr [eax], edx
 0x80bf1fe pop ebp
-0x80bf1ff ret 
+0x80bf1ff ret

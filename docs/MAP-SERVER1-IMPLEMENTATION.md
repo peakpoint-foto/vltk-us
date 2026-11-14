@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Điểm hồi sinh rương thành
+
+Đã nối OpenBox/SetRevPos nguồn cho32rương ở9thành/thôn: API đứng gần bằng vị trí nhịp máy chủ, map/ID được bảo vệ, hồi sinh chọn đúng điểm đã lưu. Giữ kho chiến trường riêng và không đổi thành hướng dẫn NPC.59script backend hiện có và Chromium32mở/9chết–OK–hồi sinh đạt; không pageerror, sai lệch điểm kỳ vọng0. Commit9d5933a, staginge381c23c-044e-4d65-adee-b38584b387a2. Giới hạn map phái, vòng đời login và chính sách Thổ Địa Phù/auto ghi rõ trong HANDOFF-CITY-REVIVAL.md; goal tổng tiếp tục với hệ/droprate gắn quái máy chủ.
+
 ## Dã Tẩu và NPC có chức năng
 
 Đã nối menu Dã Tẩu53/37 với API cloud, lưu/khôi phục nhiệm vụ, nhận/giao/hủy nhóm1 bằng đúng món và hệ nguồn; chặn thưởng thiếu vật và giao dịch lỗi. Ẩn106điểm NPC chưa có chức năng, giữ179trên14map, không xóa dữ liệu nguồn hay mở rộng nhiệm vụ cốt truyện. Fullgame menu/persist/reload và Ba Lăng combat đạt;57script backend đang có đạt,runner còn thiếu46file/baseline lịch sử. Commit d9fcd33, staging f0e8c5d0-5a55-4dce-8ccc-88c8f459e57e. Xem HANDOFF-DA-TAU-NPC-FUNCTIONS.md cho giới hạn nhóm nhiệm vụ và cách khôi phục giữ backend an toàn.
