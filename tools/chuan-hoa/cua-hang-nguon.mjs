@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {bangPc,docPc,docJson,tcvn,WEB} from './lib.mjs';
-const SALES=[4,5,16,17,86,87,99];
+const SALES=[1,2,4,5,16,17,86,87,99];
 const EQUIP=['meleeweapon','rangeweapon','armor','ring','amulet','boot','belt','helm','cuff','pendant','horse','mask','mantle','signet','shipin'];
 const icon=s=>s.replace(/^\\spr\\/i,'').replaceAll('\\','/').replace(/\.spr$/i,'.png');
 export function sourceShops(){
@@ -35,9 +35,9 @@ export function shopPublication(source){
   return [x.k,{...(old||{}),n:x.name,intro:x.intro,ic:icon(x.sprite),c:[x.width,x.height],lv:old?.lv??x.level,gia:x.basePrice,...(x.genre===1?{thuoc:1}:{}),...(x.genre===5?{phu:1}:{}),...(x.genre===6?{ktc:1,dung:null}:{}),...effects}];
  })));
  const extra=docJson('assets/data/npc-them.json'),full=docJson('assets/web/map/full/index.json');
- const roles={'s1:duong-chau-pharmacy':99,'s1:dai-ly-pharmacy':99,'s1:duong-chau-smith':4,'s1:dai-ly-smith':16,'s1:duong-chau-general':5,'s1:dai-ly-general':17,'s1:chu-tien-smith':86,'s1:chu-tien-general':87,'s1:chu-tien-pharmacy':99};
- const sites=[80,162,100].flatMap(z=>(extra.maps[z]||[]).filter(n=>Object.hasOwn(roles,n.script)).map(n=>{const m=full.maps['c'+z];return {shop:roles[n.script],bai:z,x:(n.x-m.client.region[0]*512)*.75,y:(n.y-m.client.region[1]*1024)/2*.75,script:n.scriptGoc};}));
- if(sites.length!==9)throw Error('Thiếu9NPC cửa hàng nguồn');
+ const roles={'s1:duong-chau-pharmacy':99,'s1:dai-ly-pharmacy':99,'s1:duong-chau-smith':4,'s1:dai-ly-smith':16,'s1:duong-chau-general':5,'s1:dai-ly-general':17,'s1:chu-tien-smith':86,'s1:chu-tien-general':87,'s1:chu-tien-pharmacy':99,'s1:lam-an-smith':1,'s1:lam-an-general':2,'s1:lam-an-pharmacy':99};
+ const sites=[80,162,100,176].flatMap(z=>(extra.maps[z]||[]).filter(n=>Object.hasOwn(roles,n.script)).map(n=>{const m=full.maps['c'+z];return {shop:roles[n.script],bai:z,x:(n.x-m.client.region[0]*512)*.75,y:(n.y-m.client.region[1]*1024)/2*.75,script:n.scriptGoc};}));
+ if(sites.length!==17)throw Error('Thiếu17NPC cửa hàng nguồn');
  return {client:{items,nativeShops:SALES,shops:Object.fromEntries(Object.entries(source.shops).map(([sale,shop])=>[sale,shop.items.map(x=>({k:x.k,gia:x.gia,s:x.series,...(+sale===99?{}:{goods:x.goods})}))]))},sites:{radius:160,sites}};
 }
 const output=path.join(WEB,'backend/src/cua-hang-nguon.json');

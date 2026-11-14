@@ -22,6 +22,18 @@ Sinh lại theo thứ tự: `node tools/giai-ma-map/phat-hanh-chu-tien.mjs`, r�
 
 Việc tiếp theo: Lâm An còn lời thoại tạm ở thợ rèn và tiền trang; chưa có đầy đủ NPC mua bán. Đã trích lại 106 NPC có script từ region_s server1 vào `docs/CHUAN-HOA/lam-an-npc-region.json`. Nguồn xác nhận 3 thợ rèn dùng Sale1, 4 dược điếm dùng Sale99,1 và 1 tạp hóa dùng Sale2. Ưu tiên nối các dịch vụ này, kiểm đường đi và giao dịch, rồi rà các thành còn lại. Chỉ những chức năng hiện hữu trong nguồn mới được coi là đã đối chiếu; không suy ra đủ dịch vụ từ số NPC hoặc sự tồn tại của script.
 
+## Bổ sung cửa hàng Lâm An
+
+Đã nối đủ 8 điểm mua bán trong snapshot nguồn: 3 thợ rèn (Sale1, 16 hàng mỗi nơi), 4 dược điếm (Sale99, 22 hàng mỗi nơi), 1 tạp hóa (Sale2, 44 hàng). Giữ nguyên các NPC hiện có và chức năng sửa áo/nhận áo đã hỗ trợ. Tổng Lâm An hiện16NPC, gồm cả Thái Công Công do publisher riêng quản lý. Bản đồ554tile/14.131objects giữ dữ liệu và hình nguồn.
+
+Thoại thợ rèn/tạp hóa lấy từ Lua. Say10855 của dược điếm được giải qua settings/stringresource.txt, không hiển thị số ID. Nhánh chế tạo Hỗn Nguyên Linh Lộ bị tắt bởi CFG_HONNGUYENLINHLO=0 trong server1; bộ kiểm yêu cầu rà lại chức năng nếu cấu hình này đổi. Không thêm nhiệm vụ mới vào các NPC dịch vụ.
+
+Danh mục hiện9Sale với253lượt mặt hàng, 17 vị trí mua bán trên4map. Tất cả180lượt mua tại8NPC Lâm An đã kiểm qua Worker/D1 tạm: giá/hệ/độ bền, script Sale, tọa độ nguồn, sai map/sai khoảng cách và ưu tiên vị trí máy chủ. Các nhóm cửa hàng cũ, Chu Tiên và các luồng giữ nguyên đều đạt. Chromium mở10cửa hàng đại diện, giải mã275ảnh (Sale99 được kiểm tại2map), đúng mã goods khi mua nhanh. Toàn bộ16hình NPC tải được;15đường đi từ vị trí Thái Công Công tới các NPC còn lại đều tồn tại, không lỗi trình duyệt. Reviewer độc lập không có phát hiện cần sửa.
+
+Sinh lại: chuẩn bị staging map176 bằng dung-lam-an.py và dung-nen-that.py như các phase bản đồ, chạy trich-lam-an-npc.py --city176, trich-npc-lua.py với Python -X utf8, rồi phat-hanh-lam-an.mjs và cua-hang-nguon.mjs --sinh. Nếu khôi phục staging từ bản đồ đã công bố, dùng metadata/jmo c176 trong full/index.json và chép nguyên assets/web/map/full/176 vào staging trước khi trích lại region nguồn. Kiểm publisher và danh mục bằng --kiem; API bằng backend/test/lam-an-services.mjs. Không cần tạo lại định nghĩa món hay icon mới cho Sale1/2 ngoài dữ liệu đang có.
+
+Tiền trang Lâm An còn cần nối riêng. Nguồn dùng global/vn/gamebank_proc.lua để rút và xem Tiền đồng qua GetExtPoint(1), không phải API mở rương. Web chưa có mô hình ExtPoint tương ứng; không gán nhầm Xu hoặc rương cho dịch vụ này. Sau đó tiếp tục rà NPC dịch vụ các thành còn lại và bãi luyện.
+
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 
 ## Kiểm tra trong game

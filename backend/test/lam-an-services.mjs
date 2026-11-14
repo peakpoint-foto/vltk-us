@@ -26,6 +26,7 @@ for(const[sale,alias,count,script]of roles){
  assert.deepEqual(source.shops[sale].items.map(x=>x.goods),ids);
 }
 const expectedDrug=tcvn(docPc('settings/stringresource.txt').split(/\r?\n/).find(l=>l.startsWith('10855\t')).split('\t')[1]);
+assert.match(docPc('script/config/cfg_features.lua'),/CFG_HONNGUYENLINHLO\s*=\s*0\b/,'refining branch is disabled in server1; review service scope if enabled');
 assert.equal(extra.scripts['s1:lam-an-pharmacy'].nodes.main.text[0],expectedDrug);
 assert.ok(extra.scripts['s1:lam-an-smith'].nodes.main.opts.some(([,act])=>act==='soNhapCitySmith'),'preserve previously supported NPC function');
 

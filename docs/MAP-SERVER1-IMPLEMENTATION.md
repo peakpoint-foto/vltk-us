@@ -8,6 +8,8 @@ Người dùng yêu cầu ưu tiên đủ NPC chức năng hỗ trợ người c
 
 Phát hành staging từ 04dd816: version12aa6d03-ad7e-4f37-90d1-1b8d76983e4f, upload2asset. Dữ liệu NPC/cửa hàng remote khớp byte local, map100có8NPC và stock86/87đúng18/33hàng; /play200, ketThuc unauth401. Handoff có version/rollback và giới hạn kiểm. Đã trích lại106NPCregionLâmAn để tiếp tục ưu tiên dịch vụ: 3thợrènSale1,4dượcđiếmSale99,1và1tạphóaSale2. Goal tiếp tục theo ưu tiên mới, chưa cập nhật production.
 
+Tiếp nối NPC dịch vụ Lâm An: RED16640f2; thêm Sale1/2 vào danh mục nguồn,8vịtrí kiểm giao dịch và5NPC mới;3thợrèn cũ có nút giao dịch thật. Lời thuốcID10855 lấy đúng stringresource; cấu hình refine nguồn0. Kiểm180lượt mua trên8NPC, source Sale/tọađộ/giá/hệ/độbền và vịtrí srv;8nhóm regression đạt. Browser16sprites/15paths,10cửa hàng/275ảnh/mãgoodsđúng; publisher/danhmục --kiem đạt. Đã xác minh Sale1/2 không bị trùng với hành vi Sale khác trong npcdialog và npc-them hiện có. Không sửa nhiệm vụ. Tiền trang nguồn VN dùng ExtPoint, cần nối riêng và không được tự đồng nhất với Xu/rương.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026

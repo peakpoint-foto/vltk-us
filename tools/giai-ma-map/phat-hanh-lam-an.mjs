@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bangPc, tcvn, docJson } from "../chuan-hoa/lib.mjs";
 import { GameMap } from "../../src/game/map.js";
+import {nativeText} from './thanh-publisher.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const stage = path.join(root, "_giai-ma-map/ra/176");
@@ -26,8 +27,8 @@ for (const name of files) {
 const rows = bangPc("settings/npcs.txt").rows;
 const sprites = docJson("assets/web/npc/npc.json").types;
 const source = read("npc-region.json");
-const selected = source.filter((r) => /(?:路人_武林盟传人|职能_钱庄老板|职能_车夫|职能_铁匠)\.lua$/.test(r.script));
-if (selected.length !== 9) throw new Error(`Cần1truyền nhân/1tiền trang/4xa phu/3thợ rèn, nhận ${selected.length}`);
+const selected = source.filter((r) => /(?:路人_武林盟传人|职能_钱庄老板|职能_车夫|职能_铁匠|职能_药店老板|职能_杂货店老板)\.lua$/.test(r.script));
+if (selected.length !== 14) throw new Error(`Cần1truyền nhân/1tiền trang/4xa phu/3thợ rèn/4dược điếm/1tạp hóa, nhận ${selected.length}`);
 const lua = docJson("_giai-ma-map/npc-lua.json").filter((r) => r.map === 176 && r.tpl === 661);
 if (lua.length !== 1) throw new Error("Thiếu/trùng Liễu Nam Vân nguồn Lua");
 selected.push({ ...lua[0], x: lua[0].x * 32, y: lua[0].y * 32, script: "\\script\\江南区\\临安\\临安\\npc\\passerby_liunanyun.lua" });
@@ -47,9 +48,10 @@ const npcs = selected.map((n) => {
   const row = rows[n.tpl], res = row?.NpcResType;
   if (!sprites[res]) throw new Error(`Thiếu hình NPC ${n.tpl}: ${res}`);
   const guide = n.tpl === 661, bank = /钱庄老板/.test(n.script), rider = /车夫/.test(n.script), smith = /职能_铁匠/.test(n.script);
+  const pharmacy=/职能_药店老板/.test(n.script),general=/职能_杂货店老板/.test(n.script);
   const [x, y] = position(n);
-  return { tpl: n.tpl, res, name: guide ? tcvn(row.Name) : bank ? "Chủ tiền trang" : smith ? "Thợ rèn" : rider ? tcvn(row.Name) : "Võ Lâm Truyền Nhân",
-    x, y, script: guide ? "s1:passerby_liunanyun" : bank ? "s1:lam-an-bank" : smith ? "s1:lam-an-smith" : rider ? "s1:lam-an-station" : n.script,
+  return { tpl: n.tpl, res, name: pharmacy?'Dược điếm':general?'Tạp hóa':guide ? tcvn(row.Name) : bank ? "Chủ tiền trang" : smith ? "Thợ rèn" : rider ? tcvn(row.Name) : "Võ Lâm Truyền Nhân",
+    x, y, script: pharmacy?'s1:lam-an-pharmacy':general?'s1:lam-an-general':guide ? "s1:passerby_liunanyun" : bank ? "s1:lam-an-bank" : smith ? "s1:lam-an-smith" : rider ? "s1:lam-an-station" : n.script,
     scriptGoc: n.script, sourceXY: [n.x, n.y], kind: "talk", nguon: guide ? "pc-lua" : "pc-region" };
 });
 const indexFile = path.join(root, "assets/web/map/full/index.json");
@@ -64,7 +66,21 @@ const menu = (text, opts) => ({ entry: "main", nodes: { main: { t: "say", text: 
 extra.scripts["s1:passerby_liunanyun"] = menu("Long Ngũ có nhờ ta chỉ dẫn cho người mới bước vào giang hồ.", [["Nhiệm vụ Sơ nhập", "soNhapGuide:liunanyun"]]);
 extra.scripts["s1:lam-an-bank"] = menu("Ta có thể chỉ dẫn những điều cần lưu ý khi hành tẩu giang hồ. Dịch vụ tiền trang thường đang được hoàn thiện.", [["Nhiệm vụ Sơ nhập", "soNhapBank"]]);
 extra.scripts["s1:lam-an-station"] = menu("Ngươi muốn đi đâu?", [["Đến thành thị", "StationFun"], ["Đến khu luyện công", "WayPointFun"]]);
-extra.scripts["s1:lam-an-smith"] = menu("Ta giữ áo giáp Ngũ Ca gửi và nhận sửa áo Sơ nhập. Cửa hàng trang bị đang được hoàn thiện.", [["Nhiệm vụ Sơ nhập", "soNhapCitySmith"], ["Sửa áo Sơ nhập", "soNhapCitySmith"]]);
+const base='script/江南区/临安/临安/npc/';
+const smithText=nativeText(base+'职能_铁匠.lua','tiejiang_city','main',()=>{},(args,L)=>L.G.get('TIEJIANG_DIALOG')).replace(/<dec>|<npc>/g,'');
+extra.scripts['s1:lam-an-smith']=menu(smithText,[['Giao dịch','yes'],['Nhiệm vụ Sơ nhập','soNhapCitySmith'],['Sửa áo Sơ nhập','soNhapCitySmith']]);
+extra.scripts['s1:lam-an-smith'].nodes.yes={t:'act',acts:[['Sale',1]]};
+const generalText=nativeText(base+'职能_杂货店老板.lua','Say','main',L=>{
+  L.run('function store_sel_extend() return {} end');
+  L.G.set('GetLocalDate',{js:()=>2099010100});
+});
+extra.scripts['s1:lam-an-general']=menu(generalText,[['Giao dịch','yes']]);
+extra.scripts['s1:lam-an-general'].nodes.yes={t:'act',acts:[['Sale',2]]};
+const drugId=Number(nativeText(base+'职能_药店老板.lua','Say','main'));
+const drugRow=bangPc('settings/stringresource.txt').rows.find(r=>Number(r.ID)===drugId);
+if(!drugRow?.STRING)throw Error('Thiếu lời thoại dược điếm '+drugId);
+extra.scripts['s1:lam-an-pharmacy']=menu(tcvn(drugRow.STRING),[['Giao dịch','yes']]);
+extra.scripts['s1:lam-an-pharmacy'].nodes.yes={t:'act',acts:[['Sale',99,1]]};
 if (process.argv.includes("--kiem")) {
   if (fs.readFileSync(indexFile, "utf8") !== JSON.stringify(index) || fs.readFileSync(npcFile, "utf8") !== JSON.stringify(extra)) throw new Error("Dữ liệu phát hành đã lệch; chạy lại công cụ");
   for (const name of files) if (!fs.existsSync(path.join(target, name)) || !fs.readFileSync(path.join(target, name)).equals(fs.readFileSync(path.join(stage, name)))) throw new Error(`Tài sản phát hành lệch: ${name}`);

@@ -22,7 +22,7 @@ try {
     const map = await GameMap.load(full, "c176", "/assets/web/map/"), meta = full.maps.c176;
     const npcs = extra.maps[176].map(n => ({ ...n, x: (n.x - meta.client.region[0] * 512) * 0.75, y: (n.y - meta.client.region[1] * 1024) / 2 * 0.75 }));
     const mc = npcs.find(n => n.tpl === 714), riders = npcs.filter(n => n.script === "s1:lam-an-station");
-    const paths = riders.map(n => map.path(mc.x, mc.y, n.x, n.y, 500000).length);
+    const paths = npcs.filter(n=>n!==mc).map(n => map.path(mc.x, mc.y, n.x, n.y, 500000).length);
     const cam = { x: mc.x - 550, y: mc.y - 350 }, pack = await NpcPack.load("/assets/web/npc/");
     const sprites = await Promise.all(npcs.map(n => pack.ensure(n.res, "stand1")));
     await Promise.all(map.warm(cam, 1100, 700));
@@ -37,7 +37,7 @@ try {
     ctx.strokeText(mc.name, mc.x, mc.y - 65); ctx.fillText(mc.name, mc.x, mc.y - 65); ctx.restore();
     return { paths, sprites, sprite: !!sprite, tiles: [...map.tiles.cache.values()].filter(i => i.complete && i.naturalWidth).length, objects: map.objs.length, npcs: npcs.length };
   });
-  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.ok(result.objects > 0); assert.ok(result.npcs >= 11); assert.deepEqual(errors, []);
+  assert.ok(result.paths.every(n => n > 0)); assert.ok(result.sprites.every(Boolean)); assert.ok(result.sprite); assert.ok(result.tiles > 0); assert.ok(result.objects > 0); assert.equal(result.npcs,16); assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(root, "docs/CHUAN-HOA/thai-cong-cong-browser.png") });
   console.log("Chromium Thái Công Công tại Lâm An:", JSON.stringify(result));
 } finally { await browser.close(); }
