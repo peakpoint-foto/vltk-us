@@ -44,4 +44,7 @@ await test('missing owned context aliases handler ACK header and budget cannot p
 await test('two player rows cannot claim one native NPC slot or a partner slot',async()=>{
  const {evaluateNativeDamage:run}=await api();for(const change of [s=>{s.players.push({id:2,npcIndex:11,teamFlag:0,teamId:-1,damageCounter:0,damageCount:0});},s=>{s.npcs[0].kind=2;s.npcs[0].playerId=0;}]){const s=state();change(s);await assert.rejects(run(s,attack(),handlers()));}
 });
+await test('inactive target passes native index0 to autocast and reflection uses owned slot0',async()=>{
+ const {evaluateNativeDamage:run}=await api(),s=state(),zero=npc(0);zero.nativeIndex=0;zero.regionIndex=-1;s.npcs.push(zero);s.npcs[1].nativeIndex=0;s.npcs[1].life=30;s.npcs[1].reflection.melee.flat=10;const events=[];const got=await run(s,attack(),handlers(e=>{events.push([e.kind,e.argument]);}));assert.deepEqual(events,[['autoCast',0]]);assert.equal(got.state.npcs[0].life,100);assert.equal(got.state.npcs[1].life,20);assert.equal(got.state.rngSeed,33450);
+});
 console.log(`${passed} native damage flow groups passed; ${failed} failed`);process.exitCode=failed?1:0;
