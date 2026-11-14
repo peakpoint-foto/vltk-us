@@ -56,7 +56,7 @@ class NativeSelfExpTests(unittest.TestCase):
     def test_source_pins_fields_and_actual_binary64_constants(self):
         result = api().extract(ENGINE)
         self.assertEqual(result['functions']['level']['parameters'], ['nExp', 'nSelfLevel', 'nTarLevel'])
-        self.assertEqual(result['functions']['partner']['parameters'], ['nExp', 'nSelfLevel', 'nPartnerLevel', 'nTarLevel'])
+        self.assertEqual(result['functions']['partner']['parameters'], ['nExp', 'nPlayerLevel', 'nPartnerLevel', 'nTarLevel'])
         self.assertEqual(result['npc'], {'m_eDoing': '0x214', 'm_FightMode': '0x15a0'})
         self.assertEqual(result['constants'], [{'address': '0x824fdc0', 'bytes': '5e4bc8073d9b95bf', 'value': -0.0211}, {'address': '0x824fdc8', 'bytes': '000000000000f03f', 'value': 1.0}])
         self.assertEqual(result['bot']['symbol'], '_ZN11KAntiBotMan16s_bPunishBotFlagE')

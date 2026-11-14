@@ -22,6 +22,26 @@ function roundBinary(n,d,precision,mode){
  if(negative)significand=-significand;
  return shift>=0?{n:significand,d:1n<<BigInt(shift)}:{n:significand<<BigInt(-shift),d:1n};
 }
+function exactBinary64(value){
+ if(typeof value!=='number'||!Number.isFinite(value))throw new RangeError('Finite native binary64 constant is required');
+ const view=new DataView(new ArrayBuffer(8));view.setFloat64(0,value);
+ const bits=view.getBigUint64(0),exponent=Number((bits>>52n)&2047n),fraction=bits&((1n<<52n)-1n);
+ let significand=exponent===0?fraction:(1n<<52n)+fraction;
+ if((bits>>63n)!==0n)significand=-significand;
+ const shift=exponent===0?-1074:exponent-1023-52;
+ return shift>=0?{n:significand<<BigInt(shift),d:1n}:{n:significand,d:1n<<BigInt(-shift)};
+}
+function integerResult(value){
+ const result=value.n/value.d;
+ return result< -2147483648n||result>2147483647n?-2147483648:Number(result);
+}
+export function nativeX87LinearProduct(experience,term,coefficient,intercept,controlWord){
+ experience=int32(experience);term=int32(term);
+ const {precision,mode}=profile(controlWord),a=exactBinary64(coefficient),b=exactBinary64(intercept);
+ const multiplied=roundBinary(a.n*BigInt(term),a.d,precision,mode);
+ const added=roundBinary(multiplied.n*b.d+b.n*multiplied.d,multiplied.d*b.d,precision,mode);
+ return integerResult(roundBinary(added.n*BigInt(experience),added.d,precision,mode));
+}
 export function nativeExpShare(experience,damage,maximumLife,controlWord){
  experience=int32(experience);damage=int32(damage);maximumLife=int32(maximumLife);
  if(maximumLife<=0)throw new RangeError('Native EXP maximum life must be positive');
@@ -29,8 +49,7 @@ export function nativeExpShare(experience,damage,maximumLife,controlWord){
  const divided=roundBinary(BigInt(damage),BigInt(maximumLife),precision,mode);
  const ratio=roundBinary(divided.n,divided.d,24,mode);
  const multiplied=roundBinary(ratio.n*BigInt(experience),ratio.d,precision,mode);
- const result=multiplied.n/multiplied.d;
- return result< -2147483648n||result>2147483647n?-2147483648:Number(result);
+ return integerResult(multiplied);
 }
 export function nativeExpPlan(state,npc,snapshot,controlWord){
  state=nativeContributionSnapshot(state);profile(controlWord);
