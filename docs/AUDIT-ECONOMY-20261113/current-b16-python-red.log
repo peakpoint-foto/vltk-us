@@ -1,0 +1,50 @@
+test_determinism_output_guards_and_readonly_sources (__main__.NativeLevelUpTests.test_determinism_output_guards_and_readonly_sources) ... ERROR
+test_independent_full_draft_oracle (__main__.NativeLevelUpTests.test_independent_full_draft_oracle) ... ERROR
+test_source_catalog_and_function_pins (__main__.NativeLevelUpTests.test_source_catalog_and_function_pins) ... ERROR
+
+======================================================================
+ERROR: test_determinism_output_guards_and_readonly_sources (__main__.NativeLevelUpTests.test_determinism_output_guards_and_readonly_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 63, in test_determinism_output_guards_and_readonly_sources
+    audit = module()
+            ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 19, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_level_up.py'
+
+======================================================================
+ERROR: test_independent_full_draft_oracle (__main__.NativeLevelUpTests.test_independent_full_draft_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 88, in test_independent_full_draft_oracle
+    module()  # RED must fail on missing audited extractor, not fixture setup.
+    ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 19, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_level_up.py'
+
+======================================================================
+ERROR: test_source_catalog_and_function_pins (__main__.NativeLevelUpTests.test_source_catalog_and_function_pins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 40, in test_source_catalog_and_function_pins
+    audit = module()
+            ^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-level-up.py", line 19, in module
+    spec.loader.exec_module(value)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_level_up.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=3)
