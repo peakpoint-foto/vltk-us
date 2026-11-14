@@ -16,6 +16,7 @@ const BO = [
   "private-mana-ui",
   "private-mana-entry",
   "private-mana-potion",
+  "private-farm-view",
   "private-cast-envelope",
   "private-farm-casts",
   "private-cast-payment",

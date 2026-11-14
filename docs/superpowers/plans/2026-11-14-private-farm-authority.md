@@ -89,3 +89,6 @@ Map-entry checkpoint RED525f5f7: managed saved/cached revision hydrates MP befor
 
 
 Mana potion checkpoint RED296515d/44175b7/8888835/4c8d2a8/7ce6305: managed MP firsttick+500ms durabletail, newpotion replaces tail, ACK/inventory sameCAS, quantity/replay/orphan/death/max/clock guards, UI pendingdrink/revision reconciliation.87available tests and realbrowser123→218/1040 passed; freshlocalimages. Noactivation. Sitting coefficient still provisional webpolicy (server1settingsonlystaminaSitAdd), finish verified effect producers, castACK reconciliation and privatefrontend/fullgame gates.
+
+
+Private actor view checkpoint RED07ce6f6/ceb6133/ff4956e: exact source tpl/level/series/HP/roles rendered on compact map, owner/World/stream/ack and identity guards, privateActor survives local culling and local spawning disabled. Isolated realbrowser map145 six actors and serverhit1005→996 verified, freshlocalimages. Noautoactivation/mainwiring/deploy. NEXT build transport/command queue+ACK recovery and hit/cast callbacks, continue resource/effect/spatial/mapepoch+fullgame release gates.

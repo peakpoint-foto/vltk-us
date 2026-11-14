@@ -297,3 +297,20 @@ Map-entry mana checkpoint: RED525f5f7; saved server MP hydrates before first pul
 
 
 Managed MP potion checkpoint: source value/count now firsttick+500ms durabletail, replacement/death/replay/quantity/orphan validation and UI effect reconciliation implemented.87available scripts and real shortcut browser passed; actual local active123/1040 and finished218/1040 images/report private-mana-potion-*. Detailed HANDOFF-PRIVATE-MANA-WIP.md. Still noactivation/deploy; remaining effect producers/private actor frontend/fullgame gates stay open.
+
+
+## Lớp hiển thị actor bãi riêng — 14/11/2026
+
+RED07ce6f6: client chưa có adapter cho snapshot privateV2. Thêm src/game/private-farm-view.js PrivateFarmView(World,owner). Đây là lớp trình bày dùng bởi fixture thử, chưa gọi từ main/luồng người chơi và chưa tự bật PRIVATE_FARM_V2. Mỗi instance cố định hero/World/owner(uid,slot,CID,zone), stream và capacity ở lần nhận đầu; ack phải tăng, gói trùng không dựng lại entity. Kiểm toàn bộ snapshot trước sửa scene: UUID/slot trùng, template không có hình, cấp/hệ/HP/tọa độ không hợp lệ, owner sai bị từ chối. Slot history cố định generation và danh tính; ngăn UUID đang biết chuyển slot, cùng UUID đổi generation/template/cấp/hệ/role/HPmax. Boss chỉ ở slotcapacity; quái thường ở slot thấp hơn.
+
+Entity dùng World.spawnMob để lấy hình/chuyển động trong map gọn hiện có, sau đó áp chính xác tpl/lvl/series/hp/hpMax và cờ tinh anh/boss từ snapshot. Giữ entity cho UUID không đổi. Quái vắng trong snapshot thành die và bỏ khỏi registry trình bày; không gọi onKill, không tự phát EXP/loot. Cờ sv dùng đường bảo vệ hiện có của World.hit nên hit cục bộ không tự trừ HP/quyết định chết. Chưa nối callback hit/cast private: đây không phải gameplay có thể phát hành.
+
+Khi adapter nhận snapshot đầu, loại pool thường cũ, giữ dummy/cọc/specialencounter, khóa tự respawn thường qua world.privateFarmView. REDff4956e tái hiện boQuaiXa xóa quái thường quản lý bởi server ở xa; World nay giữ privateActor. Việc retire/reposition/repopulate sẽ do transport/producer tiếp theo yêu cầu và nhận ACK, không được tự bốc lại source ở phía client.
+
+Kiểm chứng: bài private-farm-view kiểm dữ liệu nguồn, entity identity, HP cập nhật, removal, owner/World/stream/ack, mutation generation/role/capacity/UUID và chính World.boQuaiXa. REDceb6133 bảo vệ danh tính/role. Reviewer độc lập đã xác nhận không còn finding trong scope adapter chưa bật.
+
+Browser fullgame thực tế local (tools/kiem/private-farm-view.mjs): Worker/D1/Phong isolated fixture, tài khoản KiemThu; đi từ Ba Lăng sang145 Tuyết Báo động tầng, xác nhận vị trí server, mở stream thật và sinh6actor bằng command. Client chiếu đúng tpl3/4, cấp31–36, hệ1/2 và HP935–1110 của từng UUID trong lần chạy được lưu. Local hit999999 không đổi HP; gọi command thường qua server làm nạn nhân1005→996, adapter nhận đúng996.0pageerror và save.json không thay đổi. Hai ảnh local mới CHUAN-HOA/private-farm-view-spawn.png, private-farm-view-hit.png và báo cáo private-farm-view-browser.json. Không dùng ảnh này để khẳng định kỹ năng/AI/loot đã hoàn tất.
+
+Tiếp tục: transport xếp lệnh/retry đúng packet/ACK/cancel theo World+CID, actor density/reposition theo compact geometry, callback ordinary/cast/trigger/DOT, tài nguyên/effect hợp lệ, global mode/mapepoch, loot claim/pickup và gameplay fullcycle trước staging. Không gọi main tự động với adapter đơn lẻ; quái sv sẽ đứng theo snapshot và chưa có luồng tấn công private đầy đủ. close() chỉ vô hiệu nhận response, không bật lại legacy spawn trên World đã managed; khi rời map bỏ World theo lifecycle. Source physics/AI và drop vẫn do producer phía server; adapter không chứng minh client đánh trúng hoặc có quyền thưởng. Staging chưa thay đổi.
+
+Kết quả checkpoint view:88script hiện có đạt,46file lịch sử thiếu,0lỗi; không coi missing/phong/smoke baseline là bằng chứng đạt. Báo cáo CHUAN-HOA/private-farm-view-tests.json. Wrangler4.162.0 dry-run exit0,5057.90KiB/gzip641.02KiB; không upload/deploy.
