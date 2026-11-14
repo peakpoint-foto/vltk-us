@@ -1,0 +1,1818 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "pages": [
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "status": 200,
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/",
+      "status": 200,
+      "title": "Tin tức | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/",
+      "status": 200,
+      "title": "Sự kiện | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "status": 200,
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+      "status": 200,
+      "title": "Bối cảnh Huyền Thiết Khai Phong | Huyền Thiết Khai Phong",
+      "description": "Giang hồ, bảo đồ và hành trình bước vào thế giới Võ Lâm.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Bối cảnh Huyền Thiết Khai Phong",
+              "description": "Giang hồ, bảo đồ và hành trình bước vào thế giới Võ Lâm.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Bối cảnh Huyền Thiết Khai Phong",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "description": "Tạo tài khoản, vào game và tìm hướng dẫn trong bản web.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Bắt đầu chơi trên trình duyệt",
+              "description": "Tạo tài khoản, vào game và tìm hướng dẫn trong bản web.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Bắt đầu chơi trên trình duyệt",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+      "status": 200,
+      "title": "Ngũ hành cơ bản | Huyền Thiết Khai Phong",
+      "description": "Nhận biết hệ môn phái và vòng tương sinh trang bị trong bản web.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Ngũ hành cơ bản",
+              "description": "Nhận biết hệ môn phái và vòng tương sinh trang bị trong bản web.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Ngũ hành cơ bản",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+      "status": 200,
+      "title": "Thiếu Lâm — Môn phái hệ Kim | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiếu Lâm, hệ Kim và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Thiếu Lâm — Môn phái hệ Kim",
+              "description": "Tìm hiểu Thiếu Lâm, hệ Kim và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Thiếu Lâm — Môn phái hệ Kim",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+      "status": 200,
+      "title": "Thiên Vương — Môn phái hệ Kim | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiên Vương, hệ Kim và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Thiên Vương — Môn phái hệ Kim",
+              "description": "Tìm hiểu Thiên Vương, hệ Kim và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Thiên Vương — Môn phái hệ Kim",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+      "status": 200,
+      "title": "Đường Môn — Môn phái hệ Mộc | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Đường Môn, hệ Mộc và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Đường Môn — Môn phái hệ Mộc",
+              "description": "Tìm hiểu Đường Môn, hệ Mộc và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Đường Môn — Môn phái hệ Mộc",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+      "status": 200,
+      "title": "Ngũ Độc — Môn phái hệ Mộc | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Ngũ Độc, hệ Mộc và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Ngũ Độc — Môn phái hệ Mộc",
+              "description": "Tìm hiểu Ngũ Độc, hệ Mộc và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Ngũ Độc — Môn phái hệ Mộc",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+      "status": 200,
+      "title": "Cái Bang — Môn phái hệ Hỏa | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Cái Bang, hệ Hỏa và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Cái Bang — Môn phái hệ Hỏa",
+              "description": "Tìm hiểu Cái Bang, hệ Hỏa và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Cái Bang — Môn phái hệ Hỏa",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+      "status": 200,
+      "title": "Thiên Nhẫn — Môn phái hệ Hỏa | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiên Nhẫn, hệ Hỏa và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Thiên Nhẫn — Môn phái hệ Hỏa",
+              "description": "Tìm hiểu Thiên Nhẫn, hệ Hỏa và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Thiên Nhẫn — Môn phái hệ Hỏa",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+      "status": 200,
+      "title": "Côn Lôn — Môn phái hệ Thổ | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Côn Lôn, hệ Thổ và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Côn Lôn — Môn phái hệ Thổ",
+              "description": "Tìm hiểu Côn Lôn, hệ Thổ và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Côn Lôn — Môn phái hệ Thổ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+      "status": 200,
+      "title": "Võ Đang — Môn phái hệ Thổ | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Võ Đang, hệ Thổ và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Võ Đang — Môn phái hệ Thổ",
+              "description": "Tìm hiểu Võ Đang, hệ Thổ và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Võ Đang — Môn phái hệ Thổ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+      "status": 200,
+      "title": "Nga Mi — Môn phái hệ Thủy | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Nga Mi, hệ Thủy và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Nga Mi — Môn phái hệ Thủy",
+              "description": "Tìm hiểu Nga Mi, hệ Thủy và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Nga Mi — Môn phái hệ Thủy",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+      "status": 200,
+      "title": "Thúy Yên — Môn phái hệ Thủy | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thúy Yên, hệ Thủy và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Thúy Yên — Môn phái hệ Thủy",
+              "description": "Tìm hiểu Thúy Yên, hệ Thủy và các hình tượng võ học.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T01:10:05Z",
+              "dateModified": "2026-11-11T13:00:13Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Cẩm nang",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Thúy Yên — Môn phái hệ Thủy",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+      "status": 200,
+      "title": "Huyền Thiết Khai Phong chính thức mở cổng thông tin | Huyền Thiết Khai Phong",
+      "description": "Cổng thông tin đi vào hoạt động: tin tức, sự kiện, cẩm nang và một tài khoản dùng chung cho cổng web lẫn game.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Huyền Thiết Khai Phong chính thức mở cổng thông tin",
+              "description": "Cổng thông tin đi vào hoạt động: tin tức, sự kiện, cẩm nang và một tài khoản dùng chung cho cổng web lẫn game.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T02:00:00Z",
+              "dateModified": "2026-11-11T02:00:00Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Tin tức",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Huyền Thiết Khai Phong chính thức mở cổng thông tin",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+      "status": 200,
+      "title": "Tạo tài khoản và bắt đầu hành trình | Huyền Thiết Khai Phong",
+      "description": "Ba bước để có tài khoản và vào game: đăng ký, đăng nhập, chọn nhân vật.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Tạo tài khoản và bắt đầu hành trình",
+              "description": "Ba bước để có tài khoản và vào game: đăng ký, đăng nhập, chọn nhân vật.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T02:10:00Z",
+              "dateModified": "2026-11-11T02:10:00Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Tin tức",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Tạo tài khoản và bắt đầu hành trình",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+      "status": 200,
+      "title": "Vì sao mỗi môn phái có hai hướng ra đòn khác nhau | Huyền Thiết Khai Phong",
+      "description": "Cùng một môn phái, chưởng pháp và binh khí cho khoảng cách lẫn nhịp ra đòn rất khác nhau.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Vì sao mỗi môn phái có hai hướng ra đòn khác nhau",
+              "description": "Cùng một môn phái, chưởng pháp và binh khí cho khoảng cách lẫn nhịp ra đòn rất khác nhau.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T02:20:00Z",
+              "dateModified": "2026-11-11T02:20:00Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Tin tức",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Vì sao mỗi môn phái có hai hướng ra đòn khác nhau",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+      "status": 200,
+      "title": "Công Thành Chiến — mùa đầu tiên | Huyền Thiết Khai Phong",
+      "description": "Điểm hẹn cuối tuần cho các bang hội: cách tham gia, cách tính điểm và những việc cần chuẩn bị.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Công Thành Chiến — mùa đầu tiên",
+              "description": "Điểm hẹn cuối tuần cho các bang hội: cách tham gia, cách tính điểm và những việc cần chuẩn bị.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T02:30:00Z",
+              "dateModified": "2026-11-11T02:30:00Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Sự kiện",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Công Thành Chiến — mùa đầu tiên",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+      "status": 200,
+      "title": "Tuần lễ tân thủ: 24 giờ đầu nên làm gì | Huyền Thiết Khai Phong",
+      "description": "Lộ trình gọn cho ngày đầu tiên: tạo nhân vật, làm quen điều khiển, chọn môn phái và vào hoạt động đầu tiên.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "NewsArticle",
+              "headline": "Tuần lễ tân thủ: 24 giờ đầu nên làm gì",
+              "description": "Lộ trình gọn cho ngày đầu tiên: tạo nhân vật, làm quen điều khiển, chọn môn phái và vào hoạt động đầu tiên.",
+              "image": [
+                "https://vltk-web.khoa-vnd92.workers.dev/portal/public/og-cover.jpg"
+              ],
+              "datePublished": "2026-11-11T02:40:00Z",
+              "dateModified": "2026-11-11T02:40:00Z",
+              "inLanguage": "vi-VN",
+              "mainEntityOfPage": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+              "author": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong"
+              },
+              "publisher": {
+                "@type": "Organization",
+                "name": "Huyền Thiết Khai Phong",
+                "logo": {
+                  "@type": "ImageObject",
+                  "url": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+                }
+              }
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Trang chủ",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Sự kiện",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Tuần lễ tân thủ: 24 giờ đầu nên làm gì",
+                  "item": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/",
+      "status": 200,
+      "title": "Wiki | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/",
+      "h1": 1,
+      "ld": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "title": "Kim Sáng Dược (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Kim Sáng Dược (tiểu)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/",
+      "status": 200,
+      "title": "Ô đầu Hoàn thần đan | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Ô đầu Hoàn thần đan",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Thừa Tiên Mật (tiểu)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (trung) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Thừa Tiên Mật (trung)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (đại) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Thừa Tiên Mật (đại)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/",
+      "status": 200,
+      "title": "Thất Khiếu Bổ tâm đan | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Thất Khiếu Bổ tâm đan",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/",
+      "status": 200,
+      "title": "Ngũ Hoa Ngọc Lộ Hoàn | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Ngũ Hoa Ngọc Lộ Hoàn",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/",
+      "status": 200,
+      "title": "Kim Sáng Dược (trung) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Kim Sáng Dược (trung)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/",
+      "status": 200,
+      "title": "Kim Sáng Dược (đại) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Kim Sáng Dược (đại)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/",
+      "status": 200,
+      "title": "Hồi Thiên đan | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Hồi Thiên đan",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/",
+      "status": 200,
+      "title": "Cửu Chuyển Hoàn Hồn đan | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Cửu Chuyển Hoàn Hồn đan",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/",
+      "status": 200,
+      "title": "Ngưng Thần đan (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Ngưng Thần đan (tiểu)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/",
+      "status": 200,
+      "title": "Ngưng Thần đan (trung) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Ngưng Thần đan (trung)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/",
+      "status": 200,
+      "title": "Ngưng Thần đan (đại) | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Ngưng Thần đan (đại)",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/",
+      "status": 200,
+      "title": "Đại Bổ tán | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Wiki",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Đại Bổ tán",
+              "item": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/",
+      "status": 200,
+      "title": "Thuốc | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/",
+      "h1": 1,
+      "ld": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/hoat-dong/",
+      "status": 200,
+      "title": "Lịch hoạt động | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/hoat-dong/",
+      "h1": 1,
+      "ld": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/dieu-khoan/",
+      "status": 200,
+      "title": "Thông tin sử dụng | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/dieu-khoan/",
+      "h1": 1,
+      "ld": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/chinh-sach/",
+      "status": 200,
+      "title": "Thông tin sử dụng | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/chinh-sach/",
+      "h1": 1,
+      "ld": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=2",
+      "status": 200,
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=1",
+      "status": 200,
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "h1": 1,
+      "ld": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org",
+              "name": "Huyền Thiết Khai Phong",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "logo": "https://vltk-web.khoa-vnd92.workers.dev/portal/public/mark.svg"
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://vltk-web.khoa-vnd92.workers.dev/#site",
+              "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+              "name": "Huyền Thiết Khai Phong",
+              "publisher": {
+                "@id": "https://vltk-web.khoa-vnd92.workers.dev/#org"
+              },
+              "inLanguage": "vi-VN",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "kind": "canonical",
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=2",
+      "actual": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "expected": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=2"
+    }
+  ],
+  "sitemapCount": 38
+}
