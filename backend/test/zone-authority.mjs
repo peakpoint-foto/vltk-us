@@ -24,6 +24,14 @@ async function check(name, fn) {
   save(hero()); forwarded = [];
   try { await fn(); console.log('PASS', name); } catch(e) { failures++; console.error('FAIL', name, e.message); }
 }
+await check('pulse rejects unknown room IDs through every public zone alias', async () => {
+  for(const fields of [{zone:99999},{s:{z:99999,x:100,y:100}},{s:{zone:99998,x:100,y:100}}]){
+    const before=DB.raw.prepare('SELECT data,ver FROM characters WHERE user_id=1 AND slot=0').get();
+    assert.equal((await call(nhip,{o:0,...fields})).status,400);
+    assert.deepEqual(DB.raw.prepare('SELECT data,ver FROM characters WHERE user_id=1 AND slot=0').get(),before);
+    assert.equal(forwarded.length,0);
+  }
+});
 await check('WS cannot forge a zone or cross the transport room', async () => {
   const room = new Phong({}, env);
   room.vaoPhongTK = async () => { throw new Error('forged TK join'); };
