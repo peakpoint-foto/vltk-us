@@ -18,7 +18,7 @@ env.PHONG={idFromName:n=>n,get:id=>({fetch:async request=>{
 async function call(path,body,auth=true){const r=await worker.fetch(new Request('https://test/api/'+path,{method:'POST',headers:{'content-type':'application/json',Cookie:auth?cookie:''},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return{status:r.status,j:await r.json()};}
 await call('dang-ky',{ten:'private_api_test',mk:'secret123'});await call('nv/0',{hero:{name:'KiemThu',series:0,sex:'m'}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('private_api_test').first()).id;
-const row=await db.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=0').bind(uid).first(),base={...JSON.parse(row.data),lvl:40,srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()}}};
+const row=await db.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=0').bind(uid).first(),base={...JSON.parse(row.data),lvl:40,viTri:{z:145,x:100,y:100},srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()}}};
 const save=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),uid).run();await save(base);
 assert.equal((await call('private-farm',{o:0,viec:'vao'},false)).status,401);
 assert.equal((await call('private-farm',{o:0,viec:'vao'})).status,501);assert.equal(rooms.size,0,'disabled transport creates no room');
@@ -36,7 +36,7 @@ assert.deepEqual((await call('private-farm',{o:0,viec:'lenh',packet})).j.pve,spa
 assert.equal((await call('private-farm',{o:0,viec:'lenh',packet:{...packet,spawn:[]}})).status,409);
 const record=spawned.j.pve.actors[0].spawn;assert.equal(record.characterId,row.id);assert.ok([...rooms.get(name).storage.rows.keys()].every(k=>k.startsWith('pve:')),'private route never initializes public QC');
 // Switching private maps keeps one DO but isolates both persisted actor pools.
-await save({...base,srv:{vt:{...base.srv.vt,z:140,t:Date.now()}}});
+await save({...base,viTri:{z:140,x:100,y:100},srv:{vt:{...base.srv.vt,z:140,t:Date.now()}}});
 const map140=await call('private-farm',{o:0,viec:'vao'});assert.equal(map140.status,200);assert.equal(rooms.size,1);assert.equal(map140.j.pve.actors.length,0);
 assert.equal((await call('private-farm',{o:0,viec:'lenh',packet})).status,409,'previous map stream cannot mutate the new map');
 const spawned140=await call('private-farm',{o:0,viec:'lenh',packet:{stream:map140.j.pve.stream,seq:1,spawn:[{i:0,x:120,y:120}]}});assert.equal(spawned140.status,200);assert.notEqual(spawned140.j.pve.actors[0].spawn.id,record.id);
@@ -55,8 +55,8 @@ await call('nhip',{o:0,s:{zone:145,x:100,y:100,c:0,hp:100,mp:100}});assert.equal
 console.log('Inactive private transport: feature/auth/owner/CID/map/mode/level/alive/freshness, exact namespace, real Worker+DO persistence/replay and stale identity races checked');
 
 for(const[z,policy]of Object.entries(SOURCE.maps)){
- const srv={vt:{...base.srv.vt,z:+z,t:Date.now()}};await save({...base,lvl:policy.entryLevel-1,srv});assert.equal((await call('private-farm',{o:0,viec:'xem'})).status,409);
- await save({...base,lvl:policy.entryLevel,srv});assert.equal((await call('private-farm',{o:0,viec:'xem'})).status,200,'entry level valid on native map'+z);
+ const srv={vt:{...base.srv.vt,z:+z,t:Date.now()}};await save({...base,lvl:policy.entryLevel-1,viTri:{z:+z,x:100,y:100},srv});assert.equal((await call('private-farm',{o:0,viec:'xem'})).status,409);
+ await save({...base,lvl:policy.entryLevel,viTri:{z:+z,x:100,y:100},srv});assert.equal((await call('private-farm',{o:0,viec:'xem'})).status,200,'entry level valid on native map'+z);
 }
 await save(base);await readPrivateCharacter(db,uid,0,base.srv.vt.t+15000);await assert.rejects(readPrivateCharacter(db,uid,0,base.srv.vt.t+15001));await readPrivateCharacter(db,uid,0,base.srv.vt.t-1000);await assert.rejects(readPrivateCharacter(db,uid,0,base.srv.vt.t-1001));
 assert.equal((await call('private-farm',{o:0,viec:'vao',extra:'x'.repeat(40000)})).status,413);
@@ -67,7 +67,7 @@ await assert.rejects(readPrivateBody(new Request('https://test',{method:'POST',b
 const originalCookie=cookie,ownView=await call('private-farm',{o:0,viec:'xem'}),originalId=ownView.j.pve.actors[0].spawn.id;
 await call('dang-ky',{ten:'private_api_other',mk:'secret123'});await call('nv/0',{hero:{name:'Other',series:1,sex:'m'}});
 const otherUid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('private_api_other').first()).id,otherRow=await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(otherUid).first();
-await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify({...JSON.parse(otherRow.data),lvl:40,srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()}}}),otherUid).run();
+await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify({...JSON.parse(otherRow.data),lvl:40,viTri:{z:145,x:100,y:100},srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()}}}),otherUid).run();
 const other=await call('private-farm',{o:0,viec:'vao'});assert.equal(other.status,200);assert.equal(other.j.pve.owner.uid,otherUid);
 assert.equal((await call('private-farm',{o:0,viec:'lenh',packet:{stream:ownView.j.pve.stream,seq:1,retire:[originalId]}})).status,409);
 const otherRetire=await call('private-farm',{o:0,viec:'lenh',packet:{stream:other.j.pve.stream,seq:1,retire:[originalId]}});assert.equal(otherRetire.status,200);assert.equal(otherRetire.j.pve.actors.length,0);

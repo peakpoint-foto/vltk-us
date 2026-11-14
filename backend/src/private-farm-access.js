@@ -19,7 +19,7 @@ export async function readPrivateCharacter(db,uid,slot,now){
  const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=?').bind(uid,slot).first();
  if(!row)throw new PrivateFarmError(409,'Nhân vật đã thay đổi, hãy vào lại nhân vật');
  const hero=JSON.parse(row.data),vt=hero.srv?.vt,at=now??Date.now();
- if(!vt||!integer(vt.z,1)||!SOURCE.maps[vt.z]||vt.c!==0||!Number.isFinite(vt.x)||!Number.isFinite(vt.y)||!Number.isFinite(vt.t)||vt.t<=0||at-vt.t< -PRIVATE_FARM_ACCESS.futureMs||at-vt.t>PRIVATE_FARM_ACCESS.positionMs)throw new PrivateFarmError(409,'Chờ đồng bộ vị trí bãi riêng rồi thử lại');
+ if(!vt||!integer(vt.z,1)||!SOURCE.maps[vt.z]||zoneNhanVat(hero)!==vt.z||vt.c!==0||!Number.isFinite(vt.x)||!Number.isFinite(vt.y)||!Number.isFinite(vt.t)||vt.t<=0||at-vt.t< -PRIVATE_FARM_ACCESS.futureMs||at-vt.t>PRIVATE_FARM_ACCESS.positionMs)throw new PrivateFarmError(409,'Chờ đồng bộ vị trí bãi riêng rồi thử lại');
  const min=SOURCE.maps[vt.z].entryLevel;
  if(!Number.isInteger(min)||!integer(Number(hero.lvl),min))throw new PrivateFarmError(409,'Nhân vật chưa đủ cấp vào bãi luyện công này');
  if(hero.srv?.chet||(hero.srv?.mau?.hp!==undefined&&(!Number.isFinite(Number(hero.srv.mau.hp))||Number(hero.srv.mau.hp)<=0)))throw new PrivateFarmError(409,'Hãy hồi sinh trước khi vào bãi luyện công');
@@ -38,8 +38,9 @@ export function checkPrivateAction(body,allowed){
 }
 export function privateFarmFailure(error){
  if(error instanceof PrivateFarmError)return loi(error.status,error.message,error.code);
+ if(error?.message==='private-unlearned-skill')return loi(403,'Nhân vật chưa học chiêu thức này','chieu-chua-hoc');
  if(error?.message==='private-boss-unearned')return loi(409,'Chưa đủ lượt hạ quái để xuất hiện thủ lĩnh','boss-chua-du');
- if(/^private-(packet|spawn|retire|boss)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
+ if(/^private-(packet|spawn|retire|boss|hit)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
  if(/^private-(stale-stream|stale-sequence|sequence-gap|payload-mismatch)$/.test(error?.message))return loi(409,'Phiên luyện công đã thay đổi, hãy đồng bộ lại','private-stream');
  console.error('Private farm unavailable:',error?.message||'unknown');return loi(503,'Bãi luyện công tạm thời không khả dụng','thu-lai-sau');
 }
@@ -52,4 +53,14 @@ export async function readSharedFarmCharacter(db,uid,slot,zone){
  const hero=JSON.parse(row.data),vt=hero.srv?.vt,now=Date.now();
  if(!integer(Number(hero.lvl),1,200)||!vt||vt.z!==zone||zoneNhanVat(hero)!==zone||vt.c!==1||!Number.isFinite(vt.x)||!Number.isFinite(vt.y)||!Number.isFinite(vt.t)||vt.t<=0||now-vt.t< -PRIVATE_FARM_ACCESS.futureMs||now-vt.t>PRIVATE_FARM_ACCESS.positionMs||hero.srv?.chet||(hero.srv?.mau?.hp!==undefined&&(!Number.isFinite(Number(hero.srv.mau.hp))||Number(hero.srv.mau.hp)<=0)))throw new PrivateFarmError(409,'Chờ đồng bộ nhân vật và bãi chung');
  return{row,hero,owner:{uid,slot,characterId:row.id,zone}};
+}
+
+// Admission-time stats are trusted only from a fresh authenticated character row.
+// Confirmation reuses this guard before a store commit; publication has its own
+// CID checks and deliberately does not require a live or currently present hero.
+export async function privateFarmAuthority(env,expected){
+ requirePrivateFarm(env);const current=await readPrivateCharacter(env.DB,expected.uid,expected.slot);requirePrivateFarm(env);
+ if(!samePrivateOwner(current.owner,expected))throw new PrivateFarmError(409,'Nhân vật hoặc bản đồ đã thay đổi');
+ if(current.hero.srv?.privateFarmV2!==1||current.hero.srv?.privateFarmBossV2!==1)throw new PrivateFarmError(409,'Hãy vào lại bãi riêng để đồng bộ nhân vật','private-authority');
+ return{owner:current.owner,hero:current.hero,now:Date.now()};
 }

@@ -126,15 +126,16 @@ export class PrivateFarmStore{
   });
   this.encoded=encoded;this.cached=state;
  }
- work(action,{write=true}={}){
+ work(action,{write=true,admit,confirm}={}){
+  if((admit!==undefined||confirm!==undefined)&&(typeof admit!=='function'||typeof confirm!=='function'))return Promise.reject(Error('private-admission-pair'));
   const pending=(queues.get(this.storage)||Promise.resolve()).then(async()=>{
-   try{const next=structuredClone(await this.load()),result=await action(next);if(write)await this.save(next);return result;}
+   try{const next=structuredClone(await this.load()),authority=admit?await admit():undefined,result=await action(next,authority);if(confirm)await confirm(authority);if(write)await this.save(next);return result;}
    finally{this.cached=null;this.encoded=null;this.related=null;}
   });queues.set(this.storage,pending.catch(()=>{}));return pending;
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
- peek(){return this.work(state=>view(state),{write:false});}
- enter(){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);});}
+ peek(admission={}){return this.work(state=>view(state),{...admission,write:false});}
+ enter(admission={}){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);},admission);}
  reserveShared(packet,loadCharacter){
   const copy=structuredClone(packet);
   return this.work(async state=>{
@@ -192,16 +193,16 @@ export class PrivateFarmStore{
   // Storage or scheduling failure here must propagate, even if D1 committed.
   await this.save(state,{forceAlarm:true});return settlements;
  },{write:false});}
- command(packet,authority){
+ command(packet,authority,admission={}){
   const copy=structuredClone(packet),trusted=authority===undefined?undefined:structuredClone(authority);
-  return this.work(async state=>{
+  return this.work(async (state,admitted)=>{
    const commands=packetShape(copy,state.meta.capacity),stream=state.meta.stream;
    if(!stream||copy.stream!==stream.id)throw Error('private-stale-stream');
    if(copy.seq<stream.ack)throw Error('private-stale-sequence');
    if(copy.seq>stream.ack+1)throw Error('private-sequence-gap');
    const digest=await hash(copy);
    if(copy.seq===stream.ack){if(digest!==stream.hash)throw Error('private-payload-mismatch');return view(state);}
-   const combat=commands.hits.length?privateCombatContext(trusted,this.owner):null;
+   const combat=commands.hits.length?privateCombatContext(admitted??trusted,this.owner):null;
    // Validate every skill before mutating the projected packet, including stale targets.
    const damages=commands.hits.map(h=>privateHitDamage(combat,h.skill));
    for(const id of commands.retire){const row=state.actors.find(a=>a?.spawn.id===id);if(row&&row.hp>0&&!row.spawn.ta&&!row.spawn.boss)row.present=false;}
@@ -236,6 +237,6 @@ export class PrivateFarmStore{
     row.death={id:grant.id,victim:row.spawn.id,generation:row.spawn.generation,at:grant.at,settled:null};
    }
    stream.ack=copy.seq;stream.hash=digest;return view(state);
-  });
+  },admission);
  }
 }
