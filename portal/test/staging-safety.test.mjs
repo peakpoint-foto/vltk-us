@@ -9,3 +9,8 @@ test('portal staging permits the read-only game selector but never gameplay writ
   assert.equal((await worker.fetch(new Request(origin+'/api/tai-nguyen'),env)).status,200);
   assert.equal((await worker.fetch(new Request(origin+'/api/toi'),env)).status,401);
 });
+test('staging can exercise shared lookup reads without allowing unauthenticated access or writes',async()=>{
+  const env={PORTAL_WIKI_SHARED_CLIENT_ENABLED:'1'};
+  assert.equal((await worker.fetch(new Request(origin+'/api/tra-cuu'),env)).status,401);
+  assert.equal((await worker.fetch(new Request(origin+'/api/tra-cuu',{method:'POST'}),env)).status,503);
+});

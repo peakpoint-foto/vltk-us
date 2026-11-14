@@ -36,3 +36,9 @@ test('game cursors resolve against the document base on the portal play route',(
   try{assert.match(Hud.prototype.cursorCss.call({M:{cursors:[{file:'cursor/0.png',hx:0,hy:0}]}},0),/https:\/\/game\.test\/assets\/ui\/hud\/cursor\/0\.png/);}
   finally{globalThis.location=previousLocation;globalThis.document=previousDocument;}
 });
+test('mobile selection remains the active item when switching back to desktop',()=>{
+  const hd=Object.create(HuongDan.prototype),reference=lookupRef('quai','37');
+  Object.assign(hd,{TC:toLegacyCatalog(wikiCatalog,legacy),tab:1,muc:{1:lookupRef('banDo','37')},api:{P:{audio:{ui(){}}}},dt:{querySelector:()=>({scrollTop:0})},veDt(){}});
+  hd._bamDt({target:{closest:()=>({dataset:{muc:reference}})}});
+  assert.equal(hd.timMuc(hd.muc[1])[1].ten,'Hắc Diệp Hầu');
+});
