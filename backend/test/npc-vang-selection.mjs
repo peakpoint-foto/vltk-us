@@ -27,8 +27,17 @@ for(const kind of ['vo-song','truyen-thuyet']){
     DB.batch=async commands=>{if(!changed&&commands.some(c=>/^UPDATE characters SET data/.test(c._sql))){changed=true;replacement=read();replacement.bag[0].d=[['strength_v',99]];replacement.gold+=33;save(replacement);}return batch(commands);};
     try{const response=await call(action(kind,1));assert.ok(changed);assert.equal(response.status,409);assert.deepEqual(read(),replacement);}finally{DB.batch=batch;}
   });
+  await test(`${kind}: unrelated gold update and bag reorder retry preserve valid selection`,async()=>{
+    fixture(kind);const batch=DB.batch;let changed=false;
+    DB.batch=async commands=>{if(!changed&&commands.some(c=>/^UPDATE characters SET data/.test(c._sql))){changed=true;const h=read();h.bag.reverse();h.gold+=77;save(h);}return batch(commands);};
+    try{const response=await call(action(kind,1));assert.ok(changed);assert.equal(response.status,200,await response.clone().text());assert.equal(read().gold,3_000_000_077-(kind==='vo-song'?V.chiPhi.nangCanKhon.tien:0));}finally{DB.batch=batch;}
+  });
 }
 await test('craft and upgrade catalog IDs cannot wrap or truncate to a valid recipe',async()=>{
-  for(const id of [hk+4294967296,hk+.5,String(hk)]){fixture('truyen-thuyet');const h=read();h.bag=[];assert.ok(dat(h.bag,{u:50,k:V.vat_k.manhHK,n:V.chiPhi.cheHKMP.manh}));assert.ok(dat(h.bag,{u:51,k:V.vat_k.ht10,n:V.chiPhi.cheHKMP.ht10}));save(h);const before=read();assert.equal((await call({npc:'truyen-thuyet',viec:'che',id})).status,400);assert.deepEqual(read(),before);}
+  for(const [id,status] of [[hk+4294967296,409],[hk+.5,400],[String(hk),400]]){fixture('truyen-thuyet');const h=read();h.bag=[];assert.ok(dat(h.bag,{u:50,k:V.vat_k.manhHK,n:V.chiPhi.cheHKMP.manh}));assert.ok(dat(h.bag,{u:51,k:V.vat_k.ht10,n:V.chiPhi.cheHKMP.ht10}));save(h);const before=read();assert.equal((await call({npc:'truyen-thuyet',viec:'che',id})).status,status);assert.deepEqual(read(),before);}
+  for(const [id,status] of [[vd+4294967296,409],[vd+.5,400],[String(vd),400]]){fixture('truyen-thuyet');const before=read();assert.equal((await call({npc:'truyen-thuyet',viec:'nang',u:1,id})).status,status);assert.deepEqual(read(),before);}
+});
+await test('Can Khon to Vo Song also supports exact high UID and rejects stacked input',async()=>{
+  for(const n of [2,1]){fixture('vo-song',4294967297);const h=read(),selected=h.bag[0];selected.k='hk:'+(vd+V.khoang.offset);selected.n=n;h.bag=[selected];assert.ok(dat(h.bag,{u:50,k:V.vat_k.banCo,n:V.chiPhi.nangVoSong.banCo}));save(h);const before=read(),response=await call({npc:'vo-song',viec:'nang',buoc:'vosong',u:4294967297});assert.equal(response.status,n===1?200:409);if(n===2)assert.deepEqual(read(),before);else{assert.equal(read().gold,before.gold-V.chiPhi.nangVoSong.tien);assert.ok(read().bag.some(b=>b.k==='hk:'+(vd+2*V.khoang.offset)));}}
 });
 DB.raw.close();console.log(`${passed} gold selection checks passed; ${failed} failed`);process.exitCode=failed?1:0;

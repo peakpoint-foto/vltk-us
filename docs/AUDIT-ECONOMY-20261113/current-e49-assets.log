@@ -1,0 +1,36 @@
+PASS receiver cannot add to a matching stack while another owned item has no cell
+PASS event bulk purchase splits 999 items and charges exact gold
+PASS event bulk purchase cannot buy 100 items into one remaining cell
+PASS event existing stack at 98 cannot hide overflow in a full bag
+PASS event grant never inherits metadata from same-key owned item
+PASS event cooking produces 100 drinks without overstack or ingredient loss
+PASS event cooking full bag rejects without consuming ingredients
+PASS Tin Su purchase cannot overstack or spend points with full bag
+PASS Ban Co crafting cannot append an item outside grid
+PASS Ban Co crafting uses freed material cells and exact quantities
+PASS Huyen Tinh output reserves all stacks before consuming input
+PASS Huyen Tinh 500 successes split output and conserve 1000 inputs
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+PASS level80 reward reserves all distinct rewards before setting claim bit
+PASS level reward splits existing 98-stack and never claims twice
+PASS gold NPC exchanges 120 speakers for two correctly placed stacks
+PASS gold NPC failed point exchange preserves points and stacks
+PASS event cannot overwrite replacement character with matching version
+PASS event cannot overwrite replacement character after CAS retry
+PASS event storage failure cannot persist payment, materials or claim flag
+PASS Tin Su cannot overwrite replacement character with matching version
+PASS Tin Su cannot overwrite replacement character after CAS retry
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+PASS Huyen Tinh cannot overwrite replacement character with matching version
+PASS Huyen Tinh cannot overwrite replacement character after CAS retry
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+PASS gold cannot overwrite replacement character with matching version
+PASS gold cannot overwrite replacement character after CAS retry
+PASS gold storage failure cannot persist payment, materials or claim flag
+PASS level reward cannot overwrite replacement character with matching version
+PASS level reward cannot overwrite replacement character after CAS retry
+PASS level reward storage failure cannot persist payment, materials or claim flag
+PASS simultaneous event purchases preserve both exact payments and outputs
+PASS simultaneous level rewards grant exactly once with the claim bit
+PASS numeric requests reject fractions, overflow and invalid slot without writes
+35 NPC asset checks passed; 0 failed

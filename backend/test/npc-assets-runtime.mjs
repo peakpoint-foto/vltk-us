@@ -121,5 +121,14 @@ try{
   for(const[field,path,action]of [['tinSu','/api/npc-cong-trang',{npc:'tin-su',viec:'mua',id:'nhatthach',n:1}],['vinhDu','/api/npc-vang',{npc:'vo-danh',viec:'mua',id:'kt'}],['cotCo','/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50}]]){
     hero={...base(),[field]:protectedFields[field][0]};await write(hero);assert.equal((await call('/api/nv/0',{hero:{...hero,[field]:protectedFields[field][1]}},'PUT')).status,200);const beforePurchase=await read();assert.equal((await call(path,action)).status,409);assert.deepEqual(await read(),beforePurchase);passedCase('forged HTTP '+field+' cannot mint items, EXP or coins through NPC');
   }
+  for(const kind of ['vo-song','truyen-thuyet']){
+    const vd=V.vodanh[0].nhanh[0].mon[0],hk=V.hkmp[0].mon[0];hero=base();add(hero,'hk:'+(kind==='vo-song'?vd:hk),1,{u:1,d:[['strength_v',7]],origin:'runtime-selection'});
+    const costs=kind==='vo-song'?[[V.vat_k.lienHoa,V.chiPhi.nangCanKhon.lienHoa],[V.vat_k.nhatThach,V.chiPhi.nangCanKhon.nhatThach]]:[[V.vat_k.manhHK,V.chiPhi.nangVoDanh.manh],[V.vat_k.ktThach,V.chiPhi.nangVoDanh.ktThach]];
+    for(const [key,total] of costs){let left=total;while(left){const n=Math.min(99,left);add(hero,key,n);left-=n;}}await write(hero);
+    const action=kind==='vo-song'?{npc:kind,viec:'nang',buoc:'cankhon'}:{npc:kind,viec:'nang',id:vd};
+    assert.equal((await call('/api/npc-vang',{...action,u:4294967297})).status,409);assert.deepEqual(await read(),hero);passedCase(`HTTP ${kind} rejects wrapped UID without losing selected item, materials or gold`);
+    for(const u of [1.5,'1']){assert.equal((await call('/api/npc-vang',{...action,u})).status,400);assert.deepEqual(await read(),hero);}
+    hero.bag[0].u=4294967297;await write(hero);const upgraded=await call('/api/npc-vang',{...action,u:4294967297});assert.equal(upgraded.status,200,JSON.stringify(upgraded));const after=await read();assert.equal(after.gold,hero.gold-(kind==='vo-song'?V.chiPhi.nangCanKhon.tien:0));assert.ok(after.bag.some(b=>b.k==='hk:'+(kind==='vo-song'?vd+V.khoang.offset:vd)));assert.ok(!after.bag.some(b=>b.origin==='runtime-selection'));valid(after);passedCase(`HTTP ${kind} preserves full safe integer UID and performs exact native-cost upgrade`);
+  }
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

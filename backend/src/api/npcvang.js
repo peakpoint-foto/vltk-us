@@ -11,6 +11,7 @@ import { chayNT } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import { coMon, truMon } from "./npchang.js";
 import V from "../do-vang.json";
+import {itemData} from '../item-data.js';
 
 const BAN_DO = 78;
 const NPC = {
@@ -51,7 +52,7 @@ const monTrongTui = (hero, loc) => (hero.bag || []).filter((b) => b && loc(idCua
 export async function npcVang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o ?? 0);
+  const slot = body.o ?? 0;
   if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
   const raw = env.DB.raw;
   const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
@@ -59,6 +60,13 @@ export async function npcVang(c) {
   if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại giao dịch");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
   const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
+  const pin = item => {
+    if(!item||item.n!==1)return false;
+    const key=`npc-vang:${nd.id}:${slot}`,signature=JSON.stringify({u:item.u,n:item.n,data:itemData(item)}),memo=c.requestMemo;
+    if(memo?.has(key)&&memo.get(key)!==signature)return false;
+    memo?.set(key,signature);return true;
+  };
+  const validId=value=>Number.isSafeInteger(value)&&value>0;
 
   const npcK = String(body.npc || "").slice(0, 20);
   const cfg = NPC[npcK];
@@ -165,7 +173,8 @@ export async function npcVang(c) {
   if (npcK === "truyen-thuyet") {
     const cp = V.chiPhi;
     if (viec === "che") { // chế HKMP hệ mới
-      const id = Number(body.id) | 0;
+      const id = body.id;
+      if(!validId(id))return loi(400,'Mã công thức không hợp lệ');
       if (!laHKMP(id)) return loi(409, "Không có món Hoàng Kim môn phái này");
       const c1 = cp.cheHKMP;
       if (coMon(hero, VT_MANH()) < c1.manh || coMon(hero, VT_HT10()) < c1.ht10) {
@@ -177,10 +186,11 @@ export async function npcVang(c) {
       return tra(`Chế tạo thành công ${tenMon("hk:" + id)} - Hoàng Kim Môn Phái (hệ mới)!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     if (viec === "nang") { // nâng 1 HKMP bất kỳ -> Vô Danh tuỳ chọn
-      const id = Number(body.id) | 0, u = Number(body.u) | 0;
+      const id = body.id, u = body.u;
+      if(!validId(id)||!validId(u))return loi(400,'Mã trang bị hoặc vật phẩm không hợp lệ');
       if (!dsVD.has(id)) return loi(409, "Không có trang bị Vô Danh này");
-      const phoi = (hero.bag || []).find((b) => b && Number(b.u) === u && laHKMP(idCua(b.k)));
-      if (!phoi) return loi(409, "Cần 1 trang bị Hoàng Kim môn phái (hệ mới) trong hành trang để làm phôi", "thieu-nguyen-lieu");
+      const phoi = (hero.bag || []).find((b) => b && b.u === u && laHKMP(idCua(b.k)));
+      if (!pin(phoi)) return loi(409, "Phôi trang bị không còn đúng lựa chọn — hãy mở lại giao dịch", "thieu-nguyen-lieu");
       const c2 = cp.nangVoDanh;
       if (coMon(hero, VT_MANH()) < c2.manh || coMon(hero, VT_KT()) < c2.ktThach) {
         return loi(409, `Cần ${c2.manh} ${tenMon(VT_MANH())} và ${c2.ktThach} ${tenMon(VT_KT())} (đang có ${coMon(hero, VT_MANH())} và ${coMon(hero, VT_KT())})`, "thieu-nguyen-lieu");
@@ -196,12 +206,13 @@ export async function npcVang(c) {
 
   // ---------------- Thợ Rèn Vô Song ----------------
   if (viec === "nang") {
-    const u = Number(body.u) | 0, buoc = String(body.buoc || "");
-    const b = (hero.bag || []).find((x) => x && Number(x.u) === u);
+    const u = body.u, buoc = String(body.buoc || "");
+    if(!validId(u))return loi(400,'Mã vật phẩm không hợp lệ');
+    const b = (hero.bag || []).find((x) => x && x.u === u);
     const id = b ? idCua(b.k) : 0;
     if (buoc === "cankhon") { // Vô Danh -> Càn Khôn
       const cp = V.chiPhi.nangCanKhon;
-      if (!b || !laVD(id)) return loi(409, "Cần 1 trang bị Vô Danh trong hành trang", "thieu-nguyen-lieu");
+      if (!b || !laVD(id)||!pin(b)) return loi(409, "Trang bị Vô Danh không còn đúng lựa chọn — hãy mở lại giao dịch", "thieu-nguyen-lieu");
       if (gold() < cp.tien) return loi(409, `Ngươi không đủ ${nf(cp.tien)} lượng mang theo trên người!`, "thieu-tien");
       if (coMon(hero, VT_LH()) < cp.lienHoa || coMon(hero, VT_NT()) < cp.nhatThach) {
         return loi(409, `Cần ${cp.lienHoa} ${tenMon(VT_LH())} và ${cp.nhatThach} ${tenMon(VT_NT())}`, "thieu-nguyen-lieu");
@@ -216,7 +227,7 @@ export async function npcVang(c) {
     }
     if (buoc === "vosong") { // Càn Khôn -> Vô Song
       const cp = V.chiPhi.nangVoSong;
-      if (!b || !laCK(id)) return loi(409, "Cần 1 trang bị Càn Khôn trong hành trang", "thieu-nguyen-lieu");
+      if (!b || !laCK(id)||!pin(b)) return loi(409, "Trang bị Càn Khôn không còn đúng lựa chọn — hãy mở lại giao dịch", "thieu-nguyen-lieu");
       if (gold() < cp.tien) return loi(409, `Ngươi không đủ ${nf(cp.tien)} lượng mang theo trên người!`, "thieu-tien");
       if (coMon(hero, VT_BC()) < cp.banCo) return loi(409, `Cần ${cp.banCo} ${tenMon(VT_BC())}`, "thieu-nguyen-lieu");
       hero.bag.splice(hero.bag.indexOf(b), 1);
