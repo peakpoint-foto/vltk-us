@@ -32,7 +32,7 @@ const held=eDisk.rows.get('pve:v2:zone:145:actor:0');held.hp=1;held.spawn.source
 const preserved=await new PrivateFarmStore(eDisk,owner,{random:()=>{throw Error('source refresh cannot reroll');}}).enter();assert.equal(preserved.actors[0].spawn.id,eid);assert.equal(preserved.actors[0].hp,1);assert.equal(preserved.actors[0].spawn.sourceKey,'previous-source-snapshot');
 // Concurrent retries are serialized and cannot mint two actors for one command.
 const cd=storage(),concurrent=new PrivateFarmStore(cd,owner,{random}),ce=await concurrent.enter(),cp={stream:ce.stream,seq:1,spawn:[{i:0,x:1,y:2}]};
-const [ca,cb]=await Promise.all([concurrent.command(cp),concurrent.command(cp)]);assert.deepEqual(ca,cb);assert.equal(cd.rows.size,2);
+const [ca,cb]=await Promise.all([concurrent.command(cp),concurrent.command(cp)]);assert.deepEqual(ca,cb);assert.equal(cd.rows.size,3);
 await assert.rejects(concurrent.command({stream:ce.stream,seq:2,spawn:[{i:0,x:1,y:2},{i:0,x:2,y:3}]}),/spawn-shape/);
 const reordered=await concurrent.command({spawn:[{y:2,i:0,x:1}],seq:1,stream:ce.stream});assert.deepEqual(reordered,ca,'canonical key order supports exact retry');
 const missingDisk=storage();missingDisk.rows=structuredClone(cd.rows);missingDisk.rows.delete('pve:v2:zone:145:actor:0');await assert.rejects(new PrivateFarmStore(missingDisk,owner,{random:()=>{throw Error('missing saved actor cannot reroll');}}).enter(),/actor-missing/);

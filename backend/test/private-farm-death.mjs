@@ -41,3 +41,33 @@ for(let i=0;i<55;i++){const s=await capFarm.command({stream:capEntry.stream,seq:
 const last=await capFarm.command({stream:capEntry.stream,seq:++cs,spawn:[{i:0,x:1,y:1},{i:1,x:2,y:2}]});wound(capDisk,145,0);wound(capDisk,145,1);now+=1000;const cappedSeeds=seeds,prior=structuredClone(capDisk.rows);
 await assert.rejects(capFarm.command({stream:capEntry.stream,seq:cs+1,hits:last.actors.map(a=>({id:a.spawn.id,skill:0}))},authority()),/death-capacity/);assert.equal(seeds,cappedSeeds);assert.deepEqual(capDisk.rows,prior,'full outbox commits neither HP, budget, stream ack nor grants');
 console.log('Inactive private combat/death: server stat damage, strict skill intent, persisted global budget, atomic HP0+tombstone+source loot+EXP, replacement/replay, lost response, corruption and whole-packet source/cap preflight checked');
+
+// Exhaustion survives stream entry, map switches, cold stores and backwards clocks.
+const bd=storage(),bf=new PrivateFarmStore(bd,owner,options),bs=await bf.enter();
+const crowd=await bf.command({stream:bs.stream,seq:1,spawn:Array.from({length:8},(_,i)=>({i,x:i,y:0}))});
+const sixteen=crowd.actors.flatMap(a=>[{id:a.spawn.id,skill:0},{id:a.spawn.id,skill:0}]);
+await bf.command({stream:bs.stream,seq:2,hits:sixteen},authority());assert.equal(bd.rows.get('pve:v2:budget').tokens,0);
+const otherOwner={...owner,zone:140},bo=new PrivateFarmStore(bd,otherOwner,options),os=await bo.enter();
+const om=await bo.command({stream:os.stream,seq:1,spawn:[{i:0,x:0,y:0}]}),oh=om.actors[0];
+await bo.command({stream:os.stream,seq:2,hits:[{id:oh.spawn.id,skill:0}]},{...authority(),owner:otherOwner});assert.equal((await bo.read()).actors[0].hp,oh.hp);
+const freshStream=await new PrivateFarmStore(bd,owner,options).enter();
+await bf.command({stream:freshStream.stream,seq:1,hits:[{id:crowd.actors[0].spawn.id,skill:0}]},{...authority(),now:now-1000});assert.equal(bd.rows.get('pve:v2:budget').tokens,0);
+now+=125;await bo.command({stream:os.stream,seq:3,hits:[{id:oh.spawn.id,skill:0}]},{...authority(),owner:otherOwner});assert.equal((await bo.read()).actors[0].hp,oh.hp-damage);
+const missingBudget=storage();missingBudget.rows=structuredClone(bd.rows);missingBudget.rows.delete('pve:v2:budget');await assert.rejects(new PrivateFarmStore(missingBudget,{...owner,zone:2},options).enter(),/budget-missing/);
+// A rejected transaction spends no tokens, HP or stream acknowledgement.
+const beforeReject=structuredClone(bd.rows);bd.mode='reject';await assert.rejects(bo.command({stream:os.stream,seq:4,hits:[{id:oh.spawn.id,skill:0}]},{...authority(),owner:otherOwner}),/storage-rejected/);bd.mode='';assert.deepEqual(bd.rows,beforeReject);
+// Explicit legacy positive-HP migration keeps IDs, injury and reserved combat data.
+const legacy=storage();legacy.rows=structuredClone(bd.rows);const lm=legacy.rows.get(prefix(145)+'meta');lm.v=1;
+for(const [key,row]of legacy.rows)if(key.startsWith(prefix(145)+'actor:')){row.v=1;delete row.death;}
+const beforeLegacy=structuredClone(legacy.rows.get(prefix(145)+'actor:0'));
+await new PrivateFarmStore(legacy,owner,options).enter();const afterLegacy=legacy.rows.get(prefix(145)+'actor:0');assert.equal(afterLegacy.v,2);assert.equal(afterLegacy.hp,beforeLegacy.hp);assert.equal(afterLegacy.spawn.id,beforeLegacy.spawn.id);assert.equal(afterLegacy.death,null);
+console.log('Private total/target budgets persist across maps/streams/cold stores; clock rollback and missing budget cannot create extra bursts; rejected writes and legacy HP migration checked');
+
+// Target limits apply even with spare total budget; refill is earned by server time.
+const td=storage(),tf=new PrivateFarmStore(td,owner,options),te=await tf.enter(),tm=await tf.command({stream:te.stream,seq:1,spawn:[{i:0,x:0,y:0}]}),targetId=tm.actors[0].spawn.id;
+await tf.command({stream:te.stream,seq:2,hits:Array.from({length:3},()=>({id:targetId,skill:0}))},authority());
+assert.equal((await tf.read()).actors[0].hp,tm.actors[0].hp-2*damage);assert.equal(td.rows.get('pve:v2:budget').tokens,14);
+now+=125;await tf.command({stream:te.stream,seq:3,hits:[{id:targetId,skill:0}]},authority());assert.equal((await tf.read()).actors[0].hp,tm.actors[0].hp-3*damage);
+// Corrupt tombstones and implausible receipt generations cannot authorize replacement.
+for(const mutate of [d=>d.rows.get(prefix(145)+'actor:0').death.id=crypto.randomUUID(),d=>d.rows.get(prefix(145)+'actor:0').present=true,d=>d.rows.delete(prefix(145)+'actor:0'),d=>d.rows.get(deathKey).victim.generation=999999]){const broken=storage();broken.rows=structuredClone(disk.rows);mutate(broken);await assert.rejects(new PrivateFarmStore(broken,owner,options).enter());}
+console.log('Per-target burst/refill with spare global tokens, corrupt tombstones, missing used actors and future death generations rejected');
