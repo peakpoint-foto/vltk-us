@@ -1,0 +1,52 @@
+FAIL market response ignores changed hero AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   msg: 'Old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:232
+FAIL market error ignores changed hero AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:296
+FAIL market response ignores changed world AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   msg: 'Old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:232
+FAIL market error ignores changed world AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:296
+FAIL market response ignores changed slot AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   msg: 'Old success',
++   nv: {
++     name: 'A'
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:232
+FAIL market error ignores changed slot AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-client-owner.mjs:10:296
+0 market controller owner checks passed; 6 failed
