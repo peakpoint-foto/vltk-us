@@ -1,0 +1,11 @@
+file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/src/game/net.js:218
+addEventListener("pagehide", () => {
+^
+
+ReferenceError: addEventListener is not defined
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/src/game/net.js:218:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v25.9.0
