@@ -1,0 +1,6 @@
+PASS native compression preserves truncation cap semantics and negative resistance
+PASS native five-type dispatch applies penetration floor and cap in native enum order
+PASS magic ignores resistances while returned damage retains negative values and upper95 cap
+PASS signed32 overflow is modeled before division and final addition
+PASS malformed inputs and unsupported types fail without a guessed resistance
+5 native resistance checks passed; 0 failed

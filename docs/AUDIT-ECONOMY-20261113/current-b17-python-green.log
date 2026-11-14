@@ -1,0 +1,11 @@
+test_guards_and_deterministic_evidence (__main__.NativeTeamExpTests.test_guards_and_deterministic_evidence) ... ok
+test_independent_coordinate_and_dynamic_flow_oracles (__main__.NativeTeamExpTests.test_independent_coordinate_and_dynamic_flow_oracles) ... ok
+test_source_layout_and_control_flow (__main__.NativeTeamExpTests.test_source_layout_and_control_flow) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.603s
+
+OK
+{"sha256": "e185bfbbe9fd7e13e5b3e1682f698a6707e87e411f2129ae4e9db3f82c6312f1", "check": false}
+{"sha256": "e185bfbbe9fd7e13e5b3e1682f698a6707e87e411f2129ae4e9db3f82c6312f1", "check": true}
+{"independentDynamicTeamFlowCases": 4500, "independentMapCoordinateCases": 10000}

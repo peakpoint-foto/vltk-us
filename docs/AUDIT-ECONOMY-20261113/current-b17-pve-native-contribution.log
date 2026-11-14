@@ -1,0 +1,9 @@
+PASS init clamps negative NPC index and clear preserves owner index
+PASS three distinct contribution slots fill first empty; fourth cannot evict an owner
+PASS matching contribution wraps int32 damage and refreshes even a zero-amount hit
+PASS existing owner after an empty earlier slot refreshes in place before new owners fill the gap
+PASS 1200 native activations expire every slot; non-kind0 does not age or add
+PASS player and captain resolution require active native indices1..1199
+PASS contribution uses native overkill clamp and signed comparison before HP write
+PASS malformed ledger or input cannot silently reset stored contribution
+8 native contribution checks passed; 0 failed
