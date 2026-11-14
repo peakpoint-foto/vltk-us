@@ -1,0 +1,117 @@
+FAIL purchase exact replay preserves assets with committed ACK: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9104',
++       n: 4,
+-       n: 2,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+...
+    skills: {},
++   tinSu: 76000,
+-   tinSu: 88000,
+    viTri: {
+      x: 100,
+      y: 100,
+      z: 78
+    }
+
+FAIL item exchange exact replay preserves assets with committed ACK: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:26',
++       n: 2,
+-       n: 3,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+...
+    skills: {},
++   tinSu: 100800,
+-   tinSu: 100400,
+    viTri: {
+      x: 100,
+      y: 100,
+      z: 78
+    }
+
+FAIL Ban Co craft exact replay preserves assets with committed ACK: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+-       k: 'ms:9104',
+-       n: 20,
+-       u: 1000000,
+-       x: 0,
+-       y: 0
+-     },
+-     {
+-       k: 'ms:9103',
+-       n: 10,
+-       u: 1000001,
+-       x: 1,
+-       y: 0
+-     },
+-     {
+        k: 'ms:9105',
++       n: 2,
+-       n: 1,
+        u: 1000002,
+        x: 2,
+        y: 0
+      }
+    ],
+
+FAIL sell-all replay cannot consume newly received matching items: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
++   bag: [],
+-   bag: [
+-     {
+-       k: 'ms:26',
+-       n: 3,
+-       u: 1000000,
+-       x: 0,
+-       y: 0
+-     }
+-   ],
+    equip: {},
+    gold: 1000,
+    lvl: 100,
+    name: 'TinSu',
+    skills: {},
++   tinSu: 102000,
+-   tinSu: 100800,
+    viTri: {
+      x: 100,
+      y: 100,
+      z: 78
+    }
+
+FAIL menu quote binds CID; missing/forged identity and changed intent cannot write: Cannot read properties of undefined (reading 'cid')
+PASS failed save preserves points and same quote can retry
+FAIL concurrent exact request pays once; fresh quote permits another purchase: Expected values to be strictly equal:
+
+88000 !== 94000
+
+1 Tin Su replay checks passed; 6 failed
