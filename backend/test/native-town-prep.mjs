@@ -17,7 +17,19 @@ for(const z of [176,1,11,78,80,162,100,37,53]){
  const r=await call('/api/do',{o:0,act:'thanh',mua:[[item.k,2]]});assert.equal(r.status,200,JSON.stringify({z,r}));
  const done=await read();assert.equal(done.gold,h.gold-item.gia*2);assert.equal(done.bag.reduce((n,b)=>n+b.n,0),2);
  assert.equal(done.bag.length,item.stack?1:2,'native noStack item metadata applies to town prep');
+ await save(h);
+ assert.equal((await call('/api/do',{o:0,act:'mua',k:item.k,n:1})).status,409,'manual purchase must identify its native shop');
  await save({...h,srv:{vt:{...at,z:90,t:1}}});
  assert.equal((await call('/api/do',{o:0,act:'thanh',mua:[[item.k,2]]})).status,409);
 }
+const general=sites.find(s=>s.bai===53&&s.shop===38),at={z:53,x:general.x,y:general.y};
+await save({...fresh,gold:10000,bag:[],viTri:at});
+const wrong=await call('/api/do',{o:0,act:'thanh',mua:[['potion:41',1],['meleeweapon:1',1]]});assert.equal(wrong.status,200);
+assert.equal((await read()).gold,10000);assert.deepEqual((await read()).bag,[],'town prep cannot buy pharmacy goods or equipment at the general store');
+const portal=stock[38].items.find(x=>x.k==='townportal:1');
+const buyPortal=await call('/api/do',{o:0,act:'thanh',mua:[['townportal:1',2]]});assert.equal(buyPortal.status,200);
+assert.equal((await read()).gold,10000-2*portal.gia);assert.equal((await read()).bag.reduce((n,x)=>n+x.n,0),2);
+const previous=await read();
+const raced=await Promise.all([call('/api/do',{o:0,act:'thanh',mua:[['townportal:1',1]]}),call('/api/do',{o:0,act:'thanh',mua:[['townportal:1',1]]})]);
+assert.ok(raced.every(r=>r.status===200));assert.equal((await read()).gold,previous.gold-2*portal.gia);
 console.log('OK town prep at nine native pharmacies/native prices/noStack/server position');

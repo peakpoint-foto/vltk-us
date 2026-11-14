@@ -3548,12 +3548,20 @@ function treoTick() {
     thanh.buoc = "mua";
     thanh.truoc = { tui: freeCells(), thuoc: hpPotions(), nl: mpPotions() };
     const giu = A.nhat.kieu === "rac" ? giuRac(A.nhat) : null; // Nhặt r�c (anh 08/11): m�y chủ b�n mọi trang b�� trừ c�c m�n n�y
-    doItem({ act: "thanh", ban: T.ban || !!giu, ...(giu ? { giu } : {}), sua: T.sua.thanh, mua: [...T.mua.filter((m) => m.on).map((m) => [m.k, m.n]), ...(T.phu && T.phu.on ? [["townportal:1", T.phu.n]] : [])], ...(T.cat.on ? { cat: T.cat.giu } : {}) }).then(() => {
+    const owner=hero,prep=thanh;
+    doItem({ act: "thanh", ban: T.ban || !!giu, ...(giu ? { giu } : {}), sua: T.sua.thanh, mua: T.mua.filter((m) => m.on).map((m) => [m.k, m.n]), ...(T.cat.on ? { cat: T.cat.giu } : {}) }).then(() => {
+      if(hero!==owner||world!==w||thanh!==prep)return;
       for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k); // thu��c vừa mua v�o � ph�m tắt
       if (!thanh) return;
       // anh 31/10: b�n xong c�n m�n mức Tự b�n giữ lại (��ủ d�ng) -> chạy t��i Rương chứa ���� cất v�o (act catDo); th�nh kh�ng c� rương th� th�i
-      if (giu ? giu.length && ruongNpc(world) : T.catDo && T.ban && hero.locDo > 0 && (hero.bag || []).some(giuLai) && ruongNpc(world)) { thanh.buoc = "ruong"; thanh.t1 = performance.now(); thanh.giu = giu; return; }
-      nghiThanh(T);
+      if(T.phu?.on&&tapHoaNpc(w)){thanh.buoc='tapHoa';thanh.t1=performance.now();thanh.giu=giu;return;}
+      xongMuaThanh(T,giu);
+    });
+  } else if(thanh.buoc==='tapHoa'){
+    if(chayToi(tapHoaNpc(w),thanh.t1))return;
+    const owner=hero,prep=thanh;thanh.buoc='muaPhu';
+    doItem({act:'thanh',ban:0,mua:[['townportal:1',T.phu.n]]}).then(()=>{
+      if(hero===owner&&world===w&&thanh===prep)xongMuaThanh(T,thanh.giu);
     });
   } else if (thanh.buoc === "ruong") {
     if (chayToi(ruongNpc(w), thanh.t1)) return;
@@ -3577,6 +3585,18 @@ function veBai(w = world, treo = true, dau = "Đã hồi phục") {
 }
 // b�i ���nh qu�i của tự l�m nhi��m vụ (tulam.js ��� D� Tẩu kinh nghi��m / Sơn H� X� Tắc): b�i treo m�y, kh�ng bật th� b�i vừa ���nh, chưa c� th� b�i v�o ��ược
 // cao nhất -> { z, c } | null
+function xongMuaThanh(T,giu){
+  if(giu?giu.length&&ruongNpc(world):T.catDo&&T.ban&&hero.locDo>0&&(hero.bag||[]).some(giuLai)&&ruongNpc(world)){
+    thanh.buoc='ruong';thanh.t1=performance.now();thanh.giu=giu;return;
+  }
+  nghiThanh(T);
+}
+function tapHoaNpc(w){
+  return w.npcs.find(n=>{
+    const s=P.npcDlg.scripts?.[n.script];
+    return Object.values(s?.nodes||{}).some(nd=>(nd.acts||[]).some(a=>a[0]==='Sale'&&(ItemDB.shops[a[1]]||[]).some(x=>(typeof x==='string'?x:x.k)==='townportal:1')));
+  })||null;
+}
 function baiTreo() {
   const T = hero.auto.treo, z = P.maps.zones.find((x) => x.id === (T.on && T.bai != null ? T.bai : hero.farmZone));
   if (z && moBai(z)) return { z: z.id, c: laQc(z) && (T.on && T.bai != null ? !!T.chung : !!hero.farmChung) };

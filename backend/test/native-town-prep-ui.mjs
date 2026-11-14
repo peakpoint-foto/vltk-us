@@ -31,4 +31,12 @@ resolve({});await tick();assert.equal(context.thanh.buoc,'nghi');
 context.thanh={buoc:'di',t0:0};vm.runInContext(fragment,context);
 context.hero={locDo:0,bag:[]};const next={buoc:'di',t0:999};context.thanh=next;
 resolve({});await tick();assert.equal(context.thanh,next);assert.equal(next.buoc,'di');
+// Turning portal purchases off ends after the pharmacy without another request.
+context.hero=hero;context.thanh={buoc:'di',t0:0};context.T.phu.on=false;
+const before=calls.length;vm.runInContext(fragment,context);resolve({});await tick();
+assert.equal(calls.length,before+1);assert.equal(context.thanh.buoc,'nghi');
+// The general-store response also stays with its original actor and workflow.
+context.T.phu.on=true;context.thanh={buoc:'tapHoa',t1:0};vm.runInContext(fragment,context);
+context.hero={locDo:0,bag:[]};const switched={buoc:'di',t0:321};context.thanh=switched;
+resolve({});await tick();assert.equal(context.thanh,switched);assert.equal(switched.buoc,'di');
 console.log('OK actual town-prep UI: pharmacy then general store, walks before buying, stale actor response ignored');

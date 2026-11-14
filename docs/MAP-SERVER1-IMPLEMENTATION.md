@@ -22,6 +22,12 @@ REDeeffdcc phát hiện2typeNPCdịchvụ cũ thiếuhình. Thêmgenbo-sung-npc-
 
 bb5d9b6 đã deploy staging **5b6e1720-0918-4809-9a33-519fb79f8f5a**, 6 asset, Worker7ms. Xác nhận6tệp remoteHTTP200vàbyteparity,15/11/27NPCcủa3thành,stock16/44và2vùngmap1/78; /play200/muaunauth401. Handoff ghi latest/rollback/giới hạn xác minh. Rà bước tiếp theo: source callbacks BiệnKinh7/8/99 vàBaLăng37/38/99 đã xác nhận, cần trích vị trí và tránh trùngNPCbase. Goal vẫn active, production chưa cập nhật.
 
+## Biện Kinh, Ba Lăng và chuẩn bị vật tư đúng NPC
+
+Nguồn region_s37/53 có68/63NPC,13NPCdịch vụ chọn khớp vị trí hiện có, không thêm trùng. Source extractor GREEN598f995 sau RED9c2b894. RED54f81b0 tái hiện thiếu7/8/37/38 và TrợThủ bị409 ởnativepharmacy; thêm publisher ghi đèscriptgốc, đúngSale vàsite nguồn. Mã phu nguồn45 khácclientcũ46; bổ sung10ngựahệ0. Parserattr%đọc số nguyên, không tạoNaN. RED238c2f1bắtngựabịgánben0vàmấtchỉsố; fixchỉgánbenkhinguồncóattr31, test10ngựa server/clientđạt.
+
+TrợThủ dùnggiá/stock NPCvậttưgầnmình ở9map; mua taybắtbuộcshopID. REDfc85e6b thực thiUIcũbắtmuaTPtạipharmacy; clienttáchbướctạphóatrướccấtđồ/nghỉvàguardactor/world/workflow. Native-town-prep/UI gồm vịtrí,wrongstore,khôngmuatrangbị,noStack,TP,cạnhtranh,tắtphù/staleresponse đềuđạt. Tổng20Sale/554hàng/34site. 181mualượt mới,12nhómregressionđạt. Browser27cửahàng/702ảnh,89+79spritesvà13pathsđạt. ThêmSPRnguyênbyteTiêuDaoTử80frame,dirs8từresourcevìheader0. ReviewđộclậpJS/Python/giaodịchđạt,sửaP2ben0trướcpháthành. Handoffghiđủnguồn/lệnh/giớihạn,khôngmởnhiệmvụ.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026

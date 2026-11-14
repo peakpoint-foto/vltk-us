@@ -3,9 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {bangPc,docPc,docJson,tcvn,WEB} from './lib.mjs';
-const SALES=[1,2,4,5,10,11,13,14,16,17,19,20,86,87,99];
+const SALES=[1,2,4,5,7,8,10,11,13,14,16,17,19,20,37,38,45,86,87,99];
 const EQUIP=['meleeweapon','rangeweapon','armor','ring','amulet','boot','belt','helm','cuff','pendant','horse','mask','mantle','signet','shipin'];
 const icon=s=>s.replace(/^\\spr\\/i,'').replaceAll('\\','/').replace(/\.spr$/i,'.png');
+const attributeNumber=value=>{
+ const n=Number(String(value).replace(/%$/,''));
+ if(!Number.isSafeInteger(n))throw Error('Invalid native base attribute '+value);
+ return n;
+};
 export function sourceShops(){
  const bs=docPc('settings/buysell.txt').split(/\r?\n/),goods=bangPc('settings/goods.txt').rows,tables=new Map(),files=new Set(['settings/buysell.txt','settings/goods.txt']);
  function table(name){const file='settings/item/004/'+name+'.txt';files.add(file);if(!tables.has(name))tables.set(name,bangPc(file).rows);return tables.get(name);}
@@ -18,7 +23,7 @@ export function sourceShops(){
   if(matches.length!==1)throw Error(`Ambiguous native item goods${id}:${matches.length}`);
   const {r,row}=matches[0],basePrice=Number(r[genre===5?6:10]);
   if(![genre,detail,particular,series,level,gia,basePrice].every(Number.isSafeInteger)||gia<0||basePrice<0)throw Error('Invalid identity/price '+id);
-  const base=genre===0?Array.from({length:7},(_,i)=>13+i*3).map(i=>r[i]===''||r[i]==null?[-1,-1,-1]:r.slice(i,i+3).map(Number)):[];
+  const base=genre===0?Array.from({length:7},(_,i)=>13+i*3).map(i=>r[i]===''||r[i]==null?[-1,-1,-1]:r.slice(i,i+3).map(attributeNumber)):[];
   if(base.some(([,lo,hi])=>lo!==hi))throw Error('Shop base requires native random rolls: '+id);
   const attrs=genre===1?Array.from({length:5},(_,i)=>13+i*3).filter(i=>r[i]!==''&&r[i]!=null).map(i=>r.slice(i,i+3).map(Number)):[];
   const k=genre===6?'ms:'+particular:kind+':'+row;
@@ -37,8 +42,9 @@ export function shopPublication(source){
  const extra=docJson('assets/data/npc-them.json'),full=docJson('assets/web/map/full/index.json');
  const roles={'s1:duong-chau-pharmacy':99,'s1:dai-ly-pharmacy':99,'s1:duong-chau-smith':4,'s1:dai-ly-smith':16,'s1:duong-chau-general':5,'s1:dai-ly-general':17,'s1:chu-tien-smith':86,'s1:chu-tien-general':87,'s1:chu-tien-pharmacy':99,'s1:lam-an-smith':1,'s1:lam-an-general':2,'s1:lam-an-pharmacy':99};
  for(const[prefix,smith,general]of [['phuong-tuong',19,20],['thanh-do',13,14],['tuong-duong',10,11]])Object.assign(roles,{['s1:'+prefix+'-smith']:smith,['s1:'+prefix+'-general']:general,['s1:'+prefix+'-pharmacy']:99});
- const sites=[80,162,100,176,1,11,78].flatMap(z=>(extra.maps[z]||[]).filter(n=>Object.hasOwn(roles,n.script)).map(n=>{const m=full.maps['c'+z];return {shop:roles[n.script],bai:z,x:(n.x-m.client.region[0]*512)*.75,y:(n.y-m.client.region[1]*1024)/2*.75,script:n.scriptGoc};}));
- if(sites.length!==26)throw Error('Thiếu26NPC cửa hàng nguồn');
+ const base=docJson('assets/data/mapnpcs.json');
+ const sites=[80,162,100,176,1,11,78,37,53].flatMap(z=>[...(extra.maps[z]||[]),...(base.maps[z]?.talk||[])].filter(n=>Object.hasOwn(roles,n.script)||extra.scripts[n.script]?.nativeShop?.map===z).map(n=>{const m=full.maps['c'+z];return {shop:roles[n.script]??extra.scripts[n.script].nativeShop.sale,bai:z,x:(n.x-m.client.region[0]*512)*.75,y:(n.y-m.client.region[1]*1024)/2*.75,script:n.scriptGoc||n.script};}));
+ if(sites.length!==34)throw Error('Thiếu34NPC cửa hàng nguồn');
  return {client:{items,nativeShops:SALES,shops:Object.fromEntries(Object.entries(source.shops).map(([sale,shop])=>[sale,shop.items.map(x=>({k:x.k,gia:x.gia,s:x.series,...(+sale===99?{}:{goods:x.goods})}))]))},sites:{radius:160,sites}};
 }
 const output=path.join(WEB,'backend/src/cua-hang-nguon.json');

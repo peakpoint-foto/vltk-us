@@ -72,6 +72,26 @@ Tiếp tục rà mua bán nguồn tại Biện Kinh37 và Ba Lăng53, vì các �
 
 Đã đọc trực tiếp callback yes của các script đang tham chiếu: Biện Kinh có2thợrèn Sale7,1dượcđiếm Sale99,1 và1tạphóa Sale8; Ba Lăng có1thợrèn Sale37,1dượcđiếm Sale99,1 và1tạphóa Sale38. Đây là bằng chứng chức năng của script, chưa thay thế bước trích vị trí NPC server1. Khi bổ sung phải xử lý các NPC đã nằm trong mapnpcs.json để tránh đặt trùng với npc-them.json.
 
+## Chuẩn hóa Biện Kinh, Ba Lăng và Trợ Thủ mua hàng
+
+Đã trích lại region_s và xác nhận 68 NPC Biện Kinh, 63 NPC Ba Lăng. Các NPC dịch vụ chọn trong đợt này trùng chính xác tpl/script/x/y với bản ghi đang hiển thị, nên không thêm hoặc di chuyển NPC. Publisher mới chỉ ghi đè hội thoại theo đường dẫn script gốc trong npc-them.json; giữ các nút/nhánh cũ của cửa hàng và thay callback giao dịch bằng Sale đọc trực tiếp từ Lua. Xa phu dùng ba mục di chuyển cơ bản đang hỗ trợ. Tổng NPC hiển thị vẫn 89/79 khi cộng NPC đặc biệt.
+
+| Nơi | NPC giao dịch | Sale nguồn |
+| --- | --- | --- |
+| Biện Kinh | 2 thợ rèn | 7 |
+| Biện Kinh | Dược điếm, tạp hóa, Mã phu | 99,1 / 8 / 45 |
+| Ba Lăng | Thợ rèn, dược điếm, tạp hóa | 37 / 99,1 / 38 |
+
+Sửa các sai lệch dữ liệu cũ: thợ rèn Biện Kinh từng mở Sale37, tạp hóa Sale38, dược điếm Sale39 và Mã phu Sale46. Nguồn server1 dùng 7/8/99/45. Mã phu bán 10 ngựa horse:21..30, hệ0, goods406..415. Thuộc tính phần trăm dạng20% trong bảng item được đọc thành số20, không nhầm thành NaN hoặc khoảng ngẫu nhiên. Trang bị chỉ nhận trường ben nếu nguồn có thuộc tính độ bền31; ngựa không có độ bền phải để ben vắng, vì ben0 được hệ chỉ số coi là hỏng. Bộ kiểm cả10ngựa chứng minh chỉ số máy chủ và chỉ số khi cưỡi phía client giữ được tác dụng.
+
+Danh mục hiện20Sale/554lượt hàng/34điểm giao dịch trên9map. Luồng Trợ Thủ act=thanh nhận giá và vật phẩm từ NPC nguồn gần nhân vật, chỉ mua vật tư; trang bị vẫn yêu cầu goodsID qua mua trực tiếp. Vị trí srv được ưu tiên. Mua trực tiếp trong các map đã chuẩn hóa bắt buộc chọn shop, tránh đường mua theo hợp của các cửa hàng cũ. Khi về thành, client mua thuốc ở dược điếm rồi đi tới NPC bán townportal:1 để mua Thổ Địa Phù trước khi cất đồ/nghỉ. Tắt mua phù thì nghỉ sau dược điếm. Callback cũ không được đổi luồng chuẩn bị của nhân vật hoặc world mới.
+
+Kiểm181lượt mua qua Worker/D1 riêng tại8NPC giao dịch, gồm ngựa; giữ nguyên vị trí và không trùng NPC. Kiểm Trợ Thủ tại9dược điếm, giá/noStack, sai NPC, sai vị trí máy chủ, mua phù ở tạp hóa và tranh chấp ghi dữ liệu. UI helper thực chạy qua VM kiểm dược điếm→đi tạp hóa→mua phù, nhánh tắt phù và callback cũ. Chromium mở27cửa hàng/702ảnh hàng, đúng mã goods; hai map có13đường đi tới NPC dịch vụ và đủ168hình NPC. Không phải hành trình đăng nhập staging; cần kiểm tiếp bằng tài khoản thử sau phát hành.
+
+Đã bổ sung hình gốc Tiêu Dao Tử ở Ba Lăng: type tieudaotusocap,80khung,nhịp60ms,tâmheader. SPR gốc thiếu số hướng (header0); bảng resource nguồn khai8hướng nên metadata dùng8 và10khung/hướng. Không sửa byte ảnh. Công cụ bo-sung-npc-dich-vu.mjs và bộ kiểm sprite xác minh ba NPC đã bổ sung. Các bộ kiểm cửa hàng cũ, Sơ nhập giữ nguyên, và review JS/Python/kiểm giao dịch độc lập đều đạt sau khi sửa lỗi ben0 của ngựa.
+
+Tái tạo: trich-lam-an-npc.py đã hỗ trợ --city37/53; tạo metadata staging từ full/index.json rồi trích region_s. Chạy node tools/giai-ma-map/phat-hanh-bien-kinh-ba-lang.mjs, node tools/giai-ma-map/bo-sung-npc-dich-vu.mjs --sinh, node tools/chuan-hoa/cua-hang-nguon.mjs --sinh. Cả ba có --kiem. Các test chính là legacy-city-services, native-town-prep, native-town-prep-ui, shop-horse-stats và city-service-sprites. Snapshot: docs/CHUAN-HOA/bien-kinh-ba-lang-npc-region.json. Chưa xác nhận toàn bộ chức năng khác của từng NPC; các tiền trang và dịch vụ nâng cao còn phải rà riêng.
+
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 
 ## Kiểm tra trong game

@@ -1,6 +1,6 @@
 // Endpoint /api/do  (tách từ index.js)
 import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
-import { giaMuaNguon } from "../gia-mua-nguon.js";
+import { giaMuaNguon,coCuaHangNguon,cuaHangNguonGan,giaMuaChuanBi } from "../gia-mua-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
@@ -99,6 +99,7 @@ export async function doVat(c) {
     // do client khai. Hai hệ toạ độ trùng nhau (srv.vt lấy từ chính x/y client gửi ở nhịp, cùng không gian
     // với toạ độ đã quy đổi trong cua-hang.json). Chưa có nhịp nào thì mới dùng hero.viTri (nhân vật mới).
     const gan = () => {
+      if(coCuaHangNguon(hero))return cuaHangNguonGan(hero).length>0;
       const svt = hero.srv && hero.srv.vt;
       const vt = svt && Number(svt.t) > 0 ? svt : (hero.viTri || {});
       return (CH.shops || []).some((s) => Number(s.bai) === Number(vt.z) && Math.hypot(Number(vt.x) - s.x, Number(vt.y) - s.y) <= (CH.banKinh || 400));
@@ -107,7 +108,7 @@ export async function doVat(c) {
     // `dat` có z = vứt xuống đất (tương thích bản cũ); không có z = kéo-thả trong túi (client windows.js _handToBag)
     const khoAct = KHO_ACTS.has(act) && !(act === "dat" && body.z != null);
     if (khoAct || THANH_ACTS.has(act)) {
-      const ng = { env, nd, slot, hero, bag, equip, body, act, sql, gan, hangBan: (k) => (HANG_BAN.tatCa || []).includes(k), gia: { ban: giaBan, mua: giaMua } };
+      const ng = { env, nd, slot, hero, bag, equip, body, act, sql, gan, ...(coCuaHangNguon(hero)?{nativeBuy:k=>giaMuaChuanBi(hero,k)}:{}), hangBan: (k) => (HANG_BAN.tatCa || []).includes(k), gia: { ban: giaBan, mua: giaMua } };
       const r = khoAct ? await xuLyKho(ng) : await xuLyThanh(ng);
       if (r.loi) {
         if(sql.length)await chayNT(raw,[...activityWrite(raw,nd.id,slot,before,row),...sql]);
@@ -168,6 +169,7 @@ export async function doVat(c) {
       const n = Number(body.n??1);
       if(!Number.isSafeInteger(n)||n<1||n>99)return loi(400,'Số lượng mua không hợp lệ (1–99)');
       // phải đứng gần NPC bán hàng (bảng cua-hang.json, toạ độ web đã quy đổi)
+      if(body.shop==null&&coCuaHangNguon(hero))return loi(409,'Hãy chọn cửa hàng để mua đúng mặt hàng');
       const native = body.shop != null ? giaMuaNguon(hero, body.shop, k, body.goods) : null;
       if (native?.error) return loi(409, native.error);
       if (!native && !gan()) return loi(409, "Phải đứng gần cửa hàng để mua");

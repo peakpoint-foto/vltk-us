@@ -12,8 +12,8 @@ for(const x of stock.items){
  const bought=giaMuaNguon(h,45,x.k,x.goods).item;assert.ok(bought);
  const equipped={...h,equip:{Horse:bought}},expected=structuredClone(equipped);delete expected.equip.Horse.ben;
  assert.deepEqual(tinhChiso(equipped),tinhChiso(expected),'purchased native horse is not broken');
- assert.deepEqual(equipStats(equipped),equipStats(expected));
- assert.ok(equipStats(equipped).moveSpeed>0);
+ assert.deepEqual(equipStats(equipped,true),equipStats(expected,true));
+ assert.ok(equipStats(equipped,true).moveSpeed>0);
  assert.ok(tinhChiso(equipped).stMax>tinhChiso(h).stMax);
  assert.equal(Object.hasOwn(bought,'ben'),false,'no durability attribute must stay absent');
 }
