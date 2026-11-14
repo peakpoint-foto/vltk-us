@@ -16,8 +16,67 @@ README-CHECKPOINT.md ghi lệnh sinh bản đồ, công cụ công bố và ki�
 
 Checkout cần tài nguyên nền từ bản web đầy đủ. Chép bổ sung các tệp còn thiếu trong assets và giữ các tệp đã có trên nhánh. Không dùng thư mục làm việc đang sửa dở để deploy trực tiếp. Cấu hình staging trỏ D1/R2/Worker riêng. Kiểm tên Worker, tài nguyên và binding trước khi chạy Wrangler. Tắt TEST_MODE và cổng QA trên bản phát hành. Không chạy migration từ cấu hình production khi kiểm staging.
 
-Production đang chạy bản 064bfa17-0ffe-488f-8c7e-3d9a3d2b3f6e tại thời điểm bàn giao. Muốn đưa phase lên production cần đối chiếu và tích hợp các thay đổi chiến đấu của bản đang phục vụ trước khi thay Worker. Ghi phiên bản đang chạy bằng wrangler deployments status, chạy deploy --dry-run, sau đó mới deploy. Kiểm URL /play, catalog cửa hàng, dữ liệu NPC và ô bản đồ. Xác minh luồng đăng nhập và đổi map bằng tài khoản thử trên môi trường tương ứng. Nếu có lỗi phát hành, dùng wrangler rollback <version-id> trên đúng cấu hình Worker. Rollback Worker không hoàn tác dữ liệu D1.
+Production kiểm tra lần cuối đang chạy bản baf4b1f9-728e-49c0-98b1-558b3e4850ff, triển khai ngày 14/11/2026 với thông điệp Restore game entry from committed audit checkout. Muốn đưa phase lên production cần đối chiếu và tích hợp các thay đổi chiến đấu của bản đang phục vụ trước khi thay Worker. Ghi phiên bản đang chạy bằng wrangler deployments status, chạy deploy --dry-run, sau đó mới deploy. Kiểm URL /play, catalog cửa hàng, dữ liệu NPC và ô bản đồ. Xác minh luồng đăng nhập và đổi map bằng tài khoản thử trên môi trường tương ứng. Nếu có lỗi phát hành, dùng wrangler rollback <version-id> trên đúng cấu hình Worker. Rollback Worker không hoàn tác dữ liệu D1.
 
 ## Các phần còn mở
 
 Chu Tiên Trấn, Vân Nhi, các bước chiến đấu Mạc Sầu và Ninh Tướng Quân, thưởng tổ đội và kinh nghiệm chiêu 120, các NPC chưa nối, một số chức năng vật phẩm, thuế thành và nhánh rơi đặc biệt. Bản phase này chưa đạt toàn bộ mục tiêu.
+
+## Kết quả phát hành phase
+
+Ngày bàn giao 14/11/2026, múi giờ Asia/Bangkok.
+
+- Mã nguồn phase được commit đến ed5a7c5. Tài liệu bàn giao được bổ sung bằng commit kế tiếp.
+- Worker staging vltk-web-staging đã nhận phiên bản fe60c58a-94a3-4337-b953-4ae98b0bf830.
+- URL https://vltk-web-staging.khoa-vnd92.workers.dev/play.
+- D1 staging vltk-web-staging có ID cd2055f2-e56a-44ef-b6d4-a8a48ff16a36. R2 staging dùng vltk-media-staging.
+- Wrangler báo upload thành công 2150 tài nguyên thay đổi. Tổng tài nguyên asset đã có trên đám mây là 24873.
+- Kiểm tra HTTP /play đạt 200. Dữ liệu NPC, catalog cửa hàng, main.js và minimap hai thành trả 200, nội dung byte trùng bản local.
+- Production được kiểm tra bằng deployments status. Bản phase hiện được phát hành ở staging. Cần tích hợp bản production đang chạy trước bước rollout production.
+- Cấu hình tái deploy staging được lưu tại backend/wrangler.phase-deploy.toml. Chạy npx wrangler deploy --config backend/wrangler.phase-deploy.toml.
+- Để quay về phiên bản staging trước đó, lấy ID từ npx wrangler deployments list --config backend/wrangler.phase-deploy.toml rồi chạy npx wrangler rollback VERSION --config backend/wrangler.phase-deploy.toml. Ghi lại phiên bản và kiểm HTTP sau rollback.
+
+## Bản đồ và dữ liệu
+
+| Hạng mục | Đại Lý | Dương Châu |
+| --- | --- | --- |
+| Map ID | 162 | 80 |
+| NPC nguồn có script được trích | 75 | 79 |
+| NPC đã nối trên phase | 8 | 9 |
+| Tile nền | 231 | 208 |
+| Đối tượng cảnh | 4574 | 4543 |
+| Mã cửa hàng | 16,17,99 | 4,5,99 |
+
+NPC đã nối gồm Xa phu, Võ Lâm Truyền Nhân, thợ rèn, tạp hóa và dược điếm. Đại Lý có Mạc Sầu giao thư task1001. Dương Châu có tiền trang tpl227 với chuỗi Talk sang Say đúng script. NPC khác trong snapshots vẫn cần triển khai chức năng.
+
+Map nguồn có một frame RegionTileDefault.spr thiếu trong client. Bộ dựng dùng nền mặc định cho frame đó. NPC được điều chỉnh sang ô đi được gần nguồn khi cần. Độ chính xác vị trí phù hợp yêu cầu web.
+
+## Thành phần mã nguồn cần đọc
+
+| Tệp hoặc thư mục | Trách nhiệm |
+| --- | --- |
+| tools/giai-ma-map/phat-hanh-dai-ly.mjs | Chọn NPC và hội thoại Đại Lý |
+| tools/giai-ma-map/phat-hanh-duong-chau.mjs | Chọn NPC và hội thoại Dương Châu |
+| tools/giai-ma-map/thanh-publisher.mjs | Kiểm nguồn, ảnh, tọa độ và công bố |
+| tools/chuan-hoa/cua-hang-nguon.mjs | Sinh stock, định nghĩa hàng và vị trí kiểm giao dịch |
+| backend/src/gia-mua-nguon.js | Kiểm đúng shop, goods ID, vị trí và cấp món |
+| backend/src/api/duocdiem.js | Nhánh Xạ hương |
+| backend/src/api/longkhi.js | Giao thư Phó Nam Băng và Mạc Sầu |
+| backend/src/drink.js | Xác nhận trừ thuốc và chống replay |
+| src/game/world.js | Sinh quái và mô phỏng thuốc giải độc |
+| docs/CHUAN-HOA | Corpus và bằng chứng engine native |
+
+## Kiểm thử và giới hạn xác nhận
+
+Các nhóm kiểm tập trung bao phủ cấp và hệ quái, dữ liệu drop, các nhánh Sơ nhập, nhập phái, thư, NPC thành, mua bán và thuốc. Kết quả từng phase được ghi trong MAP-SERVER1-IMPLEMENTATION.md.
+
+Chromium đã chạy các module thật GameMap, ItemDB, NpcDialog và GameWindows. Bộ kiểm cửa hàng kiểm 120 ảnh qua tất cả trang, mã hàng biến thể và request mua. Bộ kiểm map xác nhận tải hình NPC và đường đi. Việc đăng nhập tài khoản staging, chơi liên tục và toàn bộ nhiệm vụ cuối tuyến cần kiểm tiếp. Các luồng API được kiểm với D1 tạm riêng. Toàn bộ suite chung còn phụ thuộc fixture của workspace audit.
+
+## Thứ tự tiếp quản
+
+1. Mở URL staging và xác minh đăng nhập, tạo nhân vật, đi tới hai thành bằng tài khoản thử.
+2. Kiểm Xa phu, nhiệm vụ áo Sơ nhập và giao thư Mạc Sầu. Kiểm số tiền, ô túi, hệ và độ bền hàng mua.
+3. Đối chiếu bản production hiện hành với commit phase trước rollout. Workspace audit còn sửa nhip.js, nv.js, npc-luck.js và main.js.
+4. Triển khai phần encounter Ninh Tướng Quân theo catalog long-khi-quai.json, xác minh kill receipt, thưởng tổ đội và chiêu120.
+5. Tiếp tục Chu Tiên Trấn, Vân Nhi và các NPC còn trong snapshot.
+6. Đối chiếu từng map luyện chưa có autoLevel native và các nhánh drop đặc biệt.
