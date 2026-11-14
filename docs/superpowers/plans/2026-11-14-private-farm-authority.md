@@ -98,3 +98,6 @@ Private client transport checkpoint RED3ae86d3/a10cfe9/03a0dbd: immutable bounde
 
 
 Ordinary input checkpoint RED094bd84/419a8dc/ee04b7f: real World.land private impact→UUID skill0 transport without local combat effects; bridge boundedqueue error recovery, unsupported skill effect credit blocked. Real canvas mouse→run/animation→serverdeath, one durablegrant, no localEXP, currentlocalimages verified.90available tests after regenerated source-fingerprint parity; skill policy semantics unchanged. Noactivation/mainwiring/deploy. NEXT earnedreward claim/pickup UI and lifecycle/density/paidproducers/resource/spatial/mapepoch/fullcycle gates.
+
+
+Reward UI checkpoint RED3a7c67d/6d0342f: reconcile tui+nv levelonce, preserve deadHP/managedMP, showpveKq servernotice.91available tests+directstartup145 realbridge kill/alarm/claim41/sourceitem/pickup/replay passed withsourcevaliditemseedfixture; newlocalimages. Travel53→145 stale nv.viTri save race reproduced, remains blocked releasegate, no admission weakening. Noactivation/deploy. Group3 handoff only; finalsession owns candidate+single stagingdeploy. NEXT mainmapepoch/save ordering, fullpaidproducers/resources/geometry/lifecycle/reconnect/multitab gates before flag.

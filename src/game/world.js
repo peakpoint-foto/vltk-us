@@ -1448,8 +1448,10 @@ export class World {
     if (up) this.levelUp(up);
   }
   // vừa lên up cấp (máy chủ báo, hoặc công cụ thử): điểm tiềm năng / kỹ năng tính lại theo cấp, đầy sinh lực / nội lực, chữ "Lên cấp"
-  levelUp(up) {
-    R.fixPoints(this.hero); this.refreshStats(true);
+  levelUp(up, {full=true,preserveMana=false}={}) {
+    const mp=this.player.mp;
+    R.fixPoints(this.hero); this.refreshStats(full);
+    if(preserveMana)this.player.mp=Math.min(this.player.mpMax,mp);
     this.text(this.player, "Lên cấp " + this.hero.lvl + "!", "#ffd54a", true);
     if (this.onLevel) this.onLevel(this.hero.lvl, up);
   }

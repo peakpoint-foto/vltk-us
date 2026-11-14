@@ -25,6 +25,7 @@ import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKin
 import {registeredRevival,selectRevivalPoints} from "./revival.js";
 import {filterFunctionalNpcs} from "./npc-functions.js";
 import {daTauMenu,daTauState} from "./da-tau-ui.js";
+import {syncServerLevel} from "./server-progress.js";
 import {applyHealthReply,applyManaSnapshot,initializeMana} from "./resource-sync.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
@@ -1381,14 +1382,15 @@ function applyServer(j, at) {
     if (doiCap) { if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }
   }
   for (const [id, cu, moi] of j.luyenLen || []) P.hud.msg(`${((P.skillDb[id] || {}).n || "Kỹ năng").trim()} luyện thành công: cấp ${cu} — ${moi}`, MAU_TIN.kn);
+  const previousLevel=hero.lvl;
   if (j.tui) { Object.assign(hero, j.tui); bagMinus(pending.uong); syncRanged(hero); if (world) world.applyLooks(); skillHud(); } // ����i vũ kh�: icon ���n thường � T // thu��c u��ng m� chưa gửi: trừ lại
   if (j.nv) {
-    const up = j.nv.lvl - (hero.lvl || 1);
     Object.assign(hero, j.nv);
     if(pending.uong.batch&&Array.isArray(j.nv.bag))bagMinus(pending.uong);
-    if (world && up > 0) world.levelUp(up);
-    else if (world && up < 0) { fixPoints(hero); world.refreshStats(false); haChieu(); }
   }
+  const up=syncServerLevel(hero,world,previousLevel);
+  if(world&&up<0){fixPoints(hero);world.refreshStats(false);haChieu();}
+  for(const t of j.pveKq?.tin||[])P.hud.msg(t,MAU_TIN.kn);
   const kq = j.kq;
   if (kq && kq.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kq.kn)} điểm kinh nghiệm.`, MAU_TIN.kn, true); // c�u client MSG_GET_EXP (g��p c�c con của 1 nh��p)
   // t�� ����i (may-chu/do.js chiaDoi): phần ����ng ����i giết chia cho + l�n cấp th��ng so�i
