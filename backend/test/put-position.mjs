@@ -53,9 +53,11 @@ await check('accepted movement pulse can still establish the next position and P
 await check('many pulses at one server time cannot regenerate movement tolerance',async()=>{
   const originalNow=Date.now,now=originalNow();Date.now=()=>now;
   try{
-    save({...hero(),srv:{vt:{z:319,x:100,y:100,t:now}}});
-    for(let i=1;i<=10;i++)assert.equal((await call(nhip,{o:0,s:{z:319,x:100+i*300,y:100}},'POST')).status,200);
-    assert.ok(read().viTri.x<=500,`moved ${read().viTri.x-100} at one server timestamp`);
+    // This full 800px corridor is clear in the source map, so terrain cannot
+    // accidentally make a broken movement-credit implementation look safe.
+    save({...hero(),viTri:{z:319,x:1075,y:50},srv:{vt:{z:319,x:1075,y:50,t:now}}});
+    for(let i=1;i<=20;i++)assert.equal((await call(nhip,{o:0,s:{z:319,x:1075+i*40,y:50}},'POST')).status,200);
+    assert.equal(read().viTri.x,1475);assert.equal(read().srv.vt.credit,0);
   }finally{Date.now=originalNow;}
 });
 await check('first pulse with a saved position cannot establish an arbitrary distant movement anchor',async()=>{
@@ -63,8 +65,8 @@ await check('first pulse with a saved position cannot establish an arbitrary dis
   assert.equal((await call(nhip,{o:0,s:{z:319,x:100000,y:100}},'POST')).status,200);
   assert.deepEqual(read().viTri,{z:319,x:100,y:100});
   assert.equal(read().srv.vt.x,100);
-  assert.equal((await call(nhip,{o:0,s:{z:319,x:200,y:100}},'POST')).status,200);
-  assert.equal(read().viTri.x,200);
+  assert.equal((await call(nhip,{o:0,s:{z:319,x:120,y:100}},'POST')).status,200);
+  assert.equal(read().viTri.x,120);
 });
 await check('concurrent pulses retry against the spent movement credit',async()=>{
   const originalNow=Date.now,now=originalNow(),prepare=DB.prepare;
@@ -86,13 +88,14 @@ await check('concurrent pulses retry against the spent movement credit',async()=
     }};
   };
   try{
-    save({...hero(),srv:{vt:{z:319,x:100,y:100,t:now,credit:400}}});
-    const responses=await Promise.all([400,-200].map(x=>call(nhip,{o:0,s:{z:319,x,y:100}},'POST')));
+    // Both 300px alternatives are clear; neither is rejected by terrain.
+    save({...hero(),viTri:{z:319,x:600,y:500},srv:{vt:{z:319,x:600,y:500,t:now,credit:400}}});
+    const responses=await Promise.all([900,300].map(x=>call(nhip,{o:0,s:{z:319,x,y:500}},'POST')));
     assert.ok(responses.every(response=>response.status===200));
     const position=read().srv.vt;
     assert.ok(snapshots>=3,'one request must retry after the shared snapshot');
     assert.equal(firstVersions.length,2);assert.equal(firstVersions[0],firstVersions[1]);
-    assert.equal(Math.abs(position.x-100),300);
+    assert.equal(Math.abs(position.x-600),300);
     assert.equal(position.credit,100,'only one of two 300 pixel moves can spend the initial 400');
   }finally{clearTimeout(gateTimeout);DB.prepare=prepare;Date.now=originalNow;}
 });

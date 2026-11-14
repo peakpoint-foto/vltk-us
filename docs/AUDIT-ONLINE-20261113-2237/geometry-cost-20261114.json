@@ -1,0 +1,59 @@
+{
+  "scope": "Local Node geometry helper only, not workerd CPU or CCU capacity",
+  "createdAt": "2026-11-14T06:23:36.279Z",
+  "limits": {
+    "maxNodes": 2048,
+    "maxCells": 32768,
+    "maxPushes": 8192
+  },
+  "cases": [
+    {
+      "name": "direct",
+      "count": 1000,
+      "statuses": {
+        "reachable": 1000
+      },
+      "maxVisited": 0,
+      "maxCells": 4,
+      "p50Ms": 0.001100000000000989,
+      "p95Ms": 0.0031999999999996476,
+      "maxMs": 0.2597999999999985
+    },
+    {
+      "name": "detour",
+      "count": 1000,
+      "statuses": {
+        "reachable": 1000
+      },
+      "maxVisited": 7,
+      "maxCells": 95,
+      "p50Ms": 0.0034999999999953957,
+      "p95Ms": 0.01769999999999783,
+      "maxMs": 0.29050000000000153
+    },
+    {
+      "name": "unproven-budget",
+      "count": 1000,
+      "statuses": {
+        "unknown": 1000
+      },
+      "maxVisited": 7,
+      "maxCells": 95,
+      "p50Ms": 0.0033999999999991815,
+      "p95Ms": 0.01010000000000133,
+      "maxMs": 0.12290000000000134
+    },
+    {
+      "name": "bounded-search",
+      "count": 100,
+      "statuses": {
+        "unknown": 100
+      },
+      "maxVisited": 1962,
+      "maxCells": 31016,
+      "p50Ms": 0.9822999999999809,
+      "p95Ms": 1.3442000000000007,
+      "maxMs": 2.8662000000000063
+    }
+  ]
+}

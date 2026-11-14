@@ -39,13 +39,13 @@ try{
   const cid=(await db.prepare('SELECT id FROM characters WHERE user_id=1 AND slot=0').first()).id;
   await db.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,1,0,?,319,7,?)').bind('presence-earned',cid,JSON.stringify({kind:'qcKq',tin:[]})).run();
   await db.prepare("CREATE TRIGGER fail_presence_save BEFORE UPDATE OF data ON characters WHEN OLD.user_id=1 BEGIN SELECT RAISE(ABORT,'presence fixture save failed'); END").run();
-  assert.equal((await pulse(1,200)).status,500);
+  assert.equal((await pulse(1,120)).status,500);
   assert.equal((await observe()).s.x,100);
   assert.equal((await db.prepare('SELECT claimed FROM room_rewards WHERE id=?').bind('presence-earned').first()).claimed,0);
   console.log('PASS native failed D1 commit changes neither visible position nor reward claim');
   await db.prepare('DROP TRIGGER fail_presence_save').run();
-  for(let attempt=0;attempt<2;attempt++)assert.equal((await pulse(1,200)).status,200);
-  assert.equal((await observe()).s.x,200);
+  for(let attempt=0;attempt<2;attempt++)assert.equal((await pulse(1,120)).status,200);
+  assert.equal((await observe()).s.x,120);
   const hero=JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data);
   assert.equal(hero.exp,7);assert.equal((await db.prepare('SELECT claimed FROM room_rewards WHERE id=?').bind('presence-earned').first()).claimed,1);
   console.log('PASS native recovery publishes the accepted position and claims the pending EXP once');

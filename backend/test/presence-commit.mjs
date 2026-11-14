@@ -38,7 +38,7 @@ try{
   await test('failed character commit cannot publish its proposed position',async()=>{
     await pulse(1,{z:319,x:100,y:100});const before=structuredClone(rooms.get('zone-319').nguoi);
     db.raw.exec("CREATE TRIGGER fail_presence_save BEFORE UPDATE OF data ON characters WHEN OLD.user_id=1 BEGIN SELECT RAISE(ABORT,'presence fixture save failed'); END");
-    try{await assert.rejects(()=>pulse(1,{z:319,x:200,y:100}),/presence fixture save failed/);}
+    try{await assert.rejects(()=>pulse(1,{z:319,x:120,y:100}),/presence fixture save failed/);}
     finally{db.raw.exec('DROP TRIGGER fail_presence_save');}
     assert.deepEqual(rooms.get('zone-319').nguoi,before);assert.equal(read(1).viTri.x,100);
   });
@@ -76,12 +76,12 @@ try{
     db.raw.prepare('INSERT OR REPLACE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,1,0,?,319,7,?,0)').run('presence-earned',cid,JSON.stringify({kind:'qcKq',tin:[]}));
     failProjection=true;const logger=console.error,logs=[];console.error=(...args)=>logs.push(args.join(' '));
     try{
-      const response=await pulse(1,{z:319,x:200,y:100});assert.equal(response.status,200);
+      const response=await pulse(1,{z:319,x:120,y:100});assert.equal(response.status,200);
       assert.equal((await response.json()).dongBoViTri,0);assert.ok(logs.includes('presence-sync-failed'));
     }finally{console.error=logger;failProjection=false;}
     assert.equal(read(1).exp,7);assert.equal(db.raw.prepare('SELECT claimed FROM room_rewards WHERE id=?').get('presence-earned').claimed,1);
-    assert.equal((await pulse(1,{z:319,x:200,y:100})).status,200);assert.equal(read(1).exp,7);
-    assert.equal((await observed()).s.x,200);
+    assert.equal((await pulse(1,{z:319,x:120,y:100})).status,200);assert.equal(read(1).exp,7);
+    assert.equal((await observed()).s.x,120);
   });
   await test('rejoining a socket cannot erase the committed version watermark',async()=>{
     const room=new Phong({},env),cid=db.raw.prepare('SELECT id FROM characters WHERE user_id=1').get().id;

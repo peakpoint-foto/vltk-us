@@ -1,6 +1,8 @@
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
 import { movementBudget } from '../movement-budget.js';
+import {serverRoute} from '../server-geometry.js';
+import MOVEMENT_PROFILES from '../quai-chung-config.json';
 import { dropLuck, npcStateView } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -97,22 +99,29 @@ export async function nhip(c) {
         let vang = 0;      // tiền rơi trong nhịp này (GH.roi) — ghi kèm so_nhip để đo tuần sau
         const baiNay = zone;   // bãi của nhịp này (body), dùng để xác thực kill
         const need = (l) => EXP_TABLE[Math.min(Math.max(l - 1, 0), EXP_TABLE.length - 1)] || 1e9;
-        // ---- DI CHUYỂN (11/11/2026): vị trí vẫn do client gửi, nhưng máy chủ giữ mốc riêng (srv.vt)
-        // và KÉO VỀ nếu quãng đường/ thời gian vượt tốc độ tối đa (GH.diChuyen). Đổi bãi = dịch chuyển
-        // hợp lệ nên không kiểm. Trả `vt` để client đặt lại vị trí.
+        // Client proposes a destination; same-zone pulses spend the server's
+        // carried movement budget. Known terrain requires a feasible route.
+        // Public transitions/missing terrain still need the separate authority
+        // gate; this check does not prove them. nhipBo.vt corrects prediction.
         let vtKeo = null;
         {
           const D = GH.diChuyen, S = body.s || {}, xMoi = Number(S.x), yMoi = Number(S.y);
           // Legacy characters may have a saved position but no movement clock yet.
           const cu = srv.vt || (hero.viTri ? { ...hero.viTri, t: Date.now() } : null);
           if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
-            const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D);
+            const profile=MOVEMENT_PROFILES.zones[baiNay];
+            const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D,
+              profile?(from,to,budget)=>serverRoute(profile,from,to,budget):undefined);
             if (movement.rejected) {
                 // SIẾT: không cho "đi bù" quãng đường — giữ nguyên chỗ cũ, đếm vi phạm; tái phạm nhiều thì cảnh báo nặng
                 vtKeo = { x: Math.round(Number(cu.x)), y: Math.round(Number(cu.y)) };
-                srv.vtVi = (Number(srv.vtVi) || 0) + 1;
-                if (srv.vtVi === 5) canhBao(env, nd.ten, "di-chuyen-nang", `${srv.vtVi} lần nhảy quá tốc độ trong phiên`);
-                canhBao(env, nd.ten, "di-chuyen", `nhảy ${Math.round(movement.distance)} px (ngân sách ${Math.round(movement.available)}) — kéo về`);
+                // Search exhaustion/unproven upper bounds and legacy invalid
+                // anchors do not prove client cheating. Keep the old position.
+                if(movement.geometry?.status!=='unknown'&&movement.geometry?.reason!=='anchor'){
+                  srv.vtVi = (Number(srv.vtVi) || 0) + 1;
+                  if (srv.vtVi === 5) canhBao(env, nd.ten, "di-chuyen-nang", `${srv.vtVi} lần nhảy quá tốc độ trong phiên`);
+                  canhBao(env, nd.ten, "di-chuyen", `đích/đường đi không hợp lệ hoặc vượt ngân sách ${Math.round(movement.available)} — kéo về`);
+                }
             }
             srv.vt = movement.position;
           }

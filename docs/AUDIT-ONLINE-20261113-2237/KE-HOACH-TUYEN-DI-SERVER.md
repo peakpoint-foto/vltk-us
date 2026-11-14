@@ -14,7 +14,9 @@ Hiện movementBudget chỉ đo hypot(dx,dy), không biết tường hoặc tỷ
 
 ## Công việc
 
-- [ ] RED hình học: tường/đường vòng, chéo qua góc, endpoint/bounds, metric y, tri-state giới hạn; exhaustive lưới nhỏ và đối chiếu tuyến trả về với GameMap thật trên các map nguồn.
-- [ ] Commit RED; triển khai module có bound bộ nhớ/work, không cấp mảng toàn bản đồ mỗi pulse. GREEN các chứng cứ tuyến.
-- [ ] RED/GREEN tích hợp ngân sách + API: xuyên tường/đi vòng/credit/retry/CAS, không tự cấp lại dung sai. Native đúng bundle, profile chi phí. Giữ thiếu geometry/chuyển bãi/legacy mở cho đến có kiểm đầy đủ.
-- [ ] Review code/JS, ghi hand-off gồm profile/phạm vi/chi phí/unknown và commit. Không deploy staging, luồng kia sở hữu.
+- [x] RED hình học: tường/đường vòng, chéo qua góc, endpoint/bounds, metric y, tri-state giới hạn; exhaustive lưới nhỏ và đối chiếu tuyến trả về với GameMap thật trên các map nguồn.
+- [x] Commit RED; triển khai module có bound bộ nhớ/work, không cấp mảng toàn bản đồ mỗi pulse. GREEN các chứng cứ tuyến.
+- [x] RED/GREEN tích hợp ngân sách + API: xuyên tường/đi vòng/credit/retry/CAS, không tự cấp lại dung sai. Native đúng bundle, profile chi phí. Giữ thiếu geometry/chuyển bãi/legacy mở cho đến có kiểm đầy đủ.
+- [x] Review code/JS, ghi hand-off gồm profile/phạm vi/chi phí/unknown và commit. Không deploy staging, luồng kia sở hữu.
+
+Chi tiết bằng chứng/phạm vi/cutover ở KHAC-PHUC-TUYEN-DI-SERVER.md. Profile 100 cuối vẫn failed 8 vòng; phase không đóng gate không gian, tải hoặc phát hành tổng thể.
