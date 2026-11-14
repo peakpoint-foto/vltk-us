@@ -25,4 +25,7 @@ delete h.equip.Cloth;settlePrivateMana(h,10,3000);assert.equal(h.srv.mau.mp,14,'
 const r=base();settlePrivateMana(r,10,1000,{initialize:true});for(let n=0;n<100;n++){r.equip.Cloth={k:cloth.k,d:[['manamax_v',100]]};settlePrivateMana(r,10,1000);delete r.equip.Cloth;settlePrivateMana(r,10,1000);}assert.ok(Math.abs(r.srv.mau.mp-10)<1e-8,'max changes preserve ratios without rounding-mana pumping');
 assert.equal(privateManaSnapshot(r,10).cid,10);assert.throws(()=>settlePrivateMana(r,11,1001),/private-mana/);
 for(const mutate of [q=>q.srv.privateMana.v=999,q=>q.srv.privateMana.t=NaN,q=>q.srv.privateMana.rate=-1,q=>q.srv.mau.mp=NaN]){const q=structuredClone(r);mutate(q);assert.throws(()=>settlePrivateMana(q,10,2000),/private-mana/);}
+for(const value of [null,0,false]){const q=structuredClone(r);q.srv.privateMana=value;assert.throws(()=>settlePrivateMana(q,10,2000),/private-mana/,'malformed present authority must not become a fresh ledger');}
+for(const value of [null,0,false,{v:999}]){const q=base();q.srv.privateCastPayments=value;assert.throws(()=>settlePrivateMana(q,10,2000),/private-mana/);}
+const missing=base();missing.srv.privateCastPayments={v:2};assert.throws(()=>settlePrivateMana(missing,10,2000),/private-mana-missing/);
 console.log(`Native basal resource profile: ${checked} real World bonus/heroStats comparisons, hidden equipment lines/breakage and browser-registry isolation; source regen clock, no replay/min-dt credit, ratio preservation and strict ledger identity checked.`);
