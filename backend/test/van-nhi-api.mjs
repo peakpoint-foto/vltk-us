@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {makeDB} from './d1shim.mjs';
 const {default:worker}=await import('../src/index.js');
@@ -34,3 +35,25 @@ for(const sex of ['m','f']){
 await save({...fresh,viTri:{z:100},srv:{vt:{z:80}},taskPc:{1003:10}});
 assert.equal((await call('/api/van-nhi',{o:0})).status,409);
 console.log('OK VânNhi API2sex/mởgiữ10/callback20/xóa506/race/replay/saimap');
+
+const {sourceThaiCongCong}=await import('../../tools/chuan-hoa/thai-cong-cong.mjs');
+const catalog=JSON.parse(fs.readFileSync(new URL('../src/thai-cong-cong.json',import.meta.url)));
+assert.deepEqual(catalog,sourceThaiCongCong());
+for(const stage of [10,20,40]){
+ const h={...structuredClone(fresh),viTri:{z:176},taskPc:{1003:stage},bag:[]};
+ await save(h);
+ const open=await call('/api/van-nhi',{o:0,npc:'thai-cong-cong'});
+ assert.equal(open.status,200);
+ assert.equal(open.data.lines.length,stage===40?3:8);
+ assert.equal((await read()).taskPc[1003],stage);
+ const result=await call('/api/van-nhi',{o:0,npc:'thai-cong-cong',viec:'tiepTuc',buoc:stage});
+ assert.equal(result.status,200);
+ const done=await read();
+ assert.equal(done.taskPc[1003],stage===40?50:30);
+ assert.deepEqual(done.bag,[]);
+ assert.equal(done.exp,h.exp);
+ assert.equal((await call('/api/van-nhi',{o:0,npc:'thai-cong-cong',viec:'tiepTuc',buoc:stage})).status,409);
+}
+await save({...fresh,viTri:{z:100},taskPc:{1003:20}});
+assert.equal((await call('/api/van-nhi',{o:0,npc:'thai-cong-cong'})).status,409);
+console.log('OK TháiCôngCông nguồn/stage10,20->30/40->50/callback/replay/khônginventitem');

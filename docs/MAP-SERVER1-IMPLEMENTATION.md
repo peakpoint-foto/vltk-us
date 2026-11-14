@@ -504,3 +504,11 @@ APIvan-nhi dùngCAScharacterid/version, đúngmap100,srvvtưu tiên. Mởstage10
 Chromium dùngGameMap/NpcPack thật đãnạp5SPR,3735objects,4tilekhungnhìn. VânNhi cóđườngtới4XaPhu18/12/9/2waypoint,khôngpageerror. Publisher--kiemđạt. JS/PythonreviewerAPPROVE. CôngcụPythonthêmmap100vàCountry, bỏkhoảngtrắngEOFtheoreview. Newmapassets đượcversionnhư2thànhtrước.
 
 Giớihạnphase này gồmcuộcnóichuyệnđầuvàstage20. Cácstage50/120/130củaVânNhi,TháiCôngCông,combatTiểuKỳNhi vàphầnNPC100khác cònmở. Phần này ởnhánhlocal, cầndeploytiếpsaunghĩavụcommit/deployhandoffphase trước đãchốtstaging. Goaltoànbộvẫnactive.
+
+## Thái Công Công ở Lâm An176
+
+Nối tpl714 theoautoexec addnewtasknpc tại1628/3209*32. Source路人_蔡公公.lua vàmaintaskxiepai được chạyLua đểsinh6trạngthái thoại0/10/20/30/40/50. Stage10/20mở8câunhậnviệc,callbacktask_level20_03 mớiđổi1003->30. Stage40mở3câu,callbacktask_level20_06 đổi->50 vàMsg2PlayernhậnThiênHươngNgọcChiCao. CallbacknguồnchỉghiTask/message, khôngAddItem hoặcEXP nênwebđúngnhưvậy. Stage40vẫnđòi đượcđạtbằngnguồnnhiệmvụmáychủ, combatTiểuKỳNhichưaported.
+
+APIvan-nhi nhậnđịnhdanhNPC,kiểmmap176/100tươngứng,allowlistaction/NPC,buocvàCAS. LuồngUIgiữactor/flushvàNPCD.talk đọchếtmớigửicallback. TestsD1thật cho3stage10/20/40,giữnguyêntrướckếtthúc,đổitiếnđộđúng,replaybịtừchối,khôngcấpvậtphẩm/EXPgiả. VânNhiregression2sex/racevẫnđạt. LongKhiUI/Sơnhậpthànhvàcửa hàngnguồnkiểmđạt.
+
+PublisherTháiCôngCông kiểmvịtríđiđược,sourcepath,ghiđúngWEBkểcảđượcgọitừcwdkhác theo sửaP2review. BrowserthậtGameMap176 nạp11SPR,TháiCôngCôngvẽđược,4đườngtớiXaPhu9/7/5/8waypoint,14131objects,4tile,khôngpageerror. ReviewJSAPPROVEsaufixpath. Ảnhthai-cong-cong-browser.png. Nhánhphaseđượccommitlocal, cácstagecombatvàNPCcònthiếutiếptụcgoal.
