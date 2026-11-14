@@ -1,0 +1,71 @@
+[
+  {
+    "activity": "va",
+    "entryRequest": {
+      "o": 0,
+      "kind": "activity-enter",
+      "activity": "va",
+      "cap": 2,
+      "intent": {
+        "cid": 1,
+        "stream": "7c136c1a-6ac1-47cf-a95b-3c359406562b",
+        "seq": 1,
+        "from": 53,
+        "epoch": 1
+      }
+    },
+    "entryRun": "d4b498fe-a641-40dd-9b85-edb48b5a3352",
+    "entryPoint": {
+      "z": 480,
+      "x": 1704,
+      "y": 1464
+    },
+    "entryGold": 95000,
+    "entryEpoch": 2,
+    "finalHistory": {
+      "va": 2,
+      "vd": 0
+    },
+    "sources": {
+      "main.js": "ac4adc6a65313dfe48cab304c1475dace79f2562ad95e6d86eb0c2581c84ec68",
+      "travel-queue.js": "a8388e5b5a3d0a603fa913f0b1db26de93ed6be69a8981d705fce2b1111c7d17",
+      "viemde.js": "a04a434e0252409d7b035adc1434beac4ad86550c1728f1c04c9904f8f7a7244"
+    },
+    "pageErrors": [],
+    "imageSHA256": "dfb5e4355a536990a69b248f28ff1f5629461332d8f84fcccfb9d9a718c0f42d"
+  },
+  {
+    "activity": "vd",
+    "entryRequest": {
+      "o": 0,
+      "kind": "activity-enter",
+      "activity": "vd",
+      "intent": {
+        "cid": 1,
+        "stream": "a829af23-e325-4afb-a9c8-53e86059a537",
+        "seq": 1,
+        "from": 53,
+        "epoch": 1
+      }
+    },
+    "entryRun": "bbdd700e-7f49-4eb4-aabc-35618b00ab9f",
+    "entryPoint": {
+      "z": 853,
+      "x": 7008,
+      "y": 912
+    },
+    "entryGold": 100000,
+    "entryEpoch": 2,
+    "finalHistory": {
+      "va": 0,
+      "vd": 2
+    },
+    "sources": {
+      "main.js": "ac4adc6a65313dfe48cab304c1475dace79f2562ad95e6d86eb0c2581c84ec68",
+      "travel-queue.js": "a8388e5b5a3d0a603fa913f0b1db26de93ed6be69a8981d705fce2b1111c7d17",
+      "viemde.js": "a04a434e0252409d7b035adc1434beac4ad86550c1728f1c04c9904f8f7a7244"
+    },
+    "pageErrors": [],
+    "imageSHA256": "67526e2c42d4c3d4290ae871dae4c4d562e52316e070bf06179d743cc6e26ce9"
+  }
+]
