@@ -1649,25 +1649,35 @@ function tayLuyenVe(man, j, kq) {
 function kimHoangMo(man, kq) {
   if (!hero) return;
   man = man || {};
-  Net.npcKimHoang(hero.slot | 0, { viec: "ds" }).then((j) => kimHoangVe(man, j, kq))
-    .catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcKimHoang(slot | 0, { viec: "ds" }).then((j) => {if(current()){if(j.nv)applyServer(j);kimHoangVe(man,j,kq);}})
+    .catch((e) => {if(current())P.hud.msg(e.loi || e.message || "Không mở được");});
 }
-function kimHoangLam(body, man) {
-  Net.npcKimHoang(hero.slot | 0, body).then((r) => {
+function kimHoangLam(body, man, operation) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=Net.server?body:{...body,cid:operation?.cid,npcToken:operation?.token};
+  Net.npcKimHoang(slot | 0, packet).then((r) => {
+    if(!current())return;
     applyServer(r);
     if (GW) GW.refresh(true);
     kimHoangMo(man, r.msg || "Xong");
-  }).catch((e) => { P.hud.msg(e.loi || e.message || "Không thực hiện được"); kimHoangMo(man, e.loi || e.message); });
+  }).catch((e) => { if(!current())return;P.hud.msg(e.loi || e.message || "Không thực hiện được"); kimHoangMo(man, e.loi || e.message); });
 }
 function kimHoangVe(man, j, kq) {
+  const owner=hero,scene=world,slot=hero?.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
+  const lam=(body,menu)=>{if(current())kimHoangLam(body,menu,j.npcOp);};
   const Y = (t) => `<color=yellow>${t}<color>`;
   const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
   const ten = (k) => (j.ten_nl && j.ten_nl[k]) || ((ItemDB.item(k) || {}).n) || k;
   const dem = j.dem || {};
-  const goc = () => kimHoangVe({}, j);
+  const goc = () => {if(current())kimHoangVe({},j);};
   const dau = (kq ? kq + "<br><br>" : "") + "Ta có thể giúp đại hiệp chế tạo và nâng cấp các loại trang sức tuyệt đỉnh, và rã trang bị Hoàng Kim.";
   const ket = [["Kết thúc", null]];
-  const mo = (m) => kimHoangVe(m, j);
+  const mo = (m) => {if(current())kimHoangVe(m,j);};
   if (!man.t) {
     if (NPCD) NPCD.choose("msgsel", "InfoText", dau, [
       ["1. Nâng cấp trang sức (Vô Danh / Càn Khôn)", () => mo({ t: "nang" })],
@@ -1688,7 +1698,7 @@ function kimHoangVe(man, j, kq) {
   if (man.t === "nang") {
     const muc = (j.trangSuc || []).filter((x) => x.bac !== "vs" && x.cap < 10).map((x) => {
       const [a, c2] = j.buoc[x.cap], [k1, k2] = j.nl[x.bac];
-      return [`${x.ten} ${bacTen[x.bac]} cấp ${x.cap} > ${x.cap + 1}: ${a} ${ten(k1)}${c2 > 0 ? " + " + c2 + " " + ten(k2) : ""}`, () => kimHoangLam({ viec: "nang", u: x.u }, { t: "nang", tr: man.tr })];
+      return [`${x.ten} ${bacTen[x.bac]} cấp ${x.cap} > ${x.cap + 1}: ${a} ${ten(k1)}${c2 > 0 ? " + " + c2 + " " + ten(k2) : ""}`, () => lam({ viec: "nang", u: x.u }, { t: "nang", tr: man.tr })];
     });
     const cuaBan = Object.entries(dem).filter(([, n]) => n > 0).map(([k, n]) => `${ten(k)}: ${Y(n)}`).join("  ") || "chưa có nguyên liệu";
     if (!muc.length) { if (NPCD) NPCD.choose("msgsel", "InfoText", dau + "<br><br>Hành trang không có trang sức Vô Danh / Càn Khôn cần nâng (cấp 0-9).<br>Nguyên liệu: " + cuaBan, [["Quay lại", goc], ...ket]); return; }
@@ -1703,12 +1713,12 @@ function kimHoangVe(man, j, kq) {
         const can = l.loai === "gioichi" ? [co("chihoan", "vd", 10)[0], co("gioichi", "vd", 10)[0]] : (() => { const c = co(l.loai, "vd", 10); return [c[0], c[1]]; })();
         const du = can[0] && can[1];
         muc.push([`Chế tạo Càn Khôn ${l.ten}: ${l.loai === "gioichi" ? "Chỉ Hoàn c10 + Giới Chỉ c10" : "2 " + l.ten + " Vô Danh c10"} ${du ? "(đủ)" : "(chưa đủ)"}`,
-          () => du ? kimHoangLam({ viec: "chetao", dich: "ck", loai: l.loai, u1: can[0].u, u2: can[1].u }, { t: "che" }) : kimHoangMo({ t: "che" }, "Chưa đủ món Vô Danh cấp 10 để chế tạo")]);
+          () => du ? lam({ viec: "chetao", dich: "ck", loai: l.loai, u1: can[0].u, u2: can[1].u }, { t: "che" }) : kimHoangMo({ t: "che" }, "Chưa đủ món Vô Danh cấp 10 để chế tạo")]);
       }
       if (l.vs) {
         const c = co(l.loai, "ck", 10)[0];
         muc.push([`Chế tạo Vô Song ${l.ten}: Càn Khôn c10 + ${j.vs.lienHoa} ${ten(j.nl.ck[0])} + ${j.vs.nhatThach} ${ten(j.nl.ck[1])} + ${j.vs.banCo} Bàn Cổ Thạch ${c ? "" : "(chưa có Càn Khôn c10)"}`,
-          () => c ? kimHoangLam({ viec: "chetao", dich: "vs", loai: l.loai, u1: c.u }, { t: "che" }) : kimHoangMo({ t: "che" }, "Chưa có trang sức Càn Khôn cấp 10")]);
+          () => c ? lam({ viec: "chetao", dich: "vs", loai: l.loai, u1: c.u }, { t: "che" }) : kimHoangMo({ t: "che" }, "Chưa có trang sức Càn Khôn cấp 10")]);
       }
     }
     npcVangDs(dau + "<br><br>Chọn công thức chế tạo:", muc, man.tr || 0, (t) => mo({ t: "che", tr: t }), goc);
@@ -1719,7 +1729,7 @@ function kimHoangVe(man, j, kq) {
       const x = (j.hk || []).find((h) => h.u === man.u);
       if (!x) return mo({ t: "tach" });
       const n = x.thuong, o = [];
-      if (n > 0) o.push([`Rã lấy ${n} Mảnh Trang Bị Hoàng Kim`, () => kimHoangLam({ viec: "phantach", u: x.u, kieu: "manh" }, { t: "tach" })], [`Rã lấy ${nf(n)} Tiền Đồng`, () => kimHoangLam({ viec: "phantach", u: x.u, kieu: "tiendong" }, { t: "tach" })]);
+      if (n > 0) o.push([`Rã lấy ${n} Mảnh Trang Bị Hoàng Kim`, () => lam({ viec: "phantach", u: x.u, kieu: "manh" }, { t: "tach" })], [`Rã lấy ${nf(n)} Tiền Đồng`, () => lam({ viec: "phantach", u: x.u, kieu: "tiendong" }, { t: "tach" })]);
       o.push(["Quay lại", () => mo({ t: "tach" })], ...ket);
       if (NPCD) NPCD.choose("msgsel", "InfoText", `${Y(x.ten)}<br>` + (n > 0 ? `Rã món này sẽ MẤT món đó và nhận ${n} Mảnh hoặc ${n} Tiền Đồng.` : "Trang bị Kim Phong và Thiên Hoàng không thể phân tách!"), o);
       return;
@@ -2365,16 +2375,21 @@ function phMuaTick() {
 // ---------- Boss S�t thủ (anh 27/10 ��� may-chu/sat-thu.js, assets/data/sat-thu.json ��� cong-cu/dung-sat-thu.mjs) ----------
 // Nhiếp Th� Trần (Ba L��ng): nhận nhi��m vụ theo bậc cấp, chọn 1 trong 20 boss, hợp th�nh S�t thủ giản. C� nhi��m vụ th� v�o b�i của boss l� boss
 // ��ứng �� ch�� của n� (boss ri�ng từng người như qu�i b�i luyện công), t�n cam "BOSS S�t thủ - t�n"; hạ xong m�y chủ trả thư��ng (do.js loại 3).
-function satThu(b) {
+function satThu(b, operation) {
   if (!hero) return;
-  Net.satThu(hero.slot | 0, b).then(xuLySatThu).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=!Net.server&&operation?{...b,cid:operation.cid,npcToken:operation.token}:b;
+  Net.satThu(slot | 0, packet).then(j=>{if(current())xuLySatThu(j);}).catch((e) => { if(current()&&e.ma!=="het-phien")P.hud.msg(e.message); });
 }
 function xuLySatThu(j) {
+  const owner=hero,scene=world,slot=hero?.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
   applyServer(j);
   for (const t of j.tin || []) P.hud.msg(t);
   if (GW) GW.refresh(true);
   const ten = "Nhiếp Thí Trần";
-  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, ten), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => satThu({ viec, cap: x, id: x }) : null]));
+  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, ten), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => {if(current())satThu({viec,cap:x,id:x},j.npcOp);} : null]));
   if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, ten)), 0, null);
   if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds) satThu({ viec: j.giao.viec, u: ds }); });
   if (j.di) diPld(j.di);

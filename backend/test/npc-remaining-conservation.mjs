@@ -8,13 +8,22 @@ import {satThu} from '../src/api/satthu.js';
 import {coMon} from '../src/api/npchang.js';
 import {dat,kichO} from '../src/luoi.js';
 import V from '../src/do-vang.json';
+import {issueNpcOperation} from '../src/npc-operation.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'npc-remaining','fixture','fixture')");
-const env={DB},TS=V.trangSuc,complete=()=>({nv:1,cap:20,luc:777,xong:1,lucXong:778});
+const env={DB,SESSION_KEY:'isolated-npc-operation-fixture'},TS=V.trangSuc,complete=()=>({nv:1,cap:20,luc:777,xong:1,lucXong:778});
 const seed=(extra={})=>{const hero={name:'Original',lvl:25,exp:12,gold:100000,xu:50,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100},...extra};DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero));return hero;};
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const save=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
-const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'npc-remaining'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);
+const packet=async(handler,body)=>{
+  const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get();
+  const op=await issueNpcOperation(row,handler===satThu?'sat-thu':'kim-hoang',env.SESSION_KEY,read());
+  return {...body,cid:op.cid,npcToken:op.token};
+};
+const call=async(handler,body)=>{
+  const requestBody=body.npcToken?body:await packet(handler,body);
+  return chayCoThu({env,nd:{id:1,ten:'npc-remaining'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...requestBody})})},handler);
+};
 let uid=1000000,passed=0,failed=0;
 const add=(h,k,n=1,extra={})=>{const b={u:uid++,k,n,...extra};assert.ok(dat(h.bag,b));return b;};
 const fill=h=>{while(dat(h.bag,{u:uid++,k:'ms:9106',n:1,m:1})){};};
@@ -102,19 +111,17 @@ for(const viec of ['nang','phantach'])await test('Kim '+viec+' cannot consume ch
 await test('craft UID fractions and aliases cannot consume selected inputs',async()=>{
   const h=read(),one=add(h,'hk:'+idTS('chihoan','vd',10)),two=add(h,'hk:'+idTS('gioichi','vd',10));save(h);const body={viec:'chetao',dich:'ck',loai:'gioichi',u1:one.u,u2:two.u};await noWrite(npcKimHoang,{...body,u1:one.u+.5},400);await noWrite(npcKimHoang,{...body,u2:two.u+4294967296});
 });
-if(process.env.AUDIT_NPC_REPLAY==='1'){
   await test('lost upgrade response cannot upgrade the committed output again in a new request',async()=>{
     const h=read();dat(h.bag,{u:999998,k:TS.nl.vd[0],n:99});dat(h.bag,{u:999999,k:TS.nl.vd[1],n:99});dat(h.bag,{u:1000000,k:'hk:5443',n:1});save(h);
-    const body={viec:'nang',u:1000000};assert.equal((await call(npcKimHoang,body)).status,200);const committed=read();
-    await call(npcKimHoang,body);assert.deepEqual(read(),committed,'replayed upgrade changed the committed item or consumed more materials');
+    const body=await packet(npcKimHoang,{viec:'nang',u:1000000});assert.equal((await call(npcKimHoang,body)).status,200);const committed=read();
+    const replay=await(await call(npcKimHoang,body)).json();assert.equal(replay.npcAck.replayed,true);assert.deepEqual(read(),committed,'replayed upgrade changed the committed item or consumed more materials');
   });
   await test('lost task completion response cannot accept a new task on replay',async()=>{
-    const h=read();h.satThu=complete();save(h);assert.equal((await call(satThu,{viec:'nhan'})).status,200);const committed=read();
-    await call(satThu,{viec:'nhan'});assert.deepEqual(read(),committed,'replayed completion accepted a new task');
+    const h=read();h.satThu=complete();save(h);const body=await packet(satThu,{viec:'nhan'});assert.equal((await call(satThu,body)).status,200);const committed=read();
+    const replay=await(await call(satThu,body)).json();assert.equal(replay.npcAck.replayed,true);assert.deepEqual(read(),committed,'replayed completion accepted a new task');
   });
   await test('delayed cancel cannot cancel a subsequently accepted task',async()=>{
-    const h=read();h.satThu=complete();save(h);assert.equal((await call(satThu,{viec:'huy'})).status,200);assert.equal((await call(satThu,{viec:'nhan'})).status,200);const committed=read();
-    await call(satThu,{viec:'huy'});assert.deepEqual(read(),committed,'delayed cancellation removed the new task');
+    const h=read();h.satThu=complete();save(h);const body=await packet(satThu,{viec:'huy'});assert.equal((await call(satThu,body)).status,200);assert.equal((await call(satThu,{viec:'nhan'})).status,200);const committed=read();
+    const replay=await(await call(satThu,body)).json();assert.equal(replay.npcAck.replayed,true);assert.deepEqual(read(),committed,'delayed cancellation removed the new task');
   });
-}
 DB.raw.close();console.log(`${passed} remaining NPC checks passed; ${failed} failed`);process.exitCode=failed?1:0;

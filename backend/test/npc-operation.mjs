@@ -7,10 +7,12 @@ const body={o:0,viec:'nang',u:1000000};
 let passed=0;
 async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
 const quote=()=>issueNpcOperation(row,'kim-hoang',secret);
-await test('signed quote binds raw CID, version and NPC family',async()=>{
+await test('signed quote binds raw CID, selected state and NPC family',async()=>{
   const op=await quote(),packet={...body,cid:op.cid,npcToken:op.token};
   assert.equal((await checkNpcOperation({},row,'kim-hoang',packet,secret)).replay,false);
-  for(const [other,kind,key] of [[{...row,id:13},'kim-hoang',secret],[{...row,ver:8},'kim-hoang',secret],[row,'sat-thu',secret],[row,'kim-hoang','wrong-secret']])await assert.rejects(checkNpcOperation({},other,kind,packet,key));
+  for(const [other,kind,key] of [[{...row,id:13},'kim-hoang',secret],[row,'sat-thu',secret],[row,'kim-hoang','wrong-secret']])await assert.rejects(checkNpcOperation({},other,kind,packet,key));
+  assert.equal((await checkNpcOperation({viTri:{z:78,x:222},srv:{hp:10}},{...row,ver:99},'kim-hoang',packet,secret)).replay,false);
+  await assert.rejects(checkNpcOperation({bag:[{u:1,k:'hk:5443',n:1}]},row,'kim-hoang',packet,secret));
   await assert.rejects(checkNpcOperation({},row,'kim-hoang',{...packet,npcToken:packet.npcToken+'x'},secret));
 });
 await test('committed replay returns receipt and current canonical hero',async()=>{
@@ -24,8 +26,8 @@ await test('committed replay returns receipt and current canonical hero',async()
 await test('receipt retirement never reopens an old signed operation',async()=>{
   const hero={},first=await quote(),packet={...body,cid:first.cid,npcToken:first.token};
   for(let i=0;i<10;i++){
-    const current={id:row.id,ver:row.ver+i},op=await issueNpcOperation(current,'kim-hoang',secret),request={...body,cid:op.cid,npcToken:op.token};
     if(i===0){const check=await checkNpcOperation(hero,row,'kim-hoang',packet,secret);commitNpcOperation(hero,row,check,{ok:true});}
+    const current={id:row.id,ver:row.ver+i},op=await issueNpcOperation(current,'kim-hoang',secret,hero),request={...body,cid:op.cid,npcToken:op.token};
     const check=await checkNpcOperation(hero,current,'kim-hoang',request,secret);commitNpcOperation(hero,current,check,{ok:true});
   }
   assert.equal(hero.srv.npcOps.entries.length,8);

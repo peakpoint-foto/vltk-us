@@ -1,0 +1,122 @@
+"""Local Chromium and production Net/Worker: committed lost ACK and reload."""
+from urllib.request import urlopen
+import socket
+import subprocess
+import sys
+import time
+from playwright.sync_api import sync_playwright
+
+URL = 'http://127.0.0.1:8797/npc-fixture.html'
+
+def lost_response(route):
+    response = route.fetch()
+    assert response.status == 200, response.text()
+    assert response.json()['npcAck']['replayed'] is False
+    route.abort('failed')
+
+with sync_playwright() as playwright:
+    browser = None
+    try:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        errors = []
+        replay_requests = []
+        replay_acks = []
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu')) else None)
+        def capture_ack(response):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu')):
+                ack = response.json().get('npcAck')
+                if ack:
+                    replay_acks.append(ack)
+        page.on('response', capture_ack)
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(URL, wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        page.evaluate("audit.Net.login('npcbrowser','fixture-password-123')")
+        page.evaluate("async()=>{const j=await audit.Net.npcKimHoang(0,{viec:'ds'});audit.operation={viec:'nang',u:1000000,cid:j.npcOp.cid,npcToken:j.npcOp.token};}")
+        page.route('**/api/npc-kim-hoang', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcKimHoang(0,audit.operation);}catch(e){return e.net;}}") is True
+        saved_operation = page.evaluate('audit.operation')
+        before = page.evaluate('audit.db()')
+        assert any(item['k'] == 'hk:5444' for item in before['bag'])
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcKimHoang(0,{viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **saved_operation}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == before
+        assert page.evaluate('audit.db()') == before
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        print('PASS Chromium lost upgrade ACK then reload replays exact saved intent once')
+
+        page.evaluate("async()=>{const j=await audit.Net.npcKimHoang(0,{viec:'ds'});audit.operation={viec:'nang',u:j.trangSuc[0].u,cid:j.npcOp.cid,npcToken:j.npcOp.token};}")
+        page.route('**/api/npc-kim-hoang', lambda route: route.abort('failed'), times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcKimHoang(0,audit.operation);}catch(e){return e.net;}}") is True
+        assert page.evaluate('audit.db()') == before
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        recovered = page.evaluate("audit.Net.npcKimHoang(0,{viec:'ds'})")['nv']
+        assert any(item['k'] == 'hk:5445' for item in recovered['bag'])
+        assert page.evaluate('audit.db()') == recovered
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        print('PASS Chromium reload preserves an intent that failed before reaching the Worker')
+
+        page.evaluate("async()=>{const j=await audit.Net.satThu(0,{viec:'mo'});audit.claim={viec:'nhan',cid:j.npcOp.cid,npcToken:j.npcOp.token};}")
+        page.route('**/api/sat-thu', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.satThu(0,audit.claim);}catch(e){return e.net;}}") is True
+        saved_claim = page.evaluate('audit.claim')
+        pending_claim = page.evaluate("Object.entries(sessionStorage).filter(([k])=>k.startsWith('vltk:npc-operation:')).map(([,v])=>JSON.parse(v))")
+        assert len(pending_claim) == 1
+        assert pending_claim[0]['body'] == saved_claim
+        completed = page.evaluate('audit.db()')
+        assert 'satThu' not in completed
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.satThu(0,{viec:'mo'})")
+        assert replay_requests[0] == {'o': 0, **saved_claim}
+        assert replay_acks[0]['replayed'] is True
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert menu['nv'] == completed
+        assert page.evaluate('audit.db()') == completed
+        assert completed['cotCo']['diem'] == 2
+        assert not errors, errors
+        print('PASS Chromium lost task reward ACK then reload preserves task completion and reward')
+    finally:
+        try:
+            if browser is not None:
+                browser.close()
+        finally:
+            with urlopen('http://127.0.0.1:8797/src/npc-fixture-stop.js', timeout=10) as response:
+                assert response.status == 200
+            deadline = time.monotonic() + 10
+            while True:
+                if sys.platform == "win32":
+                    # Windows can time out a closed localhost port. Query its
+                    # listener table without starting a CIM/PowerShell service.
+                    result = subprocess.run(
+                        ["netstat", "-ano", "-p", "tcp"],
+                        capture_output=True, timeout=5,
+                        creationflags=subprocess.CREATE_NO_WINDOW,
+                    )
+                    rows = [line.split() for line in result.stdout.decode(errors="replace").splitlines()]
+                    tcp = [row for row in rows if len(row) >= 5 and row[0].upper() == "TCP"]
+                    if result.returncode != 0 or not tcp or not any(row[3] == "LISTENING" for row in tcp):
+                        raise RuntimeError("Cannot verify NPC fixture listener shutdown")
+                    if not any(row[1].rsplit(":", 1)[-1] == "8797" and row[3] == "LISTENING" for row in tcp):
+                        break
+                else:
+                    try:
+                        with socket.create_connection(("127.0.0.1", 8797), timeout=1):
+                            pass
+                    except ConnectionRefusedError:
+                        break
+                    except TimeoutError:
+                        pass  # Indeterminate; retry until a definite result.
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("NPC fixture still owns port8797 after shutdown")
+                time.sleep(0.1)

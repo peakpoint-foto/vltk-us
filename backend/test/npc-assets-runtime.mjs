@@ -1,7 +1,9 @@
 // Full production Worker, HTTP auth and local workerd/D1. No production services.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {resolve,join} from 'node:path';
+import {resolve,join,dirname,basename} from 'node:path';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
@@ -13,7 +15,9 @@ const require=createRequire(join(resolve(modules),'_npc_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:'11'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+const temp=await mkdtemp(join(tmpdir(),'vltk-npc-replay-'));
+const start=()=>new Miniflare(convertV4MiniflareOptions({resourcePersistencePath:temp,workers:[{name:'npc-assets-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-npc-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-npc-fixture-secret',SKN_THANG_TEST:'11'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+let mf=start();
 let passed=0;
 const base=()=>({name:'NPCRuntime',lvl:200,exp:0,gold:3_000_000_000,xu:100000,vinhDu:100000,tinSu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}});
 let uid=1_000_000;
@@ -26,13 +30,20 @@ const valid=h=>{
 };
 const passedCase=name=>{passed++;console.log('PASS '+name);};
 try{
-  const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
+  let db=await mf.getD1Database('DB');const schema=new DatabaseSync(':memory:');
   try{
     for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,path),'utf8'));
     for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();
   }finally{schema.close();}
   let cookie='';
-  const call=async(path,body)=>{const r=await mf.dispatchFetch('https://npc-assets-audit.test'+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({o:0,...body})});return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};};
+  const call=async(path,body)=>{
+    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu'].includes(path)){
+      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',npcToken:'read-only'});
+      assert.equal(menu.status,200,JSON.stringify(menu));
+      body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
+    }
+    const r=await mf.dispatchFetch('https://npc-assets-audit.test'+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({o:0,...body})});return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};
+  };
   const actions=[
     ['/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hlc',n:1}],
     ['/api/npc-cong-trang',{npc:'tin-su',viec:'mua',id:'nhatthach',n:1}],
@@ -83,5 +94,13 @@ try{
   // Check economic conservation without pretending that contract is replay-safe.
   assert.ok(submissions.every(r=>[200,409].includes(r.status)));const completed=submissions.filter(r=>r.status===200&&!r.j.nv.satThu);assert.equal(completed.length,1);hero=await read();assert.equal(hero.cotCo.diem,2);assert.deepEqual(hero.bag,completed[0].j.nv.bag);assert.ok(hero.bag.length>0);if(hero.satThu)assert.equal(hero.satThu.xong,undefined);valid(hero);passedCase('HTTP Sat Thu requests grant one reward and activity; legacy sequential next-task behavior remains explicit');
   hero=base();hero.lvl=25;await write(hero);const accepted=await call('/api/sat-thu',{viec:'nhan'});assert.equal(accepted.status,200);hero=await read();assert.ok(hero.satThu.nv);assert.equal(hero.satThu.xong,undefined);assert.equal(hero.bag.length,0);assert.equal((await call('/api/sat-thu',{viec:'huy'})).status,200);assert.equal((await read()).satThu,undefined);passedCase('authenticated task acceptance and cancellation remain playable without economic grants');
+  hero=base();add(hero,'hk:5443');const replayUID=hero.bag[0].u;add(hero,V.trangSuc.nl.vd[0],99);add(hero,V.trangSuc.nl.vd[1],99);await write(hero);
+  const menu=await call('/api/npc-kim-hoang',{viec:'ds',npcToken:'read-only'}),operation={viec:'nang',u:replayUID,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
+  const committed=await call('/api/npc-kim-hoang',operation);assert.equal(committed.status,200,JSON.stringify(committed));const saved=await read();assert.equal(committed.j.npcAck.replayed,false);
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const replay=await call('/api/npc-kim-hoang',operation);assert.equal(replay.status,200,JSON.stringify(replay));assert.equal(replay.j.npcAck.id,committed.j.npcAck.id);assert.equal(replay.j.npcAck.replayed,true);assert.deepEqual(await read(),saved);assert.deepEqual(replay.j.nv,saved);passedCase('lost upgrade ACK replays from durable receipt after real workerd restart without a second debit');
+  assert.equal((await call('/api/npc-kim-hoang',{...operation,viec:'phantach',kieu:'manh'})).status,409);assert.deepEqual(await read(),saved);passedCase('consumed menu identity cannot authorize a different operation after restart');
+  hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);
+  const satMenu=await call('/api/sat-thu',{viec:'mo',npcToken:'read-only'}),claim={viec:'nhan',cid:satMenu.j.npcOp.cid,npcToken:satMenu.j.npcOp.token};
+  assert.equal((await call('/api/sat-thu',claim)).status,200);const claimed=await read();const satReplay=await call('/api/sat-thu',claim);assert.equal(satReplay.status,200);assert.equal(satReplay.j.npcAck.replayed,true);assert.deepEqual(await read(),claimed);passedCase('HTTP completion replay returns committed acknowledgement without accepting a new task');
   console.log(`${passed} NPC workerd/D1 checks passed`);
-}finally{await mf.dispose();}
+}finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

@@ -1,0 +1,5 @@
+PASS signed quote binds raw CID, selected state and NPC family
+PASS committed replay returns receipt and current canonical hero
+PASS receipt retirement never reopens an old signed operation
+PASS missing identity, malformed receipts and replacement CID fail closed
+4 NPC operation checks passed

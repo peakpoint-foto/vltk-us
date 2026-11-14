@@ -1,0 +1,10 @@
+PASS kimHoangLam ignores response after hero changes
+PASS kimHoangLam ignores response after world changes
+PASS kimHoangLam ignores response after slot changes
+PASS satThu ignores response after hero changes
+PASS satThu ignores response after world changes
+PASS satThu ignores response after slot changes
+PASS old upgrade menu cannot dispatch for replacement character
+PASS old task menu cannot dispatch for replacement character
+PASS live menu callback preserves its issued operation identity
+9 NPC client ownership checks passed

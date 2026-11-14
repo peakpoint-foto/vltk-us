@@ -1,3 +1,4 @@
+import {npcRequest} from './npc-request.js';
 ﻿// Nói chuyện với máy chủ chung (chay-game.js + may-chu/api.js): đăng nhập, 3 ô nhân vật, lưu nhân vật, số người trực tuyến.
 //   await Net.check()            -> đã đăng nhập (cookie phiên còn) hay chưa
 //   await Net.login(tên, mk) / Net.logout()
@@ -100,7 +101,7 @@ export const Net = {
   // G0: Phân Thân đã gỡ khỏi client (không còn phương thức phanThan). // Phân Thân (may-chu/phan-than.js — anh 05/11): { viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg?, tui?, nv? }
   phucDuyen(o, b) { return this.call("POST", "phuc-duyen", { o, ...b }); }, // phúc duyên (may-chu/phuc-duyen.js): { viec: "mo" | "nhan" | "xem" | "about" | "shop" }
   pld(o, b) { return this.call("POST", "pld", { o, ...b }); }, // Phong Lăng Độ (may-chu/phong-lang-do.js): { viec, bo?, ben?, u? }
-  satThu(o, b) { return this.call("POST", "sat-thu", { o, ...b }); }, // Boss Sát thủ — Nhiếp Thí Trần (may-chu/sat-thu.js): { viec, cap?, id?, u? }
+  satThu(o, b) { return npcRequest(this,"sat-thu",o,b); }, // Boss Sát thủ — Nhiếp Thí Trần (may-chu/sat-thu.js): { viec, cap?, id?, u? }
   ruongTb(o, id) { return this.call("POST", "ruong-tb", { o, id }); }, // mở Rương Thần Bí (may-chu/ruong-tb.js)
   minhChu(o, b) { return this.call("POST", "minh-chu", { o, ...b }); }, // nhiệm vụ Võ Lâm Minh Chủ (may-chu/minh-chu.js): { viec, ai?, cay? }
   tuLam(o, b) { return this.call("POST", "tu-lam", { o, ...b }); },
@@ -169,7 +170,7 @@ export const Net = {
   bang(o, b) { return this.call("POST", "bang", { o, ...(b || {}) }); },   // cụm 3: bang hội người chơi
   congThanh(o, b) { return this.call("POST", "cong-thanh", { o, ...(b || {}) }); },   // cụm 3: Công Thành Quan
   npcCongTrang(o, b) { return this.call("POST", "npc-cong-trang", { o, ...(b || {}) }); },   // cụm 3: Công Trạng Quan + Cột Cờ
-  npcKimHoang(o, b) { return this.call("POST", "npc-kim-hoang", { o, ...(b || {}) }); },   // cụm 2: Thợ Kim Hoàng + phân tách
+  npcKimHoang(o, b) { return npcRequest(this,"npc-kim-hoang",o,b); },   // cụm 2: Thợ Kim Hoàng + phân tách
   npcTayLuyen(o, b) { return this.call("POST", "npc-tay-luyen", { o, ...(b || {}) }); },   // cụm 2: tẩy luyện đồ xanh
   npcHuyenTinh(o, b) { return this.call("POST", "npc-huyen-tinh", { o, ...(b || {}) }); },   // cụm 2: ghép Huyền Tinh
   npcVang(o, b) { return this.call("POST", "npc-vang", { o, ...(b || {}) }); },   // cụm 1: trang bị vàng 3 bậc   // M3: hàng 4 NPC Tương Dương

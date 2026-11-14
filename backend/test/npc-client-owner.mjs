@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8');
+function extract(name){
+  const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
+  assert.ok(start>=0&&end>start,name);return source.slice(start,end);
+}
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu'].map(extract).join('\n');
+let passed=0;
+async function test(name,action){await action();passed++;console.log('PASS '+name);}
+function fixture(){
+  const calls=[],applied=[],messages=[];let resolve,reject,options,items;
+  const context=vm.createContext({hero:{name:'A',slot:0},world:{id:1},GW:null,
+    Net:{server:false,npcKimHoang:(slot,body)=>{calls.push({slot,body});return new Promise((a,b)=>{resolve=a;reject=b;});},satThu:(slot,body)=>{calls.push({slot,body});return new Promise((a,b)=>{resolve=a;reject=b;});}},
+    applyServer:reply=>applied.push(reply),P:{hud:{msg:text=>messages.push(text)}},
+    ItemDB:{item:()=>null},NPCD:{choose:(...args)=>{options=args.at(-1);},talk:()=>{}},richText:text=>text,
+    npcVangDs:(_heading,rows)=>{items=rows;},diPld:()=>{},
+  });
+  vm.runInContext(functions,context);
+  return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
+}
+for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
+  const f=fixture();
+  if(method==='kimHoangLam')f.context.kimHoangLam({viec:'nang',u:1},{},{cid:12,token:'quote-A'});
+  else f.context.satThu({viec:'nhan'},{cid:12,token:'quote-A'});
+  assert.equal(f.calls[0].body.npcToken,'quote-A');
+  if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};
+  f.resolve({nv:{name:'A',bag:[]}});await new Promise(setImmediate);
+  assert.equal(f.applied.length,0);assert.equal(f.messages.length,0);assert.equal(f.calls.length,1);
+});
+await test('old upgrade menu cannot dispatch for replacement character',()=>{
+  const f=fixture(),menu={npcOp:{cid:12,token:'menu-A'},trangSuc:[{u:1,loai:'chihoan',bac:'vd',cap:0,ten:'Ring'}],buoc:[[1,0]],nl:{vd:['ms:9106','ms:9108']},dem:{}};
+  f.context.kimHoangVe({t:'nang'},menu);const callback=f.items()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);
+});
+await test('old task menu cannot dispatch for replacement character',()=>{
+  const f=fixture();f.context.xuLySatThu({npcOp:{cid:12,token:'menu-A'},say:{text:'task',opts:[['Claim','nhan']]}});const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);
+});
+await test('live menu callback preserves its issued operation identity',()=>{
+  const f=fixture();f.context.xuLySatThu({npcOp:{cid:12,token:'menu-A'},say:{text:'task',opts:[['Claim','nhan']]}});f.options()[0][1]();assert.equal(f.calls[0].body.cid,12);assert.equal(f.calls[0].body.npcToken,'menu-A');
+});
+console.log(`${passed} NPC client ownership checks passed`);

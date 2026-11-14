@@ -13,6 +13,8 @@ import { itemData } from "../item-data.js";
 import { coMon, truMon } from "./npchang.js";
 import { capMonVang } from "./npcvang.js";
 import V from "../do-vang.json";
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
+import {XungDot} from '../nguyentu.js';
 
 const TS = V.trangSuc, BAN_DO = 78;
 const tenMon = (k) => (V.items[k] && V.items[k].n) || (V.vat[k] && V.vat[k].n) || String(k);
@@ -37,6 +39,9 @@ export function thuongPhanTach(ten, id) {
 }
 
 export async function npcKimHoang(c) {
+  try{return await handleKimHoang(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message,'npc-operation');throw error;}
+}
+async function handleKimHoang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
   const slot = Number(body.o ?? 0);
@@ -51,8 +56,21 @@ export async function npcKimHoang(c) {
   if (z !== BAN_DO) return loi(409, `Phải tới Tương Dương (bản đồ ${BAN_DO}) mới giao dịch được`, "sai-ban-do");
 
   const viec = String(body.viec || "ds");
+  let operation;
+  if(viec!=='ds'){
+    operation=await checkNpcOperation(hero,row,'kim-hoang',body,env.SESSION_KEY);
+    if(operation.replay){
+      const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+      if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+      if(current.ver!==row.ver)throw new XungDot();
+      return json(operation.response);
+    }
+  }
   const bag = () => hero.bag || (hero.bag = []);
-  const tra = (msg, extra = {}) => json({ ok: true, msg, nv: { bag: hero.bag, xu: hero.xu }, ...extra });
+  const tra = async (msg, extra = {}) => {
+    const response=commitNpcOperation(hero,row,operation,{ok:true,msg,nv:hero,...extra});
+    await luu();return json(response);
+  };
   const bak = JSON.stringify(hero.bag || []), bakXu = hero.xu;
   const hoan = () => { hero.bag = JSON.parse(bak); hero.xu = bakXu; };
   const trangSucTrongTui = () => bag().filter((b) => b && thongTinTS(idCua(b.k))).map((b) => ({ u: b.u, id: idCua(b.k), ten: tenMon(b.k), ...thongTinTS(idCua(b.k)) }));
@@ -69,6 +87,8 @@ export async function npcKimHoang(c) {
     const dem = {};
     for (const k of [...TS.nl.vd, ...TS.nl.ck, V.vat_k.banCo]) dem[k] = coMon(hero, k);
     return json({
+      npcOp: await issueNpcOperation(row,'kim-hoang',env.SESSION_KEY,hero),
+      nv: hero,
       ten: "Thợ Kim Hoàng", dem, ten_nl: Object.fromEntries(Object.keys(dem).map((k) => [k, tenMon(k)])),
       trangSuc: trangSucTrongTui(), buoc: TS.buoc, nl: TS.nl, vs: TS.vs, loai: TS.loai,
       hk: bag().filter((b) => b && idCua(b.k) && V.items[b.k]).map((b) => ({ u: b.u, id: idCua(b.k), ten: tenMon(b.k), thuong: thuongPhanTach(tenMon(b.k), idCua(b.k)) })),
@@ -91,7 +111,6 @@ export async function npcKimHoang(c) {
     bag().splice(bag().indexOf(b), 1);
     truMon(hero, k1, a); if (c2 > 0) truMon(hero, k2, c2);
     if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-    await luu();
     return tra(`Nâng cấp thành công ${tenMon("hk:" + dich)}!`, { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
   }
 
@@ -112,7 +131,6 @@ export async function npcKimHoang(c) {
       bag().splice(bag().indexOf(m1), 1); bag().splice(bag().indexOf(m2), 1);
       const id = idTS(loaiK, "ck", 0);
       if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-      await luu();
       return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     const m1 = lay(body.u1);
@@ -126,7 +144,6 @@ export async function npcKimHoang(c) {
     truMon(hero, lh, vs.lienHoa); truMon(hero, nt, vs.nhatThach); truMon(hero, bc, vs.banCo);
     const id = idTS(loaiK, "vs", 0);
     if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-    await luu();
     return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
   }
 
@@ -145,7 +162,6 @@ export async function npcKimHoang(c) {
     if (kieu === "manh") {
       if (!nhanMon(hero, {k: TS.phanTach.manh, n})) { hoan(); return loi(409, "Hành trang không đủ chỗ cho toàn bộ mảnh", "het-o"); }
     } else hero.xu = Math.max(0, Number(hero.xu) || 0) + n;
-    await luu();
     const ten = kieu === "manh" ? `${n} ${tenMon(TS.phanTach.manh)}` : `${nf(n)} Tiền Đồng`;
     return tra(`Rã thành công! Nhận được ${ten}.`, { nhan: kieu === "manh" ? { k: TS.phanTach.manh, ten: tenMon(TS.phanTach.manh), n } : { xu: n } });
   }

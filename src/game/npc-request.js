@@ -1,0 +1,56 @@
+// Keep the exact selected operation until the server acknowledges its commit.
+const queues=new WeakMap();
+function pendingError(){return new Error('Không lưu được giao dịch NPC đang chờ — hãy kiểm tra bộ nhớ trình duyệt');}
+export function npcRequest(net,kind,slot,body={}){
+  if(net.server)return net.call('POST',kind,{o:slot,...body});
+  const action=body.viec||(kind==='sat-thu'?'mo':'ds');
+  const mutation=kind==='sat-thu'?['nhan','huy'].includes(action):['nang','chetao','phantach'].includes(action);
+  const menu=kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
+  if(!mutation&&!menu)return net.call('POST',kind,{o:slot,...body});
+  const owner=net.me?.ten;
+  const session=net.me;
+  const isCurrent=()=>net.me===session&&net.me?.ten===owner;
+  const assertCurrent=()=>{if(!isCurrent())throw new Error('Phiên đăng nhập đã thay đổi — giao dịch đang chờ được giữ lại');};
+  if(typeof owner!=='string'||!owner.length)return Promise.reject(new Error('Hãy đăng nhập lại trước khi giao dịch NPC'));
+  const storageKey='vltk:npc-operation:1:'+encodeURIComponent(owner)+':'+slot+':'+kind;
+  let queue=queues.get(net);if(!queue){queue=new Map();queues.set(net,queue);}
+  const work=(queue.get(storageKey)||Promise.resolve()).catch(()=>{}).then(async()=>{
+    assertCurrent();
+    const storage=globalThis.sessionStorage;
+    if(!storage)throw pendingError();
+    let pending;
+    try{const saved=storage.getItem(storageKey);pending=saved?JSON.parse(saved):null;}catch{throw pendingError();}
+    if(pending&&(pending.v!==1||pending.kind!==kind||pending.slot!==slot||!pending.body||typeof pending.body.npcToken!=='string'||!Number.isSafeInteger(pending.body.cid)))throw pendingError();
+    const send=async operation=>{
+      assertCurrent();
+      let identity;
+      try{
+        const encoded=operation.body.npcToken.split('.')[0].replaceAll('-','+').replaceAll('_','/');
+        identity=JSON.parse(atob(encoded));
+      }catch{throw pendingError();}
+      if(identity.cid!==operation.body.cid||identity.kind!==(kind==='sat-thu'?'sat-thu':'kim-hoang')||typeof identity.id!=='string')throw pendingError();
+      let reply;
+      try{reply=await net.call('POST',kind,{o:slot,...operation.body});assertCurrent();}
+      catch(error){
+        assertCurrent();
+        if([400,409].includes(error.status))try{storage.removeItem(storageKey);}catch{}
+        throw error;
+      }
+      if(reply?.npcAck?.v!==1||reply.npcAck.cid!==operation.body.cid||reply.npcAck.id!==identity.id)throw new Error('Chưa nhận được xác nhận giao dịch NPC');
+      try{storage.removeItem(storageKey);}catch{net.onWarn?.('Giao dịch đã lưu, trình duyệt sẽ đối soát lại khi mở NPC');}
+      return reply;
+    };
+    if(pending){
+      const reply=await send(pending);
+      if(mutation&&JSON.stringify(pending.body)===JSON.stringify(body))return reply;
+    }
+    if(!mutation){assertCurrent();const reply=await net.call('POST',kind,{o:slot,...body});assertCurrent();return reply;}
+    if(!Number.isSafeInteger(body.cid)||body.cid<1||typeof body.npcToken!=='string')throw new Error('Hãy mở lại menu NPC trước khi giao dịch');
+    const operation={v:1,kind,slot,body:JSON.parse(JSON.stringify(body))};
+    try{storage.setItem(storageKey,JSON.stringify(operation));}catch{throw pendingError();}
+    return send(operation);
+  });
+  queue.set(storageKey,work);
+  const cleanup=()=>{if(queue.get(storageKey)===work)queue.delete(storageKey);};
+  work.then(cleanup,cleanup);return work;
+}

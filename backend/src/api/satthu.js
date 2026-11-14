@@ -12,10 +12,15 @@ import { roiTrangBiTuBang } from "../trangbi.js";
 import { BAC, ROI, bossCua, bacCua } from "../satthu-luat.js";
 import TRANG from "../sat-thu-trang.json";
 import { congNangDong } from "./npccongtrang.js";   // cụm 3: Năng Động (+2 / Sát Thủ — chaoco.lua)
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
+import {XungDot} from '../nguyentu.js';
 
 const tenBac = (cap) => `bậc ${cap}`;
 
 export async function satThu(c) {
+  try{return await handleSatThu(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message,'npc-operation');throw error;}
+}
+async function handleSatThu(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
   const slot = Number(body.o ?? 0);
@@ -31,11 +36,23 @@ export async function satThu(c) {
   const st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
   const task = st && Number(st.nv) ? bossCua(st.nv) : null;
   const viec = body.viec || "mo";
+  let operation;
   if (viec === "nhan" || viec === "huy") {
+    operation=await checkNpcOperation(hero,row,'sat-thu',body,env.SESSION_KEY);
+    if(operation.replay){
+      const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+      if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+      if(current.ver!==row.ver)throw new XungDot();
+      return json(operation.response);
+    }
     const key = `sat-thu:${nd.id}:${slot}`, intent = JSON.stringify(st), memo = c.requestMemo;
     if (memo?.has(key) && memo.get(key) !== intent) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
     memo?.set(key, intent);
   }
+  const complete=async response=>{
+    const committed=commitNpcOperation(hero,row,operation,response);
+    await luu();return json(committed);
+  };
 
   // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
   // settings/droprate/boss/bosstask_lev*.ini — chọn món cùng loại gần cấp boss như roiTrangBi)
@@ -62,9 +79,11 @@ export async function satThu(c) {
   };
 
   if (viec === "mo" || viec === "xem") {
+    const npcOp=await issueNpcOperation(row,'sat-thu',env.SESSION_KEY,hero);
     if (task) {
       const xong = !!st.xong;
       return json({
+        npcOp,
         say: {
           text: `Nhiệm vụ ${tenBac(task.cap)}: hạ <color=yellow>${task.ten}<color> ở bãi ${task.bai}.`,
           opts: [
@@ -83,6 +102,7 @@ export async function satThu(c) {
     }
     const bac = bacCua(lvl);
     return json({
+      npcOp,
       say: {
         text: "Ta là Nhiếp Thí Trần. Ngươi muốn nhận nhiệm vụ săn boss sát thủ?",
         opts: [
@@ -113,8 +133,7 @@ export async function satThu(c) {
   if (viec === "huy") {
     if (!st) return loi(409, "Đang không có nhiệm vụ sát thủ");
     delete hero.satThu;
-    await luu();
-    return json({ talk: ["Đã bỏ nhiệm vụ sát thủ."], tin: ["Sát thủ: đã bỏ nhiệm vụ"], nv: hero });
+    return complete({ talk: ["Đã bỏ nhiệm vụ sát thủ."], tin: ["Sát thủ: đã bỏ nhiệm vụ"], nv: hero });
   }
 
   if (viec !== "nhan") return loi(400, "việc chưa hỗ trợ: " + viec);
@@ -127,8 +146,7 @@ export async function satThu(c) {
     const cap = st.cap;
     delete hero.satThu;
     congNangDong(hero, 2);
-    await luu();
-    return json({
+    return complete({
       talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (mon.length ? ` Nhận: ${mon.join(", ")}.` : " Lần này không rơi món nào.")],
       tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (mon.length ? ` (+${mon.length} món)` : "")],
       nv: hero,
@@ -142,10 +160,9 @@ export async function satThu(c) {
   if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
   const b = ds[Math.floor(Math.random() * ds.length)];
   hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
-  await luu();
   // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
   const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};
-  return json({
+  return complete({
     talk: [
       `Nhiệm vụ ${tenBac(bac.cap)}: hạ ${b.ten} ở bãi ${b.bai}.`,
       `Toạ độ: ${b.x}, ${b.y}. Đi tới đó rồi giết nó.`,

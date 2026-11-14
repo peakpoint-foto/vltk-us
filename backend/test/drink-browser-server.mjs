@@ -14,6 +14,7 @@ const files=new Map([
   ['/drink-fixture.html',[new URL('./drink-browser.html',import.meta.url),'text/html']],
   ['/src/drink-fixture.js',[new URL('./drink-browser-client.js',import.meta.url),'text/javascript']],
   ['/src/game/net.js',[join(root,'src/game/net.js'),'text/javascript']],
+  ['/src/game/npc-request.js',[join(root,'src/game/npc-request.js'),'text/javascript']],
   ['/src/game/drink-queue.js',[join(root,'src/game/drink-queue.js'),'text/javascript']],
 ]);
 let mf;
