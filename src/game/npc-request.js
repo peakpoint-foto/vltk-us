@@ -7,8 +7,8 @@ export function npcRequest(net,kind,slot,body={}){
     return net.call('POST',kind,{o:slot,...body});
   }
   const action=body.viec||(kind==='sat-thu'?'mo':'ds');
-  const mutation=kind==='cho'?['dinhGia','mua','thuHoi'].includes(action):kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):kind==='npc-cong-trang'?(body.npc==='cot-co'?['bat-dau','tra-loi','bo-do','nhan-moc']:['mua','doi-vat','ban-co']).includes(action):['nang','chetao','phantach'].includes(action);
-  const menu=kind==='cho'?['ds','toi','xem'].includes(action):kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
+  const mutation=kind==='da-tau'?['nhan','tra','xong','huy'].includes(action):kind==='cho'?['dinhGia','mua','thuHoi'].includes(action):kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):kind==='npc-cong-trang'?(body.npc==='cot-co'?['bat-dau','tra-loi','bo-do','nhan-moc']:['mua','doi-vat','ban-co']).includes(action):['nang','chetao','phantach'].includes(action);
+  const menu=kind==='da-tau'?['mo','ds'].includes(action):kind==='cho'?['ds','toi','xem'].includes(action):kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
   if(!mutation&&!menu)return net.call('POST',kind,{o:slot,...body});
   const owner=net.me?.ten;
   const session=net.me;
@@ -31,7 +31,7 @@ export function npcRequest(net,kind,slot,body={}){
         const encoded=operation.body.npcToken.split('.')[0].replaceAll('-','+').replaceAll('_','/');
         identity=JSON.parse(atob(encoded));
       }catch{throw pendingError();}
-      const family=kind==='cho'?'market':kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':kind==='npc-cong-trang'?'cong-trang:'+operation.body.npc:'kim-hoang';
+      const family=kind==='da-tau'?'da-tau':kind==='cho'?'market':kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':kind==='npc-cong-trang'?'cong-trang:'+operation.body.npc:'kim-hoang';
       if(identity.cid!==operation.body.cid||identity.kind!==family||typeof identity.id!=='string')throw pendingError();
       let reply;
       try{reply=await net.call('POST',kind,{o:slot,...operation.body});assertCurrent();}

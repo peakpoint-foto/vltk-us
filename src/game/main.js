@@ -2756,19 +2756,25 @@ function vaTickDoi(w, D) {
 }
 // Máy chủ trả: say { text, opts: [[nh�n, vi��c, tham s��]] } (khung Say của client) | talk [c�u] (khung Talk, xong quay lại hỏi chuy��n) | giao
 // { tieuDe, loi } (khung Giao vật phẩm ��� ��ặt m�n r��i X�c nhận) | thuong { text, ds } (khung chọn phần thư��ng); tin = c�u b�o khung tin
-function daTau(b) {
-  if (!hero) return;
-  Net.daTau(hero.slot | 0, b).then(xuLyDaTau).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+function daTau(b, operation, guard) {
+  if (!hero || (guard && !guard())) return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=guard||(()=>hero===owner&&world===scene&&hero.slot===slot);
+  const packet=!Net.server&&operation?{...b,cid:operation.cid,npcToken:operation.token}:b;
+  return Net.daTau(slot|0,packet).then(j=>{if(current())return xuLyDaTau(j,current);}).catch(e=>{if(current()&&e.ma!=="het-phien")P.hud.msg(e.message);});
 }
-// phản h��i D� Tẩu (NPC hoặc c�ng cụ thử) -> khung client
-function xuLyDaTau(j) {
+function xuLyDaTau(j, guard) {
+  if (!hero || (guard && !guard())) return j;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=guard||(()=>hero===owner&&world===scene&&hero.slot===slot);
+  const send=b=>{if(current())return daTau(b,j.npcOp,current);};
   applyServer(j);
   for (const t of j.tin || []) P.hud.msg(t.replace(/<color=?\w*>/g, ""));
   if (GW) GW.refresh(true);
-  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => daTau({ viec, ...(viec === "huy" ? { cach: x } : {}) }) : null]));
-  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Dã Tẩu")), 0, () => daTau({ viec: "mo" }));
-  if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds) daTau({ viec: "xong", u: ds }); });
-  if (j.thuong && GW) GW.chonThuong(j.thuong).then((i) => { if (i != null) daTau({ viec: "chon", i }); });
+  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => send({ viec, ...(!Net.server&&j.khoa!=null?{khoa:j.khoa}:{}), ...(viec === "huy" ? { cach: x } : {}) }) : null]));
+  if (j.talk && NPCD) NPCD.talk(j.talk.map(t=>richText(t,hero.name,"Dã Tẩu")),0,()=>send({viec:"mo"}));
+  if (j.giao && GW) GW.giaoDo(j.giao).then(ds=>{if(ds&&current())send({viec:"xong",...(!Net.server?{khoa:j.giao.khoa}:{}),u:ds});});
+  if (Array.isArray(j.thuong?.ds) && GW) GW.chonThuong(j.thuong).then(i=>{if(i!=null&&current())send({viec:"chon",i});});
   return j;
 }
 // mặc / th�o / ��ặt / b�n / b�� lọc tự b�n: hỏi m�y chủ (cửa s�� Đ�� d�ng, trang Trang b�� ��� src/game/windows.js). Trả true nếu ��ược.

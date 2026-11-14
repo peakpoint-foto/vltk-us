@@ -1,6 +1,6 @@
 // Endpoint /api/tu-lam  (tách từ index.js)
 import { json, loi, mo } from "../util.js";
-import DA_TAU from "../da-tau.json";
+import {datauSelect,datauContract,datauBound,datauBand,datauAllowed} from "../datau-native.js";
 import {chayNT,chanNT} from "../nguyentu.js";
 import {activityOwner,activityWrite} from "../activity-schema.js";
 import {datauSchema} from "../datau-schema.js";
@@ -52,26 +52,26 @@ export async function tuLam(c) {
         .bind(nd.id, slot, ngay).first();
       const daTra = (dem && dem.n) || 0;
       if (daTra >= 50) return json({ nv: hero, tiep: "het", ly: "hôm nay đã trả đủ 50 nhiệm vụ Dã Tẩu" });
-      const dang = await env.DB.prepare("SELECT id, id_nv, loai, ten, character_id FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 1 ORDER BY id LIMIT 1")
-        .bind(nd.id, slot, ngay).first();
+      const dang = await env.DB.prepare("SELECT * FROM da_tau WHERE user_id = ? AND slot = ? AND trang_thai = 1 ORDER BY id LIMIT 1")
+        .bind(nd.id, slot).first();
       if (dang) {
-        if (dang.character_id !== row.id) return loi(409, "Nhiệm vụ cũ cần đối soát chủ sở hữu — lượt trợ thủ được giữ lại");
+        if (dang.character_id !== row.id || dang.ngay !== ngay || !datauBound(hero,row.id,dang)) return loi(409, "Nhiệm vụ cũ cần đối soát chủ sở hữu — lượt trợ thủ được giữ lại");
         return json({ nv: hero, tiep: "danh", nvDt: { khoa: dang.id, id: dang.id_nv, loai: dang.loai, ten: dang.ten },
                       tin: [`Trợ Thủ: làm nhiệm vụ Dã Tẩu ${dang.ten} (đã trả ${daTra}/50 hôm nay)`] });
       }
       // chưa có nhiệm vụ đang làm: nhận hộ một nhiệm vụ như /api/da-tau viec "nhan"
       const lvl = Math.max(1, Number(hero.lvl) || 1);
-      let bac = DA_TAU.bac[0];
-      for (const b of DA_TAU.bac) if (lvl >= b[0]) bac = b;
-      const link = bac[1] + Math.floor(Math.random() * (bac[2] - bac[1] + 1));
-      const loai = Object.keys(DA_TAU.nv)[Math.floor(Math.random() * 6)];
-      const pool = DA_TAU.nv[loai].filter((q) => (q.r[Math.min(link - 1, 19)] || 0) > 0);
-      if (!pool.length) return json({ nv: hero, tiep: "het", ly: "không có nhiệm vụ phù hợp cấp" });
-      const q = pool[Math.floor(Math.random() * pool.length)];
+      const memoKey='dt-assistant:'+nd.id+':'+slot+':'+row.id;
+      let selected=c.requestMemo?.get(memoKey);
+      if(!selected){selected=datauSelect(lvl);c.requestMemo?.set(memoKey,selected);}
+      const {type,link,q}=selected,loai=String(type);
+      const band=datauBand(lvl);if(link<band[1]||link>band[2]||!datauAllowed(type,q,link))return loi(409,"Cấp nhân vật đã thay đổi — hãy mở lại Trợ Thủ");
+      const contract=datauContract(hero,row.id,type,q);
+      if(!contract)return loi(409,"Chưa xác nhận được chỉ số gốc của nhiệm vụ");
       const results = await chayNT(raw, [...activityWrite(raw,nd.id,slot,hero,row),raw.prepare(
-        "INSERT INTO da_tau (user_id,slot,character_id,id_nv,loai,ten,link,ngay,trang_thai,tao_luc) SELECT ?,?,?,?,?,?,?,?,1,datetime('now') " +
-        "WHERE (SELECT COUNT(*) FROM da_tau WHERE user_id=? AND slot=? AND ngay=?)<50 AND NOT EXISTS (SELECT 1 FROM da_tau WHERE user_id=? AND slot=? AND ngay=? AND id_nv=?)")
-        .bind(nd.id,slot,row.id,q.id,Number(loai),String(q.ten||("Nhiệm vụ "+q.id)),link,ngay,nd.id,slot,ngay,nd.id,slot,ngay,q.id),chanNT(raw)]);
+        "INSERT INTO da_tau (user_id,slot,character_id,id_nv,loai,ten,link,ngay,trang_thai,tao_luc,contract) SELECT ?,?,?,?,?,?,?,?,1,datetime('now'),? " +
+        "WHERE (SELECT COUNT(*) FROM da_tau WHERE user_id=? AND slot=? AND ngay=?)<50 AND NOT EXISTS (SELECT 1 FROM da_tau WHERE user_id=? AND slot=? AND ngay=? AND id_nv=?) AND NOT EXISTS(SELECT 1 FROM da_tau WHERE user_id=? AND slot=? AND trang_thai=1)")
+        .bind(nd.id,slot,row.id,q.id,type,q.ten,link,ngay,JSON.stringify(contract),nd.id,slot,ngay,nd.id,slot,ngay,q.id,nd.id,slot),chanNT(raw)]);
       const khoa = results[2].meta.last_row_id;
       return json({ nv: hero, tiep: "danh", nvDt: { khoa, id: q.id, loai: Number(loai), ten: q.ten },
                     tin: [`Trợ Thủ: đã nhận nhiệm vụ Dã Tẩu ${q.ten || q.id} (đã trả ${daTra}/50 hôm nay)`] });
