@@ -40,4 +40,3 @@ STAGING_ALLOWED_ACCOUNTS = ""
 
 
 # TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
-

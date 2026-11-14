@@ -121,8 +121,8 @@
   },
   {
     "path": "operations/rollback-closed.toml",
-    "bytes": 1793,
-    "sha256": "267227215f3aad75277c31d808b94a0f952f3da87209a64051634a0917f4658f"
+    "bytes": 1829,
+    "sha256": "598929071db9b11e596c9a76d7f394a8c25fc2a7fbfa25587ee4e5c186a4ed6e"
   },
   {
     "path": "README.md",
