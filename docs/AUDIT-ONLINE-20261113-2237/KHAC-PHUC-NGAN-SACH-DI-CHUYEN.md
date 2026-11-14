@@ -11,3 +11,7 @@ Bốn bộ movement-budget, put-position 6 nhóm, zone-authority 8 nhóm, qc-rem
 WebSocket/DO/D1 local trên export đạt 15 dòng PASS, exit 0, đã dispose. Các kiểm sinh quái, công hiến, ngân sách combat, ràng buộc bãi và thu hồi phiên vẫn đạt.
 
 File nhip.js đang có sửa song song về clearNpcLuck. Commit ngân sách chỉ lấy import helper và phần kiểm di chuyển, bản export đã xác nhận loại các hunk của chat khác. Staging đang chạy bản trước thay đổi này. Tiến trình kiểm staging hai người vẫn chờ cửa sổ đăng ký mới.
+
+## Mốc đầu của nhân vật cũ
+
+RED `17af6e1` chứng minh nhân vật có viTri lưu tại x=100 nhưng chưa có srv.vt nhận được nhịp đầu x=100.000. Đã dùng vị trí lưu với timestamp server hiện tại làm mốc khi thiếu srv.vt. Ca GREEN giữ x=100 khi từ chối nhảy xa rồi vẫn nhận x=200. put-position nay đạt bảy nhóm, movement-budget và zone-authority cũng đạt trên export index. Hai reviewer đã kiểm và chạy lại bảy nhóm. Nhân vật thiếu cả tọa độ lưu và chuyển bãi công cộng vẫn cần mô hình vị trí/cổng riêng.

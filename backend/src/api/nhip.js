@@ -102,7 +102,8 @@ export async function nhip(c) {
         let vtKeo = null;
         {
           const D = GH.diChuyen, S = body.s || {}, xMoi = Number(S.x), yMoi = Number(S.y);
-          const cu = srv.vt;
+          // Legacy characters may have a saved position but no movement clock yet.
+          const cu = srv.vt || (hero.viTri ? { ...hero.viTri, t: Date.now() } : null);
           if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
             const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D);
             if (movement.rejected) {
