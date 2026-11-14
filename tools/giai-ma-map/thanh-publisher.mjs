@@ -13,12 +13,16 @@ export function nativeText(script, binding, entry, configure = () => {}, select 
   if (!text) throw new Error(`Không lấy được hội thoại nguồn: ${script}`);
   return text;
 }
-export function publishCity({ id, name, selectNpcs, scripts }, check = process.argv.includes("--kiem")) {
+export function publishCity({ id, name, selectNpcs, scripts, walkAnchors }, check = process.argv.includes("--kiem")) {
   if (!Number.isInteger(id) || id <= 0) throw new Error("Mã thành không hợp lệ");
   const stage = path.join(root, "_giai-ma-map/ra", String(id)), target = path.join(root, "assets/web/map/full", String(id));
   const read = file => JSON.parse(fs.readFileSync(path.join(stage, file), "utf8"));
   const meta = read("index-entry.json"), grid = read("jmo.json"), objects = read("objects.json");
   if (meta.client.id !== id || meta.name !== name || grid.w !== meta.w || grid.h !== meta.h) throw new Error(`Staging không đúng ${name}${id}`);
+  if(walkAnchors!==undefined){
+    if(!Array.isArray(walkAnchors)||!walkAnchors.length||walkAnchors.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)))throw Error('Điểm giữ vùng đi được không hợp lệ');
+    meta.giu=walkAnchors;
+  }
   const rows = bangPc("settings/npcs.txt").rows, types = docJson("assets/web/npc/npc.json").types;
   const selected = selectNpcs({ region: read("npc-region.json"), lua: read("npc-lua.json"), rows });
   if (!Array.isArray(selected) || !selected.length) throw new Error("Thiếu NPC đã nối chức năng");

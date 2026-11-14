@@ -8,6 +8,9 @@ for(const[id,tpl]of [[1,199],[78,203]]){
  const xy=n=>[(n.x-meta.client.region[0]*512)*.75,(n.y-meta.client.region[1]*1024)/2*.75];
  const [ax,ay]=xy(n);
  assert.equal(map.walkable(ax,ay),true,`city${id}: native inner-city service must remain in the playable region`);
+ const originalMeta={...meta};delete originalMeta.giu;
+ const exterior=new GameMap('c'+id,originalMeta,full.jmo['c'+id],null,{});
+ assert.equal(map.walkable(...exterior.center(exterior.cells[0])),true,`city${id}: retain the previously playable exterior too`);
  for(const r of source[id].filter(n=>/(?:铁匠(?:铺老板)?对话|药店老板对话|杂货店老板对话|驿站车夫对话)\.lua$/.test(n.script))){
   const [x,y]=xy(r),k=map.nearestCell(x,y,32);assert.ok(k>=0);
   const [bx,by]=map.center(k);assert.ok(map.path(ax,ay,bx,by,500000)?.length,`city${id} cannot reach native service ${r.tpl}`);

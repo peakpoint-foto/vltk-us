@@ -42,6 +42,28 @@ Kiểm tái tạo phối hợp thêm bằng `node backend/test/lam-an-publishers
 
 Rà tiếp xác nhận Phượng Tường1, Thành Đô11 và Tương Dương78 đã có bản đồ full (425/416/260tile) nhưng chưa có NPC dịch vụ thường được công bố trong mapnpcs/npc-them. Các NPC thêm hiện tại chủ yếu là sự kiện, dịch vụ đặc biệt và tuyến nhiệm vụ cũ. Ưu tiên trích region_s ba thành này và nối Xa phu/thợ rèn/dược điếm/tạp hóa theo script thật, rồi tiếp tục kiểm cấp/quái/drop bãi luyện. Tránh đánh đồng bản đồ có hình đầy đủ với việc đã đủ chức năng NPC.
 
+## NPC dịch vụ Phượng Tường, Thành Đô và Tương Dương
+
+Đã công bố thêm21NPC dịch vụ nguồn, mỗi thành4Xa phu/1thợ rèn/1tạp hóa/1dược điếm. Các NPC đặc biệt cũ được giữ lại. Tổng NPC công bố tại1/11/78 lần lượt15/11/27. Snapshot region_s có65/212/71NPC trong docs/CHUAN-HOA/three-city-npc-region.json.
+
+| Thành | Thợ rèn | Tạp hóa | Dược điếm | Hàng mỗi cửa hàng |
+| --- | --- | --- | --- | --- |
+| Phượng Tường1 | Sale19 | Sale20 | Sale99,1 | 16/44/22 |
+| Thành Đô11 | Sale13 | Sale14 | Sale99,1 | 16/44/22 |
+| Tương Dương78 | Sale10 | Sale11 | Sale99,1 | 16/44/22 |
+
+Thoại thương mại trích từ nhánh thường của Lua; không mở rộng nhánh nhiệm vụ lồng trong các script. Xa phu có những nơi đã đi qua, thành thị đã đi qua và trở lại điểm cũ. Mua bán dùng đúng goods/biến thể hệ/giá/chỉ số nền/độ bền nguồn; vị trí máy chủ được kiểm trước giao dịch. Danh mục chung hiện15Sale/433lượt hàng/26điểm mua bán ở7map. Có33định nghĩa món thêm và23icon được lưu cùng phase.
+
+Đã sửa một lỗi vùng đi được của bản đồ full1/78: vùng ngoài thành lớn hơn khiến GameMap tự loại vùng phố trong thành. Publisher giữ thêm vùng chứa NPC dịch vụ gốc bằng metadata.giu, đồng thời giữ vùng ngoài thành đã đi được trước đó. Không đục đường mới hay sửa lưới vật cản. Bộ kiểm chứng minh7NPC dịch vụ mỗi thành có đường đi với nhau; không dùng bằng chứng này để khẳng định đã kiểm đường qua cổng giữa vùng ngoài và trong thành.
+
+Hai NPC dịch vụ đặc biệt cũ ở Tương Dương thiếu kho hình: Hoàng Bảo Câu2535/hoangbaocau và Bậc Thầy Dị Dung2536/didung. Công cụ bo-sung-npc-dich-vu.mjs lấy loại/tệp/nhịp từ bảng resource Client_VLTK và công bố SPR nguyên byte, không thay hình. Đã đối chiếu96/144khung,8hướng,12/18khung mỗi hướng, nhịp60ms và tọa độ tâm từ header nguồn. Metadata có3động tác đứng; các động tác khác dùng fallback sẵn có của NpcPack. Hai file SPR được version cùng phase.
+
+Kiểm246lượt mua qua Worker/D1 tạm cho9cửa hàng mới đạt, cùng các bộ kiểm cửa hàng cũ. Chromium nạp đủ53hình NPC trên3thành, kiểm21đường đi dịch vụ và mở19khung cửa hàng trên7map, đủ521ảnh hàng (bao gồm các lần lặp Sale99 ở nhiều thành), đúng mã goods mua nhanh, không pageerror. Các kiểm source extraction/walkability/sprite byte parity và generator --kiem đạt. JS/Python review độc lập không có phát hiện cần sửa. Chưa kiểm hành trình tài khoản staging.
+
+Tái tạo nguồn: từ full/index.json chuẩn bị index-entry/jmo cho từng city1/11/78 và chép assets/web/map/full/<id> vào _giai-ma-map/ra/<id>; chạy python -X utf8 tools/giai-ma-map/trich-lam-an-npc.py --city <id>, cung cấp npc-lua.json như publisher chung; chạy node tools/giai-ma-map/phat-hanh-ba-thanh-dich-vu.mjs, node tools/giai-ma-map/bo-sung-npc-dich-vu.mjs --sinh, rồi node tools/chuan-hoa/cua-hang-nguon.mjs --sinh. Có --kiem cho ba công cụ Node. Kiểm đường/hình bằng tools/kiem/ba-thanh-dich-vu.mjs; kiểm cửa hàng bằng tools/kiem/cua-hang-thanh.mjs.
+
+Tiếp tục rà mua bán nguồn tại Biện Kinh37 và Ba Lăng53, vì các điểm cũ còn đi qua danh mục cửa hàng chung. Các tiền trang dùng hệ Tiền đồng cần nối mô hình riêng như đã nêu; sau đó đối chiếu tiếp các bãi luyện còn thiếu. Không tiếp tục phát triển tuyến nhiệm vụ đã kết thúc.
+
 Nhánh phase/server1-map-npc-drop. Hai thành Đại Lý 162 và Dương Châu 80 dùng bản đồ và NPC lấy từ dữ liệu gốc. Bãi luyện vẫn dùng bố cục gọn của web. Những map có cấp quái tự động cố định lấy cấp theo server1. Các profile chưa xác minh giữ cấu hình web. Chi tiết đối chiếu và danh sách kiểm tra từng phase nằm trong MAP-SERVER1-IMPLEMENTATION.md.
 
 ## Kiểm tra trong game

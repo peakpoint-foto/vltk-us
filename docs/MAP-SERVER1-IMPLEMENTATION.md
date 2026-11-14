@@ -14,6 +14,12 @@ REDaa31f1e tái hiện hai publisher Lâm An/Thái từ chối cùng output vì 
 
 Phát hành a0836c0 lên staging5bb565d8-58e0-430b-9be2-359d05c9f762:3asset,khởi động5ms. HTTP200vàbyteparity3JSON; remote16NPC LâmAn/3smith/1general/4pharmacy,Sale1/2đủ16/44hàng,/play200,muaunauth401. Handoff ghi rollback12aa6d03 và giới hạn kiểm. Rà thêm3thành1/11/78:fullmapđãcó425/416/260tile, chưa công bố NPC dịch vụ thường; ưu tiên bước tiếp theo là nguồnregion/chức năng hỗ trợ thay vì mở nhiệm vụ. Goal vẫn active, production chưa cập nhật.
 
+## Bổ sung dịch vụ ba thành1/11/78
+
+Đã trích sourceNPC65/212/71record; Pythonchoicessupport3city và test source đúng nhóm dịch vụ. REDacb2bab→GREENa30ee2a, Python review đạt. RED1ac9d5e→thêm21NPCdịch vụ và6Sale10/11/13/14/19/20 cùng99 dùng chung; 246lượt mua API/biến thể/giá/độbền/siteguardsđạt. Tổng433hàng/15Sale/26site/7map, giữNPCđặc biệt cũ. RED595e98a xác nhậnGameMap loại phố1/78; metadata.giu giữ cả phố và vùng ngoài cũ,7đườngdịchvụ/cityđạt, không sửaobs.
+
+REDeeffdcc phát hiện2typeNPCdịchvụ cũ thiếuhình. Thêmgenbo-sung-npc-dich-vu lấybảngresourcevà2SPRnguyênbyte từClient_VLTK, khung96/144,hướng8,nhịp60ms,anchortâmheader. Browserđủ53sprite/21paths,19cửahàng521ảnh,goodsquickđúng;9nhómbackendregressionđạt,3publisher/catalog/sprite--kiemđạt. ReviewerJS/Pythonkhôngcópháthiệncầnsửa. HandoffgiảithíchgiớihạncổngthànhvàcácNPCdịchvụcònlại,khôngmởnhiệmvụ.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026
