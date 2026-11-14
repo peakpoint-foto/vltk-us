@@ -1,0 +1,47 @@
+test_engine_guards_and_stale_output (__main__.NativeContributionTests.test_engine_guards_and_stale_output) ... ERROR
+test_js_matches_independent_state_oracle (__main__.NativeContributionTests.test_js_matches_independent_state_oracle) ... ERROR
+test_pinned_functions_and_layouts (__main__.NativeContributionTests.test_pinned_functions_and_layouts) ... ERROR
+
+======================================================================
+ERROR: test_engine_guards_and_stale_output (__main__.NativeContributionTests.test_engine_guards_and_stale_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-contribution.py", line 35, in test_engine_guards_and_stale_output
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-contribution.py", line 18, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_contribution.py'
+
+======================================================================
+ERROR: test_js_matches_independent_state_oracle (__main__.NativeContributionTests.test_js_matches_independent_state_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-contribution.py", line 101, in test_js_matches_independent_state_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(data), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativeContributionAdd,nativeContributionActive,nativeContributionOwner,nativeContributionDamage}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-contribution.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify({add:x.add.map(v=>nativeContributionAdd(...v)),active:x.active.map(v=>nativeContributionActive(...v)),owner:x.owner.map(v=>nativeContributionOwner(...v)),amount:x.amount.map(v=>nativeContributionDamage(...v))}));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_pinned_functions_and_layouts (__main__.NativeContributionTests.test_pinned_functions_and_layouts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-contribution.py", line 24, in test_pinned_functions_and_layouts
+    result = api().extract(ENGINE)
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-contribution.py", line 18, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_contribution.py'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.108s
+
+FAILED (errors=3)
