@@ -45,3 +45,6 @@ test('world profile requires its complete consumer manifest and stable versionin
   assert.throws(()=>buildCatalog({sources,manifest:{...manifest,sources:manifest.sources.filter(s=>s.path!=='src/game/world.js')},generatedAt:time}),/missing source/);
   const files=new Map(manifest.sources.map(s=>[s.path,'fixture']));verifySources(manifest,files);files.set('src/game/world.js','changed runtime');assert.throws(()=>verifySources(manifest,files),/changed source/);
 });
+test('known capital and village classifications are translated into Vietnamese',()=>{
+  for(const [type,label] of [['Capital','Kinh thành'],['Country','Thôn trấn']]){const game=fixture();game.mapInfo.maps[20].type=type;const town=build(game).entries.find(e=>e.key==='map:20');assert.ok(town);assert.ok(town.facts.some(f=>f.value===label));}
+});

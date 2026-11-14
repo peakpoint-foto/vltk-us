@@ -1,0 +1,111 @@
+✔ map facts use agreeing client/server levels, merge real towns and publish only resolvable relations (3.7727ms)
+✔ monster health is explicitly a level50 base comparison for five elements, not boss or live balanced health (0.3667ms)
+✔ inactive legacy data, event zones and duplicate names are held with explicit reasons (0.3378ms)
+✔ effective spawn rules use fallback only when needed and never spawn ordinary monsters in towns (0.2513ms)
+✔ conflicting levels/names, missing runtime geometry and unsupported sources never become confident public entries (0.7233ms)
+✔ world profile requires its complete consumer manifest and stable versioning (1.8318ms)
+✖ known capital and village classifications are translated into Vietnamese (3.4986ms)
+(node:13320) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/schema.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ quick lookup represents every verified group instead of only the first six medicines (1.175ms)
+✖ boolean facts are human-readable in wiki and game; monster samples explain their limits (11.8102ms)
+✖ game adapter retains every legacy ID and appends all newly verified IDs deterministically (1.6423ms)
+(node:4780) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/wiki-view.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 6
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.7518
+
+✖ failing tests:
+
+test at portal\test\game-data-build.test.mjs:48:1
+✖ known capital and village classifications are translated into Vietnamese (3.4986ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(town)
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/game-data-build.test.mjs:49:198)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at portal\test\wiki-expanded-display.test.mjs:7:1
+✖ quick lookup represents every verified group instead of only the first six medicines (1.175ms)
+  AssertionError [ERR_ASSERTION]: Bản đồ
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/wiki-expanded-display.test.mjs:9:65)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at portal\test\wiki-expanded-display.test.mjs:12:1
+✖ boolean facts are human-readable in wiki and game; monster samples explain their limits (11.8102ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<dd>Không<\/dd>/. Input:
+  
+  '<article class="wiki-page">\n' +
+    '    <nav aria-label="Đường dẫn"><a href="/wiki/">Wiki</a> / <a href="/wiki/ban-do/">Bản đồ</a></nav>\n' +
+    '    <h1>Phượng Tường</h1><p class="wiki-lead">Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.</p><h2>Thông tin trong bản web</h2>\n' +
+    '    <dl class="wiki-facts"><div><dt>Loại khu vực</dt><dd>Thành thị</dd></div><div><dt>Loại địa hình</dt><dd>Thành thị</dd></div><div><dt>Quái thường trong danh mục bãi</dt><dd>false</dd></div></dl>\n' +
+    '    \n' +
+    '    \n' +
+    '    <p class="wiki-verified">Đối chiếu <time datetime="2026-11-14T19:00:11.009Z">15/11/2026</time></p>\n' +
+    '    <a href="/play/" class="play-button">Vào game</a></article>'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/wiki-expanded-display.test.mjs:14:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<article class="wiki-page">\n    <nav aria-label="Đường dẫn"><a href="/wiki/">Wiki</a> / <a href="/wiki/ban-do/">Bản đồ</a></nav>\n    <h1>Phượng Tường</h1><p class="wiki-lead">Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.</p><h2>Thông tin trong bản web</h2>\n    <dl class="wiki-facts"><div><dt>Loại khu vực</dt><dd>Thành thị</dd></div><div><dt>Loại địa hình</dt><dd>Thành thị</dd></div><div><dt>Quái thường trong danh mục bãi</dt><dd>false</dd></div></dl>\n    \n    \n    <p class="wiki-verified">Đối chiếu <time datetime="2026-11-14T19:00:11.009Z">15/11/2026</time></p>\n    <a href="/play/" class="play-button">Vào game</a></article>',
+    expected: /<dd>Không<\/dd>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at portal\test\wiki-expanded-display.test.mjs:18:1
+✖ game adapter retains every legacy ID and appends all newly verified IDs deterministically (1.6423ms)
+  AssertionError [ERR_ASSERTION]: map:122
+      at TestContext.<anonymous> (file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/test/wiki-expanded-display.test.mjs:20:311)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
