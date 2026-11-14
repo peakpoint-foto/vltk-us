@@ -3,6 +3,7 @@ import { json, loi, mo } from "../util.js";
 import DA_TAU from "../da-tau.json";
 import {chayNT,chanNT} from "../nguyentu.js";
 import {activityOwner,activityWrite} from "../activity-schema.js";
+import {datauSchema} from "../datau-schema.js";
 
 export async function tuLam(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -43,6 +44,7 @@ export async function tuLam(c) {
     }
 
     if (viec === "dt") {
+      await datauSchema(raw);
       if (!tl().dt) return json({ nv: hero, tiep: "dung", ly: "chưa mở khoá tự làm Dã Tẩu hôm nay" });
       const bag = Array.isArray(hero.bag) ? hero.bag : [];
       if (bag.length >= 110) return json({ nv: hero, tiep: "tui", ly: "hành trang gần đầy", tin: ["Trợ Thủ: hành trang sắp đầy"] });
@@ -50,9 +52,10 @@ export async function tuLam(c) {
         .bind(nd.id, slot, ngay).first();
       const daTra = (dem && dem.n) || 0;
       if (daTra >= 50) return json({ nv: hero, tiep: "het", ly: "hôm nay đã trả đủ 50 nhiệm vụ Dã Tẩu" });
-      const dang = await env.DB.prepare("SELECT id, id_nv, loai, ten FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 1 ORDER BY id LIMIT 1")
+      const dang = await env.DB.prepare("SELECT id, id_nv, loai, ten, character_id FROM da_tau WHERE user_id = ? AND slot = ? AND ngay = ? AND trang_thai = 1 ORDER BY id LIMIT 1")
         .bind(nd.id, slot, ngay).first();
       if (dang) {
+        if (dang.character_id !== row.id) return loi(409, "Nhiệm vụ cũ cần đối soát chủ sở hữu — lượt trợ thủ được giữ lại");
         return json({ nv: hero, tiep: "danh", nvDt: { khoa: dang.id, id: dang.id_nv, loai: dang.loai, ten: dang.ten },
                       tin: [`Trợ Thủ: làm nhiệm vụ Dã Tẩu ${dang.ten} (đã trả ${daTra}/50 hôm nay)`] });
       }
@@ -65,10 +68,11 @@ export async function tuLam(c) {
       const pool = DA_TAU.nv[loai].filter((q) => (q.r[Math.min(link - 1, 19)] || 0) > 0);
       if (!pool.length) return json({ nv: hero, tiep: "het", ly: "không có nhiệm vụ phù hợp cấp" });
       const q = pool[Math.floor(Math.random() * pool.length)];
-      const r = await env.DB.prepare(
-        "INSERT INTO da_tau (user_id, slot, id_nv, loai, ten, link, ngay, trang_thai, tao_luc) VALUES (?,?,?,?,?,?,?,1,datetime('now'))")
-        .bind(nd.id, slot, q.id, Number(loai), String(q.ten || ("Nhiệm vụ " + q.id)), link, ngay).run();
-      const khoa = (r.meta && r.meta.last_row_id) || null;
+      const results = await chayNT(raw, [...activityWrite(raw,nd.id,slot,hero,row),raw.prepare(
+        "INSERT INTO da_tau (user_id,slot,character_id,id_nv,loai,ten,link,ngay,trang_thai,tao_luc) SELECT ?,?,?,?,?,?,?,?,1,datetime('now') " +
+        "WHERE (SELECT COUNT(*) FROM da_tau WHERE user_id=? AND slot=? AND ngay=?)<50 AND NOT EXISTS (SELECT 1 FROM da_tau WHERE user_id=? AND slot=? AND ngay=? AND id_nv=?)")
+        .bind(nd.id,slot,row.id,q.id,Number(loai),String(q.ten||("Nhiệm vụ "+q.id)),link,ngay,nd.id,slot,ngay,nd.id,slot,ngay,q.id),chanNT(raw)]);
+      const khoa = results[2].meta.last_row_id;
       return json({ nv: hero, tiep: "danh", nvDt: { khoa, id: q.id, loai: Number(loai), ten: q.ten },
                     tin: [`Trợ Thủ: đã nhận nhiệm vụ Dã Tẩu ${q.ten || q.id} (đã trả ${daTra}/50 hôm nay)`] });
     }
