@@ -182,7 +182,7 @@ export function slotFor(hero, it) {
 
 // Chỉ số cộng từ đồ đang mặc: chỉ số gốc (do-goc.json) + dòng xanh có tác dụng (dòng ẩn chưa kích thì không). Ngựa chỉ tính khi đang
 // cưỡi. Trả về B cho rules.heroStats.
-export function equipStats(hero, riding) {
+export function equipStats(hero, riding, items = ItemDB) {
   const B = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: { fire: 0, cold: 0, light: 0, poison: 0, phys: 0 }, resAll: 0,
     wdmg: null, dmgAdd: 0, dmgPct: 0, elem: { poison: 0, cold: 0, fire: 0, light: 0 }, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0,
     lifeRegen: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, tgph: 0, tglc: 0, tgc: 0, tgtd: 0, dmg2mana: 0, manaRegen: 0, stRegen: 0, hutSinh: 0, hutNoi: 0,
@@ -190,7 +190,7 @@ export function equipStats(hero, riding) {
     elemMagic: { physics: 0, cold: 0, fire: 0, light: 0, poison: 0 } };
   for (const [slot, it] of Object.entries(hero.equip || {})) {
     if (!it || !it.k || (slot === "Horse" && !riding) || it.ben === 0) continue; // độ bền 0: không còn tác dụng (may-chu/do.js)
-    const g = ItemDB.base(it.k);
+    const g = items.base(it.k);
     if (slot === "Weapon" && g.dmg) B.wdmg = g.dmg;
     B.arPct += g.arPct || 0; B.def += g.def || 0; B.moveSpeed += g.move || 0; B.stamina += g.stamina || 0;
     B.life += g.life || 0; B.resAll += g.resAll || 0; B.lifeRegen += g.lifeRegen || 0;
@@ -200,7 +200,7 @@ export function equipStats(hero, riding) {
       if (RES_LINE[k]) B.res[RES_LINE[k]] += v;
       else if (ELEM_LINE[k]) B.elem[ELEM_LINE[k]] += v;
       else if (STAT_LINE[k]) B[STAT_LINE[k]] += v;
-      else if (MAGIC_LINE[ItemDB.serDmg[k]]) B.elemMagic[MAGIC_LINE[ItemDB.serDmg[k]]] += v;
+      else if (MAGIC_LINE[items.serDmg[k]]) B.elemMagic[MAGIC_LINE[items.serDmg[k]]] += v;
     }
   }
   return B;
@@ -215,8 +215,8 @@ export function diemCo(hero) {
 
 // loại vũ khí đang cầm cho giới hạn vũ khí của võ công (skills.txt EqtLimit): −1 tay không (cả triền thủ — vũ khí quyền, p 6), 0 kiếm,
 // 1 đao, 2 côn, 3 thương, 4 chùy, 5 song đao (p của món cận chiến), 100 + p ám khí (0 phi tiêu, 1 phi đao, 2 tụ tiễn)
-export function weaponKind(hero) {
-  const w = hero.equip && hero.equip.Weapon, x = w && ItemDB.item(w.k);
+export function weaponKind(hero, items = ItemDB) {
+  const w = hero.equip && hero.equip.Weapon, x = w && items.item(w.k);
   if (!x) return -1;
   if (x.t === 1) return 100 + (x.p | 0);
   return (x.p | 0) === 6 ? -1 : x.p | 0;

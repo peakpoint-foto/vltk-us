@@ -1,0 +1,26 @@
+// Mana belongs to the character, with a revision independent of map/World.
+const seen=new WeakMap();
+const worldKeys=new WeakMap();
+function worldKey(world){let key=worldKeys.get(world);if(!key){key={};worldKeys.set(world,key);}return key;}
+const finite=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=Number.MAX_SAFE_INTEGER;
+function applyMana(hero,world,cid,s){
+ if(!s||s.v!==1||s.cid!==cid||!Number.isSafeInteger(cid)||cid<1||!Number.isSafeInteger(s.rev)||s.rev<1||!finite(s.mp)||!finite(s.mpMax,1)||s.mp>s.mpMax)return false;
+ const key=worldKey(world),old=seen.get(hero),saved=hero.srv?.privateMana,floor=Math.max(old?.cid===cid?old.rev:0,saved?.cid===cid&&Number.isSafeInteger(saved.rev)?saved.rev:0);
+ if(s.rev<floor||old?.cid===cid&&s.rev===old.rev&&(old.world===key||old.mp!==s.mp||old.mpMax!==s.mpMax))return false;
+ world.player.mp=s.mp;world.player.mpMax=s.mpMax;seen.set(hero,{...s,world:key});return true;
+}
+export function applyManaSnapshot(hero,world,cid,snapshot){
+ if(!hero||!world?.player||world.hero!==hero)return false;
+ return applyMana(hero,world,cid,snapshot);
+}
+export function applyHealthReply(hero,world,cid,reply){
+ if(!hero||!world?.player||world.hero!==hero)return false;
+ const p=world.player,m=reply?.hp;
+ const managed=Number.isSafeInteger(cid)&&cid>0&&(hero.srv?.privateMana?.cid===cid||seen.get(hero)?.cid===cid);
+ let applied=false;
+ if(m&&finite(m.hpMax,1)&&finite(m.hp)&&m.hp<=m.hpMax){
+  p.hpMax=m.hpMax;p.hp=m.hp;applied=true;
+  if(!reply.mana&&!managed&&finite(m.mpMax,1)&&finite(m.mp)&&m.mp<=m.mpMax){p.mpMax=m.mpMax;p.mp=m.mp;}
+ }
+ return applied;
+}

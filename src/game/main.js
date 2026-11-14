@@ -25,6 +25,7 @@ import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKin
 import {registeredRevival,selectRevivalPoints} from "./revival.js";
 import {filterFunctionalNpcs} from "./npc-functions.js";
 import {daTauMenu,daTauState} from "./da-tau-ui.js";
+import {applyHealthReply,applyManaSnapshot} from "./resource-sync.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
@@ -1324,10 +1325,7 @@ function applyServer(j, at) {
     if (P.hud && P.hud.canh) P.hud.canh("Máy chủ kéo vị trí về (di chuyển quá nhanh).");
   }
   // máy chủ sửa máu/nội lực (hồi ảo hoặc tụt quá nhanh): đặt lại thanh máu theo số máy chủ
-  if (j.nhipBo && j.nhipBo.hp && world) {
-    const p = world.player, m = j.nhipBo.hp;
-    p.hpMax = m.hpMax; p.mpMax = m.mpMax; p.hp = m.hp; p.mp = m.mp;
-  }
+  if(j.nhipBo)applyHealthReply(hero,world,pending.uong.cid,j.nhipBo);
   // máy chủ nâng cấp chiêu (GH.luyen): áp cấp chiêu + điểm kỹ năng còn lại
   if (j.nhipBo && j.nhipBo.skills && hero) {
     hero.skills = j.nhipBo.skills;
@@ -1458,6 +1456,7 @@ function applyServer(j, at) {
     for (const t of L) P.hud.msg(t.replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
     if (GW && L.length && !TongKim.laTo()) GW.bao(`<color=yellow>Tống Kim — thưởng cuối trận<color>${L.map((t) => `<enter>${t}`).join("")}`);
   }
+  if(j.nhipBo?.mana)applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana);
 }
 // Nhận thư��ng (n�t c��t icon phải / bảng Giang h�� ��i��n thoại ��� anh 30/10 "gom c�c loại thư��ng v�o ���y"): khung Say chọn Đ��ng nhập nhận thư��ng
 // hoặc Online nhận thư��ng (anh 31/10 khuya ��� t�ch lũy online m��c 1 / 2 / 3 giờ). Khung Đ��ng nhập ��ang m�� th� bấm lại = ���ng như trư��c

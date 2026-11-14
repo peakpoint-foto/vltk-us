@@ -10,6 +10,7 @@ import {requirePrivateFarm,readPrivateCharacter,samePrivateOwner} from './privat
 import {privateSkillPolicy} from './private-skill-policy.js';
 import {validPrivateCastEnvelope} from './private-cast-bounds.js';
 import {privateCombatContext,privateHitDamage} from './private-farm-combat.js';
+import {settlePrivateMana,validatePrivateMana} from './private-mana.js';
 export const PRIVATE_CAST_PAYMENT=Object.freeze({casts:16,history:16,cooldowns:311});
 const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const keys=(o,list)=>object(o)&&Object.keys(o).sort().join(',')===[...list].sort().join(',');
@@ -23,7 +24,7 @@ function shape(p){
 }
 function validate(l){
  const policy=PRIVATE_CAST_PAYMENT;
- if(!keys(l,['v','last','packets','cd'])||l.v!==1||!int(l.last,1)||!Array.isArray(l.packets)||!l.packets.length||l.packets.length>policy.history||!Array.isArray(l.cd)||l.cd.length>policy.cooldowns)throw Error('private-cast-ledger-invalid');
+ if(!keys(l,['v','last','packets','cd'])||![1,2].includes(l.v)||!int(l.last,1)||!Array.isArray(l.packets)||!l.packets.length||l.packets.length>policy.history||!Array.isArray(l.cd)||l.cd.length>policy.cooldowns)throw Error('private-cast-ledger-invalid');
  const seen=new Set(),ids=new Set();
  for(const p of l.packets){
   if(!keys(p,['stream','seq','hash','zone','at','casts','after'])||!uuid(p.stream)||!int(p.seq,1)||!digest(p.hash)||!int(p.zone,1)||!int(p.at,1)||p.at>l.last||!Array.isArray(p.casts)||p.casts.length<1||p.casts.length>policy.casts||!keys(p.after,['hp','mp','st'])||!Object.values(p.after).every(resource))throw Error('private-cast-ledger-invalid');
@@ -39,6 +40,7 @@ function validate(l){
 export function readPrivateCastPayment(hero,owner,intent){
  const p=intent;shape(p);const existing=hero.srv?.privateCastPayments;
  if(existing!==undefined)validate(existing);
+ if(existing?.v===2)validatePrivateMana(hero,owner.characterId);
  const found=existing?.packets.find(q=>q.stream===p.stream&&q.seq===p.seq);
  if(found){
   if(found.hash!==p.hash||found.zone!==owner.zone||JSON.stringify(found.casts.map(c=>c.skill))!==JSON.stringify(p.skills))throw Error('private-cast-payload-mismatch');
@@ -55,7 +57,8 @@ export async function payPrivateCastPacket(env,owner,intent){
  if(!samePrivateOwner(owner,current)||hero.srv?.privateFarmV2!==1||hero.srv?.privateFarmBossV2!==1)throw Error('private-owner-mismatch');
  const srv=hero.srv,existing=srv.privateCastPayments,found=readPrivateCastPayment(hero,owner,p);if(found)return found;
  const now=Math.max(Date.now(),existing?.last||0);if(!int(now,1))throw Error('private-cast-clock');
- const ledger=existing||{v:1,last:now,packets:[],cd:[]},cd=new Map(ledger.cd.filter(([,until])=>until>now)),casts=[],combat=privateCombatContext({owner,hero,now},owner);
+ settlePrivateMana(hero,owner.characterId,now,{initialize:true});
+ const ledger=existing||{v:2,last:now,packets:[],cd:[]},cd=new Map(ledger.cd.filter(([,until])=>until>now)),casts=[],combat=privateCombatContext({owner,hero,now},owner);
  for(const skill of p.skills){
   const policy=privateSkillPolicy(hero,skill);
   if((cd.get(skill)||0)>now)throw Error('private-cast-cooldown');

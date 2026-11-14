@@ -21,6 +21,7 @@ import { groundDB } from "../dat-ben.js";
 import { chayNT } from "../nguyentu.js";
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {consumeDrinks} from '../drink.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 
 // Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có.
@@ -238,6 +239,7 @@ export async function doVat(c) {
     if (chuanO(bag) > het0) return loi(409, "Hành trang đã đầy — dọn túi rồi thử lại");
     hero.bag = bag;
     hero.equip = equip;
+    if(privateManaEnabled(hero))settlePrivateMana(hero,row.id);
     if (vut) {
       await groundDB(env);
       await chayNT(raw, [
@@ -246,5 +248,5 @@ export async function doVat(c) {
           .bind(vut.g, vut.z, JSON.stringify(vut), vut.t + 300000),
       ]);
     } else await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),...sql]);
-    return json({ nv: hero, msg, drinks:drinkSnapshot(hero,row.id), ...(consumed.health?{nhipBo:{uong:consumed.count,hp:consumed.health}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
+    return json({ nv: hero, msg, drinks:drinkSnapshot(hero,row.id), ...(consumed.health||privateManaEnabled(hero)?{nhipBo:{uong:consumed.count,hp:consumed.health,...(privateManaEnabled(hero)?{mana:privateManaSnapshot(hero,row.id)}:{})}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
 }

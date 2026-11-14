@@ -17,6 +17,7 @@ import EXP_TABLE from "../exp-table.json";
 import DROPS from "../drops.json";
 import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import { tinhChiso } from "../chiso.js";
 import { congLuyen, diemKyNang } from "../luyen.js";
@@ -138,7 +139,9 @@ export async function nhip(c) {
         if (!Array.isArray(hero.bag)) hero.bag = [];
         const P = GH.pve, chiso = tinhChiso(hero);
         chisoDmg = chiso.dmg;
-        const hpMaxNv = Math.max(1, Number(chiso.hpMax) || 1), mpMaxNv = Math.max(1, Number(chiso.mpMax) || 1);
+        const nativeMana=privateManaEnabled(hero)?settlePrivateMana(hero,rowNhip.id):null;
+        const hpMaxNv=nativeMana?.hpMax??Math.max(1,Number(chiso.hpMax)||1);
+        let mpMaxNv=nativeMana?.mpMax??Math.max(1,Number(chiso.mpMax)||1);
         // ---- MÁU / NỘI LỰC (11/11/2026): client báo % máu/nội lực mỗi nhịp. Máy chủ giữ mốc tuyệt đối
         // trong hero.srv.mau và CHẶN HỒI ẢO (tối đa GH.hp.hoiToiDa mỗi giây); mất máu nhanh hơn
         // GH.hp.matToiDa mỗi giây cũng bị kẹp. Khi phải sửa, trả `mau` để client đặt lại thanh máu.
@@ -146,8 +149,9 @@ export async function nhip(c) {
         {
           const hpMax = hpMaxNv, mpMax = mpMaxNv;
           const pct = (x) => Math.max(0, Math.min(100, Number(x) || 0));
-          if (body.hp != null || body.mp != null) {
-            const hpK = Math.round(pct(body.hp) / 100 * hpMax), mpK = Math.round(pct(body.mp) / 100 * mpMax);
+          const hpInput=body.hp??(nativeMana?body.s?.hp:undefined),mpInput=body.mp??(nativeMana?body.s?.mp:undefined);
+          if (hpInput != null || mpInput != null) {
+            const hpK=nativeMana&&hpInput==null?Math.min(hpMax,Math.max(0,Number(srv.mau?.hp)||0)):Math.round(pct(hpInput)/100*hpMax), mpK=nativeMana?nativeMana.mp:Math.round(pct(mpInput)/100*mpMax);
             const now = Date.now(), truoc = srv.mau;
             if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else if ((srv.chet || Number(truoc.hp) <= 0) && hpK > 0) {
@@ -156,7 +160,7 @@ export async function nhip(c) {
               // trần hồi máu và không ép hp = 0 nữa (trước đây ép 0 nên client kẹt ở trạng thái chết).
               if (srv.chet) delete srv.chet;
               clearNpcLuck(hero); // DoRevive->ClearStateSkillEffect:441 không có keep-on-revive flag.
-              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
+              srv.mau = { hp: Math.min(hpMax, hpK), mp: nativeMana?mpMax:Math.min(mpMax, mpK), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
             } else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
@@ -170,7 +174,7 @@ export async function nhip(c) {
                 hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
               }
               if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
-              srv.mau = { hp: Math.round(hpM), mp: Math.round(Math.min(mpMax, mpM)), t: now };
+              srv.mau = { hp: Math.round(hpM), mp: nativeMana?Math.min(mpMax,mpM):Math.round(Math.min(mpMax,mpM)), t: now };
               // ---- CHẾT: máu về 0 -> phạt EXP MỘT LẦN (không giam hồi sinh; hồi sinh do client + nhịp sau)
               if (hpM <= 0 && !srv.chet) {
                 srv.chet = { luc: now };
@@ -401,6 +405,7 @@ export async function nhip(c) {
         hero.bag = hero.bag.filter((b) => b && (b.n == null || Number(b.n) > 0));
         hero.exp = exp;
         hero.lvl = lvl;
+        if(nativeMana)mpMaxNv=settlePrivateMana(hero,rowNhip.id).mpMax;
         // Never truncate already-owned items; full inventory must reject a claim.
         if (vang > 0) hero.gold = (Number(hero.gold) || 0) + vang;
         {   // thống kê + đồng hồ online (thongke.js): EXP nhận được tính cả phần đã đổi thành cấp
@@ -468,6 +473,7 @@ export async function nhip(c) {
         }
         nhipBo.vt = vtKeo;   // null = vị trí hợp lệ; có số = client phải đặt lại vị trí
         nhipBo.hp = mauVe;
+        if(nativeMana)nhipBo.mana=privateManaSnapshot(hero,rowNhip.id);
         if (phat) nhipBo.phat = phat;  // null = máu client báo hợp lệ; có số = máy chủ sửa (hồi ảo / tụt quá nhanh)
         // chốt danh sách trên đất: cắt bớt món cũ, lưu lại mã kế tiếp; vào bãi thì gửi cả danh sách
         hero.dat = hero.dat.slice(-P.datToiDa);

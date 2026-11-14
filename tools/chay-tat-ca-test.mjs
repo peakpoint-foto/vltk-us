@@ -11,6 +11,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE = process.execPath;
 const IMP = ["--import", "./backend/test/register.mjs"];
 const BO = [
+  "private-mana-api",
+  "private-mana-profile",
+  "private-mana-ui",
   "private-cast-envelope",
   "private-farm-casts",
   "private-cast-payment",

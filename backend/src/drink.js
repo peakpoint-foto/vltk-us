@@ -6,6 +6,7 @@ const extraEffects = Object.fromEntries(SOURCE.shops[99].items.map(item => [item
 ]));
 import {tinhChiso} from './chiso.js';
 import {drinkState,validDrinkStream} from './drink-stream.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from './private-mana.js';
 
 // Both pulse and sort must debit pending drinks before changing stack UIDs.
 // Preserve the current web HP/MP formula here; timed native effects are separate.
@@ -30,7 +31,7 @@ function consumeKnownDrinks(hero,entries,stats){
     if(item.n===0)hero.bag.splice(hero.bag.indexOf(item),1);
     if(effect.hp||effect.mp)healed=true;
     if(effect.hp)health.hp=Math.min(hpMax,Math.round(Number(health.hp))+(Number(effect.hp[0])||0)*(Number(effect.hp[1])||1)*used);
-    if(effect.mp)health.mp=Math.min(mpMax,Math.round(Number(health.mp))+(Number(effect.mp[0])||0)*(Number(effect.mp[1])||1)*used);
+    if(effect.mp)health.mp=Math.min(mpMax,(privateManaEnabled(hero)?Number(health.mp):Math.round(Number(health.mp)))+(Number(effect.mp[0])||0)*(Number(effect.mp[1])||1)*used);
   }
   if(!count)return {count,health:null};
   return {count,health:healed?{hp:Math.round(health.hp),hpMax,mp:Math.round(health.mp),mpMax}:null};
@@ -46,6 +47,8 @@ export function consumeDrinks(hero,entries,stats,cid){
     if(!Array.isArray(row)||row.length!==5||!validDrinkStream(row[2])||!Number.isSafeInteger(row[3])||row[3]<1||row[4]!==cid)
       return {error:'Dữ liệu uống thuốc đã cũ — hãy tải lại trò chơi',code:'thuoc-phien'};
   }
+  const mana=privateManaEnabled(hero)?settlePrivateMana(hero,cid):null;
+  if(mana)stats={...(stats||tinhChiso(hero)),hpMax:mana.hpMax,mpMax:mana.mpMax};
   const state=drinkState(hero,cid);
   for(const [uid,n,stream,seq] of rows){
     if(!state||!Object.hasOwn(state.streams,stream))continue;
@@ -57,5 +60,5 @@ export function consumeDrinks(hero,entries,stats,cid){
     const result=consumeKnownDrinks(hero,[[uid,n]],stats);
     count+=result.count;health=result.health||health;
   }
-  return {count,health};
+  return {count,health,...(mana?{mana:privateManaSnapshot(hero,cid)}:{})};
 }
