@@ -9,6 +9,7 @@ import {drinkSnapshot} from '../drink-stream.js';
 import {validQcSpawn} from '../quai-chung-spawn.js';
 import {movementTerrain} from '../movement-terrain.js';
 import {qcZoneEnabled} from '../quai-chung-rules.js';
+import {pld} from './pld.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const farm=entry=>entry&&['chính','phụ'].includes(entry.kind);
@@ -20,7 +21,10 @@ function reply(hero,row,ticket,replay){
     travel:{cid:row.id,stream:ticket.stream,seq:ticket.seq,replay},di:{z:position.z,at:[position.x,position.y]}});
 }
 export async function travel(c){
-  const body=await c.request.json().catch(()=>({})),slot=body.o??0,kind=body.kind;
+  const body=await c.request.json().catch(()=>({}));
+  if(!body||typeof body!=='object'||Array.isArray(body))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
+  if(body.kind==='ferry')return pld(c,body);
+  const slot=body.o??0,kind=body.kind;
   if(!Number.isInteger(slot)||slot<0||slot>=SO_O||!['farm','town','return','phu','signup'].includes(kind))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
   if(['farm','town','phu'].includes(kind)&&(!Number.isSafeInteger(body.z)||body.z<=0))return loi(400,'Bãi đến không hợp lệ');
   if(kind==='phu'&&(!Number.isSafeInteger(body.u)||body.u<=0))return loi(400,'Vật phẩm không hợp lệ');

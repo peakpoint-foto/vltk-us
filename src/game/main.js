@@ -543,6 +543,7 @@ async function vaoGame() {
   show("Đang vào game…"); $("#load-msg").textContent = "Đang vào game…";
   pending.kills.length = 0; pending.at.length = 0; pending.nhat.length = 0; pending.deaths = 0;
   travelQueue=null;
+  pldLich=null;pldTrip=null;
   if(Net.server)pending.uong=new Map();
   else{
     let storage;try{storage=sessionStorage;}catch{}
@@ -672,6 +673,9 @@ function portalView() {
 async function loadTravelSnapshot(snapshot,opt={}) {
   const point=snapshot.nv?.viTri,z=P.maps.zones.find(zone=>zone.id===point?.z);
   if(!z)throw Error('Chưa có bản đồ máy chủ xác nhận — hãy tải lại game');
+  if(snapshot.travel?.moved===false&&snapshot.travel.effectEpoch===snapshot.character?.epoch&&world?.zone.id===point.z&&!!world.chung===(point.c===1)){
+    world.player.x=point.x;world.player.y=point.y;return;
+  }
   await gotoZone(z,{...opt,at:[point.x,point.y],chung:point.c===1});
 }
 function restoreTravelPending(extra,w) {
@@ -702,6 +706,7 @@ async function travelAction(action,opt={}) {
     reply=await sendTravel(queue,(packet,options)=>Net.travel(h.slot|0,packet,options));
     if(hero!==h||world!==w||travelQueue!==queue)return false;
     if(applyServer(reply)===false)reply={nv:hero};portalView();
+    if(reply.travel?.kind==='ferry')xuLyPld(reply,true);
   }catch(error){
     if(error.reconciled&&hero===h&&world===w&&travelQueue===queue){reply=applyServer(error.reconciled)===false?{nv:hero}:error.reconciled;portalView();}
     if(ownsPulse){pulsing=false;ownsPulse=false;nhipLuc=performance.now();}
@@ -818,6 +823,10 @@ async function loadZone(zone, opt, L) {
   // treoTick coi như c�n ��ang �� th�nh v� kh�ng bao giờ x�t tự về th�nh nữa (anh 31/10 khuya "��ầy kho cũng kh�ng về")
   if (FARM_KINDS.has(zone.kind)) { thanh = null; diXe = null; }
   world = w;
+  if(!Net.server&&laThuyen(zone)){
+    const refresh=()=>{if(world===w)pld({viec:'lich'});};
+    if(zoneLoad)zoneLoad.then(refresh,()=>{});else queueMicrotask(refresh);
+  }
   if (ptTheo) w.datPhanThan(ptTheo); // Ph�n Th�n (anh 05/11): ph�n th�n ��ang theo hi��n �� b�i train (nhanvatmay.js ��� ngo�i b�i train bỏ)
   datBossSat();
   // boss thế gi��i m�u chung (anh 31/10 ��� bosstg.js): sinh boss nếu ��ang �� b�i của n�; k�nh tức thời b�o b�i m��i
@@ -2180,7 +2189,7 @@ const laThuyen = (z) => !!z && z.kind === "thuyền";
 const laAi = (z) => !!z && z.kind === "ải"; // Vượt Ải (b�i 464 sơ cấp / 480 cao cấp ��� cong-cu/dung-vuot-ai.mjs)
 const laDao = (z) => !!z && z.kind === "đảo"; // Đảo Tẩy Tủy (bản ���� 242 ��� cong-cu/dung-tay-tuy.mjs)
 const laTk = (z) => laZoneTk(z); // chiến trường T��ng Kim 380 (kind "tongkim" ��� ch�� v�o qua M�� binh quan Bi��n Kinh; tongkim.js)
-const vaoDuoc = (z) => Net.server ? true : (laPh(z) || laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && !hero.va.dang.ket && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : z.chiThuyen ? !!(hero.pld && hero.pld.bac) : !laThuyen(z));
+const vaoDuoc = (z) => Net.server ? true : (laPh(z) || laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && !hero.va.dang.ket && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
 const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone))); // T��ng Kim: rời trận �� Qu�n y hậu doanh
 // ch�� v�o b�i khi kh�ng c� ch�� ��ứng sẵn: bờ Nam = ch�� Xa phu thả; bờ Bắc = ch�� cập bờ của bến; thuyền = 1 ��i��m ngẫu nhi�n tr�n thuyền
 function diemVao(z) {
@@ -2218,21 +2227,36 @@ function diemQuai(zone) {
   return DIEM.get(zone.id);
 }
 let pldLich = null; // l��ch chuyến m�y chủ gửi: { chuyen, t, gio, baoDanh, dauLinh, capBo, thuyTac } + lech (giờ m�y chủ ��� giờ m�y)
-const datLich = (L) => { pldLich = { ...L, lech: L.gio - Date.now() }; };
+let pldTrip=null;
+const datLich = (L) => { pldLich = { ...L, lech: L.gio - Date.now() };if(Object.hasOwn(L,'trip'))pldTrip=L.trip; };
 function pld(b) {
   if (!hero) return;
-  Net.pld(hero.slot | 0, b).then(xuLyPld).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+  const h=hero,w=world,mutation=['di','ve','cap','huy','chet','recover'].includes(b.viec);
+  if(!Net.server&&mutation){
+    if(travelBusy||zoneLoad)return;
+    const trip=Object.hasOwn(b,'trip')?b.trip:(hero.pld?(pldTrip??hero.pld.id??null):null);
+    if(hero.pld&&trip==null)return pld({viec:'mo'});
+    return travelAction({kind:'ferry',viec:b.viec,...(b.ben!=null?{ben:b.ben}:{}),trip}).catch(error=>{if(error.ma!=='het-phien')P.hud.msg(error.message);});
+  }
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  return Net.pld(h.slot|0,b,{signal:controller.signal}).then(j=>{if(hero===h&&world===w)return xuLyPld(j);}).catch(error=>{if(hero===h&&world===w&&error.ma!=='het-phien')P.hud.msg(error.message);}).finally(()=>clearTimeout(timer));
 }
 // phản h��i Phong L��ng Đ�� (Thuyền phu hoặc c�ng cụ thử)
-function xuLyPld(j) {
-  applyServer(j);
+function xuLyPld(j,fromTravel=false) {
+  if(!fromTravel&&applyServer(j)===false)return j;
+  if(Object.hasOwn(j,'trip'))pldTrip=j.trip;
   if (j.lich) datLich(j.lich);
+  if(j.recover){
+    const h=hero,w=world,restore=()=>{if(hero===h&&world===w)pld({viec:j.recover.viec,trip:j.recover.trip});};
+    if(zoneLoad)zoneLoad.then(restore,()=>{});else queueMicrotask(restore);
+    return j;
+  }
   for (const t of j.tin || []) P.hud.msg(t);
   if (GW) GW.refresh(true);
-  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Thuyền phu"), j.say.opts.map(([nhan, viec, ben]) => [nhan, viec ? () => pld({ viec, ben }) : null]));
-  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Thuyền phu")), 0, null);
+  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText([...(j.talk||[]),j.say.text].join('\n'), hero.name, "Thuyền phu"), j.say.opts.map(([nhan, viec, ben]) => [nhan, viec ? () => pld({ viec, ben, trip: j.trip }) : null]));
+  if (j.talk?.length && !j.say && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Thuyền phu")), 0, null);
   if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds) pld({ viec: j.giao.viec, ben: j.giao.ben, u: ds }); });
-  if (j.di) diPld(j.di);
+  if (j.di&&!fromTravel) diPld(j.di);
   return j;
 }
 // m�y chủ bảo ��i (��� thu v� / ph�): ��ang tải d�� bản ���� kh�c th� chờ tải xong r��i ��i ��� gotoZone l�c ��ang tải bỏ qua l��nh m��i (thử Vượt Ải 28/10:

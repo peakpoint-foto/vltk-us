@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "initial_epoch": 1,
+  "final_epoch": 4,
+  "world": {
+    "z": 336,
+    "x": 3384,
+    "y": 8100
+  },
+  "gold": 96000,
+  "errors": [],
+  "client_sha256": {
+    "src/game/main.js": "02a6b6da703795a1dade65b7ce24cc1b59204f7692e524262769ac5d5da0ae12",
+    "src/game/net.js": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e",
+    "src/game/travel-queue.js": "f3a38f54d9cc401e1364f9bf2d59ce16355a9c51d7a12d7f580e3d1e64519c15"
+  },
+  "worker_sha256": "690e2d35e2bcf7ad333dafcf3df7e211ced9040526a3c28b760ac72292f262b3",
+  "maturity_model": "Only the fixed fixture D1 ticket bd was backdated 26 minutes; Main refreshed the schedule and invoked timed arrival. Browser clock unchanged. Not a real-time 25-minute soak.",
+  "scope": "One real Main/World/Net Chromium account: boarding and north-return responses lost after successful commit, exact reload recovery, schedule/arrival/north reload, fees and epochs. Worker-restart and owner-isolation proofs are separate native runtime suites. Not full F26 or release/load proof."
+}

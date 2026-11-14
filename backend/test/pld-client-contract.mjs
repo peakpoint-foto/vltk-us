@@ -10,4 +10,10 @@ const run=Function('world','P','gotoZone',load+';return loadTravelSnapshot;')(wo
 const snapshot={nv:{viTri:{z:337,x:552,y:708}},character:{epoch:1},travel:{moved:false,effectEpoch:1}};
 await run(snapshot);assert.equal(calls.length,0,'same-effect no-op must not reload boat monsters/timers');assert.deepEqual(world.player,{x:552,y:708});
 await run({...snapshot,character:{epoch:2}});assert.equal(calls.length,1,'a no-op receipt from before another transfer still reconciles the current world');
+const menus=[],commands=[];let overlays=0;
+const dialog={choose:(...args)=>menus.push(args[3]),talk:()=>overlays++};
+const response=Function('applyServer','hero','world','pldTrip','datLich','P','GW','NPCD','richText','pld','diPld','zoneLoad',fn('xuLyPld')+';return xuLyPld;')(()=>true,{name:'Actor'},world,null,()=>{},{hud:{msg:()=>{}}},null,dialog,text=>text,body=>commands.push(body),()=>{},null);
+response({trip:'trip-a',say:{text:'Choose',opts:[['Cancel','huy']]},talk:[]});assert.equal(overlays,0,'empty talk cannot cover the ferry choices');
+response({trip:'trip-b',say:{text:'Choose',opts:[['Cancel','huy']]},talk:['Context']});assert.equal(overlays,0,'a say menu and talk must not create stacked blocking dialogs');
+menus[0][0][1]();assert.equal(commands[0].trip,'trip-a','an old menu cannot silently adopt a new trip token');
 console.log('PASS actual Main ferry consumer, captured trip token, boat reload schedule and no-op/reconciliation semantics');

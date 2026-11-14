@@ -100,7 +100,7 @@ export const Net = {
   thuongCap(o, b) { return this.call("POST", "thuong-cap", { o, ...b }); }, // Thưởng thăng cấp (may-chu/thuong-cap.js): { viec: "mo" | "xem" | "nhan" } // Online nhận thưởng (may-chu/online.js): { viec: "mo" | "xem" | "nhan" }
   // G0: Phân Thân đã gỡ khỏi client (không còn phương thức phanThan). // Phân Thân (may-chu/phan-than.js — anh 05/11): { viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg?, tui?, nv? }
   phucDuyen(o, b) { return this.call("POST", "phuc-duyen", { o, ...b }); }, // phúc duyên (may-chu/phuc-duyen.js): { viec: "mo" | "nhan" | "xem" | "about" | "shop" }
-  pld(o, b) { return this.call("POST", "pld", { o, ...b }); }, // Phong Lăng Độ (may-chu/phong-lang-do.js): { viec, bo?, ben?, u? }
+  pld(o, b, opt={}) { return this.call("POST", "pld", { o, ...b },opt); }, // Ferry queries; mutations use durable travel.
   satThu(o, b) { return this.call("POST", "sat-thu", { o, ...b }); }, // Boss Sát thủ — Nhiếp Thí Trần (may-chu/sat-thu.js): { viec, cap?, id?, u? }
   ruongTb(o, id) { return this.call("POST", "ruong-tb", { o, id }); }, // mở Rương Thần Bí (may-chu/ruong-tb.js)
   minhChu(o, b) { return this.call("POST", "minh-chu", { o, ...b }); }, // nhiệm vụ Võ Lâm Minh Chủ (may-chu/minh-chu.js): { viec, ai?, cay? }
