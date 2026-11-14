@@ -1,3 +1,4 @@
+import {trainingMapGuide} from './training-guide.js';
 // Hướng dẫn hoạt động (anh 05/11 — chọn mẫu A: đúng khung client "Giao diện hướng dẫn hoạt động", ui\ui3\uiactivityguide\activityguide.ini +
 // activitycalendar.ini; nút ô thứ 3 cột icon = icon_bar.ini [Icon_1] — hình: cong-cu/dung-huong-dan.mjs). 4 thẻ:
 //   Lịch trình hoạt động: trái trên hoạt động theo giờ (giờ · trạng thái theo giờ máy chủ), trái dưới hoạt động hằng ngày (NPC · số lần hôm nay của
@@ -215,18 +216,14 @@ export class HuongDan {
     this.trang.className = "hd-trang hd-t" + this.tab;
     if (this.tab === 0) this._veLich(); else if (this.tab === 4) this._veNh(this.trang); else if (this.tab === 5) this._veMap(this.trang); else this._veTc();
   }
-  // ---------- M4: gợi ý map luyện cấp (assets/data/map-luyen-cap.json — sinh bằng tools/sinh-map-luyen-cap.mjs) ----------
-  // Dữ liệu lấy từ 50 bãi luyện có thật của game (assets/web/map/map.json), KHÔNG bịa cấp.
-  async taiMap() {
+  // Training guidance shares boot map authority with the Xa phu menu.
+  taiMap() {
     if (this.ML !== undefined) return this.ML;
-    try { const r = await fetch("assets/data/map-luyen-cap.json", { cache: "no-store" }); this.ML = (await r.json()).ds || []; }
-    catch (e) { this.ML = []; }
-    if (this.w.visible && this.tab === 5) this.ve();
+    this.ML = trainingMapGuide(this.api.P?.maps?.zones, this.api.P?.maplist);
     return this.ML;
   }
   _veMap(el) {
-    const L = this.ML;
-    if (L === undefined) { this.taiMap(); el.innerHTML = `<div class="hd-mo hd-mo-giua">Đang tải map luyện cấp…</div>`; return; }
+    const L = this.taiMap();
     if (!L.length) { el.innerHTML = `<div class="hd-mo hd-mo-giua">Chưa có dữ liệu map luyện cấp.</div>`; return; }
     const row = (e) => `<div class="hd-r" data-mapden="${e.mapId}"><span class="c1">${esc(e.ten)}</span><span class="c2">cấp ${e.lo}–${e.hi}</span><span class="c3 hd-g">Đến</span></div>`;
     el.innerHTML = `<div class="hd-ten" style="left:6px;top:9px">Map luyện cấp</div>` +
@@ -340,8 +337,7 @@ export class HuongDan {
   }
   // M4 trên điện thoại: danh sách bãi luyện, chạm = nhờ Xa phu
   _dtMap() {
-    const L = this.ML;
-    if (L === undefined) { this.taiMap(); return `<div class="hd-mo">Đang tải map luyện cấp…</div>`; }
+    const L = this.taiMap();
     if (!L.length) return `<div class="hd-mo">Chưa có dữ liệu map luyện cấp.</div>`;
     return `<div class="hd-dt-nh">Bãi luyện theo cấp — chạm để nhờ Xa phu</div>` +
       L.map((e) => `<div class="hd-dt-r" data-mapden="${e.mapId}"><span>${esc(e.ten)}</span><span class="hd-sap">cấp ${e.lo}–${e.hi}</span><span class="hd-g">Đến</span></div>`).join("");

@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
+import {TroThu} from '../../src/game/trothu.js';
 const main=fs.readFileSync('src/game/main.js','utf8'),auto=fs.readFileSync('src/game/trothu.js','utf8');
 assert.ok(!main.includes('qcPct'),'cloud QC has no implemented flat EXP/money multiplier');
 assert.ok(!auto.includes('qcPct'),'assistant must not promise a nonexistent bonus');
 assert.ok(main.includes('EXP theo sát thương'),'transport explains actual shared EXP policy');
 assert.ok(auto.includes('EXP theo sát thương'),'assistant explains actual shared EXP policy');
 console.log('Shared training labels no longer advertise an unimplemented flat reward multiplier');
+
+const normalized=main.replace(/\r\n/g,'\n'),start=normalized.indexOf('function xaPhuFn('),fn=normalized.slice(start,normalized.indexOf('\n}\n',start)+3),zone={id:319,n:'Lâm Du Quan'};
+let selected;
+const ctx=vm.createContext({P:{maps:{zones:[zone]}},moBai:()=>true,xeToi:(_z,_at,c)=>{selected=c;},XE_KHONG:'none'});vm.runInContext(fn,ctx);
+const menu=vm.runInContext('xaPhuFn("BanBai:319")',ctx);assert.equal(menu.opts[1][0],'Quái chung');assert.ok(menu.text.includes('EXP theo sát thương'));menu.opts[1][1]();assert.equal(selected,true);
+const tt=Object.create(TroThu.prototype);let options;
+tt.api={farmZones:()=>[{...zone,lo:95,hi:95}],moBai:()=>true,coChung:()=>true};
+for(const key of ['_h','_row','_c','_in','_b'])tt[key]=(...a)=>a.join(' ');
+tt._s=(_a,_k,ds)=>{options=ds;return '';};
+const rendered=tt._bai({treo:{}},{farmZone:319}).join(' ');assert.ok(rendered.includes('EXP theo sát thương'));assert.equal(options[1][1],'Lâm Du Quan (95–95) · Quái chung');

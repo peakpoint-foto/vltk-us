@@ -18,6 +18,7 @@ const fake=Object.create(HuongDan.prototype);fake.api={P:{maps,maplist:list}};fa
 const oldFetch=globalThis.fetch;globalThis.fetch=()=>{throw Error('must use loaded map authority, not stale file');};
 try{assert.deepEqual(await fake.taiMap(),rows);}finally{globalThis.fetch=oldFetch;}
 let html='';fake.ML=rows;fake._veMap({set innerHTML(v){html=v;}});
-assert.ok(html.includes('cấp 15–15'));assert.equal((html.match(/data-mapden="140"/g)||[]).length,1);
+assert.ok(html.includes('cấp 15–15'));
+const fresh=Object.create(HuongDan.prototype);fresh.api=fake.api;let initial='';fresh._veMap({set innerHTML(v){initial=v;}});assert.ok(initial.includes('cấp 15–15'),'first render cannot be overwritten by loading state');assert.ok(fresh._dtMap().includes('cấp 15–15'));assert.equal((html.match(/data-mapden="140"/g)||[]).length,1);
 assert.deepEqual(trainingMapGuide([{id:1,n:'town',kind:'thành',m:[1]},{id:2,n:'boat',kind:'phụ',m:[1],chiThuyen:true},{id:3,n:'empty',kind:'chính',m:[]}],list),[]);
 console.log('Training guide covers '+rows.length+' maps once with source levels and live loaded authority');

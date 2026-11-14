@@ -1,0 +1,35 @@
+{
+  "scope": "Local full game fresh first-open desktop/mobile, real guide button/tab and travel handlers",
+  "results": [
+    {
+      "mobile": false,
+      "rows": 38,
+      "unique": 38,
+      "drugValley": {
+        "map": 140,
+        "text": "Dược Vương Cốc\ncấp 15–15\nĐến"
+      },
+      "map205": {
+        "map": 205,
+        "text": "Dương Trung động\ncấp 85–85\nĐến"
+      },
+      "travel": 140,
+      "pageErrors": []
+    },
+    {
+      "mobile": true,
+      "rows": 38,
+      "unique": 38,
+      "drugValley": {
+        "map": 140,
+        "text": "Dược Vương Cốc\ncấp 15–15\nĐến"
+      },
+      "map205": {
+        "map": 205,
+        "text": "Dương Trung động\ncấp 85–85\nĐến"
+      },
+      "travel": 140,
+      "pageErrors": []
+    }
+  ]
+}

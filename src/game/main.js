@@ -580,7 +580,7 @@ async function vaoGame() {
   P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff); // n�t L�n xu��ng ngựa theo nh�n vật vừa v�o
   show(null);
   daTau({viec:"ds"},true); // restore persisted daily task without opening a dialogue
-  P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung, +${qcPct()}% kinh nghiệm và ngân lượng)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
+  P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
   if (tiepDanh) P.hud.msg("Tự đánh: Bật — lần trước thoát game lúc đang tự đánh (Space để tắt)");
   // tin cập nhật chưa xem (anh 29/10): 1 d�ng nhắc + chữ "M��i" �� n�t Tin cập nhật của bảng Esc / chấm ��ỏ �� n�t T�y ch��nh thanh dư��i
   { const moi = tinChuaXem(); GW.datTinMoi(moi.length > 0); if (moi.length) P.hud.msg(`Có ${moi.length} tin cập nhật mới — mới nhất: ${moi[0].ten} (${moi[0].ngay}). Bấm Esc → Tin cập nhật để xem.`, [255, 217, 78]); }
@@ -786,7 +786,7 @@ async function loadZone(zone, opt, L) {
   QuaiChung.ganWorld(chung ? w : null);
   PhongHoa.ganWorld(laPh(zone) ? w : null);
   TongKim.ganWorld(w); // T��ng Kim b�i thử: ph�ng ��ang m�� �� b�i n�y th� v�o trận
-  if (chung && hudMounted) P.hud.msg(`${zone.n} — bãi quái chung: cùng đánh một bầy quái với người chơi khác, thêm ${qcPct()}% kinh nghiệm và ngân lượng`, MAU_TIN.kn);
+  if (chung && hudMounted) P.hud.msg(`${zone.n} — bãi quái chung: cùng đánh với người chơi khác, chia EXP theo sát thương`, MAU_TIN.kn);
   if (w.auto) w.neo = [w.player.x, w.player.y]; // Trợ Thủ "quanh chỗ bật tự đánh": v�o b�i m��i th� lấy ch�� ��ứng ��ầu ti�n
   // v�o th�nh / th�n l�c tự đánhh ��ang bật (Th�� Đ��a Ph�, trọng thương, Trợ Thủ về l�m vi��c���): tạm dừng tự đánhh ��� kh�ng lao v�o ���nh m��c nh�n
   // (anh 31/10 khuya); ra b�i th� World m��i tự đánhh tiếp, bấm bật lại (Space 2 lần) th� ���nh m��c nh�n như thường. Trợ Thủ ��ang về l�m vi��c ��
@@ -1129,7 +1129,7 @@ function mountHud() {
   });
   // � chữ g�c tr�i dải tr�n: t�n m�y chủ của nh�n vật, s�� người trực tuyến, ping t��i m�y chủ game
   NPCD = new NpcDialog(P.win, P.npcDlg, npcApi());
-  TT = new TroThu(P.win, { P, net: Net, hoi: (...a) => GW.hoi(...a), hero: () => hero, world: () => world, save, saveSettings, msg: (t) => P.hud.msg(t), doItem, farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1)), moBai: (z) => moBai(z), capVao, coChung: (z) => laQc(z), qcPct, treo: treoStart, shown: (o) => P.hud.setTroThu(o),
+  TT = new TroThu(P.win, { P, net: Net, hoi: (...a) => GW.hoi(...a), hero: () => hero, world: () => world, save, saveSettings, msg: (t) => P.hud.msg(t), doItem, farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1)), moBai: (z) => moBai(z), capVao, coChung: (z) => laQc(z), treo: treoStart, shown: (o) => P.hud.setTroThu(o),
     doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, hz: () => rafHz, khungNen: () => khungNen, datKhungNen,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Ho�ng Kim (trạng th�i boss), Về th�nh (th�nh c� bản ����), Ti��n �ch ��� Nhi��m vụ ng�y (tulam.js ��� m�� kh�a bằng Xu)
@@ -2601,9 +2601,8 @@ function vaQuai(w, B, o) {
 // dang.bd = l�c ra qu�i ��� cau-hinh.json vuotAi.chuanBi) r��i m��i ra qu�i; hết m��i ���m ngh�� VA_NGHI gi�y r��i m��i ra ���m sau
 const VA_NGHI = 5;
 // b�i c� bản qu�i chung (anh 02/11 ��� cau-hinh.json quaiChung.bai, m�y chủ gửi trong luat; anh 03/11: b�i ch�nh m��i d�y cấp c� 2 bản, qu�i ri�ng +
-// qu�i chung): �� bản chung World kh�ng tự sinh qu�i, QuaiChung lo (src/game/quaichung.js). qcPct: % kinh nghi��m / ng�n lượng th�m �� bản chung
+// qu�i chung): �� bản chung World kh�ng tự sinh qu�i, QuaiChung lo (src/game/quaichung.js). phần thưởng theo công sát thương
 const laQc = (z) => !!z && (((luat().quaiChung || {}).bai) || []).includes(z.id);
-const qcPct = () => Math.round((((luat().quaiChung || {}).thuong || 1) - 1) * 100);
 function vaTick() {
   const w = world; if (!w || !laAi(w.zone) || zoneLoad || !P.vuotAi) return;
   if (hero.va && hero.va.dang && hero.va.dang.phong) return vaTickDoi(w, hero.va.dang);
@@ -3319,8 +3318,8 @@ function xaPhuFn(id) {
     const z = P.maps.zones.find((x) => x.id === +id.split(":")[1]);
     if (!z || !moBai(z)) return { text: XE_KHONG, opts: [] };
     // khung lời client ngắt d�ng giữa chữ (bản ��ầu "người chơi kh� / c") -> tự xu��ng d�ng, m��i d�ng ��� ~50 k� tự
-    return { text: `${z.n} có hai bản, ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh chung bầy quái với người khác,<enter>thêm <color=yellow>${qcPct()}%<color> kinh nghiệm và ngân lượng.`,
-      opts: [["Quái riêng", () => xeToi(z, null, false)], [`Quái chung (+${qcPct()}%)`, () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
+    return { text: `${z.n} có hai bản, ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh chung bầy quái với người khác,<enter>chia EXP theo sát thương, đồ rơi dành cho người góp sát thương nhiều nhất.`,
+      opts: [["Quái riêng", () => xeToi(z, null, false)], ["Quái chung", () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
   }
   // "Khu vực luyện công" (anh 29/10 ��� game th�m, client kh�ng c�): � = 1 m��c cấp (b�i c�ng cấp v�o, như bản ���� chia 1���10, 10���20 ���), chọn �
   // th� ra c�c b�i của m��c ���. Ch�� b�i ��ủ cấp v�o; bờ Bắc Phong L��ng Đ�� ch�� t��i bằng thuyền n�n kh�ng c�
