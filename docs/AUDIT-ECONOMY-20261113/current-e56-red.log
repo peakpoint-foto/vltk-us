@@ -1,0 +1,57 @@
+FAIL claim CAS retry retains first reward keys counts and full equipment attributes: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
+      data: {
++       k: 'pendant:15'
+-       d: [
+-         [
+-           'addphysicsdamage_p',
+-           90
+-         ]
+-       ],
+-       k: 'meleeweapon:4',
+-       m: 25
+      },
+      n: 1
+    }
+  ]
+
+FAIL accept CAS retry retains first selected boss and task timestamp: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    cap: 20,
++   luc: 2000,
++   nv: 20
+-   luc: 1000,
+-   nv: 1
+  }
+
+FAIL cached reward data allocates fresh UIDs around concurrent equipped items: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
+      data: {
++       k: 'pendant:15'
+-       d: [
+-         [
+-           'addphysicsdamage_p',
+-           90
+-         ]
+-       ],
+-       k: 'meleeweapon:4',
+-       m: 25
+      },
+      n: 1
+    }
+  ]
+
+PASS committed retried claim replays its exact receipt without any further RNG or award
+PASS task replacement during conflicted claim cannot consume cached reward or new task
+PASS full capacity leaves the completed task assets activity and receipt state unchanged
+PASS storage failure before commit retains all assets and makes the same operation retryable
+PASS different claim operations do not reuse another completed task random result
+5 SatThu retry outcome checks passed; 3 failed
