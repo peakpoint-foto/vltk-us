@@ -101,3 +101,6 @@ Ordinary input checkpoint RED094bd84/419a8dc/ee04b7f: real World.land private im
 
 
 Reward UI checkpoint RED3a7c67d/6d0342f: reconcile tui+nv levelonce, preserve deadHP/managedMP, showpveKq servernotice.91available tests+directstartup145 realbridge kill/alarm/claim41/sourceitem/pickup/replay passed withsourcevaliditemseedfixture; newlocalimages. Travel53→145 stale nv.viTri save race reproduced, remains blocked releasegate, no admission weakening. Noactivation/deploy. Group3 handoff only; finalsession owns candidate+single stagingdeploy. NEXT mainmapepoch/save ordering, fullpaidproducers/resources/geometry/lifecycle/reconnect/multitab gates before flag.
+
+
+Stale autosave checkpoint RED1af4a4d/b22c5a8/4ef901a: D1managed position retained across normal/admin delayedPUT, mana-only/absentposition/flagoff markers, safe legacyadminrepair and CASretry interleaving verified. Browser53→145 plus explicit oldcityPUT+ordinarykill/claim/itempickup/replay passed, freshlocalimages. Noadmission weakening/noactivation/deploy. Global oldpulse/modeepoch/CID/multitab andfullpaidresources/geometry/producers remain releasegates.

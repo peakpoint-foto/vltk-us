@@ -20,6 +20,7 @@ const BO = [
   "private-farm-client",
   "private-farm-basic",
   "server-progress-ui",
+  "private-position-save",
   "private-cast-envelope",
   "private-farm-casts",
   "private-cast-payment",

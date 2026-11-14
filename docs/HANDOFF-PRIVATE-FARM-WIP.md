@@ -369,3 +369,20 @@ Chờ đúng retry.at5s trong storage rồi gọi alarm thật (fixture không c
 GIỚI HẠN TRAVEL ĐÃ TÁI HIỆN: test từ53→145 có lúc /nv lưu viTri.z53 cũ sau nhịp srv.vt.z145 mới; private-farm trả409 đồng bộ vị trí, bridge chặn như dự kiến. Đây là gate vòng đời/globalmapepoch đã mở, chưa sửa và KHÔNG che bằng nới admission. Reward proof hiện khởi động thẳng145 để tách bài nhận thưởng; không được dùng làm bằng chứng travel/reconnect/multitab đã đạt. Native click chuột thật đã có bằng chứng basicphase; rewardphase dùng World.clickMob để tránh click nhầm các sprite. Luồng pickup dùng World.clickDrop hiện có. Full private feature vẫn chưa mainwiring/activation.
 
 Điều phối mới: session final01a1da56-27f9-7333-877f-d9dd7fc4dbe3 giữ quyền tích hợp candidate/deploy staging chung. Nhóm3 chỉ commit công việc của mình và bàn giao dependency đủ, không tự deploy nhánh hoặc bật PRIVATE_FARM_V2. Xem HANDOFF-GROUP3-INTEGRATION.md cùng manifest CHUAN-HOA/group3-dependencies.json sau chốt codecheckpoint. Commit/test/build local ≠ đã mergecandidate ≠ edge đã deploy/kiểm chứng. Goal tổng vẫn active.
+
+
+## Lưu vị trí sau đổi map —14/11/2026
+
+RED1af4a4d tái hiện Worker/D1: nhip đã chấp nhận z145 nhưng PUThero viTri53 cũ ghi lại z53, trong khi srv.vt còn145, privateadmission409. api/nv.js nay xác định quyền giữ vị trí từ bản D1 (privateFarmEnrolled hoặc privateManaEnabled), không từ marker client. hopNhat giữ nguyên truoc.viTri, kể cả trường không có; client vẫn lưu cài đặt/attr trong quỹ theo chính sách cũ. Không nới privateFarm readadmission hoặc tự đặt bãi mới từ client save.
+
+REDb22c5a8 chứng minh autosave tài khoản admin đi đường raw có thể lách merge, xóa serverledger hoặc lùi map. Nay ordinaryPUT của admin managed cũng đi hopNhat/kiểmquỹ/giữ dữ liệu máy chủ; công cụ quản trị tường minh vẫn endpoint riêng, chưa thay đổi. Admin chưa managed giữ chính sách raw cũ. RED4ef901a kiểm lỗi parse mới phá fallback sửa bản legacyhỏng; đã parse một lần trong try/catch và dùng lại, giữ fallback cũ.
+
+Mở rộng test thực Worker/D1: marker mana-only/null/potion-only/payment-only với flagoff; viTri thiếu vẫn không lấy từ client; preference vẫn lưu; force enrollment+nhip37 xen giữa read và versionedPUT làm envNTCAS thất bại→retry đọc lại bản mới, giữ vịtrí37+càiđặt. Không nâng claim này thành globalmapepoch/CIDđổiô an toàn: đây là chặn stalePUT, không giải quyết oldnhip hoặc multi-tab travel ordering.
+
+Browserlocal mới tools/kiem/private-position-save.mjs: Ba Lăng53→145, chờ srv.vt145, cố ý PUThero53 cũ (không sửa trực tiếp D1 để chữa race), xác nhận viTri vẫn145, mở privateclient và ordinarybridge, gọi World.clickMob/clickDrop qua cơ chế game để hạ1quái/claim/nhặtitem. Lần lưu báo cáo tpl3 cấp32 hệ2 HP970,1grant, EXPcòn309 ởcấp41, armor:53 vào túi1món; alarm/claim replay không nhân đôi, staleSaveMap145,0pageerror. Chọn source seed cóitem, STR1000/EXPgầnmốc chỉ fixture như rewardphase; không chứng minh empiricaldroprate. Nhịp nguồn/loot vẫn bảng30.ini/Treasure1.
+
+Ảnh local đúng mã mới: CHUAN-HOA/private-position-save-ground.png (thưởng/đồ trên đất/cấp41), private-position-save-picked.png (món trong túi); báo cáo private-position-save-browser.json. Tool dùng cổng3039, tự đóng browser/server/khôi phục RNGmethod, save.json không đổi. Không lấy ảnh rewardphase cũ làm bằng chứng sửa travel.
+
+Bàn giao bổ sung cho session final: api/nv.js +imports private-farm-legacy/private-mana và cảdependencychain đã ghi ở group3manifest. Không schema/flag/deploymới. Giữ PRIVATE_FARM_V2 tắt. Còn global oldpulse/modeepoch/CID lifecycle, fullpaid producers/resources/geometry/density và toàn bộ multi-tab/reconnect/edgeproof. Sửa stalePUT đã có proof travel một tuyến, không có nghĩa mọi maptravel đã đạt. Xem tài liệu nhóm3 update sau checkpoint.
+
+Kết quả phase lưu vị trí:92script hiện có đạt,46historicalfiles thiếu,0lỗi; không coi missing/phong/smoke baseline là đạt. CHUAN-HOA/private-position-save-tests.json. Wrangler4.162.0 dry-run exit0,5058.27KiB/gzip641.35KiB, không upload/deploy.
