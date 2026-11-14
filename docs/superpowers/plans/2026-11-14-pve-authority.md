@@ -96,3 +96,8 @@ Full CalcDamage caller sequence now composes raw RNG/cached resistance/shields, 
 ## B29 death-chain source audit (2026-11-14)
 
 Pins KilledByNpc, DoDeath, DeathPunish, OnDeathProcess and Translate with full bytes/DWARF arguments and B28 dependency binding. Eligible normal-victim/player-attacker path runs death AutoCast BEFORE live CalcExp, DeathPunish BEFORE contribution Clear; player revive and other kind/ownership branches must remain separate. Thus HP crossing alone is too early to freeze a financial plan. Four source tests and regenerate/check pass, independent source review approved. See E09-B29-DEATH-CHAIN-SOURCE.md and B29-REPORT.png. Source-only audit, no game code/authority gates closed; actual callback bodies, durable economics and client migration remain open. E09 probe stillOPEN195EXP+118gold without actors/hit; no deploy.
+
+
+## B30 death identity adapter (2026-11-14)
+
+Implements source Translate and initial DoDeath attacker resolution over typed canonical NPC/player rows: partner ownership does not reuse AddDamage type1filter; nativeIndex fallback differs from original slot fallback. Requires reciprocal unique player/NPC pointers; no historicalCID/lifetimeownership claim. New9JS groups/160identitycombinations include B28 lethalcallback integration; related26JS and4Python source tests pass, coverage100line/100func/96.49branch, independent JS review approved. See E09-B30-DEATH-IDENTITY.md and B30-REPORT.png. Actual KilledByNpc/PK/DoDeath/financial/client integration remains open. E09 stillOPEN195EXP+118gold without actors/hit; no public caller or deploy.
