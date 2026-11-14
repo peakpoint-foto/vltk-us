@@ -76,3 +76,8 @@
 - [ ] Reconnect/reload, lost ACK, socket/HTTP retry, multi-tab, sorting/trading during combat and character replacement work end to end.
 - [ ] Disable legacy kill reward path after complete migrated positive gameplay tests. Forged actor, template, level, kind, crit and replay all fail to mint assets.
 - [ ] Real browser full-game positive combat/loot/pickup/quests, failure injection and native parity matrix. Balance audit, source traceability, remaining economy paths and online stability must pass before declaring the overall goal complete.
+
+
+## B26 source geometry checkpoint (2026-11-14)
+
+Source-exact GetDistanceSquare now pins packed region coordinates, offset-difference quantization, runtime MAX_NPC provenance and branch-specific signed overflow separately from Map2Mps/team range. New8JS groups/12000 arithmetic cases; related56JS groups,4source Python tests and1existing composition test/450scenes pass; newhelper100%line/function/branch coverage. Independent JS/Python review approved. See E09-B26-NATIVE-DISTANCE.md and B26-REPORT.png. This is a prerequisite: live CalcExp composition, authoritative combat/owned context and atomic economic receipts are still open. E09 probe remains OPEN195EXP+118gold without actors/hit; no deployment.

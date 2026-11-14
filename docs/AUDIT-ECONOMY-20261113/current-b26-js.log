@@ -1,0 +1,63 @@
+
+PASS same-region offset subtraction precedes signed shift and is asymmetric
+PASS same region uses cell dimensions without region row lookup
+PASS cross-region distance uses packed unsigned region IDs and16x32 cells
+PASS native CalcExp radius is strict below1024 unlike team sharing boundary
+PASS invalid native indices subworlds and negative regions return sentinel
+PASS overflow sign is native branch-specific and positive wrap remains visible
+PASS missing runtime bounds malformed words and absent cross-region context fail explicitly
+PASS independent wide integer instruction model matches12000 deterministic cases
+8 native distance groups passed; 0 failed
+PASS init clamps negative NPC index and clear preserves owner index
+PASS three distinct contribution slots fill first empty; fourth cannot evict an owner
+PASS matching contribution wraps int32 damage and refreshes even a zero-amount hit
+PASS existing owner after an empty earlier slot refreshes in place before new owners fill the gap
+PASS 1200 native activations expire every slot; non-kind0 does not age or add
+PASS player and captain resolution require active native indices1..1199
+PASS contribution uses native overkill clamp and signed comparison before HP write
+PASS malformed ledger or input cannot silently reset stored contribution
+8 native contribution checks passed; 0 failed
+PASS team bonus weights retain truncation and native total counters
+PASS distance boundary and absent owner bonus are not redistributed
+PASS multiple contributor slots merge current team weights without mutating snapshots
+PASS native empty group team0 lookup remains ordered when earlier slot is empty
+PASS solo groups retain one owner and native signed multiplication overflow
+PASS zero bonus owner uses direct division while teammates retain native overflow path
+PASS solo loot weights have no proximity filter while an absent owner cannot receive a100percent team bonus
+PASS missing or malformed owned snapshots cannot silently allocate a different recipient
+8 native distribution checks passed; 0 failed
+PASS binary32 ratio and original x87 precision are preserved before truncating int conversion
+PASS all original rounding directions are explicit and masked integer overflow stays native
+PASS team EXP chooses nearest eligible recipient and preserves captain/member tie order
+PASS solo EXP proximity is distinct from solo loot weights and includes exact boundary
+PASS repeated recipient remains separate ordered AddExp calls and preserves source arguments
+PASS nonpositive maximum HP skips calls and eligible nonpositive contributions do not win ownership
+PASS equal positive contributions keep the earlier eligible owner rather than the last call
+PASS unknown runtime profile malformed source inputs and missing snapshots cannot invent EXP
+8 native EXP checks passed; 0 failed
+PASS Map2Mps uses region origin cell product and signed fixed1024 offsets
+PASS team range includes1024 boundary differs from CalcExp and preserves native overflow sign
+PASS negative EXP has no callbacks while solo0 still calls receiver
+PASS two-member flow grants captain then leadership then attacker with source arithmetic
+PASS sqrt factor for1..8 and wrapped capped member shares match native
+PASS single eligible slot still calls original receiver
+PASS captain outside range skips captain and leadership while members receive shares
+PASS source member count stops eligibility collection after enough eligible slots
+PASS callbacks reread receiver level series and captain before leadership then current member levels
+PASS eligibility flags stay captured but member identity is read from current team after callback
+PASS replacement of owned collections on the final callback invalidates the whole draft
+PASS malformed current references arithmetic traps and callback failures never mutate caller
+12 native team EXP checks passed; 0 failed
+PASS captain self then live leadership then member self complete on one scene
+PASS all recipients and script RNG use one global seed in native sequence
+PASS level up reads canonical live teamFlag from same field as AddExp
+PASS leadership gate reads current actor action after captain script
+PASS captain and member changes reread live roles without deduplicating native repeated calls
+PASS native negative solo zero and single eligible paths retain original receiver
+PASS failure at every positive scene callback preserves all players and global assets
+PASS late member callback cannot corrupt earlier actor words or leadership
+PASS foreign owner and NPC identities must use canonical scene objects
+PASS missing handlers registry edits budget and detached references cannot publish partial world
+PASS manual scene ACK requires same scoped operation and immutable scene root args
+PASS mutable inline actor storage cannot alias another actor or another slot
+12 native team award checks passed; 0 failed

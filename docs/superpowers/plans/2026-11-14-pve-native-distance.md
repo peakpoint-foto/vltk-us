@@ -15,10 +15,10 @@
 
 ## Steps
 
-- [ ] Add `backend/test/pve-native-distance.mjs`: same/cross region, asymmetric offsets, strict radius, signed overflow, runtime index/subworld/region guards, invalid DTO and input immutability. Run before implementation and commit RED.
-- [ ] Add `tools/audit/native_pve_distance.py`: pin GetDistanceSquare and CalcExp bytes; assert DWARF KNpc/KRegion/KSubWorld offsets, constant region dimensions and explicit unobserved runtime MAX_NPC. Generate and then check `docs/AUDIT-ECONOMY-20261113/native-distance-evidence.json` from server1 without executing it.
-- [ ] Add pure `nativeNpcDistanceSquare(origin,target,world,maxNpc)` in `backend/src/pve-native-distance.js`. Origin/target carry `index,subworld,regionIndex,mapX,mapY,offX,offY`; world carries `id,cellWidth,cellHeight,regionCount,regions[{regionId}]`. Return native signed32 distance or native invalid sentinel -1; throw for missing owned context or noninteger words.
-- [ ] Add deterministic independent BigInt arithmetic comparisons and run relevant existing contribution/distribution/EXP/team tests. Review code independently; fix findings, record exact limits in handoff, commit GREEN.
+- [x] Add `backend/test/pve-native-distance.mjs`: same/cross region, asymmetric offsets, strict radius, signed overflow, runtime index/subworld/region guards, invalid DTO and input immutability. Run before implementation and commit RED.
+- [x] Add `tools/audit/native_pve_distance.py`: pin GetDistanceSquare and CalcExp bytes; assert DWARF KNpc/KRegion/KSubWorld offsets, constant region dimensions and explicit unobserved runtime MAX_NPC. Generate and then check `docs/AUDIT-ECONOMY-20261113/native-distance-evidence.json` from server1 without executing it.
+- [x] Add pure `nativeNpcDistanceSquare(origin,target,world,maxNpc)` in `backend/src/pve-native-distance.js`. Origin/target carry `index,subworld,regionIndex,mapX,mapY,offX,offY`; world carries `id,cellWidth,cellHeight,regionCount,regions[{regionId}]`. Return native signed32 distance or native invalid sentinel -1; throw for missing owned context or noninteger words.
+- [x] Add deterministic independent BigInt arithmetic comparisons and run relevant existing contribution/distribution/EXP/team tests. Review code independently; fix findings, record exact limits in handoff, commit GREEN.
 
 ## Required next integration
 
