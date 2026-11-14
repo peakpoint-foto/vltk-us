@@ -1,0 +1,27 @@
+PASS fractional purchase is rejected without fractional money or items
+PASS TK purchase cannot add quantity to an unrelated item with the same local UID
+PASS sorting cannot launder bound or expiring items into another stack
+PASS sorting legacy numeric-string quantities does not multiply items
+PASS split preserves every restriction, expiry and custom charge attribute
+PASS failed item credit rolls back separately stored TK points
+PASS failed TK point debit cannot publish a credited item
+PASS concurrent replay charges once; a fresh intentional exchange charges again
+PASS local UID1427 cannot turn unrelated equipment into a partner-bag command
+PASS native partner-bag command unlocks permanently once and preserves the second command
+PASS unsupported item use fails without silently consuming a valuable item
+PASS KTC purchase preserves existing metadata and receives a separate normal stack
+PASS full bag and full99 stack cannot charge money for an unplaceable purchase
+PASS last free stack unit fits a full bag without creating overflow
+PASS automatic town purchase never charges for a full bag
+PASS sort rejects invalid persisted quantities without deleting other items
+PASS sort conserves legacy oversized stacks for later reconciliation
+PASS craft consumes materials across legal stacks and receives 99 plus 1
+PASS capacity rejection rolls back craft material removal
+PASS conditional TK debit racing another spender rolls back item credit
+PASS concurrent command activation consumes exactly one
+PASS activation persistence failure preserves command and locked bag
+PASS permanent bag remains accessible after legacy expiry and preserves item metadata
+PASS client save cannot forge or erase permanent partner-bag authorization
+PASS item purchase cannot apply stale request to a replacement character
+PASS NPC exchange cannot apply stale request to a replacement character
+26 inventory conservation checks passed; 0 failed

@@ -3,10 +3,11 @@
 // Mọi giá/điểm do MÁY CHỦ quyết; client chỉ gửi việc + mã món + số lượng.
 import { SO_O, json, loi } from "../util.js";
 import { nhanMon } from "../tui.js";
-import { chayNT, chanNT } from "../nguyentu.js";
+import { chayNT, chanNT, XungDot } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import ITEM_DB from "../item-catalog.json";
 import HANG from "../npc-hang.json";
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
 
 const ten = (k) => ITEM_DB[String(k).replace(/^ms:/, "")] || String(k);
 const soLuong = (v) => {const n=Number(v??1);return Number.isSafeInteger(n)&&n>=1&&n<=999?n:null;};
@@ -29,36 +30,55 @@ export const truMon = (hero, k, n) => {
 // điểm Tống Kim ở bảng riêng (tong_kim.diem) — PC: task 747
 const docDiemTk = async (env, nd, slot) => {
   const r = await env.DB.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
-  return r ? Math.max(0, Number(r.diem) | 0) : 0;
+  if(!r)return 0;
+  if(!Number.isSafeInteger(r.diem)||r.diem<0)throw new NpcOperationError();
+  return r.diem;
 };
 
 export async function npcHang(c) {
+  try{return await runNpcHang(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message);throw error;}
+}
+async function runNpcHang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const slot = body.o ?? 0;
+  if (!Number.isInteger(slot)||slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
   const raw=env.DB.raw;
   const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
   if(!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi, hãy mở lại giao dịch');
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
-  const luu=()=>chayNT(raw,activityWrite(raw,nd.id,slot,hero,row));
 
   const npcK = String(body.npc || "").slice(0, 20);
-  const cfg = HANG[npcK];
+  const cfg = Object.hasOwn(HANG,npcK)?HANG[npcK]:null;
   if (!cfg || npcK.startsWith("_")) return loi(400, "NPC không có bảng hàng");
+  const viec = String(body.viec || "ds"),family='hang:'+npcK;
+  let operation;
+  if(viec!=='ds'){
+    operation=await checkNpcOperation(hero,row,family,body,env.SESSION_KEY);
+    if(operation.replay){
+      const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+      if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+      if(current.ver!==row.ver)throw new XungDot();
+      return json(operation.response);
+    }
+  }
+  const finish=async(value,commands=[])=>{
+    const response=commitNpcOperation(hero,row,operation,{...value,nv:hero});
+    await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),...commands]);return json(response);
+  };
 
   // phải đứng đúng bản đồ của NPC (máy chủ giữ vị trí; chưa có nhịp thì lấy vị trí nhân vật)
   const z = Number((hero.srv && hero.srv.vt && hero.srv.vt.z) || (hero.viTri && hero.viTri.z) || 0) | 0;
   if (z !== (cfg.map | 0)) return loi(409, `Phải tới ${cfg.ten} (bản đồ ${cfg.map}) mới giao dịch được`, "sai-ban-do");
 
-  const viec = String(body.viec || "ds");
   const gold = () => Math.max(0, Number(hero.gold) || 0);
 
   if (viec === "ds") {
     const diem = cfg.diem === "tk" ? await docDiemTk(env, nd, slot)
       : cfg.diem === "pd" ? Math.max(0, Number(hero.pd && hero.pd.diem) || 0) : null;
     return json({
+      npcOp:await issueNpcOperation(row,family,env.SESSION_KEY,hero),nv:hero,
       npc: npcK, ten: cfg.ten, gold: gold(), diem, donViDiem: cfg.diem || null,
       ban: (cfg.ban || []).map((x) => ({ k: x.k, ten: ten(x.k), gia: x.gia, webChon: !!x.webChon })),
       mua: (cfg.mua || []).map((x) => ({ k: x.k, ten: ten(x.k), gia: x.gia })),
@@ -76,8 +96,7 @@ export async function npcHang(c) {
     if (gold() < tong) return loi(409, `Không đủ ngôn lượng (cần ${tong})`, "thieu-tien");
     if (!nhanMon(hero,{k,n})) return loi(409, "Hành trang không đủ chỗ", "het-o");
     hero.gold = gold() - tong;
-    await luu();
-    return json({ ok: true, msg: `Mua ${n} ${ten(k)} — trả ${tong} lượng`, gold: hero.gold, nv: { bag: hero.bag, gold: hero.gold }, nhan: { k, ten: ten(k), n } });
+    return finish({ ok: true, msg: `Mua ${n} ${ten(k)} — trả ${tong} lượng`, gold: hero.gold, nhan: { k, ten: ten(k), n } });
   }
 
   if (viec === "ban") {
@@ -91,8 +110,7 @@ export async function npcHang(c) {
     const tong = muc.gia * n;
     truMon(hero, k, n);
     hero.gold = gold() + tong;
-    await luu();
-    return json({ ok: true, msg: `Bán ${n} ${ten(k)} — nhận ${tong} lượng`, gold: hero.gold, nv: { bag: hero.bag, gold: hero.gold } });
+    return finish({ ok: true, msg: `Bán ${n} ${ten(k)} — nhận ${tong} lượng`, gold: hero.gold });
   }
 
   if (viec === "ghep") {
@@ -102,8 +120,7 @@ export async function npcHang(c) {
     for (const y of ct.can) if (coMon(hero, y.k) < y.n) return loi(409, `Thiếu ${ten(y.k)} (cần ${y.n})`, "thieu-nguyen-lieu");
     for (const y of ct.can) truMon(hero, y.k, y.n);
     if (!nhanMon(hero,{k:ct.ra,n:ct.n})) return loi(409, "Hành trang không đủ chỗ", "het-o");
-    await luu();
-    return json({ ok: true, msg: `Ghép xong ${ct.ten}`, nv: { bag: hero.bag }, nhan: { k: ct.ra, ten: ten(ct.ra), n: ct.n } });
+    return finish({ ok: true, msg: `Ghép xong ${ct.ten}`, nhan: { k: ct.ra, ten: ten(ct.ra), n: ct.n } });
   }
 
   if (viec === "doi") {
@@ -114,17 +131,15 @@ export async function npcHang(c) {
     if (cfg.diem === "tk") {
       const co = await docDiemTk(env, nd, slot);
       if (co < muc.diem) return loi(409, `Không đủ điểm Tống Kim (cần ${muc.diem}, đang có ${co})`, "thieu-diem");
-      await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),
+      return finish({ ok: true, msg: `Đổi ${muc.n} ${ten(ra)} — trả ${muc.diem} điểm Tống Kim`, nhan: { k: ra, ten: ten(ra), n: muc.n } },[
         raw.prepare("UPDATE tong_kim SET diem = diem - ? WHERE user_id = ? AND slot = ? AND diem >= ?").bind(muc.diem,nd.id,slot,muc.diem),chanNT(raw)]);
-      return json({ ok: true, msg: `Đổi ${muc.n} ${ten(ra)} — trả ${muc.diem} điểm Tống Kim`, nv: { bag: hero.bag }, nhan: { k: ra, ten: ten(ra), n: muc.n } });
     }
     if (cfg.diem === "pd") {
       hero.pd = hero.pd || {};
       const co = Math.max(0, Number(hero.pd.diem) || 0);
       if (co < muc.diem) return loi(409, `Không đủ điểm Phúc Duyên (cần ${muc.diem}, đang có ${co})`, "thieu-diem");
       hero.pd.diem = co - muc.diem;
-      await luu();
-      return json({ ok: true, msg: `Đổi ${muc.n} ${ten(ra)} — trả ${muc.diem} điểm Phúc Duyên`, diem: hero.pd.diem, nv: { bag: hero.bag, pd: hero.pd }, nhan: { k: ra, ten: ten(ra), n: muc.n } });
+      return finish({ ok: true, msg: `Đổi ${muc.n} ${ten(ra)} — trả ${muc.diem} điểm Phúc Duyên`, diem: hero.pd.diem, nhan: { k: ra, ten: ten(ra), n: muc.n } });
     }
     return loi(400, "NPC này không đổi bằng điểm");
   }

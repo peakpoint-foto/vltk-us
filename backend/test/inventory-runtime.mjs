@@ -19,6 +19,7 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
+    if(path==='/api/npc-hang'&&cookie&&!body.npcToken&&body.viec!=='ds'){const menu=await call(path,{o:body.o??0,npc:body.npc,viec:'ds'});assert.equal(menu.status,200,JSON.stringify(menu));body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};}
     const r=await mf.dispatchFetch('https://inventory-audit.test'+path,{method,headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});
     return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};
   };
@@ -38,8 +39,9 @@ try{
   assert.equal((await exchange()).status,500);assert.equal(await points(),1000);assert.deepEqual((await read()).bag,[]);
   await db.prepare('DROP TRIGGER fail_points').run();
   console.log('PASS real D1 failed point debit rolls back preceding character item credit');
-  const exchanges=await Promise.all([exchange(),exchange()]);assert.ok(exchanges.every(r=>r.status===200),JSON.stringify(exchanges));assert.equal(await points(),0);assert.equal((await read()).bag.reduce((sum,b)=>sum+b.n,0),2);
-  console.log('PASS production concurrent exchanges preserve both successful debits and item credits');
+  const menu=await call('/api/npc-hang',{o:0,npc:'duoc-su',viec:'ds'}),intent={o:0,npc:'duoc-su',viec:'doi',ra:'ms:9007',cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
+  const exchanges=await Promise.all([call('/api/npc-hang',intent),call('/api/npc-hang',intent)]);assert.ok(exchanges.every(r=>r.status===200),JSON.stringify(exchanges));assert.equal(await points(),500);assert.equal((await read()).bag.reduce((sum,b)=>sum+b.n,0),1);assert.equal((await exchange()).status,200);assert.equal(await points(),0);assert.equal((await read()).bag.reduce((sum,b)=>sum+b.n,0),2);
+  console.log('PASS production concurrent replay debits once; fresh quote permits another exchange');
   await write({...base,bag:[{u:1,k:'ms:1427',n:2}]});
   const activate=()=>call('/api/do',{o:0,act:'dung',u:1});const activations=await Promise.all([activate(),activate()]);assert.deepEqual(activations.map(r=>r.status).sort(),[200,409]);assert.equal((await read()).srv.tmVinhVien,1);assert.equal((await read()).bag[0].n,1);
   console.log('PASS production concurrent permanent-bag activation consumes one command only');

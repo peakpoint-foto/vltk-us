@@ -1533,33 +1533,44 @@ function anCay(w, id, giay) {
 // Menu mở bằng NPCD.choose; mỗi lựa chọn gọi lại route rồi mở lại menu (máy chủ quyết giá/điểm/tồn kho).
 function npcHangGoi(npc) {
   if (!hero) return;
-  Net.npcHang(hero.slot | 0, { npc, viec: "ds" }).then((j) => {
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcHang(slot | 0, { npc, viec: "ds" }).then((j) => {
+    if(!current())return;
+    if(j.nv)applyServer(j);
+    const lam=id=>{if(current())npcHangLam(id,j.npcOp);};
     const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
     const opts = [];
     for (const x of j.ban || []) {
-      opts.push([`Mua ${x.ten} — ${nf(x.gia)} lượng`, () => npcHangLam(`npcHangAct|${npc}|mua|${x.k}|1`)]);
-      if (x.webChon) opts.push([`Mua 100 ${x.ten} — ${nf(x.gia * 100)} lượng`, () => npcHangLam(`npcHangAct|${npc}|mua|${x.k}|100`)]); // nguyên liệu: mua theo lô 100
+      opts.push([`Mua ${x.ten} — ${nf(x.gia)} lượng`, () => lam(`npcHangAct|${npc}|mua|${x.k}|1`)]);
+      if (x.webChon) opts.push([`Mua 100 ${x.ten} — ${nf(x.gia * 100)} lượng`, () => lam(`npcHangAct|${npc}|mua|${x.k}|100`)]); // nguyên liệu: mua theo lô 100
     }
-    for (const x of j.mua || []) opts.push([`Bán ${x.ten} — ${nf(x.gia)} lượng/cái`, () => npcHangLam(`npcHangAct|${npc}|ban|${x.k}|1`)]);
-    for (const x of j.ghep || []) opts.push([`Ghép ${x.ten}`, () => npcHangLam(`npcHangAct|${npc}|ghep|${x.id}|1`)]);
-    for (const x of j.doi || []) opts.push([`Đổi ${x.n} ${x.ten} — ${nf(x.diem)} điểm`, () => npcHangLam(`npcHangAct|${npc}|doi|${x.ra}|1`)]);
+    for (const x of j.mua || []) opts.push([`Bán ${x.ten} — ${nf(x.gia)} lượng/cái`, () => lam(`npcHangAct|${npc}|ban|${x.k}|1`)]);
+    for (const x of j.ghep || []) opts.push([`Ghép ${x.ten}`, () => lam(`npcHangAct|${npc}|ghep|${x.id}|1`)]);
+    for (const x of j.doi || []) opts.push([`Đổi ${x.n} ${x.ten} — ${nf(x.diem)} điểm`, () => lam(`npcHangAct|${npc}|doi|${x.ra}|1`)]);
     opts.push(["Xong", null]);
     const d = j.diem != null ? `<br>Điểm ${j.donViDiem === "tk" ? "Tống Kim" : "Phúc Duyên"}: <color=yellow>${nf(j.diem)}<color>` : "";
     if (NPCD) NPCD.choose("msgsel", "InfoText", `<b>${j.ten}</b><br>Ngôn lượng: <color=yellow>${nf(j.gold)}<color>${d}`, opts);
-  }).catch((e) => P.hud.msg(e.loi || e.message || "Không mở được cửa hàng"));
+  }).catch((e) => {if(current())P.hud.msg(e.loi || e.message || "Không mở được cửa hàng");});
 }
-function npcHangLam(id) {
+function npcHangLam(id, operation) {
+  if(!hero)return;
   const [, npc, viec, a, n] = String(id).split("|");
+  if(!Net.server&&!operation)return npcHangGoi(npc);
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
   const body = { npc, viec };
   if (viec === "mua" || viec === "ban") { body.k = a; body.n = Number(n) || 1; }
   if (viec === "ghep") body.id = a;
   if (viec === "doi") body.ra = a;
-  Net.npcHang(hero.slot | 0, body).then((j) => {
+  const packet=Net.server?body:{...body,cid:operation.cid,npcToken:operation.token};
+  Net.npcHang(slot | 0, packet).then((j) => {
+    if(!current())return;
     applyServer(j);
     if (GW) GW.refresh(true);
     P.hud.msg(j.msg || "Xong");
     npcHangGoi(npc);
-  }).catch((e) => { P.hud.msg(e.loi || e.message || "Không thực hiện được"); npcHangGoi(npc); });
+  }).catch((e) => {if(!current())return;P.hud.msg(e.loi || e.message || "Không thực hiện được");npcHangGoi(npc);});
 }
 // Cụm 1 (12/11): trang bị vàng 3 bậc — 3 NPC Tương Dương (route /api/npc-vang; luật ở backend/src/api/npcvang.js, bảng ở backend/src/do-vang.json).
 // Menu mở bằng NPCD.choose; mỗi bước hỏi lại máy chủ (số vật liệu / điểm Vinh Dự / lượng do máy chủ giữ), thao tác xong mở lại menu.

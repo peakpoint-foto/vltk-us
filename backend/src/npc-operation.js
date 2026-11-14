@@ -1,7 +1,7 @@
 // The menu version binds the selection. Receipts commit with character assets.
 import {itemData} from './item-data.js';
 const LIMIT=8;
-const KINDS=new Set(['kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song']);
+const KINDS=new Set(['kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song','hang:thao-duoc','hang:tuy-tien','hang:duoc-su','hang:nong-dan']);
 const encoder=new TextEncoder();
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 export class NpcOperationError extends Error {

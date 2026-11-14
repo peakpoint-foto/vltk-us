@@ -12,6 +12,7 @@ const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
   ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const jar = {};
 async function goi(ai, ph, duong, body) {
+  if(duong==="/api/npc-hang"&&jar[ai]&&body?.viec!=="ds"&&!body?.npcToken){const menu=await goi(ai,"POST",duong,{o:body.o??0,npc:body.npc,viec:"ds"});if(menu.status===200)body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};}
   const res = await mod.default.fetch(new Request("https://t" + duong, { method: ph, headers: { "Content-Type": "application/json", ...(jar[ai] ? { Cookie: jar[ai] } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
   const sc = res.headers.get("Set-Cookie"); if (sc) jar[ai] = sc.split(";")[0];
   return { status: res.status, j: await res.json().catch(() => null) };

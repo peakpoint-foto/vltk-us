@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam'].map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -20,6 +20,7 @@ function fixture(){
   vm.runInContext(functions,context);
   context.Net.npcTayLuyen=context.Net.npcKimHoang;
   context.Net.npcVang=context.Net.npcKimHoang;
+  context.Net.npcHang=context.Net.npcKimHoang;
   return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
 }
 for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
@@ -56,4 +57,8 @@ const goldMenu={npcOp:{cid:12,token:'gold-A'},ten:'Gold',gold:100000000,dem:{lie
 await test('gold callback preserves menu identity and full UID',()=>{const f=fixture();f.context.npcVangVe('vo-song',{},goldMenu);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'gold-A');assert.equal(f.calls[0].body.u,4294967297);});
 await test('old gold menu callback cannot send for a replacement character',()=>{const f=fixture();f.context.npcVangVe('vo-song',{},goldMenu);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);});
 for(const change of ['hero','world','slot'])await test('gold late reply ignores changed '+change,async()=>{const f=fixture();f.context.npcVangLam('vo-song',{viec:'nang',u:1},{},goldMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
+const goodsMenu={npcOp:{cid:12,token:'goods-A'},ten:'Goods',gold:1000000,ban:[{k:'ms:9001',ten:'Herb',gia:100000}]};
+await test('goods menu callback carries captured quote',async()=>{const f=fixture();f.context.npcHangGoi('thao-duoc');f.resolve(goodsMenu);await new Promise(setImmediate);f.options()[0][1]();assert.equal(f.calls[1].body.npcToken,'goods-A');assert.equal(f.calls[1].body.cid,12);});
+await test('old goods menu cannot dispatch for new hero',async()=>{const f=fixture();f.context.npcHangGoi('thao-duoc');f.resolve(goodsMenu);await new Promise(setImmediate);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,1);});
+for(const change of ['hero','world','slot'])await test('goods late mutation reply ignores changed '+change,async()=>{const f=fixture();f.context.npcHangLam('npcHangAct|thao-duoc|mua|ms:9001|1',goodsMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
 console.log(`${passed} NPC client ownership checks passed`);

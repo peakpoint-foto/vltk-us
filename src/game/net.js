@@ -165,7 +165,7 @@ export const Net = {
   banBe(o, b) { return this.call("POST", "ban-be", { o, ...(b || {}) }); },
   loiNhan(o, b) { return this.call("POST", "loi-nhan", { o, ...(b || {}) }); },
   baoLoi(o, b) { return this.call("POST", "bao-loi", { o, ...(b || {}) }); },   // A: báo lỗi trong game
-  npcHang(o, b) { return this.call("POST", "npc-hang", { o, ...(b || {}) }); },
+  npcHang(o, b) { return npcRequest(this,"npc-hang",o,b); },
   npcSuKien(o, b) { return this.call("POST", "npc-su-kien", { o, ...(b || {}) }); },   // cụm 4: NPC sự kiện tháng
   bang(o, b) { return this.call("POST", "bang", { o, ...(b || {}) }); },   // cụm 3: bang hội người chơi
   congThanh(o, b) { return this.call("POST", "cong-thanh", { o, ...(b || {}) }); },   // cụm 3: Công Thành Quan

@@ -22,9 +22,9 @@ with sync_playwright() as playwright:
         errors = []
         replay_requests = []
         replay_acks = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang')) else None)
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang')):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang')):
                 ack = response.json().get('npcAck')
                 if ack:
                     replay_acks.append(ack)
@@ -144,6 +144,34 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost gold purchase ACK and reload preserve exact rolled item and one coin debit')
+
+        before_tk = page.evaluate('audit.tk()')
+        tk_fee = page.evaluate("""async()=>{
+            const menu=await audit.Net.npcHang(0,{npc:'duoc-su',viec:'ds'});
+            audit.goods={npc:'duoc-su',viec:'doi',ra:'ms:9007',cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+            return menu.doi.find(item=>item.ra==='ms:9007').diem;
+        }""")
+        page.route('**/api/npc-hang', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcHang(0,audit.goods);}catch(e){return e.net;}}") is True
+        selected_goods = page.evaluate('audit.goods')
+        exchanged = page.evaluate('audit.db()')
+        assert page.evaluate('audit.tk()') == before_tk - tk_fee
+        assert sum(item['n'] for item in exchanged['bag'] if item['k'] == 'ms:9007') == 1
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcHang(0,{npc:'duoc-su',viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_goods}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == exchanged
+        assert menu['diem'] == before_tk - tk_fee
+        assert page.evaluate('audit.db()') == exchanged
+        assert page.evaluate('audit.tk()') == before_tk - tk_fee
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost goods ACK and reload preserve one item and one separate Tong Kim point debit')
     finally:
         try:
             if browser is not None:

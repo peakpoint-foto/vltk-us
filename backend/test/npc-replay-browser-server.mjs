@@ -16,10 +16,11 @@ mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:8797,cf:false,
   if(path==='/npc-fixture.html')return new Response('<!doctype html><title>NPC replay fixture</title><script type="module" src="/src/npc-fixture-client.js"></script>',{headers:{'Content-Type':'text/html'}});
   if(path==='/src/npc-fixture-client.js')return new Response(`
     import {Net} from '/src/game/net.js';
-    window.audit={Net,db:async()=>await(await fetch('/src/npc-fixture-state.js')).json()};
+    window.audit={Net,db:async()=>await(await fetch('/src/npc-fixture-state.js')).json(),tk:async()=>await(await fetch('/src/npc-fixture-tk.js')).json()};
     await Net.check();window.ready=true;
   `,{headers:{'Content-Type':'text/javascript'}});
   if(path==='/src/npc-fixture-state.js')return Response.json(JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data));
+  if(path==='/src/npc-fixture-tk.js')return Response.json((await db.prepare('SELECT diem FROM tong_kim WHERE user_id=1 AND slot=0').first()).diem);
   if(path==='/src/npc-fixture-stop.js'){setTimeout(stop,100);return new Response('stopping');}
   if(['/src/game/net.js','/src/game/npc-request.js'].includes(path))return new Response(readFileSync(join(root,path.slice(1))),{headers:{'Content-Type':'text/javascript'}});
   return new Response('',{status:404});
@@ -34,6 +35,7 @@ try{
   const hero={name:'NPCBrowser',lvl:25,exp:0,gold:1000,xu:1000,bag:[{u:999998,k:'ms:9106',n:99,x:0,y:0},{u:999999,k:'ms:9108',n:99,x:1,y:0},{u:1000000,k:'hk:5443',n:1,x:2,y:0}],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100},satThu:{nv:1,cap:20,luc:777,xong:1,lucXong:778}};
   hero.bag.push({u:2000000,k:'meleeweapon:1',n:1,d:[['lifemax_v',7],['manamax_v',9]],x:3,y:0},{u:2000001,k:'ms:9119',n:4,x:4,y:0},{u:2000002,k:'ms:9120',n:2,x:5,y:0});
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();
+  await db.prepare('INSERT INTO tong_kim(user_id,slot,diem) VALUES(1,0,2000)').run();
   seeded();await mf.ready;console.log('NPC replay browser fixture ready');
 }catch(error){await mf.dispose();throw error;}
 process.on('SIGINT',stop);process.on('SIGTERM',stop);
