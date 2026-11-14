@@ -71,8 +71,8 @@ function kiemNhanVat(env, ten, hero, truoc) {
 
 // Các trường gốc của nhân vật: chỉ máy chủ đặt (lúc tạo / API riêng). Client gửi đổi -> giữ bản DB.
 // KIỂM PHÁT HÀNH 11/11/2026: danh sách "MÁY CHỦ GIỮ" mở rộng — PUT chỉ còn ghi được phần client thật sự quyết (attr trong quỹ,
-// vị trí, cài đặt giao diện…). Mọi trường còn lại luôn lấy từ DB, client gửi gì cũng bỏ (và ghi cảnh báo nếu khác).
-const CHU_MAY = ["repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
+// cài đặt giao diện…). Vị trí chỉ do luồng di chuyển/API riêng ghi; PUT giữ mốc DB.
+const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
   "tiemNangThem", "skMin", "mt", "kyNangThem", "tt", "books", "skills", "name", "fac", "facKey", "series", "start", "slot", "created",
   "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival",
   // Q&A 11/11/2026 "client → máy chủ": kho đồ + khoá/mật mã + tiến trình trước đây do client tự khai (PUT lưu nguyên) nay máy chủ giữ
@@ -93,15 +93,21 @@ export function hopNhat(env, ten, hero, truoc) {
     if (kich > VUOT_KHOI.moiKhoa || tong + kich > VUOT_KHOI.tong) { bo.push(k + "(" + kich + ")"); continue; }
     tong += kich; moi[k] = v;
   }
-  const doi = CHU_MAY.filter((k) => !["slot", "v", "id", "luc"].includes(k) && JSON.stringify(hero[k] ?? null) !== JSON.stringify(truoc[k] ?? null));
+  // Routine saves include client display coordinates; ignoring them must not
+  // produce a warning write for every legitimate movement/save race.
+  const doi = CHU_MAY.filter((k) => !["slot", "v", "id", "luc", "viTri"].includes(k) && JSON.stringify(hero[k] ?? null) !== JSON.stringify(truoc[k] ?? null));
   for (const k of CHU_MAY) { if (truoc[k] === undefined) delete moi[k]; else moi[k] = truoc[k]; }
-  // vị trí: số hữu hạn, trong biên; không tự đặt vào bãi phòng riêng (Viêm Đế/Tống Kim/Phong Hỏa) khi DB chưa ở đó
+  // Only the shared-mode UI preference is editable for the current saved zone.
+  // Never replace coordinates, invent a missing position or apply stale-zone preferences.
   const z0 = Number((truoc.viTri || {}).z);
   {
-    const vt = moi.viTri;
-    const z = Number(vt?.z), x = Number(vt?.x), y = Number(vt?.y);
-    const hop = vt && typeof vt === "object" && !Array.isArray(vt) && Number.isInteger(z) && z >= 0 && z < 100000 && Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1e6 && Math.abs(y) < 1e6;
-    if (!hop || (ZONE_RIENG.has(z) && z !== z0)) { bo.push("viTri"); if (truoc.viTri === undefined) delete moi.viTri; else moi.viTri = truoc.viTri; }
+    const vt = hero.viTri, cu = truoc.viTri;
+    if (cu && typeof cu === "object" && !Array.isArray(cu) && vt && typeof vt === "object" && !Array.isArray(vt)
+      && Number.isInteger(cu.z) && vt.z === cu.z && (vt.c === undefined || vt.c === 0 || vt.c === 1)) {
+      moi.viTri = { ...cu };
+      if (vt.c === undefined) delete moi.viTri.c;
+      else moi.viTri.c = vt.c;
+    }
   }
   if (moi.zone != null && ZONE_RIENG.has(Number(moi.zone)) && Number(moi.zone) !== z0) moi.zone = truoc.zone ?? null;
   if (doi.length) canhBao(env, ten, "nv-tai-san", `client gửi đổi ${doi.join(",")} — giữ bản trong DB`.slice(0, 280));
