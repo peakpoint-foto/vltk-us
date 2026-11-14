@@ -1,0 +1,186 @@
+FAIL coin shop exact lost-ACK replay returns receipt without another mutation: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        d: [
+...
+      },
++     {
++       d: [
++         [
++           'fasthitrecover_v',
++           40
++         ],
++         [
++           'lifemax_v',
++           169
++         ]
++       ],
++       k: 'hk:159',
++       n: 1,
++       u: 1000001,
++       x: 2,
++       y: 0
++     }
+    ],
+    equip: {},
+    gold: 3000000000,
+    lvl: 200,
+    name: 'Gold',
+...
+    vinhDu: 100000,
++   xu: 99600
+-   xu: 99800
+  }
+
+FAIL honour exchange exact lost-ACK replay returns receipt without another mutation: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9102',
++       n: 99,
+-       n: 50,
+        u: 1000000,
+        x: 0,
+        y: 0
+      },
++     {
++       k: 'ms:9102',
++       n: 1,
++       u: 1000001,
++       x: 1,
++       y: 0
++     }
+    ],
+    equip: {},
+    gold: 3000000000,
+    lvl: 200,
+    name: 'Gold',
+...
+    },
++   vinhDu: 97000,
+-   vinhDu: 98500,
+    xu: 100000
+  }
+
+FAIL speaker exchange exact lost-ACK replay returns receipt without another mutation: {"loi":"Trong hành trang không có Loa Truyền Tin","ma":"khong-co-mon"}
+
+409 !== 200
+
+FAIL craft exact lost-ACK replay returns receipt without another mutation: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+-       k: 'ms:9101',
+-       n: 10,
+-       u: 1000000,
+-       x: 0,
+-       y: 0
+-     },
+-     {
+-       k: 'ms:9119',
+-       n: 5,
+-       u: 1000001,
+-       x: 1,
+-       y: 0
+-     },
+-     {
+        d: [
+          [
+            'lifemax_v',
+            151
+          ],
+...
+      },
++     {
++       d: [
++         [
++           'lifemax_v',
++           140
++         ],
++         [
++           'knockback_p',
++           3
++         ],
++         [
++           'addphysicsdamage_p',
++           122,
++           6
++         ],
++         [
++           'addphysicsdamage_v',
++           52
++         ],
++         [
++           'stealmanaenhance_p',
++           7
++         ],
++         [
++           'allskill_v',
++           2,
++           273
++         ]
++       ],
++       k: 'hk:5314',
++       n: 1,
++       u: 1000003,
++       x: 0,
++       y: 0
++     }
+    ],
+    equip: {},
+    gold: 3000000000,
+    lvl: 200,
+    name: 'Gold',
+
+FAIL Vo Danh upgrade exact lost-ACK replay returns receipt without another mutation: {"loi":"Phôi trang bị không còn đúng lựa chọn — hãy mở lại giao dịch","ma":"thieu-nguyen-lieu"}
+
+409 !== 200
+
+FAIL Can Khon upgrade exact lost-ACK replay returns receipt without another mutation: {"loi":"Trang bị Vô Danh không còn đúng lựa chọn — hãy mở lại giao dịch","ma":"thieu-nguyen-lieu"}
+
+409 !== 200
+
+FAIL all four menus issue family-bound operations with canonical hero: Cannot read properties of undefined (reading 'cid')
+FAIL missing, forged, foreign CID or cross-NPC token cannot spend assets: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL changed intent and retired receipt cannot reopen a committed operation: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL replay after map and gold change returns current canonical hero: Expected values to be strictly equal:
+
+409 !== 200
+
+FAIL CAS retry reuses the first roll after unrelated gold update: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+      'fasthitrecover_v',
++     50
+-     40
+    ],
+    [
+      'lifemax_v',
++     200
+-     120
+    ]
+  ]
+
+PASS failed save leaves quote reusable with no consumed receipt or currency
+1 gold replay checks passed; 11 failed
