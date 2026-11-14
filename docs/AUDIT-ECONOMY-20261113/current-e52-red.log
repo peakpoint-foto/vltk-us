@@ -1,0 +1,82 @@
+FAIL antoan lost ACK returns saved outcome without consuming more crystals: Expected values to be strictly equal:
+
+409 !== 200
+
+FAIL tatca lost ACK returns saved outcome without consuming more crystals: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9118',
++       n: 5,
+-       n: 10,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+
+FAIL cap10 lost ACK returns saved outcome without consuming more crystals: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9118',
++       n: 14,
+-       n: 17,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+
+FAIL menu issues canonical quote; missing/forged/foreign CID cannot craft: Cannot read properties of undefined (reading 'cid')
+FAIL CAS retry does not reroll success into failure after unrelated gold update: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     k: 'ms:9118',
+-     k: 'ms:9119',
+      n: 10,
+      u: 1000000,
+      x: 0,
+      y: 0
+    }
+
+PASS save failure preserves input and quote can retry once
+FAIL changed intent fails while exact replay returns current canonical hero: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+-   attr: {},
+    bag: [
+      {
+        k: 'ms:9118',
++       n: 17,
+-       n: 18,
+        u: 1000000,
+        x: 0,
+        y: 0
+      },
+      {
+...
+    ],
+-   equip: {},
+-   gold: 1077,
+-   lvl: 100,
+-   name: 'Crystal',
+-   skills: {},
+-   viTri: {
+-     x: 100,
+-     y: 100,
+-     z: 19
+-   }
+  }
+
+1 crystal replay checks passed; 6 failed
