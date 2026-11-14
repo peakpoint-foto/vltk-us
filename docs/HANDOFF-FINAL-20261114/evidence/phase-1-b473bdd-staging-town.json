@@ -1,0 +1,48 @@
+{
+  "commit": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "environment": "staging edge, owned QA slot0",
+  "checks": [
+    {
+      "check": "start in Ba Lang",
+      "passed": true
+    },
+    {
+      "check": "real coordinate walking reaches cart in saved server position",
+      "passed": true
+    },
+    {
+      "check": "nearest talk target is cart",
+      "passed": true
+    },
+    {
+      "check": "town transfer actual UI HTTP200",
+      "passed": true
+    },
+    {
+      "check": "server authorizes a different town",
+      "passed": true
+    },
+    {
+      "check": "saved destination and epoch match one transfer",
+      "passed": true
+    },
+    {
+      "check": "town transfer preserves assets and novice task",
+      "passed": true
+    },
+    {
+      "check": "town replay does not transfer twice",
+      "passed": true
+    },
+    {
+      "check": "town browser no pageerrors",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "chosenTownLabel": "Biện Kinh",
+  "result": {
+    "zone": 37,
+    "epoch": 3
+  }
+}

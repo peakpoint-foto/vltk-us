@@ -1,0 +1,286 @@
+{
+  "createdAt": "2026-11-14T15:29:36.754Z",
+  "candidateHead": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "realmHead": "7529c708a391ee8e88e5169cca9e1d2e81cdd480",
+  "scope": "Static read-only source audit for mandatory priority A; no production code changed, no quota/date/admission runtime tests run, not a completion claim.",
+  "evidence": [
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/lichhd.js",
+      "line": 10,
+      "text": "return json({ ds: r.ds, homNay: {}, ngay: r.ngay, luc: r.luc });",
+      "sha256": "e5c387c1118e4fcb5e8f0e9f1c6a8227ce68779ebb6c08c6f3dcb1e8efb24d96"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/lich.js",
+      "line": 7,
+      "text": "const ngay = gioVN.toISOString().slice(0, 10);",
+      "sha256": "aaee405ab25626881906acbe176e5e53bf93f656d2167a3d8b101eb2e9a1b912"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/lich.js",
+      "line": 23,
+      "text": "if (moc.some((x) => phutNay >= x && phutNay < x + 10)) dang = true;",
+      "sha256": "aaee405ab25626881906acbe176e5e53bf93f656d2167a3d8b101eb2e9a1b912"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/lich.js",
+      "line": 27,
+      "text": "return { id: r.id, ten: r.ten, gio: r.gio, bat: !!r.bat, toi, dang };",
+      "sha256": "aaee405ab25626881906acbe176e5e53bf93f656d2167a3d8b101eb2e9a1b912"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/huongdan.js",
+      "line": 94,
+      "text": "this.L = L; this.lech = (L.t || Date.now()) - Date.now();",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/huongdan.js",
+      "line": 150,
+      "text": "soNgay(id) { const T = this.L && this.L.toi; return T ? T[id] : undefined; }",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/huongdan.js",
+      "line": 134,
+      "text": "if (x.id === \"pld\" && x.gio.length === 12 && x.gio.every((g, i) => g === p2(i * 2) + \":00\") && !x.thu) return \"Giờ chẵn\";",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/huongdan.js",
+      "line": 95,
+      "text": "const tcDoi = !!(L.tcv && this.TC && L.tcv !== this.TC.v); if (tcDoi) this.TC = null; // GM đổi lịch -> chữ Tra cứu đổi",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/huongdan.js",
+      "line": 111,
+      "text": "const H = this.nhom(\"hd\"), T = this.nhom(\"thuong\");",
+      "sha256": "e7f37f18ffe42ffd98cb70b5565da6608c698492ed7fdff957f916fb2ba260e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/vuotai.js",
+      "line": 27,
+      "text": "const ngay = new Date().toISOString().slice(0, 10);",
+      "sha256": "6a81e5edc34b238515218dcbd1b1a97f90f986e084eb0ebdd865d8d7408fcd0d"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/vuotai.js",
+      "line": 34,
+      "text": "const st = await env.DB.prepare(\"SELECT COUNT(*) AS n FROM vuot_ai WHERE user_id = ? AND slot = ? AND ngay = ?\")",
+      "sha256": "6a81e5edc34b238515218dcbd1b1a97f90f986e084eb0ebdd865d8d7408fcd0d"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/vuotai.js",
+      "line": 30,
+      "text": "const TOI_DA = 4, PHI = 5000;",
+      "sha256": "6a81e5edc34b238515218dcbd1b1a97f90f986e084eb0ebdd865d8d7408fcd0d"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/viemde.js",
+      "line": 26,
+      "text": "const ngay = new Date().toISOString().slice(0, 10);",
+      "sha256": "288a1043707b4deb3ff1fdcab0f68a2b48982ca704aa0654c9cea02fec3e6d49"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/phong/sn-quota.js",
+      "line": 21,
+      "text": "const ids=new Set(published);let doiSoat=!!(decision.needs_review||decision.quarantined||entry?._legacy||(!entry?._published&&!entry?._grants?.length&&Number(entry?.kn)>0));",
+      "sha256": "4793e4074e6fa1c8bffef07d0e7bbe4eecb7888cbe5aadfd9d4df16b4d5000e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/phong/sn-quota.js",
+      "line": 15,
+      "text": "OR EXISTS(SELECT 1 FROM room_rewards INDEXED BY room_rewards_sn_review WHERE user_id=? AND slot=? AND character_id IS NULL AND (${ROOM_REWARD_REVIEW_SQL}) LIMIT 1)) AS needs_review,",
+      "sha256": "4793e4074e6fa1c8bffef07d0e7bbe4eecb7888cbe5aadfd9d4df16b4d5000e5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/thuongonline.js",
+      "line": 25,
+      "text": "const g = GH.thuongOnl, ng = ymdVN();",
+      "sha256": "6ffe9979e4348322f9eaaa2bbb7083fd463c2bdda22fe9477a418c85a9cc42c2"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/thuongdn.js",
+      "line": 8,
+      "text": "const ngay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);",
+      "sha256": "85f49dca93af35ec1613dba989d565a7fd18d23defd411d13bad6f4bb13c165c"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/datau.js",
+      "line": 59,
+      "text": "gioiHan: 50, nv: hero });",
+      "sha256": "235673feba99db4499c8365624aee531cd4329a85a9a5f0cea0900c9c4097ab5"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/satthu.js",
+      "line": 30,
+      "text": "const st = hero.satThu && typeof hero.satThu === \"object\" ? hero.satThu : null;",
+      "sha256": "f1640e2ef4d4552f59f4b56128445b7938da35bab6ea24913ad722321eed4ba7"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/util.js",
+      "line": 138,
+      "text": "uyThac: {},",
+      "sha256": "bc5a32974d7d0421da787f1a92b19ae2967f823199bd79e0b725438c11f1cd84"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/net.js",
+      "line": 182,
+      "text": "devUyThac(o, b) { return this.call(\"POST\", \"quan-tri/uy-thac\", { o, ...b }); }, // công cụ thử: ủy thác ngay / xem trạng thái ủy thác",
+      "sha256": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/net.js",
+      "line": 109,
+      "text": "lichHd(o) { return this.call(\"POST\", \"lich-hd\", { o }); }, // Hướng dẫn hoạt động (may-chu/lich-hd.js — anh 05/11): lịch + trạng thái + số lần hôm nay",
+      "sha256": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/tracuu.js",
+      "line": 9,
+      "text": "const etag = '\"' + TRA_CUU.v + '\"';",
+      "sha256": "7441f0d5ae471c56ca676dc3f1ca24be84b63c864479cf7cb8925b49a550af25"
+    }
+  ],
+  "catalogGroups": [
+    {
+      "id": "banDo",
+      "count": 80
+    },
+    {
+      "id": "quai",
+      "count": 60
+    },
+    {
+      "id": "thuoc",
+      "count": 15
+    },
+    {
+      "id": "vatPham",
+      "count": 1
+    },
+    {
+      "id": "huongDan",
+      "count": 3
+    }
+  ],
+  "realmFiles": {
+    "backend/src/realm-policy.js": {
+      "sha256": "d6152fde48b9849975ce5a9fe79cb84f699bc2e64f1dd2d36508cfad0e6dd8cd",
+      "excerpts": [
+        {
+          "line": 13,
+          "text": "  marketTaxPercent: 10, allowedActivities: ACTIVITIES,"
+        },
+        {
+          "line": 19,
+          "text": "  marketTaxPercent: 10, allowedActivities: ACTIVITIES,"
+        },
+        {
+          "line": 40,
+          "text": "  if (!policy.allowedActivities.includes(activity)) throw new RealmPolicyError('activity-disabled');"
+        },
+        {
+          "line": 42,
+          "text": "export function periodKeyVN(nowMs) {"
+        }
+      ]
+    },
+    "backend/src/pve-runs.js": {
+      "sha256": "e0a40737ca8cafffb1824a25f70c09d1a621d47b5db63fdf55729c460c53e36e",
+      "excerpts": [
+        {
+          "line": 1,
+          "text": "import {realmPolicy,periodKeyVN} from './realm-policy.js';"
+        },
+        {
+          "line": 15,
+          "text": "const ENTRY_COST=5000,DAILY_LIMIT=4;"
+        },
+        {
+          "line": 21,
+          "text": "  return {policy,uid,db,now,day:periodKeyVN(now).day};"
+        },
+        {
+          "line": 28,
+          "text": "  hero.va={...(hero.va||{}),toiDa:DAILY_LIMIT,lo:50,gio:state.lastAt,"
+        },
+        {
+          "line": 34,
+          "text": "  const daily=hero.va?.ngay===periodKeyVN(now).day&&Number.isSafeInteger(hero.va.luot)?{day:hero.va.ngay,used:hero.va.luot,limit:DAILY_LIMIT}:null;"
+        },
+        {
+          "line": 76,
+          "text": "      const quota=await db.prepare(\"SELECT used FROM pve_daily WHERE realm_id=? AND user_id=? AND activity='va' AND day=?\").bind(policy.realmId,uid,day).first();"
+        },
+        {
+          "line": 77,
+          "text": "      check((quota?.used||0)<DAILY_LIMIT,'pve-daily-cap');"
+        },
+        {
+          "line": 90,
+          "text": "        db.prepare(\"INSERT OR IGNORE INTO pve_daily(realm_id,user_id,activity,day) VALUES(?,?,'va',?)\").bind(policy.realmId,uid,day),"
+        },
+        {
+          "line": 91,
+          "text": "        db.prepare(\"UPDATE pve_daily SET used=used+1 WHERE realm_id=? AND user_id=? AND activity='va' AND day=? AND used<?\").bind(policy.realmId,uid,day,DAILY_LIMIT),chanNT(db),"
+        },
+        {
+          "line": 114,
+          "text": "  const quota=await ctx.db.prepare(\"SELECT used FROM pve_daily WHERE realm_id=? AND user_id=? AND activity='va' AND day=?\").bind(ctx.policy.realmId,ctx.uid,ctx.day).first();"
+        },
+        {
+          "line": 115,
+          "text": "  hero.va={...(hero.va||{}),ngay:ctx.day,luot:quota?.used||0,toiDa:DAILY_LIMIT};"
+        }
+      ]
+    },
+    "backend/src/weekly-progress.js": {
+      "sha256": "f000d4433ff980dc6cb7da7bc7e1ffa0edecbff7d9054bc64ecf33b7f825bda0",
+      "excerpts": [
+        {
+          "line": 1,
+          "text": "import {realmPolicy,periodKeyVN} from './realm-policy.js';"
+        },
+        {
+          "line": 7,
+          "text": "export const WEEKLY=Object.freeze({total:12,perSource:8,perRun:2,killsPerRun:100,meatPerRun:5});"
+        },
+        {
+          "line": 20,
+          "text": "    &&Number.isSafeInteger(state.finishedAt)&&state.finishedAt>=0&&state.finishedAt<=now&&periodKeyVN(state.finishedAt).week===week;"
+        },
+        {
+          "line": 26,
+          "text": "  const policy=realmPolicy(env),week=periodKeyVN(now).week,db=database(env);"
+        },
+        {
+          "line": 38,
+          "text": "export async function weeklyStatus(env,uid,now=Date.now()) {"
+        },
+        {
+          "line": 39,
+          "text": "  const realm=realmPolicy(env).realmId,week=periodKeyVN(now).week,db=database(env);"
+        },
+        {
+          "line": 58,
+          "text": "  const db=database(c.env),now=c.now?c.now():Date.now(),week=periodKeyVN(now).week;"
+        },
+        {
+          "line": 70,
+          "text": "      const status=await weeklyStatus(c.env,uid,now),sourceTotal=intent.source===SOURCES[0]?status.killMarks:isPve?status.pveMarks:status.npcMarks;"
+        }
+      ]
+    },
+    "backend/src/api/lichhd.js": {
+      "sha256": "e5c387c1118e4fcb5e8f0e9f1c6a8227ce68779ebb6c08c6f3dcb1e8efb24d96",
+      "excerpts": [
+        {
+          "line": 10,
+          "text": "  return json({ ds: r.ds, homNay: {}, ngay: r.ngay, luc: r.luc });"
+        }
+      ]
+    }
+  }
+}

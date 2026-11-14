@@ -1,0 +1,23 @@
+{
+  "atUTC": "2026-11-14T16:52:01.321272+00:00",
+  "hashChecks": [
+    {
+      "file": "GROUP3-WIP.patch",
+      "bytes": 324722240,
+      "sha256": "feedebfbc92ffa35bc54b5ed98326f5b293e31358193781f64c50a33cdfd4aa1",
+      "matchesFinalReport": true
+    },
+    {
+      "file": "GROUP3-WIP-FILES.zip",
+      "bytes": 240385536,
+      "sha256": "2b436fb5dca5c4e21d87bfb4cada7eddb5588e58dd349944e704152343c08172",
+      "matchesFinalReport": true
+    }
+  ],
+  "archiveCRC": {
+    "entries": 3259,
+    "crcOK": true,
+    "badEntry": null
+  },
+  "scope": "file integrity only; not a tested restore, not a GREEN release, no backup contents published in this document package"
+}

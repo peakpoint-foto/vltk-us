@@ -1,0 +1,187 @@
+{
+  "createdAt": "2026-11-14T15:46:15.597Z",
+  "candidateHead": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "scope": "Static read-only code audit; sources read through git show at pinned deployed commit. No production changes or runtime C verification.",
+  "evidence": [
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 369,
+      "text": "skCan(id, cost = true) {",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 374,
+      "text": "if (!eqtOk(s, this.wk)) return { why: WEAPON_MSG, weapon: true };",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 376,
+      "text": "if ((p.cd[id] || 0) > this.time) return { why: `${s.n}: chưa hồi chiêu`, cd: true };",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 377,
+      "text": "if (cost) { const c = this.skCost(id, lv), t = s.cost ? s.cost.type : 0, have = t === 1 ? p.st : t === 2 ? p.hp - 1 : p.mp; if (have < c) return { why: t === 1 ? \"Không đủ thể lực\" : t === 2 ? \"Không đủ sinh lực\" : \"Không đủ nội lực\", mp: true }; }",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 387,
+      "text": "if (this.hutNoi && !p.once && !N.id) return null;",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 400,
+      "text": "if (!c.ok && c.horse === 1 && this.auto && !p.manual) { if (this.doiNgua(false)) return this.atkPlan(); return { id: want, lv, range, block: true }; } // chưa đủ 3 giây từ lần lên ngựa: đứng chờ",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/vocong.js",
+      "line": 405,
+      "text": "skMsg(t) { if (this.onSkMsg && (this.time - (this._skMsgT || -9) > 3 || t !== this._skMsgL)) { this._skMsgT = this.time; this._skMsgL = t; this.onSkMsg(t); } },",
+      "sha256": "236916c017fa3135d4ba2dd2eb3db7bdbce603b45e2379f95f9238969c7560be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/main.js",
+      "line": 824,
+      "text": "w.onSkMsg = (t) => P.hud.canh(t); // v� c�ng: thiếu n��i lực, chưa h��i chi�u, sai vũ kh�, ��ang cưỡi ngựa��� -> � tin dư��i khung chat",
+      "sha256": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 780,
+      "text": "p.potHp = p.potMp = null; this.pkLuiDang = this.pkLuiBo = false; this.pkVe = null; // thẻ PK: trọng thương thì thôi về doanh / ra lại (hồi sinh ở doanh)",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 807,
+      "text": "if (this.resting) {",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 829,
+      "text": "const tu = this.auto && !this.holdMove && (!this.tamDung || !!this.bossGan(false) || !!this.nhimGan(false));",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 865,
+      "text": "if (A && p.tgtT > A.doi) { this.boMuc(p.target); p.target = null; p.path = null; }",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 877,
+      "text": "if (plan && plan.block) { p.path = null; p.dir = dirOf(m.x - p.x, (m.y - p.y) * 2); this.setAct(p, \"stand\"); return; }",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 879,
+      "text": "const reach = Math.min(plan ? plan.range : p.reach, tiep, PK && this.pkTam && !p.manual ? this.pkTam : Infinity); // PK: còn bùa hại chưa ra thì tới tầm bùa trước (pkHai)",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 883,
+      "text": "if (p.an && this.map.an(m.x, m.y)) { p.target = null; p.path = null; this.setAct(p, \"stand\"); this.skMsg(\"Khu vực an toàn — không thể chiến đấu\"); return; }",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 1558,
+      "text": "if (this.hoatDong()) return; // hoạt động (Phong Hỏa / boss — anh 04/11 lượt 25): đứng chờ quái tới phạm vi, không về chỗ bật / tọa độ",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 1003,
+      "text": "if (this.tamDung) return this.bossGan() || this.nhimGan(); // tự đánh tạm dừng ở thôn / thành: chỉ boss thế giới / nhím đứng gần (không mộc nhân)",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/world.js",
+      "line": 1033,
+      "text": "boMuc(m) { m.unreach = this.time; m.boQuaT = Math.min(120, 5 * 2 ** (m.unreachN | 0)); m.unreachN = (m.unreachN | 0) + 1; }",
+      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/net.js",
+      "line": 64,
+      "text": "const e = Object.assign(new Error(j.loi || `Máy chủ báo lỗi ${r.status}`), { status: r.status, ma: j.ma, response:j });",
+      "sha256": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/net.js",
+      "line": 61,
+      "text": "} catch { throw Object.assign(new Error(\"Không kết nối được máy chủ\"), { net: true }); }",
+      "sha256": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/net.js",
+      "line": 21,
+      "text": "// lại, chờ 1 → 30 giây), wsGui(obj) -> đã gửi chưa (chưa mở thì false — người gọi gửi kèm nhịp), wsNghe(loại, fn(tin)), wsDong() lúc thoát",
+      "sha256": "f4c32100f3c3388b1752d913e2eac56b61a9cb6649dea309bd594e606ae5a25e"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/main.js",
+      "line": 221,
+      "text": "Net.onWarn = (t) => { if (world && hudMounted) P.hud.msg(t); };",
+      "sha256": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/main.js",
+      "line": 1414,
+      "text": "if(!Net.server&&!characterView.accepts(j))return false;",
+      "sha256": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/src/game/main.js",
+      "line": 1419,
+      "text": "if (P.hud && P.hud.canh) P.hud.canh(\"Máy chủ kéo vị trí về (di chuyển quá nhanh).\");",
+      "sha256": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 125,
+      "text": "const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D,",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 135,
+      "text": "canhBao(env, nd.ten, \"di-chuyen\", `đích/đường đi không hợp lệ hoặc vượt ngân sách ${Math.round(movement.available)} — kéo về`);",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 408,
+      "text": "nhipBo = { bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 431,
+      "text": "nhipBo.chieuLa = chieuLa;",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 442,
+      "text": "nhipBo.buffLa = buffLa;",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    },
+    {
+      "file": "C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION/backend/src/api/nhip.js",
+      "line": 459,
+      "text": "nhipBo.buaLa = buaLa;",
+      "sha256": "6ae5f60bb5b55e03cbc4612aaf30b7ef8774a62fd4bc2ee646130914066670be"
+    }
+  ]
+}

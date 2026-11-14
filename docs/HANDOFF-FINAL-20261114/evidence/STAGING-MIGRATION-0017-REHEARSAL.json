@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-11-14T14:39:34.446Z",
+  "scope": "0017 activity history migration rehearsed twice on exact restored full D1 backup in local in-memory SQLite; no remote writes. Existing table row fingerprints compared privately; not production/workerd/DO verification.",
+  "backupSha256": "9b80ffefcd803378b6c3722ac2cf315943c771be653473cffe96d2e529e7785d",
+  "migrationSha256": "b751254784c29ab6a7cae313eab2b8aa3434cfba5345057019d44d654da9f64a",
+  "existingTablesChecked": 56,
+  "existingTablesWithChangedRows": [],
+  "addedObjects": [
+    {
+      "name": "phong_hoa",
+      "type": "table"
+    },
+    {
+      "name": "phong_hoa_active",
+      "type": "index"
+    },
+    {
+      "name": "phong_hoa_daily",
+      "type": "index"
+    },
+    {
+      "name": "vuot_ai",
+      "type": "table"
+    },
+    {
+      "name": "vuot_ai_daily",
+      "type": "index"
+    }
+  ],
+  "legacyViemDeNullDayCount": 0,
+  "idempotentSecondRun": true,
+  "quickCheck": {
+    "quick_check": "ok"
+  },
+  "foreignKeyViolations": 0
+}

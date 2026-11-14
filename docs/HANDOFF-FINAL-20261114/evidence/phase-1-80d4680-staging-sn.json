@@ -1,0 +1,329 @@
+{
+  "source": "80d4680",
+  "version": "bac65ffc-7bed-42ab-a611-218db147a7b0",
+  "environment": "QA staging edge, owned character13 at city37",
+  "checks": [
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "owned QA remains in city37",
+      "passed": true
+    },
+    {
+      "check": "desktop banner has no undefined or NaN",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "mobile banner has no undefined or NaN",
+      "passed": true
+    },
+    {
+      "check": "edge source unchanged src/game/main.js",
+      "passed": true
+    },
+    {
+      "check": "edge source unchanged src/game/sannhim.js",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "actual server wave projection has valid numeric counts",
+      "passed": true
+    },
+    {
+      "check": "captured real server wave snapshot",
+      "passed": true
+    },
+    {
+      "check": "no browser pageerrors",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "snapshots": [
+    {
+      "u": 2,
+      "v": 1,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 2,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 3,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 4,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 5,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 6,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 7,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 8,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 9,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 10,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 11,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 12,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 13,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 14,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 15,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 16,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 17,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 18,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    },
+    {
+      "u": 2,
+      "v": 19,
+      "so": 6,
+      "con": 6,
+      "dem": 0,
+      "toiDa": 3,
+      "ngay": 20261114,
+      "quotaDangDoiSoat": 0,
+      "ket": 0
+    }
+  ],
+  "desktopBanner": "Săn Nhím Béo Phì còn 6/6 con · 29:50 · hôm nay 0/3",
+  "mobileBanner": "Săn Nhím Béo Phì còn 6/6 con · 29:50 · hôm nay 0/3",
+  "edgeSourceHashes": {
+    "src/game/main.js": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8",
+    "src/game/sannhim.js": "889145a2a997f5c85172110b7910c271d3d9224f251d34ea5f266605aa06294e"
+  }
+}

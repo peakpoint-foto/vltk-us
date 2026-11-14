@@ -1,0 +1,43 @@
+# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
+name = "vltk-web-staging"
+main = "E:/ALL JX/NEWEST/.audit-release/staging-sn-hotfix-20261114/backend/src/index.js"
+compatibility_date = "2026-01-01"
+preview_urls = false   # tắt URL xem trước (chỉ dùng workers.dev chính)
+
+# Static client (thư mục WEB VERSION, trừ backend/)
+[assets]
+directory = "E:/ALL JX/NEWEST/.audit-release/coordinator-staging-payload-20261114-20461b7"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+# Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
+# (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
+run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "vltk-media-staging"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vltk-web-staging"
+migrations_dir = "staging-migrations"
+database_id = "cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
+
+[[durable_objects.bindings]]
+name = "PHONG"
+class_name = "Phong"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Phong"]
+
+[vars]
+SESSION_TTL = "604800"
+STAGING_SAFE_MODE = "1"
+STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
+STAGING_ALLOWED_ACCOUNTS = ""
+
+
+
+# TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
+

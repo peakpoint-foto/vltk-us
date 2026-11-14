@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-11-14T14:38:34.579Z",
+  "sourceSha256": "9b80ffefcd803378b6c3722ac2cf315943c771be653473cffe96d2e529e7785d",
+  "sourceBytes": 83087,
+  "scope": "Restore exact staging D1 full SQL export into fresh in-memory SQLite; aggregate-only checks, no remote writes, no private rows emitted; does not restore Durable Objects/R2 or prove cross-service consistency",
+  "tableCount": 56,
+  "counts": {
+    "users": 12,
+    "characters": 2,
+    "room_rewards": 4,
+    "ground_items": 0,
+    "chan_nt": 0,
+    "viem_de": 1,
+    "phong_hoa": null,
+    "vuot_ai": null,
+    "tay_tuy": null,
+    "d1_migrations": 16
+  },
+  "quickCheck": [
+    {
+      "quick_check": "ok"
+    }
+  ],
+  "fkViolationCount": 0,
+  "restored": true
+}

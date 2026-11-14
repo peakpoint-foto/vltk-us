@@ -1,0 +1,76 @@
+{
+  "status": "confirmed QA deployment; full integration not accepted",
+  "sourceCommit": "80d4680d9a5bfe63304f9c5ff77a35d4fc527763",
+  "evidenceCommit": "d5e67ef6adcd03efb8d86d34f1e81c8fd376ef2b",
+  "workerVersion": "bac65ffc-7bed-42ab-a611-218db147a7b0",
+  "deploymentId": "b268d274-ea0f-43f2-bffa-d9de2af1853c",
+  "deployedAtUTC": "2026-11-14T16:19:59Z",
+  "workerBuildSha256": "93ba7db6c38373ee291210fb4867d99044a7a50adcfd8310bcdb295e428b2dbf",
+  "worker": "vltk-web-staging",
+  "url": "https://vltk-web-staging.khoa-vnd92.workers.dev/play/",
+  "scope": "isolated SN status projection fix on b473 baseline",
+  "qaIsolation": "STAGING_SAFE_MODE=1; existing two-account allowlist; PRIVATE_FARM_V2 remains off",
+  "staticPayload": "prior pinned media/static payload unchanged by SN fix; manifest evidence in coordinator directory",
+  "schema": "no schema change in SN fix; prior staging0017 rehearsal/application is separate historical evidence",
+  "mainIntegration": {
+    "repository": "C:\\Users\\Admin\\.codex\\worktrees\\jx1-final-integration\\WEB VERSION",
+    "branch": "codex/jx1-final-integration-20261114",
+    "headAtInventory": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+    "state": "group3 uncommitted WIP; not the deployed source",
+    "broadRegressionAtCheckpoint": {
+      "passed": 127,
+      "total": 136,
+      "failed": 9,
+      "missingNamedTests": 3
+    }
+  },
+  "assets": [
+    {
+      "path": "images/phase-1-80d4680-staging-sn-desktop.png",
+      "sha256": "2e8d7e8671dd1e40aaf81827963f1c3ef69d8e207dab66a1080f61096be347e0",
+      "bytes": 2451212
+    },
+    {
+      "path": "images/phase-1-80d4680-staging-sn-mobile.png",
+      "sha256": "502791365a06926e08832c5ad4d99dde1d8ad6fb4bc1332e984fc8ef5eea70cf",
+      "bytes": 569126
+    },
+    {
+      "path": "images/phase-1-b473bdd-staging-town-arrived.png",
+      "sha256": "d51aabccb0bb190d5f47abb80ed32f0b31fafe88bfdaa4cf40004e666c0825a8",
+      "bytes": 573701
+    },
+    {
+      "path": "evidence/phase-1-80d4680-staging-sn.json",
+      "sha256": "c4ff4d98fbd0c9fcb5319bb0816d638c4c76c017a58b19ec690ba051433452f8",
+      "bytes": 6861
+    },
+    {
+      "path": "evidence/phase-1-b473bdd-staging-smoke.json",
+      "sha256": "7c912a322af86a0c0f829a576b9bf6b9045b978e52c92c3107df4ba23055a52c",
+      "bytes": 3426
+    },
+    {
+      "path": "evidence/phase-1-b473bdd-staging-revive.json",
+      "sha256": "6cc97529f1c1f11b4dd05963416cd4fb207f89e432010e325faa7ef00c3be8c1",
+      "bytes": 1152
+    },
+    {
+      "path": "evidence/phase-1-b473bdd-staging-town.json",
+      "sha256": "e65721c315ce0c8dd66b855fe3d75dac051ef7982739df726d2ef80b4ae8def9",
+      "bytes": 1077
+    }
+  ],
+  "notes": [
+    "19SN snapshots are repeated observations of one scene, not19 independent scenarios.",
+    "Mobile count6/6 visible; trailing timer/daily text clipped.",
+    "Seeded corpse fixture does not prove combat-driven death.",
+    "OPEN E09 probe is not a passing security gate.",
+    "Cloud setup was not created; configured remote absent at inventory."
+  ],
+  "finalReleaseDocumentationCommit": "c5010fc3abd867aa7ccc526b05101c99daefaaf8",
+  "priorVersionBeforeSnFix": "fb9e3fdb-0300-486d-9137-016ff1bb077b",
+  "priorSourceBeforeSnFix": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "rollbackPolicy": "Do not downgrade blindly or restore old SQL over new assets. See release report containment configuration using current hotfix readers; configuration prepared, not activated.",
+  "containmentConfigLocalPath": "E:\\ALL JX\\NEWEST\\.audit-release\\final-20261114\\rollback-closed.toml"
+}

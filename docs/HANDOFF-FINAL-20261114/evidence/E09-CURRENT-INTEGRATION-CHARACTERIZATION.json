@@ -1,0 +1,49 @@
+{
+  "atUTC": "2026-11-14T16:32:48.978213+00:00",
+  "head": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+  "workingTree": "uncommitted group3 integration; not deployed",
+  "environment": "local in-memory SQLite strictDB; no live account or remote mutation",
+  "flags": "default PRIVATE_FARM_V2 off; this is the legacy un-enrolled path",
+  "before": {
+    "backend/src/api/nhip.js": "7310b5038ab683e93348e9033e102b57ea7ab6d4c8854e22cf7951b05218a7b5",
+    "backend/src/private-farm-legacy.js": "1bf0f5a997a22a7956bd250d40050273b4d82ac9dffa76e30b94192f07fbe8f7",
+    "backend/src/nguyentu.js": "8c1d193bce1b3bfb4599780b1009bbb248ad76f1300d834420ae45cec23d288a",
+    "backend/schema.sql": "b066f6bea7f2bedd3e726020da8a60ddf1d38902234cc76595273d65549055b6",
+    "backend/test/strict-db.mjs": "d6d7250c78e565675eb4148ba89229af22376e04041a3f13345e2f085d8d38b0"
+  },
+  "after": {
+    "backend/src/api/nhip.js": "7310b5038ab683e93348e9033e102b57ea7ab6d4c8854e22cf7951b05218a7b5",
+    "backend/src/private-farm-legacy.js": "1bf0f5a997a22a7956bd250d40050273b4d82ac9dffa76e30b94192f07fbe8f7",
+    "backend/src/nguyentu.js": "8c1d193bce1b3bfb4599780b1009bbb248ad76f1300d834420ae45cec23d288a",
+    "backend/schema.sql": "b066f6bea7f2bedd3e726020da8a60ddf1d38902234cc76595273d65549055b6",
+    "backend/test/strict-db.mjs": "d6d7250c78e565675eb4148ba89229af22376e04041a3f13345e2f085d8d38b0"
+  },
+  "exit": 0,
+  "observations": [
+    {
+      "status": "OPEN",
+      "issue": "E09",
+      "zone": 19,
+      "mob": 11,
+      "level": 30,
+      "spawnedActors": 0,
+      "hitEvidence": false,
+      "exp": 195,
+      "gold": 118,
+      "groundItems": 0
+    },
+    {
+      "status": "NOT_REPRODUCED",
+      "issue": "E09",
+      "zone": 319,
+      "mob": 588,
+      "level": 200,
+      "spawnedActors": 0,
+      "hitEvidence": false,
+      "exp": 0,
+      "gold": 0,
+      "groundItems": 0
+    }
+  ],
+  "meaning": "OPEN is a release blocker, not a passing security gate; nonreproduction in another zone is not global proof"
+}

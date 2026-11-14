@@ -1,0 +1,89 @@
+{
+  "commit": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "versionFromDeploymentMetadata": "fb9e3fdb-0300-486d-9137-016ff1bb077b",
+  "deploymentId": "e02f6fb2-860b-4258-9dc9-52b8bc1719d8",
+  "deploymentMetadataSource": "Wrangler deployments list snapshot; separate from browser byte proof",
+  "environment": "staging edge, QA-isolated",
+  "checks": [
+    {
+      "check": "edge / HTTP200 and CSP",
+      "passed": true
+    },
+    {
+      "check": "edge /play/ HTTP200 and CSP",
+      "passed": true
+    },
+    {
+      "check": "anonymous game API denied401",
+      "passed": true
+    },
+    {
+      "check": "QA password login200",
+      "passed": true
+    },
+    {
+      "check": "QA game profile200",
+      "passed": true
+    },
+    {
+      "check": "outsider valid login200",
+      "passed": true
+    },
+    {
+      "check": "authenticated outsider HTTP denied403",
+      "passed": true
+    },
+    {
+      "check": "outsider E09 request denied403",
+      "passed": true
+    },
+    {
+      "check": "outsider/spoof WebSocket /api/ws denied403",
+      "passed": true
+    },
+    {
+      "check": "outsider/spoof WebSocket /ws denied403",
+      "passed": true
+    },
+    {
+      "check": "edge source matches src/game/main.js",
+      "passed": true
+    },
+    {
+      "check": "edge source matches src/game/sonhap-hud.js",
+      "passed": true
+    },
+    {
+      "check": "edge source matches src/game/world.js",
+      "passed": true
+    },
+    {
+      "check": "edge source matches src/game/travel-queue.js",
+      "passed": true
+    },
+    {
+      "check": "edge game World/HUD ready without loading overlay",
+      "passed": true
+    },
+    {
+      "check": "NPC accepts real Sơ nhập step10",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "notProven": [
+    "full novice chain/combat/drop/weapon skill compatibility",
+    "travel/death/revive edge pending",
+    "public/production safety E09 F26",
+    "two realms integration",
+    "100-200 active users/load/soak",
+    "DO/R2 backup consistency"
+  ],
+  "sourceHashes": {
+    "src/game/main.js": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8",
+    "src/game/sonhap-hud.js": "ddbd38151fabd3a65a202db5cb7a997b64239e588a176a8e6a7ced602837bd2a",
+    "src/game/world.js": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be",
+    "src/game/travel-queue.js": "f6bb8be12edf7007aff41ed9be418bf8007a7dad52149f18017a196a522fd4c5"
+  },
+  "failure": "UnicodeEncodeError: 'charmap' codec can't encode character '\\u01a1' in position 18: character maps to <undefined>"
+}

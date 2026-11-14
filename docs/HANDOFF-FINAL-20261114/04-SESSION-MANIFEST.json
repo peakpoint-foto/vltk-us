@@ -1,0 +1,62 @@
+{
+  "atUTC": "2026-11-14T16:47:03.218565+00:00",
+  "meaning": "Reviewed local-source checkpoints as described by their owners, not five-source staging acceptance. Follow complete dependencies in each copied handoff.",
+  "sources": [
+    {
+      "scope": "native",
+      "repo": "C:\\Users\\Admin\\.codex\\worktrees\\server1-audit\\NEWEST",
+      "code": "ea1380c3af8bcbeaa7ef0e546c6e084b049e5d7f",
+      "docs": "013cf651659d14735aee4e973a7f606be2543176",
+      "path": "docs/audit/FINAL-HANDOFF_SERVER1_155.md",
+      "note": "Reference package checkpoint155; no new deploy or actual Lua callback proof at155.",
+      "copiedReport": "source-handoffs/native-FINAL-HANDOFF.md",
+      "originalReport": "C:\\Users\\Admin\\.codex\\worktrees\\server1-audit\\NEWEST\\docs\\audit\\FINAL-HANDOFF_SERVER1_155.md",
+      "importedNewCheckpointOnStaging": false
+    },
+    {
+      "scope": "combat",
+      "repo": "E:\\ALL JX\\NEWEST\\WEB VERSION",
+      "code": "2b4f07c7605a66a79bad0014a807eb1ca7eac04f",
+      "docs": "6a38a34db050ec895eaa357d92739f7933639fc9",
+      "path": "docs/AUDIT-ONLINE-20261113-2237/FINAL-HANDOFF-GROUP2-TK-PVP.md",
+      "note": "Exact scoped patch; parent shared CMS RED is not dependency. New TK chain not deployed.",
+      "copiedReport": "source-handoffs/combat-FINAL-HANDOFF.md",
+      "originalReport": "E:\\ALL JX\\NEWEST\\WEB VERSION\\docs\\AUDIT-ONLINE-20261113-2237\\FINAL-HANDOFF-GROUP2-TK-PVP.md",
+      "importedNewCheckpointOnStaging": false
+    },
+    {
+      "scope": "map",
+      "repo": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\server1-map-npc-drop",
+      "code": "58512658f2dd9fb06f17a256d50b46a995292e5a",
+      "resourceCode": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
+      "docs": "dbfd57a40b2c4bac1b831b2bd10b0e01216da1dd",
+      "path": "docs/FINAL-HANDOFF.md",
+      "note": "Final WIP only merges aa240;24successor commits /71files through5851265 are separate.",
+      "copiedReport": "source-handoffs/map-FINAL-HANDOFF.md",
+      "originalReport": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\server1-map-npc-drop\\docs\\FINAL-HANDOFF.md",
+      "importedNewCheckpointOnStaging": false
+    },
+    {
+      "scope": "economy",
+      "repo": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay",
+      "code": "fc7d92dcc0a8df0201855737e745f831da343293",
+      "docs": "190870f1568d2b347335d44462bbfe0ac4edd4de",
+      "path": "FINAL-HANDOFF-ECONOMY.md",
+      "note": "E72 completion requires E71/E70/contracts and full source/test dependencies; not deployed.",
+      "copiedReport": "source-handoffs/economy-FINAL-HANDOFF.md",
+      "originalReport": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\FINAL-HANDOFF-ECONOMY.md",
+      "importedNewCheckpointOnStaging": false
+    },
+    {
+      "scope": "realms",
+      "repo": "C:\\Users\\Admin\\.codex\\worktrees\\two-realms-design\\NEWEST",
+      "code": "392a0019cb008f388ef8d00bdb314cd03add6979",
+      "docs": "d0d5b88c96d972cb5e348adce71f4f806831ba5e",
+      "path": "docs/handoff/FINAL-HANDOFF-two-realms-web-392a001.md",
+      "note": "Outer repo; take WEB VERSION subtree. H3a only, M0-M6/H3/H4 not complete.",
+      "copiedReport": "source-handoffs/realms-FINAL-HANDOFF.md",
+      "originalReport": "C:\\Users\\Admin\\.codex\\worktrees\\two-realms-design\\NEWEST\\docs\\handoff\\FINAL-HANDOFF-two-realms-web-392a001.md",
+      "importedNewCheckpointOnStaging": false
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "atUTC": "2026-11-14T16:33:38.999150+00:00",
+  "scope": "read-only budget checkpoint; HEAD is not automatically a GREEN handoff",
+  "staging": {
+    "source": "80d4680",
+    "evidenceCommit": "d5e67ef",
+    "workerVersion": "bac65ffc-7bed-42ab-a611-218db147a7b0",
+    "mode": "QA allowlist; PRIVATE_FARM_V2 off",
+    "url": "https://vltk-web-staging.khoa-vnd92.workers.dev/play/"
+  },
+  "repos": [
+    {
+      "scope": "final",
+      "root": "C:\\Users\\Admin\\.codex\\worktrees\\jx1-final-integration\\WEB VERSION",
+      "branch": "codex/jx1-final-integration-20261114",
+      "head": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+      "latestCommit": "docs: preserve isolated staging browser and replay evidence",
+      "trackedStatusLines": 3258,
+      "unmergedPaths": [
+        "assets/data/npc-them.json",
+        "assets/web/map/full/index.json",
+        "backend/src/api/do.js",
+        "backend/src/api/nhip.js",
+        "backend/src/index.js",
+        "backend/src/phong/index.js",
+        "backend/src/phong/qc-storage.js",
+        "backend/src/phong/quai-chung.js",
+        "backend/src/room-rewards.js",
+        "backend/test/d1shim.mjs",
+        "backend/test/qc-authority.mjs",
+        "backend/test/qc-combat.mjs",
+        "backend/test/qc-permission.mjs",
+        "src/game/main.js",
+        "src/game/net.js"
+      ],
+      "priorReviewedPin": "620eb97",
+      "note": "Current main integration is uncommitted; not deployed",
+      "headIsApprovedHandoff": false
+    },
+    {
+      "scope": "native",
+      "root": "C:\\Users\\Admin\\.codex\\worktrees\\server1-audit\\NEWEST",
+      "branch": "codex/audit-phase155-156-20261114",
+      "head": "ea1380c3af8bcbeaa7ef0e546c6e084b049e5d7f",
+      "latestCommit": "audit: archive phases155-156 Lua observer and no-event read-only run",
+      "trackedStatusLines": 0,
+      "unmergedPaths": [],
+      "priorReviewedPin": "93a311f82a30c90067d2c33bdd94b3e4d528a8f0",
+      "note": "latest native evidence handoff pending",
+      "headIsApprovedHandoff": false
+    },
+    {
+      "scope": "combat",
+      "root": "E:\\ALL JX\\NEWEST\\WEB VERSION",
+      "branch": "audit/sn-mcv-combat-budget",
+      "head": "dde08f472c9d1bb99ccc600a55f6c2d4af0940d6",
+      "latestCommit": "test(content): RED draft importer missing; preserve public and CAS invariants",
+      "trackedStatusLines": 21,
+      "unmergedPaths": [],
+      "priorReviewedPin": "e101dcd",
+      "note": "shared CMS/gameplay working tree; do not import entire HEAD",
+      "headIsApprovedHandoff": false
+    },
+    {
+      "scope": "map",
+      "root": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\server1-map-npc-drop",
+      "branch": "phase/server1-map-npc-drop",
+      "head": "54d155030d852ee7a99c352fe09cac09ac8d9b23",
+      "latestCommit": "test(red): reject nonenemy callbacks and cover slow paid windup",
+      "trackedStatusLines": 6,
+      "unmergedPaths": [],
+      "priorReviewedPin": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
+      "note": "resource ACK/cast lifecycle successor in progress",
+      "headIsApprovedHandoff": false
+    },
+    {
+      "scope": "economy",
+      "root": "E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay",
+      "branch": "audit/online-economy-replay",
+      "head": "7050755931ea5aadbdcb671243a8fe497a394093",
+      "latestCommit": "docs(audit): hand off E72 native completion proof and browser evidence",
+      "trackedStatusLines": 0,
+      "unmergedPaths": [],
+      "priorReviewedPin": "92e87c08834c218d99d170a763994f29d2eded60",
+      "note": "new DaTau checkpoint handoff pending",
+      "headIsApprovedHandoff": false
+    },
+    {
+      "scope": "realms",
+      "root": "C:\\Users\\Admin\\.codex\\worktrees\\two-realms-design\\NEWEST",
+      "branch": "codex/brainstorm-two-realms-design-20261114",
+      "head": "78ff7a79c618336041dcbf28c4ce97fc9fd251a2",
+      "latestCommit": "test(mvp): capture RED atomic resolver ticks costs awards and native series metadata",
+      "trackedStatusLines": 8,
+      "unmergedPaths": [],
+      "priorReviewedPin": "7529c708a391ee8e88e5169cca9e1d2e81cdd480",
+      "note": "outer repository WEB VERSION prefix; no whole-history cherry-pick",
+      "headIsApprovedHandoff": false
+    }
+  ]
+}

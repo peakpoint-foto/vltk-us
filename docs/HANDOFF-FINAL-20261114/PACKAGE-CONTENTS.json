@@ -1,0 +1,162 @@
+[
+  {
+    "path": "01-BAO-CAO-DEPLOY.md",
+    "bytes": 21733,
+    "sha256": "859fe1dee8c80d71525ecb0d74742f2163a91adacf949bfce5b3b8437f69d644"
+  },
+  {
+    "path": "02-CAC-BUOC-TIEP-THEO.md",
+    "bytes": 12403,
+    "sha256": "ee07049e51c77fcf94de3b19f2872ec5b7fd54e7a3566f17099ca8fb2edc4ae8"
+  },
+  {
+    "path": "03-HUONG-DAN-CODE-CLOUD.md",
+    "bytes": 18400,
+    "sha256": "d334e54dd74b025f673268b704c469d8f6b77d10499a063c91825d56dd1b3950"
+  },
+  {
+    "path": "04-SESSION-MANIFEST.json",
+    "bytes": 3461,
+    "sha256": "75af401f223739f6e5253ab57313e5c31d9cd5ccd210d1dbf63d7588b2fd22d3"
+  },
+  {
+    "path": "evidence/BUDGET-CHECKPOINT-INVENTORY.json",
+    "bytes": 4309,
+    "sha256": "111c9dd14b5919e7530e16ae32a25b10f14117ae8e56e55943d94d62963d31e7"
+  },
+  {
+    "path": "evidence/E09-CURRENT-INTEGRATION-CHARACTERIZATION.json",
+    "bytes": 2050,
+    "sha256": "f3e7fbb6505fdc0e61c9d5d785a427b63b95712cde33306ad47dceb32582898c"
+  },
+  {
+    "path": "evidence/E09-CURRENT-INTEGRATION-CHARACTERIZATION.log",
+    "bytes": 285,
+    "sha256": "f1e961e3e08b77bab6a1ce82dbf0944569a4fb17db9a182a460ab9a925215a9b"
+  },
+  {
+    "path": "evidence/GROUP3-TEST-RESULTS.json",
+    "bytes": 12694,
+    "sha256": "ab0db405fba4c3df9167865fb680f722d86a2618fa7f8eddba6c171a2f68d3d5"
+  },
+  {
+    "path": "evidence/phase-1-80d4680-staging-sn.json",
+    "bytes": 6861,
+    "sha256": "c4ff4d98fbd0c9fcb5319bb0816d638c4c76c017a58b19ec690ba051433452f8"
+  },
+  {
+    "path": "evidence/phase-1-b473bdd-staging-acceptance-logging-error.json",
+    "bytes": 2643,
+    "sha256": "8a40ede98b1d2d7e7fa83df19aa38ee59b0849fc88baa526fa15a2750e652264"
+  },
+  {
+    "path": "evidence/phase-1-b473bdd-staging-revive.json",
+    "bytes": 1152,
+    "sha256": "6cc97529f1c1f11b4dd05963416cd4fb207f89e432010e325faa7ef00c3be8c1"
+  },
+  {
+    "path": "evidence/phase-1-b473bdd-staging-smoke.json",
+    "bytes": 3426,
+    "sha256": "7c912a322af86a0c0f829a576b9bf6b9045b978e52c92c3107df4ba23055a52c"
+  },
+  {
+    "path": "evidence/phase-1-b473bdd-staging-town.json",
+    "bytes": 1077,
+    "sha256": "e65721c315ce0c8dd66b855fe3d75dac051ef7982739df726d2ef80b4ae8def9"
+  },
+  {
+    "path": "evidence/PRIORITY-A-CONTRACT-CHECK.md",
+    "bytes": 8576,
+    "sha256": "1263279fddae3400c33f434162ea834876ef12abdb67b9b23d7823b7d71f5509"
+  },
+  {
+    "path": "evidence/PRIORITY-A-CONTRACT-EVIDENCE.json",
+    "bytes": 12389,
+    "sha256": "d6a04acab1756c0ed30f519fc9bd1456f28cfc1bd4779655ed35dd0bcf659d75"
+  },
+  {
+    "path": "evidence/PRIORITY-C-CAUSE-CHECK.md",
+    "bytes": 7853,
+    "sha256": "b34852c923894bf82babd04db2d223e4ecfa909201aa2d969efdd80e6a4e3f8d"
+  },
+  {
+    "path": "evidence/PRIORITY-C-CAUSE-EVIDENCE.json",
+    "bytes": 10681,
+    "sha256": "63696acf72587c95f096edf5430fdffe9713da031e18be73d11ef80cc155e122"
+  },
+  {
+    "path": "evidence/STAGING-BACKUP-RESTORE-CHECK.json",
+    "bytes": 730,
+    "sha256": "f06be70556f868b953ec3f6a135579b9c40247d74226f4314c9f0be215522668"
+  },
+  {
+    "path": "evidence/STAGING-MIGRATION-0017-REHEARSAL.json",
+    "bytes": 1011,
+    "sha256": "a0b5f69025ecd5dc95fff9cbb36333deff388e515679cbfe4e3993836af6276a"
+  },
+  {
+    "path": "evidence/WIP-BACKUP-INTEGRITY.json",
+    "bytes": 693,
+    "sha256": "8d6def393867c70f7a2077a50c4d0ca363e05f0bc6dcb5e31e43048d18778735"
+  },
+  {
+    "path": "images/kiem-ke-ban-giao-20261114.png",
+    "bytes": 71658,
+    "sha256": "b3f705db45092dc4c67d5d11a91a475793e1ef868415b17ae5e17be11b65ecd0"
+  },
+  {
+    "path": "images/phase-1-80d4680-staging-sn-desktop.png",
+    "bytes": 2451212,
+    "sha256": "2e8d7e8671dd1e40aaf81827963f1c3ef69d8e207dab66a1080f61096be347e0"
+  },
+  {
+    "path": "images/phase-1-80d4680-staging-sn-mobile.png",
+    "bytes": 569126,
+    "sha256": "502791365a06926e08832c5ad4d99dde1d8ad6fb4bc1332e984fc8ef5eea70cf"
+  },
+  {
+    "path": "images/phase-1-b473bdd-staging-town-arrived.png",
+    "bytes": 573701,
+    "sha256": "d51aabccb0bb190d5f47abb80ed32f0b31fafe88bfdaa4cf40004e666c0825a8"
+  },
+  {
+    "path": "operations/rollback-closed.toml",
+    "bytes": 1793,
+    "sha256": "267227215f3aad75277c31d808b94a0f952f3da87209a64051634a0917f4658f"
+  },
+  {
+    "path": "README.md",
+    "bytes": 5038,
+    "sha256": "706e41c3bda831f3220057836c0b34eb4b74cb086317c7eaf24d1d30f72d4b06"
+  },
+  {
+    "path": "RELEASE-MANIFEST.json",
+    "bytes": 3633,
+    "sha256": "44d7ebfa604a2a2ce73a7b218da33d9a20c40d19fd36768475c61f51ebbe0d2d"
+  },
+  {
+    "path": "source-handoffs/combat-FINAL-HANDOFF.md",
+    "bytes": 14003,
+    "sha256": "6c9ac7b9e2a37c4c0e88464a450046b225fc5fcf2f77e05c541ded7aa3a40d8c"
+  },
+  {
+    "path": "source-handoffs/economy-FINAL-HANDOFF.md",
+    "bytes": 14724,
+    "sha256": "18cadc83e023eb230ceb211c9d5d9c92e37a56f2cad05c5909c1bfbdbd507c21"
+  },
+  {
+    "path": "source-handoffs/map-FINAL-HANDOFF.md",
+    "bytes": 13156,
+    "sha256": "ec7b39b1877853c471fa3369ee5e06c6c8776123363e8f3b23f4f002c3e2595d"
+  },
+  {
+    "path": "source-handoffs/native-FINAL-HANDOFF.md",
+    "bytes": 11253,
+    "sha256": "68cc272a7ba85f000be8378668094c3778cbc2017ad1187741b4d562a6dcd685"
+  },
+  {
+    "path": "source-handoffs/realms-FINAL-HANDOFF.md",
+    "bytes": 7347,
+    "sha256": "c75e64bb88aa274c343c7fa487212c81d3ffea01af9837c5287da0e741eda377"
+  }
+]
