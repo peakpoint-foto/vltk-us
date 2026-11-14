@@ -1,4 +1,4 @@
-"""Đọc NPC có script từ region_s trong maps.pak server1; --city 176/162/80."""
+"""Đọc NPC có script từ region_s trong maps.pak server1 cho thành đã có metadata."""
 import argparse
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--city", type=int, choices=[176, 162, 80, 100], default=176)
+    parser.add_argument("--city", type=int, choices=[1, 11, 78, 80, 100, 162, 176], default=176)
     args = parser.parse_args()
     folder = ROOT / "_giai-ma-map" / "ra" / str(args.city)
     meta = json.loads((folder / "index-entry.json").read_text(encoding="utf-8"))["client"]
