@@ -14,7 +14,9 @@ const require=createRequire(join(resolve(tooling),'_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const {build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const profile=process.env.PROFILE_LOAD==='1';
+const profileMode=process.env.PROFILE_LOAD;
+assert.ok(profileMode===undefined||profileMode==='1'||profileMode==='100','PROFILE_LOAD must be unset, 1, or 100');
+const profile=profileMode==='1'||profileMode==='100';
 const entry=profile?'backend/test/presence-profile-entry.mjs':'backend/src/index.js';
 const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const secret='local-presence-load-only';
@@ -24,7 +26,7 @@ const options={cf:false,workers:[{name:'presence-load',modules:true,script:bundl
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
 const origin='https://local-presence-load.test';
 const players=[];
-const report={id:randomUUID(),scope:'local presence pulses and QC state reads for 60 seconds per phase',profile,userLevels:profile?[30]:[30,60,100],
+const report={id:randomUUID(),scope:'local presence pulses and QC state reads for 60 seconds per phase',profile,userLevels:profile?(profileMode==='100'?[100]:[30]):[30,60,100],
   bundleSha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'),status:'running',phases:[]};
 const output=join(root,'docs/AUDIT-ONLINE-20261113-2237/presence-load-'+report.id+'.json');
 const save=()=>writeFileSync(output,JSON.stringify(report,null,2)+'\n');
