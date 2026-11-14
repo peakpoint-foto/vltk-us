@@ -1,0 +1,85 @@
+# Bàn giao tích hợp nhóm3: map/NPC, mana, cast/payment và private client
+
+Checkpoint mã: 560c69dd3ceb0a2e7d925a6baa0fae67f55c7650. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
+
+## Cách lấy đủ dependency
+
+Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 68 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
+
+Prerequisite map/NPC đã có trước base:
+
+- 19c0be28630423d5c4e79ff99cc63f54314d1249 — feat: align native level-series spawn pairs across 38 training maps (GREEN)
+- d4c86f1dbfa2fe9a0d1f4518e97ce20118735536 — fix: prevent NaN wildlife and restore Ba Lang combat death flow (GREEN)
+- 73e7e820a4264af9c01fa333051567fde142112e — fix: preserve native scripted boss levels and series
+- d9fcd3318a627b27fc20858891fb3a5a34ad6b4e — fix: restore Da Tau receiving and hide NPCs without implemented functions
+- 9d5933ae485c83ce2565612869cdce974b081f71 — fix: persist native city crate revival points and honor exact saved destinations
+- c28ae99aa72e03a162f0fb8c8aad47940b33a29a — feat: deliver durable source loot for authoritative shared victims
+- ded648f12f746574027df9d38ec259138d2d47e6 — fix: align complete training guidance with native levels and actual rewards
+- f60db042dbb107ee3125d8e56089c7a8d9e11c81 — feat: spawn native shared elites with durable anti-reroll tickets
+
+Chuỗi GREEN private/resource/client (full ordered ancestry trong JSON là chuẩn):
+
+- 9ea4805a6ac4c85472a7dc138a016b2d358c63b0 — feat: build inactive authoritative private spawn and durable stream foundation
+- ac6731182f5f3f607ecb5fb1505b6e57301494c2 — feat: stage authenticated private farm gateway with strict room ownership
+- d7955a44c98b7ab6711e8f459062a35ba379d468 — feat: unify private character authority and isolate fresh serialized zone pools
+- 26b2f1faf347e92ff7452b52e2bead7ec6c467bf — feat: persist private damage budgets and atomic source death grants
+- 6376626c95c91127b28a180836fb14061d2b8302 — feat: verify private death publication and atomically claim source loot
+- a66294077e5387752f59e484b564560aac9c06d8 — feat: schedule private death delivery with durable cold-start alarm retries
+- 5c82f643fcac34a9596e831b69d1cbdb51f38478 — feat: share character combat budgets across private and all QC farm maps
+- e3620504c72e00ae9001a80d8dd2f3b11d149a89 — feat: isolate managed farm rewards and bind legacy encounters to server roles and levels
+- 494c022ec6cb323f5c4815b69b591922baeab796 — feat: earn private boss identities with source-bound roles and durable rewards
+- f5d19253cb03c878243de935027d49ba354f7f04 — feat: admit private combat from queued D1 authority before durable commit
+- 0c9ff0fe7fb4666bcceffe482adaf039740b1523 — feat: derive private cast metadata from patched web skill sources
+- 2bd2a561fd4162a0be39031f1f9d4e1ce1d28e26 — feat: persist private cast prepayment and source cooldown with character CAS
+- 7685ca3e655dff589f69815d9bba5ed56be5dc34 — feat: bind private gateway damage to durable prepaid cast identities
+- 8c0dc6132881c80578607025f34e1149bcd57cc1 — feat: enforce frozen source projectile windows and private cast quotas
+- ac4994c8d1be9f975190c14cb1a92e9801318d9a — feat: reconcile prepaid mana with native basal resources and guarded UI
+- 0a8ecd5abaf841ea25cb5c68580209076064df6b — feat: hydrate managed mana at map entry without refunding travel predictions
+- 29fdf866c20d361bb0ecc9fefbfdb2629a4e7cfe — feat: settle managed mana potions in durable half-second ticks
+- 89d5c4dd291f0d7b8218253b6f443d59ec492221 — feat: render authoritative private actors with source identity and health
+- c0b4ff91cf8ba54db742463c0cbca0d34de1c715 — feat: serialize private commands and recover exact pending acknowledgments
+- f4583b5faa5720eb0591cbee3d9b1e9738d321bd — feat: route ordinary private combat impacts through authoritative commands
+- 560c69dd3ceb0a2e7d925a6baa0fae67f55c7650 — feat: reconcile private reward levels and preserve managed death resources
+
+## Phạm vi file và dữ liệu cần giữ đồng bộ
+
+- Mana: backend/private-resource-profile.js đọc trực tiếp dữ liệu skill/item/char, dùng equipStats/heroStats cùng client với registry riêng. private-mana.js, private-mana-potion.js, private-cast-payment.js, drink.js và api/nhip.js/do.js là một nhóm. itemdb optionalregistry và client resource-sync.js/main.js/World là dependency, không chỉ helper.
+- Cast: private-skill-policy.js/json, private-farm-casts.js, private-cast-payment.js, private-combat-limits.js và tool compiler envelope/policy. Sau đổi vocong.js cần sinh lại/check source fingerprint; lần gần nhất chỉ SHA đổi,5160skill-level chính sách giữ nguyên. 63root thiếu pack bị từ chối rõ, không fallback miễn phí.
+- Map/source: private-farm-source.json/private-boss-source.json và private-spawn.js/native-spawns/map-native-levels/mobhp/drop-weighted/drops-source/trangbi source data. Npc functional filter, Dã Tẩu UI/API, revival crate/point và training guide nằm ancestry trước base; xem các HANDOFF-DA-TAU-NPC-FUNCTIONS/CITY-REVIVAL/TRAINING-GUIDE/QC-NATIVE-LOOT/QC-NATIVE-ELITES/SERVER1-MAP.md. Không mở thêm questchain; chuỗi Vân Nhi đã kết thúc.
+- Durable: private-farm-store/combat/retry/receipts/claim/legacy/access và api/privatefarm +phong/private-farm/index; room-rewards và qc-loot/claim/pickup là dependency cho loot riêng. Client private-farm-view/client/basic là opt-in, chưa main autoactivation. server-progress/main/World là sửa nhận thưởng/cấp, không tự cộng tài sản.
+- Manifest changedFiles ghi toàn bộ delta129file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
+
+## Schema, flag và tương thích trạng thái
+
+Không có migration mới trong checkpoint reward UI. Các schema room_rewards/room_reward_quarantine/ground_items và activity/CID đã có cơ chế bootstrap từ các module trước; tích hợp phải mang cả code schema+readers, không chỉ gọi endpoint. Không xóa hoặc sửa hàng production để ép test.
+
+PRIVATE_FARM_V2 vẫn không có trong backend/wrangler.phase-deploy.toml (và không được thêm vào candidate ở giai đoạn này). Worker và DO đều kiểm flag; client module không được bật tự động chỉ vì import thành công. Flagoff vẫn phải giữ readers/outbox/claim/owner guards cho dữ liệu đã phát sinh về sau.
+
+Mana nằm srv.mau.mp (có phần lẻ); srv.privateMana={v:1,cid,rev,t,max,rate} bắt buộc cho paymentledger v2. Reader legacy paymentv1 chỉ khởi tạo từ số D1 đang lưu, không fullmana; marker có mặt nhưng null/0/false/saiCID phải từ chối, không reseed. Snapshot CID/rev tách World; gói lặp/cũ không hoàn prediction. initialmap giữMP0/phầnlẻ. Paidproof/MP/cooldown ghi cùng heroCID/versionCAS; replay đọc proof cũ, không lấy level/kind/damage mới để tính lại.
+
+srv.privateManaPotion={v:1,cid,value,left,next}: một tick đầu ngay khi ACK mới, tail500ms từ thời gian server, elapsed catchup giới hạn bởi sốtick nguồn; thay bình bỏ tailcũ; quantity nhiều bình có mỗi tick đầu và một tailcuối; HP0 hủy tail. Clockrollback không lặp. Restart đọc lịch cũ rồi settle, không bắt đầu lại duration. FullMP vẫn tiêu thụ tick. Marker orphan/saiCID failclosed. HPthuốc vẫn policy cũ, chưa phải fullnative timedHP. UI giữ taildựđoán khi có drinkchưaACK; duplicate/crossWorld cùngrev không restarttimer.
+
+DO caststream v3 đóng băng source lifetime/quota/usage. V2 cũ bỏ danh tính cast chưa ràng buộc, giữHP/charges/budget/outbox/ack; không tặng quota. Stream mới không reset actor/durable combatbudget; commandseq/hash và prepaidUUID kết hợp ngăn doublecharge/kill. Pendingclient giữ nguyên packet khi mất response; lỗi pre-send capacity có phục hồi no-pending riêng, không bịa command.
+
+## Kiểm chứng và ảnh đúng checkpoint
+
+91script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo CHUAN-HOA/private-farm-reward-tests.json. Build Wrangler4.162.0 --dry-run exit0,5057.90KiB/gzip641.02KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
+
+Browser local Worker/D1/DOfixture: vào thẳngmap145, gọi World.clickMob rồi chạy/animation/ordinaryimpact thật qua transport; chờ deadline alarm thật, publish/claim, lên40→41, nhận395EXP, item armor:53 nằmđất rồi World.clickDrop đưa1món vào túi. Alarm/claim lại không tăngEXP/đồ;0pageerror. STR1000/EXPgầnmốc và seed32bit được chọn có item chỉ trong fixture; không sửa source bảng/drop hoặc người chơi thật, không coi seedchọn là thống kêdroprate. Tool tự đóng server3039/browser, khôi phục RNGmethod, save.json không đổi.
+
+Ảnh: CHUAN-HOA/private-farm-reward-ground.png (đồ đất +cấp41/thông báo395EXP); private-farm-reward-picked.png (đồ trong túi, icon đã tải). Báo cáo private-farm-reward-browser.json. Các ảnh phase cũ chỉ chứng minh checkpoint tương ứng; không dùng thay ảnh của candidate merge hoặc edge deploy. Native mouseclick thật đã kiểm ở basicphase; rewardphase gọi inputmethod World.clickMob/World.clickDrop để ổn định bài reward.
+
+## Điều kiện chưa đạt: cấm bật privateV2
+
+1. Đổi53→145 đã tái hiện viTri.z53 cũ từ /nv đè sau srv.vt.z145 mới, privateadmission409 và bridge ngừng. Chưa sửa save ordering/globalmapepoch. Không nới kiểmowner/vịtrí để che lỗi; proofreward khởi độngthẳng145 không chứng minhtravel. Đây là ưu tiên tiếp theo.
+2. Lifecycle main/CID/World/mode, fullpaid skill/child/trigger/DOT/aura producers, ordinary cadence phía server và collision/range/movingactors/trapFIFO chưa hoàn tất. Rendering/transport/basicbridge hiện opt-in; chưa cho người chơi dùng tự động.
+3. Basal native owned gear/passive/ownaura đã có; ngồi6%/9% là hệsố TẠM trong web, server1settings chỉ có stamina SitAdd10‰, không có C++engine để xác nhận HP/MPrest. Timed/party/lingeringbuff/steal/conversion/shield/sharedpaid producers và pendingcast/resourceACK đầy đủ còn thiếu.
+4. Compactdensity/retire/reposition, toàn vòngskillAI/playerdeath/revive/drop/pickup/reconnect/multitab/backpressure và regressioncitywildlife/sharedQC/nativeNPC trên candidate/edge chưa đủ proof. Không đổi tổnggoal thành hoàn tất vì localcheckpoint xanh.
+
+## Tích hợp, deploy và rollback
+
+Nhóm3 không deploy nhánh này. Session final kiểm candidate merge giữ NPCfunctionalhandlers/revival/training/native source, chạy regressions+catalog parity+fullgame trên đúng candidate rồi tự quyết build/deploy theo thứ tự duy nhất. Staging version5506e256-e7d7-489b-96cd-9b71f6d7a88d/f60db04 là mốc ghi nhận ở tài liệu trước, KHÔNG phải cloud readback mới trong phase này. Coordinator phải đọc lại version/assets/API/edge sau deploy. Production không bị nhóm3 động tới.
+
+Rollback sau khi thật sự bật phải giữ reader paymentv2/mana/potion/castproof/outbox/ground/roomrewardCIDs, timer500ms và cursorACK. Không quay về worker chấp nhận clientMPecho (hoàn phícast), cộng cả potionduration (hồi gấp), bỏCID/receipt hoặc resetbudget/actorseed. Không xóa bản ghi để reroll loot. Hiện privateV2 chưa phát hành theo bằng chứng nhóm3; vì vậy không cần migration/reset dữ liệu cloud để nhận mã này khi flaggiữtắt.
+
+Goal vẫn active. Sau bàn giao có thể tiếp tục sửa gate trong nhánh theo điều phối; commit candidate, deploy và edgeproof là ba mốc riêng phải báo rõ và kèm ảnh.
