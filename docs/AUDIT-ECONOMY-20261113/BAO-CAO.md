@@ -352,3 +352,8 @@ RED4038c4254b76208f9325846ceba55da046f1f2f8 reproduced debit-before-history, ign
 ## E68: Minh Chu financial settlement and herb conservation
 
 RED137998a7d105f75eaa5d452737c42e3c8bc8b45d:8PASS/14FAIL per backend reproduced reward/marker divergence, stale progress reopening paid quests, UID-based wrong-item growth, overflow/truncation and missing schema. GREENfdcf00149b23f24b92f744f1d5b0ac0c86878a23 makes all quest writers join characterCID/version and questsnapshot conditional batches; herb grants use nhanMon with capacity and freshUID. Final26strict+26actualD1+112related=164PASS; independent source/security and fixture reviews approved. PHASE-E68-MINHCHU-ATOMIC.md/E68-REPORT.png include exact dependencies, schema, integration order, limits and rollback. No rate/scenario changes; native parity, location/timing authority and historical ownership remain open. No staging/production deploy. E09 remains OPEN.
+
+
+## E69: Phong Hoa API transaction repair; producer replay OPEN
+
+RED6e06a53921ae984f8572f5bda185e5e4c3d145b8:6PASS/15FAIL per backend. GREEN92e87c08834c218d99d170a763994f29d2eded60 batches CID/version character payment/EXP with guarded attendance and exact score consumption. Final24strict+24actualD1+108related=156PASS; scoped independent API review approved. Dedicated producer diagnostic still reproduces640000to1280000EXP from the same cumulative totals with no new kills:PH-CUMULATIVE-REPLAY OPEN. Do not certify full PH rewards. PHASE-E69-PHONGHOA-API-ATOMIC.md/E69-REPORT.png record exact schema/dependencies, limits and rollback; producer protocol is the next mandatory gate. No staging/production deploy, no native policy change; E09 remains OPEN.
