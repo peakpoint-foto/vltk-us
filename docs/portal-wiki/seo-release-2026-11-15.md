@@ -23,3 +23,13 @@ Staging cuối `5ba7a10c-9ab7-497d-bd2a-d9fe3ea37a66`:25 trang/22 URL sitemap, c
 Cấu hình production và game được giữ nguyên. Staging bổ sung đúng các alias HTML qua Worker để tránh asset-first bỏ qua noindex; các đường tài nguyên khác giữ quy tắc hiện có. Tham chiếu [Cloudflare Worker-first routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/). Mỗi request đã bắt đầu trước hide vẫn có thể hoàn tất snapshot cũ như giới hạn C2a; SEO không thay đổi giới hạn này.
 
 Production chưa deploy tại checkpoint staging này; cần kiểm crawl/canonical/indexability/cache/smoke trên origin production sau deploy. C2b không thay thế mở rộng dữ liệu wiki, E2E adapter chung, accessibility/hiệu năng hoặc nội dung/chính sách chưa hoàn tất.
+
+## Production đã triển khai
+
+Production `4cc38fa8-08b7-4dbf-92b8-2b09ad271012`,100% traffic; runtime5406ba5, checkpoint staging c27f896. Active version đã kiểm lại sau nghiệm thu, staging giữ5ba7a10c. Cùng gói artifact cuối105/105 test.
+
+Crawl production43 trang từ39 URL sitemap: complete=true,ok=true,issues=[]. Mô tả không trùng giữa các canonical indexable trong phạm vi, canonical phân trang tự tham chiếu, heading có tên truy cập, JSON-LD parse được và loại Article/date khớp bài công khai. Kiểm liên kết/fragment trong graph đã duyệt; loại trừ API/admin/tài khoản/game, tài nguyên tĩnh và website ngoài. Robots ở portal hiện dùng các prefix literal; crawler không được tuyên bố là validator REP tổng quát hoặc Rich Results Test của Google.
+
+21 smoke và5 probe cache/304/private/query production đều đạt. Game main/net/logout-helper và CMS JS khớp artifact. Production vẫn8 users/4 characters/24 posts/18 published;8 head cẩm nang vẫn draft, tài khoản vận hành admin0/editor0/locked. Phase chỉ GET/export/SELECT trên remote, không ghi nội dung hoặc thay schema. Hai trang thông tin sử dụng tạm đã noindex, đang chờ tên/kênh liên hệ vận hành để hoàn thiện đúng thực tế.
+
+C2b hoàn tất phần kỹ thuật SEO nêu trên. Tiếp tục B1/B2/C1 mở rộng từng nhóm wiki sau truy vết consumer thật, E2E game dùng adapter chung, nội dung, accessibility và đo hiệu năng/F. Không coi SEO zero-error trong phạm vi crawl là mục tiêu portal/wiki đã hoàn tất.

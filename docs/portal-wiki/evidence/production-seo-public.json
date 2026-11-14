@@ -1,0 +1,41 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "reads": [
+    {
+      "path": "/wiki/",
+      "status": 200,
+      "cache": "MISS",
+      "ms": 501,
+      "colo": "SIN"
+    },
+    {
+      "path": "/wiki/",
+      "status": 200,
+      "cache": "HIT",
+      "ms": 105,
+      "colo": "SIN"
+    },
+    {
+      "path": "/wiki/",
+      "status": 304,
+      "cache": "BYPASS",
+      "ms": 99,
+      "colo": "SIN"
+    },
+    {
+      "path": "/wiki/",
+      "status": 200,
+      "cache": "BYPASS",
+      "ms": 259,
+      "colo": "SIN"
+    },
+    {
+      "path": "/wiki/?cache-probe=1",
+      "status": 200,
+      "cache": "BYPASS",
+      "ms": 103,
+      "colo": "SIN"
+    }
+  ]
+}

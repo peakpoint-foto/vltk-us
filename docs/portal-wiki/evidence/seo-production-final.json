@@ -1,0 +1,626 @@
+{
+  "complete": true,
+  "ok": true,
+  "origin": "https://vltk-web.khoa-vnd92.workers.dev",
+  "staging": false,
+  "limit": 250,
+  "sitemapUrls": [
+    "https://vltk-web.khoa-vnd92.workers.dev/",
+    "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/",
+    "https://vltk-web.khoa-vnd92.workers.dev/su-kien/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+    "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+    "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+    "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+    "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+    "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+    "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/",
+    "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/"
+  ],
+  "pages": [
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "status": 200,
+      "title": "Trang chủ | Huyền Thiết Khai Phong",
+      "description": "Một thanh kiếm. Vạn dặm giang hồ.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Organization",
+        "WebSite"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/",
+      "status": 200,
+      "title": "Tin tức | Huyền Thiết Khai Phong",
+      "description": "Tin tức và thông báo mới từ Huyền Thiết Khai Phong.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Organization",
+        "WebSite"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/",
+      "status": 200,
+      "title": "Sự kiện | Huyền Thiết Khai Phong",
+      "description": "Thông tin sự kiện và các hoạt động được công bố của Huyền Thiết Khai Phong.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Organization",
+        "WebSite"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "status": 200,
+      "title": "Cẩm nang | Huyền Thiết Khai Phong",
+      "description": "Cẩm nang Huyền Thiết Khai Phong: hướng dẫn bắt đầu chơi và tìm hiểu các tính năng trong bản web.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Organization",
+        "WebSite"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+      "status": 200,
+      "title": "Bối cảnh Huyền Thiết Khai Phong | Huyền Thiết Khai Phong",
+      "description": "Giang hồ, bảo đồ và hành trình bước vào thế giới Võ Lâm.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/boi-canh/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "status": 200,
+      "title": "Bắt đầu chơi trên trình duyệt | Huyền Thiết Khai Phong",
+      "description": "Tạo tài khoản, vào game và tìm hướng dẫn trong bản web.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/bat-dau-choi/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+      "status": 200,
+      "title": "Ngũ hành cơ bản | Huyền Thiết Khai Phong",
+      "description": "Nhận biết hệ môn phái và vòng tương sinh trang bị trong bản web.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/ngu-hanh-co-ban/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+      "status": 200,
+      "title": "Thiếu Lâm — Môn phái hệ Kim | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiếu Lâm, hệ Kim và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thieu-lam/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+      "status": 200,
+      "title": "Thiên Vương — Môn phái hệ Kim | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiên Vương, hệ Kim và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-vuong/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+      "status": 200,
+      "title": "Đường Môn — Môn phái hệ Mộc | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Đường Môn, hệ Mộc và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-duong-mon/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+      "status": 200,
+      "title": "Ngũ Độc — Môn phái hệ Mộc | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Ngũ Độc, hệ Mộc và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-ngu-doc/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+      "status": 200,
+      "title": "Cái Bang — Môn phái hệ Hỏa | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Cái Bang, hệ Hỏa và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-cai-bang/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+      "status": 200,
+      "title": "Thiên Nhẫn — Môn phái hệ Hỏa | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thiên Nhẫn, hệ Hỏa và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thien-nhan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+      "status": 200,
+      "title": "Côn Lôn — Môn phái hệ Thổ | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Côn Lôn, hệ Thổ và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-con-lon/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+      "status": 200,
+      "title": "Võ Đang — Môn phái hệ Thổ | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Võ Đang, hệ Thổ và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-vo-dang/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+      "status": 200,
+      "title": "Nga Mi — Môn phái hệ Thủy | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Nga Mi, hệ Thủy và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-nga-mi/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+      "status": 200,
+      "title": "Thúy Yên — Môn phái hệ Thủy | Huyền Thiết Khai Phong",
+      "description": "Tìm hiểu Thúy Yên, hệ Thủy và các hình tượng võ học.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/mon-phai-thuy-yen/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+      "status": 200,
+      "title": "Huyền Thiết Khai Phong chính thức mở cổng thông tin | Huyền Thiết Khai Phong",
+      "description": "Cổng thông tin đi vào hoạt động: tin tức, sự kiện, cẩm nang và một tài khoản dùng chung cho cổng web lẫn game.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/chinh-thuc-mo-cong-thong-tin/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "NewsArticle",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+      "status": 200,
+      "title": "Tạo tài khoản và bắt đầu hành trình | Huyền Thiết Khai Phong",
+      "description": "Ba bước để có tài khoản và vào game: đăng ký, đăng nhập, chọn nhân vật.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/tao-tai-khoan-va-bat-dau/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "NewsArticle",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+      "status": 200,
+      "title": "Vì sao mỗi môn phái có hai hướng ra đòn khác nhau | Huyền Thiết Khai Phong",
+      "description": "Cùng một môn phái, chưởng pháp và binh khí cho khoảng cách lẫn nhịp ra đòn rất khác nhau.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/tin-tuc/hai-huong-ra-don-moi-mon-phai/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "NewsArticle",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+      "status": 200,
+      "title": "Công Thành Chiến — mùa đầu tiên | Huyền Thiết Khai Phong",
+      "description": "Điểm hẹn cuối tuần cho các bang hội: cách tham gia, cách tính điểm và những việc cần chuẩn bị.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/cong-thanh-chien-mua-1/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+      "status": 200,
+      "title": "Tuần lễ tân thủ: 24 giờ đầu nên làm gì | Huyền Thiết Khai Phong",
+      "description": "Lộ trình gọn cho ngày đầu tiên: tạo nhân vật, làm quen điều khiển, chọn môn phái và vào hoạt động đầu tiên.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/su-kien/tuan-le-tan-thu/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Article",
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/",
+      "status": 200,
+      "title": "Wiki | Huyền Thiết Khai Phong",
+      "description": "Tra cứu dữ liệu Huyền Thiết Khai Phong đã đối chiếu với bản web. Tìm theo tên, xem thông số và đọc cẩm nang liên quan.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/",
+      "status": 200,
+      "title": "Thuốc | Huyền Thiết Khai Phong",
+      "description": "Danh sách thuốc đã đối chiếu với bản web Huyền Thiết Khai Phong. Xem thông số, ghi chú sử dụng và ngày xác minh.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "status": 200,
+      "title": "Kim Sáng Dược (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Kim Sáng Dược (tiểu). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A1/kim-sang-duoc-tieu/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/",
+      "status": 200,
+      "title": "Ô đầu Hoàn thần đan | Huyền Thiết Khai Phong",
+      "description": "Ô đầu Hoàn thần đan. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A10/o-dau-hoan-than-dan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Thừa Tiên Mật (tiểu). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A11/thua-tien-mat-tieu/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (trung) | Huyền Thiết Khai Phong",
+      "description": "Thừa Tiên Mật (trung). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A12/thua-tien-mat-trung/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/",
+      "status": 200,
+      "title": "Thừa Tiên Mật (đại) | Huyền Thiết Khai Phong",
+      "description": "Thừa Tiên Mật (đại). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A13/thua-tien-mat-dai/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/",
+      "status": 200,
+      "title": "Thất Khiếu Bổ tâm đan | Huyền Thiết Khai Phong",
+      "description": "Thất Khiếu Bổ tâm đan. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A14/that-khieu-bo-tam-dan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/",
+      "status": 200,
+      "title": "Ngũ Hoa Ngọc Lộ Hoàn | Huyền Thiết Khai Phong",
+      "description": "Ngũ Hoa Ngọc Lộ Hoàn. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A15/ngu-hoa-ngoc-lo-hoan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/",
+      "status": 200,
+      "title": "Kim Sáng Dược (trung) | Huyền Thiết Khai Phong",
+      "description": "Kim Sáng Dược (trung). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A2/kim-sang-duoc-trung/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/",
+      "status": 200,
+      "title": "Kim Sáng Dược (đại) | Huyền Thiết Khai Phong",
+      "description": "Kim Sáng Dược (đại). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A3/kim-sang-duoc-dai/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/",
+      "status": 200,
+      "title": "Hồi Thiên đan | Huyền Thiết Khai Phong",
+      "description": "Hồi Thiên đan. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A4/hoi-thien-dan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/",
+      "status": 200,
+      "title": "Cửu Chuyển Hoàn Hồn đan | Huyền Thiết Khai Phong",
+      "description": "Cửu Chuyển Hoàn Hồn đan. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A5/cuu-chuyen-hoan-hon-dan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/",
+      "status": 200,
+      "title": "Ngưng Thần đan (tiểu) | Huyền Thiết Khai Phong",
+      "description": "Ngưng Thần đan (tiểu). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A6/ngung-than-dan-tieu/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/",
+      "status": 200,
+      "title": "Ngưng Thần đan (trung) | Huyền Thiết Khai Phong",
+      "description": "Ngưng Thần đan (trung). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A7/ngung-than-dan-trung/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/",
+      "status": 200,
+      "title": "Ngưng Thần đan (đại) | Huyền Thiết Khai Phong",
+      "description": "Ngưng Thần đan (đại). Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A8/ngung-than-dan-dai/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/",
+      "status": 200,
+      "title": "Đại Bổ tán | Huyền Thiết Khai Phong",
+      "description": "Đại Bổ tán. Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/thuoc/potion%3A9/dai-bo-tan/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "BreadcrumbList"
+      ]
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/wiki/hoat-dong/",
+      "status": 200,
+      "title": "Lịch hoạt động | Huyền Thiết Khai Phong",
+      "description": "Xem giờ bắt đầu hoạt động theo lịch máy chủ Huyền Thiết Khai Phong, nguồn lịch và thông báo khi dữ liệu chưa khả dụng.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/wiki/hoat-dong/",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/dieu-khoan/",
+      "status": 200,
+      "title": "Thông tin điều khoản sử dụng | Huyền Thiết Khai Phong",
+      "description": "Thông tin sử dụng hiện có. Chính sách chi tiết đang chờ đơn vị vận hành công bố.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/dieu-khoan/",
+      "indexable": false,
+      "metaNoindex": true,
+      "headerNoindex": false,
+      "jsonldTypes": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/chinh-sach/",
+      "status": 200,
+      "title": "Thông tin chính sách | Huyền Thiết Khai Phong",
+      "description": "Thông tin sử dụng hiện có. Chính sách chi tiết đang chờ đơn vị vận hành công bố.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/chinh-sach/",
+      "indexable": false,
+      "metaNoindex": true,
+      "headerNoindex": false,
+      "jsonldTypes": []
+    },
+    {
+      "url": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=2",
+      "status": 200,
+      "title": "Cẩm nang · Trang 2 | Huyền Thiết Khai Phong",
+      "description": "Cẩm nang Huyền Thiết Khai Phong: hướng dẫn bắt đầu chơi và tìm hiểu các tính năng trong bản web. Trang 2.",
+      "canonical": "https://vltk-web.khoa-vnd92.workers.dev/huong-dan/?page=2",
+      "indexable": true,
+      "metaNoindex": false,
+      "headerNoindex": false,
+      "jsonldTypes": [
+        "Organization",
+        "WebSite"
+      ]
+    }
+  ],
+  "redirects": [],
+  "issues": [],
+  "excludedLinks": 81,
+  "checkedAt": "2026-11-14T18:40:51.610Z"
+}

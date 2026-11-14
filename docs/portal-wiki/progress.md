@@ -65,3 +65,11 @@ Làm việc tiếp trên nhánh cô lập `codex/portal-security`; checkout gố
 Runtime22d748a (GREEN68a4634, sửa revalidation sau RED695e232); productionbc30e1bc-e9f9-42b0-8e41-1191059d9ac5, stagingd49ce415-721e-4b5d-b9db-392d690ceb9c.89/89 test trên artifact,7 nhóm browser staging,5 probe cache/conditional/private ở mỗi môi trường và21 smoke production đạt. Cache guest HTML60s theo catalog/settings/public revision; Cookie/Auth/preview/search/lịch/trang chủ động bỏ qua. Snapshot public đọc trước lookup nên request mới sau hide không dùng nội dung cũ. Native fetch tìm ra lỗi no-cache không nhận304; đã sửa, review và kiểm lại staging trước production.
 
 Không migration, không sửa game trong C2a. Production giữ8users/4characters/24posts/18published và8draft. Staging4fixture đã hidden; các QA được khóa/xóa quyền/thu hồi phiên. Bằng chứng và giới hạn tại `cache-release-2026-11-15.md`. C2b SEO/crawl/canonical vẫn chưa nghiệm thu; mở rộng wiki, E2E adapter chung, accessibility/performance và F còn lại vẫn thuộc mục tiêu đầy đủ. Tiếp tục commit và deploy sau mỗi phase đã kiểm.
+
+## Phase C2b SEO đã triển khai
+
+Runtime5406ba5, production4cc38fa8-08b7-4dbf-92b8-2b09ad271012; staging5ba7a10c-9ab7-497d-bd2a-d9fe3ea37a66.105/105 test trên artifact; crawl staging25 trang/22 URL sitemap và production43 trang/39 URL sitemap đều complete/ok=true, không lỗi trong phạm vi. Sửa canonical/OGURL/tiêu đề phân trang, mô tả riêng cho wiki và bài thiếu excerpt, loại Article/timestamp, sitemap category có dữ liệu, noindex tìm kiếm/nội dung tạm/staging. Cache được đổi phiên bản render. 21 smoke và5 probe cache/304/private mỗi môi trường đạt, game/CMS JS khớp gói.
+
+Không thay DB hoặc nội dung/bản nháp trong C2b: production8users/4characters/24posts/18published và8draft; actor vận hành khóa/không quyền. Hai trang thông tin sử dụng vẫn là bản tạm noindex; đã hỏi người dùng tên/kênh liên hệ vận hành, chưa tự suy đoán hoặc phát hành chính sách pháp lý. Chi tiết/giới hạn tại `seo-release-2026-11-15.md`.
+
+Tiếp theo mở rộng catalog theo các consumer game đã xác minh (hiện15 thuốc verified,144 mục legacy còn review); giữ ID và cờ adapter chung đang tắt cho đến E2E. Lịch/runtime, xuất bản nội dung đã review, accessibility, lab/field performance và nghiệm thu F còn lại vẫn thuộc mục tiêu đầy đủ. Không đánh dấu toàn bộ goal hoàn tất từ riêng các bằng chứng SEO này.

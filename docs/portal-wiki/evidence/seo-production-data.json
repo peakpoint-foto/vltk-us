@@ -1,0 +1,16 @@
+{
+  "ownedActor": {
+    "admin": 0,
+    "editor": 0,
+    "locked": 1
+  },
+  "schemaChange": false,
+  "counts": {
+    "users": 8,
+    "characters": 4,
+    "posts": 24,
+    "published": 18
+  },
+  "noApplicationWritesInPhase": true,
+  "starterDraftHeadsUnchanged": 8
+}

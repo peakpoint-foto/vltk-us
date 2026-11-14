@@ -48,5 +48,7 @@
       "path": "backend/wrangler.portal-staging.toml",
       "sha256": "551a87ff0e9dbdab811e23151b01e250fea251f494807f74ab2d17ec5029f466"
     }
-  ]
+  ],
+  "stagingVersion": "5ba7a10c-9ab7-497d-bd2a-d9fe3ea37a66",
+  "productionVersion": "4cc38fa8-08b7-4dbf-92b8-2b09ad271012"
 }
