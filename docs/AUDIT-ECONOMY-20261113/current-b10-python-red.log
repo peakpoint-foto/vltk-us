@@ -1,0 +1,32 @@
+test_js_independent_integer_oracle (__main__.NativeResourceTests.test_js_independent_integer_oracle) ... ERROR
+test_source_layouts_and_order (__main__.NativeResourceTests.test_source_layouts_and_order) ... ERROR
+
+======================================================================
+ERROR: test_js_independent_integer_oracle (__main__.NativeResourceTests.test_js_independent_integer_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resources.py", line 82, in test_js_independent_integer_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(data), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativeResourceDamage,nativeReflectDamage,nativePvPDamage,nativeLowLifeTrigger,nativeFinalizeLife}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-resources.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify({resource:x.resource.map(v=>nativeResourceDamage(...v)),reflection:x.reflection.map(v=>nativeReflectDamage(...v)),pvp:x.pvp.map(v=>nativePvPDamage(...v)),low:x.low.map(v=>nativeLowLifeTrigger(...v)),final:x.final.map(v=>nativeFinalizeLife(...v))}));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_source_layouts_and_order (__main__.NativeResourceTests.test_source_layouts_and_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resources.py", line 22, in test_source_layouts_and_order
+    result = api().extract(ENGINE)
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-resources.py", line 16, in api
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_resources.py'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.146s
+
+FAILED (errors=2)
