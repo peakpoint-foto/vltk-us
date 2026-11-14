@@ -63,3 +63,21 @@ Chưa bật/deploy phase bãi riêng. Tiếp tục các nguồn hồi/tiêu hao 
 Sau khi có người chơi thực sự tạo dấu trả phí v2, rollback phải giữ MPguard/ledger/potion reader, proof trả phí và các reader/outbox/ground đã ghi. Worker cũ nhận lại client MPecho có thể hoàn phí gián tiếp. Không xóa sổ, CID/revision hoặc đặt lại tiền/MP của người chơi để làm sạch trạng thái. Quy tắc rollback hiện chưa cần áp vào cloud vì privateV2 chưa được phát hành.
 
 Yêu cầu báo cáo mới của người dùng: sau mỗi phase kèm ảnh thực tế, ghi rõ ảnh kiểm tra cục bộ hay staging và trạng thái deploy; không dùng ảnh phase cũ làm bằng chứng cho mã mới.
+
+
+## Phase tiếp: nội lực ngay khi vào/đổi map (2026-11-14)
+
+Trước sửa, World khởi tạo thanh MP theo tỷ lệ mặc định hoặc giá trị gateway. Nhân vật đã có ledger privateMana vẫn có thể hiện đầy MP cho đến nhịp đầu tiên. Việc áp lại snapshot đã lưu khi đổi World cũng có thể hoàn phần MP vừa được dự đoán tiêu hao.
+
+RED525f5f7 kiểm tra thiếu khởi tạo MP khi vào map. initializeMana trong resource-sync.js nay lấy snapshot đúng CID/revision từ dữ liệu hero hoặc phản hồi mới nhất đã chấp nhận. Được gọi trong loadZone sau khi xử lý buff và trước khi công bố World. MP0 và phần lẻ giữ nguyên. Chỉ World cùng hero, CID và revision đang sở hữu snapshot mới được chuyển tỷ lệ MP dự đoán sang World mới; dữ liệu saved mới hơn sẽ thắng. Lần khởi tạo thứ hai của cùng World và phản hồi cùng revision không được hoàn lại prediction. Nhân vật chưa quản lý MP vẫn theo luồng cũ; đây là thay đổi hiển thị, không tạo thêm quyền tiêu hao/hồi phục trên server.
+
+Bằng chứng hiện tại:
+- 86 script đang tồn tại trong danh sách kiểm tra đạt,0 lỗi;46 file lịch sử còn thiếu. Không coi phong/smoke baseline hoặc các file thiếu là đã đạt. Danh sách: CHUAN-HOA/private-mana-entry-tests.json.
+- Bài entry bao phủ zero/phần lẻ/đổi World/replay/saved mới hơn/CID/hero/malformed/legacy; bài UI cũ vẫn đạt. Reviewer JavaScript không có finding còn lại.
+- Chromium thật: giữ toàn bộ phản hồi /api/nhip; lần vào Ba Lăng đầu tiên MP118/140 trước snapshot đầu tiên; dựng lại map giữ110.25 rồi0; mở đồng bộ mới trở về118. Tiếp tục thử echo cao/thấp, snapshot cũ, HP0/hộp trọng thương/nút OK/hồi sinh Ba Lăng và MP140/140.0 pageerror. API dùng Worker/D1 fixture riêng, không dùng tài khoản thật và không thay đổi save.json.
+- Ảnh thực tế local mới: CHUAN-HOA/private-mana-entry-initial.png (lần vào đầu118/140), private-mana-entry-zero.png (đổi map0/140 trước đồng bộ), private-mana-entry-reconciled.png (máy chủ xác nhận118/140), private-mana-entry-revive.png (hồi sinh140/140). Báo cáo private-mana-entry-browser.json. Ảnh zero được chụp sau khi màn tải đóng.
+- Wrangler4.162.0 dry-run:5055.71KiB/gzip640.53KiB. Chưa deploy; PRIVATE_FARM_V2 vẫn vắng trong cấu hình staging.
+
+Chạy lại: node --import ./backend/test/register.mjs backend/test/private-mana-entry.mjs và node --import ./backend/test/register.mjs tools/kiem/private-mana-entry.mjs. Browser tool tự đóng browser/server3039; không chạy đồng thời với tool private-mana cũ vì dùng chung cổng.
+
+Giới hạn và bước tiếp: khi server chưa xác nhận chiêu mới, chỉ giữ prediction đang hiển thị; chưa có hàng đợi đối soát chiêu đang chờ ACK. Chưa coi ledger basal là hỗ trợ đầy đủ buff tạm thời/party/hút/chuyển MP/shield/ngồi hồi hoặc tất cả producer dùng chiêu chung. Còn phải hoàn thiện adapter quái riêng, sự kiện chiêu và hình học/mốc đổi map rồi kiểm thử gameplay trước bật staging. Không mở rộng quest chain.

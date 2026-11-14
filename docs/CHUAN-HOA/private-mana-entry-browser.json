@@ -1,0 +1,11 @@
+{
+  "scope": "Local full game, isolated Worker/D1; pulse responses held: first entry118, real map reconstruction110.25 then0; released pulse118; high/low echo and stale revision, native death/revival140",
+  "snapshots": 5,
+  "pageErrors": [],
+  "final": {
+    "zone": 53,
+    "hp": 36,
+    "mp": 140,
+    "mpMax": 140
+  }
+}

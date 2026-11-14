@@ -13,6 +13,19 @@ export function applyManaSnapshot(hero,world,cid,snapshot){
  if(!hero||!world?.player||world.hero!==hero)return false;
  return applyMana(hero,world,cid,snapshot);
 }
+// Entry must not briefly invent a full bar while waiting for the first pulse.
+// Carry prediction only from the World owning our latest accepted revision.
+export function initializeMana(hero,world,cid,previous){
+ if(!hero||!world?.player||world.hero!==hero||!Number.isSafeInteger(cid)||cid<1)return false;
+ const saved=hero.srv?.privateMana,old=seen.get(hero);
+ const snapshot=old?.cid===cid&&old.rev>=(saved?.rev||0)?old:
+  saved?.v===1?{v:1,cid:saved.cid,rev:saved.rev,mp:hero.srv?.mau?.mp,mpMax:saved.max}:null;
+ const p=previous?.hero===hero&&old?.cid===cid&&old.world===worldKeys.get(previous)&&old.rev===snapshot?.rev?previous.player:null;
+ const ratio=p&&finite(p.mp)&&finite(p.mpMax,1)&&p.mp<=p.mpMax?p.mp/p.mpMax:null;
+ if(!applyMana(hero,world,cid,snapshot))return false;
+ if(ratio!==null)world.player.mp=ratio*world.player.mpMax;
+ return true;
+}
 export function applyHealthReply(hero,world,cid,reply){
  if(!hero||!world?.player||world.hero!==hero)return false;
  const p=world.player,m=reply?.hp;

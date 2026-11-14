@@ -25,7 +25,7 @@ import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKin
 import {registeredRevival,selectRevivalPoints} from "./revival.js";
 import {filterFunctionalNpcs} from "./npc-functions.js";
 import {daTauMenu,daTauState} from "./da-tau-ui.js";
-import {applyHealthReply,applyManaSnapshot} from "./resource-sync.js";
+import {applyHealthReply,applyManaSnapshot,initializeMana} from "./resource-sync.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
@@ -685,6 +685,7 @@ async function loadZone(zone, opt, L) {
   // b�a ����ng ����i d�ng l�n m�nh (World.buaTuDoi ���nh dấu tuDoi) kh�ng theo sang bản ri�ng / b�i chưa c� bản chung (anh 06/11 "buff ch�� c� th�� c��ng �� b�i qu�i
   // chung" ��� so�t 06/11: carryBuffs mang theo mọi b�a ��ang c�)
   if (!w.chiaBuff()) { let bo = false; for (const [k, b] of w.player.buffs) if (b.tuDoi) { w.player.buffs.delete(k); bo = true; } if (bo) w.refreshStats(false); }
+  initializeMana(hero,w,pending.uong.cid,world);
   datMocNhan(w, zone, P); // Ba L��ng huy��n: 5 m��c nh�n 5 h�� luyện công (mocnhan.js)
   if (laDao(zone)) datCocDao(w, zone, P); // Đảo Tẩy Tủy: Cọc g�� / Bao c�t / M��c nh�n của client (mocnhan.js)
   if (world) { w.auto = world.auto; w.dev = world.dev; w.doiTen = world.doiTen; w.luyenDem = world.luyenDem; } // giữ tự đánhh + cờ c�ng cụ thử + ����ng ����i (v�ng s�ng) + ���n luy��n chưa gửi khi ����i b�i
