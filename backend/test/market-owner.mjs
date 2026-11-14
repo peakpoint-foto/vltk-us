@@ -20,7 +20,7 @@ async function afterRead(body,change){const prepare=DB.prepare;let first=true;DB
 const listingCount=()=>DB.raw.prepare('SELECT COUNT(*) n FROM cho').get().n;
 for(const action of ['dinhGia','thuHoi','mua'])for(const version of [0,5])await test(`${action} rejects replacement CID/version${version}`,async()=>{
   const id=action==='dinhGia'?undefined:listing(action==='thuHoi'?1:2);
-  const replacement={...initial(),name:'Replacement',gold:777,bag:[]};const before=DB.raw.prepare('SELECT * FROM cho').all();
+  const replacement={...initial(),name:'Replacement',gold:777,bag:[{...equipment,d:[['life',5000]],m:150}]};const before=DB.raw.prepare('SELECT * FROM cho').all();
   const response=await afterRead({viec:action,u:equipment.u,n:1,gia:100,id},()=>{DB.raw.exec('DELETE FROM characters WHERE user_id=1');DB.raw.prepare('INSERT INTO characters(user_id,slot,data,ver) VALUES(1,0,?,?)').run(JSON.stringify(replacement),version);});
   assert.equal(response.status,409);assert.deepEqual(read(),replacement);assert.deepEqual(DB.raw.prepare('SELECT * FROM cho').all(),before);assert.equal(read(2).gold,10000);
 });

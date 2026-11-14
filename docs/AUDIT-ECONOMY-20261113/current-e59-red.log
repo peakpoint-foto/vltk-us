@@ -5,7 +5,13 @@ FAIL dinhGia rejects replacement CID/version0 AssertionError [ERR_ASSERTION]: Ex
     at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
     at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
     at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
-PASS dinhGia rejects replacement CID/version5
+FAIL dinhGia rejects replacement CID/version5 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:25:10
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:18:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:21:75
 FAIL thuHoi rejects replacement CID/version0 AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 
 200 !== 409
@@ -55,4 +61,4 @@ PASS listing storage failure preserves original bag
 PASS withdrawal character failure preserves escrow listing
 PASS seller credit failure rolls back buyer debit, item and listing deletion
 PASS concurrent purchases settle exactly once
-8 market ownership checks passed; 7 failed
+7 market ownership checks passed; 8 failed
