@@ -1,6 +1,8 @@
 import {json} from '../util.js';
 import {PRIVATE_BUDGET_KEY} from '../private-farm-combat.js';
 import {PrivateFarmStore} from '../private-farm-store.js';
+import {payPrivateCastPacket} from '../private-cast-payment.js';
+import {XungDot,SO_LAN_THU} from '../nguyentu.js';
 import {requirePrivateFarm,readPrivateBody,checkPrivateAction,privateFarmAuthority,privateFarmRoomName,PrivateFarmError,privateFarmFailure} from '../private-farm-access.js';
 export async function privateFarmRoom(ph,request){
  try{
@@ -9,7 +11,12 @@ export async function privateFarmRoom(ph,request){
   const name=privateFarmRoomName(body.owner),expected=ph.env.PHONG.idFromName(name);
   if(ph.state.id?.toString()!==expected.toString())throw new PrivateFarmError(403,'Phòng luyện công không khớp nhân vật');
   // Both checks run inside the character queue; the second precedes save/return.
-  const admission={admit:()=>privateFarmAuthority(ph.env,body.owner),confirm:()=>privateFarmAuthority(ph.env,body.owner)};
+  const admission={admit:()=>privateFarmAuthority(ph.env,body.owner),confirm:()=>privateFarmAuthority(ph.env,body.owner),pay:async intent=>{
+   for(let i=0;i<SO_LAN_THU;i++){
+    try{return await payPrivateCastPacket(ph.env,body.owner,intent);}
+    catch(error){if(!(error instanceof XungDot)||i===SO_LAN_THU-1)throw error;}
+   }
+  }};
   const store=new PrivateFarmStore(ph.state.storage,body.owner);
   const result=body.viec==='vao'?await store.enter(admission):body.viec==='xem'?await store.peek(admission):await store.command(body.packet,undefined,admission);
   return json({pve:{owner:body.owner,...result}});

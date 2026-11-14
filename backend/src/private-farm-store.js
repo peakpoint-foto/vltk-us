@@ -1,4 +1,5 @@
 import SOURCE from './private-farm-source.json';
+import {PRIVATE_CASTS,validatePrivateCasts,privateCastShape,preparePrivateCasts,bindPrivateCastPayment,privateCastDamage} from './private-farm-casts.js';
 import BOSSES from './private-boss-source.json';
 import QC from './quai-chung-config.json';
 import {tinhChiso} from './chiso.js';
@@ -29,7 +30,8 @@ function validate(state,owner){
  if(!keys(m,['v','owner','capacity','generations','stream','combat',...(m.v===4?['bossCredit']:[])])||![1,2,3,4].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==slots||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==slots)throw Error('private-meta-invalid');
  if(m.v===4&&!integer(m.bossCredit,0,BOSSES.maps[owner.zone].every))throw Error('private-boss-credit-invalid');
  const s=m.stream;
- if(s!==null&&(!keys(s,['id','ack','hash'])||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
+ if(s!==null&&(!keys(s,s.v===undefined?['id','ack','hash']:['v','id','ack','hash','casts'])||(s.v!==undefined&&s.v!==2)||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
+ validatePrivateCasts(s);
  const b=m.combat;
  if(!keys(b,['last','tokens','targets'])||!finite(b.last,Number.MAX_SAFE_INTEGER)||!finite(b.tokens)||!Array.isArray(b.targets)||b.targets.length>capacity||b.targets.some(t=>!Array.isArray(t)||t.length!==3||typeof t[0]!=='string'||t[0].length>128||!finite(t[1],Number.MAX_SAFE_INTEGER)||!finite(t[2]))||new Set(b.targets.map(t=>t[0])).size!==b.targets.length)throw Error('private-combat-invalid');
  validatePrivateLedger(state.budget,state.deaths,owner);
@@ -57,18 +59,19 @@ function validate(state,owner){
  }
 }
 function packetShape(p,cap){
- if(!isObject(p)||Object.keys(p).some(k=>!['stream','seq','spawn','retire','hits','boss'].includes(k))||!uuid(p.stream)||!integer(p.seq,1)||JSON.stringify(p).length>16384)throw Error('private-packet-shape');
- const spawn=p.spawn??[],retire=p.retire??[],hits=p.hits??[];
+ if(!isObject(p)||Object.keys(p).some(k=>!['stream','seq','spawn','retire','hits','boss','casts','finish'].includes(k))||!uuid(p.stream)||!integer(p.seq,1)||JSON.stringify(p).length>16384)throw Error('private-packet-shape');
+ const spawn=p.spawn??[],retire=p.retire??[],hits=p.hits??[],casts=p.casts??[],finish=p.finish??[];
+ privateCastShape(casts,finish);
  if(!Array.isArray(spawn)||spawn.length>cap||!Array.isArray(retire)||retire.length>cap)throw Error('private-packet-shape');
  if(spawn.some(r=>!keys(r,['i','x','y'])||!integer(r.i,0,cap-1)||!Number.isFinite(r.x)||!Number.isFinite(r.y)||Math.abs(r.x)>1000000||Math.abs(r.y)>1000000)||new Set(spawn.map(r=>r.i)).size!==spawn.length)throw Error('private-spawn-shape');
  if(retire.some(id=>!uuid(id)))throw Error('private-retire-shape');
- if(!Array.isArray(hits)||hits.length>PRIVATE_COMBAT.hits||hits.some(h=>!keys(h,['id','skill'])||!uuid(h.id)||!integer(h.skill,0,100000)))throw Error('private-hit-shape');
+ if(!Array.isArray(hits)||hits.length>PRIVATE_COMBAT.hits||hits.some(h=>!uuid(h?.id)||!(keys(h,['id','skill'])&&integer(h.skill,0,100000)||keys(h,['id','cast'])&&(uuid(h.cast)||integer(h.cast,0,PRIVATE_CASTS.packet-1)))))throw Error('private-hit-shape');
  if(p.boss!==undefined&&(!keys(p.boss,['x','y'])||!Number.isFinite(p.boss.x)||!Number.isFinite(p.boss.y)||Math.abs(p.boss.x)>1000000||Math.abs(p.boss.y)>1000000))throw Error('private-boss-shape');
- return{spawn,retire,hits,boss:p.boss};
+ return{spawn,retire,hits,boss:p.boss,casts,finish};
 }
-const view=state=>structuredClone({stream:state.meta.stream?.id||null,ack:state.meta.stream?.ack||0,capacity:state.meta.capacity,bossCredit:state.meta.bossCredit,bossEvery:BOSSES.maps[state.meta.owner.zone].every,actors:state.actors.filter(a=>a?.present)});
-// Inactive foundation. The gateway does not supply trusted combat context yet.
-// The future gateway must derive owner from authenticated D1 character identity.
+const view=state=>structuredClone({stream:state.meta.stream?.id||null,ack:state.meta.stream?.ack||0,capacity:state.meta.capacity,bossCredit:state.meta.bossCredit,bossEvery:BOSSES.maps[state.meta.owner.zone].every,casts:state.meta.stream?.casts||[],actors:state.actors.filter(a=>a?.present)});
+// Inactive rollout. The gateway derives D1 authority; cast event/mana/spatial
+// and frontend release gates still precede any deployment or activation.
 export class PrivateFarmStore{
  constructor(storage,owner,{random=Math.random,lootSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]}={}){
   if(!ownerValid(owner)||typeof storage?.list!=='function'||typeof storage?.transaction!=='function'||typeof random!=='function'||typeof lootSeed!=='function')throw Error('invalid-private-store-context');
@@ -135,7 +138,7 @@ export class PrivateFarmStore{
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(admission={}){return this.work(state=>view(state),{...admission,write:false});}
- enter(admission={}){return this.work(state=>{state.meta.stream={id:crypto.randomUUID(),ack:0,hash:''};return view(state);},admission);}
+ enter(admission={}){return this.work(state=>{state.meta.stream={v:2,id:crypto.randomUUID(),ack:0,hash:'',casts:[]};return view(state);},admission);}
  reserveShared(packet,loadCharacter){
   const copy=structuredClone(packet);
   return this.work(async state=>{
@@ -202,20 +205,29 @@ export class PrivateFarmStore{
    if(copy.seq>stream.ack+1)throw Error('private-sequence-gap');
    const digest=await hash(copy);
    if(copy.seq===stream.ack){if(digest!==stream.hash)throw Error('private-payload-mismatch');return view(state);}
-   const combat=commands.hits.length?privateCombatContext(admitted??trusted,this.owner):null;
-   // Validate every skill before mutating the projected packet, including stale targets.
-   const damages=commands.hits.map(h=>privateHitDamage(combat,h.skill));
+   const bossSlot=state.meta.capacity;
+   if(commands.boss&&!(state.actors[bossSlot]?.hp>0)&&state.meta.bossCredit<BOSSES.maps[this.owner.zone].every)throw Error('private-boss-unearned');
+   let combat=commands.hits.length||commands.casts.length?privateCombatContext(admitted??trusted,this.owner):null;
+   const kept=preparePrivateCasts(stream,commands,combat);
+   if(commands.casts.length){
+    if(typeof admission.pay!=='function')throw Error('private-cast-payment-required');
+    const receipt=await admission.pay({stream:copy.stream,seq:copy.seq,hash:digest,skills:commands.casts});
+    // Re-read saved hero stats after the independent prepaid D1 commit. A failed
+    // DO transaction later retries the same immutable D1 receipt, not a new charge.
+    if(admission.admit)combat=privateCombatContext(await admission.admit(),this.owner);
+    stream.v=2;stream.casts=kept;
+    stream.casts.push(...bindPrivateCastPayment(stream,receipt,copy,digest,this.owner,combat));
+   }else if(stream.v===2)stream.casts=kept;
+   const damages=commands.hits.map(h=>privateCastDamage(stream,h)??privateHitDamage(combat,0));
    for(const id of commands.retire){const row=state.actors.find(a=>a?.spawn.id===id);if(row&&row.hp>0&&!row.spawn.ta&&!row.spawn.boss)row.present=false;}
    for(const r of commands.spawn){
     let row=state.actors[r.i];if(row?.present)continue;
     if(!row||row.hp===0){const generation=state.meta.generations[r.i]+1,spawn=createPrivateSpawn(this.owner,this.owner.zone,r.i,generation,this.random);row={v:4,i:r.i,spawn,hp:spawn.hpMax,x:r.x,y:r.y,present:true,death:null};state.meta.generations[r.i]=generation;state.actors[r.i]=row;}
     else{row.x=r.x;row.y=r.y;row.present=true;}
    }
-   const bossSlot=state.meta.capacity;
    if(commands.boss){
     const previous=state.actors[bossSlot];
     if(!previous||previous.hp===0){
-     const policy=BOSSES.maps[this.owner.zone];if(state.meta.bossCredit<policy.every)throw Error('private-boss-unearned');
      const generation=state.meta.generations[bossSlot]+1,spawn=createPrivateBoss(this.owner,this.owner.zone,generation,this.random);
      state.actors[bossSlot]={v:4,i:bossSlot,spawn,hp:spawn.hpMax,x:commands.boss.x,y:commands.boss.y,present:true,death:null};
      state.meta.generations[bossSlot]=generation;state.meta.bossCredit=0;

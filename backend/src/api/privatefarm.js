@@ -4,7 +4,8 @@ import {enrollPrivateFarm} from '../private-farm-legacy.js';
 import {activityOwner} from '../activity-schema.js';
 import {requirePrivateFarm,readPrivateBody,checkPrivateAction,readPrivateCharacter,privateFarmRoomName,samePrivateOwner,PrivateFarmError,privateFarmFailure} from '../private-farm-access.js';
 // Staged transport only. The environment switch remains absent in staging;
-// queued D1 admission now supplies hit authority; spatial/cast/mana/client rollout remains gated.
+// Queued D1 admission and paid cast IDs supply authority; source event lifetime,
+// pulse counts, spatial/mana/client rollout remain gated.
 export async function privateFarm(c){
  try{
   requirePrivateFarm(c.env);const body=await readPrivateBody(c.request);checkPrivateAction(body,['o','viec','packet']);

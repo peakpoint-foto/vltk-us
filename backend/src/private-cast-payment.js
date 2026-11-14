@@ -3,7 +3,8 @@
 // packet hash under its queue. Only then call this function. Paid receipts must
 // later be consumed by that DO; they do not themselves authorize any victim.
 // A failed DO commit may leave a prepaid cast; retry the SAME packet, never pay
-// again per victim. Cancellation does not refund. No caller is enabled yet.
+// again per victim. Cancellation does not refund. The gated private DO is the
+// only caller; full gameplay activation remains disabled.
 import {XungDot} from './nguyentu.js';
 import {requirePrivateFarm,readPrivateCharacter,samePrivateOwner} from './private-farm-access.js';
 import {privateSkillPolicy} from './private-skill-policy.js';

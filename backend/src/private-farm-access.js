@@ -39,8 +39,10 @@ export function checkPrivateAction(body,allowed){
 export function privateFarmFailure(error){
  if(error instanceof PrivateFarmError)return loi(error.status,error.message,error.code);
  if(error?.message==='private-unlearned-skill')return loi(403,'Nhân vật chưa học chiêu thức này','chieu-chua-hoc');
+ if(/^private-cast-(required|missing|nondamaging|capacity|cooldown|resource|payload-mismatch|replay-expired)$/.test(error?.message))return loi(409,'Chiêu thức chưa được xác nhận hoặc chưa sẵn sàng, hãy đồng bộ lại','private-cast');
+ if(/^private-skill-(id|level|unavailable)$/.test(error?.message))return loi(403,'Chiêu thức chưa đủ điều kiện sử dụng','private-skill');
  if(error?.message==='private-boss-unearned')return loi(409,'Chưa đủ lượt hạ quái để xuất hiện thủ lĩnh','boss-chua-du');
- if(/^private-(packet|spawn|retire|boss|hit)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
+ if(/^private-(packet|spawn|retire|boss|hit|cast)-shape$/.test(error?.message))return loi(400,'Yêu cầu luyện công không hợp lệ','private-packet');
  if(/^private-(stale-stream|stale-sequence|sequence-gap|payload-mismatch)$/.test(error?.message))return loi(409,'Phiên luyện công đã thay đổi, hãy đồng bộ lại','private-stream');
  console.error('Private farm unavailable:',error?.message||'unknown');return loi(503,'Bãi luyện công tạm thời không khả dụng','thu-lai-sau');
 }

@@ -4,6 +4,7 @@ import {makeDB} from './d1shim.mjs';
 import worker from '../src/index.js';
 import {Phong} from '../src/phong/index.js';
 import {PrivateFarmStore} from '../src/private-farm-store.js';
+import {payPrivateCastPacket} from '../src/private-cast-payment.js';
 async function harness(){
  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',PRIVATE_FARM_V2:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
  env.PHONG={idFromName:n=>n,get:id=>({fetch:async req=>{if(!id.startsWith('private-farm-v2:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));if(!rooms.has(id)){const storage={rows:new Map(),mode:'',async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});if(this.mode==='reject')throw Error('storage-rejected');this.rows=next;if(this.mode==='commit')throw Error('response-lost');}};rooms.set(id,{storage,ph:new Phong({id,storage},env)});}return rooms.get(id).ph.fetch(req);}})};
@@ -68,4 +69,15 @@ for(const mode of ['response-lost','mode-changed']){
 for(const mutate of [s=>delete s.casts,s=>s.casts.push(structuredClone(s.casts[0])),s=>s.casts[0].damage=NaN,s=>s.casts[0].seq=999]){
  const q=await harness();assert.equal((await q.command({stream:q.stream,seq:2,casts:[10]})).status,200);mutate(q.storage.rows.get('pve:v2:zone:145:meta').stream);await assert.rejects(new PrivateFarmStore(q.storage,q.owner).peek());
 }
+// The DO checks the prepaid callback result instead of binding a mismatched proof.
+for(const mutate of [r=>r.zone=140,r=>r.hash='b'.repeat(64),r=>r.casts[0].skill=20,r=>r.after.mp='998']){
+ const q=await harness(),p={stream:q.stream,seq:2,casts:[10]},before=structuredClone(q.storage.rows),authority={owner:q.owner,hero:await q.read(),now:Date.now()};
+ await assert.rejects(q.farm.command(p,authority,{pay:async intent=>{const receipt=await payPrivateCastPacket(q.env,q.owner,intent);mutate(receipt);return receipt;}}),/private-cast-payment-mismatch/);
+ assert.deepEqual(q.storage.rows,before);assert.equal((await q.read()).srv.mau.mp,998);assert.equal((await q.command(p)).status,200);assert.equal((await q.read()).srv.mau.mp,998);
+}
+// Paid lethal hits still produce the exact source-bound immutable death/loot grant.
+const kill=await harness();for(let i=0;i<2;i++)kill.storage.rows.get(`pve:v2:zone:145:actor:${i}`).hp=1;
+assert.equal((await kill.command({stream:kill.stream,seq:2,casts:[10],hits:kill.actors.map(a=>({id:a.spawn.id,cast:0}))})).status,200);
+const deaths=(await kill.farm.read()).deaths;assert.equal(deaths.length,2);for(const grant of deaths){const born=kill.actors.find(a=>a.spawn.id===grant.victim.id);assert.ok(born);assert.equal(grant.victim.tpl,born.spawn.tpl);assert.equal(grant.victim.lvl,born.spawn.lvl);assert.equal(grant.loot.se,born.spawn.se);assert.equal(grant.victim.dropFile,born.spawn.dropFile);}
+await kill.farm.publish(kill.db);const claim=await kill.call('nhip',{o:0,s:{z:145,x:100,y:100,c:0},hp:100,mp:100});assert.equal(claim.status,200);assert.equal(claim.j.pveKq.kn,deaths.reduce((sum,g)=>sum+g.kn,0));
 console.log('Private gateway paid-cast binding: real D1 debit once for AOE/delayed hits, durable UUID and damage, strict index/ID/legacy-skill rejection, replay, coldload, finish, reenter cooldown, prepayment denial and ambiguous DO persistence checked. Native event lifetime/pulse/spatial and authoritative pulse mana remain activation gates.');
