@@ -3,7 +3,8 @@ import { SO_O, json, loi } from "../util.js";
 import { damBaoBang } from "../schema.js";
 import { canhBao } from "../gioihan.js";
 import ITEM_DB from "../item-catalog.json";
-import { chanNT, chayNT, ghiChan } from "../nguyentu.js";
+import { chanNT, chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 import { nhanMon } from "../tui.js";
 
 const KY_TU = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -76,8 +77,10 @@ export async function maQua(c) {
   if (tt === "tat") return loi(409, "Mã này đã bị tắt");
   if (tt === "het") return loi(409, "Mã đã hết hạn");
   if (tt === "day") return loi(409, "Mã đã hết lượt dùng");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhận thưởng");
   const hero = JSON.parse(row.data);
 
   if (await env.DB.prepare("SELECT user_id FROM ma_qua_dung WHERE ma = ? AND user_id = ?").bind(ma, nd.id).first())
@@ -89,9 +92,8 @@ export async function maQua(c) {
   hero.last = Date.now();
   // Quota, redemption marker and character credit commit together. A stale
   // character version rolls back the claim before the dispatcher retries.
-  const raw = env.DB.raw, ver = env.DB._ver.get((nd.id | 0) + ":" + (slot | 0));
   await chayNT(raw, [
-    ...ghiChan(raw, nd.id, slot, hero, ver),
+    ...activityWrite(raw, nd.id, slot, hero, row),
     raw.prepare("UPDATE ma_qua SET da_dung = da_dung + 1 WHERE id = ? AND (toi_da <= 0 OR da_dung < toi_da)").bind(m.id), chanNT(raw),
     raw.prepare("INSERT OR IGNORE INTO ma_qua_dung (ma, user_id, slot, ten, nv, luc) VALUES (?,?,?,?,?,datetime('now'))")
       .bind(ma, nd.id, slot, nd.ten, String(hero.name || "")), chanNT(raw),

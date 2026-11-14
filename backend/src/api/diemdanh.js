@@ -5,7 +5,8 @@ import { SO_O, json, loi } from "../util.js";
 import { GH } from "../gioihan.js";
 import { ymdVN, soNgay } from "../gio.js";
 import { nhanMon } from "../tui.js";
-import { chanNT, chayNT, ghiChan } from "../nguyentu.js";
+import { chanNT, chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 
 const MON_NGAY7 = "townportal:1";   // tiện ích: bùa về thành (1 món), chỉ ngày thứ 7 của chuỗi
 
@@ -14,8 +15,10 @@ export async function diemDanh(c) {
   const body = await request.json().catch(() => ({}));
   const slot = Number(body.o) | 0;
   if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhận thưởng");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
 
   const g = GH.diemDanh, ngay = ymdVN();
@@ -39,9 +42,8 @@ export async function diemDanh(c) {
   hero.gold = (Number(hero.gold) || 0) + g.vang;
   if (!nhanMon(hero, { k: "potion:1", n: g.thuoc }) ||
       (chuoiHomNay % g.chuKy === 0 && !nhanMon(hero, { k: MON_NGAY7, n: 1 }))) return loi(409, "Hành trang không đủ chỗ nhận thưởng");
-  const raw = env.DB.raw, ver = env.DB._ver.get((nd.id | 0) + ':' + (slot | 0));
   await chayNT(raw, [
-    ...ghiChan(raw, nd.id, slot, hero, ver),
+    ...activityWrite(raw, nd.id, slot, hero, row),
     raw.prepare("INSERT OR IGNORE INTO diem_danh (user_id, slot, ngay, chuoi, thuong, luc) VALUES (?,?,?,?,?,datetime('now'))")
       .bind(nd.id, slot, ngay, chuoiHomNay, `vang ${g.vang} + thuoc ${g.thuoc}` + (chuoiHomNay % g.chuKy === 0 ? ` + ${MON_NGAY7}` : "")), chanNT(raw),
   ]);
