@@ -42,6 +42,8 @@ export class ChoTroi {
     this._sap(); this._gia(); this._qc(); this._bang();
   }
   get P() { return this.api.P; }
+  _owner() { const hero=this.api.hero(),scene=this.api.world?.(),slot=hero?.slot;return()=>this.api.hero()===hero&&this.api.world?.()===scene&&hero?.slot===slot; }
+  _bind(it) { (this._owners??=new WeakMap()).set(it,this._owner());return it; }
   sapMinh() { const h = this.api.hero(); return (h && h.sap) || { qc: "", mo: 0, ds: [], thue: (this.api.luat().choTroi || {}).thue ?? 20 }; }
   thue() { return (this.xem && this.xem.thue) ?? this.sapMinh().thue ?? 20; }
 
@@ -80,11 +82,13 @@ export class ChoTroi {
     const w = this.W.get("sap");
     this.xem = null;
     if (ben) { const t = this.W.get("items").el; w.el.style.left = Math.max(0, (parseInt(t.style.left) || 0) - 218) + "px"; w.el.style.top = (parseInt(t.style.top) || 0) + 30 + "px"; }
-    this._veSap(); w.show();
+    const current=this._owner();
+    return this.api.cho({viec:'toi'}).then(j=>{if(!j||!current())return null;this._veSap();w.show();return j;});
   }
   xemSap(k) {
+    const current=this._owner();
     return this.api.cho({ viec: "xem", k }).then((j) => {
-      if (!j || !j.xem) return;
+      if (!current() || !j || !j.xem) return;
       if (j.xem.minh) return this.moSapMinh();
       const w = this.W.get("sap");
       if (!w.visible) Object.assign(w.el.style, { left: "236px", top: "96px" }); // cạnh phải bảng nhiệm vụ góc trái (ini 40 / 145 đè lên bảng đó)
@@ -93,6 +97,7 @@ export class ChoTroi {
   }
   _veSap() {
     const w = this.W.get("sap"), h = this.api.hero(); if (!h) return;
+    const current=this._owner();
     const M = this.sapMinh(), S = this.xem || { ten: h.name, minh: true, qc: M.qc, ds: M.ds || [] }, set = w.def.sec.Settings || {};
     w.set("Owner", S.ten);
     w.node("Owner").title = S.qc ? `Lời rao: ${S.qc}` : "Chưa có lời rao";
@@ -112,14 +117,16 @@ export class ChoTroi {
         : [`Giá bán (gồm thuế ) : ${fmtMoney(it.mua)}`, `Thuế suất: ${t}%`, "Bấm: mua"];
       el.onmousemove = (e) => this.gw._showTip(it, e, goiY);
       el.onmouseleave = () => this.gw._hideTip();
-      el.onclick = (e) => { this.gw._hideTip(); if (S.minh) this.dinhGiaMon(it, e, true); else this.gw._tradeOpen("sap", { ...it, sapK: S.k, chu: S.ten }); };
-      el.oncontextmenu = (e) => { e.preventDefault(); this.gw._hideTip(); if (S.minh) this.thuHoi(it); else this.gw._tradeOpen("sap", { ...it, sapK: S.k, chu: S.ten }); };
+      this._bind(it);
+      el.onclick = (e) => { if(!current())return;this.gw._hideTip(); if (S.minh) this.dinhGiaMon(it, e, true); else this.gw._tradeOpen("sap", this._bind({ ...it, sapK: S.k, chu: S.ten })); };
+      el.oncontextmenu = (e) => { e.preventDefault();if(!current())return;this.gw._hideTip(); if (S.minh) this.thuHoi(it); else this.gw._tradeOpen("sap", this._bind({ ...it, sapK: S.k, chu: S.ten })); };
       box.appendChild(el);
     }
   }
-  thuHoi(it) { return this.api.cho({ viec: "thuHoi", ...(it.listingId != null ? {id:it.listingId} : {u:it.u}) }); }
+  thuHoi(it) { if(this._owners?.get(it)?.()===false)return Promise.resolve(null);return this.api.cho({ viec: "thuHoi", ...(it.listingId != null ? {id:it.listingId} : {u:it.u}) }); }
   // khung mua bán bấm Xác nhận (windows.js _trade "sap")
   mua(it) {
+    if(this._owners?.get(it)?.()===false)return Promise.resolve(null);
     return this.api.cho({ viec: "mua", k: it.sapK, ...(it.listingId != null ? {id:it.listingId} : {u:it.u}), gia: it.mua }).then((j) => {
       if (!j) return null;
       const w = this.W.get("sap");
@@ -150,8 +157,9 @@ export class ChoTroi {
     inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").replace(/^0+/, ""); upd(); };
     const ok = () => {
       const G = this.gia; if (!G) return;
+      if(!G.current())return;
       const n = so(); if (!n) return this.api.msg("Nhập giá niêm yết (lượng) — số tiền bạn nhận khi bán được");
-      this.api.cho({ viec: "dinhGia", ...(G.tren && G.it.listingId != null ? {id:G.it.listingId,oldGia:G.it.gia} : {u:G.it.u,...(!G.tren?{n:G.it.n}:{})}), gia: n }).then((j) => { if (j && this.gia === G) w.hide(); });
+      this.api.cho({ viec: "dinhGia", ...(G.tren && G.it.listingId != null ? {id:G.it.listingId,oldGia:G.it.gia} : {u:G.it.u,...(!G.tren?{n:G.it.n,selection:JSON.stringify(G.it)}:{})}), gia: n }).then((j) => { if (j && this.gia === G) w.hide(); });
     };
     inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") ok(); else if (e.key === "Escape") w.hide(); };
     w.on("OkBtn", ok).on("CancelBtn", () => { const G = this.gia; w.hide(); if (G && G.tren) this.thuHoi(G.it); });
@@ -164,7 +172,7 @@ export class ChoTroi {
     const w = this.W.get("dinhgia"), x = ItemDB.item(it.k); if (!x) return;
     if (!tren && it.het) return this.api.msg("Ngựa có hạn của Kỳ Trân Các không bày bán được");
     if (!tren && it.kbh) return this.api.msg("Không thể đặt vào vật phẩm đã được khóa bảo hiểm!"); // client G_STR_NO_BINDITEM (anh 05/11)
-    this.gia = { it, tren: !!tren };
+    this.gia = { it:this._bind(structuredClone(it)), tren: !!tren,current:this._owner() };
     w.set("ObjectName", x.n.trim());
     this._giaInp.value = tren && it.gia ? String(it.gia) : "";
     this._giaUpd();
@@ -274,7 +282,7 @@ export class ChoTroi {
     const w = this.W.get("chotroi");
     w.show(); this._veBang(); this._taiBang(); this.api.P.audio.ui("click");
   }
-  _taiBang() { return this.api.cho({ viec: "ds" }).then((j) => { if (j && j.ds) { this.ds = j.ds; this._chu = null; this._veBang(); } }); }
+  _taiBang() { const current=this._owner();return this.api.cho({ viec: "ds" }).then((j) => { if (current() && j && j.ds) { this.ds = j.ds; this._chu = null; this._veBang(); } }); }
   // món của thẻ đang chọn khớp ô tìm (tên + chủ sạp + yêu cầu Dã Tẩu + mọi dòng chú thích), rẻ trước; thẻ Dã Tẩu giữ thứ tự máy chủ
   _loc() {
     const L = this.ds || [], q = bo(this.tim).trim();
@@ -287,6 +295,7 @@ export class ChoTroi {
   }
   _veBang() {
     const w = this.W.get("chotroi"); if (!w.visible) return;
+    const current=this._owner();
     this.tabs.forEach((x, i) => { x.on = i === this.the; w._paint(x); });
     const L = this._loc(), n = Math.max(1, Math.ceil(L.length / 15));
     this.trang = Math.min(this.trang, n - 1);
@@ -306,13 +315,13 @@ export class ChoTroi {
       q.lChu.textContent = r.can ? "Dã Tẩu:" : "Chủ sạp:";
       q.so.textContent = so; q.donVi.textContent = dv; q.chu.textContent = r.can ? "đang cần" : r.ten; q.chu.style.color = r.can ? VANG : r.ht ? HE_THONG : CHU;
       q.box.innerHTML = x.ic ? `<img src="assets/web/icon/${esc(x.ic)}" alt="" style="max-width:28px;max-height:50px;image-rendering:pixelated">` : "";
-      const it = { ...r.it, sapK: r.sapK ?? r.k, chu: r.ten };
+      const it = this._bind({ ...r.it, sapK: r.sapK ?? r.k, chu: r.ten });
       const goiY = r.ht
         ? [`Giá bán : ${fmtMoney(r.it.mua)}`, "Hàng Hệ thống — giá cố định, không thu thuế", r.can ? `Dã Tẩu đang đòi: ${r.yc}` : `Dã Tẩu Xem vật phẩm: ${r.yc} — nộp là Dã Tẩu giữ luôn`, "Bấm Mua để mua"]
         : [`Giá bán (gồm thuế ) : ${fmtMoney(r.it.mua)}`, `Thuế suất: ${this.thue()}% · Chủ sạp: ${r.ten} (${r.tenBai})`, "Bấm Mua để mua"];
       q.box.onmousemove = (e) => this.gw._showTip(r.it, e, goiY);
       q.box.onmouseleave = () => this.gw._hideTip();
-      q.bi.fn = () => { this.gw._hideTip(); this.api.P.audio.ui("click"); this.gw._tradeOpen("sap", it); };
+      q.bi.fn = () => { if(!current())return;this.gw._hideTip(); this.api.P.audio.ui("click"); this.gw._tradeOpen("sap", it); };
       q.box.onclick = () => q.bi.fn(); // bấm hình món cũng mua (điện thoại: nút Mua của hàng việc làm gửi bấm vào ô xem món — dienthoai.js hanhDong)
     });
     this._rong.style.display = this.ds && !L.length ? "" : "none";

@@ -6,12 +6,17 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {marketSchema} from '../src/cho-schema.js';
 import {GH} from '../src/gioihan.js';
 import {ChoTroi} from '../../src/game/chotroi.js';
+import {issueNpcOperation} from '../src/npc-operation.js';
+const secret='isolated-market-contract';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));await marketSchema(DB);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'buyer','fixture','fixture'),(2,'seller','fixture','fixture')");
 const equipment={u:1000000,k:'armor:1',n:1,d:[['life',50]],m:90,expires:2000000000000};
 const total=price=>price+Math.floor(price*GH.choTroi.thue/100);
 const read=uid=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=?').get(uid).data);
-const call=async(uid,body)=>{const response=await chayCoThu({env:{DB},nd:{id:uid,ten:uid===1?'buyer':'seller'},request:new Request('https://local.invalid/api/cho',{method:'POST',body:JSON.stringify({o:0,...body})})},choTroi);return{status:response.status,...await response.json()};};
+const call=async(uid,body)=>{
+  if(['dinhGia','mua','thuHoi'].includes(body.viec)&&!body.npcToken){const row=DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=0').get(uid);const op=await issueNpcOperation(row,'market',secret,JSON.parse(row.data));body={...body,cid:op.cid,npcToken:op.token};}
+  const response=await chayCoThu({env:{DB,SESSION_KEY:secret},nd:{id:uid,ten:uid===1?'buyer':'seller'},request:new Request('https://local.invalid/api/cho',{method:'POST',body:JSON.stringify({o:0,...body})})},choTroi);return{status:response.status,...await response.json()};
+};
 const insert=(price=100)=>Number(DB.raw.prepare('INSERT INTO cho(user_id,ten,u,n,k,gia,item) VALUES(2,?,?,?,?,?,?)').run('seller',equipment.u,1,equipment.k,price,JSON.stringify(equipment)).lastInsertRowid);
 function controller(uid){const sent=[],windows={get:()=>({visible:false,hide(){}})},c=Object.create(ChoTroi.prototype);c.xem=null;c.W=windows;c.api={cho:async body=>{sent.push(body);return call(uid,body);}};return{c,sent};}
 let passed=0,failed=0;

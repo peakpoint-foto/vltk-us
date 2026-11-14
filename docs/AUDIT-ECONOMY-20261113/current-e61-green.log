@@ -1,0 +1,15 @@
+PASS read menu issues signed operation for canonical CID
+PASS replaying committed listing does not consume a second unit
+PASS unsigned asset mutation is rejected without consumption
+PASS changed intent cannot reuse committed operation
+PASS two simultaneous copies commit one listing and share acknowledgement
+PASS quote cannot mutate replacement CID at the same slot
+PASS stale quote cannot sell a different item reusing selected UID
+PASS failed escrow INSERT rolls back both receipt and removed unit
+PASS retired receipt cannot reopen original listing intent
+PASS old reprice receipt returns current state without reverting later price
+PASS withdrawal replay acknowledges committed result without returning another unit
+PASS purchase receipt replay preserves both owners balances and exact output
+PASS replay cannot return stale ACK and hero after CID changes while building view
+PASS same CID view conflict re-reads canonical hero without another listing
+14 market replay checks passed; 0 failed

@@ -10,6 +10,7 @@ import { chayCoThu } from '../../backend/src/nguyentu.js';
 import { Phong } from '../../backend/src/phong/index.js';
 import { maQua } from '../../backend/src/api/maqua.js';
 import { nhip } from '../../backend/src/api/nhip.js';
+import {issueNpcOperation} from '../../backend/src/npc-operation.js';
 const sql = new DatabaseSync(':memory:');
 sql.exec(readFileSync(new URL('../../backend/schema.sql', import.meta.url), 'utf8'));
 // Strict SQLite: no schema healing. Production damBaoBang may execute its own DDL.
@@ -32,7 +33,7 @@ const DB = { prepare: statement, batch: async list => {
   catch (e) { sql.exec('ROLLBACK'); throw e; }
 }};
 let room;
-const env = { DB, PHONG: { idFromName: n => n, get: () => ({ fetch: (url, init) => room.fetch(new Request(url, init)) }) } };
+const env = { DB, SESSION_KEY:'isolated-economy-probe',PHONG: { idFromName: n => n, get: () => ({ fetch: (url, init) => room.fetch(new Request(url, init)) }) } };
 const reset = () => {
   sql.exec('DELETE FROM cho; DELETE FROM giao_dich; DELETE FROM characters; DELETE FROM users;');
   for (const id of [1, 2]) sql.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(?,?,?,?)').run(id, 'audit'+id, 'fixture', 'fixture');
@@ -41,6 +42,7 @@ const reset = () => {
 const put = (uid, bag = []) => sql.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').run(uid, JSON.stringify({name:'audit'+uid,lvl:1,gold:10000,bag,equip:{}}));
 const hero = uid => JSON.parse(sql.prepare('SELECT data FROM characters WHERE user_id=?').get(uid).data);
 const call = async (handler, uid, body) => {
+  if(handler===choTroi&&['dinhGia','mua','thuHoi'].includes(body.viec)&&!body.npcToken){const row=sql.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=0').get(uid);const op=await issueNpcOperation(row,'market',env.SESSION_KEY,JSON.parse(row.data));body={...body,cid:op.cid,npcToken:op.token};}
   if (handler === giaoDich) {
     const current = sql.prepare('SELECT * FROM giao_dich WHERE a_user=? OR b_user=? ORDER BY id DESC LIMIT 1').get(uid,uid);
     body = { id: current?.id, rev: current?.rev ?? 0, ...body };

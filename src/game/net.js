@@ -177,7 +177,7 @@ export const Net = {
   soNhap(o, b) { return this.call("POST", "so-nhap", { o, ...(b || {}) }); },
   nhapPhai(o, b) { return this.call("POST", "nhap-phai", { o, ...(b || {}) }); },
   toCao(o, b) { return this.call("POST", "to-cao", { o, ...(b || {}) }); },
-  cho(o, b) { return this.call("POST", "cho", { o, ...b }); }, // chợ trời (may-chu/cho-troi.js): { viec: "toi" | "loiRao" | "dinhGia" | "thuHoi" | "mo" | "xem" | "mua" | "ds", … }
+  cho(o, b) { return npcRequest(this,"cho",o,b); }, // chợ trời (may-chu/cho-troi.js): { viec: "toi" | "loiRao" | "dinhGia" | "thuHoi" | "mo" | "xem" | "mua" | "ds", … }
   devHoatDong(o, b) { return this.call("POST", "quan-tri/hoat-dong", { o, ...b }); }, // công cụ thử: { hd: "pld" | "dt" | "st" | "va", viec, … }
   devUyThac(o, b) { return this.call("POST", "quan-tri/uy-thac", { o, ...b }); }, // công cụ thử: ủy thác ngay / xem trạng thái ủy thác
 

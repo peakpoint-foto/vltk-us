@@ -2,10 +2,13 @@
 const queues=new WeakMap();
 function pendingError(){return new Error('Không lưu được giao dịch NPC đang chờ — hãy kiểm tra bộ nhớ trình duyệt');}
 export function npcRequest(net,kind,slot,body={}){
-  if(net.server||(kind==='npc-cong-trang'&&!['tin-su','cot-co'].includes(body.npc)))return net.call('POST',kind,{o:slot,...body});
+  if(net.server||(kind==='npc-cong-trang'&&!['tin-su','cot-co'].includes(body.npc))){
+    if(kind==='cho'){const {selection,...legacy}=body;return net.call('POST',kind,{o:slot,...legacy});}
+    return net.call('POST',kind,{o:slot,...body});
+  }
   const action=body.viec||(kind==='sat-thu'?'mo':'ds');
-  const mutation=kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):kind==='npc-cong-trang'?(body.npc==='cot-co'?['bat-dau','tra-loi','bo-do','nhan-moc']:['mua','doi-vat','ban-co']).includes(action):['nang','chetao','phantach'].includes(action);
-  const menu=kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
+  const mutation=kind==='cho'?['dinhGia','mua','thuHoi'].includes(action):kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):kind==='npc-cong-trang'?(body.npc==='cot-co'?['bat-dau','tra-loi','bo-do','nhan-moc']:['mua','doi-vat','ban-co']).includes(action):['nang','chetao','phantach'].includes(action);
+  const menu=kind==='cho'?['ds','toi','xem'].includes(action):kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
   if(!mutation&&!menu)return net.call('POST',kind,{o:slot,...body});
   const owner=net.me?.ten;
   const session=net.me;
@@ -28,7 +31,7 @@ export function npcRequest(net,kind,slot,body={}){
         const encoded=operation.body.npcToken.split('.')[0].replaceAll('-','+').replaceAll('_','/');
         identity=JSON.parse(atob(encoded));
       }catch{throw pendingError();}
-      const family=kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':kind==='npc-cong-trang'?'cong-trang:'+operation.body.npc:'kim-hoang';
+      const family=kind==='cho'?'market':kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':kind==='npc-cong-trang'?'cong-trang:'+operation.body.npc:'kim-hoang';
       if(identity.cid!==operation.body.cid||identity.kind!==family||typeof identity.id!=='string')throw pendingError();
       let reply;
       try{reply=await net.call('POST',kind,{o:slot,...operation.body});assertCurrent();}
@@ -44,8 +47,16 @@ export function npcRequest(net,kind,slot,body={}){
     if(pending){
       const reply=await send(pending);
       if(mutation&&JSON.stringify(pending.body)===JSON.stringify(body))return reply;
+      if(kind==='cho'&&mutation){
+        const logical=value=>JSON.stringify(Object.fromEntries(Object.entries(value).filter(([key])=>!['cid','npcToken'].includes(key)).sort(([a],[b])=>a.localeCompare(b))));
+        if(logical(pending.body)===logical(body))return reply;
+      }
     }
     if(!mutation){assertCurrent();const reply=await net.call('POST',kind,{o:slot,...body});assertCurrent();return reply;}
+    if(kind==='cho'&&body.npcToken==null){
+      const menu=await net.call('POST',kind,{o:slot,viec:'toi'});assertCurrent();
+      body={...body,cid:menu.npcOp?.cid,npcToken:menu.npcOp?.token};
+    }
     if(!Number.isSafeInteger(body.cid)||body.cid<1||typeof body.npcToken!=='string')throw new Error('Hãy mở lại menu NPC trước khi giao dịch');
     const operation={v:1,kind,slot,body:JSON.parse(JSON.stringify(body))};
     try{storage.setItem(storageKey,JSON.stringify(operation));}catch{throw pendingError();}

@@ -1,0 +1,12 @@
+{"paid":110,"received":[{"u":1000000,"n":1,"k":"ms:206","x":0,"y":0},{"k":"ms:1502","u":1000001,"n":1,"x":1,"y":0}]}
+REPRODUCED FIXED E01 market keeps distinct items and allocates receiver ID
+REPRODUCED FIXED E02 full market bag preserves money and listing
+REPRODUCED FIXED E03 listing and withdrawing preserves equipment attributes
+REPRODUCED FIXED E04 optimistic retry publishes exactly one durable drop
+REPRODUCED FIXED E05 rejected zone preserves item
+REPRODUCED FIXED E06 confirmation requires both locks
+REPRODUCED FIXED E07 gift conflict retries without consuming reward
+REPRODUCED gift full inventory preserves quota, marker and money
+REPRODUCED FIXED E08 missing seller character prevents sale
+{"exp":195,"lvl":30,"hitEvidence":false}
+REPRODUCED E09 legacy kill claim earns EXP without hit evidence

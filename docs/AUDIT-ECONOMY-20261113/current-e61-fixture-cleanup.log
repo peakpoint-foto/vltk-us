@@ -1,0 +1,4 @@
+Local fixture cleanup verification
+8798 CLOSED
+8807 CLOSED
+Pre-existing listener on 8797 was not stopped or reused.

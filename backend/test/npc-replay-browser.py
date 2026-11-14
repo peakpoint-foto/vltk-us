@@ -2,13 +2,15 @@
 from urllib.request import urlopen
 from pathlib import Path
 import json
+import os
 import socket
 import subprocess
 import sys
 import time
 from playwright.sync_api import sync_playwright
 
-URL = 'http://127.0.0.1:8797/npc-fixture.html'
+PORT = int(os.environ.get('AUDIT_NPC_BROWSER_PORT', '8797'))
+URL = f'http://127.0.0.1:{PORT}/npc-fixture.html'
 
 def lost_response(route):
     response = route.fetch()
@@ -329,7 +331,7 @@ with sync_playwright() as playwright:
             if browser is not None:
                 browser.close()
         finally:
-            with urlopen('http://127.0.0.1:8797/src/npc-fixture-stop.js', timeout=10) as response:
+            with urlopen(f'http://127.0.0.1:{PORT}/src/npc-fixture-stop.js', timeout=10) as response:
                 assert response.status == 200
             deadline = time.monotonic() + 10
             while True:
@@ -345,16 +347,16 @@ with sync_playwright() as playwright:
                     tcp = [row for row in rows if len(row) >= 5 and row[0].upper() == "TCP"]
                     if result.returncode != 0 or not tcp or not any(row[3] == "LISTENING" for row in tcp):
                         raise RuntimeError("Cannot verify NPC fixture listener shutdown")
-                    if not any(row[1].rsplit(":", 1)[-1] == "8797" and row[3] == "LISTENING" for row in tcp):
+                    if not any(row[1].rsplit(":", 1)[-1] == str(PORT) and row[3] == "LISTENING" for row in tcp):
                         break
                 else:
                     try:
-                        with socket.create_connection(("127.0.0.1", 8797), timeout=1):
+                        with socket.create_connection(("127.0.0.1", PORT), timeout=1):
                             pass
                     except ConnectionRefusedError:
                         break
                     except TimeoutError:
                         pass  # Indeterminate; retry until a definite result.
                 if time.monotonic() >= deadline:
-                    raise RuntimeError("NPC fixture still owns port8797 after shutdown")
+                    raise RuntimeError(f"NPC fixture still owns port{PORT} after shutdown")
                 time.sleep(0.1)

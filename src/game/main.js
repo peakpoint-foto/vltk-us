@@ -3893,12 +3893,15 @@ const SAP_GAN = 40;
 let sapLuc = 0;
 function choLam(b) {
   if (!hero) return Promise.resolve(null);
-  return Net.cho(hero.slot | 0, b).then((j) => {
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero?.slot===slot;
+  return Net.cho(slot | 0, b).then((j) => {
+    if(!current())return null;
     applyServer(j);
     if (j.msg) P.hud.msg(j.msg);
     for (const t of j.bao || []) P.hud.msg(t);
     return j;
-  }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
+  }).catch((e) => { if (current()&&e.ma !== "het-phien") P.hud.msg(e.message); return null; });
 }
 // n�t Rao b�n (� ���nh dấu của H�nh trang): m�� sạp �� ch�� ��ang ��ứng r��i ng��i xu��ng / ���ng sạp. Như client: ��ang cưỡi ngựa kh�ng b�y b�n ��ược
 function moSap(on) {

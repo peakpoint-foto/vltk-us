@@ -5,6 +5,8 @@ import {choTroi} from '../src/api/cho.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {marketSchema} from '../src/cho-schema.js';
 import {GH} from '../src/gioihan.js';
+import {issueNpcOperation} from '../src/npc-operation.js';
+const secret='isolated-market-owner';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 await marketSchema(DB);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'buyer','fixture','fixture'),(2,'seller','fixture','fixture')");
@@ -14,7 +16,10 @@ const initial=()=>({name:'Actor',gold:10000,bag:[structuredClone(equipment)],equ
 const read=(uid=1)=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').get(uid).data);
 const write=(hero,uid=1)=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=?').run(JSON.stringify(hero),uid);
 const listing=(uid=2)=>Number(DB.raw.prepare('INSERT INTO cho(user_id,ten,u,n,k,gia,item) VALUES(?,?,?,?,?,?,?)').run(uid,'seller',equipment.u,1,equipment.k,100,JSON.stringify(equipment)).lastInsertRowid);
-const call=(body,uid=1)=>chayCoThu({env:{DB},nd:{id:uid,ten:uid===1?'buyer':'seller'},request:new Request('https://local.invalid/api/cho',{method:'POST',body:JSON.stringify({o:0,...body})})},choTroi);
+const call=async(body,uid=1)=>{
+  if(['dinhGia','mua','thuHoi'].includes(body.viec)&&!body.npcToken){const row=DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=0').get(uid);const op=await issueNpcOperation(row,'market',secret,JSON.parse(row.data));body={...body,cid:op.cid,npcToken:op.token};}
+  return chayCoThu({env:{DB,SESSION_KEY:secret},nd:{id:uid,ten:uid===1?'buyer':'seller'},request:new Request('https://local.invalid/api/cho',{method:'POST',body:JSON.stringify({o:0,...body})})},choTroi);
+};
 let passed=0,failed=0;
 async function test(name,fn){DB.raw.exec('DROP TRIGGER IF EXISTS fail_market;DELETE FROM cho;DELETE FROM characters');for(const uid of [1,2])DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').run(uid,JSON.stringify(initial()));try{await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e.stack);}}
 async function afterRead(body,change){const prepare=DB.prepare;let first=true;DB.prepare=query=>{const st=prepare(query);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE/.test(query))return st;return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async()=>{const row=await bound.first();if(first){first=false;change();}return row;}};}};};try{return await call(body);}finally{DB.prepare=prepare;}}

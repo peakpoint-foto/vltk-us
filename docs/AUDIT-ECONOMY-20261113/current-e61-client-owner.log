@@ -1,0 +1,7 @@
+PASS market response ignores changed hero
+PASS market error ignores changed hero
+PASS market response ignores changed world
+PASS market error ignores changed world
+PASS market response ignores changed slot
+PASS market error ignores changed slot
+6 market controller owner checks passed; 0 failed

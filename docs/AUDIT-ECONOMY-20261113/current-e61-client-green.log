@@ -1,0 +1,9 @@
+PASS lost committed listing ACK retains exact intent; a new client read recovers once
+PASS network failure before commit recovers selected unit after client recreation
+PASS repeated same logical action while pending returns receipt rather than listing again
+PASS a fresh explicit selection after ACK can intentionally list another unit
+PASS unwritable pending storage cannot consume assets
+PASS refreshing quote does not silently select a reused bag UID
+PASS incorrect acknowledgement keeps intent for later reconciliation
+PASS native mode retains direct UID contract without web selection or quotes
+8 market outbox checks passed; 0 failed

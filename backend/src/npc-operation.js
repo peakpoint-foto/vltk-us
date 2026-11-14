@@ -1,7 +1,7 @@
 // The menu version binds the selection. Receipts commit with character assets.
 import {itemData} from './item-data.js';
 const LIMIT=8;
-const KINDS=new Set(['kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song','hang:thao-duoc','hang:tuy-tien','hang:duoc-su','hang:nong-dan','huyen-tinh','su-kien:thang11','cong-trang:tin-su','cong-trang:cot-co']);
+const KINDS=new Set(['market','kim-hoang','sat-thu','tay-luyen','vang:tien-dong','vang:vo-danh','vang:truyen-thuyet','vang:vo-song','hang:thao-duoc','hang:tuy-tien','hang:duoc-su','hang:nong-dan','huyen-tinh','su-kien:thang11','cong-trang:tin-su','cong-trang:cot-co']);
 const validScope=scope=>scope===undefined||(typeof scope==='string'&&scope.length>0&&scope.length<=64);
 const encoder=new TextEncoder();
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
