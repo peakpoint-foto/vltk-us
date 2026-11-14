@@ -1,6 +1,6 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **a1239fb6-3be9-44c7-8f8b-38880f431e21**, từ commit **a475470**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất bổ sung Mã phu tại các thành theo server1; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **caf75e74-1498-44d9-b01f-2fc964ea539d**, từ commit **da898fb**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất bổ sung rương thành thị và sửa giữ cửa sổ kho tại từng rương; bao gồm đợt Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Mã phu tại bảy thành — 14/11/2026
 
@@ -33,6 +33,8 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 ### Công bố rương thành thị
+
+Staging **caf75e74-1498-44d9-b01f-2fc964ea539d** từ commit **da898fb**: upload2asset, Worker khởi động7ms. Sau deploy, vat-ban-do.json9551byte, main.js422313byte và roi.json34073byte đều HTTP200 và khớp byte local; /play200, API chưa đăng nhập401. Không có migration hay ghi dữ liệu tài khoản thật. Rollback đợt rương: `npx --yes wrangler rollback a1239fb6-3be9-44c7-8f8b-38880f431e21 --config backend/wrangler.phase-deploy.toml`. Rollback Worker không khôi phục D1.
 
 Đã bổ sung 27 điểm còn thiếu, tổng 32 rương tại map1/11/37/53/78/80/100/162/176 với số lượng 5/5/4/1/5/5/2/2/3. Các rương là object ID1 có script OpenBox trong mục object của region_s, không phải NPC tiền trang. Giữ script/ID/hướng và sourceXY. Chỉ rương Lâm An số2 dịch từ 54041/104922 sang 53936/104816 vì điểm tiếp cận gần nhất cách 111,9 đơn vị logic web, vượt tầm mở70. Các tọa độ khác giữ nguyên. Không sửa bản đồ/lưới vật cản.
 
