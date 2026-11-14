@@ -6,8 +6,10 @@ import {Phong} from '../src/phong/index.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {damBaoBang} from '../src/schema.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),calls=[];
+let failProjection=false;
 const env={DB:db,PHONG:{idFromName:n=>n,get:id=>({fetch:async(url,init)=>{
   const body=JSON.parse(init.body);calls.push({path:new URL(url).pathname,body});
+  if(failProjection&&new URL(url).pathname==='/hien-dien')return new Response('',{status:503});
   if(!rooms.has(id))rooms.set(id,new Phong({},env));
   return rooms.get(id).fetch(new Request(url,init));
 }})}};
@@ -23,13 +25,14 @@ const observed=async()=>{
   return (await response.json()).ai.find(entry=>['MoverHero','presence1'].includes(entry.ten));
 };
 let failures=0;
-async function test(name,fn){rooms.clear();calls.length=0;save(1,hero(1));save(2,hero(2));try{await fn();console.log('PASS '+name);}catch(error){failures++;console.error('FAIL '+name,error.message);}}
+async function test(name,fn){rooms.clear();calls.length=0;failProjection=false;save(1,hero(1));save(2,hero(2));try{await fn();console.log('PASS '+name);}catch(error){failures++;console.error('FAIL '+name,error.message);}}
 try{
   await test('observer sees the committed correction instead of forged coordinates or aliases',async()=>{
     assert.equal((await pulse(1,{z:319,zone:37,x:100000,y:100,dir:3,act:'run'})).status,200);
     assert.equal(read(1).viTri.x,100);
     const frame=await observed();assert.ok(frame);assert.equal(frame.s.x,100);assert.equal(frame.s.y,100);
     assert.equal(frame.s.z,319);assert.equal(frame.s.zone,undefined);assert.equal(frame.ten,'MoverHero');assert.equal(frame.s.dir,3);
+    assert.ok(calls.filter(call=>call.path==='/nhip').every(call=>call.body.s===undefined),'uncommitted client coordinates never reach the source phase');
   });
   await test('failed character commit cannot publish its proposed position',async()=>{
     await pulse(1,{z:319,x:100,y:100});const before=structuredClone(rooms.get('zone-319').nguoi);
@@ -65,6 +68,28 @@ try{
     await send(frame(cid,4,'MoverHero',999));assert.equal(room.nguoi.get('MoverHero').s.x,100);
     await send(frame(cid+1,0,'NewHero',200));assert.equal(room.nguoi.has('MoverHero'),false);
     await send(frame(cid,99,'MoverHero',999));assert.equal(room.nguoi.has('MoverHero'),false);assert.equal(room.nguoi.get('NewHero').s.x,200);
+  });
+  await test('projection failure cannot turn a committed reward into a replayable failed pulse',async()=>{
+    await pulse(1,{z:319,x:100,y:100});
+    const cid=db.raw.prepare('SELECT id FROM characters WHERE user_id=1').get().id;
+    db.raw.prepare('INSERT OR REPLACE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,1,0,?,319,7,?,0)').run('presence-earned',cid,JSON.stringify({kind:'qcKq',tin:[]}));
+    failProjection=true;const logger=console.error,logs=[];console.error=(...args)=>logs.push(args.join(' '));
+    try{
+      const response=await pulse(1,{z:319,x:200,y:100});assert.equal(response.status,200);
+      assert.equal((await response.json()).dongBoViTri,0);assert.ok(logs.includes('presence-sync-failed'));
+    }finally{console.error=logger;failProjection=false;}
+    assert.equal(read(1).exp,7);assert.equal(db.raw.prepare('SELECT claimed FROM room_rewards WHERE id=?').get('presence-earned').claimed,1);
+    assert.equal((await pulse(1,{z:319,x:200,y:100})).status,200);assert.equal(read(1).exp,7);
+    assert.equal((await observed()).s.x,200);
+  });
+  await test('rejoining a socket cannot erase the committed version watermark',async()=>{
+    const room=new Phong({},env),cid=db.raw.prepare('SELECT id FROM characters WHERE user_id=1').get().id;
+    db.raw.prepare('UPDATE characters SET ver=5 WHERE user_id=1').run();
+    const frame=ver=>({uid:1,o:0,characterId:cid,ver,ten:'MoverHero',zone:319,s:{z:319,x:ver===5?100:999,y:100}});
+    const send=body=>room.fetch(new Request('https://room/hien-dien',{method:'POST',body:JSON.stringify(body)}));
+    await send(frame(5));
+    assert.equal(await room.vaoWS({uid:1,roomZone:319},{o:0,zone:319}),true);
+    await send(frame(4));assert.equal(room.nguoi.get('MoverHero').s.x,100);
   });
 }finally{Date.now=realNow;db.raw.close();}
 if(failures)throw Error(failures+' committed presence checks failed');
