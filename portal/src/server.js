@@ -9,6 +9,7 @@ import {cmsPage,revisionPreview,cmsOperationsPage} from './cms-view.js';
 import {inspectRaster,readImageForm} from './image-upload.js';
 import {listPostPage} from './cms-list.js';
 import {readJsonObject as readBody} from './request-policy.js';
+import {publicHtml} from './public-cache.js';
 export {sameOriginWrite} from './request-policy.js';
 
 const PUBLIC_POST = "status = 'published' AND published_at <= datetime('now')";
@@ -66,6 +67,9 @@ export async function authRateLimit(request, env) {
 }
 
 export async function portal(request, env, ctx) {
+  return publicHtml(request,env,ctx,effective=>portalUncached(effective,env,ctx));
+}
+async function portalUncached(request,env,ctx){
   const url = new URL(request.url);
   const path = url.pathname;
   const wikiApi=path.startsWith('/api/portal/wiki/')||path==='/api/portal/activities';
@@ -79,28 +83,6 @@ export async function portal(request, env, ctx) {
   // để trang 404 hiển thị đúng khung site thay vì 404 rỗng của Workers Assets.
   const looksLikePage = !path.includes('.') && !/^\/(api|portal|assets|src|play)(\/|$)/.test(path);
   if (!portalApi && !pageRoutes.has(path) && !listType && !looksLikePage && path !== '/sitemap.xml' && path !== '/robots.txt' && path !== '/api/health') return null;
-  // HTML ẩn danh: cho edge giữ 60 giây. Chỉ áp cho khách chưa đăng nhập và URL không tham số,
-  // nên không có chuyện trả nhầm header của người đã đăng nhập.
-  const cacheable = !portalApi && request.method === 'GET' && !url.search && !request.headers.get('Cookie')
-    && ['/', '/tin-tuc/', '/su-kien/', '/huong-dan/'].includes(path);
-  let cacheKey = null;
-  if (cacheable && typeof caches !== 'undefined' && caches.default) {
-    try {
-      const variant=[...(wikiEnabled(env)?['portal-wiki=1']:[]),...(env.PORTAL_V2_ENABLED==='1'?['portal-v2=1']:[])].join('&');
-      cacheKey = new Request(url.origin + path + (variant?'?'+variant:''), { method: 'GET' });
-      const hit = await caches.default.match(cacheKey);
-      if (hit) return hit;
-    } catch { cacheKey = null; }
-  }
-  const withCache = response => {
-    if (!cacheable || response.status !== 200 || !cacheKey) return response;
-    // Chỉ Cache API của Worker giữ bản này (khoá theo URL, chỉ dành cho khách chưa đăng nhập).
-    // Phản hồi trả ra vẫn no-store nên trình duyệt và edge không dùng chung bản của người khác.
-    const copy = response.clone();
-    if (ctx?.waitUntil) ctx.waitUntil(caches.default.put(cacheKey, copy));
-    else caches.default.put(cacheKey, copy).catch(() => {});
-    return response;
-  };
   if (!portalApi && !['GET','HEAD'].includes(request.method)) return new Response('Method not allowed', { status:405, headers:{Allow:'GET, HEAD'} });
   try {
     if (path === '/api/health') {
@@ -134,7 +116,7 @@ export async function portal(request, env, ctx) {
     if (path === '/') {
       const v2=env.PORTAL_V2_ENABLED==='1';
       const schedule=v2?await readSchedule(env):null;
-      return withCache(render(BRAND, home(settings, homeFeed.results,{v2,wikiEnabled:wikiEnabled(env),schedule}), 200, '', { jsonld: siteLd(settings, url.origin) }));
+      return render(BRAND, home(settings, homeFeed.results,{v2,wikiEnabled:wikiEnabled(env),schedule}), 200, '', { jsonld: siteLd(settings, url.origin) });
     }
     if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');
@@ -190,7 +172,7 @@ export async function portal(request, env, ctx) {
           env.DB.prepare(`SELECT * FROM portal_posts WHERE ${filter} ORDER BY published_at DESC,id DESC LIMIT 12 OFFSET ?`).bind(type,nameLike,nameLike,slugLike,(page-1)*12).all(),
           env.DB.prepare(`SELECT COUNT(*) AS total FROM portal_posts WHERE ${filter}`).bind(type,nameLike,nameLike,slugLike).first(),
         ]);
-        return withCache(render(TYPES[type], `<section class="page"><p class="eyebrow">CHUYỂN ĐỘNG GIANG HỒ</p><h1>${TYPES[type]}</h1><form class="search"><input name="q" value="${esc(q)}" placeholder="Tìm bài viết" aria-label="Tìm bài viết"><button>Tìm kiếm ↗</button></form><div class="listing">${postRows(posts.results)}</div><div class="pagination">${page>1?`<a href="?page=${page-1}&q=${encodeURIComponent(q)}">← Trang trước</a>`:''}<span>Trang ${page}</span>${page*12<count.total?`<a href="?page=${page+1}&q=${encodeURIComponent(q)}">Trang sau →</a>`:''}</div></section>`, 200, '', { jsonld: siteLd(settings, url.origin) }));
+        return render(TYPES[type], `<section class="page"><p class="eyebrow">CHUYỂN ĐỘNG GIANG HỒ</p><h1>${TYPES[type]}</h1><form class="search"><input name="q" value="${esc(q)}" placeholder="Tìm bài viết" aria-label="Tìm bài viết"><button>Tìm kiếm ↗</button></form><div class="listing">${postRows(posts.results)}</div><div class="pagination">${page>1?`<a href="?page=${page-1}&q=${encodeURIComponent(q)}">← Trang trước</a>`:''}<span>Trang ${page}</span>${page*12<count.total?`<a href="?page=${page+1}&q=${encodeURIComponent(q)}">Trang sau →</a>`:''}</div></section>`, 200, '', { jsonld: siteLd(settings, url.origin) });
       }
       const slug = decodeURIComponent(path.slice(route.length+1).replace(/\/$/,''));
       const post = await env.DB.prepare(`SELECT * FROM portal_posts WHERE type=? AND slug=? AND ${PUBLIC_POST}`).bind(type,slug).first();

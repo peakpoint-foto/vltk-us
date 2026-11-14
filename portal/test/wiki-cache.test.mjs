@@ -37,6 +37,8 @@ test('CMS publish/hide invalidates wiki guides and cached public article before 
   await call('/api/portal/admin/posts',{user:1,body:{...post,slug:'cache-future',published_at:'2099-01-01T00:00:00Z'}});assert.equal((await call('/huong-dan/cache-future/')).status,404);assert.doesNotMatch(await (await call('/sitemap.xml')).text(),/cache-future/);
 });
 test('HTML validators support weak comparison and HEAD never caches an empty body',async()=>{
+  const before=puts,coldHead=await call('/wiki/',{method:'HEAD'});assert.equal(coldHead.headers.get('x-portal-cache'),'MISS');assert.equal(await coldHead.text(),'');assert.equal(puts,before);
+  const coldGet=await call('/wiki/');assert.equal(coldGet.headers.get('x-portal-cache'),'MISS');assert.equal(coldGet.headers.get('etag'),coldHead.headers.get('etag'));assert.ok((await coldGet.text()).length>500);
   const html=await call(wiki),etag=html.headers.get('etag');assert.match(etag,/^"[a-f0-9]{64}"$/);
   for(const tag of [etag,'W/'+etag,'"other", W/'+etag,'*']){const same=await call(wiki,{headers:{'If-None-Match':tag}});assert.equal(same.status,304);assert.equal(await same.text(),'');}
   const head=await call(wiki,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');assert.ok((await (await call(wiki)).text()).length>500);
@@ -56,4 +58,6 @@ test('cache errors degrade to rendering; private/cookie/noindex/error responses 
   for(const response of [new Response('Oops',{status:503}),new Response('Private',{headers:{'Content-Type':'text/html','Cache-Control':'private, no-store'}}),new Response('Cookie',{headers:{'Content-Type':'text/html','Set-Cookie':'fixture=1'}}),new Response('<meta name="robots" content="noindex">',{headers:{'Content-Type':'text/html'}})]){stored.clear();await publicHtml(request,env,null,async()=>response);}
   assert.equal(puts,before);const saved=globalThis.caches;globalThis.caches={default:{match:async()=>{throw Error('private cache error');}}};
   try{const response=await publicHtml(request,env,null,async()=>new Response('Rendered',{headers:{'Content-Type':'text/html'}}));assert.equal(await response.text(),'Rendered');}finally{globalThis.caches=saved;}
+  const invalidState={...env,DB:{prepare:()=>({first:async()=>null})}};
+  const fallback=await publicHtml(request,invalidState,null,async()=>new Response('Rendered without state',{headers:{'Content-Type':'text/html'}}));assert.equal(await fallback.text(),'Rendered without state');assert.equal(fallback.headers.get('x-portal-cache'),'BYPASS');assert.equal(puts,before);
 });

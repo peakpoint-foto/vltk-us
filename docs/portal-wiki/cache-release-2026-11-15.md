@@ -4,6 +4,8 @@ Thực thi tiếp C2 đã duyệt trong thiết kế/kế hoạch14/11. Cache AP
 
 Một câu D1 đọc snapshot gồm MAX revision CMS, cấu hình site và danh sách id/type/slug/ngày của các bài đang public. Hash snapshot cùng catalog version, phiên bản render và cờ giao diện tạo key. Snapshot được đọc trước lookup ở mỗi request; hide hoặc bài hẹn giờ thay tập public ngay, sửa/publish tạo revision mới, cấu hình site đổi key. Không thay schema và không cần purge toàn cầu. Bật cache chỉ khi CMS revision bật. Chỉnh public projection bằng SQL ngoài workflow phải đi kèm version/cache flag hoặc chờ TTL; không cung cấp đường biên tập bỏ qua revision.
 
+Request đã đọc snapshot trước lúc hide có thể hoàn tất bằng nội dung public cũ; không cam kết hủy request đang chạy. Request mới đọc snapshot sau hide không nhận key cũ.
+
 Thay cache cũ không có content revision và đưa bản no-store vào Cache API. Khi DB/cache không khả dụng, bỏ cache và để route render báo trạng thái thật. Không giữ lỗi/redirect/noindex/Set-Cookie/private hoặc response không phải HTML. GET/HEAD dùng chung nội dung, HEAD không body và không tạo cache rỗng. ETag của HTML lấy từ byte thực tế, hỗ trợ weak comparison sau nén; request có cookie không dùng304 chung.
 
 Kiểm RED/GREEN với SQLite và Cache giả thực thi hạn TTL/no-store; kiểm hai phiên, nháp, public/hide/hẹn giờ, flags/version, query, lỗi cache và304/HEAD. Review độc lập, commit nguồn, freeze gói trên security581a7d9, deploy staging để kiểm HIT thực; chỉ bật production sau nghiệm thu. SEO tiếp theo crawl sitemap/canonical/liên kết trong phạm vi; không gộp kết quả lab thành field performance.
