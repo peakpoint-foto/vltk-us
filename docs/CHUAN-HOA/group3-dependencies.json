@@ -2,7 +2,7 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
+  "codeCheckpoint": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
   "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
@@ -132,6 +132,10 @@
     {
       "sha": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
       "subject": "feat: order private position pulses with durable writer sessions and client ACK guards"
+    },
+    {
+      "sha": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
+      "subject": "fix: bind private combat streams and prepayment to position epoch"
     }
   ],
   "orderedCommits": [
@@ -450,6 +454,18 @@
     {
       "sha": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
       "subject": "feat: order private position pulses with durable writer sessions and client ACK guards"
+    },
+    {
+      "sha": "ae880c7a05236ee0826133a9671c3d8a477483c0",
+      "subject": "docs: hand off position writer ordering and remaining global epoch gates"
+    },
+    {
+      "sha": "a8ce74464e0de316374850e315c2976ab0cfb8cd",
+      "subject": "test(red): reject prior private stream after position epoch changes"
+    },
+    {
+      "sha": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
+      "subject": "fix: bind private combat streams and prepayment to position epoch"
     }
   ],
   "changedFiles": [
@@ -498,6 +514,7 @@
     "backend/test/private-farm-casts.mjs",
     "backend/test/private-farm-client.mjs",
     "backend/test/private-farm-death.mjs",
+    "backend/test/private-farm-epoch.mjs",
     "backend/test/private-farm-legacy.mjs",
     "backend/test/private-farm-receipts.mjs",
     "backend/test/private-farm-store.mjs",
@@ -532,6 +549,12 @@
     "docs/CHUAN-HOA/private-farm-client-spawn.png",
     "docs/CHUAN-HOA/private-farm-client-tests.json",
     "docs/CHUAN-HOA/private-farm-death-tests.json",
+    "docs/CHUAN-HOA/private-farm-epoch-browser.json",
+    "docs/CHUAN-HOA/private-farm-epoch-ground.png",
+    "docs/CHUAN-HOA/private-farm-epoch-picked.png",
+    "docs/CHUAN-HOA/private-farm-epoch-return.png",
+    "docs/CHUAN-HOA/private-farm-epoch-spawn.png",
+    "docs/CHUAN-HOA/private-farm-epoch-tests.json",
     "docs/CHUAN-HOA/private-farm-foundation-tests.json",
     "docs/CHUAN-HOA/private-farm-legacy-tests.json",
     "docs/CHUAN-HOA/private-farm-receipts-tests.json",
@@ -598,6 +621,7 @@
     "tools/chuan-hoa/private-skill-policy.mjs",
     "tools/kiem/private-farm-basic.mjs",
     "tools/kiem/private-farm-client.mjs",
+    "tools/kiem/private-farm-epoch.mjs",
     "tools/kiem/private-farm-reward.mjs",
     "tools/kiem/private-farm-view.mjs",
     "tools/kiem/private-mana-entry.mjs",
@@ -607,11 +631,12 @@
     "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-position-order-tests.json",
-    "browser": "private-position-order-browser.json",
+    "tests": "private-farm-epoch-tests.json",
+    "browser": "private-farm-epoch-browser.json",
     "images": [
-      "private-position-order-ground.png",
-      "private-position-order-picked.png"
+      "private-farm-epoch-return.png",
+      "private-farm-epoch-ground.png",
+      "private-farm-epoch-picked.png"
     ]
   }
 }
