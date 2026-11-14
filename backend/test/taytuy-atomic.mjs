@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeStrictDB} from './strict-db.mjs';
+import {chayCoThu} from '../src/nguyentu.js';
+import {tayTuy} from '../src/api/taytuy.js';
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+const DDL='CREATE TABLE IF NOT EXISTS tay_tuy(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,so_lan INTEGER NOT NULL DEFAULT 0,luc TEXT,PRIMARY KEY(user_id,slot))';
+DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'reset-owner','fixture','fixture')");
+const hero=()=>({name:'Original',lvl:60,gold:1000,bag:[{u:1,k:'fixture',n:1}],viTri:{z:242,x:7272,y:4224},attr:{str:4,dex:3,vit:2,eng:1},pts:5,skills:{709:3,710:2},skPts:2});
+const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
+const count=()=>DB.raw.prepare('SELECT so_lan FROM tay_tuy WHERE user_id=1 AND slot=0').get()?.so_lan??0;
+const call=(viec='tayAttr')=>chayCoThu({env:{DB},nd:{id:1},request:new Request('https://local.invalid',{method:'POST',body:JSON.stringify({o:0,viec})})},tayTuy);
+let passed=0,failed=0;
+async function test(name,fn){DB.raw.exec('DROP TRIGGER IF EXISTS fail_reset;DROP TRIGGER IF EXISTS ignore_reset;DELETE FROM characters;'+DDL+';DELETE FROM tay_tuy');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero()));try{await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.log('FAIL '+name+': '+e.message);}}
+async function race(viec,change){const prepare=DB.prepare;let changed=false;DB.prepare=q=>{const st=prepare(q);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE/.test(q))return st;return{...st,bind:(...args)=>{const bound=st.bind(...args);return{...bound,first:async()=>{const row=await bound.first();if(!changed){changed=true;change();}return row;}};}};};try{return await call(viec);}finally{DB.prepare=prepare;}}
+for(const viec of ['tayAttr','vao','roi2'])for(const ver of [0,7])await test(viec+' rejects replacement CID version'+ver,async()=>{const replacement={...hero(),name:'Replacement',gold:98765,pts:99};const response=await race(viec,()=>{DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data,ver) VALUES(1,0,?,?)').run(JSON.stringify(replacement),ver);});assert.equal(response.status,409);assert.deepEqual(read(),replacement);assert.equal(count(),0);});
+await test('character write failure cannot leave a reset counter',async()=>{const before=read();DB.raw.exec("CREATE TRIGGER fail_reset BEFORE UPDATE ON characters BEGIN SELECT RAISE(ABORT,'fixture hero failure');END");await assert.rejects(call(),/fixture hero failure/);assert.deepEqual(read(),before);assert.equal(count(),0);});
+await test('counter write failure rolls back restored points and inventory',async()=>{const before=read();DB.raw.exec("CREATE TRIGGER fail_reset BEFORE INSERT ON tay_tuy BEGIN SELECT RAISE(ABORT,'fixture counter failure');END");await assert.rejects(call(),/fixture counter failure/);assert.deepEqual(read(),before);assert.equal(count(),0);});
+await test('same CID conflict increments count once and preserves concurrent money',async()=>{const r=await race('tayAttr',()=>{const h=read();h.gold=777;DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));});assert.equal(r.status,200);assert.equal(read().gold,777);assert.equal(read().pts,15);assert.equal(count(),1);});
+await test('attribute and skill reset preserve total points and full items',async()=>{const before=read();assert.equal((await call('tayAttr')).status,200);assert.equal((await call('taySk')).status,200);assert.equal(read().pts,15);assert.equal(read().skPts,7);assert.deepEqual(read().attr,{str:0,dex:0,vit:0,eng:0});assert.deepEqual(read().skills,{});assert.deepEqual(read().bag,before.bag);assert.equal(count(),2);});
+await test('concurrent resets restore allocated points once and count only committed operations',async()=>{const responses=await Promise.all([call(),call()]);assert.ok(responses.every(r=>r.status===200));assert.equal(read().pts,15);assert.equal(count(),2);});
+await test('read-only menus do not alter character or counter',async()=>{const before=read();for(const viec of ['mo','xem','huongDan','roi'])assert.equal((await call(viec)).status,200);assert.deepEqual(read(),before);assert.equal(count(),0);});
+await test('fresh database can create declared reset-history table before first reset',async()=>{DB.raw.exec('DROP TABLE tay_tuy');assert.equal((await call()).status,200);assert.equal(read().pts,15);assert.equal(count(),1);});
+await test('ignored counter write cannot publish character changes',async()=>{DB.raw.exec("CREATE TRIGGER ignore_reset BEFORE INSERT ON tay_tuy BEGIN SELECT RAISE(IGNORE);END");const before=read();await assert.rejects(call());assert.deepEqual(read(),before);assert.equal(count(),0);});
+console.log(`${passed} reset atomic checks passed; ${failed} failed`);DB.raw.close();process.exitCode=failed?1:0;
