@@ -58,4 +58,12 @@ await check('many pulses at one server time cannot regenerate movement tolerance
     assert.ok(read().viTri.x<=500,`moved ${read().viTri.x-100} at one server timestamp`);
   }finally{Date.now=originalNow;}
 });
+await check('first pulse with a saved position cannot establish an arbitrary distant movement anchor',async()=>{
+  save({...hero(),srv:{}});
+  assert.equal((await call(nhip,{o:0,s:{z:319,x:100000,y:100}},'POST')).status,200);
+  assert.deepEqual(read().viTri,{z:319,x:100,y:100});
+  assert.equal(read().srv.vt.x,100);
+  assert.equal((await call(nhip,{o:0,s:{z:319,x:200,y:100}},'POST')).status,200);
+  assert.equal(read().viTri.x,200);
+});
 DB.raw.close();process.exitCode=failed?1:0;
