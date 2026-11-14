@@ -46,5 +46,6 @@ try{
  const row=await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first(),h=JSON.parse(row.data);
  assert.equal((await call('/api/nhip',{o:0,s:{z:h.viTri.z,x:h.viTri.x,y:h.viTri.y}},cookies['stage_owner'])).status,200);
  assert.equal((await call('/api/so-nhap',{o:0,npc:'longngu',viec:'ds'},cookies['stage_owner'])).status,200);
+ const bare=await mf.dispatchFetch('https://stage-guard.test/ws?zone=53',{headers:{Upgrade:'websocket',Cookie:cookies['stage_owner']}});assert.equal(bare.status,101);bare.webSocket.accept();bare.webSocket.close();
  console.log('PASS QA authentic login/new character/HTTP pulse/WS/Sơ nhập read work with isolation enabled');
 }finally{socket?.close();await mf.dispose();}

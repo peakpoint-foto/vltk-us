@@ -207,7 +207,7 @@ const worker = {
       const limited = await authRateLimit(request, env);
       if (limited) return limited;
     }
-    const portalResponse = await portal(request, env, ctx);
+    const portalResponse = p === '/ws' ? null : await portal(request, env, ctx);
     if (portalResponse) return baoMat(portalResponse);
     if (p.startsWith('/media/')) {
       if (!env.MEDIA) return new Response('Not found', { status: 404 });
