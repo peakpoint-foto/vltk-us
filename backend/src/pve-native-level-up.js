@@ -32,7 +32,11 @@ export function nativeLevelResist(table,series,type,level,rebirth,floor){
 }
 export function* nativeLevelUpFlow(input,bUp,table){
  bUp=int32(bUp);
- const state=structuredClone(input);
+ return yield* nativeLevelUpSteps(structuredClone(input),bUp,table);
+}
+// Requires an exclusively owned transaction draft; cloned API remains above.
+export function* nativeLevelUpSteps(state,bUp,table){
+ bUp=int32(bUp);
  int64(state.experience);state.experience=0n;
  const level=int32(state.level);
  if(bUp!==0?level>199:level<=1)return state;

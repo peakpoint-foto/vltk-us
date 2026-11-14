@@ -46,4 +46,7 @@ await test('operation budget aborts draft and final result detaches callback ref
 await test('Steps mutate the exact owned draft while legacy LevelUp Flow still clones',async()=>{
  const {nativeDirectAwardSteps:steps}=await api(),s=state(),g=steps(s,10n,TABLE);let n;do{n=g.next();if(!n.done)assert.equal(n.value.state,s);}while(!n.done);assert.equal(n.value.state,s);assert.equal(s.level,31);assert.equal(s.experience,0n);const {nativeLevelUpFlow:legacy}=await import('../src/pve-native-level-up.js'),original=state(),f=legacy(original,1,TABLE);do{n=f.next();}while(!n.done);assert.equal(original.level,30);assert.equal(n.value.level,31);assert.notEqual(n.value,original);
 });
+await test('staged script asset changes and earlier resource changes survive together',async()=>{
+ const {evaluateNativeDirectAward:evaluate}=await api(),s=state(),before=structuredClone(s);const got=await evaluate(s,10n,TABLE,handlers(e=>{if(e.kind==='updateCurrentData'){e.state.lifeMax=[500,600];e.state.gold+=7;}if(e.kind==='levelScript'){assert.equal(e.state.gold,130);assert.equal(e.state.life,600);e.state.bag.push({u:2,k:'script-fixture',n:1});e.state.skillPoints+=2;}}));assert.equal(got.state.level,31);assert.equal(got.state.experience,0n);assert.equal(got.state.gold,130);assert.equal(got.state.life,600);assert.equal(got.state.skillPoints,6);assert.deepEqual(got.state.bag,[...before.bag,{u:2,k:'script-fixture',n:1}]);assert.deepEqual(s,before);
+});
 console.log(`${passed} native direct award checks passed; ${failed} failed`);if(failed)process.exitCode=1;

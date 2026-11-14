@@ -1,0 +1,21 @@
+PASS native partner catalog has100 exact levels and source resistance curve
+PASS growth stores rounded float32 but FISTP consumes live x87 sum
+PASS native float32 growth respects directed rounding and signed conversion
+PASS restore initialization and later integer product use explicit independent profiles
+PASS complete partner level draft preserves native stat and staged callback order
+PASS level flow rereads live luck, recalculated max life and final observer level
+PASS missing owner or partner lookup suppresses script and broadcast but not observers
+PASS script dismissal and observer lock follow native final gates
+PASS nonstack EXP clears overshoot with one level and syncs current EXP afterward
+PASS stack EXP carries native local remainder through each complete level flow
+PASS level100 blocks positive award but zero/negative still use signed EXP word
+PASS max-level stack still subtracts threshold through native no-op level calls
+PASS unbounded or unsupported threshold loops abort whole owned draft
+PASS missing NPC and capped LevelUp return untouched drafts without staging events
+PASS failed callback stages never mutate caller and final output detaches references
+PASS replaced actor, partner or runtime profile cannot leave a successful draft
+PASS final callback cannot publish invalid native scalar or float32 state
+PASS final callback accessors cannot change identities during validation or cloning
+PASS input getters are rejected before cloning can run their side effects
+PASS detached result is checked against original identities after clone traversal
+20 native partner progression checks passed
