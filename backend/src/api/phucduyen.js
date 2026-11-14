@@ -9,9 +9,8 @@ import { SO_O, json, loi } from "../util.js";
 import { GH } from "../gioihan.js";
 import { ymdVN, soNgay, hms } from "../gio.js";
 
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 
 // giây HỢP LỆ theo luật PC (đã trừ phần vượt 4 giờ)
 export function giayHopLe(tong) {
@@ -38,8 +37,10 @@ export async function phucDuyen(c) {
   const slot = Number(body.o) | 0;
   if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
 
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại đổi Phúc Duyên");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
 
   const g = GH.phucDuyen, ng = ymdVN();
@@ -95,7 +96,7 @@ export async function phucDuyen(c) {
   fy.da = (Number(fy.da) || 0) + goc * g.moiDiem;
   fy.ng = ng; fy.ln = (cungNgay ? lan : 0) + 1;
   hero.pd.diem = Math.max(0, Number(hero.pd.diem) || 0) + nhan;
-  await luu(env, nd, slot, hero);
+  await chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   return json({
     nv: info(), pd: hero.pd, diem: hero.pd.diem, nhan,
     talk: [`Đổi ${goc} điểm phúc duyên` + (them ? ` (lần thứ ${lan + 1} trong ngày: +${them})` : "") + `. Còn lại: ${hero.pd.diem} điểm.`],
