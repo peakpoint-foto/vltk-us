@@ -4,7 +4,7 @@ const toast = message => {
   setTimeout(() => node.classList.remove('on'), 4000);
 };
 const cmsRoot=document.querySelector('[data-cms-script]');
-if(cmsRoot)import(cmsRoot.dataset.cmsScript).catch(()=>{cmsRoot.querySelector('[data-cms-error]').textContent='Không tải được công cụ biên tập. Vui lòng tải lại trang.';});
+if(cmsRoot)import(cmsRoot.dataset.cmsScript).catch(()=>{document.querySelector('[data-cms-loading]').textContent='Không tải được công cụ biên tập. Vui lòng tải lại trang.';});
 async function api(path, body) {
   const response = await fetch(path, {method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
   const result = await response.json();

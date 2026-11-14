@@ -3,7 +3,7 @@ import {CMS_JS_V} from './asset-version.js';
 import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
 export function cmsPage(posts,role,{pagination={page:1,pages:1,total:posts.length},q=''}={}) {
   const admin=role==='admin';
-  return `<section class="page cms-editor" data-cms-script="/portal/public/cms.js?v=${CMS_JS_V}" data-can-publish="${admin}">
+  return `<p class="page" data-cms-loading role="status">Đang tải công cụ biên tập…</p><noscript><p class="page">Cần bật JavaScript để lưu và duyệt nội dung trong CMS.</p></noscript><section class="page cms-editor" inert aria-busy="true" data-cms-script="/portal/public/cms.js?v=${CMS_JS_V}" data-can-publish="${admin}">
     <p class="eyebrow">BIÊN TẬP NỘI DUNG</p><h1>Cẩm nang và tin giang hồ</h1><p>${admin?'Duyệt bản nháp, xuất bản và xem lịch sử bài viết.':'Lưu bản nháp để quản trị viên duyệt. Bài đang công khai giữ nguyên cho đến khi được xuất bản.'}</p>
     <p><a href="/">Xem website</a>${admin?' · <a href="/admin/operations/">Cấu hình và tài khoản</a>':''}</p>
     <div class="editor-grid"><form class="panel" data-cms-form><input name="id" type="hidden"><input name="expectedRevision" type="hidden" value="0">

@@ -12,7 +12,13 @@ const result={complete:false};
 const suffix=crypto.randomUUID().slice(0,8),slug='cms-browser-'+suffix,articlePath='/huong-dan/'+slug+'/';
 async function login(context,name){const p=await context.newPage();await p.goto(origin+'/dang-nhap/');await p.getByLabel('Tên tài khoản').fill(name);await p.getByLabel('Mật khẩu',{exact:true}).fill(credentials.password);await p.getByRole('button',{name:/^Đăng nhập/}).click();await p.waitForURL('**/tai-khoan/');return p;}
 try {
-  const e=await login(editor,credentials.editor);await e.getByRole('link',{name:'Mở trang quản trị'}).click();
+  const e=await login(editor,credentials.editor);
+  let releaseModule;const moduleHeld=new Promise(resolve=>releaseModule=resolve);
+  await e.route('**/portal/public/cms.js?*',async route=>{await moduleHeld;await route.continue();});
+  await e.getByRole('link',{name:'Mở trang quản trị'}).click();
+  assert.equal(await e.locator('[data-cms-script]').getAttribute('inert'),'');
+  assert.match(await e.locator('[data-cms-loading]').textContent(),/Đang tải/);
+  releaseModule();await e.locator('[data-cms-ready="1"]').waitFor();await e.unroute('**/portal/public/cms.js?*');
   const form=e.locator('[data-cms-form]');await form.locator('[name=title]').fill('CMS browser guide');await form.locator('[name=slug]').fill(slug);await form.locator('[name=type]').selectOption('guide');await form.locator('[name=content]').fill('Initial public text');await form.locator('[name=entityKeys]').selectOption(['medicine:potion:1']);
   await form.locator('[data-cms-upload=image]').setInputFiles({name:'icon.png',mimeType:'image/png',buffer:await readFile('portal/public/icon-32.png')});
   await form.locator('[data-cms-upload-status=image]').filter({hasText:'Đã tải ảnh.'}).waitFor();

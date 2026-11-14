@@ -18,6 +18,7 @@ const post=()=>({title:'CMS route draft',slug:'cms-route-draft',type:'guide',sta
 let id;
 test('editor sees content tools only and cannot reach game/account/role controls',async()=>{
   const page=await call('/admin/');assert.equal(page.status,200);const html=await page.text();assert.match(html,/data-cms-form/);assert.doesNotMatch(html,/data-cms-role|data-settings|data-cms-hide/);
+  assert.match(html,/inert aria-busy="true" data-cms-script/);assert.match(html,/data-cms-loading role="status"/);
   assert.equal((await call('/admin/',{user:3})).status,403);
   for(const path of ['/api/portal/admin/users','/api/portal/admin/settings','/api/portal/admin/roles'])assert.equal((await call(path,{body:{username:'cms_route_3',action:'lock',role:'editor'}})).status,403);
   assert.equal((await call('/api/quan-tri/lich-hd',{body:{}})).status,403);

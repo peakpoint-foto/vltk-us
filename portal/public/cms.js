@@ -126,3 +126,4 @@ for(const input of root.querySelectorAll('[data-cms-upload]'))input.addEventList
   } catch(e){if(epoch===selection)note.textContent=e.message||'Không xử lý được ảnh';}
   finally {input.disabled=false;input.value='';}
 });
+root.inert=false;root.removeAttribute('aria-busy');root.dataset.cmsReady='1';document.querySelector('[data-cms-loading]')?.remove();
