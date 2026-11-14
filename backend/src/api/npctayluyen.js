@@ -11,12 +11,12 @@ import { coMon, truMon } from "./npchang.js";
 import IX from "../tb-index.json";
 import GOC from "../do-goc-base.json";
 import V from "../do-vang.json";
+import {chayNT} from '../nguyentu.js';
+import {activityOwner,activityWrite} from '../activity-schema.js';
+import {itemData} from '../item-data.js';
 
 const TL = V.tayLuyen;
 const HE = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
 const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
 
 const LOAI = { meleeweapon: 0, rangeweapon: 1, armor: 2, ring: 3, amulet: 4, boot: 5, belt: 6, helm: 7, cuff: 8, pendant: 9 };
@@ -101,11 +101,14 @@ export function tayLuyen({ loai, cap, d, khoa, may, lanThu, khiVan, rnd = Math.r
 export async function npcTayLuyen(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o ?? 0);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const raw=env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if(!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy mở lại tẩy luyện');
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const luu=()=>chayNT(raw,activityWrite(raw,nd.id,slot,hero,row));
   hero.tayLuyen = hero.tayLuyen || { tong: 0, kv: 0 };
   const T = hero.tayLuyen;
   const tong = Math.max(0, Number(T.tong) || 0), kv = Math.max(0, Number(T.kv) || 0);
@@ -128,8 +131,12 @@ export async function npcTayLuyen(c) {
   if (viec !== "tay") return loi(400, "việc chưa hỗ trợ: " + viec);
 
   // ---- kiểm trước ----
-  const u = Number(body.u) | 0;
+  const u = Number(body.u);
+  if(!Number.isSafeInteger(u)||u<1)return loi(400,'Mã vật phẩm không hợp lệ');
   const mon = (hero.bag || []).find((b) => b && Number(b.u) === u);
+  const intentKey=`refine:${nd.id}:${slot}`,intent=JSON.stringify({item:mon?{u:mon.u,n:mon.n,data:itemData(mon)}:null,tong,kv});
+  if(c.requestMemo?.has(intentKey)&&c.requestMemo.get(intentKey)!==intent)return loi(409,'Vật phẩm đã thay đổi — hãy chọn lại món cần tẩy luyện');
+  c.requestMemo?.set(intentKey,intent);
   if (!mon || !loaiDo(mon.k)) return loi(409, "Cần 1 Trang Bị Xanh trong hành trang", "thieu-nguyen-lieu");
   if (!Array.isArray(mon.d) || !mon.d.length) return loi(409, "Không nhận đồ trắng hoặc trang bị không có thuộc tính.", "thieu-nguyen-lieu");
   const cap = capDo(mon.k);
@@ -138,7 +145,10 @@ export async function npcTayLuyen(c) {
   const he = heCuaMon(d);
 
   // khoá dòng
-  const khoa = [...new Set((Array.isArray(body.khoa) ? body.khoa : []).map((s) => Number(s) | 0))];
+  if(body.khoa!==undefined&&!Array.isArray(body.khoa))return loi(400,'Danh sách dòng giữ không hợp lệ');
+  const requestedLocks=(body.khoa||[]).map(Number);
+  if(requestedLocks.some(value=>!Number.isSafeInteger(value)||value<1||value>d.length))return loi(400,'Mã dòng giữ không hợp lệ');
+  const khoa = [...new Set(requestedLocks)];
   if (khoa.length > TL.toiDaKhoa) return loi(409, `Chỉ được dùng tối đa ${TL.toiDaKhoa} Đá Giữ Dòng`);
   const tru = []; // [khoá vật phẩm, số]
   for (const s of khoa) {
@@ -156,9 +166,13 @@ export async function npcTayLuyen(c) {
   if (khoa.length >= d.length) return loi(409, "Không còn dòng nào để tẩy luyện (đã khoá hết).");
 
   // Huyền Tinh: cấp thấp nhất >= cấp đồ (hoặc theo body.ht nếu hợp lệ)
-  let ht = Number(body.ht) | 0;
+  let ht = Number(body.ht ?? 0);
+  if(!Number.isSafeInteger(ht)||ht<0||ht>10)return loi(400,'Cấp Huyền Tinh không hợp lệ');
   if (ht) { if (ht < cap || ht > 10) return loi(409, `Huyền Tinh Khoáng Thạch phải có cấp ${cap} trở lên (đang đặt cấp ${ht}).`); }
   else for (let l = cap; l <= 10; l++) if (coMon(hero, "ms:" + (9109 + l)) > 0) { ht = l; break; }
+  const crystalIntentKey=`${intentKey}:crystal`;
+  if(c.requestMemo?.has(crystalIntentKey)&&c.requestMemo.get(crystalIntentKey)!==ht)return loi(409,'Huyền Tinh đã thay đổi — hãy chọn lại nguyên liệu');
+  c.requestMemo?.set(crystalIntentKey,ht);
   if (!ht || coMon(hero, "ms:" + (9109 + ht)) < 1) return loi(409, `Cần 1 Huyền Tinh Khoáng Thạch cấp ${cap} trở lên`, "thieu-nguyen-lieu");
   tru.push(["ms:" + (9109 + ht), 1]);
 
@@ -180,7 +194,7 @@ export async function npcTayLuyen(c) {
   mon.d = kq.d;
   T.tong = tong + 1;
   T.kv = kq.dungHanhVan ? 0 : Math.min(TL.khiVanToiDa, kv + TL.khiVanMoiLan);
-  await luu(env, nd, slot, hero);
+  await luu();
   return json({
     ok: true, msg: `Tẩy luyện thành công [${mon.k}]!`,
     cu: d, moi: kq.d, khoa, tier: kq.tier, vip: kq.vip.ten, vipCong: kq.vip.cong, bao: kq.vip.dongBaoDam, baoBac: kq.vip.bacBaoDam,

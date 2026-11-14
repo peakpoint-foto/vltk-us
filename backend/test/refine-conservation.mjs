@@ -32,6 +32,30 @@ for(const retry of [false,true])await test('refinement cannot overwrite replacem
 for(const body of [{o:.5},{o:4294967296},{u:1000000.5},{u:4295967296},{ht:10.5},{ht:4294967306},{khoa:[1.5]},{khoa:[4294967297]}])await test('invalid numeric input preserves assets '+JSON.stringify(body),async()=>{
   const before=read(),response=await call(body);assert.ok([400,409].includes(response.status),await response.text());assert.deepEqual(read(),before);
 });
+await test('changed selected item at the same UID is preserved after CAS retry',async()=>{
+  const prepare=DB.prepare;let changed=false,current;
+  DB.prepare=query=>{const st=prepare(query);return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async(...columns)=>{const row=await bound.first(...columns);if(!changed&&query==='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?'){changed=true;current=read();current.bag[0].d=[['lifemax_v',123],['manamax_v',456]];DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));}return row;}};}};};
+  try{assert.equal((await call({})).status,409);assert.ok(changed);assert.deepEqual(read(),current);}finally{DB.prepare=prepare;}
+});
+await test('unrelated coin update during retry preserves the concurrent update',async()=>{
+  const prepare=DB.prepare;let changed=false;
+  DB.prepare=query=>{const st=prepare(query);return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async(...columns)=>{const row=await bound.first(...columns);if(!changed&&query==='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?'){changed=true;const current=read();current.gold=777;DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));}return row;}};}};};
+  try{assert.equal((await call({})).status,200);assert.ok(changed);assert.equal(read().gold,777);assert.equal(read().bag.find(b=>b.k==='ms:9119').n,3);}finally{DB.prepare=prepare;}
+});
+await test('changed refine pricing or fortune state cannot be silently used by a retry',async()=>{
+  const prepare=DB.prepare;let changed=false,current;
+  DB.prepare=query=>{const st=prepare(query);return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async(...columns)=>{const row=await bound.first(...columns);if(!changed&&query==='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?'){changed=true;current=read();current.tayLuyen={tong:100,kv:100};DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));}return row;}};}};};
+  try{assert.equal((await call({})).status,409);assert.ok(changed);assert.deepEqual(read(),current);}finally{DB.prepare=prepare;}
+});
+await test('safe UID above32bits selects the exact owned item',async()=>{
+  const current=read();current.bag[0].u=4294967296+123;DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));assert.equal((await call({u:current.bag[0].u})).status,200);assert.equal(read().bag[0].u,current.bag[0].u);
+});
+await test('automatic crystal selection cannot consume a higher level after CAS conflict',async()=>{
+  const start=read();assert.ok(dat(start.bag,{u:2000000,k:'ms:9110',n:1}));DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(start));
+  const prepare=DB.prepare;let changed=false,current;
+  DB.prepare=query=>{const st=prepare(query);return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,first:async(...columns)=>{const row=await bound.first(...columns);if(!changed&&query==='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?'){changed=true;current=read();current.bag=current.bag.filter(item=>item.k!=='ms:9110');DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(current));}return row;}};}};};
+  try{assert.equal((await call({ht:undefined})).status,409);assert.ok(changed);assert.deepEqual(read(),current);}finally{DB.prepare=prepare;}
+});
 await test('save failure preserves item rolls, crystals, coins and counters',async()=>{
   const before=read(),prepare=DB.prepare,batch=DB.batch;
   DB.batch=async()=>{throw Error('fixture save failed');};DB.prepare=query=>{const st=prepare(query);if(!query.startsWith('UPDATE characters SET data'))return st;return {...st,bind:(...args)=>({...st.bind(...args),run:async()=>{throw Error('fixture save failed');}})};};

@@ -52,9 +52,10 @@ try{
     ['/api/thuong-cap',{viec:'nhan',cap:50}],
     ['/api/npc-kim-hoang',{viec:'phantach',u:7000000,kieu:'manh'}],
     ['/api/sat-thu',{viec:'nhan'}],
+    ['/api/npc-tay-luyen',{viec:'tay',u:7000001,ht:10}],
   ];
   for(const[path,body]of actions)assert.equal((await call(path,body)).status,401,path);
-  passedCase('all seven asset routes require authenticated session');
+  passedCase('all eight asset routes require authenticated session');
   const registration=await call('/api/dang-ky',{ten:'npcfixture',mk:'local-npc-fixture-123'});assert.equal(registration.status,200);cookie=registration.cookie.split(';')[0];
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(base())).run();
   const write=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').bind(JSON.stringify(h)).run();
@@ -63,6 +64,7 @@ try{
     const hero=base();add(hero,'ms:9110',2);await write(hero);
     if(path==='/api/npc-kim-hoang'){assert.ok(dat(hero.bag,{u:7000000,k:'hk:5443',n:1}));await write(hero);}
     if(path==='/api/sat-thu'){hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);}
+    if(path==='/api/npc-tay-luyen'){assert.ok(dat(hero.bag,{u:7000001,k:'meleeweapon:1',n:1,d:[['lifemax_v',7],['manamax_v',9]]}));add(hero,'ms:9119',4);await write(hero);}
     await db.prepare("CREATE TRIGGER fail_npc BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'fixture NPC save aborted'); END").run();
     try{assert.equal((await call(path,body)).status,500,path);assert.deepEqual(await read(),hero);}finally{await db.prepare('DROP TRIGGER fail_npc').run();}
     passedCase(path+' failed D1 write preserves currency, materials and reward flags');
@@ -102,6 +104,9 @@ try{
   hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);
   const satMenu=await call('/api/sat-thu',{viec:'mo',npcToken:'read-only'}),claim={viec:'nhan',cid:satMenu.j.npcOp.cid,npcToken:satMenu.j.npcOp.token};
   assert.equal((await call('/api/sat-thu',claim)).status,200);const claimed=await read();const satReplay=await call('/api/sat-thu',claim);assert.equal(satReplay.status,200);assert.equal(satReplay.j.npcAck.replayed,true);assert.deepEqual(await read(),claimed);passedCase('HTTP completion replay returns committed acknowledgement without accepting a new task');
+  hero=base();add(hero,'meleeweapon:1',1,{d:[['lifemax_v',7],['manamax_v',9]]});const refineUID=hero.bag[0].u;add(hero,'ms:9119',4);add(hero,V.tayLuyen.da[0].k[0],2);await write(hero);
+  const refined=await call('/api/npc-tay-luyen',{viec:'tay',u:refineUID,ht:10,khoa:[1]});assert.equal(refined.status,200,JSON.stringify(refined));hero=await read();assert.equal(hero.xu,100000-refined.j.phi);assert.equal(count(hero,'ms:9119'),3);assert.equal(count(hero,V.tayLuyen.da[0].k[0]),1);assert.deepEqual(hero.bag.find(b=>b.u===refineUID).d[0],['lifemax_v',7]);assert.equal(hero.tayLuyen.tong,1);assert.equal(hero.tayLuyen.kv,1);valid(hero);passedCase('HTTP refinement preserves locked attribute and conserves native coin, crystal and lock-stone costs');
+  const beforeInvalidRefine=await read();for(const invalid of [{o:.5},{u:refineUID+.5},{ht:10.5},{khoa:[1.5]}]){assert.equal((await call('/api/npc-tay-luyen',{viec:'tay',u:refineUID,ht:10,...invalid})).status,400);assert.deepEqual(await read(),beforeInvalidRefine);}passedCase('malformed HTTP refine numeric inputs cannot consume coins or materials');
   const protectedFields={tinSu:[0,6000],vinhDu:[0,100000],tayLuyen:[{tong:2,kv:3},{tong:999999,kv:100}],cotCo:[{ngay:ymdVN(),diem:100,tich:1,chao:1,ha:0,n50:1,n100:1},{ngay:ymdVN(),diem:10000,tich:999,chao:0,ha:0,n50:0,n100:0}]};
   for(const[field,[owned,forged]] of Object.entries(protectedFields)){
     hero={...base(),[field]:owned};await write(hero);const payload={...hero,[field]:forged};
