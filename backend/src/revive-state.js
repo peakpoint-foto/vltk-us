@@ -20,10 +20,10 @@ export async function deathToken(hero,cid){
 }
 // Caller authorizes the destination and commits this cloned hero with its
 // replay receipt. No request coordinates, requested HP, or client alive flag.
-export function applyReviveState(hero,point,now=Date.now()){
+export function applyReviveState(hero,point,now=Date.now(),rule=GH.hoiSinh){
   if(!knownDead(hero))throw Error('revive-not-dead');
   if(!Number.isSafeInteger(now)||now<0)throw Error('revive-clock');
-  const stats=tinhChiso(hero),rule=GH.hoiSinh;
+  const stats=tinhChiso(hero);
   if(!Number.isSafeInteger(stats.hpMax)||stats.hpMax<1||!Number.isSafeInteger(stats.mpMax)||stats.mpMax<0
     ||!Number.isFinite(rule?.hp)||rule.hp<=0||rule.hp>1||!Number.isFinite(rule.mp)||rule.mp<0||rule.mp>1)throw Error('revive-stats');
   const hp=Math.max(1,Math.round(stats.hpMax*rule.hp)),mp=Math.round(stats.mpMax*rule.mp);

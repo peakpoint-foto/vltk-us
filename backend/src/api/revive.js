@@ -10,6 +10,8 @@ import {knownDead,deathToken,applyReviveState} from '../revive-state.js';
 import {characterStateView} from '../character-state-view.js';
 import {activityView,activityZone,settleActivity} from '../activity-exit.js';
 import {serverTransfer} from '../server-transfer.js';
+import TK from '../tong-kim.json';
+import {tkRevivePlan} from '../tongkim-revive.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const boat=z=>Number.isInteger(z)&&z>=337&&z<=339;
@@ -44,7 +46,7 @@ export async function revive(c,body){
   // response always describe the current character, including a later death.
   if(ticket.replay)return respond(false);
   if(reviving?(!knownDead(hero)||await deathToken(hero,row.id)!==body.death):knownDead(hero))return deny(409,'Trạng thái trọng thương đã thay đổi','death-changed');
-  let destination,guards=[],after=[];
+  let destination,healthRule,guards=[],after=[];
   if(activityZone(origin.z)){
     const view=await activityView(hero,row.id,origin);
     if(!view||body.activity!==view.kind||body.run!==view.run)return deny(409,'Lượt hoạt động đã thay đổi','activity-changed');
@@ -53,6 +55,12 @@ export async function revive(c,body){
     if(!plan.ok)return deny(plan.status,plan.message);
     destination=plan.destination;after=plan.commands;payload=plan.payload;
   }else if(!reviving||body.activity!==undefined||body.run!==undefined)return deny(403,'Không ở trong lượt hoạt động hợp lệ');
+  else if(origin.z===TK.bai){
+    if(body.z!==undefined)return deny(400,'Chiến trường quyết định hậu doanh hồi sinh');
+    const plan=await tkRevivePlan(raw,c.nd.id,slot,hero);
+    if(!plan.ok)return deny(plan.status,plan.message);
+    destination=plan.destination;healthRule=plan.rule;guards=plan.guards;
+  }
   else if(boat(origin.z)){
     if(body.z!==undefined)return deny(400,'Thuyền phu quyết định bến hồi sinh');
     destination={z:PLD.nam,x:PLD.ben.nam[origin.z-337][0],y:PLD.ben.nam[origin.z-337][1]};
@@ -70,7 +78,8 @@ export async function revive(c,body){
     if((!source&&origin.z!==PLD.bac)||!town(target)||body.z===CATALOG.signup.z)return deny(403,'Không thể hồi sinh về thành này');
     destination={z:body.z,x:target.at[0],y:target.at[1]};
   }
-  const di=reviving?applyReviveState(hero,destination).di:serverTransfer(hero,destination.z,destination.x,destination.y);
+  const di=reviving?applyReviveState(hero,destination,Date.now(),healthRule).di:serverTransfer(hero,destination.z,destination.x,destination.y);
+  if(origin.z===TK.bai)hero.srv.tkRevive={death:body.death,epoch:hero.srv.travelEpoch};
   commitMovementIntent(hero,ticket,{...di,...(reviving?{death:body.death}:{}),...(body.activity?{activity:body.activity,run:body.run}:{}),epoch:hero.srv.travelEpoch});
   await chayNT(raw,[...guards,...activityWrite(raw,c.nd.id,slot,hero,row),...after]);
   return respond(true);

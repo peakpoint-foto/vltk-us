@@ -200,7 +200,7 @@ export const TongKim = {
       ttBot: (id, cg, cm) => this.gui.st.push([id, cg, cm]),
       danhNguoi: (ten, d, ref, st) => Net.wsGui({ t: "tkn", ai: ten, v: so(d.v), crit: d.crit ? 1 : 0, ...(st ? { st } : d.cold > 0 ? { st: { cm: 27 } } : {}), src: ref || "" }),
       hoiNguoi: (ten, id, lv, bot) => Net.wsGui({ t: "tkHoiNg", b: "#" + bot, ai: ten, id, lv }) }; // chủ trận: bot hồi máu người cùng phe máy khác
-    this.st = st; this.p = null; this.vaoLuc0 = performance.now(); this.tinLuc = 0; this.rows = new Map(); this.cho = []; this.snap = new Map(); this.pheNguoi = new Map(); this.snKey = ""; this.hoiSinhLuc = 0; this.kk = [];
+    this.st = st; this.p = null; this.vaoLuc0 = performance.now(); this.tinLuc = 0; this.rows = new Map(); this.cho = []; this.snap = new Map(); this.pheNguoi = new Map(); this.snKey = ""; this.hoiSinhLuc = 0; this.hoiSinhDang = false; this.kk = [];
     this.kqKhoa = null; this.raLuc = 0; this.daRa = false; this.bayKhoa = 0; this.bayTrong = false; this.hot = null; this.buffs.clear(); this._cbCho = null; this.tinDa = 0;
     w.tk = st; w.tkBuffs = this.buffs; w.suKien = true; w.phanThan = [];
     w.mobs = w.mobs.filter((m) => m.tkb || m.tkn); // quái thường của bãi bỏ (bãi thử)
@@ -576,16 +576,29 @@ export const TongKim = {
     if (a === me) this.api.msg(`Bạn hạ ${b} +${d} điểm`, MAU[ph | 0]);
     else if (b === me) this.api.msg(`Bạn bị ${a} hạ`, "#ff8a80");
   },
-  // mình trọng thương trong trận (World.onTkChet): báo người / bot vừa đánh mình (≤ 15 giây), hẹn đứng dậy ở doanh sau HOI_SINH giây
+  // Schedule respawn after predicted death. Worker mode confirms health/death
+  // through Main's pulse barrier, then uses signed travel; the timer grants nothing.
   chet() {
     if (!this.laTo()) return;
     const w = this.w, st = this.st, d = w.tkDon && w.time - w.tkDon.t < 15 ? w.tkDon.ref : "", hs = (this.p && this.p.hsinh) || HOI_SINH; // giây hồi sinh: cau-hinh tongKim.hoiSinh (máy chủ gửi)
-    Net.wsGui({ t: "tkChet", tu: d || "" });
+    if(Net.server)Net.wsGui({ t: "tkChet", tu: d || "" });
     this.hoiSinhLuc = performance.now() + hs * 1000;
     if (st.tran) w.tkQuay = [w.player.x, w.player.y, w.time]; // Trợ Thủ: hồi sinh xong ra cổng hậu doanh rồi về chỗ vừa ngã (tkbot.js tkTuRa)
     this.api.msg(`Bạn bị trọng thương — ${hs} giây sau hồi sinh ở ${st.tran ? "hậu doanh" : "doanh trại"} phe ${PHE[st.phe]}, không mất gì`, "#ff8a80");
   },
-  hoiSinh() {
+  async hoiSinh() {
+    if(!Net.server){
+      if(this.hoiSinhDang||!this.laTo())return false;
+      const w=this.w;this.hoiSinhDang=true;
+      try{
+        const ok=await this.api.travel({kind:'revive'});
+        if(this.w===w&&ok){this.hoiSinhLuc=0;w.tkDon=null;}
+        return ok;
+      }catch(error){
+        if(this.w===w){this.hoiSinhLuc=performance.now()+1000;this.api.msg(error.message);}
+        return false;
+      }finally{if(this.w===w)this.hoiSinhDang=false;}
+    }
     const w = this.w, p = w.player, c = this.diemDoanh(this.st.phe);
     p.hp = p.hpMax; p.mp = p.mpMax; p.deadT = 0; p.reviving = false; p.poison = null; p.stunUntil = 0; p.slowUntil = 0; p.target = null; p.path = null; p.cast = null; p.potHp = p.potMp = null;
     w.teleport(c[0], c[1]); w.setAct(p, "stand"); this.hoiSinhLuc = 0; w.tkDon = null;
@@ -670,6 +683,9 @@ export const TongKim = {
     if (st.chu && now - this.vtLuc >= VT_MS) { this.vtLuc = now; this.guiViTri(now - this.duLuc >= DU_MS); }
     else if (st.chu && now - (this.donLuc || 0) >= DON_MS) { this.donLuc = now; this.guiViTri(false, true); } // bot vừa vung đòn: báo ngay (như quaichung.js — anh 06/11 "giật nhảy, không đều")
     if (now - this.songLuc >= SONG_MS) { this.songLuc = now; Net.wsGui({ t: "tkAn", an: document.hidden ? 1 : 0 }); }
+    // Canonical corpses restored on reload do not re-emit onTkChet. Schedule
+    // their request too; only the server ACK may change health or location.
+    if(!Net.server&&w.player.hp<=0&&!this.hoiSinhLuc&&!this.hoiSinhDang)this.hoiSinhLuc=now+HOI_SINH*1000;
     if (w.player.hp <= 0 && this.hoiSinhLuc && now >= this.hoiSinhLuc) this.hoiSinh();
     if (st.tran) {
       this.bay(now);

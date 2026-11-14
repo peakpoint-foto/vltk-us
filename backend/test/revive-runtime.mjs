@@ -11,6 +11,8 @@ import {createHash} from 'node:crypto';
 import {taoHeroMoi} from '../src/hero-moi.js';
 import {movementLanding} from '../src/movement-terrain.js';
 import {grantNpcLuck} from '../src/npc-luck.js';
+import TK from '../src/tong-kim.json';
+import {tinhChiso} from '../src/chiso.js';
 const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_revive_native.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild'),PLD=JSON.parse(readFileSync(join(root,'backend/src/phong-lang-do.json'),'utf8')),PH=JSON.parse(readFileSync(join(root,'backend/src/phong-hoa.json'),'utf8'));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'}),temporary=await mkdtemp(join(tmpdir(),'vltk-revive-'));
@@ -41,6 +43,22 @@ try{
   const h=await markDead(),position=movementLanding(PH.bai,...PH.vao),day=new Date().toISOString().slice(0,10);h.viTri=position;h.srv.vt={...position,t:Date.now(),credit:0};h.ph={ngay:day,vao:Date.now()};await write(h);let phBody=await next(stream,null),phBefore=await read();await call('/api/travel',phBody,403);assert.deepEqual(await read(),phBefore);
   await db.prepare('INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi,ket) VALUES(1,0,?,?,?,0)').bind(day,PH.cap,PH.phi).run();await call('/api/travel',phBody);assert.equal((await read()).hero.viTri.z,PH.bai);await markDead();await db.prepare('UPDATE phong_hoa SET ket=1').run();phBody=await next(stream,null);phBefore=await read();await call('/api/travel',phBody,403);assert.deepEqual(await read(),phBefore);
   console.log('PASS native PH requires own active daily enrollment for same-zone revive');
+  for(const phe of [0,1]){
+    const h=await markDead(),position=movementLanding(TK.bai,...TK.phe[phe].hau.diem[1]);
+    h.viTri=position;h.srv.vt={...position,t:Date.now(),credit:0};await write(h);
+    await db.prepare('INSERT INTO tong_kim(user_id,slot,phe,diem) VALUES(1,0,?,42) ON CONFLICT(user_id,slot) DO UPDATE SET phe=excluded.phe').bind(phe).run();
+    const b=await next(stream,null),early=await read();await call('/api/travel',{...b,now:Date.now()+60000,waited:9999},409);assert.deepEqual(await read(),early);
+    h.srv.chet.luc=Date.now()-9000;await write(h);
+    const replies=await Promise.all([call('/api/travel',b),call('/api/travel',b)]);assert.ok(replies.some(r=>r.j.travel.replay));
+    const saved=await read(),stats=tinhChiso(saved.hero),target=movementLanding(TK.bai,...TK.phe[phe].hau.diem[0]);
+    assert.deepEqual(saved.hero.viTri,target);assert.equal(saved.hero.srv.mau.hp,stats.hpMax);assert.equal(saved.hero.srv.mau.mp,stats.mpMax);
+    assert.equal(saved.hero.srv.chet,undefined);assert.equal(saved.hero.npcStates?.[441],undefined);assert.equal(saved.hero.gold,h.gold);assert.equal(saved.hero.exp,h.exp);
+    await call('/api/nhip',{o:0,s:{z:TK.bai,x:1,y:1,hp:0,mp:0},frame:{cid:saved.id,epoch:early.hero.srv.travelEpoch??0}},409);assert.deepEqual(await read(),saved);
+    await mf.dispose();mf=start();db=await mf.getD1Database('DB');assert.equal((await call('/api/travel',b)).j.travel.replay,true);assert.deepEqual(await read(),saved);
+    const pulse=(await call('/api/nhip',{o:0,s:{z:TK.bai,x:target.x,y:target.y,hp:100,mp:100},frame:{cid:saved.id,epoch:saved.hero.srv.travelEpoch}})).j;
+    assert.equal(pulse.character.epoch,saved.hero.srv.travelEpoch);assert.equal((await read()).hero.srv.chet,undefined);
+  }
+  console.log('PASS native TK both factions: server wait, concurrent one-time full revive, stale pulse fence and persisted replay after real restart');
   await db.prepare('DELETE FROM characters WHERE user_id=1 AND slot=0').run();await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();await call('/api/drink-stream',{o:0});const replacement=await read();await call('/api/travel',body,409);assert.deepEqual(await read(),replacement);
   cookie=(await call('/api/dang-ky',{ten:'reviveother',mk:'local-revive-other'})).cookie.split(';')[0];await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(2,0,?)').bind(JSON.stringify(hero)).run();await call('/api/drink-stream',{o:0});const other=await db.prepare('SELECT data,ver FROM characters WHERE user_id=2 AND slot=0').first();await call('/api/travel',body,409);assert.deepEqual(await db.prepare('SELECT data,ver FROM characters WHERE user_id=2 AND slot=0').first(),other);assert.deepEqual(await read(),replacement);
   console.log('PASS native replacement CID and other authenticated account cannot replay previous owner revive');

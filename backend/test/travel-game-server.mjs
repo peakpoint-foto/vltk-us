@@ -11,6 +11,8 @@ import {grantNpcLuck} from '../src/npc-luck.js';
 import {tinhChiso} from '../src/chiso.js';
 import VA from '../src/vuot-ai.json';
 import VD from '../src/viem-de.json';
+import TK from '../src/tong-kim.json';
+import {createHash} from 'node:crypto';
 const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_travel_game.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
@@ -24,7 +26,12 @@ mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,wor
   if(path==='/src/audit-travel-state.js'){
     const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();
     const history=reviveFixture&&(['va','vd'].includes(reviveFixture)||reviveFixture.startsWith('orphan-'))?{va:(await db.prepare('SELECT COUNT(*) n FROM vuot_ai WHERE user_id=1 AND slot=0').first()).n,vd:(await db.prepare('SELECT COUNT(*) n FROM viem_de WHERE user_id=1 AND slot=0').first()).n}:undefined;
-    return Response.json({...row,hero:JSON.parse(row.data),...(history?{history}:{})});
+    let tk;
+    if(reviveFixture==='tk'){
+      const member=await db.prepare('SELECT phe FROM tong_kim WHERE user_id=1 AND slot=0').first();
+      tk={phe:member.phe,reviveAt:movementLanding(TK.bai,...TK.phe[member.phe].hau.diem[0])};
+    }
+    return Response.json({...row,hero:JSON.parse(row.data),...(history?{history}:{}),...(tk?{tk}:{})});
   }
   if(path==='/src/audit-ferry-mature.js'&&ferryFixture&&request.method==='POST'){
     await db.prepare("UPDATE characters SET data=json_set(data,'$.pld.bd',?) WHERE user_id=1 AND slot=0 AND json_type(data,'$.pld')='object'").bind(Date.now()-26*60000).run();return Response.json({matured:true});
@@ -46,6 +53,11 @@ try{
   const catalog=JSON.parse(readFileSync(join(root,'backend/src/travel-catalog.json'),'utf8')),provider=catalog.zones[53].providers[0],point=ferryFixture?movementLanding(ferry.nam,...ferry.ben.nam[0]):movementLanding(53,provider.x,provider.y),hero=taoHeroMoi(0,{name:'TravelBrowser',sex:'m',series:0}).hero;
   Object.assign(hero,{lvl:170,gold:100000,bag:[{u:1,k:'townportal:1',n:5}],viTri:point});hero.srv.vt={...point,t:Date.now(),credit:0};
   if(reviveFixture){
+    if(reviveFixture==='tk'){
+      const phe=Number(process.env.AUDIT_TK_PHE||0);if(phe!==0&&phe!==1)throw Error('fixture TK faction');
+      hero.viTri=movementLanding(TK.bai,...TK.phe[phe].hau.diem[1]);
+      await db.prepare('INSERT INTO tong_kim(user_id,slot,phe,diem) VALUES(1,0,?,42)').bind(phe).run();
+    }
     if(reviveFixture==='orphan-va'){hero.viTri=movementLanding(VA.cap[1].bai,...VA.vao);hero.va={luot:2,dang:null};}
     if(reviveFixture==='orphan-vd'){hero.viTri=movementLanding(VD.bai,...VD.vao);hero.vd={luot:2,dang:null};}
     if(reviveFixture==='ferry'){hero.viTri=movementLanding(337,...ferry.thuyen[0]);hero.pld={id:crypto.randomUUID(),ben:0,bd:Date.now()};}
@@ -59,5 +71,5 @@ try{
     hero.exp=100000;
   }
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();
-  ready();console.log('READY '+(await mf.ready).href);process.on('SIGINT',stop);process.on('SIGTERM',stop);
+  ready();console.log('BUNDLE '+createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'));console.log('READY '+(await mf.ready).href);process.on('SIGINT',stop);process.on('SIGTERM',stop);
 }catch(error){ready();await mf.dispose();throw error;}

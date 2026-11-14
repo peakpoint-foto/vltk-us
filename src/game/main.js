@@ -208,6 +208,7 @@ async function boot() {
     // ���y kh��i bản ���� nhỏ (bản ����, tọa ����, n�t Tự ���nh��� ��� ph�ng to th� d�i ra): khung trạng th�i m�y t�nh ��ặt ngay dư��i
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
+    travel: travelAction,
     qt: () => !!(Net.me && Net.me.admin), // b�i thử: ch�� quản tr�� v�o, trừ khi quản tr�� m�� cho mọi người
     taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, // ph�ng thử ���ng: tải lại b�i cho qu�i thường về
     veBienKinh: (cau) => tkVeBienKinh(cau) }; // trận thật: hết trận / kh�ng c� t�n trong trận / rời chiến trường -> Bi��n Kinh
@@ -635,7 +636,7 @@ function leaveGame() {
   P.audio.ui("click");
   save(); Net.flush();
   const o = hero.slot | 0;
-  Net.leave(o, false, takePending()).then((j) => { if (j && j.nv && Net.me && Net.me.nv[o]) Object.assign(Net.me.nv[o], j.nv); });
+  Net.leave(o, false, {...takePending(),...(world?.travelFrame?{frame:world.travelFrame}:{})}).then((j) => { if (j && j.nv && Net.me && Net.me.nv[o]) Object.assign(Net.me.nv[o], j.nv); });
   stopGame();
   selectScreen();
 }
@@ -718,7 +719,7 @@ async function travelAction(action,opt={}) {
     if(!queue.pending){
       const p=w.player,extra=takePending(w.zone.id),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
-        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},extra,{signal:controller.signal});
+        const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},{...extra,...(w.travelFrame?{frame:w.travelFrame}:{})},{signal:controller.signal});
         if(hero!==h||world!==w)return false;
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
       }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
@@ -785,6 +786,7 @@ async function loadZone(zone, opt, L) {
   const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
   if(!Net.server){
+    w.travelFrame=Object.freeze({cid:travelQueue?.active?.cid,epoch:hero.srv?.travelEpoch??0});
     const saved=hero.srv?.mau;
     const health=opt.health||(hero.srv?.chet||saved?{hp:hero.srv?.chet?0:saved.hp,hpMax:w.player.hpMax,mp:saved?.mp??0,mpMax:w.player.mpMax}:null);
     applyWorldHealth(w,health);
@@ -1055,7 +1057,7 @@ async function svHoiSinh() {
   location.reload();
 }
 function deathBox(town) {
-  if (TongKim.laTo()) return; // T��ng Kim: tongkim.js tự cho ��ứng dậy �� doanh sau 8 gi�y (kh�ng về th�nh)
+  if (TongKim.laTo()) return; // TK delegates to TongKim; Worker mode awaits signed server resurrection.
   if (NPCD) NPCD.close(); // ��ang n�i chuy��n v��i NPC th� ���ng (khung info2 d�ng chung)
   const w = P.win.get("info2"), S = P.win.strings;
   w.sticky = true;
@@ -1338,7 +1340,7 @@ henGio(async () => {
     const viTriNhip = zn === w.zone.id ? { x: Math.round(p.x), y: Math.round(p.y) } : {};
     const j = await Net.pulse(hero.slot | 0, { zone: zn, ...viTriNhip, ...((zoneToi != null ? chungToi : w.chung) ? { c: 1 } : {}), lvl: hero.lvl, look: looksOf(hero), tr: w.svTr ? w.svTr(tr) : tr, auto: w.auto ? 1 : 0,
       hp: Math.round((p.hp * 100) / p.hpMax), mp: Math.round((p.mp * 100) / p.mpMax), vs: w.vongPhat(), bl: w.buaPhat(),
-      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: ����ng h�� trang ��� m�y chủ d� t��ng t��c (may-chu/chong-hack.js)
+      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, ...(w.travelFrame?{frame:w.travelFrame}:{}), dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: ����ng h�� trang ��� m�y chủ d� t��ng t��c (may-chu/chong-hack.js)
     if(hero===pulseHero)receivePulse(j,w,zn,daNhan,extra && extra.at);
   } catch (e) {
     Net.ping = null;
@@ -2457,6 +2459,15 @@ function tkVeBienKinh(cau) {
 // v�o game m� ch�� lưu �� chiến trường: hỏi m�y chủ v�o lại (viec "vao" ��� kh�ng thu ph�; c� t�n trong trận ��ang b�o danh / ���nh th� trả ch�� �� hậu doanh) -> { zone,
 // at } ��� kh�ng ��ược th� Bi��n Kinh (ch�� về của g�i bản ����). Chờ t��i ��a 6 gi�y
 async function tkDangNhap() {
+  if(!Net.server){
+    // Rejoining a saved battlefield is a read, not a fresh entry/transfer.
+    // In particular, replaying a respawn must not then move or advance again.
+    const info=await Net.travel(hero.slot|0,{kind:'revive-info'});
+    if(applyServer(info)===false)throw Error('Nhân vật đã thay đổi — hãy vào lại chiến trường');
+    const v=info.nv?.viTri,z=P.maps.zones.find(zone=>zone.id===v?.z);
+    if(!z||!Number.isFinite(v.x)||!Number.isFinite(v.y))throw Error('Chưa có vị trí chiến trường được máy chủ xác nhận');
+    return {zone:z,at:[v.x,v.y]};
+  }
   let j = null;
   try { j = await Promise.race([Net.tongKim(hero.slot | 0, { viec: "vao" }), new Promise((r) => setTimeout(() => r(null), 6000))]); } catch { j = null; }
   const z = j && j.vao && P.maps.zones.find((x) => x.id === j.vao.zone);
@@ -3801,7 +3812,7 @@ addEventListener("keydown", (e) => {
 });
 window.GW_TIENICH = TIENICH;
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (world && hero) save(); Net.flush(); });
-addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, takePending()); } Net.flush(true); });
+addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, {...takePending(),...(world.travelFrame?{frame:world.travelFrame}:{})}); } Net.flush(true); });
 // L�n / xu��ng ngựa (n�t bật / tắt của client): ch�� khi ��ang mặc ngựa. C�ch lần ����i trư��c �t nhất 3 gi�y (World.doiNgua ��� anh 28/10): chưa ��ủ
 // th� b�o c�u client MSG_CANT_SWITCH_HORSE, chữ ��ỏ �� � tin dư��i khung chat như client
 function toggleHorse(on) {
@@ -4009,7 +4020,7 @@ async function moRuongTb(id) {
     pulsing=true;ownsPulse=true;
     const p=w.player;
     const daNhan=Net.tinId!=null;
-    const position=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y},{bai:w.zone.id});
+    const position=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y},{bai:w.zone.id,...(w.travelFrame?{frame:w.travelFrame}:{})});
     if(hero!==h||world!==w) return;
     receivePulse(position,w,w.zone.id,daNhan);
     const j=await Net.ruongTb(h.slot|0,id);
