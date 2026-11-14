@@ -1,0 +1,86 @@
+PASS dinhGia rejects replacement CID/version0
+PASS dinhGia rejects replacement CID/version5
+PASS thuHoi rejects replacement CID/version0
+PASS thuHoi rejects replacement CID/version5
+PASS mua rejects replacement CID/version0
+PASS mua rejects replacement CID/version5
+PASS listing retry cannot sell a replacement item with the same local UID
+PASS listing retry rejects changed stack count rather than another selection
+PASS same CID retry preserves concurrent gold and selected equipment
+PASS listing and withdrawing preserve all attributes and allocate fresh local UID
+PASS purchase transfers attributes and conserves seller gold plus configured tax
+PASS listing storage failure preserves original bag
+PASS withdrawal character failure preserves escrow listing
+PASS seller credit failure rolls back buyer debit, item and listing deletion
+PASS concurrent purchases settle exactly once
+PASS listing permits placement-only movement during retry
+PASS seller disappears before commit: buyer debit and listing removal roll back
+PASS full buyer bag preserves money and seller listing
+PASS concurrent withdrawal returns one escrowed item
+FAIL high UID selects actual potion instead of aliased rare equipment AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     k: 'potion:1',
+-     d: [
+-       [
+-         'life',
+-         50
+-       ]
+-     ],
+-     expires: 2000000000000,
+-     k: 'armor:1',
+-     m: 90,
+      n: 1,
++     u: 4294967297
+-     u: 1
+    }
+  ]
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:41:260
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:41:1
+FAIL absent high UID cannot alias an existing rare item AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:42:133
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:42:1
+FAIL mua preserves full safe integer listing ID AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+409 !== 200
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:43:322
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:43:38
+FAIL thuHoi preserves full safe integer listing ID AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+409 !== 200
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:43:322
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:43:38
+FAIL mua absent high listing ID never aliases low listing AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:44:343
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:44:38
+FAIL thuHoi absent high listing ID never aliases low listing AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:44:343
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:44:38
+FAIL malformed market numbers never select, price or consume a different asset AssertionError [ERR_ASSERTION]: {"o":0.5}
+
+200 !== 400
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:45:310
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:19:255)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/market-owner.mjs:45:1
+19 market ownership checks passed; 7 failed
