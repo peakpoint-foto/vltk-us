@@ -1,5 +1,6 @@
 import SOURCE from './private-farm-source.json';
-import {PRIVATE_CASTS,validatePrivateCasts,privateCastShape,preparePrivateCasts,bindPrivateCastPayment,privateCastDamage} from './private-farm-casts.js';
+import {readPrivateCastPayment} from './private-cast-payment.js';
+import {PRIVATE_CASTS,validatePrivateCasts,privateCastShape,preparePrivateCasts,bindPrivateCastPayment,privateCastDamage,spendPrivateCast} from './private-farm-casts.js';
 import BOSSES from './private-boss-source.json';
 import QC from './quai-chung-config.json';
 import {tinhChiso} from './chiso.js';
@@ -30,8 +31,8 @@ function validate(state,owner){
  if(!keys(m,['v','owner','capacity','generations','stream','combat',...(m.v===4?['bossCredit']:[])])||![1,2,3,4].includes(m.v)||m.capacity!==capacity||!Array.isArray(m.generations)||m.generations.length!==slots||Array.from(m.generations).some(n=>!integer(n,0))||!Array.isArray(state.actors)||state.actors.length!==slots)throw Error('private-meta-invalid');
  if(m.v===4&&!integer(m.bossCredit,0,BOSSES.maps[owner.zone].every))throw Error('private-boss-credit-invalid');
  const s=m.stream;
- if(s!==null&&(!keys(s,s.v===undefined?['id','ack','hash']:['v','id','ack','hash','casts'])||(s.v!==undefined&&s.v!==2)||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
- validatePrivateCasts(s);
+ if(s!==null&&(!keys(s,s.v===undefined?['id','ack','hash']:['v','id','ack','hash','casts'])||(s.v!==undefined&&![2,3].includes(s.v))||!uuid(s.id)||!integer(s.ack,0)||typeof s.hash!=='string'||(s.ack===0?s.hash!=='':!/^[0-9a-f]{64}$/.test(s.hash))))throw Error('private-stream-invalid');
+ validatePrivateCasts(s,m);
  const b=m.combat;
  if(!keys(b,['last','tokens','targets'])||!finite(b.last,Number.MAX_SAFE_INTEGER)||!finite(b.tokens)||!Array.isArray(b.targets)||b.targets.length>capacity||b.targets.some(t=>!Array.isArray(t)||t.length!==3||typeof t[0]!=='string'||t[0].length>128||!finite(t[1],Number.MAX_SAFE_INTEGER)||!finite(t[2]))||new Set(b.targets.map(t=>t[0])).size!==b.targets.length)throw Error('private-combat-invalid');
  validatePrivateLedger(state.budget,state.deaths,owner);
@@ -106,6 +107,10 @@ export class PrivateFarmStore{
   // v1 had only living actors; v2 added pending death proofs. Never infer settlement.
   if(state.meta.v<3){state.meta.v=3;for(const row of state.actors)if(row){row.v=3;row.death=row.death?{...row.death,settled:null}:null;}}
   if(state.meta.v<4){state.meta.v=4;state.meta.bossCredit=0;state.meta.generations.push(0);state.actors.push(null);for(const row of state.actors)if(row)row.v=4;}
+  // Old unbounded identities cannot be given a fresh unused source allowance.
+  // They were never deployed; cancel identities while preserving actor HP,
+  // ack and all D1 charges/cooldowns. Never recreate old paid UUIDs.
+  if(state.meta.stream?.v===2){state.meta.stream.v=3;state.meta.stream.casts=[];}
   this.cached=state;this.encoded=encoded;return state;
  }
  async save(state,{forceAlarm=false}={}){
@@ -138,7 +143,7 @@ export class PrivateFarmStore{
  }
  read(){return this.work(state=>structuredClone(state),{write:false});}
  peek(admission={}){return this.work(state=>view(state),{...admission,write:false});}
- enter(admission={}){return this.work(state=>{state.meta.stream={v:2,id:crypto.randomUUID(),ack:0,hash:'',casts:[]};return view(state);},admission);}
+ enter(admission={}){return this.work(state=>{state.meta.stream={v:3,id:crypto.randomUUID(),ack:0,hash:'',casts:[]};return view(state);},admission);}
  reserveShared(packet,loadCharacter){
   const copy=structuredClone(packet);
   return this.work(async state=>{
@@ -208,17 +213,19 @@ export class PrivateFarmStore{
    const bossSlot=state.meta.capacity;
    if(commands.boss&&!(state.actors[bossSlot]?.hp>0)&&state.meta.bossCredit<BOSSES.maps[this.owner.zone].every)throw Error('private-boss-unearned');
    let combat=commands.hits.length||commands.casts.length?privateCombatContext(admitted??trusted,this.owner):null;
-   const kept=preparePrivateCasts(stream,commands,combat);
+   const paidIntent=commands.casts.length?{stream:copy.stream,seq:copy.seq,hash:digest,skills:commands.casts}:null;
+   const recovered=paidIntent?readPrivateCastPayment(combat.hero,this.owner,paidIntent):null;
+   const kept=preparePrivateCasts(stream,commands,combat,state.actors,Math.max(Date.now(),state.budget.last),recovered);
    if(commands.casts.length){
     if(typeof admission.pay!=='function')throw Error('private-cast-payment-required');
-    const receipt=await admission.pay({stream:copy.stream,seq:copy.seq,hash:digest,skills:commands.casts});
+    const receipt=await admission.pay(paidIntent);
     // Re-read saved hero stats after the independent prepaid D1 commit. A failed
     // DO transaction later retries the same immutable D1 receipt, not a new charge.
     if(admission.admit)combat=privateCombatContext(await admission.admit(),this.owner);
-    stream.v=2;stream.casts=kept;
+    stream.v=3;stream.casts=kept;
     stream.casts.push(...bindPrivateCastPayment(stream,receipt,copy,digest,this.owner,combat));
-   }else if(stream.v===2)stream.casts=kept;
-   const damages=commands.hits.map(h=>privateCastDamage(stream,h)??privateHitDamage(combat,0));
+   }else if(stream.v===3)stream.casts=kept;
+   const damages=commands.hits.map(h=>privateCastDamage(stream,h,Math.max(combat.now,state.budget.last))??privateHitDamage(combat,0));
    for(const id of commands.retire){const row=state.actors.find(a=>a?.spawn.id===id);if(row&&row.hp>0&&!row.spawn.ta&&!row.spawn.boss)row.present=false;}
    for(const r of commands.spawn){
     let row=state.actors[r.i];if(row?.present)continue;
@@ -238,6 +245,7 @@ export class PrivateFarmStore{
    for(let i=0;i<commands.hits.length;i++){
     const hit=commands.hits[i],row=state.actors.find(a=>a?.spawn.id===hit.id);
     if(!row?.present||row.hp<=0||!spendPrivateHit(state.budget,hit.id,combat.now))continue;
+    spendPrivateCast(stream,hit,row,Math.max(combat.now,state.budget.last));
     row.hp=Math.max(0,row.hp-damages[i]);if(row.hp===0){checkPrivateDeathSource(row.spawn);lethal.push(row);}
    }
    // Whole-packet admission happens before any loot seed is drawn.

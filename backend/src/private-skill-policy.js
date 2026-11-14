@@ -7,5 +7,5 @@ export function privateSkillPolicy(hero,id){
  if(!Number.isSafeInteger(level)||level<1)throw Error('private-unlearned-skill');
  if(!Number.isSafeInteger(hero?.lvl)||hero.lvl<1||hero.lvl>200||level>s.max||level>hero.lvl-s.req+1)throw Error('private-skill-level');
  if(!s.available)throw Error('private-skill-unavailable');
- return{id,level,kind:s.kind,costType:s.costType,eqt:s.eqt,horse:s.horse,phys:s.phys,form:s.form,...s.levels[level-1]};
+ return{id,level,kind:s.kind,costType:s.costType,eqt:s.eqt,horse:s.horse,phys:s.phys,form:s.form,...structuredClone(s.levels[level-1])};
 }
