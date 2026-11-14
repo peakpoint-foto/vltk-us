@@ -2,8 +2,152 @@
  "format": "vl-s1-vat-ban-do",
  "version": 1,
  "built": "2026-11-02T07:08:59.745Z",
- "from": "/home/jxser_8.1_vinh/server1/maps (file vùng, mục 3)",
+ "from": "server1/pak/maps.pak region_s object section + native OpenBox Lua",
  "maps": {
+  "1": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 50282,
+    "y": 99759,
+    "script": "\\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱3.lua",
+    "sourceXY": [
+     50282,
+     99759
+    ],
+    "nativeRevPos": 2,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 53053,
+    "y": 100976,
+    "script": "\\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱5.lua",
+    "sourceXY": [
+     53053,
+     100976
+    ],
+    "nativeRevPos": 4,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 50949,
+    "y": 101457,
+    "script": "\\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱1.lua",
+    "sourceXY": [
+     50949,
+     101457
+    ],
+    "nativeRevPos": 0,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 49392,
+    "y": 102951,
+    "script": "\\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱4.lua",
+    "sourceXY": [
+     49392,
+     102951
+    ],
+    "nativeRevPos": 3,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 52246,
+    "y": 104296,
+    "script": "\\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱2.lua",
+    "sourceXY": [
+     52246,
+     104296
+    ],
+    "nativeRevPos": 1,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "11": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 97728,
+    "y": 159419,
+    "script": "\\script\\西南北区\\成都\\成都\\地图Obj\\西南北区-成都府-储物箱3.lua",
+    "sourceXY": [
+     97728,
+     159419
+    ],
+    "nativeRevPos": 7,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 103709,
+    "y": 160803,
+    "script": "\\script\\西南北区\\成都\\成都\\地图Obj\\西南北区-成都府-储物箱5.lua",
+    "sourceXY": [
+     103709,
+     160803
+    ],
+    "nativeRevPos": 9,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 101022,
+    "y": 162451,
+    "script": "\\script\\西南北区\\成都\\成都\\地图Obj\\西南北区-成都府-储物箱1.lua",
+    "sourceXY": [
+     101022,
+     162451
+    ],
+    "nativeRevPos": 5,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 96025,
+    "y": 163348,
+    "script": "\\script\\西南北区\\成都\\成都\\地图Obj\\西南北区-成都府-储物箱4.lua",
+    "sourceXY": [
+     96025,
+     163348
+    ],
+    "nativeRevPos": 8,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 101914,
+    "y": 165717,
+    "script": "\\script\\西南北区\\成都\\成都\\地图Obj\\西南北区-成都府-储物箱2.lua",
+    "sourceXY": [
+     101914,
+     165717
+    ],
+    "nativeRevPos": 6,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
   "37": [
    {
     "id": 1,
@@ -11,6 +155,11 @@
     "x": 59368,
     "y": 94554,
     "script": "\\script\\中原北区\\汴京\\汴京\\obj\\汴京-储物箱5.lua",
+    "sourceXY": [
+     59368,
+     94554
+    ],
+    "nativeRevPos": 26,
     "ten": "Rương chứa đồ",
     "viec": "ruong"
    },
@@ -20,6 +169,11 @@
     "x": 51558,
     "y": 96352,
     "script": "\\script\\中原北区\\汴京\\汴京\\obj\\汴京-储物箱4.lua",
+    "sourceXY": [
+     51558,
+     96352
+    ],
+    "nativeRevPos": 25,
     "ten": "Rương chứa đồ",
     "viec": "ruong"
    },
@@ -29,6 +183,11 @@
     "x": 55154,
     "y": 98548,
     "script": "\\script\\中原北区\\汴京\\汴京\\obj\\汴京-储物箱1.lua",
+    "sourceXY": [
+     55154,
+     98548
+    ],
+    "nativeRevPos": 23,
     "ten": "Rương chứa đồ",
     "viec": "ruong"
    },
@@ -38,6 +197,11 @@
     "x": 54194,
     "y": 102578,
     "script": "\\script\\中原北区\\汴京\\汴京\\obj\\汴京-储物箱2.lua",
+    "sourceXY": [
+     54194,
+     102578
+    ],
+    "nativeRevPos": 24,
     "ten": "Rương chứa đồ",
     "viec": "ruong"
    }
@@ -49,6 +213,259 @@
     "x": 51593,
     "y": 101357,
     "script": "\\script\\两湖区\\巴陵县\\obj\\巴陵县-储物箱1.lua",
+    "sourceXY": [
+     51593,
+     101357
+    ],
+    "nativeRevPos": 19,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "78": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 47419,
+    "y": 101224,
+    "script": "\\script\\中原南区\\襄阳\\襄阳\\obj\\襄阳-储物箱4.lua",
+    "sourceXY": [
+     47419,
+     101224
+    ],
+    "nativeRevPos": 32,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 50013,
+    "y": 103004,
+    "script": "\\script\\中原南区\\襄阳\\襄阳\\obj\\襄阳-储物箱1.lua",
+    "sourceXY": [
+     50013,
+     103004
+    ],
+    "nativeRevPos": 29,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 53997,
+    "y": 103503,
+    "script": "\\script\\中原南区\\襄阳\\襄阳\\obj\\襄阳-储物箱5.lua",
+    "sourceXY": [
+     53997,
+     103503
+    ],
+    "nativeRevPos": 33,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 46408,
+    "y": 104456,
+    "script": "\\script\\中原南区\\襄阳\\襄阳\\obj\\襄阳-储物箱3.lua",
+    "sourceXY": [
+     46408,
+     104456
+    ],
+    "nativeRevPos": 31,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 50430,
+    "y": 106889,
+    "script": "\\script\\中原南区\\襄阳\\襄阳\\obj\\襄阳-储物箱2.lua",
+    "sourceXY": [
+     50430,
+     106889
+    ],
+    "nativeRevPos": 30,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "80": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 53157,
+    "y": 95427,
+    "script": "\\script\\中原南区\\扬州\\obj\\扬州-储物箱5.lua",
+    "sourceXY": [
+     53157,
+     95427
+    ],
+    "nativeRevPos": 38,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 56227,
+    "y": 96170,
+    "script": "\\script\\中原南区\\扬州\\obj\\扬州-储物箱1.lua",
+    "sourceXY": [
+     56227,
+     96170
+    ],
+    "nativeRevPos": 34,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 59370,
+    "y": 96983,
+    "script": "\\script\\中原南区\\扬州\\obj\\扬州-储物箱3.lua",
+    "sourceXY": [
+     59370,
+     96983
+    ],
+    "nativeRevPos": 36,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 52068,
+    "y": 101619,
+    "script": "\\script\\中原南区\\扬州\\obj\\扬州-储物箱4.lua",
+    "sourceXY": [
+     52068,
+     101619
+    ],
+    "nativeRevPos": 37,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 54780,
+    "y": 103159,
+    "script": "\\script\\中原南区\\扬州\\obj\\扬州-储物箱2.lua",
+    "sourceXY": [
+     54780,
+     103159
+    ],
+    "nativeRevPos": 35,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "100": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 52309,
+    "y": 102305,
+    "script": "\\script\\中原北区\\朱仙镇\\obj\\朱仙镇_储物箱1.lua",
+    "sourceXY": [
+     52309,
+     102305
+    ],
+    "nativeRevPos": 45,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 54450,
+    "y": 102216,
+    "script": "\\script\\中原北区\\朱仙镇\\obj\\朱仙镇_储物箱2.lua",
+    "sourceXY": [
+     54450,
+     102216
+    ],
+    "nativeRevPos": 46,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "162": [
+   {
+    "id": 1,
+    "huong": 1,
+    "x": 50452,
+    "y": 100235,
+    "script": "\\script\\西南南区\\大理府\\大理府\\obj\\大理府储物箱1.lua",
+    "sourceXY": [
+     50452,
+     100235
+    ],
+    "nativeRevPos": 63,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 1,
+    "x": 52049,
+    "y": 100877,
+    "script": "\\script\\西南南区\\大理府\\大理府\\obj\\大理府储物箱2.lua",
+    "sourceXY": [
+     52049,
+     100877
+    ],
+    "nativeRevPos": 64,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   }
+  ],
+  "176": [
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 50369,
+    "y": 93883,
+    "script": "\\script\\江南区\\临安\\临安\\obj\\临安府储物箱3.lua",
+    "sourceXY": [
+     50369,
+     93883
+    ],
+    "nativeRevPos": 69,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 0,
+    "x": 53936,
+    "y": 104816,
+    "script": "\\script\\江南区\\临安\\临安\\obj\\临安府储物箱2.lua",
+    "sourceXY": [
+     54041,
+     104922
+    ],
+    "nativeRevPos": 68,
+    "ten": "Rương chứa đồ",
+    "viec": "ruong"
+   },
+   {
+    "id": 1,
+    "huong": 1,
+    "x": 44540,
+    "y": 106039,
+    "script": "\\script\\江南区\\临安\\临安\\obj\\临安府储物箱1.lua",
+    "sourceXY": [
+     44540,
+     106039
+    ],
+    "nativeRevPos": 67,
     "ten": "Rương chứa đồ",
     "viec": "ruong"
    }

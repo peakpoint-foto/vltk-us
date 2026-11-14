@@ -1,5 +1,11 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Dịch vụ bổ sung ngày 14/11/2026
+
+Mã phu: 7 điểm mới tại Phượng Tường, Thành Đô, Tương Dương, Dương Châu, Đại Lý và Lâm An; cùng Biện Kinh có sẵn thành8điểm/7Sale43–49. Kiểm80lượt mua,70lựa chọn chỉ số ngựa,34cửa hàng/772ảnh trên Chromium. Commit a475470, staging a1239fb6-3be9-44c7-8f8b-38880f431e21 trước đợt rương. Không mở thêm nhiệm vụ.
+
+Rương: bổ sung27điểm, tổng32ở9map1/11/37/53/78/80/100/162/176. Trích trực tiếp mục object region_s từ maps.pak, chạy Lua xác nhận OpenBox, giữ sourceXY/nativeRevPos. Chỉ dời một rương Lâm An quá xa tầm tiếp cận. Sửa HUD giữ kho mở gần mọi rương thay vì chỉ rương đầu. Kiểm32script/đường/tầm mở,32vị trí giữ kho,biên220/221và32hình/mởkho trên Chromium. Chưa nối hiệu ứng SetRevPos khi mở rương; chưa xác minh gửi/rút trên tài khoản staging. Chi tiết tái tạo, giới hạn và rollback ở HANDOFF-SERVER1-MAP.md.
+
 ## Điều chỉnh phạm vi ưu tiên 14/11/2026
 
 Người dùng yêu cầu ưu tiên đủ NPC chức năng hỗ trợ người chơi và bản đồ chuẩn; không tập trung phát triển NPC nhiệm vụ. Hoàn tất tuyến đang làm bằng kịch bản kết thúc sớm được cho phép, rồi dừng phát triển sâu nhiệm vụ. Tuyến Vân Nhi–Thái Công Công có đoạn kết web riêng sau phần giao thư: callback CAS ghi `taskPc.webXiepaiDone=1`, giữ bước nguồn và không phát thưởng mới. Cả hai NPC dừng tại lời thoại kết thúc. Test RED ở 199a872; API và UI helper kiểm callback, replay, sai bước/map, không mở nhánh sau đều đạt; reviewer không có phát hiện cần sửa. Các mục lịch sử về dự kiến triển khai encounter và chương nhiệm vụ tiếp theo được hoãn theo ưu tiên mới.

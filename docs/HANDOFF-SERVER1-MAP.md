@@ -32,6 +32,18 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
+### Công bố rương thành thị
+
+Đã bổ sung 27 điểm còn thiếu, tổng 32 rương tại map1/11/37/53/78/80/100/162/176 với số lượng 5/5/4/1/5/5/2/2/3. Các rương là object ID1 có script OpenBox trong mục object của region_s, không phải NPC tiền trang. Giữ script/ID/hướng và sourceXY. Chỉ rương Lâm An số2 dịch từ 54041/104922 sang 53936/104816 vì điểm tiếp cận gần nhất cách 111,9 đơn vị logic web, vượt tầm mở70. Các tọa độ khác giữ nguyên. Không sửa bản đồ/lưới vật cản.
+
+Sửa lỗi cũ: HUD chỉ giữ kho mở cạnh rương đầu danh sách; nay kiểm mọi rương trong tầm220. Đây là sửa tương tác client, không đổi lưu kho/tiền/vật phẩm. 32 điểm đều qua kiểm đường nối tới ít nhất một NPC dịch vụ và có điểm tiếp cận trong70; không suy rộng thành kiểm mọi cổng/đường giữa các khu.
+
+Giới hạn quan trọng: Lua nguồn còn gọi SetRevPos. Đợt này giữ giá trị vào nativeRevPos để đối chiếu, **chưa nối thay đổi điểm hồi sinh khi mở rương**. Chức năng mở kho dùng luồng web hiện có. Cần xử lý SetRevPos riêng trước khi tuyên bố rương có đủ hành vi native. Không gán rương vào NPC tiền trang.
+
+Tái tạo theo thứ tự: `python -X utf8 tools/giai-ma-map/trich-ruong-thanh.py`, rồi `node tools/giai-ma-map/phat-hanh-ruong-thanh.mjs`. Cả hai có --kiem chỉ đọc. Bộ trích kiểm header/section/record/script, tọa độ region, ID và bản ghi trùng; snapshot tại docs/CHUAN-HOA/city-storage-region.json. Bộ công bố chạy Lua main để xác nhận đúng một OpenBox và lấy SetRevPos; khi nguồn đổi schema/số lượng thì dừng để rà.
+
+Kiểm: `python -X utf8 tools/giai-ma-map/test_city_storage.py` (3 nhóm lỗi biên và payload); `node backend/test/city-storage.mjs` (32 script/vị trí/đường/tầm mở); `node backend/test/city-storage-ui.mjs` (mỗi điểm giữ kho mở, biên220/221 và map không rương); `node tools/kiem/ruong-thanh.mjs` (Chromium thật,32sprite giải mã/vẽ, zoneNpcs/main/OpenStore/guard thật trong fixture). Ảnh storage-<map>-browser.png lưu cùng phase; đã xem ảnh Lâm An. Đây là kiểm module/giao diện có thay khung cửa sổ tối giản, chưa phải hành trình đăng nhập/gửi-rút vật phẩm trên staging. Các kiểm native-town-prep/native-town-prep-ui và cú pháp main vẫn đạt. Review JS/Python độc lập: đã sửa phát hiện guard rương đầu, không còn phát hiện cần sửa.
+
 Ưu tiên bản đồ chuẩn và đủ NPC dịch vụ hỗ trợ người chơi: di chuyển, mua bán, kho và các dịch vụ có trong nguồn. Bãi luyện tiếp tục bố cục gọn, tập trung đúng cấp/quái/drop. Không tiếp tục mở rộng NPC nhiệm vụ, encounter Tiểu Kỳ Nhi hay Ninh Tướng Quân trong giai đoạn này. Các mục bàn giao cũ về phát triển sâu nhiệm vụ được hoãn theo yêu cầu mới.
 
 Tuyến Vân Nhi–Thái Công Công được kết thúc sớm bằng đoạn kết riêng cho web, do người dùng cho phép. Sau phần giao thư nguồn, tại Vân Nhi ở bước 30/40/50 hoặc Thái Công Công ở bước 30/50, đọc hết lời thoại rồi callback `ketThuc` ghi cờ máy chủ `taskPc.webXiepaiDone=1`. Thái bước 40 vẫn đọc thoại nguồn để sang 50 rồi có thể kết thúc. Cờ này không giả lập hoàn thành các chương native phía sau, không đổi bước 1003 và không phát EXP/tiền/đồ. Sau khi hoàn thành, cả hai NPC chỉ hiện lời chào kết tuyến và không mở nhiệm vụ mới. Phần này là kịch bản web, không phải bản sao Lua server1.

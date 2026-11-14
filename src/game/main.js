@@ -4422,7 +4422,7 @@ function hud() {
   if (PhongHoa.w && PhongHoa.w === world) { PhongHoa.tick(); phMuaTick(); } PhongHoa.ve(world);
   TongKim.tick(); // T��ng Kim b�i thử: gửi tin, v�� tr� bot (chủ trận), dựng bot, bảng ��i��m
   // khung rương ch�� m�� khi ��ứng cạnh Rương chứa ����: ��i xa (hoặc sang bản ���� kh�c) th� ���ng
-  if (GW && GW.storeOpen) { const c = world.npcs.find((n) => n.viec === "ruong"), p0 = world.player; if (!c || ldist(p0.x, p0.y, c.x, c.y) > 220) GW.W.get("store").hide(); }
+  if (GW && GW.storeOpen) { const p0 = world.player; if (!world.npcs.some((n) => n.viec === "ruong" && ldist(p0.x, p0.y, n.x, n.y) <= 220)) GW.W.get("store").hide(); }
   (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible)); // bảng m��c nh�n: hi��n khi ��ứng gần (ẩn khi m�� cửa h�ng ��� c�ng g�c tr�i)
   const p = world.player, need = P.chr.exp[hero.lvl - 1] || 1;
   P.hud.update({ lvl: hero.lvl, life: p.hp, lifeMax: p.hpMax, mana: p.mp, manaMax: p.mpMax, stamina: p.st, staminaMax: p.stMax, exp: hero.exp || 0, expMax: need, rank: hangCap ?? "?" });
