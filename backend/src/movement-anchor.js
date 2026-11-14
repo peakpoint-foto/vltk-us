@@ -3,6 +3,7 @@ import {GH} from './gioihan.js';
 import {hopLeZone,ZONE_RIENG} from './zone.js';
 import {movementTerrain,movementLanding} from './movement-terrain.js';
 import {validQcSpawn} from './quai-chung-spawn.js';
+import {advanceMovementEpoch} from './movement-epoch.js';
 const point=p=>p&&typeof p==='object'&&!Array.isArray(p)&&Number.isSafeInteger(p.z)&&p.z>0&&p.z<100000&&hopLeZone(p.z)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.y>=0;
 // A finite saved D1 point is an anchor even if legacy terrain needs repair.
 // It grants no authority to change zone; that separate gate remains open.
@@ -32,6 +33,7 @@ export function initializeMovementAnchor(hero,now=Date.now()){
     &&previous?.z===position.z&&previous.x===position.x&&previous.y===position.y&&Number.isSafeInteger(previous.t)&&previous.t>=0
     &&Number.isFinite(previous.credit)&&previous.credit>=0&&previous.credit<=GH.diChuyen.dungSai;
   if(unchanged)return {ok:true,changed:false,position};
+  advanceMovementEpoch(hero);
   if(!hero.srv||typeof hero.srv!=='object'||Array.isArray(hero.srv))hero.srv={};
   hero.viTri={...(hero.viTri&&typeof hero.viTri==='object'&&!Array.isArray(hero.viTri)?hero.viTri:{}),...position};
   hero.srv.vt={...position,t:now,credit:0};

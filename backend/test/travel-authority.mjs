@@ -25,7 +25,7 @@ assert.equal((await call(first)).status,200);assert.deepEqual([read().viTri.x,re
 const committed=read();assert.equal((await call(first)).status,200);assert.deepEqual(read(),committed,'lost response replay cannot transfer twice');
 assert.equal((await call({...first,z:321})).status,409);assert.deepEqual(read(),committed);
 for(const target of [3360,337,380,580,853,99999]){reset();const before=read();assert.notEqual((await call({kind:'farm',z:target,intent:packet()})).status,200);assert.deepEqual(read(),before);}
-for(const edit of [h=>h.lvl=1,h=>h.viTri.x+=1000,h=>h.srv.chet=1,h=>h.srv.mau.hp=0]){reset();const h=read();edit(h);write(h);const before=read();assert.equal((await call({kind:'farm',z:319,intent:packet()})).status,403);assert.deepEqual(read(),before);}
+for(const edit of [h=>h.lvl=1,h=>h.viTri.x+=1000,h=>h.srv.chet=1,h=>h.srv.mau.hp=0,h=>h.srv.mau.hp='0']){reset();const h=read();edit(h);write(h);const before=read();assert.equal((await call({kind:'farm',z:319,intent:packet()})).status,403);assert.deepEqual(read(),before);}
 reset();assert.equal((await call({kind:'town',z:37,intent:packet()})).status,200);assert.equal(read().viTri.z,37);
 reset();assert.equal((await call({kind:'town',z:325,intent:packet()})).status,403);
 for(const phe of [0,1]){reset();assert.equal((await call({kind:'signup',phe,intent:packet()})).status,200);assert.deepEqual([read().viTri.x,read().viTri.y],CATALOG.signup.at[phe]);}
@@ -35,10 +35,17 @@ assert.equal((await call(phu)).status,200);assert.equal(read().bag[0].n,1);
 {const h=read();h.viTri=atProvider(37);h.srv.vt={...h.viTri,t:Date.now(),credit:0};h.diemCu={z:3360,x:1,y:1};write(h);}
 assert.equal((await call({kind:'return',intent:packet(2)})).status,200);assert.deepEqual(read().viTri,origin);assert.equal(read().srv.portal,undefined);
 reset();{const h=read();h.diemCu={z:319,x:12,y:12};write(h);}assert.equal((await call({kind:'return',intent:packet()})).status,403);
+reset(176);{const h=read();h.srv.portal={cid,z:319,x:CATALOG.zones[319].at[0],y:CATALOG.zones[319].at[1]};write(h);}
+assert.equal((await call({kind:'return',intent:packet()})).status,403,'a WayPoint provider cannot authorize an unadvertised TownPortal service');
 reset(319);const rollbackBefore=read(),retry={kind:'phu',z:37,u:1,intent:packet()};
 DB.raw.exec("CREATE TRIGGER fail_travel BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'travel rollback'); END;");
 await assert.rejects(()=>call(retry),/travel rollback/);assert.deepEqual(read(),rollbackBefore);DB.raw.exec('DROP TRIGGER fail_travel');
 assert.equal((await call(retry)).status,200);assert.equal((await call(retry)).status,200);assert.equal(read().bag[0].n,1);
 reset(319);const racing={kind:'phu',z:37,u:1,intent:packet()},replies=await Promise.all([call(racing),call(racing)]);
 assert.ok(replies.every(r=>r.status===200));assert.equal(read().bag[0].n,1);assert.equal(read().srv.travelEpoch,1);
+reset();const sharedTrip={kind:'farm',z:319,c:1,intent:packet()};assert.equal((await call(sharedTrip)).status,200);assert.equal(read().viTri.c,1);
+{const second=read(),issued=issueDrinkStream(second,cid);write(second);const phu2={kind:'phu',z:37,u:1,intent:{...packet(),stream:issued.stream}};
+  assert.equal((await call(phu2)).status,200);assert.equal(read().srv.portal.c,1);
+  const afterOtherTrip=read(),replayed=await call(sharedTrip);assert.equal(replayed.status,200);assert.equal(replayed.di.z,37,'old receipt acknowledges but does not pull the client back to an earlier destination');assert.deepEqual(read(),afterOtherTrip);
+}
 console.log('PASS authoritative destinations/providers/levels/alive, signup, durable replay, server portal return, rollback and competing duplicate intents');

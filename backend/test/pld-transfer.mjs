@@ -23,7 +23,21 @@ try{
   await check('cancellation and death persist south-bank landing with trip removal',async()=>{for(const viec of ['huy','chet']){const h=hero(338,D.thuyen[0]);h.pld={bd:Date.now(),ben:1,dl:0};save(h);const saved=aligned(await call({viec}));assert.equal(saved.viTri.z,D.nam);assert.equal(saved.pld,undefined);}});
   await check('north-bank return persists landing and fare in the same character write',async()=>{save(hero(D.bac,D.ben.bac[2]));const saved=aligned(await call({viec:'ve',ben:2}));assert.equal(saved.viTri.z,D.nam);assert.equal(saved.gold,10000-GH.pld.gia);});
   await check('same coordinates in another zone cannot board or return',async()=>{for(const viec of ['di','ve']){const at=viec==='di'?D.ben.nam[0]:D.ben.bac[0],h=hero(D.nam,D.ben.nam[0]);h.viTri={z:319,x:at[0],y:at[1]};h.srv.vt={...h.viTri,t:Date.now(),credit:400};save(h);assert.equal((await call({viec,ben:0})).status,409);assert.deepEqual(read(),h);}});
+  await check('stale clock cannot override the saved current zone and vertical range uses logical distance',async()=>{
+    const h=hero(D.nam,D.ben.nam[0]);h.viTri={z:319,x:h.srv.vt.x,y:h.srv.vt.y};save(h);assert.equal((await call({viec:'di',ben:0})).status,409);assert.deepEqual(read(),h);
+    const far=hero(D.nam,D.ben.nam[0]);far.viTri={z:D.nam,x:D.ben.nam[0][0],y:D.ben.nam[0][1]+300};far.srv.vt={...far.viTri,t:Date.now(),credit:400};save(far);assert.equal((await call({viec:'di',ben:0})).status,409);assert.deepEqual(read(),far);
+  });
+  await check('dead character cannot buy a new ride',async()=>{const h=hero(D.nam,D.ben.nam[0]);h.srv.chet=1;save(h);assert.equal((await call({viec:'di',ben:0})).status,409);assert.deepEqual(read(),h);});
+  await check('legacy paid boarding recovers at its pier without a second fare or clock restart',async()=>{const h=hero(D.nam,D.ben.nam[1]);h.pld={bd:Date.now()-60000,ben:1,dl:0};save(h);const saved=aligned(await call({viec:'lich'}));assert.equal(saved.viTri.z,338);assert.equal(saved.gold,10000);assert.equal(saved.pld.bd,h.pld.bd);});
+  await check('stale trip cancellation outside a boat clears metadata without teleport',async()=>{const h=hero(D.nam,D.ben.nam[0]);h.pld={bd:Date.now(),ben:1,dl:0};save(h);const result=await call({viec:'huy'});assert.equal(result.status,200);assert.equal(result.j.di,undefined);const after=read();assert.equal(after.pld,undefined);assert.deepEqual(after.viTri,h.viTri);assert.equal(after.gold,h.gold);});
   await check('invalid pier input and wrong-boat arrival cannot mutate state',async()=>{save(hero(D.nam,D.ben.nam[0]));for(const ben of [-1,3,0.5,'bad']){const before=read();assert.equal((await call({viec:'di',ben})).status,400);assert.deepEqual(read(),before);}const h=hero(338,D.thuyen[0]);h.pld={bd:Date.now()-30*60000,ben:0};save(h);assert.equal((await call({viec:'cap'})).status,409);assert.deepEqual(read(),h);});
   await check('failed boarding write leaves fare, trip and both positions unchanged',async()=>{save(hero(D.nam,D.ben.nam[0]));const before=read();db.raw.exec("CREATE TRIGGER ferry_abort BEFORE UPDATE ON characters BEGIN SELECT RAISE(ABORT,'ferry aborted'); END");try{await assert.rejects(call({viec:'di',ben:0}));assert.deepEqual(read(),before);}finally{db.raw.exec('DROP TRIGGER ferry_abort');}});
+  await check('cancellation CAS retry cannot retarget a new trip with the same start time and pier',async()=>{
+    const a=hero(337,D.thuyen[0]);a.pld={id:crypto.randomUUID(),bd:Date.now(),ben:0,dl:0};save(a);
+    const b=structuredClone(a);b.pld.id=crypto.randomUUID();b.gold-=GH.pld.gia;
+    const batch=db.batch;let raced=false;
+    db.batch=async statements=>{if(!raced){raced=true;db.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(b));}return batch(statements);};
+    try{assert.equal((await call({viec:'huy'})).status,409);assert.ok(raced);assert.deepEqual(read(),b);}finally{db.batch=batch;}
+  });
 }finally{db.raw.close();}
 if(failures)process.exitCode=1;

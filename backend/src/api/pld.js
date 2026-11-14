@@ -8,18 +8,20 @@
 import { SO_O, json, loi } from "../util.js";
 import { GH } from "../gioihan.js";
 import PLD from "../phong-lang-do.json";
+import {activityOwner,activityWrite} from '../activity-schema.js';
+import {chayNT} from '../nguyentu.js';
+import {serverTransfer} from '../server-transfer.js';
+import {savedMovementPosition} from '../movement-anchor.js';
 
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
+const luu=(env,nd,slot,hero,row)=>chayNT(env.DB.raw,activityWrite(env.DB.raw,nd.id,slot,hero,row));
 
 const vtMay = (hero) => {
-  const vt = hero && hero.srv && hero.srv.vt;
-  if (!vt || !(Number(vt.t) > 0)) return null;
-  return { z: Number(vt.z) | 0, x: Number(vt.x), y: Number(vt.y) };
+  const vt=savedMovementPosition(hero);
+  return vt?{z:vt.z,x:vt.x,y:vt.y}:null;
 };
-const gan = (vt, p) => !!vt && Array.isArray(p) && Math.hypot(vt.x - p[0], vt.y - p[1]) <= GH.pld.gan;
-const laThuyen = (z) => [337, 338, 339].includes(Number(z) | 0);
+const gan = (vt, p) => !!vt && Array.isArray(p) && Math.hypot(vt.x - p[0], 2*(vt.y - p[1])) <= GH.pld.gan;
+const laThuyen = z=>Number.isInteger(z)&&z>=337&&z<=339;
+const validTrip=p=>p&&Number.isSafeInteger(p.bd)&&p.bd>0&&Number.isInteger(p.ben)&&p.ben>=0&&p.ben<3;
 
 // Lịch chuyến thuyền cho client (datLich: gio = mốc server, chuyen = lúc bắt đầu tính phút)
 const lichCua = (hero) => {
@@ -37,10 +39,11 @@ const lichCua = (hero) => {
 export async function pld(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o??0);
+  if (!Number.isInteger(slot)||slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const row = await env.DB.raw.prepare("SELECT id,data,ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if(!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
   const vt = vtMay(hero);
   const nam = Number(PLD.nam) | 0, bac = Number(PLD.bac) | 0;
@@ -48,43 +51,63 @@ export async function pld(c) {
   const P = hero.pld && typeof hero.pld === "object" ? hero.pld : null;
 
   const viec = body.viec || "mo";
+  const intentKey='pld-trip:'+slot+':'+row.id;
+  const observed=JSON.stringify([P?.id??null,P?.bd??null,P?.ben??null,vt?.z??null]);
+  if(c.requestMemo?.has(intentKey)&&c.requestMemo.get(intentKey)!==observed)return loi(409,'Chuyến hoặc bãi đã thay đổi — hãy mở lại Thuyền phu','chuyen-da-thay-doi');
+  c.requestMemo?.set(intentKey,observed);
+  const hp=hero.srv?.mau?.hp,dead=!!hero.srv?.chet||(hp!=null&&Number.isFinite(Number(hp))&&Number(hp)<=0);
+  const trip=validTrip(P),onBoat=trip&&vt?.z===337+P.ben;
+  // Recover a paid legacy boarding whose old handler stored only the trip.
+  // Never reset its start time, debit again, or pull another map into a boat.
+  if(!dead&&trip&&['lich','mo'].includes(viec)&&vt?.z===nam&&gan(vt,PLD.ben.nam[P.ben])){
+    const di=serverTransfer(hero,337+P.ben,...PLD.thuyen[0]);
+    await luu(env,nd,slot,hero,row);
+    return json({lich:lichCua(hero),nv:hero,di,talk:['Đã khôi phục vị trí chuyến thuyền hiện tại.']});
+  }
 
   // ---- đang trên thuyền: hỏi lịch / cập bờ / bỏ chuyến
   if (viec === "lich") {
-    if (!P) return loi(409, "Không ở trên thuyền", "khong-o-thuyen");
+    if (!onBoat) return loi(409, "Không ở đúng chuyến thuyền", "khong-o-thuyen");
     return json({ lich: lichCua(hero), talk: [] });
   }
   if (viec === "cap") {
-    if (!P) return loi(409, "Không ở trên thuyền", "khong-o-thuyen");
+    if (!onBoat) return loi(409, "Không ở đúng chuyến thuyền", "khong-o-thuyen");
     const phut = (Date.now() - Number(P.bd)) / 60000;
     if (phut < g.capBo) {
       const con = Math.max(0, Math.ceil(g.capBo - phut));
       return json({ lich: lichCua(hero), talk: [`Thuyền còn ${con} phút nữa mới tới bờ Bắc.`] });
     }
-    const ben = Math.max(0, Math.min(2, Number(P.ben) | 0));
+    const ben = P.ben;
     delete hero.pld;
-    await luu(env, nd, slot, hero);
     const den = (PLD.doBo || [])[ben] || [0, 0];
+    const di=serverTransfer(hero,bac,...den);
+    await luu(env, nd, slot, hero,row);
     return json({
       talk: ["Đã tới bờ Bắc Phong Lăng Độ."], tin: ["Phong Lăng Độ: cập bờ Bắc"],
-      di: { z: bac, at: [den[0], den[1]] }, nv: hero,
+      di, nv: hero,
     });
   }
   if (viec === "chet" || viec === "huy") {
-    if (!P) return loi(409, "Không ở trên thuyền", "khong-o-thuyen");
-    const ben = Math.max(0, Math.min(2, Number(P.ben) | 0));
+    if (!P&&!laThuyen(vt?.z)) return loi(409, "Không ở trên thuyền", "khong-o-thuyen");
     delete hero.pld;
-    await luu(env, nd, slot, hero);
+    if(!laThuyen(vt?.z)){
+      await luu(env,nd,slot,hero,row);
+      return json({nv:hero,talk:['Đã bỏ trạng thái chuyến cũ; vị trí hiện tại được giữ nguyên.']});
+    }
+    const ben=vt.z-337;
     const den = (PLD.ben.nam || [])[ben] || [0, 0];
+    const di=serverTransfer(hero,nam,...den);
+    await luu(env, nd, slot, hero,row);
     return json({
       talk: [viec === "chet" ? "Rơi xuống nước — Thuyền phu vớt ngươi về bờ Nam." : "Đã bỏ chuyến thuyền, quay về bờ Nam."],
-      di: { z: nam, at: [den[0], den[1]] }, nv: hero,
+      di, nv: hero,
     });
   }
 
   if (viec === "mo") {
     if (!vt) return loi(409, "Chưa xác định được vị trí — đi lại vài giây rồi thử lại", "chua-co-vi-tri");
     if (P) {
+      if(!onBoat)return loi(409,'Chuyến cũ không khớp vị trí — hãy hủy chuyến cũ','khong-o-thuyen');
       const phut = Math.floor((Date.now() - Number(P.bd)) / 60000);
       return json({
         talk: [`Đang trên thuyền (phút ${phut}/${g.capBo}). Đầu lĩnh ở phút ${g.dauLinh.join(", ")}.`],
@@ -120,10 +143,13 @@ export async function pld(c) {
   }
 
   if (viec === "di" || viec === "ve") {
+    if(dead)return loi(409,'Nhân vật đang trọng thương, không thể lên thuyền','dang-trong-thuong');
     if (!vt) return loi(409, "Chưa xác định được vị trí — đi lại vài giây rồi thử lại", "chua-co-vi-tri");
     if (P) return loi(409, "Đang trên thuyền, không lên thuyền khác được", "dang-di-thuyen");
-    const i = Math.max(0, Math.min(2, Number(body.ben) | 0));
+    const i = Number(body.ben??0);
+    if(!Number.isInteger(i)||i<0||i>=3)return loi(400,'Bến thuyền không hợp lệ');
     const tuNam = viec === "di";
+    if(vt.z!==(tuNam?nam:bac))return loi(409,'Không đứng đúng bờ xuất phát','sai-bai');
     const canh = tuNam ? (PLD.ben.nam || [])[i] : (PLD.ben.bac || [])[i];
     if (!gan(vt, canh)) return loi(409, "Phải đứng gần bến của Thuyền phu", "xa-ben");
     if ((Number(hero.gold) || 0) < g.gia) return loi(409, `Cần ${g.gia.toLocaleString("vi-VN")} lượng để qua sông`, "thieu-tien");
@@ -131,23 +157,25 @@ export async function pld(c) {
 
     if (!tuNam) {
       // bờ Bắc về bờ Nam: thuyền phu chở ngay (không có trận trên đường về)
-      await luu(env, nd, slot, hero);
       const den = (PLD.veNam || [])[i] || [0, 0];
+      const di=serverTransfer(hero,nam,...den);
+      await luu(env, nd, slot, hero,row);
       return json({
         talk: [`Thuyền về bờ Nam, bến ${i + 1}.`], tin: [`Phong Lăng Độ: -${g.gia.toLocaleString("vi-VN")} lượng`],
-        di: { z: nam, at: [den[0], den[1]] }, nv: hero,
+        di, nv: hero,
       });
     }
 
     // lên thuyền: bắt đầu chuyến (2 phút báo danh rồi rời bến, 25 phút tới bờ Bắc)
-    hero.pld = { bd: Date.now(), ben: i, dl: 0 };
-    await luu(env, nd, slot, hero);
+    hero.pld = { id:crypto.randomUUID(),bd: Date.now(), ben: i, dl: 0 };
     const thuyen = (PLD.thuyen || [[0, 0]])[0];
+    const di=serverTransfer(hero,337+i,...thuyen);
+    await luu(env, nd, slot, hero,row);
     return json({
       talk: [`Lên thuyền bến ${i + 1}. Thuyền rời bến sau ${g.baoDanh} phút, ${g.capBo} phút nữa tới bờ Bắc.`],
       tin: [`Phong Lăng Độ: -${g.gia.toLocaleString("vi-VN")} lượng, lên thuyền`],
       lich: lichCua(hero),
-      di: { z: 337 + i, at: [thuyen[0], thuyen[1]] },
+      di,
       nv: hero,
     });
   }
