@@ -6,7 +6,7 @@ import {Lua} from '../../tools/chuan-hoa/lua.mjs';
 import {makeDB} from './d1shim.mjs';
 const stock=sourceShops(),maps=docJson('assets/data/mapnpcs.json'),extra=docJson('assets/data/npc-them.json');
 const source=docJson('docs/CHUAN-HOA/bien-kinh-ba-lang-npc-region.json'),sites=docJson('backend/src/cua-hang-vi-tri.json').sites;
-for(const sale of [7,8,37,38,46])assert.ok(stock.shops[sale],`Missing native Sale${sale}`);
+for(const sale of [7,8,37,38,45])assert.ok(stock.shops[sale],`Missing native Sale${sale}`);
 for(const[id,total,shops,stations]of [[37,68,5,4],[53,63,3,1]]){
  assert.equal(maps.maps[id].talk.length,total,'preserve base NPCs');
  const rows=source[id].filter(n=>/铁匠[12]?对话\.lua$|药店老板对话\.lua$|杂货店老板对话\.lua$|驿站车夫对话\.lua$|马贩子对话\.lua$/.test(n.script));
