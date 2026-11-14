@@ -91,5 +91,17 @@ try{
     assert.equal(await room.vaoWS({uid:1,roomZone:319},{o:0,zone:319}),true);
     await send(frame(4));assert.equal(room.nguoi.get('MoverHero').s.x,100);
   });
+  await test('an old delayed socket join cannot reintroduce a replaced character',async()=>{
+    const room=new Phong({},env),prepare=db.prepare;let release,ready;
+    const held=new Promise(resolve=>release=resolve),captured=new Promise(resolve=>ready=resolve);
+    db.prepare=sql=>{const statement=prepare(sql);return {bind:(...values)=>{const bound=statement.bind(...values);return {first:async()=>{const row=await bound.first();ready();await held;return row;}};}};};
+    const task=room.vaoWS({uid:1,roomZone:319},{o:0,zone:319});await captured;
+    try{
+      db.raw.prepare('DELETE FROM characters WHERE user_id=1').run();save(1,{...hero(1),name:'NewHero'});
+      const cid=db.raw.prepare('SELECT id FROM characters WHERE user_id=1').get().id;
+      await room.fetch(new Request('https://room/hien-dien',{method:'POST',body:JSON.stringify({uid:1,o:0,characterId:cid,ver:0,ten:'NewHero',zone:319,s:{z:319,x:100,y:100}})}));
+      release();assert.equal(await task,false);assert.equal(room.nguoi.has('MoverHero'),false);
+    }finally{release();await task;db.prepare=prepare;}
+  });
 }finally{Date.now=realNow;db.raw.close();}
 if(failures)throw Error(failures+' committed presence checks failed');
