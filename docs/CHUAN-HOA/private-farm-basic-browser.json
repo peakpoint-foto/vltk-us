@@ -1,0 +1,26 @@
+{
+  "scope": "Local real compact map145, isolated Worker/D1/DO; actual mouse click, run-to-target and ordinary animation impact through bridge; authoritative death, one durable grant, no local EXP/kill, no page/bridge errors",
+  "victim": {
+    "v": 1,
+    "id": "9043f595-962e-43d8-8bd9-82c4c7ada25f",
+    "uid": 1,
+    "slot": 0,
+    "characterId": 1,
+    "zone": 145,
+    "actorSlot": 0,
+    "generation": 1,
+    "tpl": 3,
+    "lvl": 32,
+    "se": 2,
+    "ta": 0,
+    "goldenType": 0,
+    "hpMax": 970,
+    "hp": 970,
+    "dropFile": "\\settings\\droprate\\npcdroprate30.ini",
+    "treasure": 1,
+    "sourceKey": "3e404d3899f59a84ec94f0512a4779d212d7825baad081b72d447bb2c89452d0:5833df8e52028fe1e11214aca4ef76cb184caac82bc11133d19c95d7d0aab805"
+  },
+  "grants": 1,
+  "clientExpUnchanged": true,
+  "pageErrors": []
+}

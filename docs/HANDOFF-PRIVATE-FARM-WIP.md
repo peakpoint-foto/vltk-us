@@ -333,3 +333,22 @@ Full Chromium local: tools/kiem/private-farm-client.mjs nối Net.call thật v�
 Chạy lại node --import ./backend/test/register.mjs backend/test/private-farm-client.mjs hoặc tools/kiem/private-farm-client.mjs. Browser tool tự đóng server3039/browser, không chạy cùng tool local khác dùng3039.
 
 Tiếp tục bắt buộc: gắn transport vào vòng đời main (map/CID/mode), đòn thường/cast identity/producers/DOT và cadence, compact density/retire/reposition; đối soát resource prediction/ACK đầy đủ và effect producers; server mapepoch/geometry; claim loot/pickup vào UI và fullcycle gameplay/reconnect/multitab/death trước rollout. Scope hiện tại mới transport+view với thử nghiệm có kiểm soát, chưa nối click/autoattack của người chơi sang private command. Không bật adapter độc lập để thay bãi đang chạy. Phiên đóng không tự gửi packet đang chờ sang World/stream mới hoặc hoàn tài nguyên; server giữ quyền xử lý receipt/outbox theo cơ chế đã có.
+
+
+## Đòn thường từ thao tác thật —14/11/2026
+
+RED094bd84: World.land chưa chuyển đòn thường của privateActor thành lệnh máy chủ. Thêm nhánh trước heroDamage: chỉ player còn sống đánh actor còn sống mới gọi onPrivateAttack; luôn trả về trước sát thương/hút HP-MP/băng/độc/FX cục bộ. Đạn thường vẫn chạm mục tiêu qua updateShots→land; cận chiến dùng nhịp impact/hitDone vốn có. Không biến World.hit thành đường gửi skill0 chung, vì độc/kỹ năng/phản đòn không có quyền giả thành đòn thường.
+
+Thêm attachPrivateBasic(client,{onError}) opt-in, hiện chỉ dùng trong fixture browser. Chuyển UUID actor thành hits:[{id,skill:0}] qua hàng lệnh đã có. Không gửi template/cấp/hệ/sát thương/crit từ client. Callback kiểm actor còn trong World và cùng hero/map. Khi lỗi, ngừng tự đánh và dọn target/path, báo onError một lần rồi chặn intent mới; retry khôi phục packet cũ. RED419a8dc dùng transport thật với17 impact khi mạng chậm:16ACK xong, lỗi capacity trước gửi không còn pending; retry nhận đúng no-pending thì mở bridge mà không bịa thêm command. Lỗi retry khác vẫn trả ra, không nuốt lỗi mạng/owner/ACK.
+
+REDee04b7f chứng minh misHit vẫn cộng local steal/training sau svguard (HP50→60 dù chưa có paid hit). Nay misHit và curseOn trả về ngay cho privateActor. Kỹ năng/trigger/aura của pool riêng chưa có producer hoàn chỉnh, không được tự tạo HP/MP/độ luyện/status hoặc hạ xuống đòn miễn phí. Luồng của các quái khác không đổi. Catalog private-skill-policy sinh lại sau đổi vocong.js: chỉ source SHA thay đổi, toàn bộ skills/5160skill-level policies so sánh không đổi và parity đạt. Bài fullsuite ban đầu báo stalecatalog; lỗi đã sửa và chạy lại bài này đạt, được ghi rõ trong report.
+
+Browser thực: tools/kiem/private-farm-basic.mjs, local map145 Tuyết Báo động tầng. Worker/D1/Phong fixture riêng; nhân vật có STR1000 chỉ để rút ngắn bài thử, không sửa chỉ số người chơi thật. Sinh6actor từ server, attach bridge, dùng page.mouse.click đúng vị trí quái trên canvas (không gọi thẳng land/hit/command để giết). Nhân vật tự chạy tới, phát động tác thường, impact gửi command; máy chủ xác nhận actor chết. Lần chạy lưu: Kim Tiền báo tpl3 cấp32 hệ2 HP970, nguồn npc droprate30.ini/Treasure1; đúng1durable death grant. World.kills và EXP client không tự tăng,0pageerror/bridgeerror; save.json không đổi. Bài này chưa claim/publish loot vào túi, không khẳng định chu kỳ nhận thưởng đã hoàn tất.
+
+Ảnh local mới CHUAN-HOA/private-farm-basic-spawn.png và private-farm-basic-death.png; báo cáo private-farm-basic-browser.json.90script hiện có đạt sau chạy lại stalecatalog đã sửa;46file lịch sử thiếu, không coi missing/phong/smoke baseline là đã đạt. Báo cáo private-farm-basic-tests.json. Reviewer đã xác nhận hai finding logic được sửa; catalog parity cũng đã đạt.
+
+Chạy lại node --import ./backend/test/register.mjs backend/test/private-farm-basic.mjs hoặc tools/kiem/private-farm-basic.mjs. Browser tự đóng server3039/browser, không chạy đồng thời tool khác cùng cổng.
+
+Chưa deploy/bật privateV2 hoặc nối main tự động. Gate tiếp: claim/publish/pickup thưởng vào UI theo grant đã ghi; lifecycle main/CID/map và density/reposition, animation/cadence phía server/spatial/epoch, paid skill producers và toàn bộ resource/effect support, rồi fullgame/reconnect/multitab/deathreview trước staging. Không dùng bridge chỉ hỗ trợ đòn thường để thay gameplay đang chạy hoặc gọi phase tổng đã xong. close bridge gỡ callback nếu còn thuộc instance; close transport/rời World là trách nhiệm lifecycle chủ quản.
+
+Build cuối sau regenerate catalog:Wrangler4.162.0 dry-run exit0,5057.90KiB/gzip641.02KiB; không upload.

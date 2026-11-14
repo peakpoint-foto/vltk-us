@@ -95,3 +95,6 @@ Private actor view checkpoint RED07ce6f6/ceb6133/ff4956e: exact source tpl/level
 
 
 Private client transport checkpoint RED3ae86d3/a10cfe9/03a0dbd: immutable bounded serialization, retained pending exactpacket retry, strictACK/context/mode close, view binding.89available tests +real Net/Worker/D1/DO browser simulated lostresponse after paidcommit: victim1005→984, MP118→116 once, freshlocalimages. Dryrunpassed, inactive/no mainwiring/deploy. NEXT integrate gameplay hit/cast callbacks+map lifecycle/density, resource/effect/geometry/mapepoch/loot UI and fullcycle gates.
+
+
+Ordinary input checkpoint RED094bd84/419a8dc/ee04b7f: real World.land private impact→UUID skill0 transport without local combat effects; bridge boundedqueue error recovery, unsupported skill effect credit blocked. Real canvas mouse→run/animation→serverdeath, one durablegrant, no localEXP, currentlocalimages verified.90available tests after regenerated source-fingerprint parity; skill policy semantics unchanged. Noactivation/mainwiring/deploy. NEXT earnedreward claim/pickup UI and lifecycle/density/paidproducers/resource/spatial/mapepoch/fullcycle gates.

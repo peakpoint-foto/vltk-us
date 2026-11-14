@@ -805,6 +805,7 @@ export function installVoCong(World) {
     misSnd(d, i, m) { const f = this.P.vc.sound(d.snd[i]); if (f) this.P.audio.play(f, m && (m.src.who || m.src.ao || m.src.ptA) ? 0.22 : 0.5); }, // đạn của quái / người khác / phân thân: nhỏ hơn
     // ---------- sát thương / trạng thái lên quái ----------
     misHit(m, e) {
+      if(e.privateActor)return; // private cast/effect authority is a separate producer
       if (m.src.tkA && this.tk) return this.tkTrung(m, e); // Tống Kim: đạn của mình / bot / chiêu phe kia phát lại (tkbot.js)
       if (e.tkn && this.tk) return this.tkTrungNguoi(m, e); // Tống Kim: vòng sáng / cú lướt của mình trúng người phe kia — gửi thẳng (tkbot.js)
       if (m.src.who) return this.misHitHero(m); // đạn của quái có võ công trúng người chơi
@@ -1018,6 +1019,7 @@ export function installVoCong(World) {
     },
     // bùa hại lên quái: dòng của chiêu (âm) trong p2 vòng (dài nhất); cùng chiêu thì thay
     curseOn(e, id, lv, A) {
+      if(e.privateActor)return;
       const p = this.player;
       const dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (e.optionDuration ? stunFrames(A.stun_p[1] || 9, 100, e.optionDuration.stunResist, p.stunTime) : (A.stun_p[1] || 9) + (p.stunTime || 0)) * TICK);

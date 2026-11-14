@@ -952,6 +952,7 @@ export class World {
 
   // đòn thường trúng: sát thương + hiệu ứng trúng của đạn (63 tay không / kiếm / đao…, 64 thương / côn, 65 ám khí) + tiếng nếu client có
   land(p, m, id) {
+    if(m.privateActor){if(p===this.player&&p.hp>0&&m.alive)this.onPrivateAttack?.(m);return;}
     const d = R.heroDamage(p, m);
     this.hit(p, m, d);
     if (!d.miss && d.cold > 0) this.slowMob(m, this.quaiVC ? this.khungCham(null) : null); // băng sát của đòn thường (đồ, Như Lai Thiên Diệp…) cũng làm chậm
