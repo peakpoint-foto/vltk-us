@@ -31,17 +31,17 @@ function conditional(response,request,label){
 }
 export async function publicHtml(request,env,ctx,render){
   const url=new URL(request.url),personal=request.headers.has('Cookie')||request.headers.has('Authorization');
-  const allowed=env.PORTAL_HTML_CACHE_ENABLED==='1'&&env.PORTAL_CMS_V2_ENABLED==='1'&&['GET','HEAD'].includes(request.method)&&!personal&&!url.search&&publicPage(url.pathname)&&(!url.pathname.startsWith('/wiki/')||env.PORTAL_WIKI_ENABLED==='1')&&!/no-cache|no-store|max-age\s*=\s*0/i.test(request.headers.get('Cache-Control')||'')&&!request.headers.has('Pragma');
-  const cache=allowed&&typeof caches!=='undefined'?caches.default:null;
-  if(!cache)return output(await render(request),request,'BYPASS');
-  let key;
-  try{
+  const allowed=env.PORTAL_HTML_CACHE_ENABLED==='1'&&env.PORTAL_CMS_V2_ENABLED==='1'&&['GET','HEAD'].includes(request.method)&&!personal&&!url.search&&publicPage(url.pathname)&&(!url.pathname.startsWith('/wiki/')||env.PORTAL_WIKI_ENABLED==='1');
+  if(!allowed)return output(await render(request),request,'BYPASS');
+  const bypass=/no-cache|no-store|max-age\s*=\s*0/i.test(request.headers.get('Cache-Control')||'')||request.headers.has('Pragma');
+  let cache=!bypass&&typeof caches!=='undefined'?caches.default:null,key,label=cache?'MISS':'BYPASS';
+  if(cache)try{
     const state=await env.DB.prepare(stateQuery).first();
     if(!Number.isSafeInteger(state?.revision)||typeof state.public!=='string'||state.settings!==null&&typeof state.settings!=='string')throw Error('Invalid public revision state');
     key=new Request(await htmlCacheKey({origin:url.origin,path:url.pathname,dataVersion:wikiCatalog.dataVersion,state,variant:[env.PORTAL_V2_ENABLED,env.PORTAL_WIKI_ENABLED,env.PORTAL_CMS_V2_ENABLED]}));
     const hit=await cache.match(key);
     if(hit&&hit.status===200&&html(hit)&&!hit.headers.has('Set-Cookie'))return conditional(hit,request,'HIT');
-  }catch{console.warn('Portal HTML cache unavailable');return output(await render(request),request,'BYPASS');}
+  }catch{console.warn('Portal HTML cache unavailable');cache=null;label='BYPASS';}
   // Render GET on a cold HEAD so its validator always describes the complete representation.
   const response=await render(request.method==='HEAD'?new Request(request,{method:'GET'}):request);
   if(!html(response)||response.status!==200||response.headers.has('Set-Cookie')||/private/i.test(response.headers.get('Cache-Control')||'')||response.headers.get('Vary')?.split(',').some(s=>s.trim()==='*')||/noindex/i.test(response.headers.get('X-Robots-Tag')||''))return output(response,request,'BYPASS');
@@ -49,10 +49,10 @@ export async function publicHtml(request,env,ctx,render){
   if(/<meta\b[^>]*\bcontent=["'][^"']*noindex/i.test(text))return output(response,request,'BYPASS');
   const headers=new Headers(response.headers);headers.set('ETag','"'+await digest(text)+'"');
   const complete=new Response(response.body,{status:200,headers});
-  if(request.method==='GET'){
+  if(cache&&request.method==='GET'){
     const copy=complete.clone(),cacheHeaders=new Headers(copy.headers);cacheHeaders.set('Cache-Control','public, max-age=60');
     const task=Promise.resolve().then(()=>cache.put(key,new Response(copy.body,{status:200,headers:cacheHeaders}))).catch(()=>console.warn('Portal HTML cache write unavailable'));
     if(ctx?.waitUntil)ctx.waitUntil(task);else await task;
   }
-  return conditional(complete,request,'MISS');
+  return conditional(complete,request,label);
 }

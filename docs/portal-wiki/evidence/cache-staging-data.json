@@ -1,0 +1,15 @@
+{
+  "fixtureCleanup": true,
+  "qa": {
+    "qa_accounts": 3,
+    "admin": 0,
+    "editor": 0,
+    "unlocked": 0
+  },
+  "counts": {
+    "users": 19,
+    "characters": 3,
+    "posts": 72,
+    "published": 1
+  }
+}

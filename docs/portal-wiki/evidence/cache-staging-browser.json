@@ -1,0 +1,38 @@
+{
+  "complete": true,
+  "origin": "https://vltk-web-portal-staging.khoa-vnd92.workers.dev",
+  "cases": [
+    {
+      "name": "guest-cache",
+      "cache": "HIT",
+      "conditional": 304,
+      "head": 200
+    },
+    {
+      "name": "private-sessions",
+      "distinctSessions": 2,
+      "private": true
+    },
+    {
+      "name": "publish-and-cache",
+      "id": 71
+    },
+    {
+      "name": "draft-and-preview",
+      "private": true
+    },
+    {
+      "name": "hide-invalidates",
+      "status": 404
+    },
+    {
+      "name": "future-hidden",
+      "status": 404
+    },
+    {
+      "name": "dynamic-bypass",
+      "pageErrors": 0
+    }
+  ],
+  "fixtureCleanup": true
+}
