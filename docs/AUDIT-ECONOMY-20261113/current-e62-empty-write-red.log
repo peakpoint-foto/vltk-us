@@ -1,0 +1,23 @@
+FAIL DELETE AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'application/json'
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/net-empty-writes.mjs:7:113
+FAIL POST AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'application/json'
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/net-empty-writes.mjs:7:113
+FAIL PUT AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'application/json'
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/net-empty-writes.mjs:7:113
+PASS bodyless GET toi has appropriate content type
+1 empty write protocol checks passed; 3 failed
