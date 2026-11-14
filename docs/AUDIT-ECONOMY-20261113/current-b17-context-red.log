@@ -1,0 +1,13 @@
+PASS Map2Mps uses region origin cell product and signed fixed1024 offsets
+PASS team range includes1024 boundary differs from CalcExp and preserves native overflow sign
+PASS negative EXP has no callbacks while solo0 still calls receiver
+PASS two-member flow grants captain then leadership then attacker with source arithmetic
+PASS sqrt factor for1..8 and wrapped capped member shares match native
+PASS single eligible slot still calls original receiver
+PASS captain outside range skips captain and leadership while members receive shares
+PASS source member count stops eligibility collection after enough eligible slots
+PASS callbacks reread receiver level series and captain before leadership then current member levels
+PASS eligibility flags stay captured but member identity is read from current team after callback
+FAIL replacement of owned collections on the final callback invalidates the whole draft: Missing expected exception.
+PASS malformed current references arithmetic traps and callback failures never mutate caller
+11 native team EXP checks passed; 1 failed

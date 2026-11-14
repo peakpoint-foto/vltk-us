@@ -22,7 +22,7 @@ await test('two-member flow grants captain then leadership then attacker with so
 await test('sqrt factor for1..8 and wrapped capped member shares match native',async()=>{
  const {nativeTeamExpFactor:factor,nativeTeamMemberExp:share,nativeTeamLeadExp:lead}=await api();assert.deepEqual(Array.from({length:8},(_,i)=>factor(i+1)),[100,141,173,200,223,244,264,282]);assert.equal(share(1000,30,60,2,false),600);assert.equal(share(1000,30,60,2,true),1020);assert.equal(share(0,30,60,2,false),1);assert.equal(share(2147483647,30,60,2,true),1);assert.equal(lead(1000,30,60,2,25),162);assert.throws(()=>lead(1000,1,268435456,2,25),/division/i);
 });
-await test('single eligible member still calls original receiver even if captain alone is eligible',async()=>{
+await test('single eligible slot still calls original receiver',async()=>{
  const {nativeTeamExpFlow:flow}=await api(),s=snapshot();s.players[1].subworld=1;s.worlds.push({...s.worlds[0],id:1});assert.deepEqual(run(flow(s,2,1000,30,1,table())).events,[{kind:'selfExp',player:2,experience:1000,targetLevel:30}]);
 });
 await test('captain outside range skips captain and leadership while members receive shares',async()=>{
@@ -32,10 +32,14 @@ await test('source member count stops eligibility collection after enough eligib
  const {nativeTeamExpFlow:flow}=await api(),s=snapshot();s.players.push(player(3));s.teams[0].members=[2,3,-1,-1,-1,-1,-1];s.teams[0].memberCount=1;assert.equal(run(flow(s,1,1000,30,3,table())).events.some(e=>e.player===3),false);s.teams[0].memberCount=0;assert.deepEqual(run(flow(s,1,1000,30,3,table())).events,[{kind:'selfExp',player:1,experience:1000,targetLevel:30}]);
 });
 await test('callbacks reread receiver level series and captain before leadership then current member levels',async()=>{
- const {nativeTeamExpFlow:flow}=await api(),s=snapshot();s.players.push(player(3,10));s.teams[0].members=[2,3,-1,-1,-1,-1,-1];s.teams[0].memberCount=2;const t=table();t.series[1].leadExpShare=50;const got=run(flow(s,1,1000,30,99,t),e=>{if(e.kind==='selfExp'&&e.player===1){e.state.players[0].level=40;e.state.players[0].series=1;e.state.teams[0].captain=3;}if(e.kind==='leadExp'){assert.equal(e.player,3);assert.equal(e.experience,310);e.state.players[1].level=1;}});assert.deepEqual(got.events.map(e=>[e.kind,e.player,e.experience]),[['selfExp',1,600],['leadExp',3,310],['selfExp',2,20],['selfExp',3,240]]);
+ const {nativeTeamExpFlow:flow}=await api(),s=snapshot();s.players.push(player(3,10));s.teams[0].members=[2,3,-1,-1,-1,-1,-1];s.teams[0].memberCount=2;const t=table();t.series[1].leadExpShare=50;const got=run(flow(s,1,1000,30,99,t),e=>{if(e.kind==='selfExp'&&e.player===1){e.state.players[0].level=40;e.state.players[0].series=1;e.state.teams[0].captain=3;e.state.teams[0].members[1]=1;}if(e.kind==='leadExp'){assert.equal(e.player,3);assert.equal(e.experience,310);e.state.players[1].level=1;}});assert.deepEqual(got.events.map(e=>[e.kind,e.player,e.experience]),[['selfExp',1,600],['leadExp',3,310],['selfExp',2,20],['selfExp',1,600]]);
 });
 await test('eligibility flags stay captured but member identity is read from current team after callback',async()=>{
  const {nativeTeamExpFlow:flow}=await api(),s=snapshot();s.players.push(player(3,10));const got=run(flow(s,1,1000,30,2,table()),e=>{if(e.kind==='leadExp')e.state.teams[0].members[0]=3;});assert.equal(got.events.at(-1).player,3);assert.equal(got.events.at(-1).experience,230);
+});
+await test('replacement of owned collections on the final callback invalidates the whole draft',async()=>{
+ const {nativeTeamExpFlow:flow}=await api();for(const field of ['players','teams','worlds']){const s=snapshot(),before=structuredClone(s);assert.throws(()=>run(flow(s,1,1000,30,2,table()),e=>{if(e.kind==='selfExp'&&e.player===2)e.state[field]=structuredClone(e.state[field]);}));assert.deepEqual(s,before);}
+ const s=snapshot();assert.throws(()=>run(flow(s,1,1000,30,2,table()),e=>{if(e.kind==='selfExp'&&e.player===2)e.state.players[0].id=3;}));
 });
 await test('malformed current references arithmetic traps and callback failures never mutate caller',async()=>{
  const {nativeTeamExpFlow:flow}=await api(),s=snapshot(),before=structuredClone(s);assert.throws(()=>run(flow(s,1,1000,30,2,table()),e=>{if(e.kind==='selfExp')e.state.teams[0].members[0]=-1;}));assert.deepEqual(s,before);assert.throws(()=>run(flow(s,1,1000,30,2,table()),()=>{throw Error('lost callback');}));assert.deepEqual(s,before);const bad=snapshot();bad.teams[0].members[0]=0;assert.throws(()=>run(flow(bad,1,1000,30,2,table())));assert.throws(()=>run(flow(s,1,1.5,30,2,table())));
