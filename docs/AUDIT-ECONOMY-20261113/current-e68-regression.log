@@ -1,0 +1,119 @@
+
+PASS central legacy writer rejects replacement CID version0
+PASS central legacy writer rejects replacement CID version7
+PASS same CID retry preserves concurrent assets and applies mutation once
+PASS competing legacy requests preserve both legitimate additions
+PASS reread in the same attempt cannot retarget the request to a replacement
+PASS version metadata stays numeric and sequential writes use refreshed version
+PASS request intent map is shared with explicit ownership handlers
+7 central CAS identity checks passed; 0 failed
+PASS gift replacement CID version0 preserves assets and markers
+PASS gift replacement CID version7 preserves assets and markers
+PASS gift competing claims credit once
+PASS gift hero failure leaves marker and quota untouched
+PASS gift marker failure rolls back all rewards
+PASS gift same CID conflict preserves concurrent assets
+PASS check-in replacement CID version0 preserves assets and markers
+PASS check-in replacement CID version7 preserves assets and markers
+PASS check-in competing claims credit once
+PASS check-in hero failure leaves marker and quota untouched
+PASS check-in marker failure rolls back all rewards
+PASS check-in same CID conflict preserves concurrent assets
+PASS chest replacement CID version0 preserves assets and markers
+PASS chest replacement CID version7 preserves assets and markers
+PASS chest competing claims credit once
+PASS chest hero failure leaves marker and quota untouched
+PASS chest marker failure rolls back all rewards
+PASS chest same CID conflict preserves concurrent assets
+PASS chest retry retains accepted money and item draw on fresh inventory
+19 strict SQLite raw reward checks passed; 0 failed
+PASS dt replacement CID version0 preserves currency/history
+PASS dt replacement CID version7 preserves currency/history
+PASS st replacement CID version0 preserves currency/history
+PASS st replacement CID version7 preserves currency/history
+PASS history failure rolls back Xu and unlock flag
+PASS ignored history cannot publish debit
+PASS character failure cannot create unlock history
+PASS same CID retry preserves concurrent money and charges once
+PASS competing unlocks spend one fee
+PASS two unlock types retain fees and repeat without spending again
+PASS insufficient Xu leaves all state untouched
+PASS fresh database first unlock declares history and succeeds
+12 strict SQLite paid unlock checks passed; 0 failed
+PASS fractional purchase is rejected without fractional money or items
+PASS TK purchase cannot add quantity to an unrelated item with the same local UID
+PASS sorting cannot launder bound or expiring items into another stack
+PASS sorting legacy numeric-string quantities does not multiply items
+PASS split preserves every restriction, expiry and custom charge attribute
+PASS failed item credit rolls back separately stored TK points
+PASS failed TK point debit cannot publish a credited item
+PASS concurrent replay charges once; a fresh intentional exchange charges again
+PASS local UID1427 cannot turn unrelated equipment into a partner-bag command
+PASS native partner-bag command unlocks permanently once and preserves the second command
+PASS unsupported item use fails without silently consuming a valuable item
+PASS KTC purchase preserves existing metadata and receives a separate normal stack
+PASS full bag and full99 stack cannot charge money for an unplaceable purchase
+PASS last free stack unit fits a full bag without creating overflow
+PASS automatic town purchase never charges for a full bag
+PASS sort rejects invalid persisted quantities without deleting other items
+PASS sort conserves legacy oversized stacks for later reconciliation
+PASS craft consumes materials across legal stacks and receives 99 plus 1
+PASS capacity rejection rolls back craft material removal
+PASS conditional TK debit racing another spender rolls back item credit
+PASS concurrent command activation consumes exactly one
+PASS activation persistence failure preserves command and locked bag
+PASS permanent bag remains accessible after legacy expiry and preserves item metadata
+PASS client save cannot forge or erase permanent partner-bag authorization
+PASS item purchase cannot apply stale request to a replacement character
+PASS NPC exchange cannot apply stale request to a replacement character
+26 inventory conservation checks passed; 0 failed
+  ok  chưa đăng nhập -> 401
+  ok  sai bản đồ -> 409 (phải tới đúng thành của NPC)
+  ok  xem bảng hàng: có món bán/mua đúng giá PC (Thảo Dược 100.000)
+  ok  mua 2 Thảo Dược: trừ 200.000 lượng, +2 món
+  ok  thiếu tiền -> 409
+  ok  bán 1 Sát Thủ Giản: +100.000 lượng, -1 món
+  ok  bán nhiều hơn số đang có -> chỉ bán số đang có (2), không báo lỗi
+  ok  bán món không có trong túi -> 409
+  ok  ghép 100 Bầu Rượu: thiếu nguyên liệu -> 409
+  ok  ghép 100 Bầu Rượu: đủ 200 Gạo + 300 Nước + 100 Men -> -nguyên liệu, +100 rượu
+  ok  đổi điểm Tống Kim 500 -> 1 Vân Niên (trừ điểm trong bảng tong_kim)
+  ok  thiếu điểm Tống Kim -> 409
+  ok  đổi 3.000 điểm Phúc Duyên -> 1 Cà rốt tiên
+npchang: 13 ca đạt
+PASS receiver cannot add to a matching stack while another owned item has no cell
+PASS event bulk purchase splits 999 items and charges exact gold
+PASS event bulk purchase cannot buy 100 items into one remaining cell
+PASS event existing stack at 98 cannot hide overflow in a full bag
+PASS event grant never inherits metadata from same-key owned item
+PASS event cooking produces 100 drinks without overstack or ingredient loss
+PASS event cooking full bag rejects without consuming ingredients
+PASS Tin Su purchase cannot overstack or spend points with full bag
+PASS Ban Co crafting cannot append an item outside grid
+PASS Ban Co crafting uses freed material cells and exact quantities
+PASS Huyen Tinh output reserves all stacks before consuming input
+PASS Huyen Tinh 500 successes split output and conserve 1000 inputs
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+PASS level80 reward reserves all distinct rewards before setting claim bit
+PASS level reward splits existing 98-stack and never claims twice
+PASS gold NPC exchanges 120 speakers for two correctly placed stacks
+PASS gold NPC failed point exchange preserves points and stacks
+PASS event cannot overwrite replacement character with matching version
+PASS event cannot overwrite replacement character after CAS retry
+PASS event storage failure cannot persist payment, materials or claim flag
+PASS Tin Su cannot overwrite replacement character with matching version
+PASS Tin Su cannot overwrite replacement character after CAS retry
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+PASS Huyen Tinh cannot overwrite replacement character with matching version
+PASS Huyen Tinh cannot overwrite replacement character after CAS retry
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+PASS gold cannot overwrite replacement character with matching version
+PASS gold cannot overwrite replacement character after CAS retry
+PASS gold storage failure cannot persist payment, materials or claim flag
+PASS level reward cannot overwrite replacement character with matching version
+PASS level reward cannot overwrite replacement character after CAS retry
+PASS level reward storage failure cannot persist payment, materials or claim flag
+PASS simultaneous event replay pays once and fresh quote permits another purchase
+PASS simultaneous level rewards grant exactly once with the claim bit
+PASS numeric requests reject fractions, overflow and invalid slot without writes
+35 NPC asset checks passed; 0 failed

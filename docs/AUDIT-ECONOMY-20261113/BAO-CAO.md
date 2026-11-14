@@ -347,3 +347,8 @@ REDce596db15PASS4FAIL on BOTH strictSQLite andactualD1:3same-versionreplacementw
 ## E67: Atomic paid assistant unlock
 
 RED4038c4254b76208f9325846ceba55da046f1f2f8 reproduced debit-before-history, ignored-history success and missing-table loss:9PASS/3FAIL on each backend. GREENfedc11fc37ab3b1790773a0219b3c486931220ce uses rawCID/ver + request pin and one guarded batch for Xu/flag/history; declares missing history table without modifying existing rows. Strict12+actual localD1 12+related60=84PASS; independent review approved. See PHASE-E67-PAID-UNLOCK-ATOMIC.md and E67-REPORT.png for exact schema/dependencies/order/rollback. Fees unchanged; task generation and unavailable boss feature remain outside phase. No staging/production deploy or edge claim; E09 remains OPEN.
+
+
+## E68: Minh Chu financial settlement and herb conservation
+
+RED137998a7d105f75eaa5d452737c42e3c8bc8b45d:8PASS/14FAIL per backend reproduced reward/marker divergence, stale progress reopening paid quests, UID-based wrong-item growth, overflow/truncation and missing schema. GREENfdcf00149b23f24b92f744f1d5b0ac0c86878a23 makes all quest writers join characterCID/version and questsnapshot conditional batches; herb grants use nhanMon with capacity and freshUID. Final26strict+26actualD1+112related=164PASS; independent source/security and fixture reviews approved. PHASE-E68-MINHCHU-ATOMIC.md/E68-REPORT.png include exact dependencies, schema, integration order, limits and rollback. No rate/scenario changes; native parity, location/timing authority and historical ownership remain open. No staging/production deploy. E09 remains OPEN.
