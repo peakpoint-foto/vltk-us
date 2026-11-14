@@ -66,3 +66,11 @@ Sau deploy, `/` và `/play` trả 200, `/api/toi` trả 401, WS thiếu Upgrade 
 Phiên 75287 vẫn được poll xác nhận đang sống. Harness qc-staging-contributors đã bổ sung kiểm di chuyển trước khi mở WS cho mỗi nhân vật thử. Nhịp đầu x=100.000 phải giữ x=100, mười nhịp kế tiếp được đối chiếu quãng đường với `400 + 1200 * elapsedServerSeconds`, credit trong 0–400. Sau assertion mới phục hồi fixture của chính nhân vật để chạy combat. Hai reviewer đã thông qua phép kiểm tĩnh, lượt edge đầy đủ đang chờ cửa sổ đăng ký.
 
 Phiên 54341 đã bắt đầu soak local ba giờ bằng `LEASE_SOAK_MS=10800000`, từ export Git. Report nằm tại `C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/docs/AUDIT-ONLINE-20261113-2237/lease-soak-10800000.json`. SHA256 bundle là `67a6bb76c8297b241527ef159e8e5ca7bf3b6814f37a3b6bab1fb5e31ec9ff78`. Mẫu đầu có ba lease và một nhịp, status running. Test giữ một tài khoản, ba phòng, một socket hoạt động và hai socket im lặng. Kết thúc cần kiểm nối lại, thu hồi phiên, lease cuối về 0, exit code và dispose trước khi công bố đạt. Hai reviewer đã kiểm phần mở rộng thời lượng. Report dài có tên riêng, giữ kết quả 330 giây cũ.
+
+## Version kiểm mã bãi mới nhất
+
+Commit `2825d01` dùng danh sách bãi hợp lệ của WS cho nhịp, sau RED `07ff32e`. Chín nhóm zone-authority, tám nhóm put-position, movement-budget và sáu ca quaicung đạt trên export. Hai reviewer đã thông qua.
+
+Deploy lần đầu từ C bị lỗi hết dung lượng khi ghi sourcemap. Đã dựng gói theo commit tại `E:/ALL JX/NEWEST/.audit-release/combat-2825d01`, sao chép Assets và kiểm nhip.js khớp HEAD, đặt TEMP/TMP build trên E. Lần deploy lại exit 0, version `47c53b02-bf2d-4926-aad4-dfab97f05b28`, startup 10 ms, gzip 450,90 KiB. Bốn probe HTTP chuẩn sau deploy đạt. Các bản tạm C được giữ lại, gồm thư mục đang ghi report soak.
+
+Harness edge chờ phiên 75287 thêm probe có đăng nhập gửi bãi 99999 và yêu cầu HTTP 400, trước vòng kiểm ngân sách. Probe này sẽ chạy trong cửa sổ đăng ký mới cùng ca công hiến hai người. Soak đang chạy vẫn dùng bundle ban đầu có hash ghi ở trên, trước sửa danh sách bãi, cần giữ đúng phạm vi khi đọc kết quả.

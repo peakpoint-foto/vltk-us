@@ -13,6 +13,7 @@ async function verifyMovement(player) {
   await api(player, '/api/nhip', {o:0, s:{z:319,x:100000,y:100}});
   let hero = (await api(player, '/api/toi', undefined, 'GET')).data.nv[0];
   assert.equal(hero.viTri.x, 100, 'first pulse must use the saved anchor');
+  await api(player, '/api/nhip', {o:0,s:{z:99999,x:100,y:100}}, 'POST', 400);
   const start = hero.srv.vt;
   for (let i = 1; i <= 10; i++) {
     await api(player, '/api/nhip', {o:0, s:{z:319,x:100+i*600,y:100}});
@@ -35,12 +36,12 @@ function query(command) {
   assert.ok(result.every(row => row.success));
   return result[0].results;
 }
-async function api(player, path, body, method = 'POST') {
+async function api(player, path, body, method = 'POST', expectedStatus = 200) {
   const response = await fetch(origin + path, {method, signal:AbortSignal.timeout(20000),
     headers:{'Content-Type':'application/json', Cookie:player.cookie || ''},
     body:body === undefined ? undefined : JSON.stringify(body)});
   const data = await response.json();
-  assert.equal(response.status, 200, `${path} ${response.status} ${JSON.stringify(data)}`);
+  assert.equal(response.status, expectedStatus, `${path} ${response.status} ${JSON.stringify(data)}`);
   return {response, data};
 }
 function exchange(player, message, accept = () => true) {
