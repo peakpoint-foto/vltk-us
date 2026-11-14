@@ -1,0 +1,43 @@
+{
+  "commit": "b473bdd0a18f1336b603174106e2190c41009c32",
+  "environment": "real staging edge, owned QA character only",
+  "fixture": "corpse seeded under CID+version CAS, assets/tasks preserved; NOT real combat death proof",
+  "checks": [
+    {
+      "check": "saved corpse HP0 and assets unchanged",
+      "passed": true
+    },
+    {
+      "check": "actual UI revive HTTP200 with positive canonical health",
+      "passed": true
+    },
+    {
+      "check": "saved revive clears marker and advances one movement epoch",
+      "passed": true
+    },
+    {
+      "check": "revive preserves gold EXP items and Sơ nhập",
+      "passed": true
+    },
+    {
+      "check": "exact revive replay HTTP200 receipt true",
+      "passed": true
+    },
+    {
+      "check": "replay does not change epoch or assets",
+      "passed": true
+    },
+    {
+      "check": "revive browser no pageerrors",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "packetSha256": "678daf664237367a5edfa0222c2f1497d17622c8d53303fb7b3f49caf96f42ca",
+  "result": {
+    "characterId": 13,
+    "zone": 53,
+    "hp": 20,
+    "epoch": 2
+  }
+}
