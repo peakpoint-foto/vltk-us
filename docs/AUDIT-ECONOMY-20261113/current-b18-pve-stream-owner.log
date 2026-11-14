@@ -1,0 +1,12 @@
+PASS authenticated owner gets stable stream bound to current D1 membership without asset writes
+PASS unadmitted, missing visit, corrupt source or embedded actors cannot issue
+PASS raw identities and unexpected client context or stats are rejected
+PASS disabled preview or missing namespace does not issue stream or mutate hero
+PASS leave/reentry requires fresh membership and retires previous stream
+PASS character replacement while awaiting DO response cannot acknowledge old owner
+PASS same CID unrelated update retries and reuses issued stream without overwriting gold
+PASS DO checks D1 again when owner changes before its issuance begins
+PASS DO owner replacement at D1 read2 cannot return an acknowledged stream
+PASS DO owner replacement at D1 read3 cannot return an acknowledged stream
+PASS internal DO route rejects client context and a different world identity
+11 PvE stream owner checks passed; 0 failed

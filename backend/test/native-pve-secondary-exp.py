@@ -61,6 +61,21 @@ class NativeSecondaryExpTests(unittest.TestCase):
         self.assertFalse(Path(folder).exists())
         self.assertEqual(before, hashlib.sha256(engine.read_bytes()).hexdigest())
 
+    def test_day_magic_at_every_uint32_quotient_boundary(self):
+        module()
+        values = {0, 4294967295}
+        for quotient in range(49711):
+            for value in (quotient * 86400 - 1, quotient * 86400, quotient * 86400 + 1):
+                if 0 <= value <= 4294967295:
+                    values.add(value)
+        values = sorted(values)
+        expected = [(value * 0xC22E4507) >> 48 for value in values]
+        self.assertEqual(expected, [value // 86400 for value in values])
+        script = """import fs from 'node:fs';import {nativeSkillExpDay} from './backend/src/pve-native-secondary-exp.js';console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(seconds=>nativeSkillExpDay({serverStart:1,seconds,timeDelta:0}))));"""
+        result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps([word(value) for value in values]), text=True, capture_output=True, cwd=ROOT, check=True, timeout=30)
+        self.assertEqual(json.loads(result.stdout), expected)
+        print(json.dumps({'nativeDayMagicBoundaryCases': len(values)}))
+
     def test_independent_lead_and_daily_skill_word_oracle(self):
         module()
         rng = random.Random(18112026)
