@@ -28,6 +28,8 @@ Nguồn region_s37/53 có68/63NPC,13NPCdịch vụ chọn khớp vị trí hiệ
 
 TrợThủ dùnggiá/stock NPCvậttưgầnmình ở9map; mua taybắtbuộcshopID. REDfc85e6b thực thiUIcũbắtmuaTPtạipharmacy; clienttáchbướctạphóatrướccấtđồ/nghỉvàguardactor/world/workflow. Native-town-prep/UI gồm vịtrí,wrongstore,khôngmuatrangbị,noStack,TP,cạnhtranh,tắtphù/staleresponse đềuđạt. Tổng20Sale/554hàng/34site. 181mualượt mới,12nhómregressionđạt. Browser27cửahàng/702ảnh,89+79spritesvà13pathsđạt. ThêmSPRnguyênbyteTiêuDaoTử80frame,dirs8từresourcevìheader0. ReviewđộclậpJS/Python/giaodịchđạt,sửaP2ben0trướcpháthành. Handoffghiđủnguồn/lệnh/giớihạn,khôngmởnhiệmvụ.
 
+763f0f4 được deploy staging **d48bdb5a-66c7-44eb-aac1-81ed2be2ae84**,5asset,7mskhởi động. HTTP200vàbyteparity5tệp gồm main.js/JSON/SPR,5+3nativevendordialogsở37/53,10ngựaSale45;/play200,actthanhunauth401. Handoffđãghi latest/rollback vàgiớihạnkiểm. Khôngcậpnhậtproduction,goalvẫnactivevớiphạmviNPCdịchvụ/bảnđồ/lvl/drop banđầu.
+
 Nguồn chuẩn: `server clone/server1`. Client triển khai: `WEB VERSION`.
 
 ## Đối chiếu thực tế ngày 13/11/2026

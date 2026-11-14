@@ -1,6 +1,6 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **5b6e1720-0918-4809-9a33-519fb79f8f5a**, từ commit **bb5d9b6**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt này bổ sung 21 NPC dịch vụ ở Phượng Tường, Thành Đô, Tương Dương; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **d48bdb5a-66c7-44eb-aac1-81ed2be2ae84**, từ commit **763f0f4**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất chuẩn hóa Biện Kinh/Ba Lăng và Trợ Thủ mua vật tư theo NPC nguồn; các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
@@ -73,6 +73,10 @@ Tiếp tục rà mua bán nguồn tại Biện Kinh37 và Ba Lăng53, vì các �
 Đã đọc trực tiếp callback yes của các script đang tham chiếu: Biện Kinh có2thợrèn Sale7,1dượcđiếm Sale99,1 và1tạphóa Sale8; Ba Lăng có1thợrèn Sale37,1dượcđiếm Sale99,1 và1tạphóa Sale38. Đây là bằng chứng chức năng của script, chưa thay thế bước trích vị trí NPC server1. Khi bổ sung phải xử lý các NPC đã nằm trong mapnpcs.json để tránh đặt trùng với npc-them.json.
 
 ## Chuẩn hóa Biện Kinh, Ba Lăng và Trợ Thủ mua hàng
+
+Đã deploy **d48bdb5a-66c7-44eb-aac1-81ed2be2ae84**, upload5asset, Worker khởi động7ms. Kiểm sau deploy: HTTP200vàbytekhớplocal cho cua-hang-nguon.json71.598byte, npc-them.json70.062byte, npc.json1.880.740byte, SPRTiêuDaoTử466.436byte và main.js422.319byte. Remote có5cửa hàng gắn nguồn ở37 và3ở53, catalogngựa45đủ10món. /play200; actthanh chưa đăng nhập401. Chưa chạy hành trình tài khoản staging, giao dịch được kiểm bằng Worker/D1 tạm; không sửa tài khoản thật hoặc migration thủ công.
+
+Rollback về bản trước: `npx --yes wrangler rollback 5b6e1720-0918-4809-9a33-519fb79f8f5a --config backend/wrangler.phase-deploy.toml`. Worker rollback không khôi phục D1 hoặc các giao dịch đã lưu.
 
 Đã trích lại region_s và xác nhận 68 NPC Biện Kinh, 63 NPC Ba Lăng. Các NPC dịch vụ chọn trong đợt này trùng chính xác tpl/script/x/y với bản ghi đang hiển thị, nên không thêm hoặc di chuyển NPC. Publisher mới chỉ ghi đè hội thoại theo đường dẫn script gốc trong npc-them.json; giữ các nút/nhánh cũ của cửa hàng và thay callback giao dịch bằng Sale đọc trực tiếp từ Lua. Xa phu dùng ba mục di chuyển cơ bản đang hỗ trợ. Tổng NPC hiển thị vẫn 89/79 khi cộng NPC đặc biệt.
 
