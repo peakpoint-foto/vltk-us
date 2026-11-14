@@ -1,6 +1,10 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **74a84df7-ce50-4594-94cc-de4ea945da5f**, từ commit **c28ae99**, ngày14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Bao gồm Dã Tẩu, ẩn NPC không chức năng, Ba Lăng, hồi sinh thành và đồ rơi bãi chung. Production chưa cập nhật.
+Bản staging mới nhất: **2101ef80-58c3-4234-b521-81d6eb891f29**, code **ded648f**, ngày14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Bao gồm Dã Tẩu, ẩn NPC không chức năng, Ba Lăng, hồi sinh thành, đồ rơi bãi chung và hướng dẫn map luyện công đúng cấp nguồn. Production chưa cập nhật.
+
+## Hướng dẫn luyện công đúng cấp — 14/11/2026
+
+Đã sửa bảng Help từ46dòng/26map có lặp và cấp web cũ thành38bãi trực tiếp/38mã,36autoLevel+2regionrange, bổ sung12bãi trước bị thiếu. Desktop/mobile dùng map nguồn đã nạp như Xa phu, không tải danh mục cũ. Bỏ quảng cáo thưởng phần trăm bãi chung chưa có trong Worker; giữ công thức EXP/drop và gate.64script có thật đạt,46file lịch sử thiếu; fullgame mở lần đầu ở desktop/mobile đúng38map, clicktravel140cấp15 đạt,0pageerror. Code ded648f, staging2101ef80-58c3-4234-b521-81d6eb891f29,5asset parity đạt. [Bàn giao, nguồn và khôi phục](HANDOFF-TRAINING-GUIDE.md). Goal tổng vẫnactive; chưa tuyên bố38map là toàn bộ native server1.
 
 ## Đồ rơi nguồn cho quái bãi chung — 14/11/2026
 

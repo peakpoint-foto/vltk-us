@@ -1,6 +1,6 @@
 # Bàn giao hướng dẫn bản đồ luyện công — 14/11/2026
 
-Nhánh phase/server1-map-npc-drop. RED4db7c80 ghi nhận thiếu helper và nhãn thưởng bãi chung không phản ánh hành vi Worker. Mã GREEN/phiên bản staging được ghi sau khi deploy. Không đổi server1, dữ liệu nhân vật, hình học map, spawns, droprate hoặc công thức thưởng.
+Nhánh phase/server1-map-npc-drop. RED4db7c80 ghi nhận thiếu helper và nhãn thưởng bãi chung không phản ánh hành vi Worker. GREEN:ded648f. Staging:2101ef80-58c3-4234-b521-81d6eb891f29. Không đổi server1, dữ liệu nhân vật, hình học map, spawns, droprate hoặc công thức thưởng.
 
 ## Lỗi được sửa
 
@@ -34,6 +34,10 @@ Khôi phục tools/sinh-map-luyen-cap.mjs --sinh/--kiem, đường dẫn tính t
 
 Nếu sau này P.maps/maplist có thể thay đổi sau boot thì cần làm mất cache ML; hiện chúng chỉ được dựng trong boot. Các bãi có geometry gọn giữ nguyên. Guide hiện đủ các bãi trực tiếp đang công bố, chưa phải toàn bộ map native server1. Các phiên bản cũ có map-luyen-cap.json46dòng không được dùng để tái tạo dải cấp hoặc tăng gate trở lại195.
 
-Phase chỉ frontend và asset hướng dẫn, không migration D1/DO. Muốn rút phase này, deploy bản vá khôi phục các file frontend của phase nhưng giữ Worker hiện tại cùng reader/publisher/claimer qc:drop của phase trước. Không rollback nguyên Worker cũ vì earned shared loot có loại storage row mới, và còn bảo vệ Dã Tẩu/revival. Không xóa pending rewards.
+Phase chỉ frontend và asset hướng dẫn, không migration D1/DO. Có thể rollback riêng phase này về bản ngay trước74a84df7-ce50-4594-94cc-de4ea945da5f bằng npx --yes wrangler rollback 74a84df7-ce50-4594-94cc-de4ea945da5f --config backend/wrangler.phase-deploy.toml: bản đó đã có reader/publisher/claimer qc:drop và bảo vệ Dã Tẩu/revival. Không rollback về các bản trước shared-QC-loot vì loader cũ không hiểu loại storage row đã có. Không xóa pending rewards.
 
 Goal tổng tiếp tục: map và NPC hỗ trợ còn thiếu cần rà theo nguồn; riêng private victim authority, native party/distance ownership, encounter producers và nguồn chưa đủ bằng chứng vẫn mở. Không phát triển thêm chuỗi NPC nhiệm vụ đã đóng.
+
+## Phát hành và kiểm sau deploy
+
+Đã deploy ded648f lên staging2101ef80-58c3-4234-b521-81d6eb891f29,5asset mới, Worker startup7ms. Remote training-guide.js782byte, huongdan31076, trothu76766, main423618, map-luyen-cap4256:HTTP200 và khớp byte local. HEAD/play200, POSTnhip/da-tau không phiên401. Artifact training-guide-staging-check.json. Production chưa cập nhật; gameplay chỉ local như ghi ở trên.

@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Hướng dẫn cấp map và thưởng bãi chung
+
+Commitded648f, staging2101ef80-58c3-4234-b521-81d6eb891f29. Bảng Help đã dùng trainingMapGuide với cùng authority autoLevel/sourceLevelRange của Xa phu:38bãi trực tiếp không lặp, bổ sung12map trước bị bỏ; danh mục46dòng/26map cũ bị thay. Publisher sinh/kiểm đã phục hồi. Không còn nhãn hứa cộng phẳng EXP/ngân lượng ở QC khi Worker không áp hệ số đó.64script có thật và browser fullgame desktop/mobile firstopen+travel140cấp15 đạt,0pageerror. HANDOFF-TRAINING-GUIDE.md ghi source audit, retry/rollback liên quan phase trước và phần goal còn mở.
+
 ## Đồ rơi bãi chung theo actor máy chủ
 
 Commitc28ae99, staging74a84df7-ce50-4594-94cc-de4ea945da5f. Đã tạo source loot từ level/hệ quái thật của QC, dùng outbox riêng từng lần chết và receipt/ground giao dịch nguyên tử; không đưa hệ client private làm authority. Một người nhận loot, EXP góp sát thương giữ công thức web; giới hạn và khác biệt party/distance ghi trong HANDOFF-QC-NATIVE-LOOT.md.62script có thật đạt,46file lịch sử thiếu; fullgame ground/name/lines/pickup đúng,0pageerror. Goal tổng còn tiếp tục.
