@@ -33,4 +33,7 @@ await check('signed entry rejects missing stream, invalid cap, and stale origin 
 await check('signed eligibility denials return original canonical row for queue reconciliation',async()=>{
   for(const activity of ['va','vd']){reset();const h=hero();if(activity==='va')h.gold=0;else h.vd={dang:{run:crypto.randomUUID()}};DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));const before=row(),reply=await call(entry(activity));assert.equal(reply.status,409);assert.deepEqual(reply.nv,JSON.parse(before.data));assert.equal(reply.character.cid,cid);assert.equal(reply.character.ver,before.ver);assert.equal(reply.drinks.cid,cid);assert.deepEqual(row(),before);}
 });
+await check('both direct entry aliases reject unsigned requests without changing the character',async()=>{
+  for(const fn of [vuotAi,viemDe]){reset();const before=row();assert.equal((await call({viec:'vao',cap:2},fn)).status,409);assert.deepEqual(row(),before);}
+});
 if(failures)process.exitCode=1;

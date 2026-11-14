@@ -14,9 +14,6 @@ export function activityEntryReply(hero,row,ticket,payload={}){
   return json({...payload,...frame(hero,row),health,travel:{kind:'activity-enter',cid:row.id,stream:ticket.stream,seq:ticket.seq,replay:ticket.replay},di:{z:point.z,at:[point.x,point.y]}});
 }
 export function beginActivityEntry(hero,row,body,activity){
-  // Temporary legacy caller path while client entry is being migrated. The
-  // shared /travel route always sets kind and therefore requires an intent.
-  if(body.kind!=='activity-enter'&&body.intent===undefined)return null;
   const deny=(status,message)=>({response:json({...frame(hero,row),loi:message},status)});
   if(body.activity!==undefined&&body.activity!==activity)return deny(400,'Hoạt động không khớp');
   if(activity==='va'&&body.cap!==undefined&&(!Number.isInteger(body.cap)||![1,2].includes(body.cap)))return deny(400,'Bậc ải không hợp lệ');
