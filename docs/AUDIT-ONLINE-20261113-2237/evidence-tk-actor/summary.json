@@ -1,0 +1,71 @@
+{
+  "phase": "TK actor authority prerequisite",
+  "workerSha256": "4bafb072ad343be16b2e764a9aff0d99d4cb66ac0d6d496306ea0fde4fb00554",
+  "scope": "Local actual Main/World/Net and real workerd/D1/WebSockets; not unified combat health or deployed edge",
+  "runs": [
+    {
+      "phe": 0,
+      "actor": {
+        "serverBots": 1,
+        "clientHost": false,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "position": {
+        "z": 380,
+        "x": 2184,
+        "y": 6852,
+        "hp": 880,
+        "mp": 185,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "beforeEpoch": 1,
+      "committedEpoch": 2,
+      "finalEpoch": 2,
+      "staleStatus": 409,
+      "sources": {
+        "main.js": "b4b832034c67c353dbb422f106c2556b95e753e64295162886786f13de3a80e9",
+        "tongkim.js": "5ee8d0f2e19c184475ee6c4b96400f8847206265972e2c7b78c779ba9816d277",
+        "tkbot.js": "c0e13220179e41512eca45443036c9b26912fa9b69027d8272172fa9e573efca"
+      },
+      "errors": []
+    },
+    {
+      "phe": 1,
+      "actor": {
+        "serverBots": 1,
+        "clientHost": false,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "position": {
+        "z": 380,
+        "x": 12456,
+        "y": 900,
+        "hp": 880,
+        "mp": 185,
+        "frame": {
+          "cid": 1,
+          "epoch": 2
+        }
+      },
+      "beforeEpoch": 1,
+      "committedEpoch": 2,
+      "finalEpoch": 2,
+      "staleStatus": 409,
+      "sources": {
+        "main.js": "b4b832034c67c353dbb422f106c2556b95e753e64295162886786f13de3a80e9",
+        "tongkim.js": "5ee8d0f2e19c184475ee6c4b96400f8847206265972e2c7b78c779ba9816d277",
+        "tkbot.js": "c0e13220179e41512eca45443036c9b26912fa9b69027d8272172fa9e573efca"
+      },
+      "errors": []
+    }
+  ]
+}

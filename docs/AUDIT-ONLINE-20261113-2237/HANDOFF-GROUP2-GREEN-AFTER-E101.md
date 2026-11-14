@@ -2,7 +2,7 @@
 
 ## Điểm lấy nguồn
 
-Checkpoint code cuối đã review: **88cbd0c4193756837b1acc7068e34230ed254ea0**. Ảnh/tài liệu tương ứng: **0c06f59a1e5b4f50fef8fd9c764707fc33e7d31c**. Repo `E:/ALL JX/NEWEST/WEB VERSION`, nhánh `audit/sn-mcv-combat-budget`. Không lấy HEAD hoặc cả working tree: CMS/portal/wiki đang có commit và WIP riêng; phần actor TK tiếp theo hiện mới RED, chưa thuộc bàn giao GREEN này.
+Checkpoint code cuối đã review cập nhật: **54b50a4eabf8374dc488ade5752a8aa6e968ccc4** (TK actor), sau **88cbd0c4193756837b1acc7068e34230ed254ea0** (TK revive). Ảnh/tài liệu revive tại **0c06f59a1e5b4f50fef8fd9c764707fc33e7d31c**; actor tại HANDOFF-GROUP2-TK-ACTOR.md/evidence-tk-actor trong commit docs cập nhật này. Repo `E:/ALL JX/NEWEST/WEB VERSION`, nhánh `audit/sn-mcv-combat-budget`. Không lấy HEAD hoặc cả working tree: CMS/portal/wiki có commit và WIP riêng. Actor đã qua review/strict14/client6/native9/game hai phe; checkpoint tổng hợp acdf5f1 trước đó nói actor còn RED là lịch sử trước bước GREEN này.
 
 Theo điều phối, candidate đã có e101dcd thành f30c6bd, không nhập lại. Điều phối mới báo candidate staging d21b427 và patch /ws b473bdd đang chốt; đây là thông tin từ session final, **chat nguồn chưa tự xác minh bản deploy đó**. Session final `01a1da56-27f9-7333-877f-d9dd7fc4dbe3` giữ quyền tích hợp/deploy duy nhất. Nguồn này không deploy và không chờ hoàn tất toàn goal mới bàn giao.
 
@@ -19,6 +19,7 @@ Nhập **những patch còn thiếu**, theo thứ tự dưới; đối chiếu p
 | 694a76cabfdbb01444d2363b75882744408b29c5 | Orphan VA/VD recovery giữ corpse/quyền thưởng, bootstrap failclosed/raw guard |
 | 21d56ba861c3f5465489440e886717343a1217ac | TK rejected-hit relay gate và canonical capped damage |
 | 88cbd0c4193756837b1acc7068e34230ed254ea0 | TK signed revive, D1 faction/clock/CAS, old World pulse fence, readonly saved login |
+| 54b50a4eabf8374dc488ade5752a8aa6e968ccc4 | TK D1 actor/life frame admission, canonical declared skill, no client bot owner/tkh authority, actual producer chains |
 
 Tài liệu và ảnh (không đổi code artifact):
 
@@ -33,7 +34,7 @@ Tài liệu và ảnh (không đổi code artifact):
 
 Entry: activity-entry.js, movement-intent.js, API travel/vuotai/viemde, Queue/Main/ViemDe và helper fixtures. Orphan: activity-orphan.js/activity-recover.js/character-state-view.js/movement-anchor.js/nhip và Main startup/Queue. Không deploy raw private-zone gate trước client recovery/entry tương thích. Không xóa active/malformed run để “cứu” anchor.
 
-TK relay production chỉ backend/src/phong/tongkim.js. TK revive production: backend/src/tongkim-revive.js, revive-state.js, api/revive.js, api/nhip.js, src/game/main.js, src/game/tongkim.js. Sau revive mới, TK pulse cần frame CID/epoch; backend và client phải phát hành cùng phiên. Actor TK code/test đang làm sau checkpoint **không có trong SHA88cbd0c hoặc danh sách trên**, không kéo file WIP từ disk.
+TK relay production chỉ backend/src/phong/tongkim.js. TK revive production: backend/src/tongkim-revive.js, revive-state.js, api/revive.js, api/nhip.js, src/game/main.js, src/game/tongkim.js. Sau revive mới, TK pulse cần frame CID/epoch; backend và client phải phát hành cùng phiên. Actor production bổ sung backend/src/tongkim-actor.js, phong/index.js, phong/tongkim.js, src/game/tongkim.js và tkbot.js; không nằm trong SHA88cbd0c, nhập riêng SHA54b50a4. Không kéo file WIP từ disk. Toàn đường tkn/tkd mới cần frame và canonical ref; native corpse FIFO barrier/callback/gateway tests và ảnh trong handoff actor mới.
 
 Các điểm cần xử lý conflict thủ công khi candidate đã sửa cùng file: Main travelAction/vaoGame/loadZone/applyServer/travelFrame, nhip source guard/character view, travel/entry aliases; giữ bản /ws và các thay đổi đã xác thực của final. Không dùng ours/theirs toàn file hoặc đưa foreign luckyIcon từ working tree vào patch nhóm 2. Kiểm lại actual files của mỗi SHA bằng git show trước khi nhập.
 
@@ -45,6 +46,7 @@ Các điểm cần xử lý conflict thủ công khi candidate đã sửa cùng 
 | Orphan | strict8/native7 **real Worker restart**/actual Main hai bãi480+853, corpse giữ0HP/441 sau transport rồi public revive riêng; Worker6715cabe68410ee25b97f2c30e3c4c3c262598951c20d7242fe6b815025d3857 |
 | TK relay | admission13/regression11/schema5/native7, hai WS thật hai gói giả không tới nạn nhân, đúng một đòn server; Worker57ca6ce2256bf523843a7ff2dce13d34f17e0e6e944def6d0a4707fb57c6d33c |
 | TK revive | strict8/client5/native8 real restart+concurrent/CAS overlap, actual Main hai phe corpse→commit200/abortACK→reload/replay, late pulse409; Workere7a7c38edbd5fc7d293cf0729482fbd3e5e351b91731f51ce0e69464bd7a878b |
+| TK actor | strict14/client6/relay13/bot11/socket7/WS6/native9 + actual game hai phe nonhost/lostACK/reload; Worker4bafb072ad343be16b2e764a9aff0d99d4cb66ac0d6d496306ea0fde4fb00554, source hashes và ảnh mới trong HANDOFF-GROUP2-TK-ACTOR.md |
 
 Các báo cáo trên đã qua review theo phần JS/SQL/Python; findings startup TK tự tăngepoch và nhãn phe chưa xác minh đều được sửa, chạy lại hai phe trên source cuối. TK revive Main SHA256 b4b832034c67c353dbb422f106c2556b95e753e64295162886786f13de3a80e9; TongKim e441fb40e774d0e1011a9b3ccc54e67ba22ce5527d7786d836f9041961f67a69. Summary JSON và ảnh lưu cùng checkpoint, không chứa credentials.
 
