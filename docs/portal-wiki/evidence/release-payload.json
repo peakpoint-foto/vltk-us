@@ -1,0 +1,28 @@
+{
+  "revision": "4f8400fb2a1085b9430b75338fa9e8a3c47f9033",
+  "gameBase": "7b85c2b78a8c05741607ae9ccd79a72ff00121cf",
+  "gameChecks": [
+    {
+      "path": "src/game/main.js",
+      "sha256": "35a1d50f96cc1aa2626421f71107a5e5a930c9aef35f0d8d818dcefb2c61b8b0"
+    },
+    {
+      "path": "src/game/net.js",
+      "sha256": "7724d4f6759dc274e2a8ea23de205362f88ce4439dbb2a59aab1c4c824b69b56"
+    }
+  ],
+  "releaseDirectory": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "stagingWorker": "vltk-web-portal-staging",
+  "productionWorker": "vltk-web",
+  "generatedAt": "2026-11-14T15:54:38.379Z",
+  "patches": [
+    "9615045",
+    "825dbb4"
+  ],
+  "finalRevision": "825dbb47149cc36dfdc5bbdb2a31dac9ab69dfd1",
+  "stagingVersion": "6d319864-0560-40be-ada2-98232745c1c2",
+  "toolingRevision": "b51ee70",
+  "productionVersion": "a975f632-79a2-4562-8b8e-359b2d9256b3",
+  "productionDeployment": "663c9155-edd9-4998-9548-99574dceb97f",
+  "productionVerifiedAt": "2026-11-14T16:20:55.096Z"
+}

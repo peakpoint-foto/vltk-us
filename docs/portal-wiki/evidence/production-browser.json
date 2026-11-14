@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "brokenAboveFold": []
+    },
+    {
+      "path": "/wiki/",
+      "width": 390,
+      "status": 200,
+      "overflow": false,
+      "brokenAboveFold": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "brokenAboveFold": []
+    },
+    {
+      "path": "/wiki/",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "brokenAboveFold": []
+    }
+  ]
+}

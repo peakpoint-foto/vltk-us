@@ -41,3 +41,9 @@ Tiếp tục mở rộng dữ liệu, hoàn thiện CMS/upload/phân trang và c
 - Backup remote staging/production đã phục hồi vào bản sao riêng, áp migration, đóng/mở lại và kiểm integrity; dữ liệu bài/tài khoản/nhân vật không đổi. Chưa áp migration remote tại checkpoint này.
 - Gói phát hành tách riêng, giữ bản game đang chạy: 181 tệp nguồn khớp production, giữ Phong/PveWorld và cấu hình vận hành. Không phát hành các sửa đổi game đang làm song song.
 - Staging portal riêng sẽ được dùng để kiểm quyền, upload, nháp/xuất bản/phục hồi, xung đột và phân trang trước production. Khóa tài khoản QA sau kiểm thử.
+
+## Trạng thái sau phát hành production
+
+Portal V2 + wiki15 thuốc verified + CMS revision/upload/phân trang đã phát hành. Production version `a975f632-79a2-4562-8b8e-359b2d9256b3`; migration0014 đã áp dụng, staging0018 đã áp dụng. Gói phát hành đạt53/53; browser staging complete=true; production đạt20 kiểm tra và bốn lượt hiển thị mobile/desktop. Tài khoản QA staging đã khóa/thu hồi quyền. Chi tiết và các giới hạn chưa xong nằm trong `deployment-2026-11-14.md`; các dòng “chưa remote” ở checkpoint trước phản ánh trạng thái lúc đó.
+
+Tiếp theo: đưa tám bài draft vào workflow thật, rà phân loại bài hiện có, mở rộng wiki theo nguồn game đã xác minh; rồi cache/SEO/accessibility/hiệu năng và E2E client dùng dữ liệu chung. Mục tiêu tổng thể vẫn đang thực hiện.

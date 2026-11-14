@@ -1,0 +1,11 @@
+{
+  "environment": "staging",
+  "deployment": "25c05766-1d81-40ac-afea-3b5713d71121",
+  "createdAt": "2026-11-14T16:14:38.589136Z",
+  "versions": [
+    {
+      "version_id": "6d319864-0560-40be-ada2-98232745c1c2",
+      "percentage": 100
+    }
+  ]
+}

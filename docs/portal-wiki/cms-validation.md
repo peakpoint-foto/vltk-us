@@ -48,3 +48,7 @@ Rollback schema là giữ nguyên các bảng bổ sung, không drop lịch sử
 - Chưa có UI upload trong CMS mới (API editor đã có quyền); phần vận hành admin vẫn giữ công cụ cũ ngoài bài viết.
 - Chưa nghiệm thu phân trang CMS trên >200 bài, truy vấn lịch sử >100 revision, hoặc audit bảo mật/backup/phát hành toàn hệ thống.
 - Asset gate hiện kiểm 72 tài nguyên local, gồm cms.js nạp theo nhu cầu. Cần chạy lại từ bundle thật và origin staging để tránh lặp lỗi ảnh thiếu ở production.
+
+## Cập nhật sau nghiệm thu remote
+
+CMS/upload/phân trang đã qua staging thật và phát hành production. Migration0018/0014 đã áp dụng sau backup và phục hồi bản sao. Browser staging complete=true; production20 kiểm tra, asset72/72. Các mục 'chưa remote/upload/phân trang' ở checkpoint cũ đã được hoàn tất. Chưa nhập tám guide draft, chưa gán editor thật và chưa diễn tập rollback Worker đầy đủ. Xem deployment-2026-11-14.md cùng evidence được ghi ở đó.

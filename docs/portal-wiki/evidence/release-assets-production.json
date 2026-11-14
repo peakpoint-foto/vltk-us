@@ -1,0 +1,461 @@
+{
+  "ok": true,
+  "count": 72,
+  "results": [
+    {
+      "path": "/portal/public/app.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/cai-bang-bong-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/cai-bang-chuong-rong-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/con-lon-kiem-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/con-lon-kiem-nu-facing-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/duong-mon-phi-dao-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/duong-mon-tu-tien-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/nga-mi-chuong-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/nga-mi-kiem-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/ngu-doc-chuong-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/ngu-doc-dao-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thien-nhan-chuong-nu-facing-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thien-nhan-kich-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thien-vuong-chuy-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thien-vuong-dao-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thien-vuong-kich-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thieu-lam-bong-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thieu-lam-dao-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thieu-lam-quyen-nam-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thuy-yen-chuong-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/thuy-yen-song-dao-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/vo-dang-kiem-nam-facing-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/characters/skill-effects/vo-dang-kiem-nu-norm.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/cms.js",
+      "status": 200,
+      "type": "text/javascript",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/icon-180.png",
+      "status": 200,
+      "type": "image/png",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/lora-bold.ttf",
+      "status": 200,
+      "type": "font/ttf",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/lora-bold.woff2",
+      "status": 200,
+      "type": "font/woff2",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/manifest.webmanifest",
+      "status": 200,
+      "type": "application/manifest+json",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/mark.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/portal.css",
+      "status": 200,
+      "type": "text/css",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/action-frame-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/button-primary-v3.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-effect-hoa.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-effect-kim.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-effect-moc.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-effect-tho.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-effect-thuy.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-hoa-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-kim-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-moc-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-tho-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/element-thuy-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/header-frame-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/hero-logo-900.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/hero-logo-mobile-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/hero-logo-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/hero-mobile-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/hero-v3.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ink-silk-pattern.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/main-background-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/news-frame-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/news-thumbnail.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/action-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/action-top.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/btn1-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/btn2-bot.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/btn2-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/btn2-top.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/head-bot.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/head-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/head-top.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/news-bot.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/news-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/news-top.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/tabA-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/tabA-top.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ns/tabN-frame.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/phoenix-landscape.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/tab-active-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/tab-inactive-v3.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/tab-v2.svg",
+      "status": 200,
+      "type": "image/svg+xml",
+      "ok": true
+    },
+    {
+      "path": "/portal/public/reference/ui-character-circle-v4.webp",
+      "status": 200,
+      "type": "image/webp",
+      "ok": true
+    }
+  ],
+  "initialFailures": [
+    {
+      "path": "/portal/public/characters/skill-effects/cai-bang-bong-nam-norm.webp",
+      "ok": false,
+      "error": "network-error"
+    },
+    {
+      "path": "/portal/public/reference/element-tho-v3.webp",
+      "ok": false,
+      "error": "network-error"
+    },
+    {
+      "path": "/portal/public/reference/ns/head-bot.webp",
+      "ok": false,
+      "error": "network-error"
+    },
+    {
+      "path": "/portal/public/reference/tab-active-v2.svg",
+      "ok": false,
+      "error": "network-error"
+    }
+  ],
+  "retriedAt": "2026-11-14T16:22:18.951Z"
+}
