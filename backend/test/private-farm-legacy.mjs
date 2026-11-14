@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {makeDB} from './d1shim.mjs';
 import worker from '../src/index.js';
 import {Phong} from '../src/phong/index.js';
+import {PrivateFarmStore} from '../src/private-farm-store.js';
 import {createPrivateSpawn} from '../src/private-spawn.js';
 import SOURCE from '../src/private-farm-source.json';
 import SAT from '../src/sat-thu.json';
@@ -16,7 +17,7 @@ async function harness(){
  const base={...JSON.parse(row.data),lvl:200,exp:0,gold:0,bag:[],equip:{},skills:{},start:{str:1000000,dex:20,vit:20,eng:20},srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()},mau:{hp:100},dmg:{3:5000000,9:12345}},viTri:{z:145,x:100,y:100}};
  const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(uid).first()).data),save=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),uid).run();await save(base);
  const pulse=(zone,tpl,lv,se,kind=0,hit=true)=>({o:0,s:{z:zone,x:100,y:100,c:0},hp:100,mp:100,k:[[zone,tpl,lv,kind,se,100,100]],...(hit?{hit:[[tpl,0,0]]}:{})});
- return{db,env,uid,owner,base,call,read,save,pulse,privateCalls:()=>privateCalls};
+ return{db,env,uid,owner,base,call,read,save,pulse,rooms,privateCalls:()=>privateCalls};
 }
 const h=await harness(),normal=createPrivateSpawn(h.owner,145,0,1,()=>.5);await h.call('nhip',h.pulse(145,normal.tpl,normal.lvl,normal.se));assert.ok((await h.read()).exp>0,'baseline flag-off legacy kill must remain functional');
 await h.save(h.base);h.env.PRIVATE_FARM_V2='1';const entry=await h.call('private-farm',{o:0,viec:'vao'});assert.equal(entry.status,200);assert.equal((await h.read()).srv.privateFarmV2,1,'private API must enroll before issuing a server stream');
@@ -29,9 +30,19 @@ h.env.PRIVATE_FARM_V2='1';for(const z of Object.keys(SOURCE.maps)){const a=creat
 const current=await h.read();await h.call('nv/0',{hero:{...current,srv:{}}},'PUT');assert.equal((await h.read()).srv.privateFarmV2,1,'client save cannot erase enrollment');
 // Town wildlife and nonpool source/quest bosses retain their legacy producer.
 delete h.env.PRIVATE_FARM_V2;const marked=structuredClone(h.base);marked.srv.privateFarmV2=1;await h.save(marked);await h.call('nhip',h.pulse(53,42,4,0,0,false));assert.ok((await h.read()).exp>0,'Ba Lang wildlife is outside private training pools');
-await h.save(marked);await h.call('nhip',h.pulse(19,568,95,2,1,false));assert.ok((await h.read()).exp>0,'nonpool native source boss remains functional');
+await h.save(marked);await h.call('nhip',h.pulse(19,568,95,2,1,false));assert.ok((await h.read()).exp>0,'nonpool native source boss remains functional');const nativeOnce=(await h.read()).exp;
+await h.save(marked);await h.call('nhip',h.pulse(19,568,199,2,3,false));assert.equal((await h.read()).exp,nativeOnce,'native boss role/level must not be overridden by a client SAT retag');
 const [satId,sat]=Object.entries(SAT.boss)[0];assert.ok(!SOURCE.maps[sat.bai].normal.some(([tpl])=>tpl===sat.tpl));await h.save({...marked,satThu:{nv:+satId,xong:0},srv:{...marked.srv,dmg:{[sat.tpl]:5000000}}});await h.call('nhip',h.pulse(sat.bai,sat.tpl,sat.lv,0,3));assert.equal((await h.read()).satThu.xong,1,'server task boss producer remains separate');
 const overlaps=Object.entries(SOURCE.maps).filter(([z,p])=>p.normal.some(([tpl])=>tpl===PROFILES.zones[z].boss));assert.equal(overlaps.length,21,'overlapping native boss producers require a separate authoritative implementation before activation');
+// Completed/wrong-map quest encounters do not become permanent legacy exceptions.
+const taskOnce=(await h.read()).exp;await h.save({...marked,satThu:{nv:+satId,xong:0},srv:{...marked.srv,dmg:{[sat.tpl]:5000000}}});await h.call('nhip',h.pulse(sat.bai,sat.tpl,199,0,3));assert.equal((await h.read()).exp,taskOnce,'task level belongs to its server catalogue');const taskBody=h.pulse(sat.bai,sat.tpl,sat.lv,0,3);await h.call('nhip',taskBody);assert.equal((await h.read()).exp,taskOnce);
+await h.save({...marked,satThu:{nv:+satId,xong:0},srv:{...marked.srv,dmg:{[sat.tpl]:5000000}}});taskBody.k.push([...taskBody.k[0]]);await h.call('nhip',taskBody);assert.equal((await h.read()).exp,taskOnce,'same task boss is accepted only once in a packet');
+await h.save({...marked,satThu:{nv:+satId,xong:0}});await h.call('nhip',h.pulse(145,sat.tpl,sat.lv,0,3));assert.equal((await h.read()).exp,0);assert.equal((await h.read()).satThu.xong,0);
+// Unknown marker versions fail closed; hit-only packets cannot bank old credit.
+const unknown=structuredClone(marked);unknown.srv.privateFarmV2={v:999};await h.save(unknown);await h.call('nhip',{o:0,s:{z:145,x:100,y:100,c:0},hp:100,mp:100,hit:[[3,1,1],[42,1,1]]});assert.equal((await h.read()).srv.dmg['3'],undefined);assert.equal((await h.read()).srv.dmg['42'],undefined);assert.deepEqual((await h.read()).srv.privateFarmV2,{v:999});
+await h.call('nv/1',{hero:{name:'OtherSlot',series:0,sex:'m'}});await h.call('nv/1',{hero:{name:'OtherSlot',series:0,sex:'m',srv:{privateFarmV2:1}}},'PUT');const other=JSON.parse((await h.db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=1').bind(h.uid).first()).data);assert.equal(other.srv?.privateFarmV2,undefined,'client cannot enroll another slot by saving srv');
+for(const [z,p]of overlaps){await h.save(marked);const r=await h.call('nhip',h.pulse(+z,PROFILES.zones[z].boss,PROFILES.zones[z].level,0,1));assert.equal((await h.read()).exp,0);assert.equal(r.j.nhipBo.privateFarm,1);}
+assert.ok(Object.values(SAT.boss).every(b=>!SOURCE.maps[b.bai]?.normal.some(([tpl])=>tpl===b.tpl)));
 // Enrollment write errors cannot issue a DO stream first.
 const failed=await harness();failed.env.PRIVATE_FARM_V2='1';await failed.db.prepare("CREATE TRIGGER enrollment_fail BEFORE UPDATE OF data ON characters WHEN json_extract(NEW.data,'$.srv.privateFarmV2')=1 BEGIN SELECT RAISE(ABORT,'test-enrollment-failed'); END").run();assert.equal((await failed.call('private-farm',{o:0,viec:'vao'})).status,503);assert.equal(failed.privateCalls(),0);assert.equal((await failed.read()).srv.privateFarmV2,undefined);
 // CID replacement between enrollment read/write must never issue a stream for the new hero.
@@ -40,4 +51,8 @@ const race=await harness();race.env.PRIVATE_FARM_V2='1';const prepare=race.db.pr
 const conflict=await harness();conflict.env.PRIVATE_FARM_V2='1';const cp=conflict.db.prepare;let change=true;conflict.db.prepare=sql=>{const st=cp(sql);if(!sql.startsWith('UPDATE characters SET data = json_set'))return st;return{bind:(...args)=>{const bound=st.bind(...args);return{run:async()=>{if(change){change=false;await cp("UPDATE characters SET data=json_set(data,'$.gold',777) WHERE user_id=? AND slot=0").bind(conflict.uid).run();}return bound.run();}};}};};assert.equal((await conflict.call('private-farm',{o:0,viec:'vao'})).status,200);assert.equal(conflict.privateCalls(),1);assert.equal((await conflict.read()).gold,777);assert.equal((await conflict.read()).srv.privateFarmV2,1);
 // An old nhip snapshot must retry after concurrent enrollment, then drop its old kill.
 const snapshot=await harness(),sp=snapshot.db.prepare;let enroll=true;snapshot.db.prepare=sql=>{const st=sp(sql);if(sql!=='SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?')return st;return{bind:(...args)=>{const bound=st.bind(...args);return{first:async()=>{const row=await bound.first();if(enroll){enroll=false;await sp("UPDATE characters SET data=json_set(data,'$.srv.privateFarmV2',1) WHERE user_id=? AND slot=0").bind(snapshot.uid).run();}return row;}};}};};const result=await snapshot.call('nhip',snapshot.pulse(145,normal.tpl,normal.lvl,normal.se));assert.equal(result.status,200);assert.equal((await snapshot.read()).exp,0);assert.equal(result.j.nhipBo.privateFarm,1);
+// One pulse may claim the earned UUID death while rejecting the same legacy kill.
+const dupe=await harness();dupe.env.PRIVATE_FARM_V2='1';const entered=await dupe.call('private-farm',{o:0,viec:'vao'}),room=dupe.rooms.get(`private-farm-v2:${dupe.uid}:0:${dupe.owner.characterId}`),sourceOwner={...dupe.owner,zone:145},farm=new PrivateFarmStore(room.state.storage,sourceOwner,{random:()=>.5,lootSeed:()=>123456});
+const spawned=await farm.command({stream:entered.j.pve.stream,seq:1,spawn:[{i:0,x:100,y:100}]}),victim=spawned.actors[0].spawn;room.state.storage.rows.get('pve:v2:zone:145:actor:0').hp=1;await farm.command({stream:entered.j.pve.stream,seq:2,hits:[{id:victim.id,skill:0}]},{owner:sourceOwner,hero:await dupe.read(),now:Date.now()});const grant=(await farm.read()).deaths[0];await farm.publish(dupe.db);delete dupe.env.PRIVATE_FARM_V2;
+const oldKill=dupe.pulse(145,victim.tpl,victim.lvl,victim.se),paid=await dupe.call('nhip',oldKill);assert.equal(paid.j.nhipBo.privateFarm,1);assert.equal(paid.j.pveKq.kn,grant.kn);assert.equal((await dupe.read()).exp,grant.kn);assert.equal((await dupe.read()).nvDaily.dem,1);await dupe.call('nhip',oldKill);assert.equal((await dupe.read()).exp,grant.kn);assert.equal((await dupe.read()).nvDaily.dem,1);
 console.log('Private legacy isolation:38source pools/all kind retags, sticky enrollment, saved credit purge, protected saves, town/nonpool boss/task preservation, enrollment failure/CID/version/snapshot races checked;21overlap boss producers remain an activation gate');
