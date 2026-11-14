@@ -48,3 +48,7 @@ test('dependency startup failure replaces old green CLI evidence without making 
   try{mkdirSync(folder,{recursive:true});writeFileSync(file,JSON.stringify({ok:true,complete:true}));const child=spawnSync(process.execPath,[fileURLToPath(new URL('../../tools/wiki/check-seo.mjs',import.meta.url)),'production'],{cwd:root,encoding:'utf8'});assert.notEqual(child.status,0);const result=JSON.parse(readFileSync(file,'utf8'));assert.equal(result.ok,false);assert.equal(result.complete,false);assert.ok(result.issues.some(i=>i.kind==='runner-failed'));}
   finally{const checked=realpathSync(root);if(dirname(checked)!==realpathSync(tmpdir())||!basename(checked).startsWith('portal-seo-'))throw Error('Unsafe test cleanup');rmSync(checked,{recursive:true,force:true});}
 });
+test('an image heading with meaningful alt remains a valid accessible H1',async()=>{
+  const f=fixture({'/':html('Home','/').replace('<h1>Home</h1>','<h1><img alt="Home" src="https://outside.invalid/title.png"></h1>')});
+  assert.equal((await crawlPortal({origin,parse,fetcher:f.fetcher})).ok,true);
+});
