@@ -8,6 +8,7 @@ import {issueDrinkStream} from '../src/drink-stream.js';
 import {grantNpcLuck} from '../src/npc-luck.js';
 import {tinhChiso} from '../src/chiso.js';
 import PLD from '../src/phong-lang-do.json';
+import PH from '../src/phong-hoa.json';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'reviveapi','fixture','fixture')");
 let cid,stream,failures=0;
@@ -15,6 +16,7 @@ const row=()=>DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=1
 const read=()=>JSON.parse(row().data);
 const write=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
 function reset(z=53){
+  DB.raw.exec('DELETE FROM phong_hoa');
   DB.raw.exec('DELETE FROM characters');const hero={name:'ReviveAPI',lvl:90,exp:1234,gold:5678,bag:[],equip:{},viTri:{z,x:7548,y:3966},srv:{vt:{z,x:7548,y:3966,t:Date.now(),credit:0},mau:{hp:0,mp:0,t:Date.now()},chet:{id:crypto.randomUUID(),luc:Date.now()}}};
   grantNpcLuck(hero);DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero));cid=row().id;stream=issueDrinkStream(hero,cid).stream;write(hero);
 }
@@ -51,5 +53,16 @@ await check('forced duplicate CAS retries to one revive receipt',async()=>{
 });
 await check('each ferry corpse returns to its server pier and clears trip in same write',async()=>{
   for(let ben=0;ben<3;ben++){reset(337+ben);const hero=read();hero.pld={id:crypto.randomUUID(),ben,bd:Date.now()};write(hero);const body=await prepare({z:undefined}),result=await call(body);assert.equal(result.status,200);const saved=row();assert.equal(read().viTri.z,PLD.nam);assert.equal(read().pld,undefined);assert.equal(read().gold,5678);assert.deepEqual(result.di.at,[read().viTri.x,read().viTri.y]);assert.equal((await call(body)).status,200);assert.deepEqual(row(),saved);}
+});
+await check('PH same-zone revive requires current paid active membership',async()=>{
+  reset(PH.bai);let body=await prepare({z:undefined}),before=row();assert.equal((await call(body)).status,403);assert.deepEqual(row(),before);
+  const day=new Date().toISOString().slice(0,10),hero=read();hero.ph={ngay:day,vao:Date.now()};write(hero);DB.raw.prepare('INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi,ket) VALUES(1,0,?,?,?,0)').run(day,PH.cap,PH.phi);
+  body=await prepare({z:undefined});const result=await call(body);assert.equal(result.status,200);assert.equal(read().viTri.z,PH.bai);assert.equal(read().srv.travelEpoch,1);assert.equal(read().gold,hero.gold);const saved=row();assert.equal((await call(body)).status,200);assert.deepEqual(row(),saved);
+  const corpse=read();corpse.srv.mau.hp=0;corpse.srv.chet={id:crypto.randomUUID(),luc:Date.now()};write(corpse);DB.raw.exec('UPDATE phong_hoa SET ket=1');body=await prepare({z:undefined});before=row();assert.equal((await call(body)).status,403);assert.deepEqual(row(),before);
+});
+await check('PH membership ending between read and write cannot grant revive',async()=>{
+  reset(PH.bai);const day=new Date().toISOString().slice(0,10),hero=read();hero.ph={ngay:day,vao:Date.now()};write(hero);DB.raw.prepare('INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi,ket) VALUES(1,0,?,?,?,0)').run(day,PH.cap,PH.phi);const body=await prepare({z:undefined}),before=row(),batch=DB.batch;let injected=false;
+  DB.batch=async commands=>{if(!injected){injected=true;DB.raw.exec('UPDATE phong_hoa SET ket=1');}return batch(commands);};
+  try{assert.equal((await call(body)).status,403);assert.equal(injected,true,'test must interrupt a revive transaction');assert.deepEqual(row(),before);}finally{DB.batch=batch;}
 });
 if(failures)process.exitCode=1;

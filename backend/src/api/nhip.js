@@ -5,6 +5,7 @@ import {serverRoute} from '../server-geometry.js';
 import {movementTerrain} from '../movement-terrain.js';
 import {savedMovementPosition,previousMovementAnchor} from '../movement-anchor.js';
 import { dropLuck, npcStateView } from "../npc-luck.js";
+import {knownDead} from '../revive-state.js';
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import {committedPresence} from '../committed-presence.js';
@@ -144,15 +145,13 @@ export async function nhip(c) {
           if (body.hp != null || body.mp != null) {
             const hpK = Math.round(pct(body.hp) / 100 * hpMax), mpK = Math.round(pct(body.mp) / 100 * mpMax);
             const now = Date.now(), truoc = srv.mau;
-            if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
-            else if ((srv.chet || Number(truoc.hp) <= 0) && hpK > 0) {
-              // ---- HỒI SINH (11/11/2026, sửa lỗi "chết rồi về thành bị đen màn hình"): client đã đưa
-              // nhân vật về thành và đặt lại máu > 0 -> máy chủ NHẬN NGAY, bỏ trạng thái chết, không kẹp
-              // trần hồi máu và không ép hp = 0 nữa (trước đây ép 0 nên client kẹt ở trạng thái chết).
-              if (srv.chet) delete srv.chet;
-              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
+            if (knownDead(hero)) {
+              // Only the authorized revive transaction can clear death and
+              // revive-expiring states. This also covers legacy missing clocks.
+              srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-            } else {
+            } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
+            else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
               const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt));
               const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
@@ -165,14 +164,15 @@ export async function nhip(c) {
               }
               if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
               srv.mau = { hp: Math.round(hpM), mp: Math.round(Math.min(mpMax, mpM)), t: now };
-              // ---- CHẾT: máu về 0 -> phạt EXP MỘT LẦN (không giam hồi sinh; hồi sinh do client + nhịp sau)
-              if (hpM <= 0 && !srv.chet) {
-                srv.chet = { luc: now };
-                const mat = Math.round(need(lvl) * GH.chet.matExp);
-                exp = Math.max(0, exp - mat);
-                phat = { exp: mat };
-                canhBao(env, nd.ten, "chet", `máu 0 — phạt ${mat} EXP`);
-              }
+            }
+            // Mint one server death identity and apply the penalty once,
+            // including the first health observation when no clock exists.
+            if (srv.mau.hp <= 0 && !srv.chet) {
+              srv.chet = { id: crypto.randomUUID(), luc: now };
+              const mat = Math.round(need(lvl) * GH.chet.matExp);
+              exp = Math.max(0, exp - mat);
+              phat = { exp: mat };
+              canhBao(env, nd.ten, "chet", `máu 0 — phạt ${mat} EXP`);
             }
           }
         }

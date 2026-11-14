@@ -12,6 +12,9 @@ export function grantNpcLuck(hero) {
   hero.npcStates = { ...(hero.npcStates || {}), [NPC_LUCK.id]: { level: NPC_LUCK.level,
     value: NPC_LUCK.value, untilOnline: (Number(hero.srv?.totalOnlineSeconds) || 0) + NPC_LUCK.seconds } };
 }
+export function clearNpcLuck(hero) {
+  if (hero.npcStates) delete hero.npcStates[NPC_LUCK.id];
+}
 export const npcStateView = (hero) => ({ npcStates: hero.npcStates || {}, npcOnlineSeconds: Number(hero.srv?.totalOnlineSeconds) || 0 });
 export function dropLuck(hero, advance = 0) {
   let luck = npcLuck(hero, advance);

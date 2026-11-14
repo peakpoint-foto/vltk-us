@@ -16,3 +16,11 @@ assert.equal(saved.srv.mau.hp,0,'a positive HP report cannot revive a server-mar
 assert.deepEqual(saved.srv.chet,hero.srv.chet);assert.ok(saved.npcStates[441],'only an authorized revive clears revive-expiring states');
 assert.equal(saved.exp,hero.exp);assert.equal(saved.gold,hero.gold);assert.equal(reply.nhipBo.hp.hp,0);
 console.log('PASS raw positive HP and invented revive flags cannot revive, heal or clear revive-only states');
+const call=async(hp=100)=>{const r=await chayCoThu({env,nd:{id:1,ten:'reviveproof'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,s:{z:53,x:7548,y:3966},hp,mp:100})})},nhip);assert.equal(r.status,200);return r.json();};
+const write=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
+for(const mau of [undefined,{hp:0,mp:0},{hp:0,mp:0,t:0}]){
+  const legacy=structuredClone(hero);if(mau)legacy.srv.mau=mau;else delete legacy.srv.mau;write(legacy);await call();assert.equal(read().srv.mau.hp,0);assert.deepEqual(read().srv.chet,hero.srv.chet);assert.ok(read().npcStates[441]);
+}
+console.log('PASS death marker cannot bypass health guard through absent or zero clock');
+const initial=structuredClone(hero);delete initial.srv.chet;delete initial.srv.mau;write(initial);await call(0);const first=read();assert.match(first.srv.chet.id,/^[0-9a-f-]{36}$/);assert.equal(first.srv.mau.hp,0);assert.ok(first.exp<initial.exp);await call();assert.equal(read().exp,first.exp);assert.deepEqual(read().srv.chet,first.srv.chet);assert.equal(read().srv.mau.hp,0);
+console.log('PASS first observed death mints identity and applies penalty once despite positive retry');

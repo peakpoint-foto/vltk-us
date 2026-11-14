@@ -47,6 +47,8 @@ export const GH = {
   // MÁU / NỘI LỰC (11/11/2026): máy chủ giữ mốc (hero.srv.mau) và chặn hồi máu ảo.
   // hoiToiDa = % máu tối đa hồi được mỗi giây; matToiDa = % máu tối đa mất mỗi giây (client báo tụt nhanh hơn -> kẹp).
   hp: { hoiToiDa: 0.02, matToiDa: 0.35 },
+  // Existing Web REVIVE_HP=0.1 policy; not an inferred PC engine percentage.
+  hoiSinh: { hp: 0.1, mp: 0.1 },
   // QUÁI CHUNG (11/11/2026) — backend/src/phong/quai-chung.js. Máu = máu quái mẫu (mobstats) × heSoMau
   // (quái đánh chung phải dai hơn quái thường); toiDa = số con tối đa một bãi.
   qc: { heSoMau: 10, toiDa: 60, cap: 8,
