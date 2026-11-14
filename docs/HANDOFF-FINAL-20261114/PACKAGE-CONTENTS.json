@@ -20,6 +20,11 @@
     "sha256": "75af401f223739f6e5253ab57313e5c31d9cd5ccd210d1dbf63d7588b2fd22d3"
   },
   {
+    "path": "05-DIEM-DUNG-VA-WIP.md",
+    "bytes": 3654,
+    "sha256": "d70e37531f2b3c96d9a24a9115a5a515187e852f60b9642d8bcfe2103654b030"
+  },
+  {
     "path": "evidence/BUDGET-CHECKPOINT-INVENTORY.json",
     "bytes": 4309,
     "sha256": "111c9dd14b5919e7530e16ae32a25b10f14117ae8e56e55943d94d62963d31e7"
@@ -126,8 +131,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 5038,
-    "sha256": "706e41c3bda831f3220057836c0b34eb4b74cb086317c7eaf24d1d30f72d4b06"
+    "bytes": 5270,
+    "sha256": "bb46b08651e49fca49f5e94ed108d1b2889b81ada9923e3aba3d6c795334d2ab"
   },
   {
     "path": "RELEASE-MANIFEST.json",
@@ -145,6 +150,11 @@
     "sha256": "18cadc83e023eb230ceb211c9d5d9c92e37a56f2cad05c5909c1bfbdbd507c21"
   },
   {
+    "path": "source-handoffs/economy-WIP-B31.md",
+    "bytes": 4767,
+    "sha256": "4309dbad564a978e2138fad57fbf141d6c91f4a9bb2feb9607175748ac628690"
+  },
+  {
     "path": "source-handoffs/map-FINAL-HANDOFF.md",
     "bytes": 13156,
     "sha256": "ec7b39b1877853c471fa3369ee5e06c6c8776123363e8f3b23f4f002c3e2595d"
@@ -158,5 +168,10 @@
     "path": "source-handoffs/realms-FINAL-HANDOFF.md",
     "bytes": 7347,
     "sha256": "c75e64bb88aa274c343c7fa487212c81d3ffea01af9837c5287da0e741eda377"
+  },
+  {
+    "path": "source-handoffs/realms-WIP-weekly-v3.md",
+    "bytes": 3515,
+    "sha256": "19d1589e9aad1e0f6e28fea86c9c868efba9519121fed054a511f6b1522b501f"
   }
 ]

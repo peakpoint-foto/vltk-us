@@ -46,3 +46,6 @@ Khi tiếp tục: chọn một mục trong tài liệu02, đọc bàn giao liên
 
 
 Tài liệu release/cloud của session final đã commit tại c5010fc3abd867aa7ccc526b05101c99daefaaf8 trên nhánh hotfix; sau source80d4680 chỉ có thay đổi docs/evidence. Bản sao báo cáo được cập nhật từ commit này. `operations/rollback-closed.toml` là cấu hình đóng QA đã chuẩn bị, chưa triển khai và còn đường dẫn local: đọc runbook/kiểm đường dẫn trước khi dùng, không chạy nguyên trên cloud.
+
+
+[Điểm tạm dừng và WIP phát sinh sau checkpoint](05-DIEM-DUNG-VA-WIP.md): đọc trước khi tiếp tục để không nhầm RED/fixture mới với code đã nghiệm thu.
