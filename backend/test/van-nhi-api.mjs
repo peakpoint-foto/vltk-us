@@ -57,3 +57,38 @@ for(const stage of [10,20,40]){
 await save({...fresh,viTri:{z:100},taskPc:{1003:20}});
 assert.equal((await call('/api/van-nhi',{o:0,npc:'thai-cong-cong'})).status,409);
 console.log('OK TháiCôngCông nguồn/stage10,20->30/40->50/callback/replay/khônginventitem');
+
+// Web story ending authorized by the user: finish the active letter chain here.
+for(const npc of ['van-nhi','thai-cong-cong'])for(const stage of [30,40,50]){
+ const h={...structuredClone(fresh),viTri:{z:npc==='van-nhi'?100:176},taskPc:{1003:stage},bag:[]};
+ await save(h);
+ const open=await call('/api/van-nhi',{o:0,npc});
+ assert.equal(open.status,200);
+ assert.equal((await read()).taskPc.webXiepaiDone,undefined,'opening never completes the story');
+ if(npc==='thai-cong-cong'&&stage===40){
+  assert.equal(open.data.action,'tiepTuc','keep the existing source callback at 40');
+  continue;
+ }
+ assert.equal(open.data.action,'ketThuc','offer the shortened ending instead of another quest');
+ const results=await Promise.all([call('/api/van-nhi',{o:0,npc,viec:'ketThuc',buoc:stage}),call('/api/van-nhi',{o:0,npc,viec:'ketThuc',buoc:stage})]);
+ assert.equal(results.filter(r=>r.status===200).length,1);
+ const done=await read();
+ assert.equal(done.taskPc.webXiepaiDone,1);
+ assert.equal(done.taskPc[1003],stage,'do not impersonate native later quest stages');
+ assert.equal(done.exp,h.exp);assert.equal(done.gold,h.gold);assert.deepEqual(done.bag,h.bag);
+ for(const nextNpc of ['van-nhi','thai-cong-cong']){
+  await save({...done,viTri:{z:nextNpc==='van-nhi'?100:176}});
+  const closed=await call('/api/van-nhi',{o:0,npc:nextNpc});
+  assert.equal(closed.data.action,null);
+  assert.match(closed.data.lines.join(' '),/thu xếp xong/);
+  assert.equal((await call('/api/van-nhi',{o:0,npc:nextNpc,viec:'ketThuc',buoc:stage})).status,409);
+ }
+}
+for(const stage of [0,10,20,100]){
+ await save({...fresh,viTri:{z:176},taskPc:{1003:stage}});
+ assert.equal((await call('/api/van-nhi',{o:0,npc:'thai-cong-cong',viec:'ketThuc',buoc:stage})).status,409);
+ assert.equal((await read()).taskPc.webXiepaiDone,undefined);
+}
+await save({...fresh,viTri:{z:176},srv:{vt:{z:90}},taskPc:{1003:30}});
+assert.equal((await call('/api/van-nhi',{o:0,npc:'thai-cong-cong',viec:'ketThuc',buoc:30})).status,409);
+console.log('OK kết thúc sớm tuyến Vân Nhi/Thái: mở không ghi, callback/CAS/replay, không đổi stage nguồn/EXP/đồ, không mở tuyến sau');
