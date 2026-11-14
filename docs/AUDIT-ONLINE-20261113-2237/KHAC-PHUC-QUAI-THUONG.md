@@ -93,3 +93,5 @@ Phase gom ghi nhân vật local: HANDOFF-GOM-GHI-NHAN-VAT.md. Đã giữ CAS t�
 Đã tiếp tục profile 100 và giảm ghi dọn đồ đất: KHAC-PHUC-TAN-SUAT-DON-DO-DAT.md. Đồ hết hạn chưa xóa vẫn không hiện/nhặt được, kiểm transaction và native runtime đạt. Số DELETE giảm từ mỗi nhịp xuống 39 lần/3.700 nhịp trong lượt đo, nhưng tải 100 vẫn không đạt. Các gate giữ mở, staging do luồng khác phụ trách.
 
 Đã giảm xác thực HTTP còn một SELECT đọc cùng snapshot phiên và khóa: KHAC-PHUC-DOC-PHIEN-VA-KHOA.md. Không cache quyền; kiểm thu hồi/khóa và runtime đạt. Profile 100 vẫn failed (38 vòng); các gate giữ mở.
+
+F12 tại KHAC-PHUC-CHI-SO-COMBAT-CU.md: socket làm mới chỉ số/chiêu/phái/cấp từ hàng nhân vật đã kiểm ở mỗi tin, không giữ quyền lúc join sau khi dữ liệu server thay đổi. Đã sửa race idle read cũ ghi đè combat mới; unit và native runtime đạt. Đây chưa phải mô hình đầy đủ quyền chiêu/vị trí/tầm đánh hoặc transaction D1/DO; các gate tiếp tục mở, chưa deploy.

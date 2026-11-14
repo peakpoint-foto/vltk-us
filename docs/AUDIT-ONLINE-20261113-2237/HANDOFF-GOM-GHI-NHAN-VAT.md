@@ -52,6 +52,8 @@ Report profile `presence-load-4e34e5f2-1ed8-477e-8fcc-c0e97a22575b.json` có 30 
 
 Checkpoint soak quan sát lúc 11:38 giờ Việt Nam: elapsed 4.140.041 ms, 4.141 pulse và 3 lease còn hạn. Phiên 54341 vẫn chạy; chưa hoàn tất bài 3 giờ. Report đích nằm ở `C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/docs/AUDIT-ONLINE-20261113-2237/lease-soak-10800000.json`. Không khởi động lại bài chỉ vì chờ quan sát hết hạn.
 
+Các phase tiếp nối đã commit/kiểm local: đọc xác thực phiên/khóa cùng snapshot (KHAC-PHUC-DOC-PHIEN-VA-KHOA.md), rồi F12 làm mới quyền combat của socket và chặn idle read ghi đè (KHAC-PHUC-CHI-SO-COMBAT-CU.md). Luồng staging cần lấy đủ source cuối và chạy lại edge; chưa có bằng chứng deploy cho các phase này.
+
 ## Hoàn tác và phối hợp source
 
 Helper không đổi schema hoặc định dạng dữ liệu. Nếu cần bỏ gom, quay về đường UPDATE + chanNT + chayNT trước phase tại room-rewards.js, giữ CAS và transaction receipt. Kiểm lại unit/runtime trước triển khai. Không hoàn tác cả nhánh vì có nhiều phase audit khác và thay đổi của chat khác.

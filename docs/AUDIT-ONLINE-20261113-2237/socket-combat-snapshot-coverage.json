@@ -1,0 +1,108 @@
+{
+  "file": "backend/src/phong/index.js",
+  "sourceSha256": "fb57953a567ebf5fccab51c2cc93fb4ddc3e7ec6075bae9d2085f80a85b06d0c",
+  "scope": "V8 block ranges inside dungBaiWS only",
+  "totalRanges": 19,
+  "executedRanges": 19,
+  "coverage": {
+    "functionName": "dungBaiWS",
+    "ranges": [
+      {
+        "startOffset": 14762,
+        "endOffset": 15823,
+        "count": 16
+      },
+      {
+        "startOffset": 14959,
+        "endOffset": 14980,
+        "count": 15
+      },
+      {
+        "startOffset": 14980,
+        "endOffset": 15002,
+        "count": 13
+      },
+      {
+        "startOffset": 15003,
+        "endOffset": 15009,
+        "count": 2
+      },
+      {
+        "startOffset": 15033,
+        "endOffset": 15038,
+        "count": 13
+      },
+      {
+        "startOffset": 15039,
+        "endOffset": 15091,
+        "count": 11
+      },
+      {
+        "startOffset": 15100,
+        "endOffset": 15136,
+        "count": 10
+      },
+      {
+        "startOffset": 15117,
+        "endOffset": 15122,
+        "count": 1
+      },
+      {
+        "startOffset": 15137,
+        "endOffset": 15168,
+        "count": 8
+      },
+      {
+        "startOffset": 15169,
+        "endOffset": 15199,
+        "count": 7
+      },
+      {
+        "startOffset": 15201,
+        "endOffset": 15214,
+        "count": 8
+      },
+      {
+        "startOffset": 15214,
+        "endOffset": 15393,
+        "count": 6
+      },
+      {
+        "startOffset": 15393,
+        "endOffset": 15405,
+        "count": 1
+      },
+      {
+        "startOffset": 15405,
+        "endOffset": 15659,
+        "count": 5
+      },
+      {
+        "startOffset": 15659,
+        "endOffset": 15664,
+        "count": 1
+      },
+      {
+        "startOffset": 15697,
+        "endOffset": 15712,
+        "count": 4
+      },
+      {
+        "startOffset": 15713,
+        "endOffset": 15719,
+        "count": 1
+      },
+      {
+        "startOffset": 15764,
+        "endOffset": 15768,
+        "count": 1
+      },
+      {
+        "startOffset": 15796,
+        "endOffset": 15819,
+        "count": 2
+      }
+    ],
+    "isBlockCoverage": true
+  }
+}

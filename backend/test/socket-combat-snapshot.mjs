@@ -42,7 +42,7 @@ try{
   });
   await test('invalid identity and malformed data never replace socket combat rights',async()=>{
     const before={chiso:structuredClone(sock.chiso),skills:structuredClone(sock.skills),fac:sock.fac,lvl:sock.lvl};
-    for(const updated of [{...original,name:'OtherHero'},{...original,viTri:{z:37}},{...original,skills:{99:99},lvl:999}]){
+    for(const updated of [{...original,name:'OtherHero'},{...original,name:null},{...original,viTri:{z:37}},{...original,skills:{99:99},lvl:999}]){
       save(updated);
       if(updated.lvl===999)sock.characterId++;
       assert.equal(await room.dungBaiWS(sock),false);
@@ -52,6 +52,7 @@ try{
     assert.equal(await room.dungBaiWS(sock),false);
     assert.deepEqual(sock.chiso,before.chiso);
     save(original);sock.characterId=db.raw.prepare('SELECT id FROM characters WHERE user_id=1').get().id;
+    sock.roomZone=37;assert.equal(await room.dungBaiWS(sock),false);sock.roomZone=319;
     sock.uid=999;assert.equal(await room.dungBaiWS(sock),false);sock.uid=1;
     sock.o=2;assert.equal(await room.dungBaiWS(sock),false);sock.o=0;
     assert.deepEqual(sock.chiso,before.chiso);

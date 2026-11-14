@@ -208,7 +208,7 @@ export class Phong {
         checking = true;
         try {
           if (!(await phienWsHopLe(request, this.env, sock.uid, sock.wsId, true))) close(4001, 'het-phien');
-          else if (sock.ten && !(await this.dungBaiWS(sock))) close(1008, 'da roi bai');
+          else if (sock.ten && !(await this.dungBaiWS(sock, false))) close(1008, 'da roi bai');
         }
         finally { checking = false; }
       }, 30000);
@@ -246,11 +246,23 @@ export class Phong {
     if (sock.zone === 380) await this.vaoPhongTK(sock);
     return !sock.closed;
   }
-  async dungBaiWS(sock) {
+  async dungBaiWS(sock, refreshCombat = true) {
     try {
       const row = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
       const h = row ? JSON.parse(row.data) : null;
-      return !sock.closed && !!h && (!sock.characterId||sock.characterId===row.id) && String(h.name || '') === sock.ten && zoneNhanVat(h) === sock.zone && sock.zone === sock.roomZone;
+      if (sock.closed || !h || (sock.characterId && sock.characterId !== row.id)
+        || String(h.name || '') !== sock.ten || zoneNhanVat(h) !== sock.zone || sock.zone !== sock.roomZone) return false;
+      // Idle checks run outside the message queue and must never overwrite a
+      // newer message snapshot with the result of an older delayed read.
+      if (!refreshCombat) return true;
+      // This row already gates every message. Refresh combat authority from that
+      // same snapshot so changing gear or skills cannot retain join-time rights.
+      const chiso = tinhChiso(h);
+      sock.chiso = chiso;
+      sock.skills = h.skills || {};
+      sock.fac = h.fac != null ? Number(h.fac) : null;
+      sock.lvl = Math.max(1, Number(h.lvl) || 1);
+      return true;
     } catch { return false; }
   }
   // ---- Phong Hỏa Liên Thành (bãi 580): client gửi "phVao" mỗi giây khi ở trong bãi

@@ -1,5 +1,6 @@
 // Sát thương PvP/trùm do MÁY CHỦ tính (bước 2 của việc giành quyền tính sát thương).
-// Chỉ số lấy từ `sock.chiso` — nạp 1 lần lúc mở WebSocket (phong/index.js) bằng `tinhChiso(hero)`,
+// Chỉ số lấy từ `sock.chiso` — nạp khi vào phòng và làm mới trước tin combat
+// từ hàng nhân vật đã kiểm định danh/bãi (phong/index.js) bằng `tinhChiso(hero)`,
 // KHÔNG lấy từ số client gửi. Hệ số nằm ở GH.pvp để chỉnh một chỗ.
 import { GH, canhBao } from "./gioihan.js";
 
