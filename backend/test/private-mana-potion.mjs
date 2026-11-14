@@ -18,5 +18,6 @@ try{
  const cap=make();cap.h.srv.mau.mp=cap.h.srv.privateMana.max-1;cap.drink(1);now+=9500;settlePrivateMana(cap.h,10);assert.equal(cap.h.srv.mau.mp,cap.h.srv.privateMana.max);assert.equal(cap.h.srv.privateManaPotion,undefined,'capped ticks still expire');
  const pending=make();pending.drink(1);const shot=privateManaSnapshot(pending.h,10);assert.deepEqual(shot.potion,{value:5,left:19,delayMs:500});
  for(const value of [null,0,{v:1,cid:11,value:5,left:19,next:now+500},{v:1,cid:10,value:-1,left:19,next:now+500},{v:1,cid:10,value:5,left:0,next:now+500}]){const bad=make();bad.h.srv.privateManaPotion=value;assert.throws(()=>settlePrivateMana(bad.h,10),/private-mana-potion/);}
+ const orphan=make();orphan.drink(1);delete orphan.h.srv.privateMana;assert.throws(()=>consumeDrinks(orphan.h,[],undefined,10),/private-mana-missing/,'orphan potion marker cannot bypass managed validation');
  console.log('Managed mana potion: immediate first tick,500ms boundaries,replay,rollback,catchup,replacement,death,max and strict CID schedule passed');
 }finally{Date.now=original;}
