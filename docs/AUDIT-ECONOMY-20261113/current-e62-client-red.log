@@ -91,14 +91,107 @@ FAIL old invitation answer cannot dispatch after slot changes AssertionError [ER
     at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:590
     at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
     at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:9:44
-evalmachine.<anonymous>:9
-  // gửi danh sách món mình đặt; máy chủ không nhận (món đã bán / đã khóa…) -> lấy lại theo máy chủ};globalThis.TradeWindow=TradeWindow;
-                                                                                                                                        
+FAIL stale trade frame cannot dispatch after hero changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 
-SyntaxError: Unexpected end of input
-    at new Script (node:vm:117:7)
-    at createScript (node:vm:269:10)
-    at Object.runInContext (node:vm:300:10)
-    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:10:146
+1 !== 0
 
-Node.js v25.9.0
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:191
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:3
+FAIL queued trade action cannot dispatch after hero changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:239
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:3
+FAIL late trade action cannot repaint after hero changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:238
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:3
+FAIL old close callback cannot cancel for another hero AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:227
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:3
+FAIL stale trade frame cannot dispatch after world changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:191
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:3
+FAIL queued trade action cannot dispatch after world changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:239
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:3
+FAIL late trade action cannot repaint after world changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:238
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:3
+FAIL old close callback cannot cancel for another world AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:227
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:3
+FAIL stale trade frame cannot dispatch after slot changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:191
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:13:3
+FAIL queued trade action cannot dispatch after slot changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:239
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:14:3
+FAIL late trade action cannot repaint after slot changes AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   gd: {
++     id: 7
++   }
++ }
+- null
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:238
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:15:3
+FAIL old close callback cannot cancel for another slot AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:227
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:7:34)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/trade-client-owner.mjs:16:3
+PASS current trade action preserves viewed revision and clears busy state
+1 trade client owner checks passed; 21 failed
