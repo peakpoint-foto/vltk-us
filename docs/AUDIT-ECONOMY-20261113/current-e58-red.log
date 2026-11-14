@@ -1,0 +1,47 @@
+FAIL online rejects replacement CID with same version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+FAIL online rejects replacement CID with different version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+FAIL login rejects replacement CID with same version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+FAIL login rejects replacement CID with different version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+FAIL paid reset rejects replacement CID with same version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+FAIL paid reset rejects replacement CID with different version AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 409
+
+    at file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:28:12
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:16:231)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/login-online-owner.mjs:23:35
+PASS same CID conflict preserves concurrent assets and grants online EXP once
+PASS concurrent daily claims credit only once
+PASS marker storage failure rolls back login currency
+PASS paid reset debits once and keeps todays claim marker
+4 reward owner checks passed; 6 failed
