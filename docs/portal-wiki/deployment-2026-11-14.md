@@ -29,4 +29,4 @@
 - Trước rollback về Worker cũ phải dừng thao tác biên tập và chặn endpoint ghi nội dung, rồi đối chiếu public projection/head. Không cho mã CMS cũ ghi sau khi đã có revision mới. Giữ schema bổ sung/lịch sử, không drop bảng để rollback. Chưa tuyên bố diễn tập rollback Worker remote đã hoàn tất.
 - Quy ước người dùng: mỗi phase hoàn thành đều commit, nghiệm thu staging, deploy production và kiểm tra lại origin thật trước chuyển phase.
 
-- Asset/MIME production cuối cùng đạt72/72. Bốn HEAD bị lỗi kết nối trong lượt đầu đã được kiểm lại: đều200 và đúng MIME. Evidence giữ cả lỗi ban đầu và kết quả kiểm lại tại vidence/release-assets-production.json.
+- Asset/MIME production cuối cùng đạt72/72. Bốn HEAD bị lỗi kết nối trong lượt đầu đã được kiểm lại: đều200 và đúng MIME. Evidence giữ cả lỗi ban đầu và kết quả kiểm lại tại evidence/release-assets-production.json.
