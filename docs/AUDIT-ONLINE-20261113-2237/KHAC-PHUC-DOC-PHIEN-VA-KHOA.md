@@ -22,7 +22,7 @@ Chạy từ WEB VERSION: `node --import ./backend/test/register.mjs backend/test
 
 ## Đo tải và bàn giao
 
-Profile 100 trên snapshot này đang chạy riêng sau khi ws-runtime kết thúc, dùng PROFILE_LOAD=100. Báo cáo chính thức chỉ ghi sau dispose. Giảm một SELECT không được dùng để tự kết luận đạt 100 người hoặc giảm độ trễ.
+Profile 100 chạy riêng sau khi ws-runtime kết thúc, dùng PROFILE_LOAD=100: report `presence-load-e25c38b0-18fe-4598-b725-a162c53c2992.json`, bundle SHA256 ghi trong report. Kết thúc failed/exit 1 và đã dispose: 38 vòng/60,336 giây, nhịp p95 1.727,81 ms, WS p95 165,67 ms. Có 3.800 SELECT xác thực kết hợp cho 3.800 nhịp; không còn câu SELECT den FROM khoa_tk trong đường xác thực HTTP, ngoài truy vấn biKhoa riêng đã có. Trước phase có hai SELECT xác thực mỗi nhịp. Giảm một SELECT đã được chứng minh; chưa chứng minh đạt 100 người hoặc cải thiện throughput.
 
 Nhánh audit/sn-mcv-combat-budget. Chưa deploy phase này, luồng kia phụ trách staging theo lựa chọn của người dùng. Cần hợp nhất source, giữ reader/writer QC tương thích và kiểm đúng version trên staging; xem BAN-GIAO-XUNG-DOT-STAGING.md. Soak lease 3 giờ vẫn là bài riêng trên bundle cũ; không dùng để xác nhận helper này.
 

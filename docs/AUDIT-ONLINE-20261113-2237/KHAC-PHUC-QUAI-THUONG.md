@@ -91,3 +91,5 @@ F11 tại KHAC-PHUC-XOA-QUAI-CO-CONG-HIEN.md: chủ bãi không còn dùng qcBo 
 Phase gom ghi nhân vật local: HANDOFF-GOM-GHI-NHAN-VAT.md. Đã giữ CAS từng job, transaction receipt/kho và kiểm hủy request/lỗi SQL; tải 30/60 đạt số vòng, 100 chưa đạt. Luồng khác giữ quyền staging theo lựa chọn người dùng. Chưa deploy helper này; goal và các gate tải/combat/vận hành cuối vẫn mở.
 
 Đã tiếp tục profile 100 và giảm ghi dọn đồ đất: KHAC-PHUC-TAN-SUAT-DON-DO-DAT.md. Đồ hết hạn chưa xóa vẫn không hiện/nhặt được, kiểm transaction và native runtime đạt. Số DELETE giảm từ mỗi nhịp xuống 39 lần/3.700 nhịp trong lượt đo, nhưng tải 100 vẫn không đạt. Các gate giữ mở, staging do luồng khác phụ trách.
+
+Đã giảm xác thực HTTP còn một SELECT đọc cùng snapshot phiên và khóa: KHAC-PHUC-DOC-PHIEN-VA-KHOA.md. Không cache quyền; kiểm thu hồi/khóa và runtime đạt. Profile 100 vẫn failed (38 vòng); các gate giữ mở.

@@ -10,3 +10,5 @@ Hiện nguoiDung trong backend/src/util.js đọc users + portal_account_version
 - [ ] Profile 100 cùng harness nếu các kiểm an toàn đạt. Ghi số SELECT/nhịp, đủ hoặc thiếu số vòng và hash. Không đổi tiêu chí đạt. Ghi bàn giao local; luồng kia giữ quyền deploy staging. Goal/các gate khác không được đóng bằng thay đổi này.
 
 Không sửa phần portal kiểm khóa lần nữa, không sửa cách đăng nhập/phát hành cookie, không thay cấu hình schema, và không gom/cache các request xác thực. Các thay đổi NPC trong working tree do chat khác sở hữu.
+
+Đã hoàn tất các bước: RED 8bd8d13, GREEN 67027d1; unit và runtime đạt, ba review thông qua. Profile 100 vẫn failed (38/60 vòng); không đóng gate tải. Bằng chứng và bàn giao ở KHAC-PHUC-DOC-PHIEN-VA-KHOA.md.
