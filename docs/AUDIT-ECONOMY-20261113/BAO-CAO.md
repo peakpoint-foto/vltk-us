@@ -337,3 +337,8 @@ REDa2853fc 3PASS11FAIL reproduced reset/travel replacement-CID writes, orphan/du
 ## E65: Central recognized legacy read/write CID binding
 
 RED54b1570 3PASS4FAIL; GREENb82ff146cdd4d4f503d2a7764857566f8a130fab pins CID alongside numericversion and includes CID in recognized legacyJSONwrites, sharing requestintent across retries and stopping changedCID. Newstrict7/localD1 5,broad15suites223,E63/E64realD1 18:253checksPASS; independentreviewsapproved. PHASE-E65-CENTRAL-CAS-IDENTITY.md/E65-REPORT.png record exact changedsharedhelper hash and finalintegration order. Rawbatches/lenhGhi/unmatchedSQL/unreadfallback remain OUTSIDE thisgate. No stage/edgeclaim; E09stillOPEN.
+
+
+## E66: Gift/check-in/chest CID-bound batches and chest retry outcome
+
+REDce596db15PASS4FAIL on BOTH strictSQLite andactualD1:3same-versionreplacementwrites pluschestretryreroll. GREEN7cf2b763aaf823b6744c162978cfaed720b3c8e9 addsrawCID/ver reader+activityOwner/activityWrite toall3batches; keepsquota/markerguards; memoizesonlychestgold/itemkind andallocatesfreshUIDonretry. Strict19+actualD1 19+related147=185PASS; independentreviewsapproved. PHASE-E66-RAW-REWARD-IDENTITY.md/E66-REPORT.png containexactdependencies/order/rollback. Otherrawwritersstillneed audit; no staging/edgeclaim; E09OPEN.

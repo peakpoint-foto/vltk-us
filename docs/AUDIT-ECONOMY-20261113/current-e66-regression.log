@@ -1,0 +1,167 @@
+
+SUITE legacy-cas-identity
+PASS central legacy writer rejects replacement CID version0
+PASS central legacy writer rejects replacement CID version7
+PASS same CID retry preserves concurrent assets and applies mutation once
+PASS competing legacy requests preserve both legitimate additions
+PASS reread in the same attempt cannot retarget the request to a replacement
+PASS version metadata stays numeric and sequential writes use refreshed version
+PASS request intent map is shared with explicit ownership handlers
+7 central CAS identity checks passed; 0 failed
+SUITE phucduyen-identity
+PASS replacement CID version0 cannot receive old request or lose assets
+PASS replacement CID version7 cannot receive old request or lose assets
+PASS same CID retry preserves concurrent money and items
+PASS concurrent claims consume one time balance once
+PASS write failure preserves time balance points money and items
+PASS read-only menu and shop do not consume or persist time
+6 fuyuan identity checks passed; 0 failed
+SUITE taytuy-atomic
+PASS tayAttr rejects replacement CID version0
+PASS tayAttr rejects replacement CID version7
+PASS vao rejects replacement CID version0
+PASS vao rejects replacement CID version7
+PASS roi2 rejects replacement CID version0
+PASS roi2 rejects replacement CID version7
+PASS character write failure cannot leave a reset counter
+PASS counter write failure rolls back restored points and inventory
+PASS same CID conflict increments count once and preserves concurrent money
+PASS attribute and skill reset preserve total points and full items
+PASS concurrent resets restore allocated points once and count only committed operations
+PASS read-only menus do not alter character or counter
+PASS fresh database can create declared reset-history table before first reset
+PASS ignored counter write cannot publish character changes
+14 reset atomic checks passed; 0 failed
+SUITE login-online-owner
+PASS online rejects replacement CID with same version
+PASS online rejects replacement CID with different version
+PASS login rejects replacement CID with same version
+PASS login rejects replacement CID with different version
+PASS paid reset rejects replacement CID with same version
+PASS paid reset rejects replacement CID with different version
+PASS same CID conflict preserves concurrent assets and grants online EXP once
+PASS concurrent daily claims credit only once
+PASS marker storage failure rolls back login currency
+PASS paid reset debits once and keeps todays claim marker
+PASS same CID retry preserves concurrent gold while granting login currency
+PASS paid reset marker failure rolls back fee and progression
+PASS online storage failure preserves accumulated seconds and EXP
+PASS concurrent online claims cannot spend the same accumulated hour twice
+14 reward owner checks passed; 0 failed
+SUITE npchang
+  ok  chưa đăng nhập -> 401
+  ok  sai bản đồ -> 409 (phải tới đúng thành của NPC)
+  ok  xem bảng hàng: có món bán/mua đúng giá PC (Thảo Dược 100.000)
+  ok  mua 2 Thảo Dược: trừ 200.000 lượng, +2 món
+  ok  thiếu tiền -> 409
+  ok  bán 1 Sát Thủ Giản: +100.000 lượng, -1 món
+  ok  bán nhiều hơn số đang có -> chỉ bán số đang có (2), không báo lỗi
+  ok  bán món không có trong túi -> 409
+  ok  ghép 100 Bầu Rượu: thiếu nguyên liệu -> 409
+  ok  ghép 100 Bầu Rượu: đủ 200 Gạo + 300 Nước + 100 Men -> -nguyên liệu, +100 rượu
+  ok  đổi điểm Tống Kim 500 -> 1 Vân Niên (trừ điểm trong bảng tong_kim)
+  ok  thiếu điểm Tống Kim -> 409
+  ok  đổi 3.000 điểm Phúc Duyên -> 1 Cà rốt tiên
+npchang: 13 ca đạt
+SUITE kho
+  ok  túi: mọi món có ô (x, y) hợp lệ sau thao tác đầu; không chồng nhau
+  ok  dat: kéo-thả trong túi đổi ô; ô bị chiếm → 409; ra ngoài lưới → 409 (không bị hiểu thành vứt đất)
+  ok  cất vào rương → lấy ra; client PUT ruong giả không có tác dụng
+  ok  hai yêu cầu `lay` song song cùng một món: chỉ MỘT bản trong túi (không nhân đôi)
+  ok  rương mở rộng: thiếu Xu / mua đủ giá 50-100-200; cất vào rương phụ chưa mua → 409
+  ok  mật mã rương: chưa đặt không khoá được; mật mã không hợp lệ bị từ chối; khoá chặn lấy đồ/rút tiền/mặc/tháo
+  ok  mở khoá: sai → 409, đúng → mở; sai 5 lần thì khoá thử, đúng cũng bị chặn
+  ok  đổi mật mã cần mật mã cũ; xóa pass: đăng ký → chưa tới ngày → 409; hủy
+  ok  gửi/rút tiền: không rút quá, không gửi quá số mang theo; số âm/0 bị từ chối
+  ok  tách chồng: tách 3 từ 10 thuốc; tách hết; không tách món lẻ; tổng số lượng giữ nguyên
+  ok  mặc đồ giữ dòng xanh `d`; tháo về lại có ô; mặc vào ô sai bị từ chối
+  ok  huỷ vật phẩm: đúng khoá/số lượng → mất; sai số lượng hoặc khoá → 409 (không mất)
+  ok  Tiền trang: đổi Xu theo 5.000.000/Xu, không đủ thì 409, số âm bị từ chối
+  ok  Kỳ Trân Các + phúc duyên: trừ đúng giá bảng; món ngoài bảng / thiếu tiền bị từ chối
+  ok  về thành: bán đồ ít dòng theo bộ lọc, mua thuốc theo bảng PC; xa cửa hàng → 409; bộ lọc ngoài 0–4 bị kẹp
+  ok  catDo: cất đồ đủ dòng vào rương; Thổ Địa Phù trừ 1; luat gửi giá rương
+  ok  sửa đồ: chưa có hao mòn do máy chủ ghi → 409 (client không tự khai được độ bền)
+
+kho: 17 kiểm tra đạt
+SUITE inventory-conservation
+PASS fractional purchase is rejected without fractional money or items
+PASS TK purchase cannot add quantity to an unrelated item with the same local UID
+PASS sorting cannot launder bound or expiring items into another stack
+PASS sorting legacy numeric-string quantities does not multiply items
+PASS split preserves every restriction, expiry and custom charge attribute
+PASS failed item credit rolls back separately stored TK points
+PASS failed TK point debit cannot publish a credited item
+PASS concurrent replay charges once; a fresh intentional exchange charges again
+PASS local UID1427 cannot turn unrelated equipment into a partner-bag command
+PASS native partner-bag command unlocks permanently once and preserves the second command
+PASS unsupported item use fails without silently consuming a valuable item
+PASS KTC purchase preserves existing metadata and receives a separate normal stack
+PASS full bag and full99 stack cannot charge money for an unplaceable purchase
+PASS last free stack unit fits a full bag without creating overflow
+PASS automatic town purchase never charges for a full bag
+PASS sort rejects invalid persisted quantities without deleting other items
+PASS sort conserves legacy oversized stacks for later reconciliation
+PASS craft consumes materials across legal stacks and receives 99 plus 1
+PASS capacity rejection rolls back craft material removal
+PASS conditional TK debit racing another spender rolls back item credit
+PASS concurrent command activation consumes exactly one
+PASS activation persistence failure preserves command and locked bag
+PASS permanent bag remains accessible after legacy expiry and preserves item metadata
+PASS client save cannot forge or erase permanent partner-bag authorization
+PASS item purchase cannot apply stale request to a replacement character
+PASS NPC exchange cannot apply stale request to a replacement character
+26 inventory conservation checks passed; 0 failed
+SUITE market-contract
+PASS market board provides full item, tax total and unambiguous listing and seller identities
+PASS own stall view uses server escrow with distinct display identities and valid grid positions
+PASS seller view contains complete escrow records and tax total
+PASS production ChoTroi purchase sends selected listing id and displayed total to real handler
+PASS production ChoTroi withdrawal sends selected listing id despite reused bag UID
+PASS changed displayed price cannot charge buyer a different total
+PASS owner reprices escrow item without selecting a same UID bag item
+PASS stale reprice and another owner cannot change listing
+PASS reprice persistence failure rolls back character version and escrow price
+PASS reprice cannot mutate replacement CID/version0
+PASS reprice cannot mutate replacement CID/version5
+PASS concurrent price change invalidates previously displayed purchase total
+PASS mutation view carries committed character revision rather than prior revision
+PASS native shaped purchase retains UID and stall key without web listing ID
+PASS native shaped withdrawal retains item UID without web listing ID
+15 market client contract checks passed; 0 failed
+SUITE npc-asset-conservation
+PASS receiver cannot add to a matching stack while another owned item has no cell
+PASS event bulk purchase splits 999 items and charges exact gold
+PASS event bulk purchase cannot buy 100 items into one remaining cell
+PASS event existing stack at 98 cannot hide overflow in a full bag
+PASS event grant never inherits metadata from same-key owned item
+PASS event cooking produces 100 drinks without overstack or ingredient loss
+PASS event cooking full bag rejects without consuming ingredients
+PASS Tin Su purchase cannot overstack or spend points with full bag
+PASS Ban Co crafting cannot append an item outside grid
+PASS Ban Co crafting uses freed material cells and exact quantities
+PASS Huyen Tinh output reserves all stacks before consuming input
+PASS Huyen Tinh 500 successes split output and conserve 1000 inputs
+PASS Huyen Tinh level10 success consumes two and failure consumes one
+PASS level80 reward reserves all distinct rewards before setting claim bit
+PASS level reward splits existing 98-stack and never claims twice
+PASS gold NPC exchanges 120 speakers for two correctly placed stacks
+PASS gold NPC failed point exchange preserves points and stacks
+PASS event cannot overwrite replacement character with matching version
+PASS event cannot overwrite replacement character after CAS retry
+PASS event storage failure cannot persist payment, materials or claim flag
+PASS Tin Su cannot overwrite replacement character with matching version
+PASS Tin Su cannot overwrite replacement character after CAS retry
+PASS Tin Su storage failure cannot persist payment, materials or claim flag
+PASS Huyen Tinh cannot overwrite replacement character with matching version
+PASS Huyen Tinh cannot overwrite replacement character after CAS retry
+PASS Huyen Tinh storage failure cannot persist payment, materials or claim flag
+PASS gold cannot overwrite replacement character with matching version
+PASS gold cannot overwrite replacement character after CAS retry
+PASS gold storage failure cannot persist payment, materials or claim flag
+PASS level reward cannot overwrite replacement character with matching version
+PASS level reward cannot overwrite replacement character after CAS retry
+PASS level reward storage failure cannot persist payment, materials or claim flag
+PASS simultaneous event replay pays once and fresh quote permits another purchase
+PASS simultaneous level rewards grant exactly once with the claim bit
+PASS numeric requests reject fractions, overflow and invalid slot without writes
+35 NPC asset checks passed; 0 failed
