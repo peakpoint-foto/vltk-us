@@ -9,14 +9,16 @@
     "hitQuotasCostsLevelsUnchanged": true
   },
   "review": "No blockers after root/resource/lifecycle/windup/enemy-target review",
-  "resourceCheckpoint": "94ea857",
+  "resourceCheckpoint": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
   "build": {
     "wrangler": "4.162.0",
     "dryRun": true,
     "exit": 0,
-    "uploadKiB": 5067.96,
-    "gzipKiB": 642.79
+    "uploadKiB": 5067.91,
+    "gzipKiB": 642.79,
+    "exactCodeCheckpoint": "58512658f2dd9fb06f17a256d50b46a995292e5a"
   },
   "reviveOwner": "Final adapter only; our resource reply/consumer does not write MP",
-  "deployment": "none; flag absent and controller opt-in"
+  "deployment": "none; flag absent and controller opt-in",
+  "finalCatalogCheck": "source envelope plus server casts/payment rerun after 1ms floating-point ordering normalization"
 }

@@ -2,9 +2,9 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "0a0410a18c310c8dc630c891e049f3a3116611e0",
+  "codeCheckpoint": "58512658f2dd9fb06f17a256d50b46a995292e5a",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
-  "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
+  "state": "Inactive local checkpoint: focused checks/browser verified, full suite not rerun, no candidate/deployment",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
   "priorPrerequisites": [
     {
@@ -148,6 +148,14 @@
     {
       "sha": "0a0410a18c310c8dc630c891e049f3a3116611e0",
       "subject": "feat: surface earned private bosses with source identity and guarded placement"
+    },
+    {
+      "sha": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
+      "subject": "feat: reconcile paid farm resources through validated revision-bound replies"
+    },
+    {
+      "sha": "58512658f2dd9fb06f17a256d50b46a995292e5a",
+      "subject": "feat: bind private attack animations and child impacts to prepaid cast identities"
     }
   ],
   "orderedCommits": [
@@ -534,6 +542,46 @@
     {
       "sha": "0a0410a18c310c8dc630c891e049f3a3116611e0",
       "subject": "feat: surface earned private bosses with source identity and guarded placement"
+    },
+    {
+      "sha": "b121b9b1d4adc69a6a1d01b1aa0bb4dd73c05984",
+      "subject": "docs: hand off earned boss lifecycle and fresh local combat evidence"
+    },
+    {
+      "sha": "10777a3969e944cae3c94eb2606015f960413333",
+      "subject": "test(red): reconcile cast MP and HP from fresh revision-bound replies"
+    },
+    {
+      "sha": "eb28c0f91ac22f51e63d1afeeebf67429eb2cfeb",
+      "subject": "test(red): publish only current validated farm replies to resource consumers"
+    },
+    {
+      "sha": "6b8edb8d37c39f078d600892d25a822045b6da35",
+      "subject": "test(red): inspect paid pending commands without mutating exact retries"
+    },
+    {
+      "sha": "b5c71b3c13e8c4632ef419984e8495647149c5a4",
+      "subject": "test(red): hydrate entry resources and preserve unacknowledged potion tails"
+    },
+    {
+      "sha": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
+      "subject": "feat: reconcile paid farm resources through validated revision-bound replies"
+    },
+    {
+      "sha": "260feb21cb4877abf31947bc13d6af903f193b12",
+      "subject": "test(red): bind actual attack animations and child impacts to paid cast identities"
+    },
+    {
+      "sha": "91064dc89b6a73d09fcbb3d7184663395a708a75",
+      "subject": "test(red): install and close paid attack hooks through farm lifecycle"
+    },
+    {
+      "sha": "54d155030d852ee7a99c352fe09cac09ac8d9b23",
+      "subject": "test(red): reject nonenemy callbacks and cover slow paid windup"
+    },
+    {
+      "sha": "58512658f2dd9fb06f17a256d50b46a995292e5a",
+      "subject": "feat: bind private attack animations and child impacts to prepaid cast identities"
     }
   ],
   "changedFiles": [
@@ -558,6 +606,7 @@
     "backend/src/private-farm-combat.js",
     "backend/src/private-farm-legacy.js",
     "backend/src/private-farm-receipts.js",
+    "backend/src/private-farm-resource-reply.js",
     "backend/src/private-farm-retry.js",
     "backend/src/private-farm-source.json",
     "backend/src/private-farm-store.js",
@@ -574,6 +623,7 @@
     "backend/test/farm-combat-budget.mjs",
     "backend/test/private-cast-envelope.mjs",
     "backend/test/private-cast-payment.mjs",
+    "backend/test/private-cast-resources.mjs",
     "backend/test/private-farm-admission.mjs",
     "backend/test/private-farm-alarm.mjs",
     "backend/test/private-farm-api.mjs",
@@ -588,6 +638,7 @@
     "backend/test/private-farm-legacy.mjs",
     "backend/test/private-farm-lifecycle.mjs",
     "backend/test/private-farm-receipts.mjs",
+    "backend/test/private-farm-skills.mjs",
     "backend/test/private-farm-store.mjs",
     "backend/test/private-farm-view.mjs",
     "backend/test/private-mana-api.mjs",
@@ -680,6 +731,13 @@
     "docs/CHUAN-HOA/private-mana-potion-finished.png",
     "docs/CHUAN-HOA/private-mana-potion-tests.json",
     "docs/CHUAN-HOA/private-mana-tests.json",
+    "docs/CHUAN-HOA/private-paid-skills-browser.json",
+    "docs/CHUAN-HOA/private-paid-skills-cancel-city.png",
+    "docs/CHUAN-HOA/private-paid-skills-casting.png",
+    "docs/CHUAN-HOA/private-paid-skills-focused.json",
+    "docs/CHUAN-HOA/private-paid-skills-ground.png",
+    "docs/CHUAN-HOA/private-paid-skills-picked.png",
+    "docs/CHUAN-HOA/private-paid-skills-verification.json",
     "docs/CHUAN-HOA/private-position-order-browser.json",
     "docs/CHUAN-HOA/private-position-order-ground.png",
     "docs/CHUAN-HOA/private-position-order-picked.png",
@@ -693,6 +751,7 @@
     "docs/CHUAN-HOA/private-skill-policy-tests.json",
     "docs/CHUAN-HOA/qc-elite-staging-check.json",
     "docs/HANDOFF-GROUP3-INTEGRATION.md",
+    "docs/HANDOFF-PRIVATE-BOSS-CLIENT.md",
     "docs/HANDOFF-PRIVATE-FARM-DENSITY.md",
     "docs/HANDOFF-PRIVATE-FARM-LIFECYCLE.md",
     "docs/HANDOFF-PRIVATE-FARM-WIP.md",
@@ -704,6 +763,7 @@
     "docs/superpowers/plans/2026-11-14-private-client-lifecycle.md",
     "docs/superpowers/plans/2026-11-14-private-farm-authority.md",
     "docs/superpowers/plans/2026-11-14-private-farm-density.md",
+    "docs/superpowers/plans/2026-11-14-private-paid-skills.md",
     "docs/superpowers/plans/2026-11-14-private-position-order.md",
     "docs/superpowers/plans/2026-11-14-qc-native-elites.md",
     "src/game/itemdb.js",
@@ -713,6 +773,7 @@
     "src/game/private-farm-client.js",
     "src/game/private-farm-density.js",
     "src/game/private-farm-lifecycle.js",
+    "src/game/private-farm-skills.js",
     "src/game/private-farm-view.js",
     "src/game/private-position.js",
     "src/game/resource-sync.js",
@@ -735,19 +796,191 @@
     "tools/kiem/private-mana-entry.mjs",
     "tools/kiem/private-mana-potion.mjs",
     "tools/kiem/private-mana.mjs",
+    "tools/kiem/private-paid-skills.mjs",
     "tools/kiem/private-position-order.mjs",
     "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-boss-client-tests.json",
-    "browser": "private-boss-client-browser.json",
-    "verification": "private-boss-client-verification.json",
-    "coverage": "private-boss-client-coverage.txt",
+    "tests": "private-paid-skills-focused.json",
+    "browser": "private-paid-skills-browser.json",
+    "verification": "private-paid-skills-verification.json",
     "images": [
-      "private-boss-client-born.png",
-      "private-boss-client-return.png",
-      "private-boss-client-ground.png",
-      "private-boss-client-picked.png"
+      "private-paid-skills-casting.png",
+      "private-paid-skills-picked.png",
+      "private-paid-skills-cancel-city.png"
     ]
-  }
+  },
+  "resourceCheckpoint": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
+  "integrationReportedBase": "aa240eec326b6a5a3fd73efc5050dceb60da0101",
+  "orderedSinceReportedIntegrationBase": [
+    {
+      "sha": "38f129040333c1fd76f150a5f6cd5b7cf4c067a5",
+      "subject": "docs: hand off durable combat epoch binding and cancellation limits"
+    },
+    {
+      "sha": "601d6ed943a596c303405c3d42c1b5242285d74f",
+      "subject": "test(red): manage private pools and epoch handshakes through World lifecycle"
+    },
+    {
+      "sha": "3ef4fe1442f70016e5c70e9a9dc73dc06a66efd9",
+      "subject": "test(red): reject delayed farm entry before replacing the current epoch stream"
+    },
+    {
+      "sha": "59c2f6bc3592b473da10da39bf513b2d7ba06273",
+      "subject": "test(red): retain auto intent and rebind cursors before character switch pulses"
+    },
+    {
+      "sha": "57e0ee40f5ee365cd5644a9505d19d80998bce95",
+      "subject": "test(red): retry a transient position handshake failure"
+    },
+    {
+      "sha": "601a57de4df00b1e6d28f16b3895b7a4ac8f2ac0",
+      "subject": "test(red): preserve auto preference when leaving a paused handshake"
+    },
+    {
+      "sha": "70bf175bf822cab1c620024f29376edc1e5599c2",
+      "subject": "feat: stage opt-in World lifecycle with server private pools and guarded recovery"
+    },
+    {
+      "sha": "5ce089b1e352598861ebe038adc9530054a42a0e",
+      "subject": "docs: hand off opt-in private lifecycle with fresh local evidence and release gates"
+    },
+    {
+      "sha": "0ce6a1f5321c5082aacabefaf5c0d5d58b26de34",
+      "subject": "test(red): retain wounded native actors while moving the private density pool"
+    },
+    {
+      "sha": "5a4afb1444c2494cc91b2e6408d92cc1d2cca102",
+      "subject": "test(red): use compact density cutoff while preserving visible actors"
+    },
+    {
+      "sha": "d2e18a626863b0f7da331512c037c7a18e2e8361",
+      "subject": "feat: keep compact private pools near movement without rerolling native victims"
+    },
+    {
+      "sha": "471a52069e28c89d82f4fe6af9b37b3d7c292244",
+      "subject": "docs: hand off compact density movement with fresh local screenshots"
+    },
+    {
+      "sha": "06a7563be4e478c3c567e5b8833922bf3970a3fe",
+      "subject": "test(red): surface earned private bosses through the main lifecycle"
+    },
+    {
+      "sha": "0a0410a18c310c8dc630c891e049f3a3116611e0",
+      "subject": "feat: surface earned private bosses with source identity and guarded placement"
+    },
+    {
+      "sha": "b121b9b1d4adc69a6a1d01b1aa0bb4dd73c05984",
+      "subject": "docs: hand off earned boss lifecycle and fresh local combat evidence"
+    },
+    {
+      "sha": "10777a3969e944cae3c94eb2606015f960413333",
+      "subject": "test(red): reconcile cast MP and HP from fresh revision-bound replies"
+    },
+    {
+      "sha": "eb28c0f91ac22f51e63d1afeeebf67429eb2cfeb",
+      "subject": "test(red): publish only current validated farm replies to resource consumers"
+    },
+    {
+      "sha": "6b8edb8d37c39f078d600892d25a822045b6da35",
+      "subject": "test(red): inspect paid pending commands without mutating exact retries"
+    },
+    {
+      "sha": "b5c71b3c13e8c4632ef419984e8495647149c5a4",
+      "subject": "test(red): hydrate entry resources and preserve unacknowledged potion tails"
+    },
+    {
+      "sha": "94ea85760809fd29c0fb09e59d1cdb2388cceff6",
+      "subject": "feat: reconcile paid farm resources through validated revision-bound replies"
+    },
+    {
+      "sha": "260feb21cb4877abf31947bc13d6af903f193b12",
+      "subject": "test(red): bind actual attack animations and child impacts to paid cast identities"
+    },
+    {
+      "sha": "91064dc89b6a73d09fcbb3d7184663395a708a75",
+      "subject": "test(red): install and close paid attack hooks through farm lifecycle"
+    },
+    {
+      "sha": "54d155030d852ee7a99c352fe09cac09ac8d9b23",
+      "subject": "test(red): reject nonenemy callbacks and cover slow paid windup"
+    },
+    {
+      "sha": "58512658f2dd9fb06f17a256d50b46a995292e5a",
+      "subject": "feat: bind private attack animations and child impacts to prepaid cast identities"
+    }
+  ],
+  "filesSinceReportedIntegrationBase": [
+    "backend/src/api/privatefarm.js",
+    "backend/src/phong/private-farm.js",
+    "backend/src/private-farm-resource-reply.js",
+    "backend/src/private-skill-policy.json",
+    "backend/test/private-cast-envelope.mjs",
+    "backend/test/private-cast-resources.mjs",
+    "backend/test/private-farm-boss-client.mjs",
+    "backend/test/private-farm-client.mjs",
+    "backend/test/private-farm-density.mjs",
+    "backend/test/private-farm-epoch.mjs",
+    "backend/test/private-farm-lifecycle.mjs",
+    "backend/test/private-farm-skills.mjs",
+    "docs/CHUAN-HOA/group3-dependencies.json",
+    "docs/CHUAN-HOA/private-boss-client-born.png",
+    "docs/CHUAN-HOA/private-boss-client-browser.json",
+    "docs/CHUAN-HOA/private-boss-client-city.png",
+    "docs/CHUAN-HOA/private-boss-client-coverage.txt",
+    "docs/CHUAN-HOA/private-boss-client-dead.png",
+    "docs/CHUAN-HOA/private-boss-client-ground.png",
+    "docs/CHUAN-HOA/private-boss-client-picked.png",
+    "docs/CHUAN-HOA/private-boss-client-return.png",
+    "docs/CHUAN-HOA/private-boss-client-tests.json",
+    "docs/CHUAN-HOA/private-boss-client-verification.json",
+    "docs/CHUAN-HOA/private-farm-density-before.png",
+    "docs/CHUAN-HOA/private-farm-density-browser.json",
+    "docs/CHUAN-HOA/private-farm-density-city.png",
+    "docs/CHUAN-HOA/private-farm-density-ground.png",
+    "docs/CHUAN-HOA/private-farm-density-moved.png",
+    "docs/CHUAN-HOA/private-farm-density-picked.png",
+    "docs/CHUAN-HOA/private-farm-density-pool.png",
+    "docs/CHUAN-HOA/private-farm-density-return.png",
+    "docs/CHUAN-HOA/private-farm-density-tests.json",
+    "docs/CHUAN-HOA/private-farm-density-verification.json",
+    "docs/CHUAN-HOA/private-farm-lifecycle-browser.json",
+    "docs/CHUAN-HOA/private-farm-lifecycle-city.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-ground.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-picked.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-pool.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-return.png",
+    "docs/CHUAN-HOA/private-farm-lifecycle-tests.json",
+    "docs/CHUAN-HOA/private-paid-skills-browser.json",
+    "docs/CHUAN-HOA/private-paid-skills-cancel-city.png",
+    "docs/CHUAN-HOA/private-paid-skills-casting.png",
+    "docs/CHUAN-HOA/private-paid-skills-focused.json",
+    "docs/CHUAN-HOA/private-paid-skills-ground.png",
+    "docs/CHUAN-HOA/private-paid-skills-picked.png",
+    "docs/CHUAN-HOA/private-paid-skills-verification.json",
+    "docs/HANDOFF-GROUP3-INTEGRATION.md",
+    "docs/HANDOFF-PRIVATE-BOSS-CLIENT.md",
+    "docs/HANDOFF-PRIVATE-FARM-DENSITY.md",
+    "docs/HANDOFF-PRIVATE-FARM-LIFECYCLE.md",
+    "docs/HANDOFF-PRIVATE-FARM-WIP.md",
+    "docs/superpowers/plans/2026-11-14-private-boss-client.md",
+    "docs/superpowers/plans/2026-11-14-private-client-lifecycle.md",
+    "docs/superpowers/plans/2026-11-14-private-farm-density.md",
+    "docs/superpowers/plans/2026-11-14-private-paid-skills.md",
+    "src/game/main.js",
+    "src/game/private-farm-basic.js",
+    "src/game/private-farm-client.js",
+    "src/game/private-farm-density.js",
+    "src/game/private-farm-lifecycle.js",
+    "src/game/private-farm-skills.js",
+    "src/game/resource-sync.js",
+    "src/game/vocong.js",
+    "src/game/world.js",
+    "tools/chay-tat-ca-test.mjs",
+    "tools/chuan-hoa/private-cast-envelope.mjs",
+    "tools/kiem/private-boss-client.mjs",
+    "tools/kiem/private-farm-density.mjs",
+    "tools/kiem/private-farm-lifecycle.mjs",
+    "tools/kiem/private-paid-skills.mjs"
+  ]
 }

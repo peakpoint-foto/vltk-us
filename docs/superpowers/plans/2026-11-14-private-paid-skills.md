@@ -13,3 +13,5 @@ All attack roots use the common bridge; the catalog currently has MP/HP attack c
 - [ ] Review production/test changes with existing JavaScript reviewer and resolve findings.
 - [ ] Browser actual cast input/animation/projectile through main, paid MP and HP cost, server actor damage/death/drop/pickup, travel while pending; full available tests and targeted coverage/dry-run.
 - [ ] Commit code and handoff with fresh LOCAL images, dependency manifest and exact remaining gates. Final integration session alone owns candidate/deploy/edge verification.
+
+Closeout per user time limit: resourcesGREEN94ea857 and paidattackGREEN5851265 reviewed/no blockers;10focused scripts and actualMP/browser kill/drop/pickup/cancel passed. HP-cost browser/fullsuite/full effects remain unverified. Max5500ms pre-animation windup now extends attack windows only, no hitquota/cost/level changes. See FINAL-HANDOFF.md; no new phase/deploy and no claim fullgoal complete.

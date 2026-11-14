@@ -1,6 +1,8 @@
 # Bàn giao tích hợp nhóm3: map/NPC, mana, cast/payment và private client
 
-Checkpoint mã: 0a0410a18c310c8dc630c891e049f3a3116611e0. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
+CHỐT NGÂN SÁCH: xem FINAL-HANDOFF.md trước. ResourceGREEN94ea857, paidattackGREEN5851265; mới nhất chỉ10focused+localbrowser, chưa fullsuite/candidate/deploy. Các proof98fullpass/boss/density bên dưới là lịch sử checkpoint trước. Revive adapter/ownerMP do final xử lý, không sửa tại nhánh nhóm3.
+
+Checkpoint mã: 58512658f2dd9fb06f17a256d50b46a995292e5a. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
 
 ## Cách lấy đủ dependency
 
