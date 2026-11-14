@@ -81,3 +81,8 @@
 ## B26 source geometry checkpoint (2026-11-14)
 
 Source-exact GetDistanceSquare now pins packed region coordinates, offset-difference quantization, runtime MAX_NPC provenance and branch-specific signed overflow separately from Map2Mps/team range. New8JS groups/12000 arithmetic cases; related56JS groups,4source Python tests and1existing composition test/450scenes pass; newhelper100%line/function/branch coverage. Independent JS/Python review approved. See E09-B26-NATIVE-DISTANCE.md and B26-REPORT.png. This is a prerequisite: live CalcExp composition, authoritative combat/owned context and atomic economic receipts are still open. E09 probe remains OPEN195EXP+118gold without actors/hit; no deployment.
+
+
+## B27 live CalcExp composition checkpoint (2026-11-14)
+
+Full3slot CalcExp now composes complete team/self/skill/partner/lead trees on one scene, reselecting live positions/teams and rereading source NPC/slot fields after each complete child. Preserves source ties/owner/repeated calls and signed/zero post-callback maxHP. Fixes mutable lifetime primitive comparison and reviewed contribution-array replacement guard (REDf7b4df0,8a0542a). New13JS/74failureboundaries; total69JS groups and7Python/27846cases pass; newcomposer100line/100func/85.71branch coverage, independent JS/Python reviews approved. See E09-B27-LIVE-CALC-AWARD.md and B27-REPORT.png. This remains an internal evaluator, not combat authority or durable reward receipts. E09 probe remains OPEN195EXP+118gold without actor/hit; full B/C/D integration gates stay unchecked; no production deployment.

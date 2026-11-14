@@ -78,8 +78,16 @@ export function nativeX87LinearProduct(experience,term,coefficient,intercept,con
 export function nativeExpShare(experience,damage,maximumLife,controlWord){
  experience=int32(experience);damage=int32(damage);maximumLife=int32(maximumLife);
  if(maximumLife<=0)throw new RangeError('Native EXP maximum life must be positive');
+ return nativeExpShareWord(experience,damage,maximumLife,controlWord);
+}
+// CalcExp checks positive maxHP once, but rereads it after earlier award callbacks.
+export function nativeExpShareWord(experience,damage,maximumLife,controlWord){
+ experience=int32(experience);damage=int32(damage);maximumLife=int32(maximumLife);
  const {precision,mode}=profile(controlWord);
- const divided=roundBinary(BigInt(damage),BigInt(maximumLife),precision,mode);
+ // Masked divide-by-zero produces infinity/NaN; forced FISTP returns indefinite.
+ if(maximumLife===0)return -2147483648;
+ let n=BigInt(damage),d=BigInt(maximumLife);if(d<0n){n=-n;d=-d;}
+ const divided=roundBinary(n,d,precision,mode);
  const ratio=roundBinary(divided.n,divided.d,24,mode);
  const multiplied=roundBinary(ratio.n*BigInt(experience),ratio.d,precision,mode);
  return integerResult(multiplied);

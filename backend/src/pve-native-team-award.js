@@ -43,7 +43,7 @@ function validate(scene){
  for(const world of worlds.list){const count=int32(own(world,'regionCount')),regions=own(world,'regions');int32(own(world,'cellWidth'));int32(own(world,'cellHeight'));if(count<0||count>4096||!Array.isArray(regions)||regions.length<count||regions.length>4096)throw new TypeError('Complete native world region rows are required');
   for(let i=0;i<regions.length;i++){const region=own(regions,String(i));int32(own(region,'originX'));int32(own(region,'originY'));}
  }
- return{players,teams,worlds,word};
+ return{players,teams,worlds,word,npcs,partners,storage};
 }
 function binding(scene){
  const initial=validate(scene),collections=['players','teams','worlds'].map(key=>({key,list:initial[key].list,rows:initial[key].list.map(row=>({row,id:row.id}))}));
@@ -53,6 +53,8 @@ function binding(scene){
   actors.forEach((actor,index)=>{const p=current.players.list[index];if(!detached&&p.leadership!==actor.lead)throw new TypeError('Replaced owned leadership fields');actor.guard(p,value);});
  };
 }
+export {validate as validateNativeTeamAwardScene,binding as bindNativeTeamAwardScene};
+export const NATIVE_TEAM_AWARD_KINDS=Object.freeze([...HANDLERS]);
 export function* nativeTeamAwardSteps(scene,receiverId,experience,targetLevel,attacker,tables){
  const stable=binding(scene),team=nativeTeamExpSteps(scene,receiverId,experience,targetLevel,attacker,tables?.player),dispatches=[];
  function* execute(inner,player,source){let reply;try{for(;;){const next=inner.next(reply);reply=undefined;if(next.done)return next.value;const event=next.value;

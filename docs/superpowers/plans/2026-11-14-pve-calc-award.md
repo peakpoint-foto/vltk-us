@@ -6,11 +6,11 @@
 
 ## Implementation
 
-- [ ] RED: add fixture and behavioral tests in `backend/test/pve-native-calc-award.mjs`. Check live positions/teams/next-slot damage/NPC EXP/maxHP/level after callbacks, source tie/owner/repeated-call rules, inactive contributor rows, all-callback rollback, final corruption/alias/identity guards and scoped ACK/budget/detached results. Commit failing checkpoint.
-- [ ] Add signed maxHP arithmetic `nativeExpShareWord` in `pve-native-exp.js`, retaining the positive-only API. Under an explicit masked x87 profile, zero denominator produces the source FISTP indefinite word; negative denominator retains signed division/rounding.
-- [ ] Reuse existing scene ownership validation/binding and a detached immutable list of allowed operation names from `pve-native-team-award.js`. Extend validation in the new composer to the victim lifetime/index, ledger/slot storage, inactive lookup rows, runtime bound and region packed IDs. Do not relax existing player/partner/team validation.
-- [ ] Implement `nativeCalcAwardSteps`, cloned scoped-ACK `nativeCalcAwardFlow`, fixed-handler `evaluateNativeCalcAward` in `backend/src/pve-native-calc-award.js`. Read each slot live, select via B26 geometry, record strict positive damage owner before executing each complete child AddExp tree. Initial maxHP gate applies once; each share reads current maxHP/EXP/level. Keep global RNG/canonical actor graph and call order.
-- [ ] GREEN: new tests, relevant native regressions, full-composition reference cases and exact source verification. Independent JS/Python review as applicable. Record scope and open E09, generate a phase report image, commit.
+- [x] RED: add fixture and behavioral tests in `backend/test/pve-native-calc-award.mjs`. Check live positions/teams/next-slot damage/NPC EXP/maxHP/level after callbacks, source tie/owner/repeated-call rules, inactive contributor rows, all-callback rollback, final corruption/alias/identity guards and scoped ACK/budget/detached results. Commit failing checkpoint.
+- [x] Add signed maxHP arithmetic `nativeExpShareWord` in `pve-native-exp.js`, retaining the positive-only API. Under an explicit masked x87 profile, zero denominator produces the source FISTP indefinite word; negative denominator retains signed division/rounding.
+- [x] Reuse existing scene ownership validation/binding and a detached immutable list of allowed operation names from `pve-native-team-award.js`. Extend validation in the new composer to the victim lifetime/index, ledger/slot storage, inactive lookup rows, runtime bound and region packed IDs. Do not relax existing player/partner/team validation.
+- [x] Implement `nativeCalcAwardSteps`, cloned scoped-ACK `nativeCalcAwardFlow`, fixed-handler `evaluateNativeCalcAward` in `backend/src/pve-native-calc-award.js`. Read each slot live, select via B26 geometry, record strict positive damage owner before executing each complete child AddExp tree. Initial maxHP gate applies once; each share reads current maxHP/EXP/level. Keep global RNG/canonical actor graph and call order.
+- [x] GREEN: new tests, relevant native regressions, full-composition reference cases and exact source verification. Independent JS/Python review as applicable. Record scope and open E09, generate a phase report image, commit.
 
 ## Interface
 
