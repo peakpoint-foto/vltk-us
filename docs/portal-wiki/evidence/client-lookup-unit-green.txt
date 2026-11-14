@@ -1,0 +1,251 @@
+✔ missing project dependencies replace prior game/read-only success evidence before any browser or login (167.3053ms)
+✔ browse beyond old 200 article limit without duplicate IDs (6.2469ms)
+✔ history exposes revisions older than 100 through pages (2.5972ms)
+✔ query input is bounded and SQL wildcard characters remain literal (1.8967ms)
+(node:46176) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/cms-list.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editor role does not grant game admin and only admin may assign roles (2.7166ms)
+✔ editor creates draft, cannot publish and stale edit is rejected (8.0747ms)
+✔ publish is atomic, draft edits never change public article, restore creates new draft (4.321ms)
+✔ transaction failure rolls back snapshot, public projection and audit together (3.0092ms)
+✔ unknown entity, missing version and role revocation fail closed (1.0736ms)
+✔ first edit of a legacy article preserves original content and history is immutable (2.8779ms)
+✔ two writers with the same revision produce one success and one conflict (2.2288ms)
+(node:43940) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/cms-revisions.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22132) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editor sees content tools only and cannot reach game/account/role controls (58.0052ms)
+✔ old posts route enforces revision workflow and no cross-origin write (7.984ms)
+✔ draft preview is private and publication requires admin (9.3752ms)
+✔ admin hides atomically; old save cannot bypass CAS; preview remains private (4.8001ms)
+✔ migration copies match and old code can read the additive schema (0.9929ms)
+✔ old CMS renderer still reads the upgraded schema when the rollout flag is off (23.5979ms)
+✔ additive migration preserves existing article data and populates safe defaults (11.393ms)
+✔ HTTP rejects untrusted origins and invalid JSON roots without changing CMS state (5.7171ms)
+✔ post schema rejects inherited types and non-string fields before any write (9.6246ms)
+✔ unexpected server errors never expose upstream messages in response or console (2.6759ms)
+✔ account throttling expires without permanently locking users; audit omits secrets (209.2112ms)
+✔ shared authentication rejects oversized or non-object JSON before account writes (4.4449ms)
+✔ map facts use agreeing client/server levels, merge real towns and publish only resolvable relations (6.7747ms)
+✔ monster health is explicitly a level50 base comparison for five elements, not boss or live balanced health (0.7407ms)
+✔ inactive legacy data, event zones and duplicate names are held with explicit reasons (0.5854ms)
+✔ effective spawn rules use fallback only when needed and never spawn ordinary monsters in towns (0.4572ms)
+✔ conflicting levels/names, missing runtime geometry and unsupported sources never become confident public entries (1.2009ms)
+✔ world profile requires its complete consumer manifest and stable versioning (3.2481ms)
+✔ known capital and village classifications are translated into Vietnamese (0.6724ms)
+(node:48876) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/schema.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46748) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ game logout uses the accepted JSON transport and invalidates the shared server session (55.6746ms)
+✔ maintenance or upstream errors cannot masquerade as a completed logout (1.33ms)
+✔ failed logout preserves identity for retry and reports the failure instead of pretending success (0.3724ms)
+✔ every game lookup item resolves within its own group despite repeated raw IDs (5.1902ms)
+✔ legacy callers still resolve unqualified IDs and malformed scoped references fail closed (2.8376ms)
+✔ scoped lookup references round-trip punctuation and cannot alias another raw ID (0.2885ms)
+✔ game cursors resolve against the document base on the portal play route (0.3747ms)
+✔ mobile selection remains the active item when switching back to desktop (1.4705ms)
+(node:48960) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/src/game/lookup-ref.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ import resolves verified entity links from the actual built catalog (4.3717ms)
+✔ guest verification rejects redirects and outage pages instead of accepting matching failures (28.9923ms)
+✔ draft import preflights all eight guides and preserves existing public fields (4.1658ms)
+✔ manual drafts, wrong article types and invalid bundles stop before writes (1.8705ms)
+✔ import stops on concurrent edits and refuses a publish action (0.9496ms)
+✔ CMS client restricts origin, keeps cookies local and never retries mutations (3.6654ms)
+✔ client paginates candidates and rejects HTTP errors or ambiguous slugs (2.6676ms)
+(node:39776) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real CMS API creates revisions while preserving the public article and author (548.648ms)
+✔ homepage balances newcomers and returning players before character gallery (2.2189ms)
+✔ wiki links disappear when disabled; unverified schedules never look configured (0.4567ms)
+✔ content escapes user input and old homepage remains selectable (1.3202ms)
+✔ news section does not present guides as announcements; schedules are ordered (25.3968ms)
+(node:48548) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/home-view.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ accept real PNG, JPEG and WebP and extract bounded dimensions (4.8871ms)
+✔ upload reader bounds streamed bodies even without Content-Length (33.9668ms)
+✔ reject spoofed, truncated, animated and oversized containers without decoding pixels (1.5396ms)
+(node:20820) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/image-upload.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ selector consumes failed logout, displays a retry message and leaves sign-in state alone (2.1283ms)
+✔ selector disables duplicate clicks and transitions only after confirmed logout (0.2666ms)
+✔ selector tolerates a removed button and uses a plain fallback for unknown failures (0.2925ms)
+(node:47792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/src/game/logout-selector.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS SSR homepage and brand
+PASS play route keeps root asset base
+PASS source files cannot be requested
+PASS asset-first visual pack is available
+PASS homepage references all 22 available character portraits
+PASS cross-origin registration rejected
+(node:41248) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS register returns HttpOnly Secure game cookie
+PASS shared game identity works
+PASS ordinary user blocked from CMS
+PASS CMS authenticated admin access
+PASS tải ảnh lên kho và phục vụ lại qua /media/
+PASS chỉ quản trị mới được tải ảnh
+PASS tệp giả dạng ảnh bị từ chối
+PASS draft hidden from public
+PASS xem trước bản nháp chỉ dành cho quản trị
+PASS trường SEO ghi đè thẻ meta bài viết
+PASS published article SSR escapes scripts
+PASS future article remains unpublished
+PASS settings reject javascript URLs
+PASS password change revokes prior game session
+PASS new password logs in, old password fails
+PASS tìm không dấu vẫn ra bài (khớp slug)
+PASS ký tự đại diện của LIKE không lọt vào tìm kiếm
+PASS nhập sai nhiều lần bị chặn theo tài khoản
+PASS account lock blocks portal and login
+PASS admin unlock uses existing account and invalidates sessions
+PASS hide removes article from sitemap
+27 checks passed
+✔ portal\test\portal.test.mjs (948.6536ms)
+✔ portal writes require an exact Origin or same-origin Fetch Metadata (40.3059ms)
+✔ media types match their essence, not a parameter or substring; game JSON stays compatible (2.3057ms)
+✔ bounded JSON accepts a full Vietnamese article and rejects non-object roots (5.8803ms)
+✔ JSON reader cancels oversized streams without Content-Length and on declared oversize (3.2215ms)
+✔ bad length, encoding and read failures produce controlled errors without input details (1.2774ms)
+(node:33936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/request-policy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime gate verifies untouched sources while allowing only declared overlays and media (60.0624ms)
+✔ runtime gate catches altered formulas, unexpected source/public/data entries and missing files (233.8289ms)
+✔ runtime gate normalizes only BOM/CRLF and does not hide changed UTF-8 bytes (43.6993ms)
+✔ untracked metadata requires exact public production proof and rejects stale or forged proofs (54.0288ms)
+✔ deployment config drift is rejected even when Worker source is unchanged (40.8958ms)
+✔ crawl validates real DOM metadata, sitemap, internal links and fragments without following private/external URLs (24.4894ms)
+✔ crawl catches canonical pagination errors, missing fragment, broken links and invalid structured data (10.3719ms)
+✔ network errors and bounded traversal cannot produce a complete green report (6.2892ms)
+✔ sitemap cannot hide an external or private URL and redirect loops are rejected (3.9759ms)
+✔ staging noindex is required while production indexed pages must remain indexable (12.6907ms)
+✔ JSON literals are not accepted as structured page metadata (3.8717ms)
+✔ dependency startup failure replaces old green CLI evidence without making HTTP requests (46.3302ms)
+✔ an image heading with meaningful alt remains a valid accessible H1 (4.3618ms)
+✔ public pagination has self canonical/OGURL, distinct title and crawlable first-page link (60.0471ms)
+✔ search is noindex, out-of-range lists are404, and aliases canonicalize consistently (7.2942ms)
+✔ verified wiki entries have specific descriptions and schema reflects guide vs news with valid timestamps (4.1116ms)
+✔ sitemap has only published/current pages and populated wiki categories (1.5669ms)
+✔ wiki browse pagination stays in the category while search pagination remains noindex surface (0.5439ms)
+✔ staging response policy prevents indexing without changing production metadata (3.6395ms)
+✔ legacy articles without an excerpt get a specific description from their own content (1.1002ms)
+(node:44444) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ portal staging permits the read-only game selector but never gameplay writes or sockets (35.2862ms)
+✔ staging can exercise shared lookup reads without allowing unauthenticated access or writes (0.7699ms)
+(node:48288) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/portal-staging-entry.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ deep wiki routes retain the active section and skip destination accepts keyboard focus (31.9079ms)
+✔ wiki article contents link only to present, unique accessible sections (25.5772ms)
+✔ CMS initially renders Vietnamese statuses before any edit or filtering (0.6876ms)
+(node:24760) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/view.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ asset gate includes responsive images and CSS decorations (2.5354ms)
+✔ asset gate rejects missing files, remote 404 and HTML fallback for images (30.0698ms)
+✔ scripts, fonts, manifests and images require correct MIME types (2.0642ms)
+✔ CMS module loaded on demand is part of the required asset set (0.1933ms)
+(node:40976) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/reference-view.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45556) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ guest wiki caches for60s and browsers retain no-store; expired entries miss (53.5998ms)
+✔ cookie sessions never read or populate shared HTML; preview remains private (5.0847ms)
+✔ CMS publish/hide invalidates wiki guides and cached public article before serving (11.2358ms)
+✔ HTML validators support weak comparison and HEAD never caches an empty body (6.8698ms)
+✔ cache key separates catalog, public revision, render flags, origin and path (0.9424ms)
+✔ queries, auth headers, flags, dynamic pages and cache-control bypass shared lookup (5.6914ms)
+Portal HTML cache unavailable
+Portal HTML cache unavailable
+✔ cache errors degrade to rendering; private/cookie/noindex/error responses never populate (4.4006ms)
+✔ accept valid catalog and lookup without inherited object keys (4.0635ms)
+✔ reject duplicates, unresolved links and unexpected fields (0.7758ms)
+✔ reject invalid dates, facts, aliases, icon URLs and malformed input (0.9077ms)
+✔ public projection excludes review entries and internal provenance (0.9843ms)
+✔ build medicine facts from web runtime semantics, hold unsupported stamina (22.0835ms)
+✔ version stable across build time and key ordering, changes with data (1.3874ms)
+✔ fail closed on malformed heal and changed or missing source (0.4765ms)
+✔ require every runtime dependency once; verified catalogs need provenance (0.7823ms)
+✔ reject malformed source maps and retain missing effects for review (0.4967ms)
+✔ CLI rejects a changed source without replacing the verified artifact (221.0756ms)
+(node:35764) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/schema.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ legacy adapter preserves every group and ID, updates verified facts without mutation (4.3289ms)
+✔ enabled game adapter honors conditional GET and defaults to old contract (40.9796ms)
+✔ public schedule handles UTC+7 rollover, disabled and malformed hours (0.875ms)
+✔ schedule distinguishes database failure from labelled defaults (0.4051ms)
+(node:47036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/catalog.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ quick lookup represents every verified group instead of only the first six medicines (1.7898ms)
+✔ boolean facts are human-readable in wiki and game; monster samples explain their limits (28.5328ms)
+✔ game adapter retains every legacy ID and appends all newly verified IDs deterministically (7.1597ms)
+(node:36664) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/portal/src/wiki-view.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CLS starts at first shift, splits session gaps, ignores recent input (3.0776ms)
+✔ public wiki works without login and default flag keeps it disabled (21.9902ms)
+✔ homepage rollout flags select the new design without exposing disabled wiki (2.7926ms)
+✔ news feed remains separate from guides after filter requests (1.4917ms)
+✔ SSR entry contains facts, canonical, version and no game bundle or manifest (20.0016ms)
+✔ schedule errors remain explicit and untrusted text cannot become markup (1.924ms)
+(node:36260) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ search supports HTML and JSON; invalid input and unknown entry are controlled (9.5882ms)
+✔ public JSON ETag, private HTML cache and sitemap are correct (8.8758ms)
+✔ Vietnamese normalization and deterministic name-before-description ranking (2.3371ms)
+✔ search limits input, pagination and groups; empty query lists entries (0.7862ms)
+(node:22036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/portal-security/WEB%20VERSION/backend/src/wiki/search.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 125
+ℹ suites 0
+ℹ pass 125
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.258

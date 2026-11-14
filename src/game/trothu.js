@@ -11,6 +11,7 @@
 
 import { ItemDB, KICH, SINH, laVatTk } from "./itemdb.js";
 import { LOC_DONG, chuanNhat } from "./auto.js";
+import {lookupRef} from './lookup-ref.js';
 
 // anh 26/10 "gom các nhóm cùng mục đích, bỏ giải thích lằng nhằng"; anh 28/10 lần 4: thêm thẻ Nhặt đồ (tự nhặt + lọc dòng + không nhặt), "treo
 // máy có thể để qua cùng với cái tự đánh" -> bãi treo máy sang thẻ Đánh quái (cùng tổ đội), thẻ Treo máy còn lại việc về thành -> "Về thành".
@@ -547,14 +548,14 @@ export class TroThu {
       const q = bd((this.tcTim || "").trim()), tu = q.split(/\s+/).filter(Boolean), N = TC.nhom || [];
       if (!tu.length) { kq.innerHTML = N.map((g) => `<div class="tt-tcm" data-n="${esc(g.id)}"><b>${esc(g.ten)}</b><em>${g.muc.length} mục</em></div>`).join(""); return; }
       const ds = N.flatMap((g) => g.muc.filter((m) => { const s = bd(m.ten + " " + (m.tom || "") + " " + (m.tim || "")); return tu.every((t) => s.includes(t)); }).map((m) => [g, m]));
-      kq.innerHTML = ds.length ? ds.slice(0, 30).map(([g, m]) => `<div class="tt-tcm" data-m="${esc(m.id)}"><b>${esc(m.ten)}</b><em>${esc(g.ten)}${m.tom ? " · " + esc(String(m.tom).replace(/<\/?[ygc]>/g, "")) : ""}</em></div>`).join("") +
+      kq.innerHTML = ds.length ? ds.slice(0, 30).map(([g, m]) => `<div class="tt-tcm" data-m="${esc(lookupRef(g.id,m.id))}"><b>${esc(m.ten)}</b><em>${esc(g.ten)}${m.tom ? " · " + esc(String(m.tom).replace(/<\/?[ygc]>/g, "")) : ""}</em></div>`).join("") +
         (ds.length > 30 ? `<div class="tt-g">… còn ${ds.length - 30} mục — mở bảng tra cứu để xem hết</div>` : "") : `<div class="tt-g">Không thấy mục nào khớp</div>`;
     };
     o.firstChild.addEventListener("input", (e) => { this.tcTim = e.target.value; ve(); });
     kq.addEventListener("click", (e) => {
       const t = e.target.closest("[data-m],[data-n]"); if (!t || !TC) return; api.P.audio.ui("click");
       if (t.dataset.m) return api.moTraCuu(t.dataset.m, "");
-      const g = (TC.nhom || []).find((x) => x.id === t.dataset.n); if (g && g.muc[0]) api.moTraCuu(g.muc[0].id, "");
+      const g = (TC.nhom || []).find((x) => x.id === t.dataset.n); if (g && g.muc[0]) api.moTraCuu(lookupRef(g.id,g.muc[0].id), "");
     });
     if (!TC && api.layTraCuu) api.layTraCuu();
     ve();

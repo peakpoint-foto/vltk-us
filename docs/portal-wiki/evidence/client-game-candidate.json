@@ -1,0 +1,43 @@
+{
+  "complete": true,
+  "origin": "http://127.0.0.1:8795",
+  "mode": "candidate",
+  "startedAt": "2026-11-14T19:49:37.079Z",
+  "cases": [
+    "Authenticated selector and real local character entry",
+    "Authenticated 230-item shared contract and real Net ETag/304 reuse",
+    "All 230 desktop selections and every verified fact match their own group",
+    "Accent-insensitive search distinguishes monster37 from map37",
+    "Actual helper quick-search opens the intended scoped monster",
+    "All 230 mobile list/detail/back selections preserve the group",
+    "Rotation preserves the selected scoped item",
+    "Failed lookup GET recovers after reopening without a gameplay write"
+  ],
+  "httpFailures": [
+    {
+      "path": "/assets/server.json",
+      "status": 404
+    },
+    {
+      "path": "/api/tai-truoc",
+      "status": 501
+    },
+    {
+      "path": "/assets/server.json",
+      "status": 404
+    },
+    {
+      "path": "/api/tai-truoc",
+      "status": 501
+    }
+  ],
+  "pageErrors": [],
+  "items": 230,
+  "desktop": 230,
+  "mobile": 230,
+  "allowedBaselineFailures": [
+    "Optional /assets/server.json absent in full pack",
+    "Existing unsupported /api/tai-truoc preloader"
+  ],
+  "finishedAt": "2026-11-14T19:49:57.142Z"
+}

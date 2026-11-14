@@ -1,6 +1,6 @@
 import worker,{Phong,PveWorld} from './index.js';
 export {Phong,PveWorld};
-const reads=new Set(['/api/toi','/api/health','/api/tai-nguyen','/api/trang-thai','/api/anh-cho']);
+const reads=new Set(['/api/toi','/api/health','/api/tai-nguyen','/api/trang-thai','/api/anh-cho','/api/tra-cuu']);
 const authWrites=new Set(['/api/dang-nhap','/api/dang-ky','/api/dang-xuat']);
 export default {async fetch(request,env,ctx){
   const p=new URL(request.url).pathname,read=['GET','HEAD'].includes(request.method);

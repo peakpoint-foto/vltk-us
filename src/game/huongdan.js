@@ -7,6 +7,7 @@
 //     ô tìm (bỏ dấu), mục bên trái, nội dung bên phải. Phần thưởng: nhóm thưởng của Tra cứu. Tin cập nhật: mở khung Tin cập nhật.
 // Điện thoại dọc (anh chọn chữ 16 px): lớp riêng hết màn — Lịch trình (theo giờ -> chi tiết -> hằng ngày), Tra cứu = danh sách -> chạm mục -> trang
 // chi tiết ("‹" quay lại). Điện thoại ngang / máy tính: khung client (điện thoại ngang: dienthoai.js co cho vừa màn).
+import {lookupRef,findLookup} from './lookup-ref.js';
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // chữ của Tra cứu: thoát HTML rồi đổi 3 thẻ màu <y> vàng, <g> xanh, <c> cam
 const md = (t) => esc(t).replace(/&lt;(\/?)(y|g|c)&gt;/g, (_, d, k) => (d ? "</span>" : `<span class="hd-${k}">`));
@@ -105,7 +106,7 @@ export class HuongDan {
     return this.taiTc;
   }
   nhom(id) { return this.TC ? (this.TC.nhom || []).find((n) => n.id === id) : null; }
-  timMuc(id) { for (const n of (this.TC && this.TC.nhom) || []) { const m = n.muc.find((x) => x.id === id); if (m) return [n, m]; } return [null, null]; }
+  timMuc(id) { return findLookup(this.TC,id); }
   // mục "hd" (hoặc "thuong") của 1 hoạt động: theo lịch (id) rồi theo từ khóa tên
   mucHd(id, tu) {
     const H = this.nhom("hd"), T = this.nhom("thuong");
@@ -184,7 +185,7 @@ export class HuongDan {
     }
     if (m && Array.isArray(m.ct)) h += m.ct.map(([k, v]) => `<p><span class="hd-y">${esc(k)}:</span> ${md(v)}</p>`).join("");
     else if (!this.TC) h += `<p class="hd-mo">${this.loiTc ? "Không tải được chi tiết: " + esc(this.loiTc) : "Đang tải chi tiết…"}</p>`;
-    if (m) h += `<p class="hd-xem" data-muc="${esc(m.id)}">› Xem đầy đủ trong Tra cứu</p>`;
+    if (m) {const group=this.TC.nhom.find(g=>g.muc.includes(m));h += `<p class="hd-xem" data-muc="${esc(lookupRef(group.id,m.id))}">› Xem đầy đủ trong Tra cứu</p>`;}
     return [ten, h];
   }
 
@@ -277,9 +278,11 @@ export class HuongDan {
   }
   _veIdx() {
     const idx = this.trang.querySelector(".hd-idx"), noi = this.trang.querySelector(".hd-noi"); if (!idx || !noi) return;
-    const D = this.dsTc(), k = this.tab === 2 ? 2 : 1, tat = D.flatMap(([, m]) => m);
-    if (!tat.find((m) => m.id === this.muc[k])) this.muc[k] = tat[0] ? tat[0].id : null;
-    idx.innerHTML = D.length ? D.map(([g, ds]) => `<div class="hd-r n">${esc(g.ten)}</div>` + ds.map((m) => `<div class="hd-r${m.id === this.muc[k] ? " on" : ""}" data-muc="${esc(m.id)}">· ${esc(m.ten)}</div>`).join("")).join("")
+    const D = this.dsTc(), k = this.tab === 2 ? 2 : 1, tat = D.flatMap(([g,items]) => items.map(m=>[g,m]));
+    const [,selected]=this.timMuc(this.muc[k]),pair=tat.find(([,m])=>m===selected)||tat[0];
+    this.muc[k]=pair?lookupRef(pair[0].id,pair[1].id):null;
+    this.dtMuc=this.muc[k];
+    idx.innerHTML = D.length ? D.map(([g, ds]) => `<div class="hd-r n">${esc(g.ten)}</div>` + ds.map((m) => `<div class="hd-r${lookupRef(g.id,m.id) === this.muc[k] ? " on" : ""}" data-muc="${esc(lookupRef(g.id,m.id))}">· ${esc(m.ten)}</div>`).join("")).join("")
       : `<div class="hd-mo">Không thấy mục nào khớp "${esc(this.tim)}"</div>`;
     const [, m] = this.timMuc(this.muc[k]);
     noi.innerHTML = m ? this.noiHtml(m) : "";
@@ -379,8 +382,8 @@ export class HuongDan {
   _veDsDt() {
     const k = this.dt && this.dt.querySelector(".hd-dt-ds"); if (!k) return;
     const L = ((this.TC && this.TC.nhom) || []).filter((x) => (this.tab === 2 ? x.id === "thuong" : x.id !== "thuong"));
-    const ds = this.tim.trim() ? L.flatMap((g) => this.loc(g.muc)) : this.loc((L.find((x) => x.id === this.dtNhom) || { muc: [] }).muc);
-    k.innerHTML = ds.length ? ds.map((m) => `<div class="hd-dt-m" data-muc="${esc(m.id)}"><div><b>${esc(m.ten)}</b>${m.tom ? `<em>${md(m.tom)}</em>` : ""}</div><i>›</i></div>`).join("")
+    const visibleGroups=this.tim.trim()?L:L.filter(g=>g.id===this.dtNhom),ds=visibleGroups.flatMap(g=>this.loc(g.muc).map(m=>[g,m]));
+    k.innerHTML = ds.length ? ds.map(([g,m]) => `<div class="hd-dt-m" data-muc="${esc(lookupRef(g.id,m.id))}"><div><b>${esc(m.ten)}</b>${m.tom ? `<em>${md(m.tom)}</em>` : ""}</div><i>›</i></div>`).join("")
       : `<div class="hd-mo">Không thấy mục nào khớp "${esc(this.tim)}"</div>`;
     const chip = this.dt.querySelector(".hd-dt-chip"); if (chip) chip.style.display = this.tim.trim() ? "none" : "";
   }
@@ -396,7 +399,7 @@ export class HuongDan {
     if (t.dataset.lich) { this.chon = this.chon === t.dataset.lich ? "" : t.dataset.lich; const y = noi().scrollTop; this.veDt(); noi().scrollTop = y; return; }
     if (t.dataset.muc) {
       const [g] = this.timMuc(t.dataset.muc); if (!g) return;
-      this.tab = g.id === "thuong" ? 2 : 1; this.dtMuc = t.dataset.muc; this.veDt(); noi().scrollTop = 0;
+      this.tab = g.id === "thuong" ? 2 : 1; this.dtMuc = t.dataset.muc; this.muc[this.tab]=this.dtMuc; this.veDt(); noi().scrollTop = 0;
     }
   }
 }

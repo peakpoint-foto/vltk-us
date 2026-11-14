@@ -13,10 +13,10 @@ export async function traCuu(c) {
     const etag = '"' + data.v + '"';
     const inm = (request.headers.get("If-None-Match") || "").replace(/^W\//, "").replace(/"/g, "");
     if (inm && inm === data.v) {
-      return new Response(null, { status: 304, headers: { ETag: etag } });
+      return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control':'private, no-store' } });
     }
     return json({ v: data.v, luc: data.luc, nhom: data.nhom },
-                200, { ETag: etag });
+                200, { ETag: etag, 'Cache-Control':'private, no-store' });
 }
 
 export async function xepHang(c) {

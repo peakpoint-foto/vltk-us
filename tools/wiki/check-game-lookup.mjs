@@ -3,14 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {lookupRef} from '../../src/game/lookup-ref.js';
-import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
-import {formatFactValue} from '../../backend/src/wiki/facts.js';
 const mode=process.argv[2]||'artifact';if(!['candidate','artifact'].includes(mode))throw Error('Select candidate or artifact');
 const origin='http://127.0.0.1:8795',file='docs/portal-wiki/evidence/client-game-'+mode+'.json';
 const report={complete:false,origin,mode,startedAt:new Date().toISOString(),cases:[],httpFailures:[],pageErrors:[]};
 writeFileSync(file,JSON.stringify(report,null,2)+'\n');let browser;
 try{
+  const [{lookupRef},{wikiCatalog},{formatFactValue}]=await Promise.all([import('../../src/game/lookup-ref.js'),import('../../backend/src/wiki/catalog.js'),import('../../backend/src/wiki/facts.js')]);
   const {chromium}=await import(pathToFileURL(resolve('_round2_lab/node_modules/playwright/index.mjs')).href);
   browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage();
   page.on('pageerror',e=>report.pageErrors.push(e.message));page.on('response',r=>{if(r.status()>=400)report.httpFailures.push({path:new URL(r.url()).pathname,status:r.status()});});
@@ -46,7 +44,7 @@ try{
   report.cases.push('Accent-insensitive search distinguishes monster37 from map37');
   await page.screenshot({path:'docs/portal-wiki/evidence/client-game-'+mode+'-1440.png'});
   // Use the actual in-game helper, not a reimplementation of its search callback.
-  await page.locator('.hd-khung [data-n=Close]').click();await page.keyboard.press('k');const helper=page.locator('.jw[data-win=trothu]');await helper.waitFor({state:'visible'});
+  await page.locator('.hd-khung [data-n=Close]').click();await page.locator('.jx-ttbtn').click();const helper=page.locator('.jw[data-win=trothu]');await helper.waitFor({state:'visible'});
   await helper.locator('[data-n=Tab5]').click();await helper.locator('.tt-con').getByText('Tra cứu',{exact:true}).click();
   await helper.locator('.tt-tim input').fill('hac diep hau');await helper.locator('.tt-tckq [data-m]').filter({hasText:'Hắc Diệp Hầu'}).click();assert.equal(await page.locator('.hd-noi-ten').innerText(),'Hắc Diệp Hầu');
   report.cases.push('Actual helper quick-search opens the intended scoped monster');
