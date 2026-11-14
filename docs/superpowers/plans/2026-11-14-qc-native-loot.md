@@ -35,10 +35,12 @@ Ground IDs derive from receipt/index. Both pickup paths require owner marker plu
 - [x] API tests: single winner/multiple EXP recipients, latest matching luck, identity-switch rejection, exact replay/mismatch, committed-response loss, stale-character quarantine.
 - [x] Durability/capacity tests: no RNG under backpressure, separate60KB rows, cleanup failure/cold restart, source-table removal after persistence, atomic rollback, full bag/ground, >1000blocked rows, all-map expiry, no theft or repeated pickup.
 - [x] Independent code/security review; initial identity concern withdrawn after confirming existing pre-hit guard, regression added.
-- [ ] All available backend suites; list missing historical runner files separately.
-- [ ] Local full-game server death -> receipt -> periodic nhip -> World.drop -> clickDrop/pickup, with controlled local arrival/seed and no staging account mutation.
-- [ ] GREEN commit, staging deployment, remote parity/auth checks, detailed handoff and rollback instructions.
+- [x] All available backend suites; list missing historical runner files separately.
+- [x] Local full-game server death -> receipt -> periodic nhip -> World.drop -> clickDrop/pickup, with controlled local arrival/seed and no staging account mutation.
+- [x] GREEN commit, staging deployment, remote parity/auth checks, detailed handoff and rollback instructions.
 
 Cloudflare D1 batching constraints reference: https://developers.cloudflare.com/d1/platform/limits/ . Batches count as one query invocation; each statement still has its own limits. This does not assert that all production request overhead has been measured.
 
 Full goal remains active: private authoritative victims, native party/distance allocation, unsupported mission/encounter producers, remaining NPC services and map/drop coverage require further audit.
+
+Release:c28ae99; staging74a84df7-ce50-4594-94cc-de4ea945da5f.62available tests pass,46historical entries missing; fullgame fixture ground/name/lines/pickup passes. See HANDOFF-QC-NATIVE-LOOT.md.

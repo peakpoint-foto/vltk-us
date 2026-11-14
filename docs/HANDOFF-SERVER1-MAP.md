@@ -1,6 +1,10 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **e381c23c-044e-4d65-adee-b38584b387a2**, từ commit **9d5933a**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Ghi điểm hồi sinh nguồn khi mở32rương và hồi sinh đúng điểm ở9thành/thôn; gồm các bản sửa Dã Tẩu, NPC không chức năng, Ba Lăng và boss95 trước đó. Production chưa cập nhật.
+Bản staging mới nhất: **74a84df7-ce50-4594-94cc-de4ea945da5f**, từ commit **c28ae99**, ngày14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Bao gồm Dã Tẩu, ẩn NPC không chức năng, Ba Lăng, hồi sinh thành và đồ rơi bãi chung. Production chưa cập nhật.
+
+## Đồ rơi nguồn cho quái bãi chung — 14/11/2026
+
+Đã nối bảng rơi với level/hệ actor máy chủ, snapshot bất biến theo từng lần chết, một người nhận loot theo công sát thương; đồ trên đất riêng phải nhặt, bảo vệ danh tính/nhặt lặp. Đúng tên và số dòng khi hiển thị/lọc tự nhặt.62script backend hiện có đạt,46tệp lịch sử thiếu; fullgame Chromium nhận đồ đúng hệ/tên/dòng rồi nhặt qua API đạt,0pageerror. Code c28ae99, staging74a84df7-ce50-4594-94cc-de4ea945da5f. Xem [HANDOFF-QC-NATIVE-LOOT.md](HANDOFF-QC-NATIVE-LOOT.md) cho durable outbox, retry, atomic claim, giới hạn và rollback tương thích. Goal tiếp tục; private actor authority và phân đồ tổ đội/khoảng cách native chưa hoàn tất.
 
 ## Điểm hồi sinh nguồn tại32rương — 14/11/2026
 

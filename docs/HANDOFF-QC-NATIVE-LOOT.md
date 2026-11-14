@@ -1,6 +1,6 @@
 # Bàn giao đồ rơi bãi chung — 14/11/2026
 
-Nhánh: phase/server1-map-npc-drop. RED:41d4d9b. Bản code và mã staging được ghi ở mục phát hành sau khi triển khai. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Chỉ staging; không sửa server1 hoặc tài khoản chơi thật.
+Nhánh: phase/server1-map-npc-drop. RED:41d4d9b. Code:c28ae99. Staging:74a84df7-ce50-4594-94cc-de4ea945da5f. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play . Chỉ staging; không sửa server1 hoặc tài khoản chơi thật.
 
 ## Kết quả và phạm vi
 
@@ -44,3 +44,7 @@ Theo dõi lỗi qc-storage-drop*, qc-loot-receipt-mismatch, qc-loot-publication-
 Không rollback toàn Worker về bản trước9d5933a hoặc trước phase này khi đã có qc:drop rows: loader cũ từ chối loại dòng mới, có thể làm phòng không tải được. Nếu cần dừng rơi, phát bản vá tắt producer nhưng giữ reader/publisher/claimer/pickup cho đến khi outbox và receipt đã xử lý hết. Giữ bảo vệ revival và API Dã Tẩu đã sửa. Không xóa receipt/ground để làm sạch; không đổi UUID khi retry. Staging rollback bằng bản vá tương thích phải được kiểm cold restart trước.
 
 Goal tổng vẫn hoạt động. Còn thiếu danh tính quái private do máy chủ tạo, phân đồ theo tổ đội/khoảng cách native, producer drop của nhiệm vụ/encounter chưa xác minh, phạm vi NPC hỗ trợ và map/drop còn lại. Không mở rộng NPC nhiệm vụ hoặc hồi sinh chuỗi Vân Nhi đã kết thúc.
+
+## Phát hành
+
+Đã deploy c28ae99 bằng backend/wrangler.phase-deploy.toml tới vltk-web-staging, version74a84df7-ce50-4594-94cc-de4ea945da5f. Chỉ một static asset mới: src/game/world.js; backend mới đi cùng Worker. Sau triển khai so byte world.js/main.js/net.js/maplist.json với local, HEAD/play200, POST không phiên tại mo-kho/da-tau/nhip401. Artifact qc-loot-staging-check.json. Kiểm gameplay thực hiện ở local Worker+D1 fixture; chưa đăng nhập tài khoản thật trên staging để đánh/nhặt.62script hiện có đạt,46file lịch sử thiếu đã liệt kê; không tuyên bố toàn bộ runner đầy đủ. Goal tổng vẫn active.

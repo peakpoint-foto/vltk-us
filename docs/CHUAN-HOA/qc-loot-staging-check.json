@@ -1,0 +1,51 @@
+{
+  "version": "74a84df7-ce50-4594-94cc-de4ea945da5f",
+  "code": "c28ae99",
+  "results": [
+    {
+      "path": "src/game/world.js",
+      "status": 200,
+      "bytes": 188632,
+      "same": true
+    },
+    {
+      "path": "src/game/main.js",
+      "status": 200,
+      "bytes": 423820,
+      "same": true
+    },
+    {
+      "path": "src/game/net.js",
+      "status": 200,
+      "bytes": 18852,
+      "same": true
+    },
+    {
+      "path": "assets/data/maplist.json",
+      "status": 200,
+      "bytes": 180632,
+      "same": true
+    },
+    {
+      "path": "/play",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/api/mo-kho",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/api/da-tau",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/api/nhip",
+      "method": "POST",
+      "status": 401
+    }
+  ],
+  "scope": "Exact static asset parity and anonymous endpoint auth only; no real staging account gameplay test"
+}

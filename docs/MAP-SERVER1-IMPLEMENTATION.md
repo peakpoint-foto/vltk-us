@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Đồ rơi bãi chung theo actor máy chủ
+
+Commitc28ae99, staging74a84df7-ce50-4594-94cc-de4ea945da5f. Đã tạo source loot từ level/hệ quái thật của QC, dùng outbox riêng từng lần chết và receipt/ground giao dịch nguyên tử; không đưa hệ client private làm authority. Một người nhận loot, EXP góp sát thương giữ công thức web; giới hạn và khác biệt party/distance ghi trong HANDOFF-QC-NATIVE-LOOT.md.62script có thật đạt,46file lịch sử thiếu; fullgame ground/name/lines/pickup đúng,0pageerror. Goal tổng còn tiếp tục.
+
 ## Điểm hồi sinh rương thành
 
 Đã nối OpenBox/SetRevPos nguồn cho32rương ở9thành/thôn: API đứng gần bằng vị trí nhịp máy chủ, map/ID được bảo vệ, hồi sinh chọn đúng điểm đã lưu. Giữ kho chiến trường riêng và không đổi thành hướng dẫn NPC.59script backend hiện có và Chromium32mở/9chết–OK–hồi sinh đạt; không pageerror, sai lệch điểm kỳ vọng0. Commit9d5933a, staginge381c23c-044e-4d65-adee-b38584b387a2. Giới hạn map phái, vòng đời login và chính sách Thổ Địa Phù/auto ghi rõ trong HANDOFF-CITY-REVIVAL.md; goal tổng tiếp tục với hệ/droprate gắn quái máy chủ.
