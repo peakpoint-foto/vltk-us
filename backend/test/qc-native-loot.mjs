@@ -10,7 +10,7 @@ const index=table.rows.indexOf(row),spec=LEVELS.tables[SOURCE.maps[145][3].file]
 try{spec.series=4;assert.equal(roiTrangBiNguon(145,3,32,row,false,0,{series:1,random:()=>0}).s,4,'fixed source series overrides victim');}finally{spec.series=old;}
 assert.throws(()=>roiTrangBiNguon(145,3,32,row,false,0,{series:9,random:()=>0}));
 const victim={tpl:3,lvl:32,se:1,x:400,y:500};let selected;
-for(let seed=0;seed<20000;seed++){const m=makeQcLoot(victim,145,10,seed);if(readQcLoot(m).items.some(it=>it.pcNative)){selected=m;break;}}
+for(let i=0;i<20000;i++){const seed=Math.imul(i,2654435761)>>>0,m=makeQcLoot(victim,145,10,seed);if(readQcLoot(m).items.some(it=>it.pcNative)){selected=m;break;}}
 assert.ok(selected,'a real source weighted row yields native equipment');assert.ok(validQcLootMetadata(selected));
 assert.deepEqual(makeQcLoot(victim,145,10,selected.seed),selected,'deterministic materialization');
 for(const it of readQcLoot(selected).items.filter(it=>it.pcNative))assert.equal(it.s,1);

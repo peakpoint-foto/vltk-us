@@ -48,7 +48,7 @@ export function makeDB(schemaPath) {
     // Như D1: cả lô là MỘT giao dịch — lỗi ở câu nào thì hoàn tác tất cả; chạy đồng bộ nên không xen kẽ với yêu cầu khác.
     batch: async (list) => {
       db.exec("BEGIN");
-      try { const out = []; for (const s of list) out.push(chay(s._sql, s._args, "run")); db.exec("COMMIT"); return out; }
+      try { const out = []; for (const s of list) out.push(chay(s._sql, s._args, /^\s*(SELECT|PRAGMA)\b/i.test(s._sql)?"all":"run")); db.exec("COMMIT"); return out; }
       catch (e) { try { db.exec("ROLLBACK"); } catch {} throw e; }
     },
     exec: async (sql) => db.exec(sql),

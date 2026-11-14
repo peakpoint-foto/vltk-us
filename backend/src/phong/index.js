@@ -1,6 +1,7 @@
 ﻿// Durable Object "Phong": hiện diện + chat + WebSocket. Phòng Viêm Đế / Tống Kim nằm ở viemde.js / tongkim.js.
 import { json } from "../util.js";
 import { tinhChiso } from "../chiso.js";
+import {dropLuck} from '../npc-luck.js';
 import { VIEMDE } from "./viemde.js";
 import { TONGKIM } from "./tongkim.js";
 import { BOSS_TG } from "./boss.js";
@@ -228,13 +229,15 @@ export class Phong {
     // Một kết nối chỉ giữ một nhân vật: đổi ô cần nối lại để dọn hết thành viên cũ.
     if (sock.ten && sock.o !== o) return false;
     try {
-      const row2 = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
+      const row2 = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
       const h = row2 ? JSON.parse(row2.data) : null;
       if (!h?.name || zoneNhanVat(h) !== zone || sock.closed || (sock.ten && sock.ten !== String(h.name))) return false;
       const chiso = tinhChiso(h);
       if(sock.characterId&&sock.characterId!==row2.id) return false;
       sock.characterId=row2.id;
       sock.o = o; sock.zone = zone; sock.ten = String(h.name); sock.chiso = chiso;
+      sock.lootLuck=Math.min(255,dropLuck(h));
+      sock.lootVersion=Number(row2.ver)||0;
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
@@ -247,9 +250,11 @@ export class Phong {
   }
   async dungBaiWS(sock) {
     try {
-      const row = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
+      const row = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
       const h = row ? JSON.parse(row.data) : null;
-      return !sock.closed && !!h && (!sock.characterId||sock.characterId===row.id) && String(h.name || '') === sock.ten && zoneNhanVat(h) === sock.zone && sock.zone === sock.roomZone;
+      const valid=!sock.closed && !!h && (!sock.characterId||sock.characterId===row.id) && String(h.name || '') === sock.ten && zoneNhanVat(h) === sock.zone && sock.zone === sock.roomZone;
+      if(valid){sock.lootLuck=Math.min(255,dropLuck(h));sock.lootVersion=Number(row.ver)||0;}
+      return valid;
     } catch { return false; }
   }
   // ---- Phong Hỏa Liên Thành (bãi 580): client gửi "phVao" mỗi giây khi ở trong bãi

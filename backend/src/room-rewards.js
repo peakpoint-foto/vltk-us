@@ -2,6 +2,11 @@ import {congExp} from './thuong.js';
 import {chayNT,chanNT} from './nguyentu.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
 import {TIEU_KY_NHI_REWARD,validRoomRewardExp,applyQuestRoomReward} from './quest-room-reward.js';
+import {flushQcLoot} from './qc-loot-receipts.js';
+import {QC_LOOT} from './qc-loot.js';
+import {pruneClaimGround,prepareQcLootClaim} from './qc-loot-claim.js';
+import {groundDB} from './dat-ben.js';
+import {GH} from './gioihan.js';
 export {queueRoomRewards} from './room-reward-budget.js';
 const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
@@ -34,6 +39,7 @@ export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],met
 }
 export async function flushRoomRewards(ph,onlyAccount) {
   const db=ph.env.DB;await roomRewardSchema(db);
+  await flushQcLoot(ph,onlyAccount);
   const sources=['qcCho','snCho','mcvCho'].map(mapName=>({mapName,entries:[...(ph[mapName]||[])].filter(([account])=>!onlyAccount||account===onlyAccount)}));
   // Seal the WHOLE captured snapshot before any publication awaits D1. A new
   // reward must not merge into a later receipt/account held by this snapshot.
@@ -75,28 +81,48 @@ export async function flushRoomRewards(ph,onlyAccount) {
     }
   }
 }
+export const ROOM_CLAIM_LIMITS=Object.freeze({page:100,scan:1000,claims:100});
 export async function claimRoomRewards(env,uid,slot,mutation) {
   const raw=env.DB.raw;await roomRewardSchema(raw);
   const row=mutation?.row||await raw.prepare('SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?').bind(uid,slot).first();
-  if(!row) return null;
-  const pending=await raw.prepare('SELECT id,zone,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ORDER BY id LIMIT 100').bind(uid,slot,row.id).all();
-  if(!pending.results.length&&!mutation?.persist) return null;
-  const hero=mutation?.hero||JSON.parse(row.data),ver=Number(row.ver)||0;
-  // Pulse inventory and source receipts must have a single commit point. A
-  // failed claim must never leave an earlier drink/pickup debit to run again.
-  const commands=[...(mutation?.commands||[])];
-  const output=Object.create(null);
-  for(const grant of pending.results) {
-    const payload=JSON.parse(grant.payload),key=payload.kind;
-    const quest=key===TIEU_KY_NHI_REWARD;
-    const tin=quest?applyQuestRoomReward(hero,{kind:key,zone:grant.zone,kn:grant.exp}):(payload.tin||[]);
-    if(!quest)congExp(hero,grant.exp);
-    commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));
-    if(tin===null)continue; // A stale/ineligible stage consumes the receipt without granting progress.
-    const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;result.tin.push(...tin);result.events.push({...payload,tin,kn:grant.exp});
+  if(!row)return null;
+  const hero=mutation?.hero||JSON.parse(row.data),ver=Number(row.ver)||0,now=Date.now();
+  const query=cursor=>raw.prepare('SELECT id,zone,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 AND id > ? ORDER BY id LIMIT 100').bind(uid,slot,row.id,cursor).all();
+  let cursor=typeof hero.srv?.roomRewardCursor==='string'?hero.srv.roomRewardCursor:'',page=await query(cursor);
+  if(!page.results.length&&cursor){cursor='';page=await query(cursor);}
+  if(!page.results.length&&!mutation?.persist)return null;
+  const expired=pruneClaimGround(hero,now),commands=[...(mutation?.commands||[])],output=Object.create(null),ground=[];
+  let scanned=0,claimed=0,deferred=0,groundReady=false;
+  if(expired.length){await groundDB(env);groundReady=true;for(const item of expired)commands.push(raw.prepare('DELETE FROM ground_items WHERE id=? AND item=? AND expires<=?').bind(item.g,JSON.stringify(item),now));}
+  outer:while(page.results.length){
+    for(const grant of page.results){
+      cursor=grant.id;scanned++;
+      const payload=JSON.parse(grant.payload),key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,loot=key===QC_LOOT.kind;
+      if(!validRoomRewardExp({kind:key,zone:grant.zone,kn:grant.exp}))throw Error(quest?'invalid-room-quest-reward':'invalid-room-reward-value');
+      let tin=payload.tin||[],lootResult;
+      if(loot){
+        lootResult=prepareQcLootClaim(hero,grant,payload,now,{uid,slot,characterId:row.id});
+        if(!lootResult){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
+        if(lootResult.ground.length&&!groundReady){await groundDB(env);groundReady=true;}
+        for(const item of lootResult.ground)commands.push(raw.prepare('INSERT INTO ground_items(id,zone,item,expires) VALUES(?,?,?,?)').bind(item.g,item.z,JSON.stringify(item),now+GH.pve.datPhut*60000));
+        ground.push(...lootResult.ground);tin=[];
+      }else if(quest)tin=applyQuestRoomReward(hero,{kind:key,zone:grant.zone,kn:grant.exp});
+      else congExp(hero,grant.exp);
+      commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));claimed++;
+      if(tin!==null){
+        const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;
+        if(loot){result.items=(result.items||0)+lootResult.ground.length;result.money=(result.money||0)+lootResult.money;result.tin=[`Quái chung: rơi ${result.items} vật phẩm, nhận ${result.money} lượng.`];}
+        else{result.tin.push(...tin);result.events.push({...payload,tin,kn:grant.exp});}
+      }
+      if(scanned>=ROOM_CLAIM_LIMITS.scan||claimed>=ROOM_CLAIM_LIMITS.claims)break outer;
+    }
+    if(page.results.length<ROOM_CLAIM_LIMITS.page)break;
+    page=await query(cursor);
   }
-  // Serialize only after every grant has been applied to the cloned character.
+  // Persist progress past blocked ground receipts. A later pulse wraps to
+  // the beginning after reaching the end, so large backlogs remain fair.
+  if(scanned&&(deferred||hero.srv?.roomRewardCursor))hero.srv={...hero.srv,roomRewardCursor:cursor};
   commands.unshift(raw.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?").bind(JSON.stringify(hero),uid,slot,ver,row.id),chanNT(raw));
   await chayNT(raw,commands);
-  return {hero,output};
+  return {hero,output,ground};
 }

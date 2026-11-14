@@ -1,55 +1,44 @@
-# Authoritative shared-monster loot implementation plan
+# Shared training loot — revised implementation plan, 14 November 2026
 
-> For agentic workers: execute inline with test-first checkpoints and independent code/security review; the current goal already authorizes implementation and staging deployment.
+Execute inline under the active goal, with test-first checkpoints and independent review. RED commit:41d4d9b. No source server1 changes; staging only.
 
-**Goal:** Shared training deaths produce one durable source-table loot result, using the server-held victim level/series, and deliver items through existing ground/pickup authority.
+## Requirements and boundaries
 
-**Architecture:** Materialize loot once before death commits; retain a server seed on a blocked lethal attempt so queue backpressure cannot bias rerolls. Store the bounded materialized snapshot in a character-bound room receipt. Atomically claim EXP/money and ground records; ground-capacity pressure leaves the receipt pending.
+Use the actual server-held shared victim level/series and native source table weights, MoneyRate substitution and Treasure count. Fixed source item series takes precedence over inherited victim series. Existing private kills remain unchanged because client k[4] is not an authoritative victim identity. One highest-damage individual receives the loot draw; ties retain contribution insertion order. Existing contribution EXP remains. Exact native party/distance allocation and global random-stream parity are not claimed.
 
-**Tech stack:** Existing Worker, Durable Object QC storage, D1 CAS, native v4 item generator, Node tests and Chromium.
+Only captured authenticated user/slot/character identity with server-derived luck may receive loot. Refresh luck only for matching pinned identity. No unsupported mission drop-table substitutions. Do not reopen closed quest chains or expand quest NPC scope.
 
-**Spec:** Active server1 city/training-map goal; native-spawn-series-engine.txt, drop-generator-engine.txt, drops-source.json, existing room-rewards/qc-storage protocols.
+## Revised durable design
 
-## Global constraints
+The packed-account approach was rejected during review: a packed row can exceed QC storage's96KiB row guard. Instead maintain qcDrops:Map<UUID,grant>, one qc:drop:UUID durable row per death. Bound56pending deaths,64KiB metadata,72KiB record,24items; worst-case reservation stays below4MiB. Reserve capacity before EXP admission and any random draw. A blocked lethal attempt draws nothing. After admission materialize the full immutable result once; persist death, EXP and loot together. Seed is evidence, not a replay-time reroll instruction. Empty results need no outbox row.
 
-- Work only in phase/server1-map-npc-drop isolated worktree; server1 is read-only; staging only.
-- Correct native row weights, MoneyRate substitution, Treasure rolls, row/main fixed series, and current victim series inheritance. Never trust private kill k[4] as an item-variant authority.
-- Each death has at most one loot recipient, while existing contribution EXP remains unchanged. Use highest damage, stable first contributor for ties, within current web contribution ownership; exact native party/distance routing remains separate until server actor positions/teams support it.
-- Require captured positive user/character IDs, slot0..2 and server-derived luck; unknown legacy owners receive no new loot metadata.
-- No reroll, truncation, silent dropping of pending receipts, or allocation over another character's identity. Keep unsupported mission tables separate.
-- Preserve closed quest chains, Da Tau, native city revival, and finite Ba Lang combat.
+Publish qcLoot receipts separately from packed EXP. Three bounded D1 batches perform owner checks, conditional insertion/quarantine and exact post-insert verification. Acknowledge only exact receipt ID/user/slot/character/map/exp0/payload matches. Ambiguous responses retry idempotently. Character replacement is quarantined; do not reassign earnings.
 
-## Files/interfaces
+Claims atomically update character CAS, receipt claimed flag and personal ground registry. Money follows existing web PvE automatic credit; items stay on ground.200ground-item cap defers the complete loot receipt. A persisted cursor passes blocked rows across1000-row scan budgets; it wraps on subsequent pulses. Prune expired ground across all maps. Preserve legacy quest-only hero shape when no cursor/ground changes are required.
 
-- Modify backend/src/trangbi.js: roiTrangBiNguon(..., luck=0, authority={series,random}) accepts server-only optional authority; pass RNG into grade/slot/item seed generation. Existing private caller does not pass client series.
-- Create backend/src/qc-loot.js: buildQcLoot(victim,zone,luck,seed), validQcLootMetadata(metadata), parseQcLoot(metadata), QC_LOOT_LIMITS. Metadata is eight primitive fields {qcDrop:1,tpl,lv,se,x,y,seed,loot}; loot is bounded JSON {items,money}. Source limit is24Treasure rolls, metadata<=65536bytes, total unpublished QC metadata<=4MiB.
-- Modify backend/src/phong/index.js: derive socket lootLuck from current D1 character during join/identity refresh.
-- Modify backend/src/phong/quai-chung.js: capture luck with locked contributor identity; add materialized metadata only to the highest contributor's EXP receipt; retain dropSeed on blocked death.
-- Modify room-reward-budget.js: validate strict loot metadata and owner; prohibit coalescing loot events; account for the global byte budget before mutating queues.
-- Modify room-rewards.js: compare exact immutable receipt payload on ambiguous publication; atomically create ground_items and hero.dat, credit money/EXP, then claim receipt. Full ground storage defers that receipt. Do not send internal loot JSON as display events.
-- Modify api/nhip.js: include newly claimed current-zone ground items in j.dat; other-zone drops stay saved for next entry.
-- Tests backend/test/qc-native-loot.mjs and qc-loot-receipts.mjs cover generator, ownership, budget/frozen draws, persistence/claim/pickup, replay, capacity and failure rollback. Extend runner and source evidence/handoff.
+Ground IDs derive from receipt/index. Both pickup paths require owner marker plus exact registry record, and delete the registry in the same transaction. Strip ground ownership markers from inventory items. Return ground through nhip.dat, never credit transient room display output.
 
-## Task1 — generator and series authority
+## Files
 
-- [ ] Add RED assertions: authoritative victim series overrides negative source series; fixed source series wins; same seed returns identical items/money; unsupported map returns null; no Treasure probability multiplier.
-- [ ] Run node --import ./backend/test/register.mjs backend/test/qc-native-loot.mjs and commit RED.
-- [ ] Implement authority-aware generator and bounded metadata codec; retain default private fallback without accepting client kill series.
-- [ ] Run native item/drop tests plus the new generator test; verify deterministic24-roll materialization is under the byte limit.
+- trangbi.js: optional server-only series/RNG injection, preserving private defaults.
+- qc-loot.js: source materialization, strict metadata/grant validation, bounds.
+- phong/index.js, quai-chung.js: D1 luck/version capture, pinned contributor identity, one owner draw.
+- phong/qc-storage.js: separate rows, atomic snapshot/restore, cold retry including loot-only pending state.
+- qc-loot-receipts.js: exact publication and quarantine.
+- room-rewards.js, quest-room-reward.js, qc-loot-claim.js: zero-EXP loot kind, fair atomic claims, ground ownership.
+- api/nhip.js, item-data.js: ground delivery and protected pickup/marker removal.
+- d1shim.mjs: batch SELECT results match D1 API, retaining transaction rollback.
 
-## Task2 — durable death and claim
+## Verification and release checklist
 
-- [ ] Add RED integration: two contributors yield one loot receipt, owner replacement cannot claim, queue-full retains the same draw seed, old EXP-only receipts still work.
-- [ ] Implement socket luck capture, QC sealed loot, bounded queue accounting and exact D1 payload matching.
-- [ ] Add atomic claim/ground registration; if hero.dat would exceed GH.pve.datToiDa=200, leave loot receipt unclaimed and process other eligible receipts.
-- [ ] Run receipt concurrency, ambiguous publication, injected D1 failure, cold DO restart, bag/ground full, native keys and pickup authorization checks. Never credit room display data directly.
+- [x] RED generator/module checkpoint; actual victim vs template series, fixed override, deterministic snapshot, bounds.
+- [x] API tests: single winner/multiple EXP recipients, latest matching luck, identity-switch rejection, exact replay/mismatch, committed-response loss, stale-character quarantine.
+- [x] Durability/capacity tests: no RNG under backpressure, separate60KB rows, cleanup failure/cold restart, source-table removal after persistence, atomic rollback, full bag/ground, >1000blocked rows, all-map expiry, no theft or repeated pickup.
+- [x] Independent code/security review; initial identity concern withdrawn after confirming existing pre-hit guard, regression added.
+- [ ] All available backend suites; list missing historical runner files separately.
+- [ ] Local full-game server death -> receipt -> periodic nhip -> World.drop -> clickDrop/pickup, with controlled local arrival/seed and no staging account mutation.
+- [ ] GREEN commit, staging deployment, remote parity/auth checks, detailed handoff and rollback instructions.
 
-## Task3 — verification and release
+Cloudflare D1 batching constraints reference: https://developers.cloudflare.com/d1/platform/limits/ . Batches count as one query invocation; each statement still has its own limits. This does not assert that all production request overhead has been measured.
 
-- [ ] Independent code/security review, resolve concrete findings; available backend suite plus existing QC combat and source checks.
-- [ ] Full-game local fixture receives ground items and picks them up through API; controlled RNG is test-only and no staging account is modified.
-- [ ] Commit GREEN, deploy staging, verify exact remote assets/API authentication, and write detailed handoff with policy differences and rollback limits.
-
-## Remaining full-goal obligations
-
-Private baits still need server-owned victim identities before native item inheritance can use their actual series; do not convert client-domain validation into authority. Native party ownership/distance routing, unsupported encounter drop producers, remaining city services, and full map/drop coverage stay in the completion audit. This shared-loot phase does not redefine or complete the overall goal.
+Full goal remains active: private authoritative victims, native party/distance allocation, unsupported mission/encounter producers, remaining NPC services and map/drop coverage require further audit.

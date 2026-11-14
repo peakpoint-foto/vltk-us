@@ -6,6 +6,7 @@ import {claimRoomRewards} from '../room-rewards.js';
 import BAI from "../bai-cap.json";
 import {capQuaiNguon} from '../map-native-levels.js';
 import {capHeQuaiHopLe} from '../native-spawns.js';
+import {ownsQcGround} from '../qc-loot-claim.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -357,13 +358,21 @@ export async function nhip(c) {
                 const found = groundClaims.some(it => it.id === g) ? null : await raw.prepare("SELECT id, item FROM ground_items WHERE id = ? AND zone = ? AND expires > ?").bind(g, baiNay, Date.now()).first();
                 if (found) {
                   const item = JSON.parse(found.item);
+                  if(!ownsQcGround(item,g,nd.id,slot,row.id)){pickupResult.mat.push(g);nhatLa++;continue;}
                   if (pickTaskItem(hero, item) || nhanMon(hero, item)) { groundClaims.push(found); pickupResult.mat.push(g); nhatOk++; continue; }
                   pickupResult.day.push(g); continue;
                 }
               }
               pickupResult.mat.push(g); nhatLa++; continue;
             }
+            let ownedRecord;
+            if(g.startsWith('qc:')||d.groundOwner){
+              const registry=await groundDB(env);
+              ownedRecord=groundClaims.some(it=>it.id===g)?null:await registry.prepare('SELECT id,item FROM ground_items WHERE id=? AND zone=? AND expires>?').bind(g,baiNay,Date.now()).first();
+              if(!ownedRecord||ownedRecord.item!==JSON.stringify(d)||!ownsQcGround(d,g,nd.id,slot,row.id)){pickupResult.day.push(g);continue;}
+            }
             if (!pickTaskItem(hero, d) && !nhanMon(hero, { ...d, n: Math.max(1, Number(d.n) || 1) })) { pickupResult.day.push(g); continue; }
+            if(ownedRecord)groundClaims.push(ownedRecord);
             con.delete(g);
             pickupResult.mat.push(g);
             if (laHiem(d.k)) hiem.push(String(d.k));
@@ -494,11 +503,13 @@ export async function nhip(c) {
     const j = structuredClone(roomReply);
     // quái chung / Săn Nhím: EXP do MÁY CHỦ cộng (client chỉ hiện tin) — kẹp 5.000/nhịp
     // Transient room responses are display data, never an authority to credit.
-    delete j.qcKq;delete j.snThuong;delete j.mcvKq;
+    delete j.qcKq;delete j.qcLoot;delete j.snThuong;delete j.mcvKq;
     const claimed=await claimRoomRewards(env,nd.id,slotNhip,mutation);
     if(claimed) {
       const h=claimed.hero;tui={exp:h.exp,lvl:h.lvl,gold:h.gold,bag:h.bag,...(h.taskPc?{taskPc:h.taskPc}:{}),...(h.npcStates?npcStateView(h):{})};
       if(claimed.output.qcKq) j.qcKq=claimed.output.qcKq;
+      if(claimed.output.qcLoot){const loot=claimed.output.qcLoot,exp=j.qcKq||{kn:0,tin:[]};j.qcKq={...exp,tin:[...exp.tin,...loot.tin]};}
+      if(claimed.ground?.length)datGui=[...(datGui||[]),...claimed.ground.filter(d=>d.z===zone)];
       if(claimed.output.mcvKq) j.mcvKq=claimed.output.mcvKq;
       if(claimed.output.snThuong) j.snThuong=claimed.output.snThuong.events.map(event=>({...event,len:0,mon:[],bai:37,tenBai:'Săn Nhím'}));
     }

@@ -21,8 +21,10 @@ import {queueRoomRewards} from '../room-rewards.js';
 import {ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import PROFILES from '../quai-chung-config.json';
 import {sendQc} from './qc-storage.js';
+import {hasQcLootTable,canQueueQcLoot,makeQcLoot,newQcLootGrant,readQcLoot} from '../qc-loot.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
+const rewardOwner=s=>({uid:s.uid,o:s.o,lvl:s.lvl,characterId:s.characterId,...(Number.isInteger(s.lootLuck)&&s.lootLuck>=0&&s.lootLuck<=255?{luck:s.lootLuck,luckVersion:s.lootVersion||0}:{})});
 
 // Combat credit belongs to a character, never to a transport connection.
 function choDon(ph, q, sock, u) {
@@ -183,14 +185,14 @@ export const QUAI_CHUNG = {
       if(nhan>=it.hp) {
         const projected={...it,dmg:new Map(it.dmg),rewardOwners:new Map(it.rewardOwners||[])};
         projected.dmg.set(account,(projected.dmg.get(account)||0)+nhan);
-        if(!projected.rewardOwners.has(account))projected.rewardOwners.set(account,{uid:sock.uid,o:sock.o,lvl:sock.lvl,characterId:sock.characterId});
+        projected.rewardOwners.set(account,rewardOwner(sock));
         if(!this.thuong(ph,sock,zone,projected))continue;
       }
       it.hp = Math.max(0, it.hp - nhan);
       // khoá theo TÀI KHOẢN (WS có X-Tk) để khớp `ten` của nhịp (nd.ten) — trước đây ghi theo tên nhân vật
       // nên `qcCho` nằm dưới khoá khác và EXP không bao giờ tới người chơi.
       const khoa = sock.tk || sock.ten;
-      if(!it.rewardOwners?.has(khoa)) (it.rewardOwners||(it.rewardOwners=new Map())).set(khoa,{uid:sock.uid,o:sock.o,lvl:sock.lvl,characterId:sock.characterId});
+      (it.rewardOwners||(it.rewardOwners=new Map())).set(khoa,rewardOwner(sock));
       it.dmg.set(khoa, (it.dmg.get(khoa) || 0) + nhan);
       if (it.hp <= 0) chet.push(it);
     }
@@ -205,6 +207,13 @@ export const QUAI_CHUNG = {
   thuong(ph, sock, zone, it) {
     const tong = [...it.dmg.values()].reduce((a, v) => a + v, 0) || 1;
     const ds = [...it.dmg.entries()].sort((x, y) => y[1] - x[1]);
+    // One draw per committed death, never one draw per EXP contributor.
+    const winner=ds[0]?.[0],owner=it.rewardOwners?.get(winner);
+    let luck=owner?.luck,luckVersion=owner?.luckVersion||0;
+    for(const s of ph.socks)if((s.tk||s.ten)===winner&&s.uid===owner?.uid&&s.o===owner?.o&&s.characterId===owner?.characterId&&!s.closed&&Number.isInteger(s.lootLuck)&&(s.lootVersion||0)>=luckVersion){luck=s.lootLuck;luckVersion=s.lootVersion||0;}
+    const lootEligible=hasQcLootTable(zone,it.tpl)&&Number.isSafeInteger(owner?.uid)&&owner.uid>0&&Number.isSafeInteger(owner?.characterId)&&owner.characterId>0&&Number.isInteger(owner?.o)&&owner.o>=0&&owner.o<=2&&Number.isInteger(luck)&&luck>=0&&luck<=255;
+    // Reserve the worst-case per-death row BEFORE any draw or EXP mutation.
+    if(lootEligible&&!canQueueQcLoot(ph))return false;
     const awards=[];
     for (const [ten, d] of ds) {
       const owner=it.rewardOwners?.get(ten);
@@ -213,6 +222,11 @@ export const QUAI_CHUNG = {
       const pct = d / tong, kn = Math.max(1, Math.round((need(lv) / 1200) * (it.boss ? 6 : it.ta ? 2 : 1) * (0.5 + pct)));
       awards.push({account:ten,owner:it.rewardOwners?.get(ten)||s,kind:'qcKq',zone,kn,tin:[`Quái chung: +${kn} điểm kinh nghiệm (${Math.round(pct * 100)}% sát thương).`]});
     }
-    return queueRoomRewards(ph,'qcCho',awards);
+    if(!queueRoomRewards(ph,'qcCho',awards))return false;
+    if(lootEligible){
+      const seed=crypto.getRandomValues(new Uint32Array(1))[0],metadata=makeQcLoot(it,zone,luck,seed);
+      if(metadata){const result=readQcLoot(metadata);if(result.money||result.items.length){const grant=newQcLootGrant(winner,owner,zone,metadata);(ph.qcDrops||(ph.qcDrops=new Map())).set(grant.id,grant);}}
+    }
+    return true;
   },
 };

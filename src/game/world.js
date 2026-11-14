@@ -1501,10 +1501,11 @@ export class World {
     const id = o.item ? R.ofItem(o.item.k) : R.ofMoney(o.gold); if (id == null) return;
     // nhiều vật cùng 1 con: xòe ra quanh chỗ quái chết như client
     const n = o.tuoi ? 0 : this.drops.filter((d) => d.x0 === x && d.y0 === y).length, a = n * 2.4, r = n ? 14 + 4 * n : 0;
+    const itemName=o.item&&(typeof o.item.n === "string" ? o.item.n : (ItemDB.item(o.item.k)||{}).n||o.item.k), lines=Array.isArray(o.item?.d)?o.item.d.length:(o.item?.d|0);
     this.drops.push({ g: o.g, id, x0: x, y0: y, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.5, t: o.tuoi ? R.fallTime(id) + o.tuoi : 0,
       // sl: số bình của món thuốc rơi thành chồng -> "<số> <tên>"
-      life: R.fallTime(id) + (R.M.vat[id].life || 2400) * TICK, name: o.item ? (o.item.sl > 1 ? o.item.sl + " " : "") + o.item.n : `${o.gold} lượng`, color: R.color(o.item && o.item.db ? 2 : o.item && o.item.d ? 3 : 0),
-      loai: o.gold ? "tien" : isPotion(o.item) ? "thuoc" : o.item && o.item.db ? "db" : "do", dong: (o.item && o.item.d) | 0, k: o.item && o.item.k, dl: o.item && o.item.dl,
+      life: R.fallTime(id) + (R.M.vat[id].life || 2400) * TICK, name: o.item ? (o.item.sl > 1 ? o.item.sl + " " : "") + itemName : `${o.gold} lượng`, color: R.color(o.item && o.item.db ? 2 : o.item && o.item.d ? 3 : 0),
+      loai: o.gold ? "tien" : isPotion(o.item) ? "thuoc" : o.item && o.item.db ? "db" : "do", dong: lines, k: o.item && o.item.k, dl: o.item && o.item.dl,
       chung: !!o.chung }); // chung: món người chơi vứt ra — cả bãi thấy (datChung)
     if (this.drops.length > DROP_MAX) this.drops.shift();
     const snd = !o.tuoi && R.sound(id); if (snd) this.P.audio.play(snd, 0.5);

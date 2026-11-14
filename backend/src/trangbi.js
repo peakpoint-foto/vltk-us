@@ -17,18 +17,21 @@ import { taoTrangBiNative, soDongNative } from "./trang-bi-native.js";
 
 // Quái thường/tinh anh đã chọn dòng nguồn: giữ Particular, gieo cấp theo
 // gGenRandomItem, sau đó Gen_Equipment v4 với hệ quái do server tra nguồn.
-export function roiTrangBiNguon(zone, mobId, mobLvl, row, elite = false, luck = 0) {
+export function roiTrangBiNguon(zone, mobId, mobLvl, row, elite = false, luck = 0, authority) {
   const C = GH.roi.trangBi;
   if (!C.bat) return null;
-  const mon = chonMonNguon(zone, mobId, mobLvl, row, elite);
+  const random=authority?.random||Math.random,integer=n=>Math.floor(random()*n);
+  if(authority&&(!Number.isInteger(authority.series)||authority.series<0||authority.series>4))throw Error('Hệ quái máy chủ không hợp lệ');
+  const mon = chonMonNguon(zone, mobId, mobLvl, row, elite, integer);
   if (!mon) return null;
-  // Hệ template cố định lấy từ npcs.txt. Template -1 gieo tại server, không
-  // để k[4] do client khai quyết định hệ và thuộc tính của vật phẩm mới.
-  const se = mon.series >= 0 ? mon.series : mon.npcSeries;
-  const series = Number.isInteger(se) && se >= 0 && se <= 4 ? se : Math.floor(Math.random() * 5);
+  // Explicit source series wins, then the server-held victim. Private legacy
+  // kills still lack victim authority and keep their template fallback here;
+  // their client k[4] must not be passed as an authoritative item variant.
+  const se = mon.series >= 0 ? mon.series : authority?.series??mon.npcSeries;
+  const series = Number.isInteger(se) && se >= 0 && se <= 4 ? se : integer(5);
   // gGenRandomItem: random(4)+3; slot index<=vé nhận cấp =>4,5,6,6ô.
-  const count = soDongNative();
-  const levels = Array(count).fill(mon.grade), seed = Math.floor(Math.random() * 0x100000000);
+  const count = soDongNative(integer);
+  const levels = Array(count).fill(mon.grade), seed = integer(0x100000000);
   const item = taoTrangBiNative(mon.k, series, luck, levels, seed);
   return item ? { ...item, m: mobLvl } : null;
 }
