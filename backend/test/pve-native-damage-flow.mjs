@@ -47,4 +47,10 @@ await test('two player rows cannot claim one native NPC slot or a partner slot',
 await test('inactive target passes native index0 to autocast and reflection uses owned slot0',async()=>{
  const {evaluateNativeDamage:run}=await api(),s=state(),zero=npc(0);zero.nativeIndex=0;zero.regionIndex=-1;s.npcs.push(zero);s.npcs[1].nativeIndex=0;s.npcs[1].life=30;s.npcs[1].reflection.melee.flat=10;const events=[];const got=await run(s,attack(),handlers(e=>{events.push([e.kind,e.argument]);}));assert.deepEqual(events,[['autoCast',0]]);assert.equal(got.state.npcs[0].life,100);assert.equal(got.state.npcs[1].life,20);assert.equal(got.state.rngSeed,33450);
 });
+await test('native false return is not a death certificate and final result is detached from fixed handlers',async()=>{
+ const {evaluateNativeDamage:run}=await api(),s=state();s.npcs[1].life=5;s.npcs[1].staticShield=1;s.shieldSkills=[10];let retained,request;const h=handlers(e=>{retained=e.scene;request=e.attack;if(e.kind==='killedByNpc')e.target.life=50;});h.removeStateSkillEffect=e=>{h.killedByNpc=()=>{throw Error('replaced registry');};};const got=await run(s,attack(),h);assert.equal(got.nativeResult,0);assert.equal(got.state.npcs[1].life,50);assert.equal(got.attack.realDamage.value,9);retained.npcs[1].life=0;request.realDamage.value=0;assert.equal(got.state.npcs[1].life,50);assert.equal(got.attack.realDamage.value,9);const missing=state();missing.npcs[1].nativeIndex=0;await assert.rejects(run(missing,attack(),handlers()),/slot/i);
+});
+await test('resistance stays captured before shield removal while later shield stats are live',async()=>{
+ const {evaluateNativeDamage:run}=await api(),s=state();s.npcs[1].staticShield=5;s.npcs[1].resistance.current[0]=50;s.shieldSkills=[10];const got=await run(s,{...attack(),minimum:20,maximum:20},handlers(e=>{if(e.kind==='removeStateSkillEffect')e.target.resistance.current[0]=0;}));assert.equal(got.attack.realDamage.value,7);assert.equal(got.state.npcs[1].life,93);assert.equal(got.state.npcs[1].resistance.current[0],0);
+});
 console.log(`${passed} native damage flow groups passed; ${failed} failed`);process.exitCode=failed?1:0;

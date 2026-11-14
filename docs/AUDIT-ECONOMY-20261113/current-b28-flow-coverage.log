@@ -1,0 +1,39 @@
+PASS normal damage commits draft HP contribution last attacker and hurt RNG only
+PASS entry failure consumes no RNG but ignoreDamage rejects after raw roll
+PASS nonpositive raw range or roll has native true return without mutation
+PASS static covered shield returns early while break removes effects reverse and reads live stats
+PASS reflection executes complete child before parent resource and contribution effects
+PASS reflection type6 cannot reflect again and obeys child static shield
+PASS contribution clamps overkill and resolves live captain or partner player ownership
+PASS PvP counter observes scaled pre-absorb damage and player target has no contribution
+PASS low life autocast runs before hurt draw and live hurt argument then final HP check
+PASS zero final resource damage does not consume hurt RNG but still updates attribution
+  damage callback failure boundaries: 5
+PASS all callback failures keep original actor assets ledger and global RNG untouched
+PASS callback lifetime storage and parameter retargeting is rejected at last boundary
+PASS missing owned context aliases handler ACK header and budget cannot publish draft
+PASS two player rows cannot claim one native NPC slot or a partner slot
+PASS inactive target passes native index0 to autocast and reflection uses owned slot0
+PASS native false return is not a death certificate and final result is detached from fixed handlers
+PASS resistance stays captured before shield removal while later shield stats are live
+17 native damage flow groups passed; 0 failed
+✔ backend\test\pve-native-damage-flow.mjs (153.3614ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.454
+ℹ start of coverage report
+ℹ ----------------------------------------------------------------------------
+ℹ file                        | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------------------------
+ℹ backend                     |        |          |         | 
+ℹ  src                        |        |          |         | 
+ℹ   pve-native-damage-flow.js | 100.00 |    84.33 |  100.00 | 
+ℹ ----------------------------------------------------------------------------
+ℹ all files                   | 100.00 |    84.33 |  100.00 | 
+ℹ ----------------------------------------------------------------------------
+ℹ end of coverage report
