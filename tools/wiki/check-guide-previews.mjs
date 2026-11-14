@@ -20,6 +20,7 @@ try{
       const response=await page.goto(origin+'/admin/preview/'+saved.id+'/',{waitUntil:'networkidle'});
       assert.equal(response.status(),200);assert.match(response.headers()['cache-control'],/no-store/);assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
       await page.getByRole('heading',{level:1,name:guide.title,exact:true}).waitFor();
+      assert.equal(await page.locator('article.reading > .eyebrow').isVisible(),true,'Preview revision label must be visible');
       assert.equal((await page.locator('article.reading > .eyebrow').textContent()).trim(),'XEM TRƯỚC · PHIÊN BẢN '+saved.revision);
       assert.ok((await page.locator('article.reading').innerText()).includes(guide.content.split('\n\n')[1]));
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false);

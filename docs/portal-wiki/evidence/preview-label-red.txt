@@ -1,0 +1,19 @@
+{"text":"XEM TRƯỚC · PHIÊN BẢN 1","display":"none","visible":false}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Preview revision label must be visible
+
+false !== true
+
+    at file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/[eval1]:1:740 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v25.9.0
