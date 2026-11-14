@@ -1,0 +1,67 @@
+✔ editor sees content tools only and cannot reach game/account/role controls (29.007ms)
+✔ old posts route enforces revision workflow and no cross-origin write (4.8659ms)
+✔ draft preview is private and publication requires admin (5.7214ms)
+✔ admin hides atomically; old save cannot bypass CAS; preview remains private (9.2603ms)
+✔ migration copies match and old code can read the additive schema (0.361ms)
+✔ old CMS renderer still reads the upgraded schema when the rollout flag is off (12.7024ms)
+✔ additive migration preserves existing article data and populates safe defaults (5.1086ms)
+✔ HTTP rejects untrusted origins and invalid JSON roots without changing CMS state (2.3552ms)
+✔ post schema rejects inherited types and non-string fields before any write (4.0142ms)
+✔ unexpected server errors never expose upstream messages in response or console (1.0004ms)
+✔ account throttling expires without permanently locking users; audit omits secrets (174.4759ms)
+Game API failed dang-nhap Cannot destructure property 'ten' of '(intermediate value)' as it is null.
+✖ shared authentication rejects oversized or non-object JSON before account writes (1.8479ms)
+✖ game logout uses the accepted JSON transport and invalidates the shared server session (27.4117ms)
+✖ maintenance or upstream errors cannot masquerade as a completed logout (1.2726ms)
+✔ failed logout preserves identity for retry and reports the failure instead of pretending success (0.3946ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 12
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 602.3313
+
+✖ failing tests:
+
+test at portal\test\cms-routes.test.mjs:104:1
+✖ shared authentication rejects oversized or non-object JSON before account writes (1.8479ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 400
+  
+      at TestContext.<anonymous> (file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/portal/test/cms-routes.test.mjs:107:215)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at portal\test\game-logout.test.mjs:9:1
+✖ game logout uses the accepted JSON transport and invalidates the shared server session (27.4117ms)
+  TypeError: env.DB.batch is not a function
+      at file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/backend/src/schema.js:67:18
+      at damBaoBang (file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/backend/src/schema.js:69:5)
+      at datCauHinh (file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/backend/src/cauhinh.js:20:9)
+      at TestContext.<anonymous> (file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/portal/test/game-logout.test.mjs:18:75)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at portal\test\game-logout.test.mjs:26:1
+✖ maintenance or upstream errors cannot masquerade as a completed logout (1.2726ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///E:/ALL%20JX/NEWEST/WEB%20VERSION/portal/test/game-logout.test.mjs:29:7)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /bảo trì/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
