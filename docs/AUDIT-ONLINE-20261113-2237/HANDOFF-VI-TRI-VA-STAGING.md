@@ -48,3 +48,9 @@ D1 đọc độc lập sau cleanup xác nhận cả hai receipt claimed=1, seque
 Đã chạy `wrangler d1 migrations apply DB --remote --config backend/wrangler.staging.toml` exit 0. Lệnh list tiếp theo trả `No migrations to apply`. Đọc ledger remote sau đó có bốn receipt, cả bốn claimed, tổng EXP 23.423, tương ứng các lượt smoke đã ghi phía trên. Năm file portal từng áp tay nay có lịch sử tương ứng trong staging 0012–0016.
 
 authRateLimit đăng ký có cửa sổ cố định 3.600 giây với trần 5 lần/IP. Khi kiểm lại ở epoch 1794626189, bucket hiện tại có count 6. Thời điểm hết bucket tính bằng `(floor(now/3600)+1)*3600`, còn expires_at phục vụ dọn hàng. Tiếp tục lượt predicate cuối ở cửa sổ mới, không xóa bucket để tạo bằng chứng vượt giới hạn.
+
+## Đối chiếu schema remote
+
+Đã đọc sqlite_master trên D1 cho chín bảng `room_rewards`, `room_reward_quarantine`, `room_reward_positions`, `room_reward_checkpoints`, `room_reward_retention_job`, `tong_kim`, `tk_tran`, `tk_nguoi`, `tk_thuong` cùng các chỉ mục. Capture chỉ chứa DDL, được lưu tại staging-combat-schema-capture.json. Kết quả và hash capture/baseline ở staging-combat-schema-verification.json.
+
+Dựng SQLite từ DDL remote và từ backend/schema.sql rồi đối chiếu PRAGMA table_info, foreign_key_list, index_list, index_xinfo cùng SQL định nghĩa chỉ mục. Chín bảng đều đạt. index_list được sắp theo tên và bỏ trường seq liệt kê vì thứ tự tạo chỉ mục giữa môi trường có thể khác nhau. Điều kiện partial index được so qua SQL đã chuẩn hóa khoảng trắng và IF NOT EXISTS. Kiểm này xác nhận cột, khóa ngoại và chỉ mục, các CHECK của bảng vẫn cần đối chiếu riêng nếu schema legacy thay đổi.

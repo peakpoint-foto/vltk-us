@@ -1,0 +1,132 @@
+[
+  {
+    "results": [
+      {
+        "type": "table",
+        "name": "room_reward_checkpoints",
+        "tbl_name": "room_reward_checkpoints",
+        "sql": "CREATE TABLE room_reward_checkpoints (\n  producer TEXT NOT NULL PRIMARY KEY,\n  sequence INTEGER NOT NULL CHECK(sequence >= 0),\n  updated_at INTEGER NOT NULL CHECK(updated_at >= 0)\n)"
+      },
+      {
+        "type": "table",
+        "name": "room_reward_positions",
+        "tbl_name": "room_reward_positions",
+        "sql": "CREATE TABLE room_reward_positions (\n  receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,\n  producer TEXT NOT NULL,\n  sequence INTEGER NOT NULL CHECK(sequence > 0),\n  published_at INTEGER NOT NULL CHECK(published_at >= 0),\n  UNIQUE(producer, sequence)\n)"
+      },
+      {
+        "type": "table",
+        "name": "room_reward_quarantine",
+        "tbl_name": "room_reward_quarantine",
+        "sql": "CREATE TABLE room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"
+      },
+      {
+        "type": "table",
+        "name": "room_reward_retention_job",
+        "tbl_name": "room_reward_retention_job",
+        "sql": "CREATE TABLE room_reward_retention_job(\n name TEXT NOT NULL PRIMARY KEY CHECK(name='combat-v1'),\n cursor_at INTEGER,cursor_id TEXT,\n version INTEGER NOT NULL DEFAULT 0 CHECK(version>=0),\n lease_token TEXT,lease_until INTEGER NOT NULL DEFAULT 0 CHECK(lease_until>=0),\n runs INTEGER NOT NULL DEFAULT 0,cycles INTEGER NOT NULL DEFAULT 0,failures INTEGER NOT NULL DEFAULT 0,\n last_started INTEGER,last_finished INTEGER,last_error TEXT,\n last_scanned INTEGER NOT NULL DEFAULT 0,last_deleted INTEGER NOT NULL DEFAULT 0,\n total_scanned INTEGER NOT NULL DEFAULT 0,total_deleted INTEGER NOT NULL DEFAULT 0,\n CHECK((cursor_at IS NULL AND cursor_id IS NULL) OR (cursor_at IS NOT NULL AND typeof(cursor_at)='integer' AND cursor_at>=0 AND cursor_id IS NOT NULL AND length(cursor_id) BETWEEN 1 AND 128))\n)"
+      },
+      {
+        "type": "table",
+        "name": "room_rewards",
+        "tbl_name": "room_rewards",
+        "sql": "CREATE TABLE room_rewards(id TEXT PRIMARY KEY,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,character_id INTEGER,zone INTEGER NOT NULL,exp INTEGER NOT NULL,payload TEXT NOT NULL,claimed INTEGER NOT NULL DEFAULT 0)"
+      },
+      {
+        "type": "table",
+        "name": "tk_nguoi",
+        "tbl_name": "tk_nguoi",
+        "sql": "CREATE TABLE tk_nguoi (\n  ten TEXT NOT NULL,\n  tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE,\n  phe INTEGER NOT NULL,\n  ha INTEGER NOT NULL DEFAULT 0,\n  chet INTEGER NOT NULL DEFAULT 0,\n  PRIMARY KEY (ten, tran_id)\n)"
+      },
+      {
+        "type": "table",
+        "name": "tk_thuong",
+        "tbl_name": "tk_thuong",
+        "sql": "CREATE TABLE tk_thuong (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  slot INTEGER NOT NULL,\n  tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE,\n  ten TEXT NOT NULL,\n  phe INTEGER NOT NULL,\n  ha INTEGER NOT NULL DEFAULT 0,\n  chet INTEGER NOT NULL DEFAULT 0,\n  hang INTEGER NOT NULL,\n  exp INTEGER NOT NULL DEFAULT 0,\n  gold INTEGER NOT NULL DEFAULT 0,\n  diem INTEGER NOT NULL DEFAULT 0,\n  mon TEXT NOT NULL DEFAULT '[]',\n  luc TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+      },
+      {
+        "type": "table",
+        "name": "tk_tran",
+        "tbl_name": "tk_tran",
+        "sql": "CREATE TABLE tk_tran (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  bai INTEGER NOT NULL DEFAULT 380,\n  bd TEXT NOT NULL DEFAULT (datetime('now')),\n  han INTEGER NOT NULL DEFAULT 1800,\n  diem_tong INTEGER NOT NULL DEFAULT 0,\n  diem_kim INTEGER NOT NULL DEFAULT 0,\n  soai1 INTEGER NOT NULL DEFAULT 0,\n  soai2 INTEGER NOT NULL DEFAULT 0,\n  trang_thai INTEGER NOT NULL DEFAULT 1,\n  thang INTEGER,\n  mo_boi TEXT,\n  tao_luc TEXT NOT NULL DEFAULT (datetime('now')),\n  ket_luc TEXT\n)"
+      },
+      {
+        "type": "table",
+        "name": "tong_kim",
+        "tbl_name": "tong_kim",
+        "sql": "CREATE TABLE tong_kim (\n  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  slot INTEGER NOT NULL,\n  phe INTEGER NOT NULL DEFAULT -1,\n  diem INTEGER NOT NULL DEFAULT 0,\n  luc TEXT,\n  PRIMARY KEY (user_id, slot)\n)"
+      },
+      {
+        "type": "index",
+        "name": "room_reward_positions_retention",
+        "tbl_name": "room_reward_positions",
+        "sql": "CREATE INDEX room_reward_positions_retention\nON room_reward_positions(published_at,receipt_id)"
+      },
+      {
+        "type": "index",
+        "name": "room_reward_quarantine_account",
+        "tbl_name": "room_reward_quarantine",
+        "sql": "CREATE INDEX room_reward_quarantine_account ON room_reward_quarantine(CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END)"
+      },
+      {
+        "type": "index",
+        "name": "room_rewards_daily",
+        "tbl_name": "room_rewards",
+        "sql": "CREATE INDEX room_rewards_daily ON room_rewards(user_id,slot,character_id,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END,CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END)"
+      },
+      {
+        "type": "index",
+        "name": "room_rewards_pending",
+        "tbl_name": "room_rewards",
+        "sql": "CREATE INDEX room_rewards_pending ON room_rewards(user_id,slot,claimed)"
+      },
+      {
+        "type": "index",
+        "name": "room_rewards_sn_review",
+        "tbl_name": "room_rewards",
+        "sql": "CREATE INDEX room_rewards_sn_review ON room_rewards(user_id,slot,character_id) WHERE CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END"
+      },
+      {
+        "type": "index",
+        "name": "tk_nguoi_ranking",
+        "tbl_name": "tk_nguoi",
+        "sql": "CREATE INDEX tk_nguoi_ranking ON tk_nguoi(tran_id, ha DESC, chet ASC)"
+      },
+      {
+        "type": "index",
+        "name": "tk_thuong_character",
+        "tbl_name": "tk_thuong",
+        "sql": "CREATE INDEX tk_thuong_character ON tk_thuong(user_id, slot, tran_id)"
+      },
+      {
+        "type": "index",
+        "name": "tk_thuong_match",
+        "tbl_name": "tk_thuong",
+        "sql": "CREATE INDEX tk_thuong_match ON tk_thuong(tran_id)"
+      },
+      {
+        "type": "index",
+        "name": "tk_tran_active",
+        "tbl_name": "tk_tran",
+        "sql": "CREATE INDEX tk_tran_active ON tk_tran(trang_thai, id)"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "SIN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2485
+      },
+      "duration": 0.2485,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 507904,
+      "rows_read": 134,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-11-14T03:18:24.603Z",
+  "tables": [
+    "room_reward_checkpoints",
+    "room_reward_positions",
+    "room_reward_quarantine",
+    "room_reward_retention_job",
+    "room_rewards",
+    "tk_nguoi",
+    "tk_thuong",
+    "tk_tran",
+    "tong_kim"
+  ],
+  "objects": 18,
+  "passed": true,
+  "captureSha256": "e563a6fb4ab552cbb984e3a7ab9a7e434d6b0eb106021075f4dc4834f050d262",
+  "baselineSha256": "e671f35b393b0e7d0f5fb545ddaacb019a951f680127a4329d3493093783d899",
+  "checks": [
+    "table_info",
+    "foreign_key_list",
+    "index_list sorted by name without enumeration seq",
+    "index_xinfo",
+    "normalized explicit index SQL including partial predicates"
+  ]
+}
