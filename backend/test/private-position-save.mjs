@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeDB} from './d1shim.mjs';
+import worker from '../src/index.js';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})},PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}))})}};let cookie='';
+async function call(path,body,method='POST'){const r=await worker.fetch(new Request('https://test/api/'+path,{method,headers:{Cookie:cookie,'content-type':'application/json'},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return{status:r.status,j:await r.json()};}
+await call('dang-ky',{ten:'position_save_test',mk:'secret123'});await call('nv/0',{hero:{v:1,name:'KiemThu',lvl:40,exp:0,series:0,sex:'m',start:{str:20,dex:20,vit:20,eng:20},attr:{},skills:{},bag:[],equip:{},viTri:{z:53,x:100,y:100},srv:{privateFarmV2:1,privateFarmBossV2:1,mau:{hp:100,mp:50,t:Date.now()},vt:{z:53,x:100,y:100,c:0,t:Date.now()}}}});
+const uid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('position_save_test').first()).id,read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(uid).first()).data);
+const old=await read();assert.equal((await call('nhip',{o:0,s:{z:145,x:200,y:200,c:0,hp:100,mp:100}})).status,200);const current=await read();assert.equal(current.viTri.z,145);
+assert.equal((await call('nv/0',{hero:{...old,auto:{foo:'preference'}}},'PUT')).status,200);assert.deepEqual((await read()).viTri,current.viTri,'delayed client save cannot undo accepted map transition');assert.deepEqual((await read()).srv,current.srv,'server ledgers remain owned');
+const legacy=await read();delete legacy.srv.privateFarmV2;delete legacy.srv.privateFarmBossV2;await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(legacy),uid).run();assert.equal((await call('nv/0',{hero:{...legacy,viTri:{z:53,x:120,y:140}}},'PUT')).status,200);assert.equal((await read()).viTri.z,53,'unmanaged legacy travel retains current save policy');
+console.log('Private position save: accepted pulse map survives delayed PUT, client preferences still save, server markers survive, unmanaged travel unchanged');
