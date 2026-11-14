@@ -7,6 +7,7 @@ import BAI from "../bai-cap.json";
 import {capQuaiNguon} from '../map-native-levels.js';
 import {capHeQuaiHopLe} from '../native-spawns.js';
 import {ownsQcGround} from '../qc-loot-claim.js';
+import {isolatePrivateLegacy} from '../private-farm-legacy.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -83,6 +84,16 @@ export async function nhip(c) {
         // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
         const G = GH.nhip, bay = Date.now();
         const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+        // Managed templates cannot earn both UUID receipts and legacy rewards.
+        // The current zone selects the source pool; client kind/claimed zone cannot exempt it.
+        const legacyEncounters=isolatePrivateLegacy(hero,env,zone),incoming=kills.length;
+        if(legacyEncounters)kills=kills.flatMap(k=>{
+          const encounter=legacyEncounters.get(Number(k[1]));if(!encounter)return[];
+          const level=encounter.level??capQuaiNguon(zone,Number(k[1]),Number(k[2]),encounter.kind);
+          if(!Number.isInteger(level)||level<1||level>200)return[];
+          const copy=[...k];copy[3]=encounter.kind;copy[2]=level;return[copy];
+        });
+        const privateFarmDropped=incoming-kills.length;
         const stBoss = bossDangLam(hero);   // G4: boss của nhiệm vụ Sát thủ (nếu có)
         const giay = srv.nk ? Math.min(G.giayToiDa, Math.max(0, (bay - srv.nk) / 1000)) : G.giayLanDau;
         const choPhep = Math.min(200, Math.floor(G.killNen + G.killMoiGiay * giay));
@@ -196,7 +207,7 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
-        const hits = Array.isArray(body.hit) ? body.hit.slice(0, 300) : [];
+        const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
         const coHit = hits.length > 0;
         if (coHit) {
           srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
@@ -219,6 +230,7 @@ export async function nhip(c) {
           // Nhịp thiếu bãi đã lấy bãi nhân vật phía trên; kill không được chọn thêm bãi khác.
           if (zone !== baiNay) { boQuaBai++; continue; }
           const mobId = String(Number(k[1]));
+          if(legacyEncounters&&stBoss&&Number(stBoss.bai)===baiNay&&Number(stBoss.tpl)===Number(mobId)&&hero.satThu.xong){boQuaBai++;continue;}
           // Estimated fallback HP supports display, not authority to mint rewards.
           if(!quaiDaBiet(mobId)) { boQuaBai++; continue; }
           // KIỂM PHÁT HÀNH 11/11/2026: bãi có cấp quái cố định (maplist autoLevel) → cấp THẬT của con quái do máy chủ đặt; máu quái
@@ -399,7 +411,7 @@ export async function nhip(c) {
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
         if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
         if (nhatLa > 0) canhBao(env, nd.ten, "nhat-la", `${nhatLa} món nhặt không có trên đất — đã bỏ`);
-        nhipBo = { bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
+        nhipBo = { privateFarm:privateFarmDropped, bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
         // ---- CHIÊU DÙNG MÀ CHƯA HỌC (11/11/2026): client gửi `luyen` = số lần trúng của từng chiêu.
         // Máy chủ đối chiếu hero.skills (máy chủ giữ) — chiêu không có trong danh sách đã học thì cảnh báo.
         let chieuLa = 0;
@@ -462,7 +474,7 @@ export async function nhip(c) {
         hero.datSeq = datSeq;
         datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
         // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
-        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length, cap: lvl, vang });
+        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
         if (groundClaims.length) {
           await groundDB(env);
           const commands = mutation.commands;
