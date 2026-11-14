@@ -49,4 +49,5 @@ await test('refinement quote binds counters and lock arrays while sharing existi
 await test('unknown operation families cannot be issued or committed into shared receipt state',async()=>{
   const hero={bag:[]};for(const kind of ['vang:__proto__','constructor','unknown']){await assert.rejects(issueNpcOperation(row,kind,secret,hero));assert.throws(()=>commitNpcOperation(hero,row,{id:crypto.randomUUID(),kind,intent:'{}'},{ok:true}));assert.deepEqual(hero,{bag:[]});}
 });
+await test('period scope blocks uncommitted old quotes but preserves committed replay',async()=>{const hero={bag:[]},q=await issueNpcOperation(row,'kim-hoang',secret,hero,'2026-11'),request={...body,cid:row.id,npcToken:q.token};await assert.rejects(checkNpcOperation(hero,row,'kim-hoang',request,secret,'2027-11'));const op=await checkNpcOperation(hero,row,'kim-hoang',request,secret,'2026-11');commitNpcOperation(hero,row,op,{ok:true});assert.equal((await checkNpcOperation(hero,row,'kim-hoang',request,secret,'2027-11')).replay,true);await assert.rejects(issueNpcOperation(row,'kim-hoang',secret,hero,123));});
 console.log(`${passed} NPC operation checks passed`);

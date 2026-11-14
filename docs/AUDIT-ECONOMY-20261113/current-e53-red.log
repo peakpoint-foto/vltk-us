@@ -1,0 +1,153 @@
+FAIL gold purchase exact replay cannot spend twice: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9201',
++       n: 2,
+-       n: 1,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+    equip: {},
++   gold: 2940000,
+-   gold: 2970000,
+    lvl: 100,
+    name: 'Event',
+    skills: {},
+    viTri: {
+      x: 100,
+
+FAIL coin purchase exact replay cannot spend twice: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9202',
++       n: 2,
+-       n: 1,
+        u: 1000000,
+        x: 0,
+        y: 0
+      }
+    ],
+...
+    },
++   xu: 998
+-   xu: 999
+  }
+
+FAIL cook Tien Linh exact replay cannot spend twice: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9201',
++       n: 1,
+-       n: 2,
+        u: 1000000,
+        x: 0,
+        y: 0
+      },
+      {
+        k: 'ms:9203',
++       n: 1,
+-       n: 2,
+        u: 1000001,
+        x: 1,
+        y: 0
+      },
+      {
+        k: 'ms:9204',
++       n: 1,
+-       n: 2,
+        u: 1000002,
+        x: 2,
+        y: 0
+      },
+      {
+        k: 'ms:9205',
++       n: 1,
+-       n: 2,
+        u: 1000003,
+        x: 3,
+        y: 0
+      },
+      {
+        k: 'ms:9206',
++       n: 2,
+-       n: 1,
+        u: 1000004,
+        x: 4,
+        y: 0
+      }
+    ],
+
+FAIL cook Ho Cot exact replay cannot spend twice: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    attr: {},
+    bag: [
+      {
+        k: 'ms:9202',
++       n: 1,
+-       n: 2,
+        u: 1000000,
+        x: 0,
+        y: 0
+      },
+      {
+        k: 'ms:9203',
++       n: 1,
+-       n: 2,
+        u: 1000001,
+        x: 1,
+        y: 0
+      },
+      {
+        k: 'ms:9204',
++       n: 1,
+-       n: 2,
+        u: 1000002,
+        x: 2,
+        y: 0
+      },
+      {
+        k: 'ms:9205',
++       n: 1,
+-       n: 2,
+        u: 1000003,
+        x: 3,
+        y: 0
+      },
+      {
+        k: 'ms:9207',
++       n: 2,
+-       n: 1,
+        u: 1000004,
+        x: 4,
+        y: 0
+      }
+    ],
+
+FAIL menu identity, missing/foreign CID and inherited recipe names fail closed: Cannot read properties of undefined (reading 'cid')
+FAIL committed ACK survives VN month close while uncommitted quote cannot spend: Expected values to be strictly equal:
+
+409 !== 200
+
+FAIL uncommitted quote from prior event year cannot reopen next November: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS storage failure preserves assets and same operation remains usable
+1 event replay checks passed; 7 failed

@@ -1,0 +1,23 @@
+PASS signed quote binds raw CID, selected state and NPC family
+PASS committed replay returns receipt and current canonical hero
+PASS receipt retirement never reopens an old signed operation
+PASS missing identity, malformed receipts and replacement CID fail closed
+PASS refinement quote binds counters and lock arrays while sharing existing receipts
+PASS unknown operation families cannot be issued or committed into shared receipt state
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/npc-operation.mjs:52:229
+    at async test (file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/npc-operation.mjs:8:30)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/npc-operation.mjs:52:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v25.9.0
