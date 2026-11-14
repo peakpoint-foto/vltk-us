@@ -14,3 +14,5 @@ Mỗi 3.900 nhịp gây một DELETE đồ đất hết hạn dù fixture không
 4. Chạy durable-ground, inventory-runtime, WS runtime và profile 100 trên snapshot xuất riêng. Review JS/code/SQL trước commit. Ghi cả số đo không đạt; chưa deploy vì luồng kia phụ trách staging.
 
 Mục tiêu là giảm ghi housekeeping dư thừa, không đóng gate tải, không chứng minh backlog đồ hết hạn được dọn đủ khi lượng rơi cao. Năng lực dọn dự kiến tối đa một trang/giây cho mỗi binding trong isolate, không phải giới hạn toàn hệ thống. Khi isolate bị thu hồi/DB object khác, lần đầu có thể dọn lại; predicate expires bảo vệ đồ còn hạn.
+
+Đã thực hiện phase trên: KHAC-PHUC-TAN-SUAT-DON-DO-DAT.md. 10 ca durable-ground, helper burst/lỗi và runtime túi đồ/WS đạt; review code/JS/SQL không có blocker. Profile sau sửa chỉ có 39 DELETE cho 3.700 nhịp nhưng vẫn không đạt 60 vòng; gate tải giữ mở.

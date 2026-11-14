@@ -48,6 +48,10 @@ Report profile `presence-load-4e34e5f2-1ed8-477e-8fcc-c0e97a22575b.json` có 30 
 4. Soak lease 3 giờ đang chạy riêng, session 54341; chưa được gọi PASS trước khi xong reconnect/revoke và số lease về 0. Bundle soak cũ SHA256 `67a6bb76c8297b241527ef159e8e5ca7bf3b6814f37a3b6bab1fb5e31ec9ff78`, không chứa helper này hoặc sửa unknown-room sau đó.
 5. Tiếp tục các gate combat/vị trí/tầm đánh/cổng bản đồ, retention/outage/cost và manifest cuối trong tài liệu gốc. Kết quả phase không đóng toàn goal.
 
+Đã tiếp tục mục 1 sau commit df84b1d: profile riêng 100 và phase giảm ghi dọn đồ đất tại PROFILE-100-VA-KE-HOACH-DON-DO-DAT.md, KHAC-PHUC-TAN-SUAT-DON-DO-DAT.md. Ghi dư thừa giảm nhưng cadence 100 vẫn chưa đạt. Những thay đổi sau mốc phase cần được hợp nhất khi luồng staging dựng bundle.
+
+Checkpoint soak quan sát lúc 11:38 giờ Việt Nam: elapsed 4.140.041 ms, 4.141 pulse và 3 lease còn hạn. Phiên 54341 vẫn chạy; chưa hoàn tất bài 3 giờ. Report đích nằm ở `C:/Users/Admin/AppData/Local/Temp/vltk-budget-stage-0000290a47c5473d9f790222b251937d/docs/AUDIT-ONLINE-20261113-2237/lease-soak-10800000.json`. Không khởi động lại bài chỉ vì chờ quan sát hết hạn.
+
 ## Hoàn tác và phối hợp source
 
 Helper không đổi schema hoặc định dạng dữ liệu. Nếu cần bỏ gom, quay về đường UPDATE + chanNT + chayNT trước phase tại room-rewards.js, giữ CAS và transaction receipt. Kiểm lại unit/runtime trước triển khai. Không hoàn tác cả nhánh vì có nhiều phase audit khác và thay đổi của chat khác.

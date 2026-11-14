@@ -10,7 +10,7 @@ import { QUAI_CANH } from "./quai-canh.js";
 import { PHONG_HOA } from "./phonghoa.js";
 import { dongWs } from "../wslimit.js";
 import { quaNhanh } from "../msgrate.js";
-import { groundDB } from "../dat-ben.js";
+import { groundDB, cleanupExpiredGround } from "../dat-ben.js";
 import { phienWsHopLe } from "../ws-session.js";
 import { zoneNhanVat } from "../zone.js";
 import {flushRoomRewards} from '../room-rewards.js';
@@ -61,7 +61,7 @@ export class Phong {
       const z = body.zone | 0;
       // Count is not a safe version: one item can replace another. Send a snapshot.
       const ground = await groundDB(this.env);
-      await ground.prepare("DELETE FROM ground_items WHERE id IN (SELECT id FROM ground_items WHERE expires <= ? LIMIT 100)").bind(Date.now()).run();
+      await cleanupExpiredGround(ground);
       const durable = await ground.prepare("SELECT item FROM ground_items WHERE zone = ? AND expires > ?").bind(z, Date.now()).all();
       const dc = { v: Date.now(), ds: (durable.results || []).map(r => JSON.parse(r.item)) };
       await qcEvent(this,()=>flushRoomRewards(this,ten));
