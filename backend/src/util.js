@@ -105,12 +105,11 @@ export async function nguoiDung(request, env) {
   const cookie = (request.headers.get("Cookie") || "").split(";").map((s) => s.trim()).find((s) => s.startsWith(TEN_COOKIE + "="));
   const phien = await mo(env, cookie ? cookie.slice(TEN_COOKIE.length + 1) : "");
   if (!phien) return null;
-  const row = await env.DB.prepare("SELECT u.id, u.ten, u.admin, COALESCE(v.version,0) AS phien_version FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id WHERE u.id = ?").bind(phien.u).first();
+  const row = await env.DB.prepare("SELECT u.id, u.ten, u.admin, COALESCE(v.version,0) AS phien_version, k.user_id AS locked, k.den AS locked_until FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id LEFT JOIN khoa_tk k ON k.user_id=u.id WHERE u.id = ?").bind(phien.u).first();
   if (!row || Number(phien.v || 0) !== Number(row.phien_version)) return null;
-  const lock = await env.DB.prepare('SELECT den FROM khoa_tk WHERE user_id=?').bind(row.id).first();
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
-  if (lock && (!lock.den || String(lock.den) > now)) return null;
-  return row;
+  if (row.locked != null && (!row.locked_until || String(row.locked_until) > now)) return null;
+  return {id:row.id,ten:row.ten,admin:row.admin,phien_version:row.phien_version};
 }
 
 export async function danhSachNv(env, userId) {
