@@ -111,7 +111,7 @@ await kiem("tiền quái thường theo EXP gốc × MoneyScale và hệ số se
   try {
     const a = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: [[2, 11, 15, 0, 0, 1, 1]] });
     const b = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: [[2, 11, 15, 0, 0, 1, 1]] });
-    assert.equal(b.j.tui.gold - a.j.tui.gold, 64, "EXP145 ×95% lấy137, ×50% lấy68, ×95% lấy64");
+    assert.equal(b.j.tui.gold - a.j.tui.gold, 62, "Heo rừng khai15 chuẩn hóa14 theo region: EXP140 ×95% lấy133, ×50% lấy66, ×95% lấy62");
   } finally { Math.random = r0; }
 });
 
@@ -318,8 +318,7 @@ await kiem("PvE: client khai máu quái 1 (thay vì 162 theo bảng máy chủ) 
 await kiem("mua ở cửa hàng NPC: máy chủ lấy giá PC (potion:1 = 50), trừ lượng, cộng túi; món ngoài bảng 409; đứng xa thì 409", async () => {
   const u = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
   const lay = async () => JSON.parse((await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(u.id).first()).data);
-  const CH = (await import("../src/cua-hang.json")).default;
-  const shop = CH.shops[0];
+  const shop = doc('../src/cua-hang-vi-tri.json').sites.find(s=>s.shop===99);
   // đứng xa cửa hàng -> từ chối
   // G1: khoảng cách lấy theo vị trí MÁY CHỦ giữ (srv.vt) — đặt cả viTri (client) và srv.vt (máy chủ)
   let hXa = await lay(); hXa.viTri = { z: 2, x: 1, y: 1 }; hXa.srv = { ...(hXa.srv || {}), vt: { z: 2, x: 1, y: 1, t: Date.now() } };
@@ -329,11 +328,11 @@ await kiem("mua ở cửa hàng NPC: máy chủ lấy giá PC (potion:1 = 50), t
   let h = await lay(); h.viTri = { z: shop.bai, x: shop.x, y: shop.y }; h.srv = { ...(h.srv || {}), vt: { z: shop.bai, x: shop.x, y: shop.y, t: Date.now() } };
   await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), u.id).run();
   const truoc = await lay();
-  const r = await goi("a", "POST", "/api/do", { o: 0, act: "mua", k: "potion:1", n: 2 });
+  const r = await goi("a", "POST", "/api/do", { o: 0, act: "mua", k: "potion:1", n: 2, shop:99 });
   assert.equal(r.status, 200, JSON.stringify(r.j));
   assert.equal(r.j.nv.gold, (truoc.gold || 0) - 100, "2 × 50 lượng");
-  const mon = r.j.nv.bag.find((b) => b.k === "potion:1");
-  assert.ok(mon && mon.n >= 2, JSON.stringify(mon));
+  const count=h=>h.bag.filter(b=>b.k==='potion:1').reduce((n,b)=>n+b.n,0);
+  assert.equal(count(r.j.nv)-count(truoc),2,'Sale99 noStack vẫn mua đủ2 chai');
   const x = await goi("a", "POST", "/api/do", { o: 0, act: "mua", k: "ms:206", n: 1 });
   assert.equal(x.status, 409);
   assert.equal((await lay()).gold, r.j.nv.gold, "mua hỏng không trừ lượng");
@@ -342,15 +341,15 @@ await kiem("mua ở cửa hàng NPC: máy chủ lấy giá PC (potion:1 = 50), t
 await kiem("mua: chỉ món PC bán (hang-ban.json); thuốc PC không bán / ngựa ngoài cửa hàng PC / món lạ → 409, không trừ lượng", async () => {
   const u = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
   const lay = async () => JSON.parse((await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(u.id).first()).data);
-  const HB = (await import("../src/hang-ban.json")).default, CH = (await import("../src/cua-hang.json")).default, shop = CH.shops[0];
+  const HB = (await import("../src/hang-ban.json")).default, shop = doc('../src/cua-hang-vi-tri.json').sites.find(s=>s.shop===46);
   let h = await lay(); h.viTri = { z: shop.bai, x: shop.x, y: shop.y }; h.srv = { ...(h.srv || {}), vt: { z: shop.bai, x: shop.x, y: shop.y, t: Date.now() } }; h.gold = 5000000;
   await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), u.id).run();
   const ngoai = ["potion:3", "potion:4", "horse:1", "horse:2", "townportal:1", "horse:999"].filter((k) => !HB.tatCa.includes(k));
   assert.ok(ngoai.length >= 4, "danh sách thử: " + ngoai);
   for (const k of ngoai) assert.equal((await goi("a", "POST", "/api/do", { o: 0, act: "mua", k, n: 1 })).status, 409, k);
   assert.equal((await lay()).gold, 5000000, "mua hỏng không trừ lượng");
-  const trongPc = HB.ban["46"][0];   // ngựa PC bán ở Sale 46
-  const r = await goi("a", "POST", "/api/do", { o: 0, act: "mua", k: trongPc, n: 1 });
+  const offer=doc('../src/cua-hang-nguon.json').shops['46'].items[0],trongPc=offer.k;
+  const r = await goi("a", "POST", "/api/do", { o: 0, act: "mua", k: trongPc, n: 1,shop:46,goods:offer.goods });
   assert.equal(r.status, 200, trongPc + " " + JSON.stringify(r.j));
 });
 
@@ -573,7 +572,7 @@ await kiem("EXP mỗi kill đúng bảng PC: need(cấp quái) / killCanThiet(c�
   const h = await lay(); h.lvl = 20; h.exp = 0; h.viTri = { z: 2, x: 100, y: 100 };
   await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), u.id).run();
   const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 100, y: 100 }, hp: 50, mp: 50, k: [[2, 11, 20, 0, 0, 100, 100]] });
-  const mong = Math.max(1, Math.round(EXP_TABLE[19] / killCanThiet(20)));
+  const mong = Math.max(1, Math.round(EXP_TABLE[18] / killCanThiet(19))); // Heo rừng nguồn tối đa19.
   assert.equal(r.j.tui.exp, mong, `EXP phải = ${mong}`);
   assert.ok(GH.exp.killNen > 0 && GH.exp.killMoiCap > 0);
 });
@@ -599,6 +598,24 @@ await kiem("map 19 cấp 25: EXP không đổi khi client khai cấp quái ngoà
   }
 });
 
+await kiem('Linh Miêu Hoa Sơn: cấp khai1/15/199 đều chuẩn hóa15; máu giả1 bị bỏ',async()=>{
+ const {killCanThiet}=await import('../src/gioihan.js'),EXP=doc('../src/exp-table.json');
+ const uid=(await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first()).id;
+ const original=(await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(uid).first()).data;
+ try{
+  for(const claimed of [1,15,199]){
+   const h=JSON.parse(original);h.lvl=30;h.exp=0;delete h.srv;h.viTri={z:2,x:100,y:100};
+   await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),uid).run();
+   const r=await goi('a','POST','/api/nhip',{o:0,s:h.viTri,k:[[2,34,claimed,0,2,100,100]]});
+   assert.equal(r.status,200);assert.equal(r.j.nhipBo.mau,0);assert.equal(r.j.tui.exp,Math.max(1,Math.round(EXP[14]/killCanThiet(15))));
+  }
+  const h=JSON.parse(original);h.lvl=30;h.exp=0;delete h.srv;h.viTri={z:2,x:100,y:100};
+  await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),uid).run();
+  const r=await goi('a','POST','/api/nhip',{o:0,s:h.viTri,k:[[2,34,1,0,2,100,100,0,1]]});
+  assert.equal(r.status,200);assert.equal(r.j.nhipBo.mau,1);assert.equal(r.j.tui.exp,0);
+ }finally{await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(original,uid).run();}
+});
+
 await kiem("bãi thiếu dữ liệu điểm đặt quái: client sinh 48 điểm quanh chỗ vào (không còn bãi trống)", async () => {
   const w = fs.readFileSync(new URL("../../src/game/main.js", import.meta.url), "utf8");
   assert.match(w, /Array\.isArray\(zone\.at\)/, "thiếu fallback điểm quái");
@@ -615,7 +632,7 @@ await kiem("lên cấp khi đủ EXP: kill làm đầy thanh -> +1 cấp, EXP d�
   await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), u.id).run();
   const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 100, y: 100 }, hp: 50, mp: 50, k: [[2, 11, 20, 0, 0, 100, 100]] });
   assert.equal(r.j.tui.lvl, 21, "phải lên cấp 21: " + JSON.stringify(r.j.tui));
-  const mong = Math.max(1, Math.round(EXP_TABLE[19] / killCanThiet(20)));
+  const mong = Math.max(1, Math.round(EXP_TABLE[18] / killCanThiet(19)));
   assert.equal(r.j.tui.exp, mong - 1, "EXP dư phải giữ lại");
 });
 

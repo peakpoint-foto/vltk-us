@@ -15,7 +15,9 @@ try {
     assert.equal(q.mobs.size, 1, `map${zone}/tpl${tpl}: sinh được quái cấu hình hợp lệ`);
     const mob = [...q.mobs.values()][0];
     assert.equal(mob.se, series, `map${zone}/tpl${tpl}: hệ cố định phải theo server1, bỏ giá trị client và RNG`);
-    assert.equal(mob.lvl, levels[zone]?.[0] ?? profile.level, `map${zone}/tpl${tpl}: bỏ cấp199 client khai`); count++;
+    const recordLevels=docJson('backend/src/map-native-levels.json').maps[zone]?.[tpl];
+    if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
+    else assert.equal(mob.lvl, levels[zone]?.[0] ?? profile.level, `map${zone}/tpl${tpl}: bỏ cấp199 client khai`); count++;
   }
 } finally { Math.random = originalRandom; }
 const catalog = docJson("backend/src/npc-series.json");

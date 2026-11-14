@@ -19,8 +19,10 @@ for (const [zone, profile] of Object.entries(profiles)) {
     const ph = { qc: new Map([[+zone, q]]), socks: new Set(), env: {} };
     QUAI_CHUNG.sinh(ph, +zone, [[tpl, 199, 0, 1, 400, 400, boss, 0]], sock);
     const mob = [...q.mobs.values()][0]; assert.ok(mob);
-    assert.equal(mob.lvl, expected[0], `map${zone}/tpl${tpl}: cấp phải theo autoLevel server1`);
-    const hp = Math.max(1, Math.min(5e6, mauQuai(tpl, mob.se, expected[0]) * (GH.qc.heSoMau || 10) * (boss ? 6 : 1)));
+    const recordLevels=client[zone]?.spawnLevels?.[tpl];
+    if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
+    else assert.equal(mob.lvl, expected[0], `map${zone}/tpl${tpl}: cấp phải theo autoLevel server1`);
+    const hp = Math.max(1, Math.min(5e6, mauQuai(tpl, mob.se, mob.lvl) * (GH.qc.heSoMau || 10) * (boss ? 6 : 1)));
     assert.equal(mob.hpMax, hp, `map${zone}/tpl${tpl}: máu phải dùng cấp đã sửa`); count++;
   }
 }

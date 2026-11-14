@@ -32,6 +32,31 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
+### Cấp quái từ điểm đặt nguồn — Hoa Sơn2/Tuyết Báo145
+
+Đã xác nhận bằng ELF server1 (SHA256 0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900): LoadServerNpc đọc header NPC60byte, cấp là uint16 tại+48, kind là int16 tại+54. Với kind0, NpcAutoLevelFlag có thể ghi đè cấp; nếu không bật thì cấp từ điểm đặt đi vào KNpcSet::Add. Bằng chứng disassembly tại docs/CHUAN-HOA/npc-region-level-engine.txt. Hai map2/145 không bật tự động cấp nên không thể dùng một khoảng random chung cho mọi mẫu quái.
+
+Snapshot source map-native-record-levels.json giữ bảng số lượng theo từng cấp/mẫu. Client và máy chủ bãi chung chọn cấp theo số điểm đặt tương ứng, còn tọa độ/số lượng trên màn hình giữ bố cục gọn của web. Chỉ công bố các mẫu trong roster web đang có; chưa tự thêm các NPC/script khác trong nguồn.
+
+| Map | Mẫu | Cấp nguồn được dùng |
+| --- | --- | --- |
+| Hoa Sơn2 | Heo rừng11 | 10–14,18,19; không có15–17 |
+| Hoa Sơn2 | Nhím12 | 13–19 theo số điểm đặt |
+| Hoa Sơn2 | Hoán hùng33 | 16–20 theo số điểm đặt |
+| Hoa Sơn2 | Linh Miêu34 | 15 cố định |
+| Hoa Sơn2 | Thác Nhĩ Hán543 | 90 cố định, trước đây lấy10–20/15 |
+| Tuyết Báo145 | Kim Tiền báo3 | 31,32,33,39 |
+| Tuyết Báo145 | Báo trắng4 | 34,35,36,39 |
+| Tuyết Báo145 | Boss9 | 37,38,39 |
+
+Menu cấp thường giữ Hoa Sơn10–20, sửa Tuyết Báo31–39. World vẫn giữ opt.lvl của encounter rõ ràng; map có autoLevel tiếp tục dùng autoLevel. Bãi chung bỏ cấp client khai, chọn bằng RNG máy chủ. NPC đã lưu có cấp không thuộc tập mới được dọn một lần theo stamp; quyền sinh boss chưa hạ được hoàn, không xóa thưởng đang chờ. API nhịp chuẩn hóa cấp khai về cấp nguồn gần nhất cho những mẫu này, dùng cấp thật cho ngân sách máu và bảng rơi; kind3+ vẫn theo producer encounter riêng.
+
+Kiểm gồm RED6aa4bef (Linh Miêu ra10 thay15), map-native-record-levels (World/biên trọng số/client-server parity/normalization/bãi chung/dọn snapshot), map-cap-nguon, quai-chung-cap, quai-chung-he, qc-combat và parser Python3nhóm. chuanhoa.mjs đạt59/59: thực gọi Worker/D1 với Linh Miêu khai1/15/199 đều chuẩn hóa15, máu giả1 bị bỏ; các kiểm tiền/EXP Heo rừng dùng cấp14/19 thực có trong nguồn. Hai fixture mua bán cũ đã đổi sang Sale99/46 và goods/noStack chuẩn hiện tại. Chromium cap-quai-region.mjs dùng World.spawnMob/GameMap/NpcPack thật, nạp nền gọn và8hình quái, nhãn Linh Miêu15/Thác Nhĩ Hán90 đúng; ảnh native-level-2/145-browser.png. Các reviewer JS/Python và kiểm bảo mật không có phát hiện cần sửa trong logic cấp. Đây chưa phải hành trình tài khoản staging hay tuyên bố toàn suite.
+
+Tái tạo: `python -X utf8 tools/giai-ma-map/trich-cap-quai-region.py`, rồi `node tools/giai-ma-map/phat-hanh-cap-quai-region.mjs`. Cả hai hỗ trợ --kiem. Parser test: `python -X utf8 tools/giai-ma-map/test_npc_record_levels.py`; các test Node backend chạy kèm --import ./backend/test/register.mjs. Publisher dừng nếu INI đổi sang autoLevel, đường map lệch hoặc roster thiếu cấp nguồn.
+
+**Phát hiện cần xử lý tiếp:** cùng ELF cho thấy hệ tại byte+57 của record đi vào Add và được ghi vào hệ hiện tại; NpcSeriesAuto có thể ghi đè theo map. Những mô tả/kiểm lịch sử coi mọi quái thường luôn cố định theo Series của template chưa đủ để chứng minh đúng. Đợt cấp này chưa sửa mô hình hệ, sinh thuộc tính/drop theo hệ hay đưa NPC có script mới vào runtime. Cần mở rộng snapshot và đối chiếu đường sinh/hệ/thuộc tính rơi ở cả client, bãi chung và máy chủ trước khi tuyên bố các phần đó khớp nguồn.
+
 ### Công bố rương thành thị
 
 Staging **caf75e74-1498-44d9-b01f-2fc964ea539d** từ commit **da898fb**: upload2asset, Worker khởi động7ms. Sau deploy, vat-ban-do.json9551byte, main.js422313byte và roi.json34073byte đều HTTP200 và khớp byte local; /play200, API chưa đăng nhập401. Không có migration hay ghi dữ liệu tài khoản thật. Rollback đợt rương: `npx --yes wrangler rollback a1239fb6-3be9-44c7-8f8b-38880f431e21 --config backend/wrangler.phase-deploy.toml`. Rollback Worker không khôi phục D1.

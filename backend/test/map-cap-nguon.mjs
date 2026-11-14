@@ -11,6 +11,8 @@ for (const zone of maps.zones) {
   assert.deepEqual(otherFields(zone), otherFields(before.find(z => z.id === zone.id)));
   if (["chính", "phụ"].includes(zone.kind) && +native[`${zone.id}_NpcAutoLevelFlag`] === 1) {
     assert.equal(zone.lo, +native[`${zone.id}_NpcAutoLevelMin`]); assert.equal(zone.hi, +native[`${zone.id}_NpcAutoLevelMax`]); count++;
+  } else if (["chính", "phụ"].includes(zone.kind) && list.maps[zone.id]?.sourceLevelRange) {
+    assert.deepEqual([zone.lo,zone.hi],list.maps[zone.id].sourceLevelRange);
   } else assert.deepEqual(zone, before.find(z => z.id === zone.id));
 }
 assert.equal(count, 36);

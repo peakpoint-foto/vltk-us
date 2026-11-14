@@ -27,6 +27,7 @@
 // vòng sáng (ô tay phải) cộng vào chỉ số (refreshStats); quái mang choáng / chậm / độc / bùa hại (mobTick, mobSpeedK, mobAtkK).
 
 import { ldist } from "./map.js";
+import { pickRecordLevel } from "./spawn-levels.js";
 import { doHoaThap } from "./dohoa.js";   // M5: chế độ đồ họa thấp
 import { dirOf } from "../dir.js";
 const SV_TEN = { "野猪": "heo rừng", "刺猬": "nhím" }; // tên quái máy chủ (Trung) -> tên quái web (chọn hình)
@@ -354,7 +355,8 @@ export class World {
     // cấp ngẫu nhiên trong bãi; capQuai (máy chủ tính — cau-hinh.json doKho): bỏ cấp bảng client nhảy xuống (Sa Mạc 2: cấp 100 còn theo công
     // thức bãi 90–100, máu gấp 3)
     const capMap = this.P.maplist?.maps?.[Z.id]?.autoLevel;
-    const lvl = opt.lvl ?? Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi])));
+    const nativeLevels = this.P.maplist?.maps?.[Z.id]?.spawnLevels?.[id];
+    const lvl = opt.lvl ?? (!capMap && nativeLevels ? pickRecordLevel(nativeLevels,rand) : Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi]))));
     const templateSeries = this.P.mobstats.mobs[id]?.series;
     const series = opt.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
     // tinh anh (opt.ta): quái thường của bãi × hệ số kiểu quái hoàng kim của bản đồ (client npcgoldtemplate.txt — vd "Thông dụng (thấp)": máu

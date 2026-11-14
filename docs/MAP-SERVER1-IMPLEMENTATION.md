@@ -1,5 +1,11 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Cấp từ region_s cho map2/145
+
+Đối chiếu ELF xác nhận uint16 cấp tạiNPCrecord+48; khi map không bật NpcAutoLevel, phải giữ cấp từng điểm đặt. Bổ sung snapshot/bộ trích và bộ công bố cấp cho roster hiện có ở Hoa Sơn2/Tuyết Báo145. World và bãi chung chọn theo số điểm từng cấp, Linh Miêu15 cố định, Thác Nhĩ Hán90; API dùng cấp nguồn cho HP/drop và chuẩn hóa cấp tự khai. Khoảng menu thường Hoa Sơn10–20, Tuyết Báo31–39. Không đổi hình học/số quái hay thêm nhiệm vụ. chuanhoa59/59, kiểm cấp/HP/bãi chung/migration/biên trọng số và Chromium8hình đạt. Chi tiết nguồn/tái tạo/giới hạn ở HANDOFF-SERVER1-MAP.md.
+
+Cùng bằng chứng chỉ ra giả định hệ cố định theo template trong các phase cũ cần sửa: engine nhận hệ từ record hoặc NpcSeriesAuto. Phần hệ và hệ của đồ rơi còn mở, không dùng các test cũ làm bằng chứng hoàn tất phần này.
+
 ## Dịch vụ bổ sung ngày 14/11/2026
 
 Mã phu: 7 điểm mới tại Phượng Tường, Thành Đô, Tương Dương, Dương Châu, Đại Lý và Lâm An; cùng Biện Kinh có sẵn thành8điểm/7Sale43–49. Kiểm80lượt mua,70lựa chọn chỉ số ngựa,34cửa hàng/772ảnh trên Chromium. Commit a475470, staging a1239fb6-3be9-44c7-8f8b-38880f431e21 trước đợt rương. Không mở thêm nhiệm vụ.

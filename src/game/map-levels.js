@@ -2,7 +2,8 @@
 export function alignZoneLevels(zones, maplist) {
   for (const zone of zones) {
     if (zone.kind !== "chính" && zone.kind !== "phụ") continue;
-    const level = maplist?.maps?.[zone.id]?.autoLevel;
+    const entry = maplist?.maps?.[zone.id];
+    const level = entry?.autoLevel || entry?.sourceLevelRange;
     if (!Array.isArray(level) || level.length !== 2 || !level.every(Number.isInteger) || level[0] < 1 || level[1] < level[0]) continue;
     zone.lo = level[0]; zone.hi = level[1];
   }

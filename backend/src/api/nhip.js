@@ -4,6 +4,7 @@ import { dropLuck, npcStateView, clearNpcLuck } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import BAI from "../bai-cap.json";
+import {capQuaiNguon} from '../map-native-levels.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -223,13 +224,14 @@ export async function nhip(c) {
           // EXP/rơi dùng cấp đã đối chiếu bãi, rồi mới áp giới hạn chênh cấp của web.
           const capBai = BAI_CAP[String(zone)];
           const lvKhai = Math.max(1, Number(k[2]) || lvl);
-          const lvThat = capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai;
+          const loaiThuong = Number(k[3]) || 0;
+          const lvRegion = capQuaiNguon(zone,mobId,lvKhai,loaiThuong);
+          const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai);
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
           // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
-          const loaiThuong = Number(k[3]) || 0;
-          const lvThuong = loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai;
+          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
           const mobLvl = Math.min(lvThuong, lvl + G.vuotCapQuai);
-          const mobLvlMau = capBai ? lvThat : mobLvl;
+          const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
           // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
           const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
           const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
