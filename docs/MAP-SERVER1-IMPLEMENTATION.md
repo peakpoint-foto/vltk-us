@@ -1,5 +1,9 @@
 # Hoàn thiện thành thị và luyện công theo server1
 
+## Dã Tẩu và NPC có chức năng
+
+Đã nối menu Dã Tẩu53/37 với API cloud, lưu/khôi phục nhiệm vụ, nhận/giao/hủy nhóm1 bằng đúng món và hệ nguồn; chặn thưởng thiếu vật và giao dịch lỗi. Ẩn106điểm NPC chưa có chức năng, giữ179trên14map, không xóa dữ liệu nguồn hay mở rộng nhiệm vụ cốt truyện. Fullgame menu/persist/reload và Ba Lăng combat đạt;57script backend đang có đạt,runner còn thiếu46file/baseline lịch sử. Commit d9fcd33, staging f0e8c5d0-5a55-4dce-8ccc-88c8f459e57e. Xem HANDOFF-DA-TAU-NPC-FUNCTIONS.md cho giới hạn nhóm nhiệm vụ và cách khôi phục giữ backend an toàn.
+
 ## Boss Lua cấp95 và hồi quy Ba Lăng
 
 Năm prototype sinh boss19/224/225/226/227 giữ95/hệ riêng qua client, bãi chung và chuẩn hóa HP máy chủ; không bị autoLevel bãi thường thay đổi. Chưa xác minh lịch gọi Lua đang hoạt động, giữ cadence web; Kim Miêu140 vẫn chưa có producer nguồn. Ba Lăng53 đã có782điểm thú nguồn, chặn cấp/sát thươngNaN. Fullgame kiểm Hươu đốm chết, người chết và clickOK hồi sinh; chuanhoa60đạt. Commit73e7e82, staging8e301101-7e15-4ea9-a713-c62f5f402175. Bộ tổng thiếu nhiều filetest/baseline, không coi toàn repo xanh; chi tiết trong handoff.

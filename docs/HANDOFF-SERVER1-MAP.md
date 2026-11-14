@@ -1,6 +1,10 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **8e301101-7e15-4ea9-a713-c62f5f402175**, từ commit **73e7e82**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất giữ cấp95/hệ riêng của năm boss Lua, bao gồm bản sửa Hươu đốm và HP Ba Lăng. Production chưa cập nhật.
+Bản staging mới nhất: **f0e8c5d0-5a55-4dce-8ccc-88c8f459e57e**, từ commit **d9fcd33**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Sửa Dã Tẩu nhận/giao vật phẩm và ẩn NPC không chức năng; bao gồm các bản sửa Ba Lăng và boss95 trước đó. Production chưa cập nhật.
+
+## Dã Tẩu và ẩn NPC không chức năng — 14/11/2026
+
+Giữ179/ẩn106điểm NPC trên14map sau bổ sung runtime Lễ quan. Dã Tẩu53/37 mở được menu nhận–giao–hủy nhóm1, lưu và khôi phục nhiệm vụ khi vào lại, kiểm đúng món/hệ, giao dịch thưởng nguyên tử. Nhóm2–6 chưa mở; không coi toàn bộ chuỗi Dã Tẩu PC hoàn tất. 57script backend đang có đạt,46file trong runner còn thiếu; Chromium fullgame và hồi quy Hươu đốm/chết/hồi sinh đạt. Deploy d9fcd33, phiên bản f0e8c5d0-5a55-4dce-8ccc-88c8f459e57e. Bàn giao đầy đủ, bảng map, tái tạo, giới hạn và khôi phục: [HANDOFF-DA-TAU-NPC-FUNCTIONS.md](HANDOFF-DA-TAU-NPC-FUNCTIONS.md). Sau khi bảng Dã Tẩu đã khởi tạo, không rollback nguyên Worker cũ có handler trả nhiệm vụ chưa kiểm vật phẩm; muốn rút UI phải giữ backend đã sửa.
 
 ## Năm boss theo prototype Lua — 14/11/2026
 
