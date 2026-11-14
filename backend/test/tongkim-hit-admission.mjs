@@ -5,14 +5,14 @@ function fixture() {
   const messages = [], ph = { ket: 0, diem: [0, 0], nguoi: new Map(), tin: [] };
   const member = phe => ({ phe, hp: 900, hpMax: 900, ha: 0, chet: 0 });
   ph.nguoi.set('Attacker', member(0)); ph.nguoi.set('Victim', member(1));
-  const attacker = { ten: 'Attacker', phongTK: ph, chiso: { dmg: [100, 200] }, skills: { 1055: 1 } };
+  const attacker = { ten: 'Attacker', uid:1,o:0,characterId:1,zone:380,roomZone:380,tkActor:{uid:1,o:0,cid:1,ver:1,epoch:0,z:380,dead:false},phongTK: ph, chiso: { dmg: [100, 200] }, skills: { 1055: 1 } };
   const victim = { ten: 'Victim', phongTK: ph, ws: { send: raw => messages.push(JSON.parse(raw)) } };
   const room = { ...TONGKIM, env: {}, socks: new Set([attacker, victim]), phatTK() {}, luuDiemTK() {} };
   return { room, ph, attacker, victim, messages };
 }
 let passed = 0;
 function test(name, run) { run(); passed++; console.log('PASS ' + name); }
-const packet = { ai: 'Victim', v: 1, crit: 0, st: { cg: 999, doc: [999999, 27, 1] } };
+const packet = { ai: 'Victim', ref:'',frame:{cid:1,epoch:0},v: 1, crit: 0, st: { cg: 999, doc: [999999, 27, 1] } };
 for (const [name, setup, change] of [
   ['unlearned skill', () => {}, { ref: '2222' }],
   ['exaggerated damage', () => {}, { v: 999999 }],

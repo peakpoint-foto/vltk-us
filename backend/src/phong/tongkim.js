@@ -5,6 +5,7 @@ import TK_CHIEU from "../tk-chieu.json";       // chiêu chính từng phái (b�
 import { gioiHanSatThuong, GH, canhBao } from "../gioihan.js";
 import { tinhChiso } from "../chiso.js";
 import { satThuongPvp, satThuongSauHapThu, canhBaoLech, boDonLech, chieuChuaHoc } from "../pvp.js";
+import {tkPacketAllowed,tkSkillRef,tkActorAlive} from '../tongkim-actor.js';
 
 // ---- cân bằng Tống Kim (chỉnh ở đây)
 const PHAI_BOT = [["shaolin", "tangmen", "emei"], ["tianwang", "tangmen", "wudu"]];   // 3 bot mỗi phe: ngoại công cận chiến / tầm xa / nội công (khoá phái của client skills.json)
@@ -71,6 +72,7 @@ export const TONGKIM = {
       if (nv) nv.phe = ph.phe.get(sock.ten) | 0;
     }
     sock.phongTK = ph;
+    if(sock.tkActor)ph.vt.set(sock.ten,{x:sock.tkActor.x,y:sock.tkActor.y});
     // client cần "tkMo" để mở chế độ trận, rồi "tk" để nhận trạng thái
     try { sock.ws.send(JSON.stringify({ t: "tkMo", mo: 1, bai: ph.bai, moi: 1, chung: 0, loai: "tran" })); } catch {}
     try { sock.ws.send(JSON.stringify({ t: "tk", p: this.goiPTK(ph, sock.ten) })); } catch {}
@@ -89,7 +91,7 @@ export const TONGKIM = {
   goiPTK(ph, ten) {
     ph.gio = Date.now();
     return { id: ph.id, bai: ph.bai, phe: (ph.phe.get(ten) | 0) || 0, pha: ph.pha,
-             bd: ph.bd, han: ph.han, gio: ph.gio, chu: ph.chu, ket: ph.ket,
+             bd: ph.bd, han: ph.han, gio: ph.gio, chu: "", serverBots: 1, ket: ph.ket,
              diem: ph.diem, soai: ph.soai, thang: ph.thang == null ? null : ph.thang, tin: ph.tin || [],
              tv: [...ph.tv.entries()],
              b: (ph.bot || []).map((r) => r.slice()),
@@ -126,12 +128,9 @@ export const TONGKIM = {
   },
 
   viTriTK(sock, m) {
-    const ph = sock.phongTK; if (!ph) return;
-    for (const r of (m.q || [])) ph.vt.set(String(r[0] || sock.ten), { x: Number(r[1]) || 0, y: Number(r[2]) || 0 });
-    ph.vt.set(sock.ten, ph.vt.get(sock.ten) || { x: 0, y: 0 });
-    for (const s2 of this.socks) if (s2.phongTK === ph && s2 !== sock) {
-      try { s2.ws.send(JSON.stringify({ t: "tkh", q: [...ph.vt.entries()].map(([t, v]) => [t, v.x, v.y]) })); } catch {}
-    }
+    // Worker owns bot motion. Player positions come from authenticated D1
+    // actor reads; no client row (including a claimed owner) grants a move.
+    return false;
   },
 
   // bot "người" (máy chủ sinh): row = [id, ten, phe, fac, sex, lvl, seed, mauMax, mb] — tkbot.js tkTaoBot
@@ -159,13 +158,15 @@ export const TONGKIM = {
 
   // sát thương giữa 2 người chơi (tkn): trừ máu, hạ thì cộng điểm + chờ hồi sinh
   satThuongNguoiTK(ph, sock, m) {
+    const ref=tkSkillRef(m);
+    if(!tkPacketAllowed(sock,m)||ref===null)return;
     const ai = String(m.ai || "");
     const dich = ph.nguoi.get(ai), ta = ph.nguoi.get(sock.ten);
     if (!dich || !ta || dich.chet || ta.chet || !(dich.hp > 0) || !(ta.hp > 0)
         || ta.phe === dich.phe) return;
     // sát thương do MÁY CHỦ tính; số client gửi (m.v) chỉ để so cảnh báo
-    if (chieuChuaHoc(sock, m.ref, this.env)) return;      // chiêu chưa học: bỏ đòn
-    const that = this.satThuongCua(sock, m.ref, m.crit);
+    if (chieuChuaHoc(sock, ref, this.env)) return;      // chiêu chưa học: bỏ đòn
+    const that = this.satThuongCua(sock, ref, m.crit);
     if (!(that > 0) || !Number.isFinite(that)) return;
     if (boDonLech(this.env, sock, Number(m.v) || 0, that)) return;
     const capped = gioiHanSatThuong(this.env, sock, that, dich.hpMax || dich.hp || 0, ai);
@@ -228,6 +229,7 @@ export const TONGKIM = {
 
   satThuongBinhTK(sock, m) {
     const ph = sock.phongTK; if (!ph || ph.ket) return;
+    if(!tkPacketAllowed(sock,m))return;
     const pheCua = ph.phe.get(sock.ten) | 0;
     // Trạng thái THẬT người chơi gây cho bot: client gửi tkd.st = [[id, choángGiây, chậmGiây], …]
     // (tkbot.js tkTT). Trước đây máy chủ chỉ suy từ cỡ đòn; nay ưu tiên số client gửi, có trần chống lạm dụng.
@@ -242,11 +244,12 @@ export const TONGKIM = {
       }
     }
     for (const r of (Array.isArray(m.d) ? m.d.slice(0, GH.phong.donMoiThongDiep) : [])) {
+      const ref=tkSkillRef({ref:r?.[2]});if(ref===null)continue;
       const id = Number(r[0]) | 0;
       const rowMuc = id >= 9000 ? ph.bot.find((x) => x[0] === id) : null;
       // sát thương do MÁY CHỦ tính (sock.chiso + mã chiêu + crit); số client gửi chỉ để so cảnh báo
-      if (chieuChuaHoc(sock, r[2], this.env)) continue;   // chiêu chưa học: bỏ đòn
-      const that = this.satThuongCua(sock, r[2], r[3]);
+      if (chieuChuaHoc(sock, ref, this.env)) continue;   // chiêu chưa học: bỏ đòn
+      const that = this.satThuongCua(sock, ref, r[3]);
       if (boDonLech(this.env, sock, Number(r[1]) || 0, that)) continue;
       const dmg = gioiHanSatThuong(this.env, sock, that || Number(r[1]) || 0, id >= 9000 ? (rowMuc ? BOT_MAU : 0) : ph.mauMax.get(id), id);
       if (dmg <= 0) continue;
@@ -361,14 +364,14 @@ export const TONGKIM = {
         } else if (khoa.loai === "nguoi" && ph.nguoi.get(khoa.ten) && !ph.nguoi.get(khoa.ten).chet) {
           const v2 = ph.nguoi.get(khoa.ten);
           const s3 = [...this.socks].find((x) => x.phongTK === ph && x.ten === khoa.ten);
-          const vt2 = s3 ? ph.vt.get(khoa.ten) : null;
+          const vt2 = tkActorAlive(s3) ? ph.vt.get(khoa.ten) : null;
           if (vt2) dich = { loai: "nguoi", ten: khoa.ten, x: vt2.x, y: vt2.y };
         }
       }
       for (const [ten, v] of ph.nguoi) {
         if (v.chet || (v.phe | 0) === phe) continue;
         const s2 = [...this.socks].find((x) => x.phongTK === ph && x.ten === ten);
-        const vt = s2 ? ph.vt.get(ten) : null;
+        const vt = tkActorAlive(s2) ? ph.vt.get(ten) : null;
         if (!vt) continue;
         const dd = Math.hypot(vt.x - pos.x, vt.y - pos.y);
         if (dd < 1200 && dd < d2) { dich = { loai: "nguoi", ten, x: vt.x, y: vt.y }; d2 = dd; }
@@ -443,7 +446,7 @@ export const TONGKIM = {
         for (const [ten2, v2] of ph.nguoi) {
           if (v2.chet || (v2.phe | 0) === phe) continue;
           const s4 = [...this.socks].find((x) => x.phongTK === ph && x.ten === ten2);
-          const vt4 = s4 ? ph.vt.get(ten2) : null;
+          const vt4 = tkActorAlive(s4) ? ph.vt.get(ten2) : null;
           if (!vt4 || Math.hypot(vt4.x - pos.x, vt4.y - pos.y) > rr) continue;
           v2.hp = Math.max(0, v2.hp - ban); soTrung++; tongDmg += ban;
           if (v2.hp <= 0) v2.chet = 1, v2.chetLuc = now, ph.diem[phe] += 10;

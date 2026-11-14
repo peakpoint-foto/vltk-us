@@ -1033,7 +1033,10 @@ export function installTkBot(World) {
       const bua = (B) => { const c = this.curseOn(e, m.src.id, m.src.lv, B); if (c && a) c.pt = a.p; this.tkTT(e); };
       if (!co) return bua(A);
       const r = tinh(() => this.skDamage(s, A, m.src, e));
-      this.hit(a ? a.p : this.player, e, r);
+      // Keep the actual local projectile skill through hit -> tkHit. Replayed
+      // bot/peer projectiles must retain their distinct source attribution.
+      const hit=!a&&T.ref===""?{...r,tkSkillRef:String(m.src.id)}:r;
+      this.hit(a ? a.p : this.player, e, hit);
       if (r.miss || !e.alive) return;
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       if (r.cold > 0) tinh(() => this.slowMob(e, this.quaiVC ? this.khungCham(A) : null));
@@ -1094,14 +1097,15 @@ export function installTkBot(World) {
       if (dmg.none || !(dmg.v > 0)) return;
       const T = this.tk, ref = src && src.tkRef != null ? src.tkRef : src === this.player ? "" : null;
       if (ref == null) return; // không rõ ai đánh (quái thường, phân thân): bỏ
+      const skillRef=T.serverBots&&minh?(dmg.tkSkillRef??ref):ref;
       // đòn có quân NPC (trận thật — đánh quân / quân đánh): không nhân hệ số PK (máu / sát thương quân đã theo cấp như quân Phong Hỏa)
       dmg = dst.tkq || (src && src.tkq) ? { ...dmg } : nhanHs({ ...dmg }, T);
-      if (dst.tkn) { if (T && T.danhNguoi) T.danhNguoi(dst.tkn, dmg, ref); if (minh) this.text(dst, String(dmg.v), dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit); return; }
+      if (dst.tkn) { if (T && T.danhNguoi) T.danhNguoi(dst.tkn, dmg, skillRef); if (minh) this.text(dst, String(dmg.v), dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit); return; }
       if (!dst.alive) return;
       if (minh) this.text(dst, String(dmg.v), dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
       if (dst.tkq && dst.binh === 5 && T && T.soaiNguy) T.soaiNguy[dst.tkPhe] = this.time; // Nguyên soái bị đánh: bot phe đó về giữ (tkDiNhom)
       dst.hp = Math.max(1, dst.hp - dmg.v);
-      if (T && T.danhBot) T.danhBot(dst.tkb, dmg.v, ref, dmg.crit);
+      if (T && T.danhBot) T.danhBot(dst.tkb, dmg.v, skillRef, dmg.crit);
       if (src === this.player) this.P.audio.missile(1, 1, 0.55);
     },
     // choáng / chậm mình vừa gây lên bot -> máy chủ trận (não bot ở đó) — tongkim.js gom gửi
@@ -1139,7 +1143,7 @@ export function installTkBot(World) {
       const v = r.none ? 0 : r.v | 0;
       if (!(v > 0) && !st.doc) return;
       if (v > 0) this.text(e, String(v), r.crit ? "#ffd54a" : "#ffffff", r.crit);
-      if (T.danhNguoi) T.danhNguoi(e.tkn, { v, crit: r.crit }, "", Object.keys(st).length ? st : null);
+      if (T.danhNguoi) T.danhNguoi(e.tkn, { v, crit: r.crit }, T.serverBots?String(m.src.id):"", Object.keys(st).length ? st : null);
     },
     // thực thể của người / bot theo mã đòn ("#mã" bot, tên người — bản chọn mục tiêu): chiêu 120 tự phát khi bị đánh (World.hit) nhắm vào đó
     tkThucThe(ref) { const T = this.tk; if (!T || ref == null || ref === "") return null; return ref[0] === "#" ? T.bots.get(+ref.slice(1)) || (T.binh && T.binh.get(+ref.slice(1))) || null : T.nguoi.get(ref) || null; },

@@ -67,25 +67,65 @@ try {
   assert.equal((await call('/api/tong-kim',{o:0,viec:'vao'})).status,200);
   const victimUpgrade=await mf.dispatchFetch('https://tk-runtime.test/api/ws?zone=380',{headers:{Upgrade:'websocket',Cookie:cookie,Origin:'https://tk-runtime.test'}});
   assert.equal(victimUpgrade.status,101);victimWs=victimUpgrade.webSocket;victimWs.accept();
-  const victimHits=[];
+  const victimHits=[];let victimState;
   const joined=new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Victim join timed out')),5000);
-    victimWs.addEventListener('message',function receive(event){const m=JSON.parse(event.data);if(m.t==='tkt')victimHits.push(m);if(m.t==='tkMo'){clearTimeout(timer);resolve(m);}});
+    victimWs.addEventListener('message',function receive(event){const m=JSON.parse(event.data);if(m.t==='tkt')victimHits.push(m);if(m.t==='tk')victimState=m.p;if(m.t==='tkMo'){clearTimeout(timer);resolve(m);}});
   });
   victimWs.send(JSON.stringify({t:'vao',o:0,zone:380}));await joined;
+  const actorRow=await db.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=0').bind(user.id).first();
+  const actorHero=JSON.parse(actorRow.data),frame={cid:actorRow.id,epoch:actorHero.srv.travelEpoch??0};
   const barrier=new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Accepted TK hit timed out')),5000);
     victimWs.addEventListener('message',function receive(event){const m=JSON.parse(event.data);if(m.t==='tkt'){clearTimeout(timer);victimWs.removeEventListener('message',receive);resolve(m);}});
   });
-  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',ref:'2222',v:1,st:{cg:999}}));
-  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',v:999999999,st:{doc:[999999,27,1]}}));
-  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',v:1}));
+  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame,ref:'2222',v:1,st:{cg:999}}));
+  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame,ref:'',v:999999999,st:{doc:[999999,27,1]}}));
+  ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame,ref:'',v:1}));
   const accepted=await barrier;
   const expected=Math.max(1,Math.round((tinhChiso(landed).dmg[0]+tinhChiso(landed).dmg[1])/2*GH.pvp.heSoThuong));
   assert.deepEqual(victimHits,[accepted]);assert.equal(accepted.v,expected);assert.equal(accepted.st,null);
   assert.equal(accepted.ai,'TKRuntimeHero');
   console.log('PASS workerd victim wire: two rejected claims emit nothing, accepted hit carries server damage '+expected);
   cookie=attackerCookie;
+  const waitFor=(socket,predicate,send)=>new Promise((resolve,reject)=>{
+    const receive=event=>{const message=JSON.parse(event.data);if(predicate(message)){clearTimeout(timer);socket.removeEventListener('message',receive);resolve(message);}};
+    const timer=setTimeout(()=>{socket.removeEventListener('message',receive);reject(new Error('TK actor barrier timed out'));},5000);
+    socket.addEventListener('message',receive);send();
+  });
+  actorHero.srv.mau={hp:0,mp:0,t:Date.now()};actorHero.srv.chet={id:crypto.randomUUID(),luc:Date.now()-9000};
+  const beforeDeathVersion=(await db.prepare('SELECT ver FROM characters WHERE user_id=? AND slot=0').bind(user.id).first()).ver;
+  await db.prepare('UPDATE characters SET data=?,ver=ver+1 WHERE user_id=? AND slot=0').bind(JSON.stringify(actorHero),user.id).run();
+  assert.equal((await db.prepare('SELECT ver FROM characters WHERE user_id=? AND slot=0').bind(user.id).first()).ver,beforeDeathVersion+1);
+  const victimRow=await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(victimUser.id).first(),victimPosition=JSON.parse(victimRow.data).viTri;
+  // Closing on an invalid slot rejoin is a terminal FIFO barrier: these
+  // corpse packets must finish before D1 is changed by the later revive.
+  const closed=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('TK corpse queue close timed out')),5000);
+    ws.addEventListener('close',event=>{clearTimeout(timer);resolve(event);},{once:true});
+  });
+    ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame,ref:'',v:1,st:{cg:999}}));
+    ws.send(JSON.stringify({t:'tkd',frame,d:[[9000,999999]],st:[[9000,99,99]]}));
+    ws.send(JSON.stringify({t:'tkh',frame,q:[['TKVictim',1,1],[9000,1,1]]}));
+    ws.send(JSON.stringify({t:'vao',o:1,zone:380}));
+  const closeEvent=await closed;assert.equal(closeEvent.code,1008);assert.equal(closeEvent.reason,'sai bai hoac nhan vat');assert.equal(victimHits.length,1);
+  console.log('PASS workerd D1 corpse cannot attack or control bot/player positions despite alive room state');
+  const openedStream=await call('/api/drink-stream',{o:0});assert.equal(openedStream.status,200);const stream=(await openedStream.json()).drinks.stream;
+  const revive=await call('/api/travel',{o:0,kind:'revive',death:actorHero.srv.chet.id,intent:{...frame,stream,seq:1,from:380}});
+  assert.equal(revive.status,200,await revive.clone().text());const revived=await revive.json(),newFrame={cid:frame.cid,epoch:revived.character.epoch};
+  const reconnect=await mf.dispatchFetch('https://tk-runtime.test/api/ws?zone=380',{headers:{Upgrade:'websocket',Cookie:cookie,Origin:'https://tk-runtime.test'}});
+  assert.equal(reconnect.status,101);ws=reconnect.webSocket;ws.accept();
+  await waitFor(ws,m=>m.t==='tkMo',()=>ws.send(JSON.stringify({t:'vao',o:0,zone:380})));
+  const newHit=await waitFor(victimWs,m=>m.t==='tkt',()=>{
+    ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame,ref:'',v:1}));
+    ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame:newFrame,src:'2222',v:1}));
+    ws.send(JSON.stringify({t:'tkn',ai:'TKVictim',frame:newFrame,ref:'',v:1}));
+  });
+  assert.equal(victimHits.length,2);assert.equal(newHit.v,expected);assert.equal(newHit.st,null);
+  assert.equal(victimState.chu,'');assert.equal(victimState.serverBots,1);
+  assert.deepEqual(victimState.vt.find(row=>row[0]==='TKVictim'),['TKVictim',victimPosition.x,victimPosition.y]);
+  assert.equal(victimState.hp.find(row=>row[0]===9000)[1],500000);
+  console.log('PASS workerd old World frame and legacy src cannot cross server revive; current frame resumes combat');
   const score='INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet) VALUES(?,?,0,1,0) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1';
   await db.prepare(score).bind('TKRuntimeHero',match.id).run();await db.prepare(score).bind('TKRuntimeHero',match.id).run();
   assert.equal((await db.prepare('SELECT ha FROM tk_nguoi WHERE ten=? AND tran_id=?').bind('TKRuntimeHero',match.id).first()).ha,2);
@@ -98,7 +138,8 @@ try {
     workerSha256:createHash('sha256').update(bundle.outputFiles[0].text).digest('hex'),
     sourceSha256:createHash('sha256').update(readFileSync(join(root,'backend/src/phong/tongkim.js'))).digest('hex'),
     rejectedBeforeBarrier:['unlearned skill with forged stun','exaggerated damage with forged poison'],
-    victimHits,expectedDamage:expected,groups:7,result:'PASS',
+    victimHits:[accepted],expectedDamage:expected,groups:9,result:'PASS',
+    actorAdmission:{deadActorNoHit:true,serverBots:victimState.serverBots,forgedPositionDenied:true,oldFrame:frame,newFrame,laterVictimHits:[newHit]},
   },null,2)+'\n');
 } finally {
   try{ws?.close();}catch{}

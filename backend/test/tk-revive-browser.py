@@ -10,6 +10,7 @@ from browser_saved_state import wait_saved_state
 parser = argparse.ArgumentParser()
 parser.add_argument('url')
 parser.add_argument('--phe', type=int, choices=(0, 1), required=True)
+parser.add_argument('--actor', action='store_true')
 args = parser.parse_args()
 output = Path(__file__).resolve().parents[3] / '.audit-release/tmp'
 errors, lost, sent = [], [], []
@@ -53,6 +54,8 @@ with sync_playwright() as playwright:
         enter(page, login=True)
         page.wait_for_function('() => VL.world && VL.tk.laTo() && VL.tk.p && VL.world.player.hp===0', timeout=90000)
         assert page.evaluate('() => VL.tk.st.phe') == args.phe
+        if args.actor:
+            assert page.evaluate('() => VL.tk.p.serverBots===1 && VL.tk.st.serverBots && !VL.tk.st.chu')
         page.locator('.zl.on').wait_for(state='hidden', timeout=30000)
         page.screenshot(path=str(output / f'tk-{args.phe}-corpse.png'))
         committed = wait_saved_state(page, args.url, lambda saved: bool(saved['hero']['srv'].get('tkRevive')))
@@ -72,7 +75,7 @@ with sync_playwright() as playwright:
         page.unroute('**/api/travel', lose)
         page.reload(wait_until='domcontentloaded')
         enter(page)
-        page.wait_for_function('() => VL.world && VL.tk.laTo() && VL.world.player.hp>0', timeout=90000)
+        page.wait_for_function('() => VL.world && VL.tk.laTo() && VL.tk.p && VL.world.player.hp>0', timeout=90000)
         page.locator('.zl.on').wait_for(state='hidden', timeout=30000)
         final = state(page)
         assert final['hero']['srv']['travelEpoch'] == committed['hero']['srv']['travelEpoch']
@@ -98,10 +101,18 @@ with sync_playwright() as playwright:
         assert not after_stale['hero']['srv'].get('chet')
         assert after_stale['hero']['srv']['mau']['hp'] > 0
         assert not errors, errors
-        sources = {name:hashlib.sha256(page.request.get(args.url+'src/game/'+name).body()).hexdigest() for name in ('main.js','tongkim.js')}
+        if args.actor:
+            assert page.evaluate('() => VL.tk.p.serverBots===1 && VL.tk.st.serverBots && !VL.tk.st.chu')
+        names = ('main.js','tongkim.js','tkbot.js') if args.actor else ('main.js','tongkim.js')
+        sources = {name:hashlib.sha256(page.request.get(args.url+'src/game/'+name).body()).hexdigest() for name in names}
         report = {'phase':'TK signed respawn loss/reload','phe':args.phe,'before':before,'lost':lost,'committed':committed,'final':final,'actual':actual,'stale':stale,'sources':sources,'errors':errors}
+        if args.actor:
+            report['actor'] = page.evaluate('() => ({serverBots:VL.tk.p.serverBots,clientHost:VL.tk.st.chu,frame:VL.world.travelFrame})')
         (output / f'tk-{args.phe}-revive.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         page.screenshot(path=str(output / f'tk-{args.phe}-revived.png'))
+        if args.actor:
+            (output / f'tk-{args.phe}-actor.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+            page.screenshot(path=str(output / f'tk-{args.phe}-actor.png'))
         print(json.dumps({'result':'PASS actual Main TK corpse, signed respawn lost ACK/reload, late pulse denied','phe':args.phe,'sources':sources}),flush=True)
     finally:
         browser.close()

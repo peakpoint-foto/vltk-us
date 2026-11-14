@@ -3,6 +3,7 @@ import { json } from "../util.js";
 import { tinhChiso } from "../chiso.js";
 import { VIEMDE } from "./viemde.js";
 import { TONGKIM } from "./tongkim.js";
+import {projectTkActor} from '../tongkim-actor.js';
 import { BOSS_TG } from "./boss.js";
 import { QUAI_CHUNG } from "./quai-chung.js";
 import { SAN_NHIM } from "./san-nhim.js";
@@ -247,7 +248,7 @@ export class Phong {
     // Một kết nối chỉ giữ một nhân vật: đổi ô cần nối lại để dọn hết thành viên cũ.
     if (sock.ten && sock.o !== o) return false;
     try {
-      const row2 = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
+      const row2 = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
       const h = row2 ? JSON.parse(row2.data) : null;
       if (!h?.name || zoneNhanVat(h) !== zone || sock.closed || (sock.ten && sock.ten !== String(h.name))) return false;
       const chiso = tinhChiso(h);
@@ -257,6 +258,7 @@ export class Phong {
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
+      if(zone===380&&!projectTkActor(sock,row2,h))return false;
     } catch { return false; }
     if (sock.closed) return false;
     if([...this.nguoi.values()].some(value=>value.uid===sock.uid&&value.o===sock.o&&value.characterId>sock.characterId))return false;
@@ -270,7 +272,7 @@ export class Phong {
   }
   async dungBaiWS(sock, refreshCombat = true) {
     try {
-      const row = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
+      const row = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
       const h = row ? JSON.parse(row.data) : null;
       if (sock.closed || !h || (sock.characterId && sock.characterId !== row.id)
         || String(h.name || '') !== sock.ten || zoneNhanVat(h) !== sock.zone || sock.zone !== sock.roomZone) return false;
@@ -284,6 +286,7 @@ export class Phong {
       sock.skills = h.skills || {};
       sock.fac = h.fac != null ? Number(h.fac) : null;
       sock.lvl = Math.max(1, Number(h.lvl) || 1);
+      if(sock.zone===380&&!projectTkActor(sock,row,h))return false;
       return true;
     } catch { return false; }
   }

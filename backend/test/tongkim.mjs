@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
+import {tkActorFixture,tkPacket} from './tk-fixture-actor.mjs';
 let seed = 4242; Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 let gio = 1_800_000_000_000; Date.now = () => gio;
 globalThis.setInterval = () => 1; globalThis.clearInterval = () => {};
@@ -12,8 +13,13 @@ const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const env = { DB: db };
 let ok = 0; const kiem = (ten, f) => Promise.resolve().then(f).then(() => { ok++; console.log("  ok  " + ten); }, (e) => { console.log("  LOI " + ten + ": " + e.stack.split("\n").slice(0, 3).join(" | ")); process.exitCode = 1; });
 const p = new mod.Phong({}, env);
+const damage=p.satThuongBinhTK.bind(p),pvp=p.satThuongNguoiTK.bind(p);
+p.satThuongBinhTK=(s,m)=>damage(s,tkPacket(s,m));
+p.satThuongNguoiTK=(ph,s,m)=>pvp(ph,s,tkPacket(s,m));
+const setPosition=(s,x,y)=>tkActorFixture(s,x,y);
 const log = [];
 const sock = { ten: "Nguoi1", uid: 1, zone: 380, o: 0, phongTK: null, ws: { send: (x) => log.push(JSON.parse(x)) } };
+tkActorFixture(sock);
 p.socks.add(sock);
 await p.vaoPhongTK(sock);
 const ph = p.phongTK.get(380);
@@ -42,7 +48,7 @@ p.taoBotTK(ph); p.taoBinhTK(ph); ph.tin = []; ph.ket = 0; ph.diem = [0, 0]; ph.b
 ph.phe.set("Nguoi1", 0); ph.nguoi.set("Nguoi1", { phe: 0, hp: 2000000, hpMax: 2000000, ha: 0, chet: 0, chetLuc: 0 });
 await kiem("bot Kim áp sát người Tống, ra chiêu thật của phái, nhắm đúng người", async () => {
   const kim = ph.bot.find((r) => r[2] === 1 && TK_CHIEU[r[3]].kieu === "ngoai");
-  p.viTriTK(sock, { q: [["Nguoi1", 3000, 3000, 0]] });
+  setPosition(sock,3000,3000);
   const bv = ph.botVT.get(kim[0]); bv.x = 3050; bv.y = 3000;
   for (const r of ph.bot) if (r[0] !== kim[0]) ph.botHP.set(r[0], 0);   // chỉ để bot này hoạt động
   log.length = 0;
@@ -58,7 +64,7 @@ await kiem("bot Kim áp sát người Tống, ra chiêu thật của phái, nh�
 await kiem("phái tầm xa dừng ở xa hơn phái cận chiến", async () => {
   const xa = ph.bot.find((r) => r[2] === 1 && TK_CHIEU[r[3]].kieu === "xa"), can = ph.bot.find((r) => r[2] === 1 && TK_CHIEU[r[3]].kieu === "ngoai");
   Object.assign(ph.nguoi.get("Nguoi1"), { hp: 2000000, chet: 0 });
-  p.viTriTK(sock, { q: [["Nguoi1", 5000, 5000, 0]] });
+  setPosition(sock,5000,5000);
   for (const r of [xa, can]) { ph.botVT.set(r[0], { x: 5600, y: 5000 }); }
   for (const r of ph.bot) if (r[0] !== xa[0] && r[0] !== can[0]) ph.botHP.set(r[0], 0);
   ph.botMuc = new Map();
@@ -71,8 +77,9 @@ await kiem("choáng: đòn ≥ 5% máu làm bot đứng im; chậm: 2–5% làm 
   const b = ph.bot.find((r) => r[2] === 1); const id = b[0];
   for (const r of ph.bot) if (r[0] !== id) ph.botHP.set(r[0], 0);
   ph.botHP.set(id, 500000); ph.botMuc = new Map();
-  p.viTriTK(sock, { q: [["Nguoi1", 2000, 2000, 0]] }); ph.botVT.set(id, { x: 2800, y: 2000 });
+  setPosition(sock,2000,2000); ph.botVT.set(id, { x: 2800, y: 2000 });
   const ss = { ten: "Nguoi1", uid: 1, phongTK: ph, ws: { send() {} } };
+  tkActorFixture(ss);
   p.satThuongBinhTK(ss, { d: [[id, 60000]] });
   assert.ok((ph.botChoang.get(id) || 0) > gio, "đã choáng");
   const truoc = { ...ph.botVT.get(id) }; gio += 500; p.tickBotTK(ph);
@@ -90,6 +97,7 @@ await kiem("bot bị hạ thì hồi sinh sau 25 giây với đủ máu và báo
   const b = ph.bot.find((r) => r[2] === 0); const id = b[0], dau = ph.diem[1];
   ph.botHP.set(id, 1000);
   const ss = { ten: "Nguoi1", uid: 1, phongTK: ph, ws: { send() {} } };
+  tkActorFixture(ss);
   p.satThuongBinhTK(ss, { d: [[id, 5000]] });
   assert.ok(!ph.bot.some((r) => r[0] === id), "đã bị hạ"); assert.equal(ph.diem[1], dau + 5);
   gio += 20000; p.tickBotTK(ph); assert.ok(!ph.bot.some((r) => r[0] === id), "chưa tới giờ");
@@ -129,6 +137,7 @@ await kiem("bot dùng Chiến Cờ: 20 giây/lần, độc lập nhịp chiêu 6
 await kiem("sát thương PvP do MÁY CHỦ tính: client khai 999999 bị BỎ đòn; khai hợp lý thì server vẫn dùng số của mình", async () => {
   const id = ph.bot[0][0];
   const s2 = { ten: "Nguoi1", uid: 1, phongTK: ph, chiso: { dmg: [100, 200] }, ws: { send() {} } };
+  tkActorFixture(s2);
   ph.botHP.set(id, 500000);
   const truoc = ph.botHP.get(id);
   p.satThuongBinhTK(s2, { d: [[id, 999999, "", 0]] });        // khai > 3× server -> bỏ
@@ -157,12 +166,13 @@ await kiem("sát thương PvP do MÁY CHỦ tính: client khai 999999 bị BỎ 
 await kiem("trạng thái gửi client có MÁU BOT (id >= 9000) để thấy máu bot giảm sau tkd", async () => {
   const p3 = new mod.Phong({}, env);
   const s3 = { ten: "Nguoi1", uid: 1, zone: 380, o: 0, phongTK: null, ws: { send: () => {} } };
+  tkActorFixture(s3);
   p3.socks.add(s3);
   await p3.vaoPhongTK(s3);
   const ph3 = p3.phongTK.get(380);
   const id = ph3.bot[0][0];
   ph3.botHP.set(id, 500000);
-  p3.satThuongBinhTK(s3, { d: [[id, 1, "", 0]] });
+  p3.satThuongBinhTK(s3, tkPacket(s3,{ d: [[id, 1, "", 0]] }));
   assert.ok(ph3.botHP.get(id) < 500000, "máy chủ phải trừ máu bot");
   const st = p3.goiPTK(ph3, "Nguoi1");
   const row = st.hp.find((r) => Number(r[0]) === id);
