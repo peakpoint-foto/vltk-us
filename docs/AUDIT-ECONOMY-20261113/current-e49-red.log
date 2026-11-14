@@ -1,0 +1,37 @@
+FAIL vo-song: UID alias cannot consume a different low-UID item: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL vo-song: real UID above32bits upgrades exactly that item: {"loi":"Cần 1 trang bị Vô Danh trong hành trang","ma":"thieu-nguyen-lieu"}
+
+409 !== 200
+
+FAIL vo-song: malformed UID and stacked input never consume assets: Expected values to be strictly equal:
+
+200 !== 400
+
+FAIL vo-song: CAS retry cannot substitute changed metadata under same UID: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL truyen-thuyet: UID alias cannot consume a different low-UID item: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL truyen-thuyet: real UID above32bits upgrades exactly that item: {"loi":"Cần 1 trang bị Hoàng Kim môn phái (hệ mới) trong hành trang để làm phôi","ma":"thieu-nguyen-lieu"}
+
+409 !== 200
+
+FAIL truyen-thuyet: malformed UID and stacked input never consume assets: Expected values to be strictly equal:
+
+200 !== 400
+
+FAIL truyen-thuyet: CAS retry cannot substitute changed metadata under same UID: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL craft and upgrade catalog IDs cannot wrap or truncate to a valid recipe: Expected values to be strictly equal:
+
+200 !== 400
+
+0 gold selection checks passed; 9 failed
