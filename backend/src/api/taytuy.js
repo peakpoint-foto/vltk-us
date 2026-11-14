@@ -19,8 +19,7 @@ export async function tayTuy(c) {
     const luu = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
       .bind(JSON.stringify(hero), nd.id, slot).run();
     const di = (z, at) => {
-      serverTransfer(hero,z,at[0],at[1]);
-      return { z, at };
+      return serverTransfer(hero,z,at[0],at[1]);
     };
     const HUONG_DAN = [
       "Sau khi Tẩy Tủy, ngươi có thể đi ra ngoài để đánh với mộc nhân, sau đó rời khỏi đảo mới được xem là đã hoàn thành.",

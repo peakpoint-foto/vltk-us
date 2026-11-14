@@ -66,9 +66,9 @@ export async function vuotAi(c) {
         bd: Date.now() + 15000, han: VA_DATA.han, ket: 0,
       };
       va.gio = Date.now();
-      serverTransfer(hero,B.bai,VA_DATA.vao[0],VA_DATA.vao[1]);
+      const di=serverTransfer(hero,B.bai,VA_DATA.vao[0],VA_DATA.vao[1]);
       await luu();
-      return json({ di: { z: B.bai, at: VA_DATA.vao }, talk: [`${B.ten}: quái xuất hiện sau 15 giây, cố thủ ${VA_DATA.han / 60} phút.`], nv: hero });
+      return json({ di, talk: [`${B.ten}: quái xuất hiện sau 15 giây, cố thủ ${VA_DATA.han / 60} phút.`], nv: hero });
     }
 
     if (viec === "xongDot") {
@@ -118,13 +118,13 @@ export async function vuotAi(c) {
         while (lvlHt < EXP_TABLE.length && hero.exp >= need(lvlHt)) { hero.exp -= need(lvlHt); lvlHt += 1; }
         hero.lvl = lvlHt;
       }
-      serverTransfer(hero,VA_DATA.ve.z,VA_DATA.ve.at[0],VA_DATA.ve.at[1]);
+      const di=serverTransfer(hero,VA_DATA.ve.z,VA_DATA.ve.at[0],VA_DATA.ve.at[1]);
       await luu();
       await ghiSo(D.cap, xong, kn, D.bai);
       return json({
         nv: hero,
         ...(kn ? { vaKq: { kn, tin: [`Vượt ải thành công — nhận ${kn} điểm kinh nghiệm.`] } } : {}),
-        di: { z: VA_DATA.ve.z, at: VA_DATA.ve.at },
+        di,
         msg: xong ? "Đã vượt qua ải" : (viec === "chet" ? "Tử vong trong ải — về Ba Lăng" : "Rời ải — về Ba Lăng"),
       });
     }

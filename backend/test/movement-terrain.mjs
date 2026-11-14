@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {GameMap} from '../../src/game/map.js';
 import {serverRoute} from '../src/server-geometry.js';
+import {serverTransfer} from '../src/server-transfer.js';
 const {movementTerrain,movementLanding}=await import('../src/movement-terrain.js');
 const read=path=>readFileSync(new URL('../../'+path,import.meta.url));
 const base=JSON.parse(read('assets/web/map/map.json')),full=JSON.parse(read('assets/web/map/full/index.json'));
@@ -27,3 +28,8 @@ assert.deepEqual(movementLanding(37,5000,5000),{z:37,x:5052,y:5022});
 assert.deepEqual(movementLanding(53,6464,4686),{z:53,x:6464,y:4686});
 assert.equal(movementLanding(380,1600,1600),null);assert.equal(movementLanding(99999,1,1),null);
 console.log('PASS trusted landing keeps valid points, repairs nearby server destinations and refuses unsupported/far ones');
+for(const [zone,x,y] of [[0,100,100],[380,1600,1600],[99999,1,1]]){
+  const hero={viTri:{z:319,x:100,y:100},srv:{vt:{z:319,x:100,y:100,t:1},marker:'keep'}},before=structuredClone(hero);
+  assert.throws(()=>serverTransfer(hero,zone,x,y));assert.deepEqual(hero,before);
+}
+console.log('PASS rejected server destinations cannot mutate either saved position or movement budget');

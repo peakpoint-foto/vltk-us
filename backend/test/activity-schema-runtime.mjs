@@ -28,7 +28,7 @@ try{
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM phong_hoa WHERE user_id=?').bind(user.id).first()).n,1);
   await invoke('/api/phong-hoa',{viec:'vao',test:1});assert.equal((await db.prepare('SELECT COUNT(*) n FROM phong_hoa WHERE user_id=?').bind(user.id).first()).n,1);
   console.log('PASS native fresh-schema PH entry persists a trusted landing and one daily registration');
-  view=await invoke('/api/phong-hoa',{viec:'ra'});assert.deepEqual(view.nv.viTri,{z:37,x:5000,y:5000});assert.equal((await db.prepare('SELECT ket FROM phong_hoa WHERE user_id=?').bind(user.id).first()).ket,1);
+  view=await invoke('/api/phong-hoa',{viec:'ra'});assert.deepEqual(view.nv.viTri,{z:37,x:5052,y:5022});assert.deepEqual(view.di,{z:37,at:[5052,5022]});assert.equal((await db.prepare('SELECT ket FROM phong_hoa WHERE user_id=?').bind(user.id).first()).ket,1);
   console.log('PASS native fresh-schema PH exit persists completion and return position');
   view=await invoke('/api/vuot-ai',{viec:'vao',cap:2,test:1});assert.equal(view.nv.viTri.z,480);assert.equal(view.nv.srv.vt.z,480);
   view=await invoke('/api/vuot-ai',{viec:'chet'});assert.equal(view.nv.viTri.z,53);assert.equal(view.nv.srv.vt.z,53);

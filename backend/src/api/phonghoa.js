@@ -52,9 +52,9 @@ export async function phongHoa(c) {
           .bind(nd.id, slot, ngay, l.cap, PH_DATA.phi).run();
       }
       hero.ph = { ngay, cap: l.cap, diem: Number((hero.ph || {}).diem) || 0, vao: Date.now() };
-      serverTransfer(hero,PH_DATA.bai,PH_DATA.vao[0],PH_DATA.vao[1]);
+      const di=serverTransfer(hero,PH_DATA.bai,PH_DATA.vao[0],PH_DATA.vao[1]);
       await luu();
-      return json({ nv: hero, msg: "Đã vào chiến trường thủ thành", vao: { zone: PH_DATA.bai, at: PH_DATA.vao } });
+      return json({ nv: hero, msg: "Đã vào chiến trường thủ thành", vao: { zone: di.z, at: di.at } });
     }
 
     if (viec === "ket" || viec === "ra" || viec === "huy") {
@@ -74,9 +74,9 @@ export async function phongHoa(c) {
       await env.DB.prepare("UPDATE phong_hoa SET ket = 1, diem = ?, ra_luc = datetime('now') WHERE user_id = ? AND slot = ? AND ngay = ? AND ket = 0")
         .bind(diem, nd.id, slot, ngay).run();
       hero.ph = null;
-      serverTransfer(hero,37,5000,5000);
+      const di=serverTransfer(hero,37,5000,5000);
       await luu();
-      return json({ nv: hero, diem, giet, exp: expThem, msg: `Rời chiến trường thủ thành — ${diem} điểm, +${expThem} EXP`, di: { z: 37, at: [5000, 5000] } });
+      return json({ nv: hero, diem, giet, exp: expThem, msg: `Rời chiến trường thủ thành — ${diem} điểm, +${expThem} EXP`, di });
     }
 
     return loi(400, "viec chưa hỗ trợ: " + viec);

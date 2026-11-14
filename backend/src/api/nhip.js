@@ -2,7 +2,7 @@
 import { ghiNhip } from "../thongke.js";
 import { movementBudget } from '../movement-budget.js';
 import {serverRoute} from '../server-geometry.js';
-import MOVEMENT_PROFILES from '../quai-chung-config.json';
+import {movementTerrain} from '../movement-terrain.js';
 import { dropLuck, npcStateView } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -109,9 +109,9 @@ export async function nhip(c) {
           // Legacy characters may have a saved position but no movement clock yet.
           const cu = srv.vt || (hero.viTri ? { ...hero.viTri, t: Date.now() } : null);
           if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
-            const profile=MOVEMENT_PROFILES.zones[baiNay];
+            const profile=movementTerrain(baiNay);
             const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D,
-              profile?(from,to,budget)=>serverRoute(profile,from,to,budget):undefined);
+              (from,to,budget)=>serverRoute(profile,from,to,budget));
             if (movement.rejected) {
                 // SIẾT: không cho "đi bù" quãng đường — giữ nguyên chỗ cũ, đếm vi phạm; tái phạm nhiều thì cảnh báo nặng
                 vtKeo = { x: Math.round(Number(cu.x)), y: Math.round(Number(cu.y)) };

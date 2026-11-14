@@ -3,6 +3,7 @@ import { json, loi, mo } from "../util.js";
 import EXP_TABLE from "../exp-table.json";
 import TK_SHOP from "../tong-kim-shop.json";
 import {serverTransfer} from '../server-transfer.js';
+import TK_DATA from '../tong-kim.json';
 
 export async function tongKim(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -52,9 +53,11 @@ export async function tongKim(c) {
       if (trangThai.phe < 0) return loi(409, "Chưa chọn phe");
       const t = await tranSong();
       const bai = t ? t.bai : 380;
-      serverTransfer(hero,bai,1600,1600);
+      const at=TK_DATA.phe[trangThai.phe]?.hau?.diem?.[0];
+      if(bai!==TK_DATA.bai||!at)return loi(409,'Chưa có điểm vào chiến trường cho phe này');
+      const di=serverTransfer(hero,bai,at[0],at[1]);
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?").bind(JSON.stringify(hero), nd.id, slot).run();
-      return json({ ok: true, vao: { zone: bai, at: [1600, 1600] }, tran: docTran(t), mo: trangThai, nv: hero });
+      return json({ ok: true, vao: { zone: di.z, at: di.at }, tran: docTran(t), mo: trangThai, nv: hero });
     }
     if (viec === "moTran" || viec === "xemTran") {
       // hook kiểm thử: tài khoản thử + cờ test được mở/kết thúc trận (chỉ ?test=1 dùng)

@@ -24,7 +24,7 @@ Người dùng chọn ngày 14/11/2026: hiển thị dự đoán ngay để mư�
 
 Chỉ chặn vị trí thô, thêm một hàm khoảng cách, giới hạn speed của host hoặc kiểm điểm spawn đều không đủ. Các bước trên phải giữ chung một nguồn vị trí có commit/replay contract và client thật dùng đúng hợp đồng. Tải 100 người hiện chưa đạt; thay đổi AI/di chuyển phải được đo lại, không tuyên bố production-ready từ kiểm local nhỏ.
 
-Goal tiếp tục active. Bài soak 3 giờ đang chạy là bằng chứng vòng đời lease trên bundle cũ, không chứng minh thiết kế vị trí/AI này.
+Goal tiếp tục active. Bài soak 3 giờ đã hoàn tất tại KIEM-CHUNG-LEASE-3-GIO.md, chỉ là bằng chứng vòng đời lease trên bundle cũ, không chứng minh thiết kế vị trí/AI này.
 
 Bước 1 đã triển khai GREEN 529a426 tại KHAC-PHUC-PRESENCE-SAU-COMMIT.md, gồm tr canonical và shape đúng consumer client. Đây chỉ là projection đã commit; bước 2 cần ledger bền và hợp đồng actor/chuyển bãi, không dùng trực tiếp Map presence có TTL làm quyền AI. Các bước 2–7 vẫn chưa hoàn tất.
 
@@ -33,3 +33,5 @@ F15 bước 2a tại KHAC-PHUC-SNAPSHOT-ACTOR-COMBAT.md đọc snapshot auth+act
 F16 tại KHAC-PHUC-MOC-CHUYEN-BAI.md đồng bộ viTri/srv.vt tại chín đường chuyển bãi server; chặn tọa độ xa ở pulse đầu và sai mốc khi chuyển cùng bãi. 12 nhóm strict, các hồi quy và native TK 6 đạt. Chưa đóng quyền chuyển bãi/cổng/tầm đánh; phát hiện schema phong_hoa/vuot_ai còn thiếu, cần migration/native riêng. Luồng kia tiếp tục giữ staging.
 
 F18 tại KHAC-PHUC-TUYEN-DI-SERVER.md nối tuyến walkable server vào nhịp cùng bãi có profile, dùng metric y×2, không cắt góc và charge đủ đường vòng. Unknown giữ vị trí/không strike; anchor legacy không được chữa bằng client. Geometry 5 nhóm (512 mask), API 5, native geometry 5/presence 3 và các hồi quy đạt. Profile 100 vẫn failed 8 vòng. Chuyển bãi/bootstrap, terrain toàn bản đồ, sửa anchor legacy, AI/tầm đánh và gate cuối tiếp tục mở; chưa deploy.
+
+F19 tại KHAC-PHUC-TERRAIN-DU-CLIENT.md mở terrain đủ55bãi client (10.483.712 ô đối chiếu thật), missing terrain cùng bãi giữ unknown. Server transfer và DTO dùng cùng điểm đi được; TK theo hậu doanh phe, VD/PH về Biện Kinh5052,5022. Native55map/TK/PHVA/presence đạt; profile100 cuối eecb2193 failed timeout10s ngay vòng đầu. Chưa deploy; public transition/bootstrap/legacy/cổng/AI/tầm đánh và các gate cuối vẫn mở.
