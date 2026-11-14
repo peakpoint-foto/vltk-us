@@ -10,8 +10,10 @@ Files: create src/game/private-farm-density.js and backend/test/private-farm-den
 - [x] GREEN: implement bounded planner and lifecycle integration; same tests pass.
 - [x] Review: request existing JavaScript reviewer; resolve applicable findings.
 - [x] Verify: full available runner, local browser movement/reward/pickup, Worker dry-run. Missing historical scripts remain distinct from pass.
-- [ ] Commit code and detailed handoff with manifest and fresh local screenshots. No branch deploy, candidate merge or PRIVATE_FARM_V2 activation; session final owns staging rollout.
+- [x] Commit code and detailed handoff with manifest and fresh local screenshots. No branch deploy, candidate merge or PRIVATE_FARM_V2 activation; session final owns staging rollout.
 
 Remaining release gates are unchanged: full paid/effect/resource producers, authoritative geometry/travel/cadence, UI/capability bootstrap, reconnect/multitab/death/revive and candidate/edge regression. This phase alone cannot prove the whole goal complete.
 
 Browser evidence changed the cutoff: the walkable component of compact map145 has no reachable point2820–3000 from the fixture actor. The legacy2700 policy therefore cannot maintain this compact pool. Use1240 (twice the620 spawn radius), plus the exact padded viewport rectangle captured by World.draw; visible actors remain fixed. Protect both authoritative and current rendered positions during interpolation. Update tests for1400-distance relocation,1240 boundary and a far actor inside the viewport. This supersedes the2700 choice above. No map/source/drop schema changes.
+
+Verified code d2e18a626863b0f7da331512c037c7a18e2e8361:97available/46missing/0failed; helper coverage100%line/97.67%branch/100%function; browser actual clickGround walk and17moves, woundedHP/source retained, reward/pickup/replay; builddryrun5065.09KiB/gzip642.57KiB exit0. Reviewer approved revised1240/viewport policy. Fresh local images and handoff/manifest committed separately after code checkpoint; no candidate/deployment/activation.

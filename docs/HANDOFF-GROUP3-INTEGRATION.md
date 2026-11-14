@@ -1,10 +1,10 @@
 # Bàn giao tích hợp nhóm3: map/NPC, mana, cast/payment và private client
 
-Checkpoint mã: 70bf175bf822cab1c620024f29376edc1e5599c2. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
+Checkpoint mã: d2e18a626863b0f7da331512c037c7a18e2e8361. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
 
 ## Cách lấy đủ dependency
 
-Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 89 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
+Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 93 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
 
 Prerequisite map/NPC đã có trước base:
 
@@ -52,8 +52,8 @@ Chuỗi GREEN private/resource/client (full ordered ancestry trong JSON là chu�
 - Mana: backend/private-resource-profile.js đọc trực tiếp dữ liệu skill/item/char, dùng equipStats/heroStats cùng client với registry riêng. private-mana.js, private-mana-potion.js, private-cast-payment.js, drink.js và api/nhip.js/do.js là một nhóm. itemdb optionalregistry và client resource-sync.js/main.js/World là dependency, không chỉ helper.
 - Cast: private-skill-policy.js/json, private-farm-casts.js, private-cast-payment.js, private-combat-limits.js và tool compiler envelope/policy. Sau đổi vocong.js cần sinh lại/check source fingerprint; lần gần nhất chỉ SHA đổi,5160skill-level chính sách giữ nguyên. 63root thiếu pack bị từ chối rõ, không fallback miễn phí.
 - Map/source: private-farm-source.json/private-boss-source.json và private-spawn.js/native-spawns/map-native-levels/mobhp/drop-weighted/drops-source/trangbi source data. Npc functional filter, Dã Tẩu UI/API, revival crate/point và training guide nằm ancestry trước base; xem các HANDOFF-DA-TAU-NPC-FUNCTIONS/CITY-REVIVAL/TRAINING-GUIDE/QC-NATIVE-LOOT/QC-NATIVE-ELITES/SERVER1-MAP.md. Không mở thêm questchain; chuỗi Vân Nhi đã kết thúc.
-- Durable: private-farm-store/combat/retry/receipts/claim/legacy/access và api/privatefarm +phong/private-farm/index; room-rewards và qc-loot/claim/pickup là dependency cho loot riêng. Client private-farm-view/client/basic/lifecycle là opt-in, chưa main autoactivation. server-progress/main/World là sửa nhận thưởng/cấp, không tự cộng tài sản.
-- Manifest changedFiles ghi toàn bộ delta171file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
+- Durable: private-farm-store/combat/retry/receipts/claim/legacy/access và api/privatefarm +phong/private-farm/index; room-rewards và qc-loot/claim/pickup là dependency cho loot riêng. Client private-farm-view/client/basic/lifecycle/density là opt-in, chưa main autoactivation. server-progress/main/World là sửa nhận thưởng/cấp, không tự cộng tài sản.
+- Manifest changedFiles ghi toàn bộ delta186file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
 
 ## Schema, flag và tương thích trạng thái
 
@@ -69,18 +69,18 @@ DO caststream v3 đóng băng source lifetime/quota/usage. V2 cũ bỏ danh tín
 
 ## Kiểm chứng và ảnh đúng checkpoint
 
-96script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo mới nhất CHUAN-HOA/private-farm-lifecycle-tests.json. Build Wrangler4.162.0 --dry-run exit0,5065.09KiB/gzip642.57KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
+97script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo mới nhất CHUAN-HOA/private-farm-density-tests.json. Build Wrangler4.162.0 --dry-run exit0,5065.09KiB/gzip642.57KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
 
-Browser LOCAL mới nhất chỉ cài controller; main đi53→145→53→145 và tự nối writer/pool/bridge. Pool40/cap40, actor nguồn template3 cấp33/hệ2 giữUUID/HP803 từ1005 qua travel; ordinary animation kill/refillgeneration2 rồi alarm/claim lên40→41,329EXP, source armor:53 rơi đất và nhặt1món vào túi. Replay không thêmEXP/đồ;0pageerror/0lifecycleerror. STR1000/EXP sát mốc và selectedRNGseed chỉ là fixture, không thống kêdroprate; save.json không đổi. Báo cáo CHUAN-HOA/private-farm-lifecycle-browser.json.
+Browser LOCAL mới nhất đi bộ thật bằng World.clickGround trong145: từ972/1038 đến344/1656, điểm đến cách actor nguồn1499.908 logicalunits;17normal actor được reposition, giữsource/HP/UUID. Victim template4 cấp36/hệ2 giữHP908 từ1110, sau53→145 vẫn cùngUUID/HP; ordinarykill/refill/alarm/claim lên40→41,source armor:53 rơi rồi nhặt1món, replay không tăngEXP/đồ. 0pageerror/0lifecycleerror. Lượt browser này không cóelite, nên không dùng nó để khẳng định elite/boss đã được thử trên browser; test store/view/lifecycle có actualsourceelite và earnedbossfixture giữvịtrí/source.
 
-Ảnh local đúng mã mới: CHUAN-HOA/private-farm-lifecycle-city.png, private-farm-lifecycle-return.png, private-farm-lifecycle-ground.png và private-farm-lifecycle-picked.png (hành trang/icon đã tải). Các ảnh phase trước chỉ chứng minh checkpoint tương ứng, không dùng thay ảnh candidate merge hoặc edge. World.clickMob/World.clickDrop được gọi như inputmethod để kiểm ổn định toàn tuyến thưởng/nhặt. Xem HANDOFF-PRIVATE-FARM-LIFECYCLE.md để bàn giao chi tiết.
+Ảnh LOCAL mới: CHUAN-HOA/private-farm-density-before.png, private-farm-density-moved.png và private-farm-density-picked.png. Browser JSON/private-farm-density-browser.json; suite/private-farm-density-tests.json; coverage/build metadata/private-farm-density-verification.json. Helperdensity coverage100%line/97.67%branch/100%function, không phải coverage toànrepo. Fixture STR1000/EXP sátmốc và selectedRNGseed chỉ để quan sát itempath, không thống kêdroprate;save.json không đổi. Không dùng ảnh local thay candidate/edgeproof. Chi tiết contract/dependency xem HANDOFF-PRIVATE-FARM-DENSITY.md.
 
 ## Điều kiện chưa đạt: cấm bật privateV2
 
 1. StalePUT53 sau nhip145 đã được sửa bằng giữ D1viTri cho managed/enrolled. Normal/admin gameplay save đều giữserverledger; safeparse vẫn giữ legacyadminrepair. Worker/D1 kiểm mana-only/flagoff/absentposition và enrollment+pulse xen writeCAS; browser đã đi53→145+forcedstalePUT rồikill/claim/pickup/replay đạt. Thứ tựD1nhip vàDOstream epoch cho A→B→A hiện cũng đãcóprooflocal; opt-in main lifecycle/CID đã có proof ở checkpoint mới dưới đây; autoactivation/servertravelauthorization vàfullmultitab vẫn chưađủproof.
 2. Opt-in lifecycle main/CID/World/mode đã có initialfill/deathrefill/basic/retry proof; fullpaid skill/child/trigger/DOT/aura producers, ordinary cadence phía server và collision/range/movingactors/trapFIFO chưa hoàn tất. Rendering/transport/basicbridge hiện opt-in; chưa cho người chơi dùng tự động.
 3. Basal native owned gear/passive/ownaura đã có; ngồi6%/9% là hệsố TẠM trong web, server1settings chỉ có stamina SitAdd10‰, không có C++engine để xác nhận HP/MPrest. Timed/party/lingeringbuff/steal/conversion/shield/sharedpaid producers và pendingcast/resourceACK đầy đủ còn thiếu.
-4. Compactdensity/retire/reposition, toàn vòngskillAI/playerdeath/revive/drop/pickup/reconnect/multitab/backpressure và regressioncitywildlife/sharedQC/nativeNPC trên candidate/edge chưa đủ proof. Không đổi tổnggoal thành hoàn tất vì localcheckpoint xanh.
+4. Compactdensity retire/reposition đã có local source-preserving proof ở checkpoint mới; còn geometry toàn38map, toàn vòngskillAI/playerdeath/revive/drop/pickup/reconnect/multitab/backpressure và regressioncitywildlife/sharedQC/nativeNPC trên candidate/edge chưa đủ proof. Không đổi tổnggoal thành hoàn tất vì localcheckpoint xanh.
 
 ## Tích hợp, deploy và rollback
 
@@ -129,3 +129,10 @@ Gateway hiện truyền trusted initial binding vào DO trước queue admission
 Browser LOCAL mới: main tự nối53→145→53→145, pool40/cap40 (planner bounded nên một lần khác có thể ít hơn), quái template3/native level33/hệ2 giữ UUID/HP803 từ1005 sau travel, basic animation chết và generation2 refill. Durable alarm/claim lên40→41,329EXP, source armor:53 rơi đất rồi nhặt1món vào túi; replay không tăng thêm. 0pageerror/0lifecycleerror. RNG chọnseed chỉ fixture để chứng minh cụ thể itempath, không thống kêdroprate. save.json không đổi. Ảnh private-farm-lifecycle-city/return/ground/picked.png và JSON private-farm-lifecycle-browser.json.
 
 Chưa merge candidate, chưa deploy, không edgeproof mới; stagingversion cũ phía trên chỉ lịch sử. Final session chịu một luồng tích hợp/deploy chung. Goal active, chưa mở privateV2: còn paid/root/child/DOT/aura/effect/resource bridges, collision/range/cadence/travel authorization, retire/repositiondensity, errorUI/reconnect/multitab/deadlogin/revive/AI và candidate/edge hồi quy toàn game.
+
+
+## Bổ sung mật độ bãi compact — mới nhất
+
+Checkpoint d2e18a626863b0f7da331512c037c7a18e2e8361; 93 commit sau base, delta186file đến codeCheckpoint. Module private-farm-density.js thay plannerfill cũ trong lifecycle; World.draw có1dòng optional ghi paddedviewport để quái đang thấy không bị dời. Cutoff1240=2×620, không dùng2700legacy vì browser compact145 không có reachablepoint đủxa cho policy đó. Actor phải plain, idle, ngoài cả viewportsource/render và ngoài cutoff; target/aggro/attack/elite/boss giữtại chỗ theo snapshot lúcplan. Chỉ retire khi đã có spotvalid, và retire+spawn cùngpacket; server không redrawsource/generation/HP/budget/deathproof.
+
+97availabletests/46missing/0failed, reviewer không cònfinding, builddryrunexit0. Browser có17normalmoves/giữwoundedHP/itempickup; ảnh mới ở mục evidence. Chưa candidate/deploy/edgeproof hoặc activation. Goal active; session final vẫn là một bên deploy staging chung. Xem HANDOFF-PRIVATE-FARM-DENSITY.md trước khi merge: bắt buộc mang cả densitymodule +lifecycleimport +Worldviewport và các dependency cũ, không chỉ main hook.

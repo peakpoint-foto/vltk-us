@@ -2,7 +2,7 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "70bf175bf822cab1c620024f29376edc1e5599c2",
+  "codeCheckpoint": "d2e18a626863b0f7da331512c037c7a18e2e8361",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
   "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
@@ -140,6 +140,10 @@
     {
       "sha": "70bf175bf822cab1c620024f29376edc1e5599c2",
       "subject": "feat: stage opt-in World lifecycle with server private pools and guarded recovery"
+    },
+    {
+      "sha": "d2e18a626863b0f7da331512c037c7a18e2e8361",
+      "subject": "feat: keep compact private pools near movement without rerolling native victims"
     }
   ],
   "orderedCommits": [
@@ -498,6 +502,22 @@
     {
       "sha": "70bf175bf822cab1c620024f29376edc1e5599c2",
       "subject": "feat: stage opt-in World lifecycle with server private pools and guarded recovery"
+    },
+    {
+      "sha": "5ce089b1e352598861ebe038adc9530054a42a0e",
+      "subject": "docs: hand off opt-in private lifecycle with fresh local evidence and release gates"
+    },
+    {
+      "sha": "0ce6a1f5321c5082aacabefaf5c0d5d58b26de34",
+      "subject": "test(red): retain wounded native actors while moving the private density pool"
+    },
+    {
+      "sha": "5a4afb1444c2494cc91b2e6408d92cc1d2cca102",
+      "subject": "test(red): use compact density cutoff while preserving visible actors"
+    },
+    {
+      "sha": "d2e18a626863b0f7da331512c037c7a18e2e8361",
+      "subject": "feat: keep compact private pools near movement without rerolling native victims"
     }
   ],
   "changedFiles": [
@@ -546,6 +566,7 @@
     "backend/test/private-farm-casts.mjs",
     "backend/test/private-farm-client.mjs",
     "backend/test/private-farm-death.mjs",
+    "backend/test/private-farm-density.mjs",
     "backend/test/private-farm-epoch.mjs",
     "backend/test/private-farm-legacy.mjs",
     "backend/test/private-farm-lifecycle.mjs",
@@ -582,6 +603,16 @@
     "docs/CHUAN-HOA/private-farm-client-spawn.png",
     "docs/CHUAN-HOA/private-farm-client-tests.json",
     "docs/CHUAN-HOA/private-farm-death-tests.json",
+    "docs/CHUAN-HOA/private-farm-density-before.png",
+    "docs/CHUAN-HOA/private-farm-density-browser.json",
+    "docs/CHUAN-HOA/private-farm-density-city.png",
+    "docs/CHUAN-HOA/private-farm-density-ground.png",
+    "docs/CHUAN-HOA/private-farm-density-moved.png",
+    "docs/CHUAN-HOA/private-farm-density-picked.png",
+    "docs/CHUAN-HOA/private-farm-density-pool.png",
+    "docs/CHUAN-HOA/private-farm-density-return.png",
+    "docs/CHUAN-HOA/private-farm-density-tests.json",
+    "docs/CHUAN-HOA/private-farm-density-verification.json",
     "docs/CHUAN-HOA/private-farm-epoch-browser.json",
     "docs/CHUAN-HOA/private-farm-epoch-ground.png",
     "docs/CHUAN-HOA/private-farm-epoch-picked.png",
@@ -635,6 +666,7 @@
     "docs/CHUAN-HOA/private-skill-policy-tests.json",
     "docs/CHUAN-HOA/qc-elite-staging-check.json",
     "docs/HANDOFF-GROUP3-INTEGRATION.md",
+    "docs/HANDOFF-PRIVATE-FARM-LIFECYCLE.md",
     "docs/HANDOFF-PRIVATE-FARM-WIP.md",
     "docs/HANDOFF-PRIVATE-MANA-WIP.md",
     "docs/HANDOFF-QC-NATIVE-ELITES.md",
@@ -642,6 +674,7 @@
     "docs/MAP-SERVER1-IMPLEMENTATION.md",
     "docs/superpowers/plans/2026-11-14-private-client-lifecycle.md",
     "docs/superpowers/plans/2026-11-14-private-farm-authority.md",
+    "docs/superpowers/plans/2026-11-14-private-farm-density.md",
     "docs/superpowers/plans/2026-11-14-private-position-order.md",
     "docs/superpowers/plans/2026-11-14-qc-native-elites.md",
     "src/game/itemdb.js",
@@ -649,6 +682,7 @@
     "src/game/net.js",
     "src/game/private-farm-basic.js",
     "src/game/private-farm-client.js",
+    "src/game/private-farm-density.js",
     "src/game/private-farm-lifecycle.js",
     "src/game/private-farm-view.js",
     "src/game/private-position.js",
@@ -663,6 +697,7 @@
     "tools/chuan-hoa/private-skill-policy.mjs",
     "tools/kiem/private-farm-basic.mjs",
     "tools/kiem/private-farm-client.mjs",
+    "tools/kiem/private-farm-density.mjs",
     "tools/kiem/private-farm-epoch.mjs",
     "tools/kiem/private-farm-lifecycle.mjs",
     "tools/kiem/private-farm-reward.mjs",
@@ -674,13 +709,13 @@
     "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-farm-lifecycle-tests.json",
-    "browser": "private-farm-lifecycle-browser.json",
+    "tests": "private-farm-density-tests.json",
+    "browser": "private-farm-density-browser.json",
+    "verification": "private-farm-density-verification.json",
     "images": [
-      "private-farm-lifecycle-return.png",
-      "private-farm-lifecycle-city.png",
-      "private-farm-lifecycle-ground.png",
-      "private-farm-lifecycle-picked.png"
+      "private-farm-density-before.png",
+      "private-farm-density-moved.png",
+      "private-farm-density-picked.png"
     ]
   }
 }

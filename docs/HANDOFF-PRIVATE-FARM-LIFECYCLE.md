@@ -1,5 +1,7 @@
 # Bàn giao vòng đời bãi luyện riêng — chỉ bật tường minh trong kiểm thử
 
+Cập nhật mới hơn: d2e18a6 đã thêm compact retire/reposition và viewport guard. Xem HANDOFF-PRIVATE-FARM-DENSITY.md. Nội dung dưới giữ bằng chứng của checkpoint70bf175, không phải trạng thái mới nhất của planner.
+
 Ngày 14/11/2026. Code checkpoint: 70bf175bf822cab1c620024f29376edc1e5599c2. Nhánh phase/server1-map-npc-drop trong E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop. Đây là phần nối vòng đời map vào nền private farm đã có, chưa phát hành cho người chơi.
 
 ## Trạng thái bàn giao

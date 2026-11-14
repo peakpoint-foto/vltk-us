@@ -423,3 +423,8 @@ Chưa mainautoactivation hoặc deploy, PRIVATE_FARM_V2 vẫn giữtắt. Fullcl
 Đã nối main optional leave/enter/tick vào controller standalone, serverpool initialfill/deathrefill, giữ cursor đúng hero và snapshot source qua travel. Gateway admission fence chặn oldepoch vao resetnewstream. 96availabletests/46missing/0failed, review và builddryrun đạt; browser local đi53→145→53→145, giữHP/UUID, ordinarykill/refill/alarm/claim/itempickup/replay, ảnh mới private-farm-lifecycle-*.png. Contract và thao tác tích hợp xem HANDOFF-PRIVATE-FARM-LIFECYCLE.md cùng HANDOFF-GROUP3-INTEGRATION.md/CHUAN-HOA/group3-dependencies.json.
 
 Đây là opt-in localcheckpoint; không tự tạo controller từ main/env, không bậtflag, khôngmergecandidate/deployedge. Fullskill/effect/resource/travelgeometry/density/reconnect/death vẫn phải hoàn tất. Những mục cũ nói chưa có mainhooks đã được thay thế trong phạm vi explicitfixture này; không suy rộng thành mở gameplay cho người chơi.
+
+
+## Compact density — checkpoint d2e18a626863b0f7da331512c037c7a18e2e8361
+
+Lifecycle nay dùng planner source-preserving với cutoff1240 và paddedviewport. Plain actor quáxa/ngoàikhungnhìn được retire+spawn tại vị trí mới trong cùngpacket, khôngđổiUUID/cấp/hệ/sourceKey/HP/generation/budget. Elite/boss/target/aggro/attack giữ tại thời điểmplan; không biếnpresenter thành servergeometryauthority.97availabletests và browser đi bộ thật/17normalmoves/woundedHP908/itempickup đạt; ảnh private-farm-density-before/moved/picked.png đềuLOCAL. Xem HANDOFF-PRIVATE-FARM-DENSITY.md và manifest mới. Những mục trước nói chưa có retire/reposition đã được thay thế trong phạm vi opt-in này; toànrelease vẫn chưa hoàn tất. Không deploy/bậtflag.
