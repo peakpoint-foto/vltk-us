@@ -4,7 +4,7 @@ import path from 'node:path';
 import {WEB,docJson} from '../../tools/chuan-hoa/lib.mjs';
 import {decodeSpr} from '../../src/jx/spr.js';
 const pack=docJson('assets/web/npc/npc.json');
-for(const[type,count]of [['hoangbaocau',96],['didung',144]]){
+for(const[type,count]of [['hoangbaocau',96],['didung',144],['tieudaotusocap',80]]){
  const t=pack.types[type];assert.ok(t,`Missing source service NPC graphics: ${type}`);
  assert.equal(t.kind,'NormalNpc');
  for(const act of ['fightStand','stand1','stand2']){
