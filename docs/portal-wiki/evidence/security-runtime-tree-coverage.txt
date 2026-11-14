@@ -1,0 +1,23 @@
+✔ runtime gate verifies untouched sources while allowing only declared overlays and media (26.6505ms)
+✔ runtime gate catches altered formulas, unexpected source/public/data entries and missing files (118.8633ms)
+✔ runtime gate normalizes only BOM/CRLF and does not hide changed UTF-8 bytes (22.573ms)
+✔ untracked metadata requires exact public production proof and rejects stale or forged proofs (25.7584ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.794
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------------
+ℹ file                      | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------------
+ℹ tools                     |        |          |         | 
+ℹ  wiki                     |        |          |         | 
+ℹ   verify-runtime-tree.mjs | 100.00 |    92.59 |  100.00 | 
+ℹ --------------------------------------------------------------------------
+ℹ all files                 | 100.00 |    92.59 |  100.00 | 
+ℹ --------------------------------------------------------------------------
+ℹ end of coverage report

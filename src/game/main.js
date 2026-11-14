@@ -24,6 +24,7 @@ import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKin
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
+import {runSelectorLogout} from './logout-selector.js';
 import { TienIch } from "./tienich.js";
 import { SvChieu } from "./svchieu.js";import { fmtMoney } from "./money.js";
 import { chuanAuto, oTrong, coCho, hopLoc } from "./auto.js";
@@ -350,7 +351,11 @@ function csPanel() {
       }
     }
   });
-  on("#cs-out", async () => { await Net.logout(); loginScreen(); });
+  on("#cs-out", () => runSelectorLogout({net:Net,button:$("#cs-out"),onSuccess:loginScreen,showError:message=>{
+    let note=$("#cs-logout-error");
+    if(!note){note=document.createElement('p');note.id='cs-logout-error';note.className='entry-delete-error';note.setAttribute('role','alert');$("#cs-panel .entry-details").append(note);}
+    note.textContent=message;
+  }}));
 }
 
 // csVao: ��ang v�o game ��� ��i��n thoại chạm nh�n vật ��ang chọn = v�o (anh 01/11), chạm 2 lần nhanh kh�ng v�o 2 lần
