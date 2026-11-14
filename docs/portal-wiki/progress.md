@@ -73,3 +73,5 @@ Runtime5406ba5, production4cc38fa8-08b7-4dbf-92b8-2b09ad271012; staging5ba7a10c-
 Không thay DB hoặc nội dung/bản nháp trong C2b: production8users/4characters/24posts/18published và8draft; actor vận hành khóa/không quyền. Hai trang thông tin sử dụng vẫn là bản tạm noindex; đã hỏi người dùng tên/kênh liên hệ vận hành, chưa tự suy đoán hoặc phát hành chính sách pháp lý. Chi tiết/giới hạn tại `seo-release-2026-11-15.md`.
 
 Tiếp theo mở rộng catalog theo các consumer game đã xác minh (hiện15 thuốc verified,144 mục legacy còn review); giữ ID và cờ adapter chung đang tắt cho đến E2E. Lịch/runtime, xuất bản nội dung đã review, accessibility, lab/field performance và nghiệm thu F còn lại vẫn thuộc mục tiêu đầy đủ. Không đánh dấu toàn bộ goal hoàn tất từ riêng các bằng chứng SEO này.
+
+Người dùng đã chốt **không công khai** tên/thông tin nhận diện đơn vị/cá nhân vận hành và kênh liên hệ cá nhân. Không còn chờ người dùng cung cấp các trường đó để công bố; giữ kín theo lựa chọn này. Nội dung sử dụng/xử lý dữ liệu thực tế vẫn cần hoàn thiện, không tự điền danh tính/liên hệ hoặc cam kết pháp lý chưa kiểm chứng.
