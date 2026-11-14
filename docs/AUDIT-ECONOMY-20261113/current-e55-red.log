@@ -1,0 +1,114 @@
+FAIL duplicate answer cannot advance the next question or grant ritual reward: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [],
+    cotCo: {
+      chao: 0,
+...
+        loai: 1,
++       n: 3
+-       n: 2
+      },
+      tich: 1
+    },
+    equip: {},
+    exp: 0,
+
+FAIL replayed start cannot reset progress after an answer: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [],
+    cotCo: {
+      chao: 0,
+...
+        loai: 1,
++       n: 1
+-       n: 2
+      },
+      tich: 1
+    },
+    equip: {},
+    exp: 0,
+
+FAIL replayed wrong answer cannot cancel a replacement quiz: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [],
+    cotCo: {
+      chao: 0,
+...
+      ngay: 20261114,
+-     quiz: {
+-       dap: 0,
+-       loai: 1,
+-       n: 1
+-     },
+      tich: 1
+    },
+    equip: {},
+    exp: 0,
+    gold: 1000,
+
+FAIL missing fractional wrapped string and null answers cannot mutate a quiz: undefined
+
+200 !== 400
+
+FAIL menu resumes the exact displayed options and binds the current step: The expression evaluated to a falsy value:
+
+  assert.ok(a.j.npcOp)
+
+FAIL missing forged foreign CID and changed intent cannot authorize writes: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL claim replay after a new day cannot consume the new daily claim: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    attr: {},
+    bag: [],
+    cotCo: {
+      chao: 0,
+...
+      n100: 0,
++     n50: 1,
+-     n50: 0,
+      ngay: 20261115,
+      tich: 1
+    },
+    equip: {},
++   exp: 600000,
+-   exp: 300000,
+    gold: 1000,
+    lvl: 100,
+    name: 'CotCo',
+    skills: {},
++   xu: 104
+-   xu: 102
+  }
+
+FAIL uncommitted previous-day quote cannot authorize a new daily claim: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL concurrent identical claim returns one reward and two matching ACKs: [{"status":200,"j":{"ok":true,"msg":"Nhận thưởng Năng Động thành công! Bạn nhận được 300.000 EXP và 2 Tiền Đồng.","tich":1,"diem":100,"chao":0,"ha":0,"n50":1,"n100":0,"gio":8,"nv":{"bag":[],"xu":102,"exp":300000,"lvl":100,"cotCo":{"ngay":20261114,"tich":1,"diem":100,"chao":0,"ha":0,"n50":1,"n100":0}}}},{"status":409,"j":{"loi":"Ngươi đã nhận phần thưởng Năng Động mốc 50 điểm của hôm nay rồi!"}}]
+PASS failed save does not retire the quote or mutate reward state
+FAIL five fresh answers complete once and committed final answer can replay: Expected values to be strictly equal:
+
+409 !== 200
+
+FAIL invalid ritual and milestone numbers cannot be coerced to a reward: Expected values to be strictly equal:
+
+200 !== 400
+
+1 Cot Co replay checks passed; 11 failed
