@@ -14,4 +14,6 @@ Checker ghi complete=false trước cả startup/dependency load; regression ki�
 
 Gate phát hành: review độc lập; commit/freeze8 runtime blob và kiểm nguồn/cấu hình còn lại từ baseline;125 test; lặp full game trên artifact không route override; staging shared → legacy → shared, dữ liệu wiki vẫn137 và schema không thay; sau đó commit cờ production1, cùng nguồn8 file qua staging→production, kiểm guest401/contract/ETag/module/hash và khóa/thu hồi phiên QA. Không áp migration hay xuất bản nội dung trong phase.
 
-Trạng thái: đang chuẩn bị nghiệm thu artifact/staging. Toàn bộ roadmap vẫn còn lịch runtime, nội dung/chính sách, đo performance5 lượt và các nghiệm thu F khác.
+Nguồn6c15357 đã qua125 test artifact; kiểm full game trên artifact không override đạt8 nhóm,230 lựa chọn desktop/230 mobile và các fact verified. Stagingffa78b9d đã qua API/module thật:guest401,230 mục chính xác,private200/304,Net tái dùng object,quái37 đúng nhóm,gameplay write/ws503. Triển khai cùng gói với flag0 thành a52c15d1:159 mục legacy khớp nguyên bản;wiki public vẫn137. Rollback Worker vềffa78b9d100% và kiểm lại230 mục đạt. Mỗi lượt chỉ mở tài khoản QA không có nhân vật, admin0/editor0; logout rồi khóa/tăng account version trong finally.
+
+Sau bằng chứng trên, commit bật cờ production1 và freeze lại cùng8 nguồn trước staging cuối→production. Toàn bộ roadmap vẫn còn lịch runtime, nội dung/chính sách, đo performance5 lượt và các nghiệm thu F khác.
