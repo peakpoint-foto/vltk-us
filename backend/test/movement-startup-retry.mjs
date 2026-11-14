@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeStrictDB} from './strict-db.mjs';
+import {taoHeroMoi} from '../src/hero-moi.js';
+import {openDrinkStream} from '../src/api/drink-stream.js';
+import {nhip} from '../src/api/nhip.js';
+import {chayCoThu} from '../src/nguyentu.js';
+import {damBaoBang} from '../src/schema.js';
+import {roomRewardSchema} from '../src/room-rewards.js';
+const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),calls={source:0,projection:0};
+const env={DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async url=>{if(new URL(url).pathname==='/nhip')calls.source++;else if(new URL(url).pathname==='/hien-dien')calls.projection++;return Response.json({ai:[],online:1});}})}};
+const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'anchor-retry'},request:new Request('https://anchor.test',{method:'POST',body:JSON.stringify(body)})},handler);
+await damBaoBang(env);await roomRewardSchema(db);
+const originalBatch=db.batch;
+try{
+  db.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'anchor-retry','fixture','fixture')");
+  const hero=taoHeroMoi(0,{name:'AnchorRetry',sex:'m',series:0}).hero;
+  hero.bag=[{u:1,k:'potion:1',n:5}];hero.srv.mau={hp:1,mp:1,t:Date.now()};
+  db.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero));
+  const opened=await(await call(openDrinkStream,{o:0})).json(),stream=opened.drinks.stream,cid=opened.drinks.cid;
+  await db.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,1,0,?,53,1,?)').bind('anchor-retry-reward',cid,JSON.stringify({kind:'qcKq',tin:[]})).run();
+  let conflict=true;
+  db.batch=async statements=>{if(conflict&&statements.some(st=>st._sql.startsWith('UPDATE room_rewards SET claimed'))){conflict=false;db.raw.exec('UPDATE characters SET ver=ver+1');}return originalBatch(statements);};
+  const response=await call(nhip,{o:0,s:{...opened.nv.viTri},uong:[[1,2,stream,1,cid]]});assert.equal(response.status,200);
+  const result=await response.json(),saved=JSON.parse(db.raw.prepare('SELECT data FROM characters WHERE user_id=1').get().data);
+  assert.equal(conflict,false);assert.equal(saved.bag[0].n,3);assert.equal(saved.exp,1);assert.equal(saved.srv.drinks.streams[stream],1);
+  assert.equal(result.drinks.acks[stream],1);assert.equal(result.nhipBo.uong,2);assert.equal(db.raw.prepare('SELECT claimed FROM room_rewards').get().claimed,1);
+  assert.deepEqual(calls,{source:1,projection:1},'CAS retry must memoize source; committed projection is a separate call');
+  console.log('PASS startup cursor + claim CAS retry consume once, one source and one committed projection');
+}finally{db.batch=originalBatch;db.raw.close();}

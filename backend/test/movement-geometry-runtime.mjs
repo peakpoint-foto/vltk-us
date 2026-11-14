@@ -39,8 +39,9 @@ try{
   console.log('PASS native movement uses logical vertical distance');
   await seed(400);h=await read();h.viTri={z:2,x:-100,y:1746};Object.assign(h.srv.vt,{x:-100,y:1746});
   await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),user.id).run();
-  await pulse(2196,1746);h=await read();assert.equal(h.viTri.x,-100);assert.equal(h.srv.vtVi??0,0);
-  console.log('PASS native invalid saved anchor is held without client repair or cheat strikes');
+  const invalid=await call('/api/nhip',{o:0,s:{z:2,x:2196,y:1746}});assert.equal(invalid.status,409);assert.equal((await invalid.json()).ma,'can-khoi-tao-vi-tri');
+  h=await read();assert.equal(h.viTri.x,-100);assert.equal(h.srv.vtVi??0,0);
+  console.log('PASS native invalid negative anchor requires server startup repair without mutation or cheat strikes');
   const qc=JSON.parse(readFileSync(join(root,'backend/src/quai-chung-config.json'),'utf8')),extra=JSON.parse(readFileSync(join(root,'backend/src/movement-terrain-extra.json'),'utf8'));
   for(const key of Object.keys(extra.catalog)){
     const z=Number(key),p=qc.zones[z]??extra.zones[z],g=p.walkable,bits=Buffer.from(g.bits,'base64');

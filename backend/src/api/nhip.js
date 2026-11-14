@@ -3,6 +3,7 @@ import { ghiNhip } from "../thongke.js";
 import { movementBudget } from '../movement-budget.js';
 import {serverRoute} from '../server-geometry.js';
 import {movementTerrain} from '../movement-terrain.js';
+import {savedMovementPosition,previousMovementAnchor} from '../movement-anchor.js';
 import { dropLuck, npcStateView } from "../npc-luck.js";
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -48,6 +49,7 @@ export async function nhip(c) {
     if (!rowNhip) return loi(409, "Chưa có nhân vật ở ô này");
     if(!activityOwner(c,rowNhip,slotNhip))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
     const heroNhip = JSON.parse(rowNhip.data);
+    if(!savedMovementPosition(heroNhip))return loi(409,'Hãy vào lại nhân vật để khởi tạo vị trí máy chủ','can-khoi-tao-vi-tri');
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
@@ -107,7 +109,7 @@ export async function nhip(c) {
         {
           const D = GH.diChuyen, S = body.s || {}, xMoi = Number(S.x), yMoi = Number(S.y);
           // Legacy characters may have a saved position but no movement clock yet.
-          const cu = srv.vt || (hero.viTri ? { ...hero.viTri, t: Date.now() } : null);
+          const cu = previousMovementAnchor(hero);
           if (Number.isFinite(xMoi) && Number.isFinite(yMoi)) {
             const profile=movementTerrain(baiNay);
             const movement = movementBudget(cu,xMoi,yMoi,baiNay,Date.now(),D,

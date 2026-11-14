@@ -31,7 +31,10 @@ try{
     for(const [x,y] of [[2172,1746],[-100,1746],[100000,1746]]){
       save(400);const h=read();h.viTri={z:2,x,y};Object.assign(h.srv.vt,{x,y});
       DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));
-      assert.equal((await call(2196,1746)).status,200);const held=read();
+      const response=await call(2196,1746);
+      assert.equal(response.status,x<0?409:200);
+      if(x<0)assert.equal((await response.json()).ma,'can-khoi-tao-vi-tri');
+      const held=read();
       assert.deepEqual(held.viTri,{z:2,x,y});assert.equal(held.srv.vtVi??0,0);
     }
   });

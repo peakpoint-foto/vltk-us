@@ -19,8 +19,13 @@ try{
   assert.equal(rejected.status,409);assert.equal((await rejected.json()).ma,'can-khoi-tao-vi-tri');assert.deepEqual(read(),before);assert.equal(forwarded,0);
   assert.equal(created.viTri?.z,53,'creation needs a server-owned initial map');
   assert.equal(created.srv.vt.z,53);assert.equal(created.srv.vt.x,created.viTri.x);assert.equal(created.srv.vt.y,created.viTri.y);
+  save({...base,viTri:{z:53+2**32,x:100,y:100}});assert.equal((await call(nhip,{o:0,s:{z:53,x:100,y:100}})).status,409);save(base);
+  save({...base,viTri:{z:580},srv:{vt:{...created.srv.vt}}});assert.equal((await call(nhip,{o:0,s:{z:580,x:9999,y:9999}})).status,409);save(base);
   const opened=await call(openDrinkStream,{o:0,zone:319,x:9999,y:9999});assert.equal(opened.status,200);
   const initial=await opened.json();assert.equal(initial.nv.viTri.z,53);assert.ok(initial.drinks.stream);assert.deepEqual(read(),initial.nv);
+  save({...initial.nv,srv:{...initial.nv.srv,vt:{...initial.nv.srv.vt,t:'broken'}}});
+  const moved=await call(nhip,{o:0,s:{z:53,x:initial.nv.viTri.x+3000,y:initial.nv.viTri.y}});assert.equal(moved.status,200);
+  assert.deepEqual(read().viTri,initial.nv.viTri,'bad legacy clock must not grant an arbitrary same-zone anchor');
   const vt={...initial.nv.srv.vt};vt.credit=0;save({...initial.nv,srv:{...initial.nv.srv,vt}});
   await call(openDrinkStream,{o:0});assert.deepEqual(read().srv.vt,vt,'re-entry cannot refill or redate a valid clock');
   save({...base,viTri:{...initial.nv.viTri},srv:{other:17}});await call(openDrinkStream,{o:0});assert.deepEqual(read().viTri,initial.nv.viTri);assert.equal(read().srv.vt.credit,0);assert.equal(read().srv.other,17);
