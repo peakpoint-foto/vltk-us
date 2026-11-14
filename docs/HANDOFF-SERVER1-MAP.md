@@ -1,6 +1,6 @@
 # Bàn giao map và NPC server1
 
-Bản staging mới nhất: **caf75e74-1498-44d9-b01f-2fc964ea539d**, từ commit **da898fb**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất bổ sung rương thành thị và sửa giữ cửa sổ kho tại từng rương; bao gồm đợt Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
+Bản staging mới nhất: **4af1069f-fcf7-47d9-bf26-dec3bc80464b**, từ commit **5888487**, ngày 14/11/2026. URL: https://vltk-web-staging.khoa-vnd92.workers.dev/play. Đợt mới nhất sửa cấp quái Hoa Sơn/Tuyết Báo theo điểm đặt server1; bao gồm các đợt rương/Mã phu trước đó. Các phiên bản được ghi ở những phase bên dưới là lịch sử. Production chưa cập nhật.
 
 ## Mã phu tại bảy thành — 14/11/2026
 
@@ -33,6 +33,10 @@ Giới hạn: bằng chứng đường đi nằm trong vùng dịch vụ đã ch
 ## Ưu tiên mới theo yêu cầu người dùng 14/11/2026
 
 ### Cấp quái từ điểm đặt nguồn — Hoa Sơn2/Tuyết Báo145
+
+Staging **4af1069f-fcf7-47d9-bf26-dec3bc80464b** từ **5888487**, upload4asset, Worker khởi động7ms. Sau deploy, maplist.json158485byte, world.js188181byte, map-levels.js554byte và spawn-levels.js358byte đều HTTP200 và khớp byte local. HEAD /play200, POST /api/nhip chưa đăng nhập401. Một lượt kiểm GET /play hết thời gian20giây; lượt kiểm độc lập sau đó xác nhận HEAD/API bình thường. Chưa kiểm hành trình đăng nhập trên staging. Không có migration hoặc ghi tài khoản thật.
+
+Rollback đợt cấp: `npx --yes wrangler rollback caf75e74-1498-44d9-b01f-2fc964ea539d --config backend/wrangler.phase-deploy.toml`. Worker rollback không khôi phục D1 hay trạng thái Durable Object; quái cũ bị dọn không có thưởng, pending grants được giữ nguyên. Muốn trở lại cấu hình quái cũ cần xử lý trạng thái phòng theo quy trình vận hành, không suy ra rollback mã sẽ tái tạo quái đã dọn.
 
 Đã xác nhận bằng ELF server1 (SHA256 0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900): LoadServerNpc đọc header NPC60byte, cấp là uint16 tại+48, kind là int16 tại+54. Với kind0, NpcAutoLevelFlag có thể ghi đè cấp; nếu không bật thì cấp từ điểm đặt đi vào KNpcSet::Add. Bằng chứng disassembly tại docs/CHUAN-HOA/npc-region-level-engine.txt. Hai map2/145 không bật tự động cấp nên không thể dùng một khoảng random chung cho mọi mẫu quái.
 
