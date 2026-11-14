@@ -74,3 +74,7 @@ Commit `2825d01` dùng danh sách bãi hợp lệ của WS cho nhịp, sau RED `
 Deploy lần đầu từ C bị lỗi hết dung lượng khi ghi sourcemap. Đã dựng gói theo commit tại `E:/ALL JX/NEWEST/.audit-release/combat-2825d01`, sao chép Assets và kiểm nhip.js khớp HEAD, đặt TEMP/TMP build trên E. Lần deploy lại exit 0, version `47c53b02-bf2d-4926-aad4-dfab97f05b28`, startup 10 ms, gzip 450,90 KiB. Bốn probe HTTP chuẩn sau deploy đạt. Các bản tạm C được giữ lại, gồm thư mục đang ghi report soak.
 
 Harness edge chờ phiên 75287 thêm probe có đăng nhập gửi bãi 99999 và yêu cầu HTTP 400, trước vòng kiểm ngân sách. Probe này sẽ chạy trong cửa sổ đăng ký mới cùng ca công hiến hai người. Soak đang chạy vẫn dùng bundle ban đầu có hash ghi ở trên, trước sửa danh sách bãi, cần giữ đúng phạm vi khi đọc kết quả.
+
+## Tải hiện diện local chưa đạt
+
+KIEM-CHUNG-TAI-HIEN-DIEN.md ghi hai lượt tải local. Bản kiểm cuối có timeout và assertion 60 vòng nhưng chỉ đạt 31 vòng ở mức 30 người trong 61,89 giây, p95 HTTP nhịp 2.997,88 ms. Exit 1 sau dispose. Mức 60/100 chưa chạy ở bản cuối. Giữ gate tải mở và profile D1/DO trước khi chọn thay đổi sản phẩm. Report raw của cả hai lượt đã lưu, hai tiến trình dài 54341 và 75287 vẫn tiếp tục độc lập.
