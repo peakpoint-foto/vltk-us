@@ -24,3 +24,11 @@ HTTP sau deploy đạt sáu probe. `/` và `/play` trả 200, `/api/toi` trả 4
 4. Nếu phải lùi, kiểm khả năng đọc dữ liệu Durable Object trước khi đổi Worker. Receipt control phiên bản 2 có thể khiến bản cũ từ chối đọc. Bảo toàn dữ liệu và dùng bản sửa tiến khi phiên bản lùi không tương thích. Version staging cũ là mốc đối chiếu, chưa được xác nhận là bản rollback an toàn.
 
 Goal vẫn mở ở quyền vị trí qua nhịp, cổng bản đồ, mô phỏng quái, tầm đánh, kỹ năng, tải dài, retention và kiểm phát hành online. Thứ tự triển khai ở `docs/DEPLOY-KIEM-PHAT-HANH.md`.
+
+## Kiểm combat có đăng nhập sau deploy
+
+`backend/test/qc-staging-online.mjs` đã chạy hai lượt exit 0 trên version staging nêu trên. Mỗi lượt tạo tài khoản mới với mật khẩu ngẫu nhiên chỉ giữ trong bộ nhớ, tạo nhân vật qua HTTP rồi cấp vị trí bãi 319/cấp 75/STR thử riêng qua SQL ràng buộc chính tài khoản và slot 0. Đây là fixture chỉ số để hạ quái nhanh. Các tài khoản thử còn lại là `qac8ed2343e821` và `qaf3f134b30fae`, đã đăng xuất và xóa nhân vật qua API. Receipt đã claim được giữ trong ledger.
+
+WebSocket có cookie và Origin hợp lệ vào được bãi. Spawn client khai cấp 1/HP 1 được server chuyển sang cấp 75 và HP thực tế. Gói đánh chứa cùng ID hai lần hạ quái, hai nhịp claim liên tiếp giữ EXP bằng 7.027. PUT tự đổi sang bãi 11 vẫn giữ bãi 319. D1 đọc độc lập sau lượt đầu xác nhận một receipt claimed=1, exp=7027, sequence=1, số nhân vật tài khoản thử bằng 0. Ca này kiểm claim lặp, còn phép so EXP gói trùng ID với baseline một entry được kiểm trong unit local.
+
+Harness cuối thêm thời hạn HTTP 20 giây, handshake 15 giây, chờ snapshot 15 giây và SQL 60 giây. Cleanup thử claim trước khi xóa, luôn thử đăng xuất riêng và gộp lỗi để giữ cả lỗi test lẫn lỗi dọn. Sau bổ sung đã chạy lại lượt thứ hai exit 0. Kiểm restart DO, tải dài và combat nhiều người trên edge tiếp tục mở.
