@@ -63,3 +63,41 @@ test('additive migration preserves existing article data and populates safe defa
     assert.equal(copy.prepare('SELECT COUNT(*) AS n FROM portal_post_revisions').get().n,0);
   } finally {copy.close();}
 });
+test('HTTP rejects untrusted origins and invalid JSON roots without changing CMS state',async()=>{
+  const before=db.prepare('SELECT COUNT(*) AS n FROM portal_post_revisions').get().n;
+  for(const origin of [undefined,'null','https://other.test']){
+    const response=await worker.fetch(new Request('https://cms.test/api/portal/admin/posts',{method:'POST',headers:{Cookie:cookies.get(2),'Content-Type':'application/json',...(origin?{Origin:origin}:{})},body:'{}'}),env);assert.equal(response.status,403);
+  }
+  for(const raw of ['null','[]','"private-invalid-root"']){
+    const response=await worker.fetch(new Request('https://cms.test/api/portal/admin/posts',{method:'POST',headers:{Cookie:cookies.get(2),'Content-Type':'application/json',Origin:'https://cms.test'},body:raw}),env);assert.equal(response.status,400);assert.doesNotMatch(await response.text(),/private-invalid-root/);
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_post_revisions').get().n,before);
+});
+test('post schema rejects inherited types and non-string fields before any write',async()=>{
+  const before=db.prepare('SELECT COUNT(*) AS n FROM portal_posts').get().n;
+  for(const patch of [{type:'constructor'},{type:'__proto__'},{title:['title']},{content:{text:'content'}},{starts_at:23}])assert.equal((await call('/api/portal/admin/posts',{body:{...post(),slug:'invalid-input-probe',...patch}})).status,400);
+  for(const image of ['javascript:alert(1)','data:text/html,<svg/>','//evil.test/image.png','/\\evil.test/image.png'])assert.equal((await call('/api/portal/admin/posts',{body:{...post(),image}})).status,400);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_posts').get().n,before);
+});
+test('unexpected server errors never expose upstream messages in response or console',async()=>{
+  const logs=[],logger=console.error;console.error=(...args)=>logs.push(JSON.stringify(args));
+  try{for(const status of [undefined,503]){
+    const broken={...env,DB:{prepare:()=>{throw Object.assign(new Error('SELECT fixtureServerSecret FROM private_table'),status?{status}:{});}}};
+    const response=await worker.fetch(new Request('https://cms.test/api/portal/admin/posts',{headers:{Cookie:cookies.get(2)}}),broken);
+    assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/fixtureServerSecret|SELECT|private_table/);
+  }assert.doesNotMatch(logs.join(''),/fixtureServerSecret|SELECT|private_table/);}finally{console.error=logger;}
+});
+test('account throttling expires without permanently locking users; audit omits secrets',async()=>{
+  const {bamMatKhau,b64u}=await import('../../backend/src/util.js'),salt=new Uint8Array(16).fill(7),password='Local-throttle-fixture-2026';
+  db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(4,?,?,?)').run('throttle_fixture',b64u(salt),await bamMatKhau(password,salt));
+  const now=Date.now;let clock=now();Date.now=()=>clock;
+  const login=mk=>worker.fetch(new Request('https://cms.test/api/dang-nhap',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://cms.test','CF-Connecting-IP':'192.0.2.44'},body:JSON.stringify({ten:'throttle_fixture',mk})}),env);
+  try{
+    for(let i=0;i<10;i++)assert.equal((await login('Wrong-fixture-password')).status,401);
+    assert.equal((await login(password)).status,429);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM khoa_tk WHERE user_id=4').get().n,0);
+    clock+=16*60*1000;assert.equal((await login(password)).status,200);
+    const sensitive='Fixture-private-article-body-not-for-audit';assert.equal((await call('/api/portal/admin/posts',{body:{...post(),slug:'audit-privacy-fixture',content:sensitive}})).status,200);
+    const audit=JSON.stringify(db.prepare('SELECT * FROM portal_audit').all());for(const secret of [password,'Wrong-fixture-password',sensitive,cookies.get(2)])assert.equal(audit.includes(secret),false);
+    assert.doesNotMatch(JSON.stringify(db.prepare('SELECT key FROM portal_rate_limits').all()),/throttle_fixture|Wrong-fixture-password/);
+  }finally{Date.now=now;}
+});
