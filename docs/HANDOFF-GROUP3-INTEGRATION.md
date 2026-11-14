@@ -1,10 +1,10 @@
 # Bàn giao tích hợp nhóm3: map/NPC, mana, cast/payment và private client
 
-Checkpoint mã: 0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
+Checkpoint mã: 42fd83853a6c471d95bba3b915f3deda5f228ef1. Ngày14/11/2026. Worktree: E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop; nhánh phase/server1-map-npc-drop. Chỉ nhóm3 commit các file mình sửa trong worktree này, không sửa workspace WEB VERSION gốc hoặc hoàn tác chỉnh sửa của session khác. Session final 01a1da56-27f9-7333-877f-d9dd7fc4dbe3 là bên duy nhất tích hợp candidate và deploy staging chung. Báo cáo local/build không phải bằng chứng candidate đã nhập hoặc edge đã chạy.
 
 ## Cách lấy đủ dependency
 
-Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 73 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
+Base đã ghi nhận trong nhánh: f60db042dbb107ee3125d8e56089c7a8d9e11c81. Branch chứa đầy đủ ancestry map/NPC trước base, rồi 79 commit tiếp theo đến checkpoint mã; manifest CHUAN-HOA/group3-dependencies.json ghi fullSHA, thứ tự, tất cả file delta và các GREEN chính. Giữ cả RED checkpoints theo lịch sử. Không cherry-pick riêng29fdf86, helperresource hoặc main.js. Ưu tiên merge nguyên ancestry vào candidate riêng của session final; nếu cần cherry-pick, kiểm base/prerequisite trước, dùng toàn bộ orderedCommits và resolve conflict theo ngữ nghĩa. Không ghi đè main/world/nhip/room-rewards của session khác để lấy một nhánh thắng.
 
 Prerequisite map/NPC đã có trước base:
 
@@ -43,13 +43,15 @@ Chuỗi GREEN private/resource/client (full ordered ancestry trong JSON là chu�
 
 - 0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe — fix: preserve accepted private position across stale character autosaves
 
+- 42fd83853a6c471d95bba3b915f3deda5f228ef1 — feat: order private position pulses with durable writer sessions and client ACK guards
+
 ## Phạm vi file và dữ liệu cần giữ đồng bộ
 
 - Mana: backend/private-resource-profile.js đọc trực tiếp dữ liệu skill/item/char, dùng equipStats/heroStats cùng client với registry riêng. private-mana.js, private-mana-potion.js, private-cast-payment.js, drink.js và api/nhip.js/do.js là một nhóm. itemdb optionalregistry và client resource-sync.js/main.js/World là dependency, không chỉ helper.
 - Cast: private-skill-policy.js/json, private-farm-casts.js, private-cast-payment.js, private-combat-limits.js và tool compiler envelope/policy. Sau đổi vocong.js cần sinh lại/check source fingerprint; lần gần nhất chỉ SHA đổi,5160skill-level chính sách giữ nguyên. 63root thiếu pack bị từ chối rõ, không fallback miễn phí.
 - Map/source: private-farm-source.json/private-boss-source.json và private-spawn.js/native-spawns/map-native-levels/mobhp/drop-weighted/drops-source/trangbi source data. Npc functional filter, Dã Tẩu UI/API, revival crate/point và training guide nằm ancestry trước base; xem các HANDOFF-DA-TAU-NPC-FUNCTIONS/CITY-REVIVAL/TRAINING-GUIDE/QC-NATIVE-LOOT/QC-NATIVE-ELITES/SERVER1-MAP.md. Không mở thêm questchain; chuỗi Vân Nhi đã kết thúc.
 - Durable: private-farm-store/combat/retry/receipts/claim/legacy/access và api/privatefarm +phong/private-farm/index; room-rewards và qc-loot/claim/pickup là dependency cho loot riêng. Client private-farm-view/client/basic là opt-in, chưa main autoactivation. server-progress/main/World là sửa nhận thưởng/cấp, không tự cộng tài sản.
-- Manifest changedFiles ghi toàn bộ delta139file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
+- Manifest changedFiles ghi toàn bộ delta152file so với base, kể cả tests/tools/docs/PNG. Không coi danh sách rút gọn trên là danh sách cherry-pick đủ.
 
 ## Schema, flag và tương thích trạng thái
 
@@ -65,11 +67,11 @@ DO caststream v3 đóng băng source lifetime/quota/usage. V2 cũ bỏ danh tín
 
 ## Kiểm chứng và ảnh đúng checkpoint
 
-92script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo CHUAN-HOA/private-position-save-tests.json. Build Wrangler4.162.0 --dry-run exit0,5058.27KiB/gzip641.35KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
+94script hiện có trong runner đạt,46file lịch sử thiếu,0failed; không coi missing hoặc phong/smoke baseline là đạt. Báo cáo CHUAN-HOA/private-position-order-tests.json. Build Wrangler4.162.0 --dry-run exit0,5062.08KiB/gzip641.98KiB. Code cuối đã qua review JavaScript, bao gồm regression dùng World.levelUp cho HP0/managedMP.
 
-Browser local Worker/D1/DOfixture: đi53→145, gửiPUThero53cũ sau nhịp145 và giữđúngmap, gọi World.clickMob rồi chạy/animation/ordinaryimpact thật qua transport; chờ deadline alarm thật, publish/claim, lên40→41, nhận310EXP, item armor:53 nằmđất rồi World.clickDrop đưa1món vào túi. Alarm/claim lại không tăngEXP/đồ;0pageerror. STR1000/EXPgầnmốc và seed32bit được chọn có item chỉ trong fixture; không sửa source bảng/drop hoặc người chơi thật, không coi seedchọn là thống kêdroprate. Tool tự đóng server3039/browser, khôi phục RNGmethod, save.json không đổi.
+Browser local Worker/D1/DOfixture: bind writerseq, giữcityseq1, đi53→145/gửiseqcao hơn rồi thảseq1→409 khônglùimap/UI; PUTcitycũcũngkhôngđổi145, gọi World.clickMob rồi chạy/animation/ordinaryimpact thật qua transport; chờ deadline alarm thật, publish/claim, lên40→41, nhận329EXP, item armor:53 nằmđất rồi World.clickDrop đưa1món vào túi. Alarm/claim lại không tăngEXP/đồ;0pageerror. STR1000/EXPgầnmốc và seed32bit được chọn có item chỉ trong fixture; không sửa source bảng/drop hoặc người chơi thật, không coi seedchọn là thống kêdroprate. Tool tự đóng server3039/browser, khôi phục RNGmethod, save.json không đổi.
 
-Ảnh: CHUAN-HOA/private-position-save-ground.png (đồ đất +cấp41/thông báo310EXP); private-position-save-picked.png (đồ trong túi, icon đã tải). Báo cáo private-position-save-browser.json. Các ảnh phase cũ chỉ chứng minh checkpoint tương ứng; không dùng thay ảnh của candidate merge hoặc edge deploy. Native mouseclick thật đã kiểm ở basicphase; rewardphase gọi inputmethod World.clickMob/World.clickDrop để ổn định bài reward.
+Ảnh: CHUAN-HOA/private-position-order-ground.png (đồ đất +cấp41/thông báo329EXP); private-position-order-picked.png (đồ trong túi, icon đã tải). Báo cáo private-position-order-browser.json. Các ảnh phase cũ chỉ chứng minh checkpoint tương ứng; không dùng thay ảnh của candidate merge hoặc edge deploy. Native mouseclick thật đã kiểm ở basicphase; rewardphase gọi inputmethod World.clickMob/World.clickDrop để ổn định bài reward.
 
 ## Điều kiện chưa đạt: cấm bật privateV2
 
@@ -90,3 +92,12 @@ Goal vẫn active. Sau bàn giao có thể tiếp tục sửa gate trong nhánh 
 ## Bổ sung checkpoint lưu vị trí (mới nhất)
 
 0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe sửa api/nv.js, phụ thuộc imports private-farm-legacy/private-mana trong toàn chain; ordinaryadmin autosave managed nay phải qua merge serverowned, endpoint công cụadmin tường minh giữ nguyên. Không schema/flagmới. RED1af4a4d/b22c5a8/4ef901a,92availabletests/build/review đạt. Ảnh và JSON private-position-save-* đúng mã mới, không dùng ảnh rewardphase trực tiếpmap145 thay cho travelproof. Manifest hiện73commits sau base đếncodecheckpoint; phần docs bổ sung sẽ là commit kế tiếp. Không deploy hoặc nhập candidate ở session nhóm3.
+
+
+## Bổ sung thứ tự nhịp vị trí (mới nhất)
+
+42fd83853a6c471d95bba3b915f3deda5f228ef1 thêm backend/private-position.js, api/private-position.js, routeindex,nhipguard và clientPositionCursor/Net pulse+leave; nvgiữ cảposition-onlymarker. Fullmanifest hiện79commits sau baseđếncodecheckpoint, 152filedelta; giữfullchain vàcảRED. Endpoint firstissue chỉflag1+enrolled/managed; existingstate reissue đượcflagoff; CID/versionCAS pin, malformedstatekhôngreseeding. srv.privatePosition v1gồm cid/stream/seq/zone/epoch bắtbuộcnonce/seqtăng cho mỗi nhip sauadoption. Netcursor chỉexplicitbind, chưa mainautoactivation; saufirstissue phải bindtrướckhigửinhịp. Latesttabnonce chỉđiều phốiwriterposition, khôngtuyênbốmọiDOcombatcommandtabcũ đãbịvôhiệu. Đọc HANDOFF-PRIVATE-FARM-WIP.md phầnthứtựnhịp cho contract/recoverychi tiết.
+
+Proof94availabletests/review/build+heldpulsebrowser đã đạt, seq1 cũ bịtừchối khi nhịpmới145 đãđến; vẫnkill/claim41/sourceitem/pickup/replay, ảnhposition-order-* mới. ConcurrentCASrace giữđúngD1winner; externalonline/room sideeffect cóthểđãxảyratrướcfinalCAS khi requestbanđầuhợplệ, chưa atomicordering trọnstack. Globalepoch củaDOcaststreamA→B→A/travelportal/mode/CIDlifecycle vàfullpaid/effect/resource/geometry chưahoàn tất. KhôngbậtPRIVATE_FARM_V2,khôngtựdeploy.
+
+Rollback nếuđãcó stateposition thật phảigiữ endpointrebind+reader/seqguard cùngNetcursorcontract; khôngrollbackvềworker nhận unsequencedpulse hoặcxóamarkerchoqua. Chưacóadoptioncloud theo thao tácnhóm3, nhưngfinalphảireadbackedge thực tế sauintegrate/deploy. Tài liệu cũ báo oldpulsechưasửa chỉđược coi là lịch sử; phầnđãđạt mới này là thứtự D1position+clientACK, chưa phải fullglobalDOepoch.
