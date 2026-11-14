@@ -1,5 +1,7 @@
 # Hồi sinh — checkpoint giao dịch máy chủ, F26 còn mở
 
+Cập nhật checkpoint sau444bf10: VA/VD exit/revive đã được nối tại [KHAC-PHUC-THOAT-AI-HOI-SINH.md](KHAC-PHUC-THOAT-AI-HOI-SINH.md). Tài liệu này giữ bằng chứng lịch sử của public/ferry/PH. Browser saved-state async wait cũ không đáng tin riêng lẻ; checkpoint mới đã sửa helper và chạy lại publicrevive cùng publictravel/ferry trên Workerf0094589, không page error. Các assertion trạng thái và native của checkpoint cũ vẫn là chứng cứ riêng; không dùng asyncwait cũ như một điều kiện đã chứng minh.
+
 ## Phạm vi checkpoint
 
 `POST /travel` nhận `revive-info` chỉ đọc và `revive` dùng chung registered stream, seq, CID, source zone và movement epoch. Yêu cầu hồi sinh phải mang token của trạng thái chết hiện tại; client không chọn tọa độ, HP hoặc MP. Máy chủ chọn landing từ travel catalog (thành/thôn, trừ bãi báo danh 325), bến Nam tương ứng ba thuyền, hoặc điểm doanh Phong Hỏa trong PH_DATA. Private VA/VD/TK chưa được nối trong checkpoint này.

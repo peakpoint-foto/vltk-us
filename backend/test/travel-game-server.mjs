@@ -8,6 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {taoHeroMoi} from '../src/hero-moi.js';
 import {movementLanding} from '../src/movement-terrain.js';
 import {grantNpcLuck} from '../src/npc-luck.js';
+import {tinhChiso} from '../src/chiso.js';
 const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_travel_game.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
@@ -18,7 +19,11 @@ let mf,db,ready;const seeded=new Promise(done=>{ready=done;});
 const stop=async()=>{await mf.dispose();process.exit(0);};
 mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
   await seeded;const path=decodeURIComponent(new URL(request.url).pathname);
-  if(path==='/src/audit-travel-state.js'){const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();return Response.json({...row,hero:JSON.parse(row.data)});}
+  if(path==='/src/audit-travel-state.js'){
+    const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();
+    const history=reviveFixture&&['va','vd'].includes(reviveFixture)?{va:(await db.prepare('SELECT COUNT(*) n FROM vuot_ai WHERE user_id=1 AND slot=0').first()).n,vd:(await db.prepare('SELECT COUNT(*) n FROM viem_de WHERE user_id=1 AND slot=0').first()).n}:undefined;
+    return Response.json({...row,hero:JSON.parse(row.data),...(history?{history}:{})});
+  }
   if(path==='/src/audit-ferry-mature.js'&&ferryFixture&&request.method==='POST'){
     await db.prepare("UPDATE characters SET data=json_set(data,'$.pld.bd',?) WHERE user_id=1 AND slot=0 AND json_type(data,'$.pld')='object'").bind(Date.now()-26*60000).run();return Response.json({matured:true});
   }
@@ -44,7 +49,10 @@ try{
       hero.viTri=movementLanding(ph.bai,...ph.vao);const day=new Date().toISOString().slice(0,10);hero.ph={ngay:day,vao:Date.now()};
       await db.prepare('INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi,ket) VALUES(1,0,?,?,?,0)').bind(day,ph.cap,ph.phi).run();
     }
-    hero.srv.vt={...hero.viTri,t:Date.now(),credit:0};hero.srv.mau={hp:0,mp:0,t:Date.now()};hero.srv.chet={id:crypto.randomUUID(),luc:Date.now()};grantNpcLuck(hero);hero.exp=100000;
+    hero.srv.vt={...hero.viTri,t:Date.now(),credit:0};
+    if(['va','vd'].includes(reviveFixture)){const stats=tinhChiso(hero);hero.srv.mau={hp:stats.hpMax,mp:stats.mpMax,t:Date.now()};}
+    else{hero.srv.mau={hp:0,mp:0,t:Date.now()};hero.srv.chet={id:crypto.randomUUID(),luc:Date.now()};grantNpcLuck(hero);}
+    hero.exp=100000;
   }
   await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(hero)).run();
   ready();console.log('READY '+(await mf.ready).href);process.on('SIGINT',stop);process.on('SIGTERM',stop);

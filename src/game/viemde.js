@@ -17,11 +17,12 @@ export const ViemDe = {
 
   goi(b) {
     const A = this.api, h = A.hero(); if (!h) return;
+    if(!Net.server&&['ra','roi','chet'].includes(b.viec))return A.travel({kind:b.viec==='chet'?'revive':'activity-exit',activity:'vd'},{rest:b.viec==='chet'}).catch(e=>{if(e.ma!=='het-phien')A.P.hud.canh(e.message);});
     return Net.viemDe(h.slot | 0, b).then((j) => this.xuLy(j)).catch((e) => { if (e.ma !== "het-phien") A.P.hud.msg(e.message); });
   },
   xuLy(j) {
     const A = this.api, hud = A.P.hud, h = A.hero(), NPCD = A.NPCD(), GW = A.GW();
-    A.applyServer(j);
+    if(A.applyServer(j)===false)return j;
     for (const t of j.tin || []) hud.msg(boMau(t));
     if (GW) GW.refresh(true);
     if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", A.richText(j.say.text, h.name, TEN), j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => this.goi({ viec, n }) : null]));
@@ -86,6 +87,7 @@ export const ViemDe = {
   tick() {
     const A = this.api; if (!A) return;
     const w = A.world(); if (!w || !laVd(w.zone) || A.zoneLoad()) return;
+    if(w.player.hp<=0)return;
     const hud = A.P.hud, h = A.hero(), V = h.vd, D = V && V.dang, S = w._vd || (w._vd = { ra: -1e9, phut: -1, ket: 0, dot: 0 }), bay = performance.now();
     const hoiRa = () => { if (bay - S.ra > 5000 && !A.pulsing()) { S.ra = bay; this.goi({ viec: "ra" }); } };
     VdDoi.tick();

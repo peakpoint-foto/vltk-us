@@ -18,10 +18,10 @@ const call=async(body,handler=travel)=>{const r=await chayCoThu({env,nd:{id:1,te
 function reset(activity='va',dead=true,completed=false){
   DB.raw.exec('DELETE FROM characters;DELETE FROM vuot_ai;DELETE FROM viem_de');roomFailure=false;roomResult={co:1,xong:0,giet:6,tong:12};queried=[];const z=activity==='va'?VA.cap[1].bai:VD.bai,at=activity==='va'?VA.vao:VD.vao;
   const hero={name:'ActivityTravel',lvl:100,exp:1000,gold:10000,bag:[],equip:{},viTri:{z,x:at[0],y:at[1]},srv:{vt:{z,x:at[0],y:at[1],t:Date.now(),credit:0},mau:{hp:dead?0:123,mp:4,t:Date.now()}}};if(dead)hero.srv.chet={id:crypto.randomUUID(),luc:Date.now()};
-  hero[activity]={luot:0,dang:{run:crypto.randomUUID(),bai:z,cap:activity==='va'?2:1,bd:Date.now()-60000,han:1800,ket:completed?1:0,...(activity==='vd'?{phong:'vd-853-u1'}:{dot:1,tong:28,dem:0,giet:[]})}};grantNpcLuck(hero);
+  hero[activity]={luot:0,dang:{run:crypto.randomUUID(),bai:z,cap:activity==='va'?2:1,bd:Date.now()-60000,han:1800,ket:completed?1:0,...(activity==='vd'?{phong:'vd-853-u1'}:{dot:completed?28:1,tong:28,dem:0,giet:[]})}};grantNpcLuck(hero);
   DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero));cid=row().id;stream=issueDrinkStream(hero,cid).stream;write(hero);
 }
-const prepare=async(kind='revive')=>{const info=await call({kind:'revive-info'});assert.equal(info.status,200);assert.ok(info.activity?.run,'server must identify the current activity run');const h=read();return {kind,...(kind==='revive'?{death:info.death.id}:{}),activity:info.activity.kind,run:info.activity.run,intent:{cid,stream,seq:(h.srv.travel?.streams?.[stream]?.seq??0)+1,from:h.viTri.z,epoch:h.srv.travelEpoch??0}};};
+const prepare=async(kind='revive')=>{const info=await call({kind:'revive-info'});assert.equal(info.status,200);assert.ok(info.activity?.run,'server must identify the current activity run');const h=read();return {kind,...(kind==='revive'?{death:info.death.id??crypto.randomUUID()}:{}),activity:info.activity.kind,run:info.activity.run,intent:{cid,stream,seq:(h.srv.travel?.streams?.[stream]?.seq??0)+1,from:h.viTri.z,epoch:h.srv.travelEpoch??0}};};
 const history=activity=>DB.raw.prepare('SELECT * FROM '+(activity==='va'?'vuot_ai':'viem_de')).all();
 const check=async(name,fn)=>{try{await fn();console.log('PASS '+name);}catch(e){failures++;console.error('FAIL '+name+': '+e.message);}finally{DB.raw.exec('DROP TRIGGER IF EXISTS fail_exit');}};
 await check('VA death commits one run close, history, server heal and receipt',async()=>{
@@ -48,5 +48,14 @@ await check('old run receipt reconciles new run and fresh old-run action cannot 
 });
 await check('unsigned aliases, wrong activity, alive revive and dead healthy-exit deny unchanged',async()=>{
   for(const activity of ['va','vd']){reset(activity);const before=row(),body=await prepare();assert.equal((await call({viec:'chet'},activity==='va'?vuotAi:viemDe)).status,409);assert.deepEqual(row(),before);assert.equal((await call({...body,activity:activity==='va'?'vd':'va'})).status,409);assert.deepEqual(row(),before);assert.equal((await call(await prepare('activity-exit'))).status,409);assert.deepEqual(row(),before);reset(activity,false);const alive=row();assert.equal((await call(await prepare())).status,409);assert.deepEqual(row(),alive);}
+});
+await check('legacy run token is stable and its read-only info cannot debit or heal',async()=>{
+  for(const activity of ['va','vd']){reset(activity);const h=read();delete h[activity].dang.run;write(h);const before=row(),a=await call({kind:'revive-info'}),b=await call({kind:'revive-info'});assert.match(a.activity.run,/^legacy:[0-9a-f]{64}$/);assert.equal(a.activity.run,b.activity.run);assert.deepEqual(row(),before);assert.equal((await call(await prepare())).status,200);assert.equal(history(activity).length,1);}
+});
+await check('new VA run has UUID and a completed run cannot be overwritten by entry',async()=>{
+  reset('va',false);const h=read();delete h.va;h.viTri={z:53,x:7548,y:3966};h.srv.vt={...h.viTri,t:Date.now(),credit:0};write(h);assert.equal((await call({viec:'vao',cap:2},vuotAi)).status,200);assert.match(read().va.dang.run,/^[0-9a-f-]{36}$/);const active=read();active.va.dang.ket=1;active.va.dang.dot=28;write(active);const before=row();assert.equal((await call({viec:'vao',cap:2},vuotAi)).status,409);assert.deepEqual(row(),before);
+});
+await check('corpse cannot open either new activity as a substitute for authorized revive',async()=>{
+  for(const activity of ['va','vd']){reset(activity);const h=read();delete h[activity];h.viTri={z:53,x:7548,y:3966};h.srv.vt={...h.viTri,t:Date.now(),credit:0};write(h);const before=row();assert.equal((await call({viec:'vao',cap:2},activity==='va'?vuotAi:viemDe)).status,409);assert.deepEqual(row(),before);}
 });
 if(failures)process.exitCode=1;

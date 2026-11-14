@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_saved_state import wait_saved_state
 
 parser = argparse.ArgumentParser()
 parser.add_argument("url")
@@ -62,7 +63,7 @@ with sync_playwright() as playwright:
             page.route("**/api/travel", lose_response)
         page.locator(".jw-opt").filter(has_text="Quái chung").click()
         if args.lost_response:
-            page.wait_for_function("async () => (await (await fetch('/src/audit-travel-state.js')).json()).hero.viTri.z===319", timeout=30000)
+            wait_saved_state(page, args.url, lambda saved:saved['hero']['viTri']['z'] == 319)
             for _ in range(3):
                 page.wait_for_timeout(1000)
                 saved = page.request.get(args.url + "src/audit-travel-state.js").json()

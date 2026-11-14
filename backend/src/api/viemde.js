@@ -1,18 +1,21 @@
 // Endpoint /api/viem-de  (tách từ index.js)
 import { json, loi } from "../util.js";
-import EXP_TABLE from "../exp-table.json";
 import VD_DATA from "../viem-de.json";
 import { KHOA_VD } from "../phong/viemde.js";
 import {chayNT} from '../nguyentu.js';
 import {activitySchema,activityOwner,activityWrite} from '../activity-schema.js';
 import {serverTransfer} from '../server-transfer.js';
+import {revive} from './revive.js';
+import {knownDead} from '../revive-state.js';
 
 export async function viemDe(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Viêm Đế Bảo Tàng (net.js viemDe(o,b): {viec: "mo" | "vao" | "ra" | "roi" | "chet"}).
     // Trận do phòng WS trong Durable Object Phong giữ (method vaoPhongVD…); HTTP chỉ mở/đóng lượt và trả thưởng.
     const body = await request.json().catch(() => ({}));
+    if(!body||typeof body!=='object'||Array.isArray(body))return loi(400,'Yêu cầu Viêm Đế không hợp lệ');
     const viec = String(body.viec || "mo");
+    if(viec==='ra'||viec==='roi'||viec==='chet')return revive(c,{...body,kind:viec==='chet'?'revive':'activity-exit',activity:'vd'});
     const slot = Number(body.o) | 0;
     const raw=env.DB.raw;
     await activitySchema(raw);
@@ -41,6 +44,7 @@ export async function viemDe(c) {
 
     if (viec === "vao") {
       if (V.dang) return loi(409,"Đang có lượt Viêm Đế — hãy hoàn tất lượt hiện tại trước");
+      if(knownDead(hero))return loi(409,'Nhân vật đang trọng thương — hãy hồi sinh trước');
       if (lvl < CAP) return loi(409, `Bảo tàng Viêm Đế yêu cầu cấp ${CAP} (bạn cấp ${lvl})`);
       if (V.luot >= TOI_DA && !(body.test === 1 && env.TEST_MODE === "1")) return loi(409, `Hôm nay đã vào ${V.luot}/${TOI_DA} lượt`);
       // phòng theo tổ đội: cả đội vào cùng một phòng, người ngoài đội có phòng riêng (DO đọc lại id này từ D1 khi nối kênh tức thời)
@@ -50,51 +54,7 @@ export async function viemDe(c) {
       await luu();
       return json({ di,
                     talk: ["Bình Bình cô nương: Quái sẽ xuất hiện sau 15 giây — đi theo đường, hạ hết từng ải."],
-                    nv: hero });
-    }
-
-    if (viec === "ra" || viec === "roi" || viec === "chet") {
-      if (!V.dang) return json({ nv: hero, msg: "Không ở trong bảo tàng" });
-      const run=String(V.dang.run || V.dang.bd), key='vd:'+nd.id+':'+slot;
-      if(c.characterIntent?.has(key)&&c.characterIntent.get(key)!==run) return loi(409,"Lượt Viêm Đế đã thay đổi — hãy mở lại hoạt động");
-      c.characterIntent?.set(key,run);
-      // thưởng tính theo kết quả thật của phòng (DO giữ): xong cả 12 đợt = đủ 100%, chưa xong = tỉ lệ số đợt đã hạ, chưa hạ đợt nào = không thưởng
-      let tiLe = 0, lyDo = "";
-      if (viec !== "chet") {
-        try {
-          const response = await env.PHONG.get(env.PHONG.idFromName("zone-" + VD_DATA.bai)).fetch("https://phong/vd-ket", {
-            method: "POST", body: JSON.stringify({ phong: V.dang.phong, uid:nd.id, slot, characterId:row.id, run }) });
-          if(!response.ok) return loi(503,"Chưa hỏi được kết quả phòng — lượt của bạn được giữ lại");
-          const kq=await response.json();
-          if (!kq.co) return loi(409,"Chưa tìm thấy kết quả phòng — giữ lượt để đối soát");
-          if(![0,1].includes(kq.xong)||!Number.isSafeInteger(kq.giet)||!Number.isSafeInteger(kq.tong)||kq.tong<=0||kq.giet<0||kq.giet>kq.tong)
-            return loi(503,"Kết quả phòng chưa hợp lệ — lượt của bạn được giữ lại");
-          tiLe = kq.xong ? 1 : kq.giet / kq.tong;
-        } catch { return loi(503,"Chưa hỏi được kết quả phòng — lượt của bạn được giữ lại"); }
-      }
-      V.dang = null;
-      V.luot = (Number(V.luot) || 0) + 1;
-      hero.vd = V;
-      let kn = 0;
-      if (viec !== "chet" && tiLe > 0) {
-        const need = EXP_TABLE[Math.min(Math.max(lvl - 1, 0), EXP_TABLE.length - 1)] || 1e9;
-        kn = Math.max(1, Math.round(need * 0.03 * tiLe));
-        const vang = Math.round(30000 * tiLe);
-        hero.exp = (Number(hero.exp) || 0) + kn;
-        hero.gold = (Number(hero.gold) || 0) + vang;
-        let lv = lvl;
-        const can = (x) => EXP_TABLE[Math.min(Math.max(x - 1, 0), EXP_TABLE.length - 1)] || 1e9;
-        while (lv < EXP_TABLE.length && hero.exp >= can(lv)) { hero.exp -= can(lv); lv += 1; }
-        hero.lvl = lv;
-      }
-      const di=serverTransfer(hero,37,5000,5000);
-      await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),
-        raw.prepare("INSERT INTO viem_de (user_id, slot, ngay, cap, ket, kn, luc) VALUES (?,?,?,?,?,?,datetime('now'))")
-          .bind(nd.id, slot, ngay, CAP, viec === "chet" ? 0 : 1, kn)]);
-      return json({ nv: hero,
-                    ...(kn ? { vdKq: { kn, tin: [`Rời bảo tàng Viêm Đế: +${kn} điểm kinh nghiệm, +${Math.round(30000 * tiLe).toLocaleString("vi-VN")} vàng${tiLe < 1 ? ` (hạ ${Math.round(tiLe * 100)}% bảo tàng)` : ""}`] } } : lyDo ? { tin: [lyDo] } : {}),
-                    di,
-                    msg: viec === "chet" ? "Tử vong trong bảo tàng — về Biện Kinh" : "Đã rời bảo tàng Viêm Đế" });
+                    nv: hero,character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0} });
     }
 
     return loi(400, "viec chưa hỗ trợ: " + viec);

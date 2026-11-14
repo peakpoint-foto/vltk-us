@@ -17,3 +17,5 @@ VA hiện ghi nhân vật rồi ghi lịch sử thành hai bước, chưa có ru
 ## Giới hạn không được đánh tráo
 
 D1 marker chết hiện vẫn xuất phát từ báo máu đã kẹp của client; chưa chứng minh server combat/death cause. VA xongDot và accepted-kill progression là phần quyền tiến độ cần kiểm tiếp, không được gọi D.ket là bằng chứng hoàn tất chiến đấu thật chỉ vì nó nằm trong D1. TK còn local respawn/room generation; rawzoneguard, 100người/60vòng1Hz, AI/range/skill, Assets-edge/vận hành vẫn mở. Nếu checkpoint của VA/VD hoàn tất cũng không đóng F26 hoặc goal tổng.
+
+Checkpoint exit/revive đã kiểm chứng tại KHAC-PHUC-THOAT-AI-HOI-SINH.md: strict11, native5fullHTTP/DOadmission/restart và hai browser mode, cùng resource/transaction hồi quy. Cuộc đua old-world pulse được tái hiện và chặn cho VA/VD còn run; chưa được coi rawguard toàn game. Entry sharedintent/barrier, signedorphanrecovery và các gate trên là việc kế tiếp. Báo cáo có ảnh trước/sau cùng tài liệu.
