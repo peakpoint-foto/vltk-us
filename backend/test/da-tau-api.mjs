@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {makeDB} from './d1shim.mjs';
+import worker from '../src/index.js';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+const env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+async function call(path,body){const r=await worker.fetch(new Request('https://test'+path,{method:'POST',headers:{'content-type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {status:r.status,j:await r.json()};}
+await call('/api/dang-ky',{ten:'da_tau_test',mk:'secret123'});await call('/api/nv/0',{hero:{name:'DatauTest',series:0,sex:'m'}});
+const uid=(await db.prepare('SELECT id FROM users WHERE ten = ?').bind('da_tau_test').first()).id;
+const open=await call('/api/da-tau',{o:0,viec:'mo'});assert.equal(open.status,200);assert.ok(open.j.goiY.length>0);assert.ok(open.j.goiY.every(q=>q.loai===1));
+const pick=open.j.goiY[0];
+assert.equal((await call('/api/da-tau',{o:-1,viec:'mo'})).status,400);
+assert.equal((await call('/api/da-tau',{o:0,viec:'nhan',id:99999,loai:1,link:1})).status,400);
+assert.equal((await call('/api/da-tau',{o:0,viec:'nhan',id:pick.id,loai:1,link:20})).status,409);
+const got=await call('/api/da-tau',{o:0,viec:'nhan',id:pick.id,loai:1,link:pick.link,ten:'FAKE'});assert.equal(got.status,200);assert.equal(got.j.ds[0].ten,pick.ten);
+const id=got.j.ds[0].id;
+assert.equal((await call('/api/da-tau',{o:0,viec:'tra',khoa:id})).status,409,'no free reward without required item');
+const second=open.j.goiY.find(q=>q.id!==pick.id);if(second)assert.equal((await call('/api/da-tau',{o:0,viec:'nhan',id:second.id,loai:1,link:second.link})).status,409);
+const hero=JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id = ? AND slot = 0').bind(uid).first()).data);hero.bag=[{k:pick.ten,u:1,n:1}];await db.prepare('UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0').bind(JSON.stringify(hero),uid).run();
+assert.equal((await call('/api/da-tau',{o:0,viec:'tra',khoa:id})).status,200);
+assert.equal((await call('/api/da-tau',{o:0,viec:'tra',khoa:id})).status,409);
+const saved=JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id = ? AND slot = 0').bind(uid).first()).data);assert.ok(!saved.bag.some(b=>b.k===pick.ten));
+console.log('Dã Tẩu API persisted source receiving, canonical names/links, one active, item requirement and replay checked');
