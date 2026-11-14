@@ -27,3 +27,5 @@ Chỉ chặn vị trí thô, thêm một hàm khoảng cách, giới hạn speed
 Goal tiếp tục active. Bài soak 3 giờ đang chạy là bằng chứng vòng đời lease trên bundle cũ, không chứng minh thiết kế vị trí/AI này.
 
 Bước 1 đã triển khai GREEN 529a426 tại KHAC-PHUC-PRESENCE-SAU-COMMIT.md, gồm tr canonical và shape đúng consumer client. Đây chỉ là projection đã commit; bước 2 cần ledger bền và hợp đồng actor/chuyển bãi, không dùng trực tiếp Map presence có TTL làm quyền AI. Các bước 2–7 vẫn chưa hoàn tất.
+
+F15 bước 2a tại KHAC-PHUC-SNAPSHOT-ACTOR-COMBAT.md đọc snapshot auth+actor ngay trong hàng đợi, lưu fence incarnation/version/digest bền cùng combat, chặn dữ liệu đã cũ lúc chờ và phiên/lease đã hết hạn. Native queue/restart/rollback, WS 16, SN 4 và MCV 5 nhóm đạt. Profile 100 cuối 3b400cb3 failed 10 vòng; không đóng tải. Bước 2b chuyển bãi, đường đi/cổng, AI, dự đoán client và tầm đánh vẫn mở. Luồng kia triển khai staging; reader cũ không đọc actorView v2, cần cutover cùng thế hệ và rollback tương thích, không xóa receipt/fence.

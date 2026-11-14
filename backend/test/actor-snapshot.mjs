@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {ky} from '../src/util.js';
-import {readActorSnapshot,rememberActorSnapshot,bindActorSnapshot,validateActorRecord,ACTOR_SNAPSHOT_LIMITS} from '../src/phong/actor-state.js';
+import {readActorSnapshot,rememberActorSnapshot,bindActorSnapshot,validateActorRecord,actorSnapshotFresh,ACTOR_SNAPSHOT_LIMITS} from '../src/phong/actor-state.js';
 import {qcEvent,loadQc} from '../src/phong/qc-storage.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 db.raw.exec(readFileSync(new URL('../../portal/migrations/0001_portal.sql',import.meta.url),'utf8'));
@@ -62,7 +62,7 @@ try{
     assert.equal(rememberActorSnapshot(ph,{...view,uid:9999},now),false);
     const later=now+ACTOR_SNAPSHOT_LIMITS.idleMs+1;
     assert.equal(rememberActorSnapshot(ph,{...view,uid:9999},later),false);
-    assert.equal(rememberActorSnapshot(ph,{...view,uid:9999,readAt:later},later),true);
+    assert.equal(rememberActorSnapshot(ph,{...view,uid:9999,readAt:later,sessionUntil:later+60000,leaseUntil:later+60000},later),true);
     assert.ok(ph.qcActorViews.size<=ACTOR_SNAPSHOT_LIMITS.actors);
   });
   await test('actor version fence survives cold load and corruption fails closed',async()=>{
@@ -82,6 +82,18 @@ try{
     assert.equal(ph.qcActorViews?.size||0,0);store.fail=false;store.lose=true;
     await assert.rejects(()=>qcEvent(ph,()=>rememberActorSnapshot(ph,view,now)),/actor acknowledgement lost/);
     await qcEvent(ph,()=>{assert.equal(ph.qcActorViews.get('1:0').version,view.version);});
+  });
+  await test('known session and lease deadlines remain enforced while the action waits',async()=>{
+    const view=await read();
+    assert.equal(actorSnapshotFresh({...view,leaseUntil:now+1},now+1),false);
+    assert.equal(actorSnapshotFresh({...view,sessionUntil:now},now+1),false);
+  });
+  await test('cold load refuses an oversized imported actor ledger',async()=>{
+    const store=storage(),ph={state:{storage:store},env},view=await read();
+    await qcEvent(ph,()=>rememberActorSnapshot(ph,view,now));
+    const original=store.rows.get('qc:actorView:1:0');
+    for(let uid=2;uid<=ACTOR_SNAPSHOT_LIMITS.actors+1;uid++)store.rows.set('qc:actorView:'+uid+':0',{...original,value:{...original.value,uid}});
+    await assert.rejects(()=>loadQc({state:{storage:store},env}),/actor-view-capacity/);
   });
 }finally{Date.now=realNow;db.raw.close();}
 if(failed)throw Error(failed+' actor snapshot checks failed');

@@ -20,6 +20,9 @@ import {takeRoomRewardNotice} from '../room-reward-budget.js';
 import {loadQc,qcEvent,qcAlarm,migrateMcv} from './qc-storage.js';
 import {readSnQuota} from './sn-quota.js';
 import {snAttack} from './sn-admission.js';
+import {qcActorEvent,authorizeQueuedActor} from './actor-event.js';
+import {qcZoneEnabled} from '../quai-chung-rules.js';
+const QC_MESSAGES=new Set(['qcVao','qcSinh','qcBo','qcd']);
 
 export class Phong {
   async alarm(){await qcAlarm(this);}
@@ -52,8 +55,8 @@ export class Phong {
       // separate committed projection may publish the player's position.
       // sát thương QUÁI CẢNH gửi kèm nhịp (khi kênh tức thời chưa mở): máy chủ trừ máu + xếp thưởng
       if ((body.zone|0)===53 && Array.isArray(body.mcv)) {
-        const g = { ten, tk:body.tk, uid:body.uid, characterId:body.characterId, o:Number(body.o)|0, zone:53, chiso: body.chiso ? { dmg: body.chiso } : null };
-        await qcEvent(this,async()=>{const seen=new Set();for (const r of body.mcv.slice(0, 40)) if (Array.isArray(r)){const u=Number(r[0])|0;if(seen.has(u))continue;seen.add(u);await QUAI_CANH.dam(this, g, { u, d: r[1] });}},{publish:true});
+        const g = { tk:body.tk, uid:body.uid, characterId:body.characterId, o:Number(body.o)|0, zone:53, transport:'http' };
+        await qcActorEvent(this,g,request,async()=>{const seen=new Set();for (const r of body.mcv.slice(0, 40)) if (Array.isArray(r)){const u=Number(r[0])|0;if(seen.has(u))continue;seen.add(u);await QUAI_CANH.dam(this, g, { u, d: r[1] });}},{publish:true});
       }
       // PHONG HỎA: sát thương gửi kèm nhịp (dự phòng khi kênh tức thời đổi bãi/đứt) — máy chủ vẫn tự tính
       if ((body.zone | 0) === 580 && body.ph && Array.isArray(body.ph.d)) {
@@ -146,13 +149,30 @@ export class Phong {
       };
       const processMessage = async (e) => {
         if (closed) return;
-        if (!(await phienWsHopLe(request, this.env, sock.uid, sock.wsId))) { close(4001, 'het-phien'); return; }
-        if (closed) return;
         // G6: mỗi kết nối tối đa 20 tin/giây — vượt thì đóng (chống bot làm tăng hoá đơn DO)
         // G6: chặn tin quá lớn trước khi JSON.parse (mỗi tin của client ≤ vài KB; 8 KB là trần rộng rãi)
         if (typeof e.data !== "string" || e.data.length > 8192) return;
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (!m || typeof m.t !== "string") return;
+        const queued=QC_MESSAGES.has(m.t)||m.t==='nst'||m.t==='mcv';
+        if(queued){
+          const onDenied=reason=>close(reason==='session'?4001:1008,reason==='session'?'het-phien':'da roi bai');
+          if(QC_MESSAGES.has(m.t)){
+            await qcActorEvent(this,sock,request,()=>{
+              if(m.t==='qcVao')return QUAI_CHUNG.vao(this,sock,sock.zone);
+              if(m.t==='qcSinh')return QUAI_CHUNG.sinh(this,sock.zone,m.ds,sock);
+              if(m.t==='qcBo')return QUAI_CHUNG.bo(this,sock.zone,m.u,sock);
+              return QUAI_CHUNG.dam(this,sock,sock.zone,m);
+            },{track:qcZoneEnabled(sock.zone),onDenied,publish:m.t==='qcd'});
+          }else if(m.t==='nst'&&sock.zone===37){
+            await snAttack(this,sock,m,{beforeAdmit:()=>authorizeQueuedActor(this,sock,request,{onDenied})});
+          }else if(m.t==='mcv'&&sock.zone===53){
+            await migrateMcv(this);await qcActorEvent(this,sock,request,()=>QUAI_CANH.dam(this,sock,m),{onDenied,publish:true});
+          }
+          return;
+        }
+        if (!(await phienWsHopLe(request, this.env, sock.uid, sock.wsId))) { close(4001, 'het-phien'); return; }
+        if (closed) return;
         if (m.t === "vao") { if (!(await this.vaoWS(sock, m))) close(1008, 'sai bai hoac nhan vat'); return; }
         // mọi tin phòng đều phải có danh tính do Worker xác thực (cookie phiên)
         if (!sock.uid || !sock.ten) {
@@ -182,16 +202,6 @@ export class Phong {
         if (m.t === "phh") { return; }   // vị trí do chủ trận gửi; máy chủ không mô phỏng lại đường đi từng con
         // ---- trùm thế giới: client gửi phần sát thương đã đánh (bosstg.js tick 250 ms)
         if (m.t === "bst") { BOSS_TG.dam(this, sock, m); return; }
-        // ---- quái chung (lớp 1): chủ bãi sinh, máy chủ giữ máu + chia EXP
-        if (m.t === "qcVao") { await qcEvent(this,()=>QUAI_CHUNG.vao(this, sock, (sock.zone | 0))); return; }
-        if (m.t === "qcSinh") { await qcEvent(this,()=>QUAI_CHUNG.sinh(this, sock.zone | 0, m.ds, sock)); return; }
-        if (m.t === "qcBo") { await qcEvent(this,()=>QUAI_CHUNG.bo(this, sock.zone | 0, m.u, sock)); return; }
-        // A kill can reward earlier contributors who no longer have a socket.
-        // Publish the whole bounded pending queue, not just the final hitter.
-        if (m.t === "qcd") { await qcEvent(this,()=>QUAI_CHUNG.dam(this, sock, sock.zone | 0, m),{publish:true}); return; }
-        // ---- Săn Nhím: client báo sát thương (nst), máy chủ giữ máu + thưởng
-        if (m.t === "nst") { await snAttack(this,sock,m); return; }
-        if (m.t === "mcv") { if(sock.zone!==53)return;await migrateMcv(this);await qcEvent(this,()=>QUAI_CANH.dam(this, sock, m),{publish:true}); return; }
       };
       server.addEventListener('message', e => {
         if (closed) return;

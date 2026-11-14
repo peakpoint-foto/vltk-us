@@ -4,8 +4,9 @@ import {flushRoomRewards,publishRoomRewardCheckpoint,preflightRoomRewardSource} 
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
 import {prepareReceiptPositions,validateReceiptState,receiptCheckpointPending,ReceiptCheckpointConflict} from './receipt-sequence.js';
+import {validateActorRecord,ACTOR_SNAPSHOT_LIMITS} from './actor-state.js';
 const storageOf=ph=>ph.state?.storage;
-const FIELDS=['qc','qcDon','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
+const FIELDS=['qc','qcDon','qcActorViews','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
 const REWARD_MAPS=['qcCho','snCho','mcvCho'];
 export const QC_RETRY_LIMITS=Object.freeze({baseMs:5000,maxMs:300000,maxAttempt:16});
 const pendingCombat=ph=>REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
@@ -19,12 +20,14 @@ function restore(ph,before){
 }
 function rowsOf(ph){
   const rows=new Map(),put=(key,type,value,zone)=>rows.set(key,{v:1,type,...(zone===undefined?{}:{zone}),value});
+  if((ph.qcActorViews?.size||0)>ACTOR_SNAPSHOT_LIMITS.actors)throw Error('actor-view-capacity');
   for(const [zone,q] of ph.qc||[]){
     const meta={...q};delete meta.mobs;delete meta.chu;
     put('qc:meta:'+zone,'meta',meta,zone);
     for(const [id,mob] of q.mobs)put('qc:mob:'+zone+':'+id,'mob',{...mob,dmg:[...(mob.dmg||[])],rewardOwners:[...(mob.rewardOwners||[])]},zone);
   }
   for(const [id,actor] of ph.qcDon||[])put('qc:actor:'+id,'actor',{...actor,targets:[...actor.targets],id});
+  for(const [id,view] of ph.qcActorViews||[]){validateActorRecord(view);rows.set('qc:actorView:'+id,{v:2,type:'actorView',value:view});}
   for(const [account,entry] of ph.qcCho||[])put('qc:reward:'+encodeURIComponent(account),'reward',{account,entry});
   if(ph.snh){
     const meta={...ph.snh};delete meta.ds;put('qc:snMeta:37','snMeta',meta);
@@ -45,14 +48,20 @@ export async function loadQc(ph){
   const storage=storageOf(ph);if(!storage)return;
   if(ph.qcReceiptPoison){await blockReceiptSource(ph,ph.qcReceiptPoison);throw Error('receipt-source-blocked');}
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
-    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
+    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),actorViews=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
     for(const [key,row] of rows){
-      if(row?.v!==1&&!(row?.v===2&&row.type==='receiptState')){
+      if(row?.v!==1&&!(row?.v===2&&['receiptState','actorView'].includes(row.type))){
         const version=Number.isSafeInteger(row?.v)?row.v:typeof row?.v;
         const type=typeof row?.type==='string'?row.type.slice(0,32):typeof row?.type;
         throw Error('qc-storage-version '+JSON.stringify({version,type}));
       }
-      if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      if(!['meta','mob','actor','actorView','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      if(row.type==='actorView'){
+        if(row.v!==2)throw Error('actor-view-version');validateActorRecord(row.value);
+        if(key!=='qc:actorView:'+row.value.uid+':'+row.value.slot)throw Error('actor-view-key');
+        if(actorViews.size>=ACTOR_SNAPSHOT_LIMITS.actors)throw Error('actor-view-capacity');
+        actorViews.set(row.value.uid+':'+row.value.slot,structuredClone(row.value));
+      }
       if(row.type==='receiptState'&&key!=='qc:receiptState:source')throw Error('receipt-sequence-state');
       known.set(key,JSON.stringify(row));
       if(row.type==='meta')qc.set(row.zone,{...row.value,mobs:new Map()});
@@ -83,7 +92,7 @@ export async function loadQc(ph){
         retry=value;
       }
     }
-    ph.qc=qc;ph.qcDon=actors;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
+    ph.qc=qc;ph.qcDon=actors;ph.qcActorViews=actorViews;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
     ph.qcRetry=retry;ph.qcReceiptState=receiptState;ph.qcStored=known;validateReceiptState(ph);seal(ph);
     if(receiptState?.blockedCheckpoint!==undefined){ph.qcReceiptPoison={producer:receiptState.producer,checkpoint:receiptState.blockedCheckpoint,persisted:true};throw Error('receipt-source-blocked');}
     await preflightRoomRewardSource(ph);
@@ -130,12 +139,12 @@ export function sendQc(ph,sock,message){
 export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
   const work=(ph.qcQueue||Promise.resolve()).catch(()=>{}).then(async()=>{
     const storage=storageOf(ph);
-    if(!storage){const permit=admit?.();if(admit&&!permit)return;const result=await action(permit);if(publish)await flushRoomRewards(ph);return result;}
+    if(!storage){const permit=await admit?.();if(admit&&!permit)return;const result=await action(permit);if(publish)await flushRoomRewards(ph);return result;}
     await loadQc(ph);let before=capture(ph),committed=false,retryDeadline=0;ph.qcOutbox=[];
     try{
       let permit;
       if(admit){
-        permit=admit();
+        permit=await admit();
         if(!permit){restore(ph,before);ph.qcOutbox=null;return;}
         // Charge admission durably before downstream reads. Later failures
         // roll back to this paid state, so reconnect cannot refund the credit.
