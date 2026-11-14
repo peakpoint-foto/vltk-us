@@ -3,13 +3,13 @@
 //   [xoá/chèn tin có điều kiện] + [ghi nhân vật có điều kiện ver] + [cộng vàng người bán bằng json_set] — câu nào không ăn thì cả lô hoàn tác
 //   và dispatcher chạy lại handler với dữ liệu mới (tin đã bán → "Tin đã bán…").
 import { SO_O, json, loi } from "../util.js";
-import { GH } from "../gioihan.js";
 import { chanNT, chayNT } from "../nguyentu.js";
 import { ghiGiaoDich } from "../lichsu.js";
 import { nhanMon } from "../tui.js";
 import { marketSchema } from "../cho-schema.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import { itemData } from "../item-data.js";
+import { marketRows, marketStall, marketTotal } from "../market-view.js";
 
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -25,24 +25,42 @@ export async function choTroi(c) {
     if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại chợ");
     await marketSchema(raw);
     const hero = JSON.parse(row.data);
+    const persist = async commands => { await chayNT(raw,commands); row.ver++; };
     const bag = Array.isArray(hero.bag) ? hero.bag : [];
     const dsBan = async (loc) => {
       const st = await env.DB.prepare(
-        "SELECT id, ten, u, n, k, gia, luc FROM cho " + (loc ? "WHERE user_id = ? " : "") + "ORDER BY gia ASC LIMIT 50")
-        .bind(...(loc ? [nd.id] : [])).all();
-      return st.results || [];
+        "SELECT id, user_id, ten, u, n, k, gia, luc, item FROM cho " + (loc ? "WHERE user_id = ? " : "") + "ORDER BY gia ASC, id ASC LIMIT 50")
+        .bind(...(loc ? [loc === true ? nd.id : loc] : [])).all();
+      return marketRows(st.results || []);
+    };
+    const reply = async data => {
+      const sap = {...hero.sap,...marketStall(await dsBan(true),nd.id,nd.id),v:row.ver};
+      return json({...data,sap,nv:{...hero,sap}});
     };
 
-    if (viec === "ds" || viec === "mo" || viec === "xem") return json({ ds: await dsBan(false), nv: hero });
-    if (viec === "toi") return json({ ds: await dsBan(true), nv: hero });
+    if (viec === "xem" && body.k != null) {
+      const seller = typeof body.k === 'string' && /^user:[1-9][0-9]*$/.test(body.k) ? Number(body.k.slice(5)) : NaN;
+      if (!Number.isSafeInteger(seller)) return loi(400,"Mã sạp không hợp lệ");
+      return reply({xem:marketStall(await dsBan(seller),seller,nd.id)});
+    }
+    if (viec === "ds" || viec === "mo" || viec === "xem") return reply({ ds: await dsBan(false) });
+    if (viec === "toi") return reply({ ds: await dsBan(true) });
 
     if (viec === "dinhGia") {
+      const gia = Number(body.gia ?? body.g);
+      if (!Number.isSafeInteger(gia) || gia < 1 || gia > 1000000000) return loi(400, "Giá bán phải là số nguyên 1..1000000000");
+      if (body.id != null) {
+        const id=Number(body.id),oldGia=Number(body.oldGia);
+        if (!Number.isSafeInteger(id)||id<=0||!Number.isSafeInteger(oldGia)||oldGia<1||oldGia>1000000000) return loi(400,"Tin hoặc giá cũ không hợp lệ");
+        const tin=await raw.prepare('SELECT gia FROM cho WHERE id = ? AND user_id = ?').bind(id,nd.id).first();
+        if (!tin||tin.gia!==oldGia) return loi(409,"Tin bán đã thay đổi — hãy mở lại sạp");
+        await persist([...activityWrite(raw,nd.id,slot,hero,row),raw.prepare('UPDATE cho SET gia = ? WHERE id = ? AND user_id = ? AND gia = ?').bind(gia,id,nd.id,oldGia),chanNT(raw)]);
+        return reply({ok:true,msg:'Đã đổi giá',ds:await dsBan(true)});
+      }
       const u = Number(body.u);
       if (!Number.isSafeInteger(u) || u <= 0) return loi(400, "Mã vật phẩm không hợp lệ");
       const n = Number(body.n ?? 1);
       if (!Number.isSafeInteger(n) || n < 1 || n > 99) return loi(400, "Số lượng phải là số nguyên 1..99");
-      const gia = Number(body.gia ?? body.g);
-      if (!Number.isSafeInteger(gia) || gia < 1 || gia > 1000000000) return loi(400, "Giá bán phải là số nguyên 1..1000000000");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
       if (it.het || it.kbh) return loi(409, "Vật phẩm này không thể bày bán");
@@ -56,12 +74,12 @@ export async function choTroi(c) {
       it.n = (Number(it.n) || 0) - n;
       if (it.n <= 0) bag.splice(bag.indexOf(it), 1);
       hero.bag = bag;
-      await chayNT(raw, [
+      await persist([
         ...activityWrite(raw, nd.id, slot, hero, row),
         raw.prepare("INSERT INTO cho (user_id, ten, u, n, k, gia, item) VALUES (?,?,?,?,?,?,?)").bind(nd.id, nd.ten, u, n, it.k || "srv:" + u, gia, JSON.stringify(transfer)),
       ]);
       await ghiGiaoDich(env, { uid: nd.id, slot, ten: hero.name, loai: "cho-dang", chiTiet: `${it.k || "srv:" + u} ×${n} (tin mới)`, tien: gia });
-      return json({ ok: true, msg: "Đã đăng bán", ds: await dsBan(true), nv: hero });
+      return reply({ ok: true, msg: "Đã đăng bán", ds: await dsBan(true) });
     }
 
     if (viec === "thuHoi") {
@@ -70,11 +88,11 @@ export async function choTroi(c) {
       const tin = await env.DB.prepare("SELECT u, n, k, item FROM cho WHERE id = ? AND user_id = ?").bind(id, nd.id).first();
       if (!tin) return loi(409, "Không thấy tin của bạn");
       if (!nhanMon(hero, tin.item ? { ...JSON.parse(tin.item), n: tin.n, k: tin.k } : { u: tin.u, n: tin.n, k: tin.k })) return loi(409, "Hành trang không đủ chỗ — tin bán vẫn được giữ");
-      await chayNT(raw, [
+      await persist([
         raw.prepare("DELETE FROM cho WHERE id = ? AND user_id = ?").bind(id, nd.id), raw.prepare("INSERT INTO chan_nt (x) SELECT NULL WHERE changes() = 0"),
         ...activityWrite(raw, nd.id, slot, hero, row),
       ]);
-      return json({ ok: true, msg: "Đã thu hồi", ds: await dsBan(true), nv: hero });
+      return reply({ ok: true, msg: "Đã thu hồi", ds: await dsBan(true) });
     }
 
     if (viec === "mua") {
@@ -87,12 +105,12 @@ export async function choTroi(c) {
       if (item.het || item.kbh) return loi(409, "Vật phẩm này không thể giao dịch — người bán cần thu hồi tin");
       if (!await raw.prepare("SELECT slot FROM characters WHERE user_id = ? ORDER BY slot LIMIT 1").bind(tin.user_id).first()) return loi(409, "Người bán chưa có nhân vật nhận tiền");
       // G3: thuế sạp — người MUA trả giá niêm yết + thuế, người bán nhận đủ giá niêm yết
-      const thue = Math.floor((Number(tin.gia) || 0) * (Number(GH.choTroi.thue) || 0) / 100);
-      const phaiTra = (Number(tin.gia) || 0) + thue;
+      const phaiTra = marketTotal(Number(tin.gia) || 0);
+      if (body.gia != null && (!Number.isSafeInteger(Number(body.gia)) || Number(body.gia)!==phaiTra)) return loi(409,"Giá bán đã thay đổi — hãy mở lại tin trước khi mua");
       if ((Number(hero.gold) || 0) < phaiTra) return loi(409, "Không đủ vàng");
       hero.gold = (Number(hero.gold) || 0) - phaiTra;
       if (!nhanMon(hero, item)) return loi(409, "Hành trang không đủ chỗ");
-      await chayNT(raw, [
+      await persist([
         // tin phải còn đúng giá này (chưa bị thu hồi/mua/đổi) thì mới ăn
         raw.prepare("DELETE FROM cho WHERE id = ? AND user_id = ? AND gia = ? AND u = ? AND n = ?").bind(id, tin.user_id, tin.gia, tin.u, tin.n), chanNT(raw),
         ...activityWrite(raw, nd.id, slot, hero, row),
@@ -104,7 +122,7 @@ export async function choTroi(c) {
       // F7: ghi sổ cả người mua và người bán (lỗi ghi sổ không làm hỏng giao dịch)
       await ghiGiaoDich(env, { uid: nd.id, slot, ten: hero.name, loai: "cho-mua", chiTiet: `${tin.k} ×${tin.n} (tin #${id})`, tien: tin.gia });
       await ghiGiaoDich(env, { uid: tin.user_id, slot: -1, ten: tin.ten, loai: "cho-ban", chiTiet: `${tin.k} ×${tin.n} (tin #${id})`, tien: tin.gia });
-      return json({ ok: true, msg: "Đã mua " + tin.ten + " #" + id, ds: await dsBan(false), nv: hero });
+      return reply({ ok: true, msg: "Đã mua " + tin.ten + " #" + id, ds: await dsBan(false) });
     }
 
     return loi(400, "viec chưa hỗ trợ: " + viec);

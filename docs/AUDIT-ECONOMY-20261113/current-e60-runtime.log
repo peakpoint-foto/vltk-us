@@ -1,0 +1,17 @@
+PASS market route requires authenticated session
+PASS HTTP listing and withdrawal conserve attributes with receiver local UID
+PASS competing authenticated buyers settle one item, one payment and configured tax
+PASS replayed purchase after real worker restart cannot debit or grant twice
+Game API failed cho D1_ERROR: seller credit failure: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 seller credit failure rolls back buyer and escrow deletion
+Game API failed cho D1_ERROR: listing storage failure: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS real D1 listing failure retains original item
+PASS HTTP full bag keeps buyer money and seller escrow
+PASS HTTP high UID selects real potion and preserves aliased rare equipment
+PASS HTTP mua preserves safe listing ID above uint32
+PASS HTTP thuHoi preserves safe listing ID above uint32
+PASS malformed HTTP market numbers never consume or misprice assets
+PASS authenticated listing API enforces both existing item transfer restrictions
+PASS legacy restricted listing cannot bypass no-trade policy through HTTP purchase
+PASS owner can recover restricted legacy escrow without laundering its flags
+14 market workerd/D1 checks passed

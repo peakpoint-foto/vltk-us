@@ -117,10 +117,10 @@ export class ChoTroi {
       box.appendChild(el);
     }
   }
-  thuHoi(it) { return this.api.cho({ viec: "thuHoi", u: it.u }); }
+  thuHoi(it) { return this.api.cho({ viec: "thuHoi", ...(it.listingId != null ? {id:it.listingId} : {u:it.u}) }); }
   // khung mua bán bấm Xác nhận (windows.js _trade "sap")
   mua(it) {
-    return this.api.cho({ viec: "mua", k: it.sapK, u: it.u, gia: it.mua }).then((j) => {
+    return this.api.cho({ viec: "mua", k: it.sapK, ...(it.listingId != null ? {id:it.listingId} : {u:it.u}), gia: it.mua }).then((j) => {
       if (!j) return null;
       const w = this.W.get("sap");
       if (this.xem && this.xem.k === it.sapK) { if (j.xem) { this.xem = j.xem; this._veSap(); } else w.hide(); }
@@ -151,7 +151,7 @@ export class ChoTroi {
     const ok = () => {
       const G = this.gia; if (!G) return;
       const n = so(); if (!n) return this.api.msg("Nhập giá niêm yết (lượng) — số tiền bạn nhận khi bán được");
-      this.api.cho({ viec: "dinhGia", u: G.it.u, gia: n }).then((j) => { if (j && this.gia === G) w.hide(); });
+      this.api.cho({ viec: "dinhGia", ...(G.tren && G.it.listingId != null ? {id:G.it.listingId,oldGia:G.it.gia} : {u:G.it.u,...(!G.tren?{n:G.it.n}:{})}), gia: n }).then((j) => { if (j && this.gia === G) w.hide(); });
     };
     inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") ok(); else if (e.key === "Escape") w.hide(); };
     w.on("OkBtn", ok).on("CancelBtn", () => { const G = this.gia; w.hide(); if (G && G.tren) this.thuHoi(G.it); });
@@ -306,7 +306,7 @@ export class ChoTroi {
       q.lChu.textContent = r.can ? "Dã Tẩu:" : "Chủ sạp:";
       q.so.textContent = so; q.donVi.textContent = dv; q.chu.textContent = r.can ? "đang cần" : r.ten; q.chu.style.color = r.can ? VANG : r.ht ? HE_THONG : CHU;
       q.box.innerHTML = x.ic ? `<img src="assets/web/icon/${esc(x.ic)}" alt="" style="max-width:28px;max-height:50px;image-rendering:pixelated">` : "";
-      const it = { ...r.it, sapK: r.k, chu: r.ten };
+      const it = { ...r.it, sapK: r.sapK ?? r.k, chu: r.ten };
       const goiY = r.ht
         ? [`Giá bán : ${fmtMoney(r.it.mua)}`, "Hàng Hệ thống — giá cố định, không thu thuế", r.can ? `Dã Tẩu đang đòi: ${r.yc}` : `Dã Tẩu Xem vật phẩm: ${r.yc} — nộp là Dã Tẩu giữ luôn`, "Bấm Mua để mua"]
         : [`Giá bán (gồm thuế ) : ${fmtMoney(r.it.mua)}`, `Thuế suất: ${this.thue()}% · Chủ sạp: ${r.ten} (${r.tenBai})`, "Bấm Mua để mua"];
