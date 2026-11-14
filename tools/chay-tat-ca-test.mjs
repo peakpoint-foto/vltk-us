@@ -23,6 +23,7 @@ const BO = [
   "private-position-save",
   "private-position-order",
   "private-farm-epoch",
+  "private-farm-lifecycle",
   "private-position-client",
   "private-cast-envelope",
   "private-farm-casts",

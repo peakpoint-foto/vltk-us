@@ -3,12 +3,13 @@ const allowed=new Set(['spawn','retire','hits','boss','casts','finish']);
 // Explicitly opt-in transport. No main-game activation until combat/resource
 // producers and map lifecycle are complete. Failed commands remain pending.
 export class PrivateFarmClient{
- #state='new';#tail=Promise.resolve();#queued=0;#pending=null;
+ #state='new';#tail=Promise.resolve();#queued=0;#pending=null;#snapshot=null;
  constructor({world,owner,request,isCurrent}){
   if(typeof request!=='function'||typeof isCurrent!=='function')throw Error('private-client-config');
   this.view=new PrivateFarmView(world,owner);this.request=request;this.isCurrent=isCurrent;
  }
  get ack(){return this.view.ack;}
+ get snapshot(){return structuredClone(this.#snapshot);}
  #check(){
   const v=this.view;
   if(this.#state==='closed'||!this.isCurrent(v.world)||v.world.hero!==v.hero||v.world.zone.id!==v.owner.zone||v.world.chung||v.world.svMode){this.close();throw Error('private-client-stale');}
@@ -18,8 +19,15 @@ export class PrivateFarmClient{
   this.#state='opening';
   try{this.#check();const j=await this.request({o:this.view.owner.slot,viec:'vao'});this.#check();
    if(j?.pve?.ack!==0)throw Error('private-client-ack');
-   this.view.apply(j.pve);this.#state='ready';return structuredClone(j.pve);
+   return this.#acceptEntry(j.pve);
   }catch(e){this.close();throw e;}
+ }
+ #acceptEntry(snapshot){this.#check();if(snapshot?.ack!==0)throw Error('private-client-ack');this.view.apply(snapshot);this.#snapshot=structuredClone(snapshot);this.#state='ready';return this.snapshot;}
+ // The caller supplies an authenticated entry reply, never a client-created
+ // source actor. View checks still bind owner/World/stream before publication.
+ adopt(snapshot){
+  if(this.#state!=='new')throw Error('private-client-state');this.#state='opening';
+  try{return this.#acceptEntry(snapshot);}catch(e){this.close();throw e;}
  }
  #queue(fn){
   if(this.#queued>=16)return Promise.reject(Error('private-client-capacity'));
@@ -41,7 +49,7 @@ export class PrivateFarmClient{
  async #send(){
   const pending=this.#pending,j=await this.request(structuredClone(pending));this.#check();
   if(j?.pve?.ack!==pending.packet.seq)throw Error('private-client-ack');
-  this.view.apply(j.pve);this.#pending=null;return structuredClone(j.pve);
+  this.view.apply(j.pve);this.#snapshot=structuredClone(j.pve);this.#pending=null;return this.snapshot;
  }
  close(){this.#state='closed';this.view.close();}
 }

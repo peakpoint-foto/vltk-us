@@ -645,6 +645,7 @@ const coHanP = (p, ms, ten, L) => {
 };
 function gotoZone(zone, opt = {}) {
   if (zoneLoad) return zoneLoad;
+  Net.privateFarmLifecycle?.leave(world);
   const L = LOADING.start(zone.n);
   zoneToi = zone.id; chungToi = !!opt.chung && laQc(zone);
   zoneLoad = loadZone(zone, opt, L)
@@ -766,6 +767,7 @@ async function loadZone(zone, opt, L) {
   // treoTick coi như c�n ��ang �� th�nh v� kh�ng bao giờ x�t tự về th�nh nữa (anh 31/10 khuya "��ầy kho cũng kh�ng về")
   if (FARM_KINDS.has(zone.kind)) { thanh = null; diXe = null; }
   world = w;
+  await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true)});
   if (ptTheo) w.datPhanThan(ptTheo); // Ph�n Th�n (anh 05/11): ph�n th�n ��ang theo hi��n �� b�i train (nhanvatmay.js ��� ngo�i b�i train bỏ)
   datBossSat();
   // boss thế gi��i m�u chung (anh 31/10 ��� bosstg.js): sinh boss nếu ��ang �� b�i của n�; k�nh tức thời b�o b�i m��i
@@ -1214,6 +1216,7 @@ henGio(async () => {
   Net.wsGui({ t: "vt", tr: [moc] });
   if (pulsing || bay - nhipLuc < (document.hidden ? NHIP_CACH_AN : NHIP_CACH)) return;
   nhipLuc = bay; pulsing = true;
+  Net.privateFarmLifecycle?.tick(w);
   const pulseHero=hero,tr = trail.splice(0), bai = baiMoi, extra = takePending(bai);
   baiMoi = null;
   try {
