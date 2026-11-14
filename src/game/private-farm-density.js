@@ -12,13 +12,16 @@ export function planPrivateDensity(world,state){
   if(!a)slots.push({i});
   else if(!a.spawn.ta&&!a.spawn.boss&&!protectedIds.has(a.spawn.id)&&!inView(a)&&(!m||!inView(m))&&distance(a,p)>1240&&(!m||distance(m,p)>1240))slots.push({i,id:a.spawn.id});
  }
+ // Reserve space for the earned encounter before filling ordinary vacancies.
+ if(Number.isSafeInteger(state.bossEvery)&&state.bossEvery>0&&Number.isSafeInteger(state.bossCredit)&&state.bossCredit>=state.bossEvery&&!state.actors.some(a=>a.spawn.boss))slots.unshift({boss:true});
  const moving=new Set(slots.map(a=>a.id).filter(Boolean));
  const blocked=[...state.actors.filter(a=>!moving.has(a.spawn.id)),...world.mobs.filter(m=>m.alive&&!moving.has(m.privateActor))],spawn=[],retire=[];
- for(let tries=0;tries<state.capacity*16&&spawn.length<slots.length;tries++){
-  const at=world.spotNear(p.x,p.y,160,620);if(!at)continue;const [x,y]=at,row={i:slots[spawn.length].i,x,y},d=distance(row,p);
+ let placed=0,boss;
+ for(let tries=0;tries<(state.capacity+1)*16&&placed<slots.length;tries++){
+  const at=world.spotNear(p.x,p.y,160,620);if(!at)continue;const [x,y]=at,slot=slots[placed],row=slot.boss?{x,y}:{i:slot.i,x,y},d=distance(row,p);
   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=world.map.w||y>=world.map.h||d<140||d>620||!world.map.walkable(x,y)||typeof world.map.clear==='function'&&!world.map.clear(p.x,p.y,x,y)||blocked.some(b=>distance(row,b)<90))continue;
-  const slot=slots[spawn.length];spawn.push(row);blocked.push(row);if(slot.id)retire.push(slot.id);
+  if(slot.boss)boss=row;else spawn.push(row);placed++;blocked.push(row);if(slot.id)retire.push(slot.id);
  }
  // Retire and reposition share one packet, so a failed spot never hides a mob.
- return{spawn,retire};
+ return{spawn,retire,...(boss?{boss}:{})};
 }

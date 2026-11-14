@@ -63,7 +63,7 @@ export class PrivateFarmLifecycle{
  }
  async #fill(r){
   this.#check(r);const state=r.client.snapshot,plan=planPrivateDensity(r.world,state);
-  if(plan.spawn.length){await r.client.submit(plan);this.#check(r);}
+  if(plan.spawn.length||plan.boss){await r.client.submit(plan);this.#check(r);}
   else if(!state.actors.length)throw Error('private-lifecycle-no-spots');
  }
  #ready(r){
