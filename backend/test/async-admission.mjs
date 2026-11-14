@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {qcEvent} from '../src/phong/qc-storage.js';
+let actions=0;
+await qcEvent({env:{}},()=>{actions++;},{admit:async()=>false});
+assert.equal(actions,0,'an asynchronous denied admission must never run the action');
+await assert.rejects(()=>qcEvent({env:{}},()=>{actions++;},{admit:async()=>{throw Error('actor lookup failed');}}),/actor lookup failed/);
+assert.equal(actions,0);
+await qcEvent({env:{}},permit=>{assert.equal(permit,'accepted');actions++;},{admit:async()=>'accepted'});
+assert.equal(actions,1);
+console.log('PASS asynchronous admission deny, error and accepted permit');
