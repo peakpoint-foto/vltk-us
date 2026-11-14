@@ -169,7 +169,7 @@ export const Net = {
   npcSuKien(o, b) { return npcRequest(this,"npc-su-kien",o,b); },   // cụm 4: NPC sự kiện tháng
   bang(o, b) { return this.call("POST", "bang", { o, ...(b || {}) }); },   // cụm 3: bang hội người chơi
   congThanh(o, b) { return this.call("POST", "cong-thanh", { o, ...(b || {}) }); },   // cụm 3: Công Thành Quan
-  npcCongTrang(o, b) { return this.call("POST", "npc-cong-trang", { o, ...(b || {}) }); },   // cụm 3: Công Trạng Quan + Cột Cờ
+  npcCongTrang(o, b) { return npcRequest(this,"npc-cong-trang",o,b); },   // cụm 3: Công Trạng Quan + Cột Cờ
   npcKimHoang(o, b) { return npcRequest(this,"npc-kim-hoang",o,b); },   // cụm 2: Thợ Kim Hoàng + phân tách
   npcTayLuyen(o, b) { return npcRequest(this,"npc-tay-luyen",o,b); },   // cụm 2: tẩy luyện đồ xanh
   npcHuyenTinh(o, b) { return npcRequest(this,"npc-huyen-tinh",o,b); },   // cụm 2: ghép Huyền Tinh

@@ -23,9 +23,9 @@ with sync_playwright() as playwright:
         replay_requests = []
         replay_acks = []
         replay_outcomes = []
-        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien')) else None)
+        page.on('request', lambda request: replay_requests.append(request.post_data_json) if request.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien', '/api/npc-cong-trang')) else None)
         def capture_ack(response):
-            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien')):
+            if response.status == 200 and response.url.endswith(('/api/npc-kim-hoang', '/api/sat-thu', '/api/npc-tay-luyen', '/api/npc-vang', '/api/npc-hang', '/api/npc-huyen-tinh', '/api/npc-su-kien', '/api/npc-cong-trang')):
                 payload = response.json()
                 ack = payload.get('npcAck')
                 if ack:
@@ -242,6 +242,33 @@ with sync_playwright() as playwright:
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
         assert not errors, errors
         print('PASS Chromium lost seasonal purchase ACK and reload preserve one currency debit and exact inventory')
+        before_tin = page.evaluate('audit.db()')
+        tin_price = page.evaluate("""async()=>{
+            const menu=await audit.Net.npcCongTrang(0,{npc:'tin-su',viec:'ds'});
+            audit.tin={npc:'tin-su',viec:'mua',id:'nhatthach',n:1,cid:menu.npcOp.cid,npcToken:menu.npcOp.token};
+            return menu.hang.find(item=>item.id==='nhatthach').gia;
+        }""")
+        page.route('**/api/npc-cong-trang', lost_response, times=1)
+        assert page.evaluate("async()=>{try{await audit.Net.npcCongTrang(0,audit.tin);}catch(e){return e.net;}}") is True
+        selected_tin = page.evaluate('audit.tin')
+        purchased_tin = page.evaluate('audit.db()')
+        assert purchased_tin['tinSu'] == before_tin['tinSu'] - tin_price
+        assert sum(item['n'] for item in purchased_tin['bag'] if item['k'] == 'ms:9104') == sum(item['n'] for item in before_tin['bag'] if item['k'] == 'ms:9104') + 1
+        assert purchased_tin['gold'] == before_tin['gold']
+        assert purchased_tin['xu'] == before_tin['xu']
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 1
+        page.reload(wait_until='networkidle')
+        page.wait_for_function('() => window.ready')
+        replay_requests.clear()
+        replay_acks.clear()
+        menu = page.evaluate("audit.Net.npcCongTrang(0,{npc:'tin-su',viec:'ds'})")
+        assert replay_requests[0] == {'o': 0, **selected_tin}
+        assert replay_acks[0]['replayed'] is True
+        assert menu['nv'] == purchased_tin
+        assert page.evaluate('audit.db()') == purchased_tin
+        assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.startsWith('vltk:npc-operation:')).length") == 0
+        assert not errors, errors
+        print('PASS Chromium lost Tin Su ACK and reload preserve one point debit and exact inventory')
     finally:
         try:
             if browser is not None:

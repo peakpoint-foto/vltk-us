@@ -1769,17 +1769,27 @@ function congTrangGoi(npc, body) { return Net.npcCongTrang(hero.slot | 0, { npc,
 function tinSuMo(man, kq) {
   if (!hero) return;
   man = man || {};
-  congTrangGoi("tin-su", { viec: "ds" }).then((j) => tinSuVe(man, j, kq)).catch((e) => P.hud.msg(e.loi || e.message || "Không mở được"));
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  Net.npcCongTrang(slot | 0, {npc:"tin-su",viec:"ds"}).then((j)=>{if(current()){if(j.nv)applyServer(j);tinSuVe(man,j,kq);}}).catch((e)=>{if(current())P.hud.msg(e.loi||e.message||"Không mở được");});
 }
-function tinSuLam(body, man) {
-  congTrangGoi("tin-su", body).then((r) => { applyServer(r); if (GW) GW.refresh(true); tinSuMo(man, r.msg || "Xong"); })
-    .catch((e) => { P.hud.msg(e.loi || e.message || "Không thực hiện được"); tinSuMo(man, e.loi || e.message); });
+function tinSuLam(body, man, operation) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const packet=Net.server?{npc:"tin-su",...body}:{npc:"tin-su",...body,cid:operation?.cid,npcToken:operation?.token};
+  Net.npcCongTrang(slot | 0, packet).then((r)=>{if(!current())return;applyServer(r);if(GW)GW.refresh(true);tinSuMo(man,r.msg||"Xong");})
+    .catch((e)=>{if(!current())return;P.hud.msg(e.loi||e.message||"Không thực hiện được");tinSuMo(man,e.loi||e.message);});
 }
 function tinSuVe(man, j, kq) {
+  if(!hero)return;
+  const owner=hero,scene=world,slot=hero.slot;
+  const current=()=>hero===owner&&world===scene&&hero.slot===slot;
+  const lam=(body,menu)=>{if(current())tinSuLam(body,menu,j.npcOp);};
   const Y = (t) => `<color=yellow>${t}<color>`;
   const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
   const dau = (kq ? kq + "<br><br>" : "") + `Hiện tại ngươi đang có ${Y(nf(j.tinSu) + " điểm Tín Sứ")}.<br>Ngươi muốn thực hiện giao dịch gì?`;
-  const ket = [["Kết thúc", null]], goc = () => tinSuVe({}, j), mo = (m) => tinSuVe(m, j);
+  const ket = [["Kết thúc", null]], goc = () => {if(current())tinSuVe({},j);}, mo = (m) => {if(current())tinSuVe(m,j);};
   if (!man.t) {
     const opts = j.hang.map((h) => [`Đổi ${h.ten} (${nf(h.gia)} điểm/cái)`, () => mo({ t: "mua", id: h.id })]);
     opts.push(["Đổi vật phẩm lấy điểm Tín Sứ", () => mo({ t: "vat" })], ["Ghép Bàn Cổ Thạch", () => mo({ t: "banco" })], ...ket);
@@ -1789,20 +1799,20 @@ function tinSuVe(man, j, kq) {
   if (man.t === "mua") {
     const h = j.hang.find((x) => x.id === man.id);
     if (NPCD) NPCD.choose("msgsel", "InfoText", `Ngươi muốn đổi bao nhiêu ${h.ten} (giá ${nf(h.gia)} điểm/cái)? Đang có ${Y(nf(j.tinSu))} điểm.`, [
-      [`Đổi 1 cái (${nf(h.gia)} điểm)`, () => tinSuLam({ viec: "mua", id: h.id, n: 1 }, { t: "mua", id: h.id })],
-      [`Đổi 2 cái (${nf(h.gia * 2)} điểm)`, () => tinSuLam({ viec: "mua", id: h.id, n: 2 }, { t: "mua", id: h.id })],
+      [`Đổi 1 cái (${nf(h.gia)} điểm)`, () => lam({ viec: "mua", id: h.id, n: 1 }, { t: "mua", id: h.id })],
+      [`Đổi 2 cái (${nf(h.gia * 2)} điểm)`, () => lam({ viec: "mua", id: h.id, n: 2 }, { t: "mua", id: h.id })],
       ["Quay lại", goc], ...ket]);
     return;
   }
   if (man.t === "vat") {
-    const opts = Object.entries(j.nhan).filter(([k]) => (j.dem[k] || 0) > 0).map(([k, ten]) => [`Đổi ${j.dem[k]} ${ten} (+${nf(j.dem[k] * j.moi)} điểm)`, () => tinSuLam({ viec: "doi-vat", k }, { t: "vat" })]);
+    const opts = Object.entries(j.nhan).filter(([k]) => (j.dem[k] || 0) > 0).map(([k, ten]) => [`Đổi ${j.dem[k]} ${ten} (+${nf(j.dem[k] * j.moi)} điểm)`, () => lam({ viec: "doi-vat", k }, { t: "vat" })]);
     if (NPCD) NPCD.choose("msgsel", "InfoText", `${dau}<br><br>Mỗi vật phẩm = ${Y(j.moi + " điểm")}. Ta chỉ nhận Võ Lâm Mật Tịch, Tẩy Tủy Kinh, Cống Nguyệt Phù Dung và Phụng Nguyệt Quả Dung.` + (opts.length ? "" : "<br>Hành trang chưa có vật phẩm nào ta nhận."), [...opts, ["Quay lại", goc], ...ket]);
     return;
   }
   if (man.t === "banco") {
     const b = j.banCo, nt = j.hang.find((x) => x.id === "nhatthach"), lh = j.hang.find((x) => x.id === "lienhoa");
     if (NPCD) NPCD.choose("msgsel", "InfoText", `Ghép ${Y(b.ten)} = ${b.nhatThach} ${nt.ten} + ${b.lienHoa} ${lh.ten}.<br>Ngươi đang có ${j.dem[nt.k] || 0} ${nt.ten} và ${j.dem[lh.k] || 0} ${lh.ten}.`, [
-      ["Ghép 1 Bàn Cổ Thạch", () => tinSuLam({ viec: "ban-co" }, { t: "banco" })], ["Quay lại", goc], ...ket]);
+      ["Ghép 1 Bàn Cổ Thạch", () => lam({ viec: "ban-co" }, { t: "banco" })], ["Quay lại", goc], ...ket]);
   }
 }
 

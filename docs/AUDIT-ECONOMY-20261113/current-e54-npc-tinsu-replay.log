@@ -1,0 +1,8 @@
+PASS purchase exact replay preserves assets with committed ACK
+PASS item exchange exact replay preserves assets with committed ACK
+PASS Ban Co craft exact replay preserves assets with committed ACK
+PASS sell-all replay cannot consume newly received matching items
+PASS menu quote binds CID; missing/forged identity and changed intent cannot write
+PASS failed save preserves points and same quote can retry
+PASS concurrent exact request pays once; fresh quote permits another purchase
+7 Tin Su replay checks passed; 0 failed

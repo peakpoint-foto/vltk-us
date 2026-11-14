@@ -38,8 +38,8 @@ try{
   }finally{schema.close();}
   let cookie='';
   const call=async(path,body,method='POST')=>{
-    if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh','/api/npc-su-kien'].includes(path)){
-      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(['/api/npc-vang','/api/npc-su-kien'].includes(path)?{npc:body.npc}:{}),npcToken:'read-only'});
+    if(cookie&&!body.npcToken&&(['/api/npc-kim-hoang','/api/sat-thu','/api/npc-tay-luyen','/api/npc-vang','/api/npc-huyen-tinh','/api/npc-su-kien'].includes(path)||path==='/api/npc-cong-trang'&&body.npc==='tin-su')){
+      const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',...(['/api/npc-vang','/api/npc-su-kien','/api/npc-cong-trang'].includes(path)?{npc:body.npc}:{}),npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
     }
@@ -151,5 +151,9 @@ try{
   const pendingMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'}),pendingSeasonal={npc:'thang11',viec:'mua',id:'hc',n:1,cid:pendingMenu.j.npcOp.cid,npcToken:pendingMenu.j.npcOp.token};
   eventMonth='12';await mf.dispose();mf=start();db=await mf.getD1Database('DB');const seasonalReplay=await call('/api/npc-su-kien',seasonalIntent);assert.equal(seasonalReplay.status,200,JSON.stringify(seasonalReplay));assert.equal(seasonalReplay.j.npcAck.replayed,true);assert.equal(seasonalReplay.j.npcAck.id,seasonalCommit.j.npcAck.id);assert.deepEqual(await read(),savedSeasonal);assert.equal((await call('/api/npc-su-kien',pendingSeasonal)).status,409);assert.deepEqual(await read(),savedSeasonal);
   const closedMenu=await call('/api/npc-su-kien',{npc:'thang11',viec:'ds',npcToken:'read-only'});assert.equal(closedMenu.j.mo,false);assert.deepEqual(closedMenu.j.nv,savedSeasonal);passedCase('event cooking receipt survives restart and event closure while an uncommitted old quote cannot spend');
+  hero=base();add(hero,'ms:26',2);await write(hero);
+  const tinMenu=await call('/api/npc-cong-trang',{npc:'tin-su',viec:'ds',npcToken:'read-only'}),tinIntent={npc:'tin-su',viec:'doi-vat',k:'ms:26',cid:tinMenu.j.npcOp.cid,npcToken:tinMenu.j.npcOp.token};
+  const tinCommit=await call('/api/npc-cong-trang',tinIntent);assert.equal(tinCommit.status,200,JSON.stringify(tinCommit));hero=await read();assert.equal(hero.tinSu,100800);assert.equal(count(hero,'ms:26'),0);add(hero,'ms:26',3);await write(hero);const savedTin=await read();
+  await mf.dispose();mf=start();db=await mf.getD1Database('DB');const tinReplay=await call('/api/npc-cong-trang',tinIntent);assert.equal(tinReplay.status,200,JSON.stringify(tinReplay));assert.equal(tinReplay.j.npcAck.replayed,true);assert.equal(tinReplay.j.npcAck.id,tinCommit.j.npcAck.id);assert.deepEqual(await read(),savedTin);assert.deepEqual(tinReplay.j.nv,savedTin);assert.equal(count(savedTin,'ms:26'),3);passedCase('Tin Su sell-all receipt survives restart and preserves newly received matching items');
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

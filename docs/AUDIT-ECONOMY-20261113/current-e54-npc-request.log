@@ -1,0 +1,27 @@
+PASS intent is saved before sending and cleared only for matching ACK
+PASS npc-kim-hoang recovers committed lost ACK on reload before opening menu
+PASS sat-thu recovers committed lost ACK on reload before opening menu
+PASS npc-tay-luyen recovers committed lost ACK on reload before opening menu
+PASS retry of same intent drains pending operation once
+PASS foreign ACK retains pending intent
+PASS quota failure prevents sending or consuming any input
+PASS another account never drains prior account intent
+PASS account switch on the same Net before queue execution cannot send
+PASS account switch preserves an existing pending intent before queued recovery
+PASS foreign account rejection during an in-flight request cannot clear old intent
+PASS native gateway request preserves its existing packet
+PASS gold tien-dong recovers lost ACK before menu without another debit
+PASS gold vo-danh recovers lost ACK before menu without another debit
+PASS gold truyen-thuyet recovers lost ACK before menu without another debit
+PASS gold vo-song recovers lost ACK before menu without another debit
+PASS goods thao-duoc drains exact pending packet before menu
+PASS goods tuy-tien drains exact pending packet before menu
+PASS goods duoc-su drains exact pending packet before menu
+PASS goods nong-dan drains exact pending packet before menu
+PASS crystal crafting recovers exact packet after lost ACK
+PASS event purchase recovers exact pending packet before next menu
+PASS Tin Su mua recovers exact pending operation
+PASS Tin Su doi-vat recovers exact pending operation
+PASS Tin Su ban-co recovers exact pending operation
+PASS Cot Co keeps its existing request contract in this phase
+26 NPC durable intent checks passed

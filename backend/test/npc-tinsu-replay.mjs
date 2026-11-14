@@ -8,7 +8,7 @@ const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));D
 const env={DB,SESSION_KEY:'isolated-tinsu-replay'},row=()=>DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').get(),read=()=>JSON.parse(row().data),save=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(h),row().id);
 function seed(){DB.raw.exec('DELETE FROM characters');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({name:'TinSu',lvl:100,gold:1000,tinSu:100000,bag:[],equip:{},skills:{},attr:{},viTri:{z:78,x:100,y:100}}));}
 const call=b=>chayCoThu({env,nd:{id:1,ten:'tinsu-replay'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,npc:'tin-su',...b})})},npcCongTrang);
-async function packet(body){const menu=await call({viec:'ds'});assert.equal(menu.status,200);const q=(await menu.json()).npcOp??{cid:row().id,token:'baseline-no-quote'};return {o:0,npc:'tin-su',...body,cid:q.cid,npcToken:q.token};}
+async function packet(body){const menu=await call({viec:'ds'});assert.equal(menu.status,200);const q=(await menu.json()).npcOp;assert.ok(q);return {o:0,npc:'tin-su',...body,cid:q.cid,npcToken:q.token};}
 function add(k,n){const h=read();assert.ok(dat(h.bag,{u:1000000+h.bag.length,k,n}));save(h);}
 let passed=0,failed=0;async function test(name,fn){try{seed();await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.log('FAIL '+name+': '+e.message);}}
 for(const [name,prepare,body] of [

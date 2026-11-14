@@ -2,9 +2,9 @@
 const queues=new WeakMap();
 function pendingError(){return new Error('Không lưu được giao dịch NPC đang chờ — hãy kiểm tra bộ nhớ trình duyệt');}
 export function npcRequest(net,kind,slot,body={}){
-  if(net.server)return net.call('POST',kind,{o:slot,...body});
+  if(net.server||(kind==='npc-cong-trang'&&body.npc!=='tin-su'))return net.call('POST',kind,{o:slot,...body});
   const action=body.viec||(kind==='sat-thu'?'mo':'ds');
-  const mutation=kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):['nang','chetao','phantach'].includes(action);
+  const mutation=kind==='sat-thu'?['nhan','huy'].includes(action):kind==='npc-tay-luyen'?action==='tay':kind==='npc-vang'?['mua','loa','che','nang'].includes(action):kind==='npc-hang'?['mua','ban','ghep','doi'].includes(action):kind==='npc-huyen-tinh'?['antoan','tatca','cap10'].includes(action):kind==='npc-su-kien'?['mua','nau'].includes(action):kind==='npc-cong-trang'?['mua','doi-vat','ban-co'].includes(action):['nang','chetao','phantach'].includes(action);
   const menu=kind==='sat-thu'?['mo','xem'].includes(action):action==='ds';
   if(!mutation&&!menu)return net.call('POST',kind,{o:slot,...body});
   const owner=net.me?.ten;
@@ -28,7 +28,7 @@ export function npcRequest(net,kind,slot,body={}){
         const encoded=operation.body.npcToken.split('.')[0].replaceAll('-','+').replaceAll('_','/');
         identity=JSON.parse(atob(encoded));
       }catch{throw pendingError();}
-      const family=kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':'kim-hoang';
+      const family=kind==='sat-thu'?'sat-thu':kind==='npc-tay-luyen'?'tay-luyen':kind==='npc-vang'?'vang:'+operation.body.npc:kind==='npc-hang'?'hang:'+operation.body.npc:kind==='npc-huyen-tinh'?'huyen-tinh':kind==='npc-su-kien'?'su-kien:thang11':kind==='npc-cong-trang'?'cong-trang:tin-su':'kim-hoang';
       if(identity.cid!==operation.body.cid||identity.kind!==family||typeof identity.id!=='string')throw pendingError();
       let reply;
       try{reply=await net.call('POST',kind,{o:slot,...operation.body});assertCurrent();}

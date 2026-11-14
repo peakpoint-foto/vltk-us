@@ -6,7 +6,7 @@ function extract(name){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
   assert.ok(start>=0&&end>start,name);return source.slice(start,end);
 }
-const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam','huyenTinhMo','suKienMo','suKienLam','suKienVe'].map(extract).join('\n');
+const functions=['kimHoangMo','kimHoangLam','kimHoangVe','satThu','xuLySatThu','tayLuyenMo','tayLuyenVe','npcVangMo','npcVangLam','npcVangVe','npcHangGoi','npcHangLam','huyenTinhMo','suKienMo','suKienLam','suKienVe','tinSuMo','tinSuLam','tinSuVe','congTrangGoi'].map(extract).join('\n');
 let passed=0;
 async function test(name,action){await action();passed++;console.log('PASS '+name);}
 function fixture(){
@@ -23,6 +23,7 @@ function fixture(){
   context.Net.npcHang=context.Net.npcKimHoang;
   context.Net.npcHuyenTinh=context.Net.npcKimHoang;
   context.Net.npcSuKien=context.Net.npcKimHoang;
+  context.Net.npcCongTrang=context.Net.npcKimHoang;
   return {context,calls,applied,messages,resolve:value=>resolve(value),reject:error=>reject(error),options:()=>options,items:()=>items};
 }
 for(const method of ['kimHoangLam','satThu'])for(const change of ['hero','world','slot'])await test(method+' ignores response after '+change+' changes',async()=>{
@@ -73,4 +74,8 @@ await test('event quantity dialog preserves issued quote',async()=>{const f=fixt
 await test('old event menu cannot open quantity dialog for replacement hero',()=>{const f=fixture();let opened=0;f.context.GW={chonSo:()=>{opened++;return Promise.resolve(2);}};f.context.suKienVe('thang11',eventMenu);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(opened,0);assert.equal(f.calls.length,0);});
 await test('event quantity response after world change cannot dispatch',async()=>{const f=fixture();let choose;f.context.GW={chonSo:()=>new Promise(resolve=>{choose=resolve;})};f.context.suKienVe('thang11',eventMenu);f.options()[0][1]();f.context.world={id:2};choose(2);await new Promise(setImmediate);assert.equal(f.calls.length,0);});
 for(const change of ['hero','world','slot'])await test('event ignores late mutation reply after '+change+' change',async()=>{const f=fixture();f.context.suKienLam('thang11',{viec:'mua',id:'hlc',n:1},null,eventMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
+const tinsMenu={npcOp:{cid:12,token:'tin-A'},tinSu:20000,hang:[{id:'nhatthach',ten:'Stone',gia:6000,k:'ms:9104'}],dem:{},nhan:{},moi:400};
+await test('Tin Su callback preserves issued quote',()=>{const f=fixture();f.context.tinSuVe({t:'mua',id:'nhatthach'},tinsMenu);f.options()[0][1]();assert.equal(f.calls[0].body.npcToken,'tin-A');assert.equal(f.calls[0].body.cid,12);});
+await test('old Tin Su menu cannot dispatch for new character',()=>{const f=fixture();f.context.tinSuVe({t:'mua',id:'nhatthach'},tinsMenu);const callback=f.options()[0][1];f.context.hero={name:'B',slot:1};callback();assert.equal(f.calls.length,0);});
+for(const change of ['hero','world','slot'])await test('Tin Su late reply ignores changed '+change,async()=>{const f=fixture();f.context.tinSuLam({viec:'mua',id:'nhatthach',n:1},{},tinsMenu.npcOp);if(change==='slot')f.context.hero.slot=1;else f.context[change]={name:'B',slot:1};f.resolve({nv:{name:'A'}});await new Promise(setImmediate);assert.equal(f.applied.length,0);assert.equal(f.calls.length,1);});
 console.log(`${passed} NPC client ownership checks passed`);

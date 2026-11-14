@@ -8,11 +8,12 @@
 // Mọi con số do MÁY CHỦ quyết; hero.tinSu / hero.cotCo là trường máy chủ giữ (nv.js bỏ qua giá trị client gửi lên).
 import { SO_O, json, loi } from "../util.js";
 import { nhanMon } from "../tui.js";
-import { chayNT } from "../nguyentu.js";
+import { chayNT, XungDot } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
 import { congExp } from "../thuong.js";
 import { ymdVN, gioVN } from "../gio.js";
 import { coMon, truMon } from "./npchang.js";
+import {issueNpcOperation,checkNpcOperation,commitNpcOperation,NpcOperationError} from '../npc-operation.js';
 
 export const TIN_SU = {
   moiVatPham: 400,                                    // điểm / vật phẩm đổi vào
@@ -50,9 +51,12 @@ export function cotCoHomNay(hero, ngay = ymdVN()) {
 export function congNangDong(hero, n, ngay = ymdVN()) { const c = cotCoHomNay(hero, ngay); c.diem += n; return c.diem; }
 
 export async function npcCongTrang(c) {
+  try{return await runNpcCongTrang(c);}catch(error){if(error instanceof NpcOperationError)return loi(409,error.message);throw error;}
+}
+async function runNpcCongTrang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o ?? 0);
+  const slot = body.o ?? 0;
   if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
   const raw = env.DB.raw;
   const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
@@ -66,13 +70,23 @@ export async function npcCongTrang(c) {
 
   // ================= Công Trạng Quan =================
   if (npcK === "tin-su") {
-    const tra = (msg, extra = {}) => json({ ok: true, msg, tinSu: diemTS(), nv: { bag: hero.bag, tinSu: hero.tinSu }, ...extra });
+    let operation;
+    if(viec!=='ds'){
+      operation=await checkNpcOperation(hero,row,'cong-trang:tin-su',body,env.SESSION_KEY);
+      if(operation.replay){
+        const current=await raw.prepare('SELECT id, ver FROM characters WHERE user_id = ? AND slot = ?').bind(nd.id,slot).first();
+        if(!current||current.id!==row.id)return loi(409,'Nhân vật đã thay đổi');
+        if(current.ver!==row.ver)throw new XungDot();
+        return json(operation.response);
+      }
+    }
+    const tra=async(msg,extra={})=>{const response=commitNpcOperation(hero,row,operation,{ok:true,msg,tinSu:diemTS(),nv:hero,...extra});await luu();return json(response);};
     if (viec === "ds") {
       const dem = {};
       for (const k of Object.keys(TIN_SU.nhan)) dem[k] = coMon(hero, k);
       for (const h of TIN_SU.hang) dem[h.k] = coMon(hero, h.k);
       dem[TIN_SU.banCo.k] = coMon(hero, TIN_SU.banCo.k);
-      return json({ tinSu: diemTS(), hang: TIN_SU.hang, banCo: TIN_SU.banCo, nhan: TIN_SU.nhan, moi: TIN_SU.moiVatPham, dem });
+      return json({ tinSu: diemTS(), hang: TIN_SU.hang, banCo: TIN_SU.banCo, nhan: TIN_SU.nhan, moi: TIN_SU.moiVatPham, dem,npcOp:await issueNpcOperation(row,'cong-trang:tin-su',env.SESSION_KEY,hero),nv:hero });
     }
     if (viec === "mua") {
       const h = TIN_SU.hang.find((x) => x.id === String(body.id || ""));
@@ -83,12 +97,11 @@ export async function npcCongTrang(c) {
       if (diemTS() < tong) return loi(409, `Ngươi không đủ điểm Tín Sứ! Cần ${nf(tong)} điểm để đổi ${n} ${h.ten}.`, "thieu-diem");
       if (!nhanMon(hero, {k: h.k, n})) return loi(409, "Hành trang không đủ ô cho toàn bộ vật phẩm!", "het-o");
       hero.tinSu = diemTS() - tong;
-      await luu();
       return tra(`Đổi thành công ${n} ${h.ten}!`, { nhan: { k: h.k, ten: h.ten, n } });
     }
     if (viec === "doi-vat") {   // đổi vật phẩm lấy điểm: body.k = khoá, body.n = số lượng (0/thiếu = tất cả)
       const k = String(body.k || "");
-      if (!TIN_SU.nhan[k]) return loi(409, "Vật phẩm không hợp lệ! Ta chỉ nhận Võ Lâm Mật Tịch, Tẩy Tủy Kinh, Cống Nguyệt Phù Dung và Phụng Nguyệt Quả Dung.");
+      if (!Object.hasOwn(TIN_SU.nhan,k)) return loi(409, "Vật phẩm không hợp lệ! Ta chỉ nhận Võ Lâm Mật Tịch, Tẩy Tủy Kinh, Cống Nguyệt Phù Dung và Phụng Nguyệt Quả Dung.");
       const co = coMon(hero, k);
       const requested = Number(body.n ?? 0);
       if (!Number.isSafeInteger(requested) || requested < 0) return loi(400, "Số lượng không hợp lệ");
@@ -96,7 +109,6 @@ export async function npcCongTrang(c) {
       if (n < 1) return loi(409, "Trong hành trang không có vật phẩm này", "khong-co-mon");
       truMon(hero, k, n);
       hero.tinSu = diemTS() + n * TIN_SU.moiVatPham;
-      await luu();
       return tra(`Giao dịch thành công! Bạn nhận được ${nf(n * TIN_SU.moiVatPham)} điểm Tín Sứ.`);
     }
     if (viec === "ban-co") {
@@ -106,7 +118,6 @@ export async function npcCongTrang(c) {
       }
       truMon(hero, nt, b.nhatThach); truMon(hero, lh, b.lienHoa);
       if (!nhanMon(hero, {k: b.k, n: 1})) return loi(409, "Hành trang không đủ ô cho thành phẩm!", "het-o");
-      await luu();
       return tra("Chế tạo thành công 1 Bàn Cổ Thạch!", { nhan: { k: b.k, ten: b.ten, n: 1 } });
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);
