@@ -2,7 +2,7 @@
   "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
   "branch": "phase/server1-map-npc-drop",
   "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
-  "codeCheckpoint": "560c69dd3ceb0a2e7d925a6baa0fae67f55c7650",
+  "codeCheckpoint": "0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe",
   "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
   "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
   "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
@@ -124,6 +124,10 @@
     {
       "sha": "560c69dd3ceb0a2e7d925a6baa0fae67f55c7650",
       "subject": "feat: reconcile private reward levels and preserve managed death resources"
+    },
+    {
+      "sha": "0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe",
+      "subject": "fix: preserve accepted private position across stale character autosaves"
     }
   ],
   "orderedCommits": [
@@ -398,11 +402,32 @@
     {
       "sha": "560c69dd3ceb0a2e7d925a6baa0fae67f55c7650",
       "subject": "feat: reconcile private reward levels and preserve managed death resources"
+    },
+    {
+      "sha": "afbcc83ef8e52c0f0825301cd40d70c5b860cb16",
+      "subject": "docs: hand off complete group3 dependencies and inactive rollout gates"
+    },
+    {
+      "sha": "1af4a4d07960ff51abc02e235b56a3ae3b841f60",
+      "subject": "test(red): delayed character save reverts accepted private map position"
+    },
+    {
+      "sha": "b22c5a8f2218e62fb598c763bd6819880ff83df6",
+      "subject": "test(red): ordinary admin save bypasses managed position and ledger ownership"
+    },
+    {
+      "sha": "4ef901ad197d78873244b744db0bf37110f52a3b",
+      "subject": "test(red): managed autosave selection breaks legacy malformed admin repair"
+    },
+    {
+      "sha": "0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe",
+      "subject": "fix: preserve accepted private position across stale character autosaves"
     }
   ],
   "changedFiles": [
     "backend/src/api/do.js",
     "backend/src/api/nhip.js",
+    "backend/src/api/nv.js",
     "backend/src/api/privatefarm.js",
     "backend/src/drink.js",
     "backend/src/index.js",
@@ -452,11 +477,13 @@
     "backend/test/private-mana-potion.mjs",
     "backend/test/private-mana-profile.mjs",
     "backend/test/private-mana-ui.mjs",
+    "backend/test/private-position-save.mjs",
     "backend/test/private-skill-policy.mjs",
     "backend/test/private-spawn-source.mjs",
     "backend/test/qc-permission.mjs",
     "backend/test/server-progress-ui.mjs",
     "docs/CHUAN-HOA/farm-combat-budget-tests.json",
+    "docs/CHUAN-HOA/group3-dependencies.json",
     "docs/CHUAN-HOA/private-cast-envelope-tests.json",
     "docs/CHUAN-HOA/private-cast-payment-tests.json",
     "docs/CHUAN-HOA/private-farm-admission-tests.json",
@@ -500,8 +527,14 @@
     "docs/CHUAN-HOA/private-mana-potion-finished.png",
     "docs/CHUAN-HOA/private-mana-potion-tests.json",
     "docs/CHUAN-HOA/private-mana-tests.json",
+    "docs/CHUAN-HOA/private-position-save-browser.json",
+    "docs/CHUAN-HOA/private-position-save-ground.png",
+    "docs/CHUAN-HOA/private-position-save-picked.png",
+    "docs/CHUAN-HOA/private-position-save-spawn.png",
+    "docs/CHUAN-HOA/private-position-save-tests.json",
     "docs/CHUAN-HOA/private-skill-policy-tests.json",
     "docs/CHUAN-HOA/qc-elite-staging-check.json",
+    "docs/HANDOFF-GROUP3-INTEGRATION.md",
     "docs/HANDOFF-PRIVATE-FARM-WIP.md",
     "docs/HANDOFF-PRIVATE-MANA-WIP.md",
     "docs/HANDOFF-QC-NATIVE-ELITES.md",
@@ -529,14 +562,15 @@
     "tools/kiem/private-farm-view.mjs",
     "tools/kiem/private-mana-entry.mjs",
     "tools/kiem/private-mana-potion.mjs",
-    "tools/kiem/private-mana.mjs"
+    "tools/kiem/private-mana.mjs",
+    "tools/kiem/private-position-save.mjs"
   ],
   "evidence": {
-    "tests": "private-farm-reward-tests.json",
-    "browser": "private-farm-reward-browser.json",
+    "tests": "private-position-save-tests.json",
+    "browser": "private-position-save-browser.json",
     "images": [
-      "private-farm-reward-ground.png",
-      "private-farm-reward-picked.png"
+      "private-position-save-ground.png",
+      "private-position-save-picked.png"
     ]
   }
 }
