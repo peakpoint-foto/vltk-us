@@ -56,11 +56,12 @@ export const SAN_NHIM = {
   },
 
   bao(ph, ten, quota) {
-    const s = this.lay(ph);
+    const s = this.lay(ph), actors = [...s.ds.values()];
     return {
       u: s.u, v: ++s.v, ket: s.ket ? 1 : 0, dem: quota.dem, toiDa: quota.toiDa, ngay:quota.ngay, quotaDangDoiSoat:quota.doiSoat?1:0, het: s.het,
+      so: actors.length, con: actors.filter(m => !m.ai && m.mau > 0).length,
       ten: "Nhím béo phì", tpl: Number(GH.sn.tpl) || 12, lv: GH.sn.cap,
-      ds: [...s.ds.values()].map((m) => [m.u, m.bai, m.x, m.y, m.he, Math.max(0, Math.round(m.mau)), m.mauMax, m.nhan.get(ten) || 0, m.ai || 0]),
+      ds: actors.map((m) => [m.u, m.bai, m.x, m.y, m.he, Math.max(0, Math.round(m.mau)), m.mauMax, m.nhan.get(ten) || 0, m.ai || 0]),
     };
   },
 
