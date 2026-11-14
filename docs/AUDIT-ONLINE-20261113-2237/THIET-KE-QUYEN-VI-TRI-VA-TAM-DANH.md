@@ -25,3 +25,5 @@ Người dùng chọn ngày 14/11/2026: hiển thị dự đoán ngay để mư�
 Chỉ chặn vị trí thô, thêm một hàm khoảng cách, giới hạn speed của host hoặc kiểm điểm spawn đều không đủ. Các bước trên phải giữ chung một nguồn vị trí có commit/replay contract và client thật dùng đúng hợp đồng. Tải 100 người hiện chưa đạt; thay đổi AI/di chuyển phải được đo lại, không tuyên bố production-ready từ kiểm local nhỏ.
 
 Goal tiếp tục active. Bài soak 3 giờ đang chạy là bằng chứng vòng đời lease trên bundle cũ, không chứng minh thiết kế vị trí/AI này.
+
+Bước 1 đã triển khai GREEN 529a426 tại KHAC-PHUC-PRESENCE-SAU-COMMIT.md, gồm tr canonical và shape đúng consumer client. Đây chỉ là projection đã commit; bước 2 cần ledger bền và hợp đồng actor/chuyển bãi, không dùng trực tiếp Map presence có TTL làm quyền AI. Các bước 2–7 vẫn chưa hoàn tất.

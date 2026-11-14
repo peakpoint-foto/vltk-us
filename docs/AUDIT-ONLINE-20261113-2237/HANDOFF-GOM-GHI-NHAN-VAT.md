@@ -58,6 +58,8 @@ Checkpoint 11:54 giờ Việt Nam: soak 54341 vẫn live, elapsed 5.160.034 ms, 
 
 Tiếp nối F13: KHAC-PHUC-BAI-QUAI-CHUNG-CHUA-BAT.md thống nhất policy bãi QC đang bật giữa server và svInfo. Bãi chưa bật nhận snapshot rỗng cap=0, không tạo chủ/quái/budget/EXP mới qua lệnh client; thưởng cũ không bị xóa hoặc chặn nhận. Luồng staging lấy source policy mới cùng các guard; không deploy qc-enabled-entry.mjs (chỉ là entry inspector/seed cho kiểm local).
 
+F14 GREEN 529a426 tại KHAC-PHUC-PRESENCE-SAU-COMMIT.md tách nguồn thưởng /nhip và projection /hien-dien, chỉ phát tọa độ/tr đã commit. Có shape name/tr thật cho client, giữ ten/o/s tương thích. Khi dựng staging phải lấy cùng Worker + DO; không trộn hợp đồng cũ. Native hai tài khoản 3 nhóm, WS 16 nhóm và inventory 12 ca đạt; profile 100 cuối b6434399 vẫn failed (34 vòng). Người dùng chọn dự đoán hiển thị rồi chỉnh theo server; toàn thiết kế và các bước ledger/AI/tầm đánh còn mở ở THIET-KE-QUYEN-VI-TRI-VA-TAM-DANH.md.
+
 ## Hoàn tác và phối hợp source
 
 Helper không đổi schema hoặc định dạng dữ liệu. Nếu cần bỏ gom, quay về đường UPDATE + chanNT + chayNT trước phase tại room-rewards.js, giữ CAS và transaction receipt. Kiểm lại unit/runtime trước triển khai. Không hoàn tác cả nhánh vì có nhiều phase audit khác và thay đổi của chat khác.

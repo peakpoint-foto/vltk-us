@@ -40,3 +40,5 @@ Profile chỉ chạy mức 30. Scope text của report 71934650 còn nhãn mặc
 Đọc xác thực phiên/khóa cùng snapshot tiếp tục tại KHAC-PHUC-DOC-PHIEN-VA-KHOA.md: giữ kiểm quyền mỗi request, giảm từ hai SELECT xuống một. Profile e25c38b0 có 38 vòng/100 người, vẫn failed/dispose; chưa có bằng chứng cải thiện throughput hoặc đạt tải 100.
 
 F12 làm mới quyền combat socket tại KHAC-PHUC-CHI-SO-COMBAT-CU.md. Profile candidate b0146a18 trước sửa idle-race có 33 vòng; profile bản cuối b89d5585 có 36 vòng/60,215 giây/100 người, nhịp p95 1.784,63 ms và WS p95 229,93 ms. Cả hai failed/dispose. Bản cuối giữ kiểm nhân vật mỗi tin, tính lại chỉ số từ hàng đã đọc và không thêm SQL; chưa giải quyết tải 100.
+
+F14 tách projection sau commit, chuẩn hóa tr và shape client (KHAC-PHUC-PRESENCE-SAU-COMMIT.md): một RPC phòng nhẹ thêm, không thêm D1 read. Profile b6434399 bản cuối có 34 vòng/60,360 giây/100 người, nhịp p95 2.324,17 ms, WS p95 239,89 ms; failed/exit 1/dispose. Không có runtime khác chạy song song ngoài soak lease riêng. Gate tải và đo edge/cost giữ mở; không dùng số đo nhỏ để suy ra production CCU.

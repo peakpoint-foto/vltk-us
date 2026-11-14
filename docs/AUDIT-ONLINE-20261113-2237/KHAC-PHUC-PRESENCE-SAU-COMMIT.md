@@ -4,7 +4,7 @@
 
 RED 0a5d703 chứng minh nhịp giữ x=100 trong D1 nhưng người xem nhận x=100000. Khi ghi nhân vật lỗi, đề xuất x=200 vẫn đổi presence. Khi CAS retry buộc đọc lại hàng khác và giữ x=0, memo pha DO vẫn làm người xem thấy x=500 của lần ghi thất bại. Dữ liệu nhân vật và dữ liệu phòng vì vậy không cùng ranh giới commit.
 
-F6b731a/677f5de bổ sung RED: vaoWS xóa metadata version của projection đang có, và một join đọc cũ trả muộn có thể dựng lại nhân vật đã bị thay. Các ca này đã được sửa cùng phase.
+f6b731a/677f5de bổ sung RED: vaoWS xóa metadata version của projection đang có, và một join đọc cũ trả muộn có thể dựng lại nhân vật đã bị thay. Các ca này đã được sửa cùng phase.
 
 Reviewer còn phát hiện tr là đường tọa độ khác: s.x đã về 100 nhưng s.tr cuối vẫn là 100000. World.setOthers và viTriNguoiVD đọc tr. RED 4d75df5 tái hiện qua bộ đọc phòng thật và bộ nội suy client thật; đồng thời phát hiện response ai lồng ten/o/s cũ không đúng shape name/tr mà World.setOthers nhận.
 
@@ -35,6 +35,6 @@ Tái lập: `node --import ./backend/test/register.mjs backend/test/presence-com
 
 Các mốc hiện tại chỉ chứng minh server đã chấp nhận/ghi tọa độ; ngân sách khoảng cách chưa chứng minh tuyến đi/vật cản/cổng hợp lệ. Mô phỏng AI, ý định di chuyển/đòn, HP/chiêu, target/tầm đánh và gameplay dự đoán đầy đủ tiếp tục theo THIET-KE-QUYEN-VI-TRI-VA-TAM-DANH.md. Raw pt/target từ client không được tự thành projection clone/đòn đã xác thực.
 
-Phase thêm một RPC phòng nhẹ sau commit, không thêm đọc D1. Profile 100 bản cuối đang được đo riêng sau các bộ native để lượng hóa chi phí; không dùng các ca nhỏ để đóng gate tải. Bài soak 3 giờ vẫn trên bundle cũ, không xác nhận F14.
+Phase thêm một RPC phòng nhẹ sau commit, không thêm đọc D1. Profile 100 bản cuối b6434399-a491-4ea3-9fd8-fa54ae5fd338, SHA256 bundle instrumented a8a97a116e7f6bf8fb8c3bd4a39914a0f4e4184c5e9b3d4d4f5ca4a6994c22d3: 34 vòng/60,360 giây, nhịp p95 2.324,17 ms, WS p95 239,89 ms. Kết thúc failed/exit 1 và đã dispose, chạy sau các bộ native; soak riêng vẫn cùng máy. Chưa đủ để kết luận tác động nhân quả lên throughput/độ trễ, gate tải 100 tiếp tục mở. Không dùng các ca nhỏ để đóng gate tải. Bài soak 3 giờ vẫn trên bundle cũ, không xác nhận F14.
 
 Chưa deploy; luồng kia phụ trách staging. Cần dựng chung Worker + DO từ source cuối: /nhip không còn là đường phát presence, /hien-dien mới chỉ nhận envelope do Worker dựng. Không trộn hai hợp đồng. Không dùng entry inspector/seed từ các test khác để deploy. Goal và các gate cuối vẫn active.
