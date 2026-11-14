@@ -1,0 +1,37 @@
+{
+  "head": "155e4a2a4025f9112569248bd0421e2b48f795c1",
+  "results": [
+    {
+      "suite": "sannhim",
+      "exitCode": 0,
+      "tail": [
+        "  ok  hai lỗi gốc đã sửa còn nguyên trong mã: kênh WS mở đúng zone, và thưởng máy chủ không bị kẹp 5.000",
+        "tất cả 7 kiểm tra đạt"
+      ]
+    },
+    {
+      "suite": "sn-admission",
+      "exitCode": 0,
+      "tail": [
+        "PASS wave expiry while reading quota cannot hit a replacement mob",
+        "PASS closed actors and invalid targets never query quota"
+      ]
+    },
+    {
+      "suite": "sn-quota",
+      "exitCode": 0,
+      "tail": [
+        "PASS aggregate-only and quarantined legacy SN rewards keep the account in reconciliation",
+        "PASS malformed JSON cannot break shared schema bootstrap and blocks only its attributable owner"
+      ]
+    },
+    {
+      "suite": "sn-storage",
+      "exitCode": 0,
+      "tail": [
+        "PASS queued damage from a socket closed while waiting cannot kill a hedgehog",
+        "PASS new contributors cannot grow an SN monster beyond the bounded storage budget"
+      ]
+    }
+  ]
+}
