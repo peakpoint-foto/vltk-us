@@ -767,7 +767,7 @@ async function loadZone(zone, opt, L) {
   // treoTick coi như c�n ��ang �� th�nh v� kh�ng bao giờ x�t tự về th�nh nữa (anh 31/10 khuya "��ầy kho cũng kh�ng về")
   if (FARM_KINDS.has(zone.kind)) { thanh = null; diXe = null; }
   world = w;
-  await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true)});
+  await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true),preservePotion:()=>pending.uong.size>0});
   if (ptTheo) w.datPhanThan(ptTheo); // Ph�n Th�n (anh 05/11): ph�n th�n ��ang theo hi��n �� b�i train (nhanvatmay.js ��� ngo�i b�i train bỏ)
   datBossSat();
   // boss thế gi��i m�u chung (anh 31/10 ��� bosstg.js): sinh boss nếu ��ang �� b�i của n�; k�nh tức thời b�o b�i m��i

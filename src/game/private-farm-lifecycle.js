@@ -1,6 +1,7 @@
 import {PrivateFarmClient} from './private-farm-client.js';
 import {attachPrivateBasic} from './private-farm-basic.js';
 import {planPrivateDensity} from './private-farm-density.js';
+import {applyCastResources} from './resource-sync.js';
 const special=m=>m.dummy||m.coc||m.sat||m.btg||m.va||m.nhim||m.mcv||m.tkn||m.tkb;
 // Only a caller explicitly installing this controller enables these main hooks.
 // Paid skills/effects and broader rollout gates remain independent prerequisites.
@@ -27,10 +28,10 @@ export class PrivateFarmLifecycle{
    r.basic?.close();r.client?.close();r.world.auto=false;r.world.player.target=null;r.world.player.path=null;r.world.player.goal=null;
   }else if(world&&opening?.world!==world)this.#autoHint={hero:world.hero,auto:world.auto};
  }
- async enter(world,{onPulse}){
+ async enter(world,{onPulse,preservePotion=()=>false}){
   this.leave();
   const generation=this.#generation,hero=world.hero,slot=hero.slot|0,eligible=this.eligible(world)&&!world.chung&&!world.svMode&&world.player.hp>0;
-  const opening={generation,world,hero,onPulse,auto:this.#autoHint?.hero===hero?this.#autoHint.auto:world.auto,failed:false};this.#opening=opening;
+  const opening={generation,world,hero,onPulse,preservePotion,auto:this.#autoHint?.hero===hero?this.#autoHint.auto:world.auto,failed:false};this.#opening=opening;
   if(eligible){world.auto=false;world.privateFarmView=true;world.mobs=world.mobs.filter(special);world.player.target=null;world.player.path=null;}
   // A different hero must never send the previous hero's writer nonce.
   // A fresh, unenrolled hero can be501 here and enroll after its first sync.
@@ -43,17 +44,17 @@ export class PrivateFarmLifecycle{
   }
   this.#opening=null;
   if(!eligible){world.auto=opening.auto;return false;}
-  const r={world,hero:world.hero,slot:world.hero.slot|0,cursor:this.net._privatePosition,auto:opening.auto,onPulse,phase:'loading',client:null,basic:null,busy:false,next:0,reported:false};this.#run=r;
+  const r={world,hero:world.hero,slot:world.hero.slot|0,cursor:this.net._privatePosition,auto:opening.auto,onPulse,preservePotion,phase:'loading',client:null,basic:null,busy:false,next:0,reported:false};this.#run=r;
   try{
-   await this.#sync(r);let entry=(await this.net.call('POST','private-farm',{o:r.slot,viec:'vao'})).pve;this.#check(r);
+   await this.#sync(r);let reply=await this.net.call('POST','private-farm',{o:r.slot,viec:'vao'}),entry=reply.pve;this.#check(r);
    if(!r.cursor||r.cursor.cid!==entry.owner.characterId||this.#cursorHero!==r.hero){
     const opened=await this.net.call('POST','private-position',{o:r.slot});this.#check(r);
     if(opened.position.cid!==entry.owner.characterId)throw Error('private-lifecycle-character');
     this.net.usePrivatePosition(opened.position,r.slot);r.cursor=this.net._privatePosition;this.#cursorHero=r.hero;
-    await this.#sync(r);entry=(await this.net.call('POST','private-farm',{o:r.slot,viec:'vao'})).pve;this.#check(r);
+    await this.#sync(r);reply=await this.net.call('POST','private-farm',{o:r.slot,viec:'vao'});entry=reply.pve;this.#check(r);
    }
    if(entry.owner.characterId!==r.cursor.cid||entry.owner.slot!==r.slot||entry.owner.zone!==world.zone.id)throw Error('private-lifecycle-character');
-   r.client=new PrivateFarmClient({world,owner:entry.owner,request:body=>this.net.call('POST','private-farm',body),isCurrent:w=>this.#valid(r)&&w===world});r.client.adopt(entry);
+   r.client=new PrivateFarmClient({world,owner:entry.owner,request:body=>this.net.call('POST','private-farm',body),isCurrent:w=>this.#valid(r)&&w===world,onReply:j=>{this.#check(r);if(j.privateResources)applyCastResources(r.hero,world,entry.owner.characterId,j.privateResources,r.preservePotion());}});r.client.adoptReply(reply);
    await this.#fill(r);this.#ready(r);return true;
   }catch(error){return this.#fail(r,error);}
  }
@@ -77,9 +78,9 @@ export class PrivateFarmLifecycle{
  }
  async retry(){
   const r=this.#run;
-  if(!r){const o=this.#opening;if(!o?.failed||o.generation!==this.#generation||!this.isCurrent(o.world)||o.world.hero!==o.hero)return false;return this.enter(o.world,{onPulse:o.onPulse});}
+  if(!r){const o=this.#opening;if(!o?.failed||o.generation!==this.#generation||!this.isCurrent(o.world)||o.world.hero!==o.hero)return false;return this.enter(o.world,{onPulse:o.onPulse,preservePotion:o.preservePotion});}
   if(!this.#valid(r))return false;r.reported=false;
-  if(!r.client)return this.enter(r.world,{onPulse:r.onPulse});
+  if(!r.client)return this.enter(r.world,{onPulse:r.onPulse,preservePotion:r.preservePotion});
   try{if(r.basic)await r.basic.retry();else try{await r.client.retry();}catch(e){if(e.message!=='private-client-no-pending')throw e;}
    this.#check(r);await this.#fill(r);this.#ready(r);return true;
   }catch(error){return this.#fail(r,error);}
