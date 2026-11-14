@@ -30,7 +30,7 @@ import { roiSuKien } from "../sukien-nam.js";   // cụm 4: nguyên liệu sự 
 import { bossDangLam } from "../satthu-luat.js";
 import VA_DATA from "../vuot-ai.json";
 import RUONG from "../ruong.json";
-import { ZONE_RIENG, zoneNhanVat } from "../zone.js";
+import { ZONE_RIENG, zoneNhanVat, hopLeZone } from "../zone.js";
 
 const BAI_CAP = BAI.bai || {};   // { bãi: [cấp quái nhỏ nhất, lớn nhất] }
 
@@ -47,7 +47,7 @@ export async function nhip(c) {
     const heroNhip = JSON.parse(rowNhip.data);
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
-    if (!Number.isInteger(zone) || zone < 0 || zone >= 100000) return loi(400, "Bãi không hợp lệ");
+    if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
     if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
