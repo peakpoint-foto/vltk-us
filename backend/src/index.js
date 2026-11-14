@@ -23,6 +23,7 @@ import { dangNhap, dangKy, taiNguyen, trangThai, anhCho, dangXuat, toi } from ".
 import { nhanVat } from "./api/nv.js";
 import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
+import {moKho} from './api/mokho.js';
 import {openDrinkStream} from './api/drink-stream.js';
 import { quanTri } from "./api/quantri.js";
 import { tuLam } from "./api/tulam.js";
@@ -165,6 +166,7 @@ const RIENG = {
   "viem-de:POST": viemDe,
   "tong-kim:POST": tongKim,
   "da-tau:POST": daTau,
+  "mo-kho:POST": moKho,
   "doi:POST": doiNhom,
   "giao-dich:POST": giaoDich,
   "cho:POST": choTroi,

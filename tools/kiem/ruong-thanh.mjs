@@ -17,17 +17,17 @@ try{
  await page.goto('http://city-storage.test/verify.html');
  for(const[id,count]of [[1,5],[11,5],[37,4],[53,1],[78,5],[80,5],[100,2],[162,2],[176,3]]){
   const result=await page.evaluate(async id=>{
-   const[{GameMap},{RoiPack},{GameWindows},full,data,main]=await Promise.all([import('/src/game/map.js'),import('/src/game/roi.js'),import('/src/game/windows.js'),fetch('/assets/web/map/full/index.json').then(r=>r.json()),fetch('/assets/data/vat-ban-do.json').then(r=>r.json()),fetch('/src/game/main.js').then(r=>r.text())]);
+   const[{GameMap},{RoiPack},{GameWindows},{filterFunctionalNpcs},full,data,main]=await Promise.all([import('/src/game/map.js'),import('/src/game/roi.js'),import('/src/game/windows.js'),import('/src/game/npc-functions.js'),fetch('/assets/web/map/full/index.json').then(r=>r.json()),fetch('/assets/data/vat-ban-do.json').then(r=>r.json()),fetch('/src/game/main.js').then(r=>r.text())]);
    const meta=full.maps['c'+id],map=await GameMap.load(full,'c'+id,'/assets/web/map/'),roi=await RoiPack.load('/assets/web/roi/');
    const start=main.indexOf('function zoneNpcs(zone) {'),end=main.indexOf('\n}',start)+2;
    const P={maps:{maps:full.maps,scale:.75},npcThem:{maps:{}},mapNpcs:{maps:{[id]:{talk:[]}}},vatBanDo:data};
-   const zoneNpcs=new Function('P','laPh','laTk',main.slice(start,end)+';return zoneNpcs;')(P,()=>false,()=>false),npcs=zoneNpcs({map:'c'+id});
+   const zoneNpcs=new Function('P','laPh','laTk','filterFunctionalNpcs',main.slice(start,end)+';return zoneNpcs;')(P,()=>false,()=>false,filterFunctionalNpcs),npcs=zoneNpcs({map:'c'+id});
    const first=npcs[0],canvas=document.createElement('canvas');canvas.width=1200;canvas.height=700;document.body.replaceChildren(canvas);const ctx=canvas.getContext('2d');
    let store=0,items=0,refresh=0,click=0,drawn=0;
    const storeWindow={visible:false,show(){this.visible=true;store++;},hide(){this.visible=false;}};
    const gw=Object.create(GameWindows.prototype);gw.W={get:k=>k==='store'?storeWindow:{show:()=>{if(k==='items')items++;else throw Error(k);}}};gw._ngang=()=>{};gw.refresh=b=>{if(b)refresh++;};gw.api={P:{audio:{ui:s=>{if(s==='click')click++;}}}};
-   const branch=main.split('\n').find(line=>line.includes('if (n.viec === "ruong") return GW && GW.openStore();'));
-   if(!branch)throw Error('Storage interaction branch missing');const talk=new Function('GW','n',branch);
+   const branch=main.split('\n').find(line=>line.includes('if (n.viec === "ruong") return'));
+   if(!branch)throw Error('Storage interaction branch missing');const talk=new Function('GW','n','const Net={server:true};'+branch);
    const guard=main.split('\n').find(line=>line.includes('if (GW && GW.storeOpen)'));
    if(!guard)throw Error('Storage proximity guard missing');const tick=new Function('GW','world','ldist',guard),distance=(x,y,a,b)=>Math.hypot(x-a,(y-b)*2);
    for(const n of npcs){

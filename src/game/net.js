@@ -90,6 +90,7 @@ export const Net = {
   danh(o, id, skill) { return this.call("POST", "danh", { o, id, ...(skill ? { skill } : {}) }).catch(() => null); },
   hanh(viec, id) { return this.call("POST", "hanh", { viec, ...(id ? { id } : {}) }).catch(() => null); }, // hành động thật qua server: noi (thoại NPC) | nhat (nhặt đồ) | hoisinh — gateway_web /api/hanh
   doItem(o, b) { const uong=b.uong??this.drinkPacket?.(o);return this.call("POST", "do", { o, ...b, ...(uong?{uong}:{}) }); },
+  moKho(o, script) { return this.call("POST", "mo-kho", { o, script }); },
   devSync(o, hero) { return this.call("POST", "quan-tri/nv", { o, hero }); },
   thuongDN(o, b) { return this.call("POST", "thuong-dn", { o, ...b }); }, // đăng nhập nhận thưởng: {} xem | { nhan, chon? } nhận
   maQua(o, ma) { return this.call("POST", "ma-qua", { o, ma }); }, // mã kích hoạt — Lễ quan (may-chu/ma-qua.js): -> { ds, loi, nv, tui }

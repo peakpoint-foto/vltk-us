@@ -1,0 +1,160 @@
+{
+  "scope": "Local full game, server-held arrival fixture;32 real storage responses and nine death/nativeOK/revival journeys",
+  "opens": 32,
+  "results": [
+    {
+      "map": 1,
+      "revival": {
+        "map": 1,
+        "id": 0
+      },
+      "hp": 21.425574,
+      "expected": [
+        10692,
+        6990
+      ],
+      "actual": [
+        10692,
+        6990
+      ],
+      "distance": 0
+    },
+    {
+      "map": 11,
+      "revival": {
+        "map": 11,
+        "id": 6
+      },
+      "hp": 21,
+      "expected": [
+        13020,
+        8034
+      ],
+      "actual": [
+        13020,
+        8034
+      ],
+      "distance": 0
+    },
+    {
+      "map": 37,
+      "revival": {
+        "map": 37,
+        "id": 24
+      },
+      "hp": 21,
+      "expected": [
+        14604,
+        11358
+      ],
+      "actual": [
+        14604,
+        11358
+      ],
+      "distance": 0
+    },
+    {
+      "map": 53,
+      "revival": {
+        "map": 53,
+        "id": 19
+      },
+      "hp": 21,
+      "expected": [
+        7548,
+        3966
+      ],
+      "actual": [
+        7548,
+        3966
+      ],
+      "distance": 0
+    },
+    {
+      "map": 78,
+      "revival": {
+        "map": 78,
+        "id": 30
+      },
+      "hp": 21,
+      "expected": [
+        7812,
+        6498
+      ],
+      "actual": [
+        7812,
+        6498
+      ],
+      "distance": 0
+    },
+    {
+      "map": 80,
+      "revival": {
+        "map": 80,
+        "id": 35
+      },
+      "hp": 21,
+      "expected": [
+        9708,
+        5778
+      ],
+      "actual": [
+        9708,
+        5778
+      ],
+      "distance": 0
+    },
+    {
+      "map": 100,
+      "revival": {
+        "map": 100,
+        "id": 46
+      },
+      "hp": 21,
+      "expected": [
+        10548,
+        5550
+      ],
+      "actual": [
+        10548,
+        5550
+      ],
+      "distance": 0
+    },
+    {
+      "map": 162,
+      "revival": {
+        "map": 162,
+        "id": 64
+      },
+      "hp": 21,
+      "expected": [
+        10692,
+        3702
+      ],
+      "actual": [
+        10692,
+        3702
+      ],
+      "distance": 0
+    },
+    {
+      "map": 176,
+      "revival": {
+        "map": 176,
+        "id": 67
+      },
+      "hp": 21,
+      "expected": [
+        12756,
+        12942
+      ],
+      "actual": [
+        12756,
+        12942
+      ],
+      "distance": 0
+    }
+  ],
+  "pageErrors": []
+}

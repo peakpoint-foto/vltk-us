@@ -74,7 +74,7 @@ function kiemNhanVat(env, ten, hero, truoc) {
 // vị trí, cài đặt giao diện…). Mọi trường còn lại luôn lấy từ DB, client gửi gì cũng bỏ (và ghi cảnh báo nếu khác).
 const CHU_MAY = ["repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
   "tiemNangThem", "skMin", "mt", "kyNangThem", "tt", "books", "skills", "name", "fac", "facKey", "series", "start", "slot", "created",
-  "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival",
+  "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival", "revival",
   // Q&A 11/11/2026 "client → máy chủ": kho đồ + khoá/mật mã + tiến trình trước đây do client tự khai (PUT lưu nguyên) nay máy chủ giữ
   "ruong", "ruongPhu", "tuiTM", "tmHet", "tienRuong", "ruongMo", "coMk", "khoa", "xoaMk", "xoaMkNgay", "locDo", "pld", "satThu", "luyen", "lostSkills", "lostFac", "svSkills"];
 // bản tóm tắt hiển thị do máy chủ gửi (trạng thái thật ở bảng minh_chu / da_tau): không lưu vào nhân vật

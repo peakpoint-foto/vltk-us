@@ -26,6 +26,7 @@ export async function nhapPhai({ request, env, nd }) {
         f.blockSkill && Number(h.skills?.[f.blockSkill]) > 0) return loi(409, "Tiến trình võ học hoặc nhiệm vụ hiện tại không cho phép nhập môn", "sai-nhiem-vu");
     h.fac = f.id; h.facKey = f.key; h.camp = f.camp; h.curCamp = f.curCamp; h.rank = f.rank;
     h.lastFaction = f.id; h.factionRevPos = [...f.revPos]; h.factionArrival = [...f.arrival];
+    h.revival={map:f.revPos[0],id:f.revPos[1]};
     Object.assign(tasks, f.tasks);
     if ([240, 250].includes(stage)) tasks[1000] = 260;
     h.skills = h.skills || {}; h.skMin = h.skMin || {};
@@ -38,5 +39,5 @@ export async function nhapPhai({ request, env, nd }) {
     .bind(JSON.stringify(h), nd.id, slot).run();
   return json({ msg: same ? "Ngươi đã là đệ tử bổn phái. Hãy trở về gặp Long Ngũ." : f.msg,
     nv: { fac: h.fac, facKey: h.facKey, camp: h.camp, curCamp: h.curCamp, rank: h.rank, lastFaction: h.lastFaction,
-      factionRevPos: h.factionRevPos, factionArrival: h.factionArrival, taskPc: tasks, skills: h.skills, skMin: h.skMin, skPts: h.skPts } });
+      factionRevPos: h.factionRevPos, factionArrival: h.factionArrival, revival:h.revival, taskPc: tasks, skills: h.skills, skMin: h.skMin, skPts: h.skPts } });
 }

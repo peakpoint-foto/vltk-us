@@ -32,6 +32,7 @@ for (const f of Object.values(DATA.factions)) for (const sex of ["m", "f"]) {
   const h = hero(f); h.sex = sex; await save(h);
   const r = await join(f.key); assert.equal(r.status, 200, f.key);
   const after = await read();
+  assert.deepEqual(after.revival,{map:f.revPos[0],id:f.revPos[1]});
   for (const field of ["camp", "curCamp", "rank"]) assert.equal(after[field], f[field]);
   assert.equal(after.fac, f.id); assert.equal(after.facKey, f.key); assert.equal(after.lastFaction, f.id);
   assert.deepEqual(after.factionRevPos, f.revPos); assert.deepEqual(after.factionArrival, f.arrival);

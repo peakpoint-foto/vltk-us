@@ -23,6 +23,16 @@ for(const[map,rows]of Object.entries(data.maps))for(const n of rows){
 assert.equal(count,32);
 assert.equal((await call('/api/mo-kho',{o:-1,script:'bad'})).status,400);
 assert.equal((await call('/api/mo-kho',{o:0,script:'bad'})).status,409);
+const fake=data.maps[1][0],region=full.maps.c1.client.region;
+await save(fresh);await call('/api/nv/0',{hero:{...fresh,viTri:{z:1,x:(fake.x-region[0]*512)*.75,y:(fake.y-region[1]*1024)/2*.75}}},'PUT');
+assert.equal((await call('/api/mo-kho',{o:0,script:fake.script})).status,409,'client-writable fallback position cannot register a revival point');
+assert.equal((await read()).revival,undefined);
+const vt={z:1,x:(fake.x-region[0]*512)*.75,y:(fake.y-region[1]*1024)/2*.75,t:Date.now()};
+for(const srv of [{vt,chet:{luc:Date.now()}},{vt,mau:{t:Date.now(),hp:0}}]){const h={...fresh,srv};await save(h);assert.equal((await call('/api/mo-kho',{o:0,script:fake.script})).status,409);assert.deepEqual(await read(),h);}
+const valid={...fresh,srv:{vt},revival:{map:37,id:23}};await save(valid);
+await db.prepare("CREATE TRIGGER city_revival_test_abort BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'test-revival-write-failed'); END").run();
+assert.equal((await call('/api/mo-kho',{o:0,script:fake.script})).status,500);assert.deepEqual(await read(),valid);
+await db.prepare('DROP TRIGGER city_revival_test_abort').run();
 await save({...fresh,revival:{map:37,id:23}});
 await call('/api/nv/0',{hero:{...fresh,revival:{map:1,id:0}}},'PUT');assert.deepEqual((await read()).revival,{map:37,id:23},'PUT cannot forge a saved native revival point');
 console.log('32 city crate endpoints save native map/id only near server-held position; limits and PUT ownership checked');

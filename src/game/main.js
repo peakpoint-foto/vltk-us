@@ -22,6 +22,7 @@ import { doHoaThap, datDoHoaThap, dprToiDa, doFps } from "./dohoa.js";   // M5: 
 import { moBaoLoi } from "./baoloi.js";                                   // A: báo lỗi trong game
 import { RoiPack } from "./roi.js";
 import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKind, laVatTk } from "./itemdb.js";
+import {registeredRevival,selectRevivalPoints} from "./revival.js";
 import {filterFunctionalNpcs} from "./npc-functions.js";
 import {daTauMenu,daTauState} from "./da-tau-ui.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
@@ -699,7 +700,7 @@ async function loadZone(zone, opt, L) {
   w.onAnToan = (an) => TongKim.laTran() || laTk(zone) ? null : TongKim.laTo() ? P.hud.msg(an ? "Vào doanh trại phe mình — khu an toàn, không đánh nhau được" : "Rời doanh trại — vào trận") : P.hud.msg(an ? `Vào khu vực an toàn của ${zone.n} — trạng thái phi chiến đấu, không thể đánh nhau` : `Rời khu vực an toàn — trạng thái chiến đấu`);
   // Rương chứa ���� (vật bản ���� ��� script client OpenBox()): m�� khung rương + cửa s�� Đ�� d�ng
   w.onTalk = (n) => {
-    if (n.viec === "ruong") return GW && GW.openStore();
+    if (n.viec === "ruong") return Net.server || laPh(zone) || laTk(zone) ? GW && GW.openStore() : moKhoGoi(n);
     if (n.tkHau) return tkQuanY(n); // T��ng Kim trận thật: Qu�n y hậu doanh (b�n thu��c, rời chiến trường)
     // Đi��m b�o danh T��ng Kim 325 (anh 09/11 "map v�o t��ng kim, xa phu ��i v�o, c� t��ng v� kim như client"): M�� binh quan / Qu�n Nhu quan m��i phe (script client song_ / jin_ signup, shop)
     { const bd = /[\\/](song|jin)_(signup|shop)\.lua$/.exec(n.script || ""); if (bd) return tongKimNpc(bd[2] === "shop" ? { viec: "qn" } : { viec: "mo", phe: bd[1] === "jin" ? 1 : 0 }, n); }
@@ -962,7 +963,7 @@ function deathBox(town) {
     if (FARM_KINDS.has(world.zone.kind)) { hero.farmZone = world.zone.chiThuyen ? world.zone.goc : world.zone.id; hero.farmChung = world.chung ? 1 : 0; }
     // Trợ Thủ (��ang tự đánhh ��� như tự về th�nh, kh�ng cần bật "Treo ��"; anh 31/10 khuya): về th�nh c� Dược ��iếm, b�n / mua thu��c + Th�� Đ��a Ph�
     // rồi mới dưỡng sức
-    const treo = world.auto, to = (treo && shopTown()) || town;
+    const treo = world.auto, to = registeredRevival(hero,P.maps.zones,P.revive)?.zone || (treo && shopTown()) || townZone() || town;
     if (treo) thanh = { buoc: "di", t0: performance.now(), why: "trọng thương" };
     P.audio.ui("click"); P.hud.msg(`Về ${to.n} dưỡng sức`);
     gotoZone(to, { revive: true });
@@ -977,17 +978,7 @@ function deathBox(town) {
 // ngo�i phần bản ���� ��� cắt (Bi��n Kinh: cả 4 ��i��m, gần nhất ��� ��i��m 23 ��� l��ch 48 ��i��m khỏi m�p tr�i) th� k�o v�o c�ch m�p 150 ��i��m (��ứng
 // s�t m�p th� khung nh�n kh�ng ��i t��i, h�nh b�� khuất) r��i lấy � ��i ��ược gần nhất; l��ch xa hơn 300 ��i��m th� bỏ. Kh�ng c� th� ngẫu nhi�n.
 function revivePoint(zone, map) { const l = revivePoints(zone, map); return l.length ? l[Math.floor(Math.random() * l.length)] : null; }
-function revivePoints(zone, map) {
-  const m = P.maps.maps[zone.map], c = m && m.client, s = P.maps.scale, pts = c && c.region && P.revive.maps[c.id], out = [], E = 150;
-  for (const [lx, ly] of Object.values(pts || {})) {
-    const x = (lx - c.region[0] * 512) * s, y = ((ly - c.region[1] * 1024) / 2) * s;
-    const cx = Math.min(map.w - E, Math.max(E, x)), cy = Math.min(map.h - E, Math.max(E, y));
-    if (Math.hypot(cx - x, cy - y) > 300) continue;
-    const i = map.nearestCell(cx, cy, 20);
-    if (i >= 0) out.push(map.center(i));
-  }
-  return out;
-}
+function revivePoints(zone, map) { return selectRevivalPoints(zone,map,P,hero); }
 
 // ---------- NPC của th�n / th�nh (anh ch��t 23/10: NPC tiếp dẫn c�c ph�i �� Ba L��ng ��� 24/10 bỏ Hoa Sơn / V� H��n / Ti�u Dao, c�n 10; n�i chuy��n, nghe gi��i thi��u m�n ph�i, ����ng � l� v�o
 // ph�i, nh�n vật vẫn �� bản ���� ���) ----------
@@ -1031,6 +1022,18 @@ function zoneNpcs(zone) {
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // vi��c của script khi nhập ph�i (SetFaction / SetCamp / SetRank���, src/game/npcdlg.js) -> nh�n vật
+let openingStorage=null;
+async function moKhoGoi(n){
+  const actor=hero,w=world;if(!actor||!w||!GW||(openingStorage?.actor===actor&&openingStorage.w===w)||n.viec!=="ruong"||!n.script)return;
+  const request={actor,w,n};openingStorage=request;
+  try{
+    const result=await Net.moKho(actor.slot|0,n.script);
+    if(hero!==actor||openingStorage!==request)return;
+    applyServer(result);
+    if(world===w&&w.player.hp>0&&ldist(w.player.x,w.player.y,n.x,n.y)<=220&&result.openStore)GW.openStore();
+  }catch(e){if(hero===actor&&e.ma!=="het-phien")P.hud.msg(e.loi||e.message);}
+  finally{if(openingStorage===request)openingStorage=null;}
+}
 let NPCD = null;
 function npcApi() {
   return {
