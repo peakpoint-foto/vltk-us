@@ -45,7 +45,7 @@ export async function nhip(c) {
     if (!rowNhip) return loi(409, "Chưa có nhân vật ở ô này");
     if(!activityOwner(c,rowNhip,slotNhip))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
     const heroNhip = JSON.parse(rowNhip.data);
-    const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false};
+    const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
     if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");

@@ -87,3 +87,5 @@ F11 tại KHAC-PHUC-XOA-QUAI-CO-CONG-HIEN.md: chủ bãi không còn dùng qcBo 
 Đã deploy staging version `97e5d722-c380-43e2-a141-d76f46e497b4` và kiểm có đăng nhập, hạ quái, nhận EXP đúng một lần. Ca hai tài khoản trên edge xác nhận người góp công ngắt kết nối vẫn có receipt trước nhịp claim, cả hai nhận đúng một lần. Chi tiết tại HANDOFF-VI-TRI-VA-STAGING.md. Restart DO, tải dài, quyền combat và gate phát hành còn mở.
 
 Đã chặn nhịp spam cấp lại dung sai di chuyển ở KHAC-PHUC-NGAN-SACH-DI-CHUYEN.md. Ngân sách lưu cùng srv.vt và chỉ hồi theo thời gian server. Cổng bản đồ, vật cản, tầm đánh và quyền vị trí quái vẫn mở.
+
+Phase gom ghi nhân vật local: HANDOFF-GOM-GHI-NHAN-VAT.md. Đã giữ CAS từng job, transaction receipt/kho và kiểm hủy request/lỗi SQL; tải 30/60 đạt số vòng, 100 chưa đạt. Luồng khác giữ quyền staging theo lựa chọn người dùng. Chưa deploy helper này; goal và các gate tải/combat/vận hành cuối vẫn mở.

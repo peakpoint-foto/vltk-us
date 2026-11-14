@@ -11,7 +11,8 @@ for(let id=1;id<=20;id++){
 const read=id=>db.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=0').get(id);
 const calls=[],batch=db.batch;
 db.batch=async statements=>{calls.push(statements.length);return batch(statements);};
-const write=(id,value,row=read(id))=>queueCharacterWrite(db,id,0,JSON.stringify({name:'BatchHero'+id,value}),row);
+const context={waitUntil(promise){void promise;}};
+const write=(id,value,row=read(id))=>queueCharacterWrite(db,id,0,JSON.stringify({name:'BatchHero'+id,value}),row,context);
 try{
   await Promise.all([write(1,10),write(2,20)]);
   assert.deepEqual(calls,[2]);
@@ -31,6 +32,12 @@ try{
   calls.length=0;
   await Promise.all([write(1,'x'.repeat(CHARACTER_WRITE_BATCH.bytes+1)),write(2,23)]);
   assert.deepEqual(calls,[1,1]);
+  calls.length=0;
+  await Promise.all([write(1,'é'.repeat(150000)),write(2,'é'.repeat(150000))]);
+  assert.deepEqual(calls,[1,1],'UTF-8 payloads split before their combined bytes exceed the cap');
+  calls.length=0;
+  await Promise.all([1,2].map(id=>queueCharacterWrite(db,id,0,JSON.stringify({name:'BatchHero'+id}),read(id))));
+  assert.deepEqual(calls,[1,1],'writes without a request lifetime are never shared');
   const before=read(1);
   db.batch=async()=>{throw Error('database unavailable');};
   await assert.rejects(()=>write(1,14),/database unavailable/);assert.deepEqual(read(1),before);
@@ -41,5 +48,15 @@ try{
   assert.equal(JSON.parse(read(1).data).value,15);
   db.batch=async statements=>{const results=await batch(statements);for(const result of results)result.meta.changes*=2;return results;};
   await write(2,24);assert.equal(JSON.parse(read(2).data).value,24);
+  const nativeTimeout=globalThis.setTimeout;
+  try{
+    globalThis.setTimeout=(callback,ms,...args)=>nativeTimeout(callback,ms===CHARACTER_WRITE_BATCH.ackMs?1:ms,...args);
+    await assert.rejects(()=>write(2,25),/character-write-batch-timeout/);
+    await new Promise(resolve=>nativeTimeout(resolve,20));
+    assert.equal(JSON.parse(read(2).data).value,25,'a timed-out acknowledgement can still commit later');
+  }finally{globalThis.setTimeout=nativeTimeout;}
+  db.batch=async()=>[{success:true,meta:{changes:1}},{success:false,meta:{changes:0}}];
+  const failedBatch=await Promise.allSettled([write(1,30),write(2,30)]);
+  assert.ok(failedBatch.every(result=>result.status==='rejected'),'a failed batch cannot acknowledge any rolled-back job');
   console.log('PASS coalescing, per-job CAS, independent success, limits, failure and lost acknowledgement');
 }finally{db.raw.close();}

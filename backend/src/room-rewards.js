@@ -1,5 +1,6 @@
 import {congExp} from './thuong.js';
 import {chayNT,chanNT} from './nguyentu.js';
+import {queueCharacterWrite} from './character-write-batch.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
 import {receiptPosition,committedReceiptCheckpoint,committedReceiptSource,producerOf,ReceiptCheckpointConflict} from './phong/receipt-sequence.js';
 export {queueRoomRewards} from './room-reward-budget.js';
@@ -152,6 +153,10 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
     commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));
     const payload=JSON.parse(grant.payload),key=payload.kind;
     const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;result.tin.push(...(payload.tin||[]));result.events.push({...payload,kn:grant.exp});
+  }
+  if(!commands.length){
+    await queueCharacterWrite(raw,uid,slot,JSON.stringify(hero),row,mutation?.ctx);
+    return {hero,output};
   }
   // Serialize only after every grant has been applied to the cloned character.
   commands.unshift(raw.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND ver = ? AND id = ?").bind(JSON.stringify(hero),uid,slot,ver,row.id),chanNT(raw));

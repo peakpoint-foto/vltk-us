@@ -30,3 +30,7 @@ Thời gian trên bao gồm chờ API dưới tải đồng thời, chưa tách 
 Thử nghiệm UPDATE RETURNING giữ CAS và vượt qua kiểm atomic/retry, nhưng chưa chứng minh cải thiện tải. Đã bỏ thay đổi sản phẩm và kiểm yêu cầu một câu ghi tự đặt trong RED `9716e9e`. Patch thử nghiệm được giữ tại empty-claim-returning-experiment.patch, hai report đầy đủ 71934650 và 8823a9c2 được lưu cùng thư mục. Sản phẩm tiếp tục dùng transaction cũ.
 
 Profile chỉ chạy mức 30. Scope text của report 71934650 còn nhãn mặc định 30/60/100, cần đọc profile=true và danh sách phase thực tế. Metadata harness cuối dùng userLevels riêng. Bước tiếp theo cần kiểm cách giảm số commit độc lập, giữ CAS theo từng nhân vật và transaction đầy đủ cho receipt/kho, rồi đo lại cùng tải.
+
+## Gom ghi theo cửa sổ 5 ms
+
+Đã triển khai helper chỉ cho UPDATE nhân vật độc lập. Report 1ef5ec06 đo đủ 30/60/100: 30 đạt 60 vòng/p95 637,99 ms; 60 đạt 60 vòng/p95 1.232,33 ms; 100 chỉ 43 vòng/p95 1.499,84 ms nên toàn lượt failed. Soak lease riêng vẫn chạy song song trên máy. Các số này chưa chứng minh năng lực production hoặc combat dưới tải. Chi tiết vòng đời request, kiểm CAS/rollback và các report tại HANDOFF-GOM-GHI-NHAN-VAT.md. Gate tải vẫn mở; bước tiếp theo profile mức 100 trên bản cuối.

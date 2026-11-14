@@ -260,7 +260,7 @@ const worker = {
       const goc = p.slice(5);              // "dang-nhap", "toi", "nv/0"…
       const phuong = request.method;
       if (KHONG_MO.has(goc + ":" + phuong)) return loi(404, "Không có chức năng này", "khong-co");
-      const c = { request, env, url, p, goc, phuong, nd: null };
+      const c = { request, env, url, p, goc, phuong, ctx, nd: null };
 
       try {
         const congKhai = CONG_KHAI[goc + ":" + phuong];
