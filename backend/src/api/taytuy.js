@@ -1,6 +1,8 @@
 // Endpoint /api/tay-tuy  (tách từ index.js)
 import { json, loi, mo } from "../util.js";
 import {serverTransfer} from '../server-transfer.js';
+import { chayNT, chanNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 
 export async function tayTuy(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -10,14 +12,15 @@ export async function tayTuy(c) {
     const body = await request.json().catch(() => ({}));
     const viec = String(body.viec || "mo");
     const slot = Number(body.o) | 0;
-    const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+    const raw = env.DB.raw;
+    const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
     if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+    if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại Tẩy Tủy");
     const hero = JSON.parse(row.data);
     const DAO_Z = 242, VAO_AT = [7272, 4224], VE = { z: 53, at: [6464, 4686] };
     const lvl = Math.max(1, Number(hero.lvl) || 1);
     const trenDao = () => Number((hero.viTri || {}).z) === DAO_Z;
-    const luu = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
-      .bind(JSON.stringify(hero), nd.id, slot).run();
+    const luu = (extra = []) => chayNT(raw, [...activityWrite(raw, nd.id, slot, hero, row), ...extra]);
     const di = (z, at) => {
       return serverTransfer(hero,z,at[0],at[1]);
     };
@@ -86,11 +89,12 @@ export async function tayTuy(c) {
         hero.pts = Number(hero.pts) || 0;
         tay = { skills: hero.skills, soDiem: tong };
       }
-      await env.DB.prepare(
+      await raw.prepare("CREATE TABLE IF NOT EXISTS tay_tuy(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,so_lan INTEGER NOT NULL DEFAULT 0,luc TEXT,PRIMARY KEY(user_id,slot))").run();
+      const counter = raw.prepare(
         "INSERT INTO tay_tuy (user_id, slot, so_lan, luc) VALUES (?,?,1,datetime('now')) " +
         "ON CONFLICT(user_id, slot) DO UPDATE SET so_lan = so_lan + 1, luc = datetime('now')")
-        .bind(nd.id, slot).run();
-      await luu();
+        .bind(nd.id, slot);
+      await luu([counter, chanNT(raw)]);
       const la = await env.DB.prepare("SELECT so_lan FROM tay_tuy WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
       return json({ tay, nv: hero, msg: "Đã tẩy tủy " + (loai === "attr" ? "tiềm năng" : "kỹ năng") +
                     " — trả lại " + tay.soDiem + " điểm (lần thứ " + ((la && la.so_lan) || 1) + ")",
