@@ -1,0 +1,52 @@
+{
+  "revision": "5406ba56032b26ff5108416c99e44c28de030532",
+  "baseline": "22d748a",
+  "previousProduction": "bc30e1bc-e9f9-42b0-8e41-1191059d9ac5",
+  "artifact": "E:\\ALL JX\\NEWEST\\.audit-release\\portal-phase-yJ15Lq",
+  "untouched": {
+    "verifiedFiles": 419,
+    "manifestSha256": "03d10c7d4fc16c9499827723a4ab6026dea2c4eb4eac3eb91be5a353a4378f80",
+    "scopes": [
+      "backend/src",
+      "src",
+      "assets",
+      "portal"
+    ],
+    "normalization": "UTF-8 BOM and CRLF only for Git baseline; retained public files require exact bytes",
+    "staticMedia": "Untracked raster/font/sound/SPR assets retained without rehashing; active files and metadata require Git or live production proof"
+  },
+  "runtime": [
+    {
+      "path": "portal/src/server.js",
+      "sha256": "24293c8d498003e62bb98f2c8ee2f7bcd785a5331f72e3f2fb8d330a9d8f7cef"
+    },
+    {
+      "path": "portal/src/view.js",
+      "sha256": "37682055b989dca0302e52e9a4cde69a22d70af8164d637ad253cc4265cdd1cf"
+    },
+    {
+      "path": "portal/src/wiki-server.js",
+      "sha256": "5ab4a1ed85ebaea28cdeaf17ce903290eb3e9870be448ece19b8a8b60db90ea9"
+    },
+    {
+      "path": "portal/src/wiki-view.js",
+      "sha256": "b37f33871ba28feca9848213f96c8ac895d38ccbec6bdb0e07f5f43a916362e5"
+    },
+    {
+      "path": "portal/src/public-cache.js",
+      "sha256": "a6e85e2b8cc7fbdedc7bc2318a652b420ce07c21bb453bb8e0e1124dfebfc28a"
+    },
+    {
+      "path": "backend/src/portal-staging-entry.js",
+      "sha256": "337e87c7902618470e56db954bc558f4a19516b7332c98a31e06510fa307a36e"
+    },
+    {
+      "path": "backend/wrangler.toml",
+      "sha256": "52d1356c539ab436025c7d76a4a24ad2a9b0e9bc789440fbf74a71d8fdef545b"
+    },
+    {
+      "path": "backend/wrangler.portal-staging.toml",
+      "sha256": "551a87ff0e9dbdab811e23151b01e250fea251f494807f74ab2d17ec5029f466"
+    }
+  ]
+}
