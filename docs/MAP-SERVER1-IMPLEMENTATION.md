@@ -516,3 +516,11 @@ PublisherTháiCôngCông kiểmvịtríđiđược,sourcepath,ghiđúngWEBkểc�
 ## Kiểm phát hành staging Chu Tiên/Vân Nhi/Thái Công Công
 
 Wranglerdeploy75173hoànthành,version09656002-7ebe-411f-90e1-299dce994515,374fileupload. HTTP/byteparitymap/NPC/main/net/minimap100đạt,/play200,/api/van-nhiunauth401. Thêmtools/kiem/van-nhi-ui.mjschạyhelperthậtkhẳngđịnhNPC/stageđượcgiữvàguardđổinhânvậtởresponse/callback. ReviewerJSAPPROVE. Tài liệuHANDOFFđãbổsungURL/version/rollbackvàphầnnhiệmvụcònmở. Goalvẫnactive.
+
+## Dữ liệu Tiểu Kỳ Nhi và callback tổ đội
+
+Sau phát hành staging 09656002, đối chiếu phần tiếp nối Thái Công Công. Catalog tieu-ky-nhi.json được sinh từ autoexec, template722 và các hàm chỉ số nguồn. Tiểu Kỳ Nhi ở map90 Phục Ngưu Sơn Đông, tọa độ58048/105056, cấp30. Map có cấp quái thường35. Hệ0, máu5000, chính xác270, phòng thủ330, sát thương34, hồi30. Kháng theo thứ tự lửa/băng/lôi/độc/vật lý là[-12,14,14,80,14]. Chiêu153 có các cấp10/18/18/18. ReviveFrame270. Treasure0 và DropRateFile trống, EXP0.
+
+OnDeath gọi trực tiếp SetMemberTask1003 với bước30 sang40 và callback task_level20_04. Callback chỉ gửi thông báo nhận Túc Kim Phật Tượng. Corpus chạy nguyên Lua cho solo và tổ đội xác nhận từng thành viên30 được chuyển40. Người giết ở20 vẫn cho phép xét thành viên30. PlayerIndex được khôi phục sau vòng lặp. Test chủ động bắt mọi lời gọi AddItem, AddEventItem, AddOwnExp hoặc Add120SkillExp ngoài nguồn.
+
+Generator, catalog và test được lưu để nối encounter. Bộ sinh encounter và xác minh sát thương/tử vong theo instance còn cần triển khai. Chưa mở quái722 trong runtime của web. Phần này thuộc nhánhlocal. Test tieu-ky-nhi, long-khi-quai và van-nhi-api đạt cùng kiểm cú pháp generator. Goal vẫn hoạt động.
