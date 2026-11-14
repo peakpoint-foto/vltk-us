@@ -1,0 +1,11 @@
+# E09 B14 — Self/partner EXP arithmetic and treatment
+
+Baseline5f26f70. B13 is progress, full goal/E09 remain open; no deploy, activation or native execution. Read AddExp team sharing then AddSelfExp; implement its numeric dependencies first so later callback execution can reread updated stats correctly. Team AddExp, DirectAddExp/AddCurExp/Add120SkillExp state writes remain gates, not replaced by a static grant list.
+
+Pin _CalcPlayerExpByLevel159bytes, _CalcPartnerExpByLevel150bytes, _PlayerEnhanceExp121bytes, AddSelfExp860bytes, actual binary64 constants -0.0211/1.0 and DWARF gates/bonus/point/anti-bot fields. Source field15a0 is FightMode (not a generic canGetExp flag). Global9470698 is KAntiBotMan::s_bPunishBotFlag; punishment requires enabled+startDeal+modebit4. Keep distinct from KPlayerLimitTime state.
+
+Implement nativeSelfExpGate, nativePlayerExpByLevel, nativePartnerExpByLevel, nativeSkill120Exp, nativeEnhancedExp and nativeExpTreatment. Player coefficient branches use signed32, /20,/300,/2 with max1; level>=100/target<=89 returns1. Partner more than2levels above owner returns0; gap6..50 uses native binary64 -0.0211 slope through original x87 PC/RC, gap>50 uses/20. Extend B13 exact x87 math with a general linear-product operation using exact binary64 decode, not JS intermediate arithmetic.
+
+Skill120 bonus before bot/time treatment uses divide-first only above5million. Normal enhance uses divide-first from1million; adds point.x+g_Random(unsigned(point.y-point.x)), upper-exclusive, no swapping negative bound. Punished bot skips enhancement RNG, player max(1,adjusted/10), positive partner max(1,partner/10). Otherwise enhance player first then positive partner. World flagbit4 bypasses time state; state1 halves only player, state2 zeros only player, partner unaffected by time state. Return raw prepared amounts, no grant or character mutation.
+
+TDD RED commit; source extractor/hash/constant/DWARF guards; independent integer/Fraction/RNG oracle; JS/Python review; regress B13 math/planner and native/action/owner/runtime/E09 probe; handoff and GREEN commit. Profile and source-state reads must come from server, after relevant callbacks; no client RNG/policy/CW. Runtime CW and all missing callback/atomic/death/client gates remain required for the full objective.

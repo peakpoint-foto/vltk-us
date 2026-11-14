@@ -1,0 +1,77 @@
+test_bot_time_treatment_and_draw_order_oracle (__main__.NativeSelfExpTests.test_bot_time_treatment_and_draw_order_oracle) ... ERROR
+test_engine_and_output_guards (__main__.NativeSelfExpTests.test_engine_and_output_guards) ... ERROR
+test_integer_level_skill_and_enhance_oracle (__main__.NativeSelfExpTests.test_integer_level_skill_and_enhance_oracle) ... ERROR
+test_partner_fraction_oracle_all_x87_profiles (__main__.NativeSelfExpTests.test_partner_fraction_oracle_all_x87_profiles) ... ERROR
+test_source_pins_fields_and_actual_binary64_constants (__main__.NativeSelfExpTests.test_source_pins_fields_and_actual_binary64_constants) ... ERROR
+
+======================================================================
+ERROR: test_bot_time_treatment_and_draw_order_oracle (__main__.NativeSelfExpTests.test_bot_time_treatment_and_draw_order_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 160, in test_bot_time_treatment_and_draw_order_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativeExpTreatment}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-self-exp.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify(x.map(([a,b,m,r])=>{let draws=0;const result=nativeExpTreatment(a,b,m,()=>r[draws++]);return{result,draws};})));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_engine_and_output_guards (__main__.NativeSelfExpTests.test_engine_and_output_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 66, in test_engine_and_output_guards
+    module = api()
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 24, in api
+    return load('native_pve_self_exp', ROOT / 'tools/audit/native_pve_self_exp.py')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 19, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_self_exp.py'
+
+======================================================================
+ERROR: test_integer_level_skill_and_enhance_oracle (__main__.NativeSelfExpTests.test_integer_level_skill_and_enhance_oracle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 97, in test_integer_level_skill_and_enhance_oracle
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(data), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativePlayerExpByLevel,nativeSkill120Exp,nativeEnhancedExp}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-self-exp.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify({level:x.level.map(v=>nativePlayerExpByLevel(...v)),skill:x.skill.map(v=>nativeSkill120Exp(...v)),enhance:x.enhance.map(([a,b,p,r])=>nativeEnhancedExp(a,b,p,()=>r))}));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_partner_fraction_oracle_all_x87_profiles (__main__.NativeSelfExpTests.test_partner_fraction_oracle_all_x87_profiles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 126, in test_partner_fraction_oracle_all_x87_profiles
+    result = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(cases), text=True, capture_output=True, timeout=20, check=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '--input-type=module', '-e', 'import{readFileSync}from\'node:fs\';import{nativePartnerExpByLevel}from "file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/src/pve-native-self-exp.js";const x=JSON.parse(readFileSync(0,\'utf8\'));process.stdout.write(JSON.stringify(x.map(v=>nativePartnerExpByLevel(...v))));']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_source_pins_fields_and_actual_binary64_constants (__main__.NativeSelfExpTests.test_source_pins_fields_and_actual_binary64_constants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 57, in test_source_pins_fields_and_actual_binary64_constants
+    result = api().extract(ENGINE)
+             ^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 24, in api
+    return load('native_pve_self_exp', ROOT / 'tools/audit/native_pve_self_exp.py')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-self-exp.py", line 19, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_self_exp.py'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.209s
+
+FAILED (errors=5)
