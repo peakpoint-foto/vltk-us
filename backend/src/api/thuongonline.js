@@ -7,10 +7,8 @@ import { SO_O, json, loi } from "../util.js";
 import { GH } from "../gioihan.js";
 import { ymdVN, hms } from "../gio.js";
 import { congExp } from "../thuong.js";
-
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 
 export async function thuongOnline(c) {
   const { request, env, nd } = c;
@@ -18,8 +16,10 @@ export async function thuongOnline(c) {
   const slot = Number(body.o) | 0;
   if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
 
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhận thưởng");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
 
   const g = GH.thuongOnl, ng = ymdVN();
@@ -55,7 +55,7 @@ export async function thuongOnline(c) {
   onl.nhan = nhan + 1;
   srv.onl = onl;
   const lenCap = congExp(hero, g.exp);
-  await luu(env, nd, slot, hero);
+  await chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   return json({
     nv: info(), hero: { exp: hero.exp, lvl: hero.lvl }, lenCap,
     msg: `Nhận thưởng online lần ${onl.nhan}/${g.toiDa}: +${g.exp.toLocaleString("vi-VN")} EXP` + (lenCap ? ` (lên ${lenCap} cấp)` : ""),

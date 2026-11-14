@@ -3,7 +3,8 @@
 import { SO_O, json, loi } from "../util.js";
 import { SO_NGAY, PHI_TIEP, XU, trangThai } from "../dangnhap.js";
 import { damBaoBang } from "../schema.js";
-import { chanNT, chayNT, ghiChan } from "../nguyentu.js";
+import { chanNT, chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 
 const ngay = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
 
@@ -12,8 +13,10 @@ export async function thuongDn(c) {
   const body = await request.json().catch(() => ({}));
   const slot = Number(body.o) | 0;
   if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhận thưởng");
   let hero;
   try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
   await damBaoBang(env);
@@ -22,11 +25,10 @@ export async function thuongDn(c) {
   const homNay = ngay(), homQua = ngay(Date.now() - 864e5);
   let { n, da, daHomNay } = trangThai(st0 || {}, homNay, homQua);
   const luu = async () => {
-    const raw = env.DB.raw, ver = env.DB._ver.get((nd.id | 0) + ':' + (slot | 0));
     const marker = st0
       ? raw.prepare("UPDATE thuong_dn SET n = ?, da = ?, luc = datetime('now') WHERE user_id = ? AND n IS ? AND da IS ?").bind(n, da, nd.id, st0.n, st0.da)
       : raw.prepare("INSERT OR IGNORE INTO thuong_dn (user_id,n,da,luc) VALUES(?,?,?,datetime('now'))").bind(nd.id,n,da);
-    await chayNT(raw, [...ghiChan(raw, nd.id, slot, hero, ver), marker, chanNT(raw)]);
+    await chayNT(raw, [...activityWrite(raw, nd.id, slot, hero, row), marker, chanNT(raw)]);
   };
   const tt = () => ({ n, da: daHomNay ? 1 : 0 });
 

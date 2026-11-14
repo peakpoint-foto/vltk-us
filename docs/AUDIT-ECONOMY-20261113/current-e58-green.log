@@ -1,0 +1,15 @@
+PASS online rejects replacement CID with same version
+PASS online rejects replacement CID with different version
+PASS login rejects replacement CID with same version
+PASS login rejects replacement CID with different version
+PASS paid reset rejects replacement CID with same version
+PASS paid reset rejects replacement CID with different version
+PASS same CID conflict preserves concurrent assets and grants online EXP once
+PASS concurrent daily claims credit only once
+PASS marker storage failure rolls back login currency
+PASS paid reset debits once and keeps todays claim marker
+PASS same CID retry preserves concurrent gold while granting login currency
+PASS paid reset marker failure rolls back fee and progression
+PASS online storage failure preserves accumulated seconds and EXP
+PASS concurrent online claims cannot spend the same accumulated hour twice
+14 reward owner checks passed; 0 failed
