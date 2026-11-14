@@ -52,3 +52,10 @@ test('actual Main consumes projection and routes only the new guidance action',(
   assert.ok(/soNhapHud\(hero\)/.test(main));assert.ok(/navigateSoNhap\(hero,\s*world/.test(main));
   assert.ok(/ten: "Sơ nhập"/.test(main));
 });
+
+test('doctor navigation resolves actual committed Ba Lang catalog identity',()=>{
+ const catalog=JSON.parse(readFileSync(new URL('../../assets/data/mapnpcs.json',import.meta.url),'utf8'));
+ const doctor=catalog.maps[53].talk.find(n=>n.name==='Ngô thần y');assert.ok(doctor);
+ const calls=[];api.navigateSoNhap({taskPc:{1000:80}},{zone:{id:53},npcs:[doctor],clickNpc:n=>calls.push(n)},()=>{});
+ assert.deepEqual(calls,[doctor]);
+});

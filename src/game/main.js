@@ -17,6 +17,7 @@ import { DevTool, DEV_ON } from "./devtool.js";
 import { QuanTri, loaThongBao } from "./quantri.js";
 import { UiWins } from "./uiwin.js";
 import { GameWindows } from "./windows.js";
+import {soNhapHud,navigateSoNhap} from "./sonhap-hud.js";
 import { soNhapSkills } from "./so-nhap-skill.js";
 import { npcLuckView } from "./npc-luck.js";
 import { Hotkeys } from "./hotkeys.js";
@@ -2952,7 +2953,7 @@ function nhiemVuHud() {
   if (!hero || !world || performance.now() - nvAt < 400) return;
   nvAt = performance.now();
   const ngay = nhiemVuDs();
-  P.hud.setNhiemVu(ngay.length ? [{ ten: "Hằng ngày", muc: ngay }] : []);
+  P.hud.setNhiemVu([{ ten: "Sơ nhập", muc: ngay.filter(n=>n.k==="sonhap") }, ...(ngay.some(n=>n.k!=="sonhap") ? [{ ten: "Hằng ngày", muc: ngay.filter(n=>n.k!=="sonhap") }] : [])]);
   if (GW && GW.taskVe) GW.taskVe(); // khung Nhi��m vụ ��ang m��: vẽ lại khi ����i
 }
 // nhi��m vụ hằng ng�y Đ�� NHẬN ��� bảng g�c tr�i (hud.setNhiemVu: ten, phu, dong) v� khung Nhi��m vụ (windows.js _task ��� anh 03/11 "nhi��m vụ tr�n mobile ch�� hi��n
@@ -2961,7 +2962,7 @@ function nhiemVuHud() {
 // bấm?]���]���], icon (kh�a m�n l�m h�nh), hom: [��� xong h�m nay, t��i ��a], td: [c�, cần] (tiến ���� nhi��m vụ ��ang l�m) | null, trang: "lam" ��ang l�m | "tra" về
 // trả / chọn thư��ng }]
 function nhiemVuDs() {
-  const ngay = [];
+  const ngay = [soNhapHud(hero)];
   // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
   const D = hero.dtc;
   if (D && (D.buoc === 1 || D.buoc === 2)) {
@@ -3019,6 +3020,7 @@ function nhiemVuDs() {
 function bamNhiemVu(k) {
   if (!world) return;
   const [loai, a, X, Y] = k.split(":");
+  if (loai === "sonhap") return navigateSoNhap(hero, world, s=>P.hud.msg(s));
   // V� L�m Minh Chủ: Hắc Bạch Sứ Giả (Bi��n Kinh / Ba L��ng) -> ��i t��i n�i chuy��n; t�n c�y -> ��i t��i c�y gần nhất c�ng loại (��ang �� th�nh c� c�y)
   if (loai === "npc" && a === "mc") {
     const n = world.npcs.find((v) => v.mc === "su");
