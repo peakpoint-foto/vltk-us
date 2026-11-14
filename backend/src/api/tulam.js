@@ -1,6 +1,8 @@
 // Endpoint /api/tu-lam  (tách từ index.js)
 import { json, loi, mo } from "../util.js";
 import DA_TAU from "../da-tau.json";
+import {chayNT,chanNT} from "../nguyentu.js";
+import {activityOwner,activityWrite} from "../activity-schema.js";
 
 export async function tuLam(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -9,13 +11,13 @@ export async function tuLam(c) {
     const body = await request.json().catch(() => ({}));
     const viec = String(body.viec || "mo");
     const slot = Number(body.o) | 0;
-    const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+    const raw = env.DB.raw;
+    const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
     if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+    if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại Trợ Thủ");
     const hero = JSON.parse(row.data);
     const ngay = new Date().toISOString().slice(0, 10);
     const GIA = { dt: 10, st: 5 };
-    const luuHero = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
-      .bind(JSON.stringify(hero), nd.id, slot).run();
     const tl = () => {
       const t = hero.tl && hero.tl.ngay === ngay ? hero.tl : { ngay, dt: 0, st: 0 };
       t.gia = t.gia || { ...GIA };
@@ -31,11 +33,12 @@ export async function tuLam(c) {
       if ((Number(hero.xu) || 0) < gia) return loi(409, `Cần ${gia} Xu để mở khoá (trên người có ${Number(hero.xu) || 0} Xu)`);
       hero.xu = (Number(hero.xu) || 0) - gia;
       t[loai] = 1;
-      await luuHero();
-      await env.DB.prepare(
+      await raw.prepare("CREATE TABLE IF NOT EXISTS tu_lam(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,ngay TEXT NOT NULL,loai TEXT NOT NULL,gia INTEGER NOT NULL,luc TEXT,PRIMARY KEY(user_id,slot,loai,ngay))").run();
+      const history = raw.prepare(
         "INSERT INTO tu_lam (user_id, slot, ngay, loai, gia, luc) VALUES (?,?,?,?,?,datetime('now')) " +
         "ON CONFLICT(user_id, slot, loai, ngay) DO UPDATE SET gia = excluded.gia, luc = datetime('now')")
-        .bind(nd.id, slot, ngay, loai, gia).run();
+        .bind(nd.id, slot, ngay, loai, gia);
+      await chayNT(raw, [...activityWrite(raw, nd.id, slot, hero, row), history, chanNT(raw)]);
       return json({ nv: hero, msg: `Đã mở khoá ${loai === "st" ? "tự săn Boss Sát thủ" : "tự làm Dã Tẩu"} (−${gia} Xu)` });
     }
 
