@@ -156,3 +156,5 @@ Runner ghi log cuối: `E:/ALL JX/NEWEST/.audit-release/final-20261114/group3-fi
 Readiness Cloud: `C:/Users/Admin/.codex/visualizations/2026/11/14/01a1da35-1ada-7662-a92a-269fd68bc230/CLOUD-CONTINUATION-READINESS.md`. Gói cloudguide chi tiết do chat điều phối01a1da35 tổng hợp cùng bàn giao nguồn cuối; đối chiếu các SHA chuyển động trước khi dùng.
 
 Đây là chốt mốc staging QA và tài liệu phục hồi, không phải hoàn tất phases0–6. Không có production deploy, không có chứng nhận public readiness, không có kết quả tải200CCU trong báo cáo này.
+
+Hướng dẫn thao tác Cloud và prompt tiếp tục chi tiết đã lưu thêm tại E:/ALL JX/NEWEST/.audit-release/final-20261114/CLOUD-NEXT-STEPS.md; đã đối chiếu trang Cloud environments chính thức ngày14/11/2026. Chưa tạo hoặc publish môi trường.
