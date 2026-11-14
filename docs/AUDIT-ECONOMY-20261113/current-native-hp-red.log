@@ -1,0 +1,80 @@
+test_constant_and_quadratic_do_not_use_piecewise_defaults (__main__.NativeHpTests.test_constant_and_quadratic_do_not_use_piecewise_defaults) ... ERROR
+test_invalid_parameters_fail_instead_of_substituting_hp (__main__.NativeHpTests.test_invalid_parameters_fail_instead_of_substituting_hp) ... ERROR
+test_modified_formula_or_unknown_key_policy_is_rejected (__main__.NativeHpTests.test_modified_formula_or_unknown_key_policy_is_rejected) ... ERROR
+test_piecewise_boundaries_and_post100_native_parameters (__main__.NativeHpTests.test_piecewise_boundaries_and_post100_native_parameters) ... ERROR
+test_standard_and_task_thresholds_are_distinct_from_animal (__main__.NativeHpTests.test_standard_and_task_thresholds_are_distinct_from_animal) ... ERROR
+
+======================================================================
+ERROR: test_constant_and_quadratic_do_not_use_piecewise_defaults (__main__.NativeHpTests.test_constant_and_quadratic_do_not_use_piecewise_defaults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 46, in test_constant_and_quadratic_do_not_use_piecewise_defaults
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 12, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_hp.py'
+
+======================================================================
+ERROR: test_invalid_parameters_fail_instead_of_substituting_hp (__main__.NativeHpTests.test_invalid_parameters_fail_instead_of_substituting_hp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 60, in test_invalid_parameters_fail_instead_of_substituting_hp
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 12, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_hp.py'
+
+======================================================================
+ERROR: test_modified_formula_or_unknown_key_policy_is_rejected (__main__.NativeHpTests.test_modified_formula_or_unknown_key_policy_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 54, in test_modified_formula_or_unknown_key_policy_is_rejected
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 12, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_hp.py'
+
+======================================================================
+ERROR: test_piecewise_boundaries_and_post100_native_parameters (__main__.NativeHpTests.test_piecewise_boundaries_and_post100_native_parameters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 34, in test_piecewise_boundaries_and_post100_native_parameters
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 12, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_hp.py'
+
+======================================================================
+ERROR: test_standard_and_task_thresholds_are_distinct_from_animal (__main__.NativeHpTests.test_standard_and_task_thresholds_are_distinct_from_animal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 41, in test_standard_and_task_thresholds_are_distinct_from_animal
+    module = load()
+             ^^^^^^
+  File "E:\ALL JX\NEWEST\.codex-worktrees\online-economy-replay\backend\test\native-pve-hp.py", line 12, in load
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\ALL JX\\NEWEST\\.codex-worktrees\\online-economy-replay\\tools\\audit\\native_pve_hp.py'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (errors=5)
