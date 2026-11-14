@@ -36,13 +36,13 @@ try{
     for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();
   }finally{schema.close();}
   let cookie='';
-  const call=async(path,body)=>{
+  const call=async(path,body,method='POST')=>{
     if(cookie&&!body.npcToken&&['/api/npc-kim-hoang','/api/sat-thu'].includes(path)){
       const menu=await call(path,{viec:path==='/api/sat-thu'?'mo':'ds',npcToken:'read-only'});
       assert.equal(menu.status,200,JSON.stringify(menu));
       body={...body,cid:menu.j.npcOp.cid,npcToken:menu.j.npcOp.token};
     }
-    const r=await mf.dispatchFetch('https://npc-assets-audit.test'+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({o:0,...body})});return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};
+    const r=await mf.dispatchFetch('https://npc-assets-audit.test'+path,{method,headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({o:0,...body})});return {status:r.status,cookie:r.headers.get('set-cookie'),j:await r.json()};
   };
   const actions=[
     ['/api/npc-su-kien',{npc:'thang11',viec:'mua',id:'hlc',n:1}],
@@ -102,5 +102,16 @@ try{
   hero=base();hero.lvl=25;hero.satThu={nv:1,cap:20,luc:777,xong:1,lucXong:778};await write(hero);
   const satMenu=await call('/api/sat-thu',{viec:'mo',npcToken:'read-only'}),claim={viec:'nhan',cid:satMenu.j.npcOp.cid,npcToken:satMenu.j.npcOp.token};
   assert.equal((await call('/api/sat-thu',claim)).status,200);const claimed=await read();const satReplay=await call('/api/sat-thu',claim);assert.equal(satReplay.status,200);assert.equal(satReplay.j.npcAck.replayed,true);assert.deepEqual(await read(),claimed);passedCase('HTTP completion replay returns committed acknowledgement without accepting a new task');
+  const protectedFields={tinSu:[0,6000],vinhDu:[0,100000],tayLuyen:[{tong:2,kv:3},{tong:999999,kv:100}],cotCo:[{ngay:ymdVN(),diem:100,tich:1,chao:1,ha:0,n50:1,n100:1},{ngay:ymdVN(),diem:10000,tich:999,chao:0,ha:0,n50:0,n100:0}]};
+  for(const[field,[owned,forged]] of Object.entries(protectedFields)){
+    hero={...base(),[field]:owned};await write(hero);const payload={...hero,[field]:forged};
+    assert.equal((await call('/api/nv/0',{hero:payload},'PUT')).status,200);assert.deepEqual((await read())[field],owned);
+    delete payload[field];assert.equal((await call('/api/nv/0',{hero:payload},'PUT')).status,200);assert.deepEqual((await read())[field],owned);
+    hero=base();delete hero[field];await write(hero);assert.equal((await call('/api/nv/0',{hero:{...hero,[field]:forged}},'PUT')).status,200);assert.equal((await read())[field],undefined);
+    passedCase('authenticated PUT cannot change, erase or introduce unearned '+field);
+  }
+  for(const[field,path,action]of [['tinSu','/api/npc-cong-trang',{npc:'tin-su',viec:'mua',id:'nhatthach',n:1}],['vinhDu','/api/npc-vang',{npc:'vo-danh',viec:'mua',id:'kt'}],['cotCo','/api/npc-cong-trang',{npc:'cot-co',viec:'nhan-moc',moc:50}]]){
+    hero={...base(),[field]:protectedFields[field][0]};await write(hero);assert.equal((await call('/api/nv/0',{hero:{...hero,[field]:protectedFields[field][1]}},'PUT')).status,200);const beforePurchase=await read();assert.equal((await call(path,action)).status,409);assert.deepEqual(await read(),beforePurchase);passedCase('forged HTTP '+field+' cannot mint items, EXP or coins through NPC');
+  }
   console.log(`${passed} NPC workerd/D1 checks passed`);
 }finally{await mf.dispose();const absolute=resolve(temp);if(dirname(absolute)!==resolve(tmpdir())||!basename(absolute).startsWith('vltk-npc-replay-'))throw Error('Unsafe NPC fixture cleanup');await rm(absolute,{recursive:true,force:true});}

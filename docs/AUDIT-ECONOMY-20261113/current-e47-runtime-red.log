@@ -1,0 +1,14 @@
+PASS all seven asset routes require authenticated session
+node:internal/process/task_queues:104
+    runMicrotasks();
+    ^
+
+Error: internal error; reference = cfsji38v9rhajml332dcsfbo
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///E:/ALL%20JX/NEWEST/.codex-worktrees/online-economy-replay/backend/test/npc-assets-runtime.mjs:59:3 {
+  remote: true,
+  durableObjectReset: true,
+  [cause]: undefined
+}
+
+Node.js v25.9.0

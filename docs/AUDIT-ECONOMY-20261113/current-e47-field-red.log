@@ -1,0 +1,115 @@
+FAIL PUT cannot change server tinSu: Expected values to be strictly deep-equal:
+
+6000 !== 0
+
+FAIL PUT cannot erase server tinSu: Expected values to be strictly deep-equal:
+
+undefined !== 0
+
+FAIL PUT cannot introduce unearned tinSu: Expected values to be strictly equal:
++ actual - expected
+
++ 6000
+- undefined
+
+FAIL PUT cannot change server vinhDu: Expected values to be strictly deep-equal:
+
+100000 !== 0
+
+FAIL PUT cannot erase server vinhDu: Expected values to be strictly deep-equal:
+
+undefined !== 0
+
+FAIL PUT cannot introduce unearned vinhDu: Expected values to be strictly equal:
++ actual - expected
+
++ 100000
+- undefined
+
+FAIL PUT cannot change server tayLuyen: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   kv: 100,
++   tong: 999999
+-   kv: 3,
+-   tong: 2
+  }
+
+FAIL PUT cannot erase server tayLuyen: Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- {
+-   kv: 3,
+-   tong: 2
+- }
+
+FAIL PUT cannot introduce unearned tayLuyen: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   kv: 100,
++   tong: 999999
++ }
+- undefined
+
+FAIL PUT cannot change server cotCo: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   chao: 0,
++   diem: 10000,
+-   chao: 1,
+-   diem: 100,
+    ha: 0,
++   n100: 0,
++   n50: 0,
+-   n100: 1,
+-   n50: 1,
+    ngay: 20261114,
++   tich: 999
+-   tich: 1
+  }
+
+FAIL PUT cannot erase server cotCo: Expected values to be strictly deep-equal:
++ actual - expected
+
++ undefined
+- {
+-   chao: 1,
+-   diem: 100,
+-   ha: 0,
+-   n100: 1,
+-   n50: 1,
+-   ngay: 20261114,
+-   tich: 1
+- }
+
+FAIL PUT cannot introduce unearned cotCo: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   chao: 0,
++   diem: 10000,
++   ha: 0,
++   n100: 0,
++   n50: 0,
++   ngay: 20261114,
++   tich: 999
++ }
+- undefined
+
+FAIL forged tinSu cannot mint items, EXP or coins: {"ok":true,"msg":"Đổi thành công 1 Càn Khôn Nhất Thạch!","tinSu":0,"nv":{"bag":[{"k":"ms:9104","u":1000000,"n":1,"x":0,"y":0}],"tinSu":0},"nhan":{"k":"ms:9104","ten":"Càn Khôn Nhất Thạch","n":1}}
+
+200 !== 409
+
+FAIL forged vinhDu cannot mint items, EXP or coins: {"ok":true,"msg":"Mua thành công 50 Vô Danh Ký Thạch","gold":1000,"vinhDu":98500,"nv":{"bag":[{"k":"ms:9102","u":1000000,"n":50,"x":0,"y":0}],"gold":1000,"vinhDu":98500},"nhan":{"k":"ms:9102","ten":"Vô Danh Ký Thạch","n":50}}
+
+200 !== 409
+
+FAIL forged cotCo cannot mint items, EXP or coins: {"ok":true,"msg":"Nhận thưởng Năng Động thành công! Bạn nhận được 300.000 EXP và 2 Tiền Đồng.","tich":999,"diem":10000,"chao":0,"ha":0,"n50":1,"n100":0,"gio":10,"nv":{"bag":[],"xu":102,"exp":8000,"lvl":32,"cotCo":{"ngay":20261114,"diem":10000,"tich":999,"chao":0,"ha":0,"n50":1,"n100":0}}}
+
+200 !== 409
+
+0 NPC ownership checks passed; 15 failed
