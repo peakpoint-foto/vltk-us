@@ -1,0 +1,2 @@
+PASS actual queue/sendTravel reconciles insufficient VA fee and active VD entry denials without stuck pending or writes
+PASS actual Main entry adapter awaits accepted HP/combat flush before info, durable prepare and send

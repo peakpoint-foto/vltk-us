@@ -1,0 +1,10 @@
+PASS workerd fresh-schema TK menu without schema healing
+PASS workerd TK match insert returns real D1 identity
+PASS workerd server transfer fixes the landing point before the first pulse
+PASS workerd authorized TK entry persists and accepts pulse
+PASS workerd TK WebSocket joins the server-authorized room
+PASS workerd victim wire: two rejected claims emit nothing, accepted hit carries server damage 2
+PASS workerd exact registered hit replay has no second HP or cursor effect
+PASS workerd D1 corpse cannot attack or control bot/player positions despite alive room state
+PASS workerd old World frame and legacy src cannot cross server revive; current frame resumes combat
+PASS workerd declared TK ranking and reward tables support a complete match

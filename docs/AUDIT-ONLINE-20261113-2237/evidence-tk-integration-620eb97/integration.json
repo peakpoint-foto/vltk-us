@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-14T16:44:13.704Z",
+  "base": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+  "isolatedIndex": "E:\\ALL JX\\NEWEST\\.audit-release\\tk-integration-audit-620eb97\\isolated-55510648-b3e0-4792-a081-3ce8d89ef4a1.index",
+  "mode": "apply declared dependency patches in an isolated index; no branch/worktree mutation",
+  "order": [
+    "017c08e0ff8a60d940a1eb9f9f7bea0bc7cb371a",
+    "af509a955edb61b6a4a5c78b49e86fdf2f7a56cd",
+    "b5d1c4c57be892caf8572ede3cf486905e0c3a18",
+    "f8fbb07b43cebf4749ed96bbcc3a3bc645ac3f86",
+    "694a76cabfdbb01444d2363b75882744408b29c5",
+    "21d56ba861c3f5465489440e886717343a1217ac",
+    "88cbd0c4193756837b1acc7068e34230ed254ea0",
+    "54b50a4eabf8374dc488ade5752a8aa6e968ccc4",
+    "2b4f07c7605a66a79bad0014a807eb1ca7eac04f"
+  ],
+  "steps": [
+    {
+      "sha": "017c08e0ff8a60d940a1eb9f9f7bea0bc7cb371a",
+      "status": 0,
+      "conflicts": [],
+      "output": "Falling back to direct application...\n"
+    },
+    {
+      "sha": "af509a955edb61b6a4a5c78b49e86fdf2f7a56cd",
+      "status": 0,
+      "conflicts": [],
+      "output": "Falling back to direct application...\nApplied patch to 'backend/src/api/travel.js' cleanly.\nApplied patch to 'backend/src/api/viemde.js' cleanly.\nApplied patch to 'backend/src/api/vuotai.js' cleanly.\nApplied patch to 'backend/test/activity-entry.mjs' cleanly.\nApplied patch to 'backend/test/activity-travel-runtime.mjs' cleanly.\nApplied patch to 'docs/AUDIT-ONLINE-20261113-2237/TIEN-DO-QUYEN-CHUYEN-BAI.md' cleanly.\nFalling back to direct application...\n"
+    },
+    {
+      "sha": "b5d1c4c57be892caf8572ede3cf486905e0c3a18",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/src/activity-entry.js' cleanly.\nFalling back to direct application...\nApplied patch to 'backend/test/activity-game-browser.py' cleanly.\nApplied patch to 'docs/AUDIT-ONLINE-20261113-2237/TIEN-DO-QUYEN-CHUYEN-BAI.md' cleanly.\nApplied patch to 'docs/AUDIT-ONLINE-20261113-2237/VAO-AI-INTENT-DANG-LAM.md' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'src/game/main.js' cleanly.\nApplied patch to 'src/game/travel-queue.js' cleanly.\nApplied patch to 'src/game/viemde.js' cleanly.\n"
+    },
+    {
+      "sha": "f8fbb07b43cebf4749ed96bbcc3a3bc645ac3f86",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/src/activity-entry.js' cleanly.\nApplied patch to 'backend/test/activity-entry.mjs' cleanly.\nApplied patch to 'backend/test/activity-fixture-intents.mjs' cleanly.\nApplied patch to 'backend/test/activity-stale-pulse.mjs' cleanly.\nApplied patch to 'backend/test/activity-travel-runtime.mjs' cleanly.\nApplied patch to 'backend/test/activity-travel.mjs' cleanly.\nApplied patch to 'backend/test/server-transfer.mjs' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/viemde.mjs' cleanly.\nApplied patch to 'backend/test/vuotai.mjs' cleanly.\n"
+    },
+    {
+      "sha": "694a76cabfdbb01444d2363b75882744408b29c5",
+      "status": 0,
+      "conflicts": [],
+      "output": "Falling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/src/api/nhip.js' cleanly.\nApplied patch to 'backend/src/api/revive.js' cleanly.\nApplied patch to 'backend/src/api/travel.js' cleanly.\nFalling back to direct application...\nApplied patch to 'backend/src/movement-anchor.js' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/activity-travel-runtime.mjs' cleanly.\nApplied patch to 'backend/test/travel-game-server.mjs' cleanly.\nApplied patch to 'src/game/main.js' cleanly.\nApplied patch to 'src/game/travel-queue.js' cleanly.\n"
+    },
+    {
+      "sha": "21d56ba861c3f5465489440e886717343a1217ac",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/src/phong/tongkim.js' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/tongkim-runtime.mjs' cleanly.\nFalling back to direct application...\nFalling back to direct application...\n"
+    },
+    {
+      "sha": "88cbd0c4193756837b1acc7068e34230ed254ea0",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/src/api/nhip.js' cleanly.\nApplied patch to 'backend/src/api/revive.js' cleanly.\nApplied patch to 'backend/src/revive-state.js' cleanly.\nFalling back to direct application...\nApplied patch to 'backend/test/revive-runtime.mjs' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/travel-game-server.mjs' cleanly.\nFalling back to direct application...\nApplied patch to 'src/game/main.js' cleanly.\nApplied patch to 'src/game/tongkim.js' cleanly.\n"
+    },
+    {
+      "sha": "54b50a4eabf8374dc488ade5752a8aa6e968ccc4",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/src/phong/index.js' cleanly.\nApplied patch to 'backend/src/phong/tongkim.js' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/tk-revive-browser.py' cleanly.\nApplied patch to 'backend/test/tongkim-hit-admission.mjs' cleanly.\nApplied patch to 'backend/test/tongkim-runtime.mjs' cleanly.\nApplied patch to 'backend/test/tongkim.mjs' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'src/game/tkbot.js' cleanly.\nApplied patch to 'src/game/tongkim.js' cleanly.\n"
+    },
+    {
+      "sha": "2b4f07c7605a66a79bad0014a807eb1ca7eac04f",
+      "status": 0,
+      "conflicts": [],
+      "output": "Applied patch to 'backend/schema.sql' cleanly.\nApplied patch to 'backend/src/api/nhip.js' cleanly.\nApplied patch to 'backend/src/api/tongkim.js' cleanly.\nApplied patch to 'backend/src/character-state-view.js' cleanly.\nFalling back to direct application...\nApplied patch to 'backend/src/phong/index.js' cleanly.\nApplied patch to 'backend/src/phong/tongkim.js' cleanly.\nApplied patch to 'backend/src/revive-state.js' cleanly.\nApplied patch to 'backend/src/tongkim-actor.js' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/revive-runtime.mjs' cleanly.\nApplied patch to 'backend/test/tk-actor-client.mjs' cleanly.\nApplied patch to 'backend/test/tk-actor.mjs' cleanly.\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nFalling back to direct application...\nApplied patch to 'backend/test/tongkim-hit-admission.mjs' cleanly.\nApplied patch to 'backend/test/tongkim-runtime.mjs' cleanly.\nApplied patch to 'backend/test/tongkim.mjs' cleanly.\nApplied patch to 'backend/test/travel-game-server.mjs' cleanly.\nApplied patch to 'src/game/canonical-health.js' cleanly.\nApplied patch to 'src/game/main.js' cleanly.\nFalling back to direct application...\nApplied patch to 'src/game/tkbot.js' cleanly.\nApplied patch to 'src/game/tongkim.js' cleanly.\n"
+    }
+  ],
+  "mergedTree": "d2f4c4069a975ddd8e9f791b0f4909a50fcb7f2b",
+  "activeIndexUnchanged": true
+}

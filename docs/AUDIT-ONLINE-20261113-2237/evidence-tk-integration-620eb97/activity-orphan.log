@@ -1,0 +1,8 @@
+PASS va orphan transfer preserves HP buffs resources and history and replays once
+PASS vd orphan transfer preserves HP buffs resources and history and replays once
+PASS malformed or active run records are never discarded by orphan recovery
+PASS failed recovery write rolls back movement epoch and receipt
+PASS new active run rejects stale recovery token even with a fresh origin intent
+PASS startup cannot silently move invalid VA anchors to a public town
+PASS concurrent new entry wins CAS without being erased by orphan recovery retry
+PASS orphan VA and VD cannot bypass recovery with a raw public-zone pulse

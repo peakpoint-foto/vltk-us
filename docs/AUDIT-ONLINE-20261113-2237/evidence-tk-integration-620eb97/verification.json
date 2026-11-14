@@ -1,0 +1,145 @@
+{
+  "base": "620eb97a4b53c7d531db9f73e5ea92085bb3a0f5",
+  "mergedTree": "d2f4c4069a975ddd8e9f791b0f4909a50fcb7f2b",
+  "workerSha256": "aef54413e10bca31d0130a8c4507574b5c79317729be76f5c8bd3e48f08f2678",
+  "focused": [
+    {
+      "test": "activity-entry",
+      "command": "node --import ./backend/test/register.mjs backend/test/activity-entry.mjs",
+      "exitCode": 0,
+      "elapsedMs": 256,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/activity-entry.log"
+    },
+    {
+      "test": "activity-entry-client",
+      "command": "node --import ./backend/test/register.mjs backend/test/activity-entry-client.mjs",
+      "exitCode": 0,
+      "elapsedMs": 183,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/activity-entry-client.log"
+    },
+    {
+      "test": "activity-orphan",
+      "command": "node --import ./backend/test/register.mjs backend/test/activity-orphan.mjs",
+      "exitCode": 0,
+      "elapsedMs": 294,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/activity-orphan.log"
+    },
+    {
+      "test": "tk-pvp-durable",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-pvp-durable.mjs",
+      "exitCode": 0,
+      "elapsedMs": 456,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-pvp-durable.log"
+    },
+    {
+      "test": "tk-pvp-client",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-pvp-client.mjs",
+      "exitCode": 0,
+      "elapsedMs": 115,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-pvp-client.log"
+    },
+    {
+      "test": "tk-score-schema",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-score-schema.mjs",
+      "exitCode": 0,
+      "elapsedMs": 75,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-score-schema.log"
+    },
+    {
+      "test": "tk-actor",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-actor.mjs",
+      "exitCode": 0,
+      "elapsedMs": 130,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-actor.log"
+    },
+    {
+      "test": "tk-actor-client",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-actor-client.mjs",
+      "exitCode": 0,
+      "elapsedMs": 103,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-actor-client.log"
+    },
+    {
+      "test": "tongkim-hit-admission",
+      "command": "node --import ./backend/test/register.mjs backend/test/tongkim-hit-admission.mjs",
+      "exitCode": 0,
+      "elapsedMs": 179,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tongkim-hit-admission.log"
+    },
+    {
+      "test": "tongkim",
+      "command": "node --import ./backend/test/register.mjs backend/test/tongkim.mjs",
+      "exitCode": 0,
+      "elapsedMs": 345,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tongkim.log"
+    },
+    {
+      "test": "tk-revive",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-revive.mjs",
+      "exitCode": 0,
+      "elapsedMs": 288,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-revive.log"
+    },
+    {
+      "test": "tk-revive-client",
+      "command": "node --import ./backend/test/register.mjs backend/test/tk-revive-client.mjs",
+      "exitCode": 0,
+      "elapsedMs": 98,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tk-revive-client.log"
+    },
+    {
+      "test": "revive-client",
+      "command": "node --import ./backend/test/register.mjs backend/test/revive-client.mjs",
+      "exitCode": 0,
+      "elapsedMs": 81,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/revive-client.log"
+    },
+    {
+      "test": "socket-combat-snapshot",
+      "command": "node --import ./backend/test/register.mjs backend/test/socket-combat-snapshot.mjs",
+      "exitCode": 0,
+      "elapsedMs": 169,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/socket-combat-snapshot.log"
+    },
+    {
+      "test": "ws-security",
+      "command": "node --import ./backend/test/register.mjs backend/test/ws-security.mjs",
+      "exitCode": 0,
+      "elapsedMs": 194,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/ws-security.log"
+    }
+  ],
+  "native": [
+    {
+      "test": "activity-travel-runtime",
+      "exitCode": 0,
+      "elapsedMs": 10844,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/activity-travel-runtime.log"
+    },
+    {
+      "test": "tongkim-runtime",
+      "exitCode": 0,
+      "elapsedMs": 7769,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tongkim-runtime.log"
+    },
+    {
+      "test": "revive-runtime",
+      "exitCode": 0,
+      "elapsedMs": 13182,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/revive-runtime.log"
+    },
+    {
+      "test": "staging-access-runtime",
+      "exitCode": 0,
+      "elapsedMs": 9713,
+      "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/staging-access-runtime.log"
+    }
+  ],
+  "notRun": {
+    "activity-orphan-runtime": "No file by this name; orphan restart is covered in activity-travel-runtime, see its PASS lines"
+  },
+  "productionChanged": false,
+  "activeIndexUnchanged": true,
+  "remoteDeploy": false,
+  "browserOnMergedTree": false
+}

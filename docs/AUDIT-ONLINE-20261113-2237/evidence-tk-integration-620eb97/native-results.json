@@ -1,0 +1,24 @@
+[
+  {
+    "test": "activity-travel-runtime",
+    "exitCode": 0,
+    "elapsedMs": 10844,
+    "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/activity-travel-runtime.log"
+  },
+  {
+    "test": "activity-orphan-runtime",
+    "status": "MISSING"
+  },
+  {
+    "test": "tongkim-runtime",
+    "exitCode": 0,
+    "elapsedMs": 7769,
+    "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/tongkim-runtime.log"
+  },
+  {
+    "test": "revive-runtime",
+    "exitCode": 0,
+    "elapsedMs": 13182,
+    "log": "E:/ALL JX/NEWEST/.audit-release/tk-integration-audit-620eb97/revive-runtime.log"
+  }
+]

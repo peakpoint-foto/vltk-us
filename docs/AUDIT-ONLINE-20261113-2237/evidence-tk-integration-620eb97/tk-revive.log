@@ -1,0 +1,9 @@
+PASS both factions revive at server camp with full TK health in one replayable effect
+PASS server clock refuses early future missing and invalid death times with no write
+PASS destination override, unsigned, absent faction and stale identity cannot grant revive
+PASS failed CAS transaction leaves corpse buff location epoch and receipt untouched
+PASS faction change between read and commit cannot grant the old camp
+PASS new death survives old receipt replay and old death cannot revive it
+PASS late pre-revive pulse cannot undo same-zone revive or mutate rewards presence and resources
+PASS already-started old pulse loses CAS to revive then retries into the life fence
+All 8 TK revive groups passed

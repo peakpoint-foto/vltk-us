@@ -1,0 +1,11 @@
+PASS native nested positive HP report cannot revive or clear state
+PASS native revive receipt and one-time health effect survive real Worker restart
+PASS native old death receipt cannot heal new death and concurrent duplicate has one effect
+Game API failed travel D1_ERROR: native revive rollback: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS native failed write rolls back corpse health epoch buffs and receipt
+PASS native three ferry deaths remove trip and revive at paired shore without fare
+PASS native PH requires own active daily enrollment for same-zone revive
+PASS native TK both factions: server wait, concurrent one-time full revive, stale pulse fence and persisted replay after real restart
+PASS native committed lethal PvP health death ranking and cursor survive real restart; exact replay is readonly
+PASS native replacement CID and other authenticated account cannot replay previous owner revive
+BUNDLE aef54413e10bca31d0130a8c4507574b5c79317729be76f5c8bd3e48f08f2678

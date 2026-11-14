@@ -1,0 +1,6 @@
+PASS six concurrent reservations yield exactly three slots
+PASS database failure is fail closed
+PASS lease renewal cannot resurrect an expired or removed slot
+PASS renewal keeps a live slot counted while close frees capacity
+PASS active socket rejects revoked, expired, locked and deleted identities
+PASS closing during character load cannot restore presence or autojoin

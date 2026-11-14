@@ -136,3 +136,7 @@ Raw TK run/entry/exit/traps và đường vòng rời bãi chưa đóng đủ; t
 Tải mục tiêu100người ×60vòng1Hz chưa đạt: mốc cuối trước checkpoint này **failed11vòng/65.63s**; không hạ mục tiêu, không suy diễn từ focused tests. Assets/edge/cache, soak đúng candidate cuối, restore drill và các gate phát hành khác vẫn mở. Không tự đánh dấu goal complete.
 
 Bước tiếp theo sau bàn giao: final nhận explicit patch/migration, kiểm candidate/edge theo quyền sở hữu; nhóm2 tiếp tục mô hình nguồn sát thương thống nhất và signed TK lifecycle trong phiên có đủ ngân sách. Không bắt đầu thêm trong đợt chốt này.
+
+## 8. Bổ sung kiểm ghép sau bàn giao
+
+Đã kiểm đúng9patch trên bản sao commit final620eb97, không sửa worktree/index/branch final: tree `d2f4c4069a975ddd8e9f791b0f4909a50fcb7f2b`, Worker `aef54413e10bca31d0130a8c4507574b5c79317729be76f5c8bd3e48f08f2678`. 15focused +4native/QA exit0; gate QA và `/ws` của final còn hiệu lực. Chi tiết/ảnh bảng đo/log tại [KIEM-GHEP-GROUP2-TREN-FINAL-620EB97.md](KIEM-GHEP-GROUP2-TREN-FINAL-620EB97.md). Đây là composite export local chưa nhập nhánh final, chưa kiểm actualMain browser/edge/tải100; không thay thế ảnh gameplay nguồn hoặc quyền staging của final.

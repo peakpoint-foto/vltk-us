@@ -1,0 +1,23 @@
+PASS accepted PvP hit commits real character HP and cursor before publishing canonical health
+PASS learned and revoked skills use fresh D1 permission instead of cached socket rights
+PASS exact replay and concurrent duplicates have one health effect, one lethal score and one death identity
+PASS failed ranking write rolls back both rows score death cursor and all publication
+PASS actual signed target revive wins a paused hit CAS and old hit cannot damage the new life
+PASS source dying before the batch cannot retain attack authority
+PASS faction changing outside the character version is still guarded by the same batch
+PASS malformed cursor or server state cannot reset a highwater or drop committed health JSON
+PASS active match closing during the hit transaction cannot grant damage or kill credit
+PASS old sequence and same-sequence altered payload cannot become another hit
+PASS retired registration cannot replay after bounded cursor pruning
+PASS missing unregistered malformed attack or target fence denies with no mutation
+PASS stale pulse health cannot undo a committed hit; matching stamp retains legacy report rules
+PASS already-started old heartbeat loses CAS to hit then replays with stale health stamp
+PASS score save deltas do not overwrite or double-count a concurrently committed lethal hit
+PASS score commit then lost ACK reconciles its durable receipt without adding the delta twice
+PASS match close cannot overwrite a lethal hit committed before its JavaScript acknowledgement
+PASS closing drains newer RAM deltas after reconciling an older lost score acknowledgement
+PASS old finisher paused before score commit cannot close a replacement match
+PASS old finisher paused after score commit cannot close a replacement match
+PASS HTTP close retries a score race and cannot overwrite a committed lethal credit
+PASS nonadmin close aliases cannot overwrite server points
+All 22 durable TK PvP groups passed

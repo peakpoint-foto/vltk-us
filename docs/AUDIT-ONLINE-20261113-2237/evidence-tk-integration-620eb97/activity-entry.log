@@ -1,0 +1,9 @@
+PASS va exact entry retry after exit does not open another run
+PASS va shared entry route keeps health and rolls back fee/receipt on failure
+PASS va forced duplicate CAS retries to one run and one receipt
+PASS vd exact entry retry after exit does not open another run
+PASS vd shared entry route keeps health and rolls back fee/receipt on failure
+PASS vd forced duplicate CAS retries to one run and one receipt
+PASS signed entry rejects missing stream, invalid cap, and stale origin without effects
+PASS signed eligibility denials return original canonical row for queue reconciliation
+PASS both direct entry aliases reject unsigned requests without changing the character

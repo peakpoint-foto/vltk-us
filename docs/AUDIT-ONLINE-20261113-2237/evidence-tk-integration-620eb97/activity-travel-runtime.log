@@ -1,0 +1,9 @@
+PASS native authenticated unsigned entry aliases reject without fee position or version effects
+PASS native VA healthy exit cross-alias duplicate and Worker restart preserve one run settlement without heal
+Game API failed travel D1_ERROR: native activity history rollback: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+PASS native VA death rollback/retry and old A receipt cannot close or heal run B
+PASS native VD missing room retains entry, actual authenticated WS admission enables owner-bound zero-progress exit
+PASS native VD new run cannot inherit old room result and corpse recovery needs no unavailable room reward
+PASS native VA and VD orphan corpse recovery preserves rights and exact receipt across real Worker restart
+PASS native replacement CID and another authenticated account cannot settle or revive previous owner activity
+BUNDLE aef54413e10bca31d0130a8c4507574b5c79317729be76f5c8bd3e48f08f2678

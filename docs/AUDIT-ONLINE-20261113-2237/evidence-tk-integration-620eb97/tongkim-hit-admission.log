@@ -1,0 +1,14 @@
+PASS rejected unlearned skill sends no damage or status effect
+PASS rejected exaggerated damage sends no damage or status effect
+PASS rejected missing target socket sends no damage or status effect
+PASS rejected dead target D1 sends no damage or status effect
+PASS rejected missing attacker D1 sends no damage or status effect
+PASS rejected dead attacker D1 sends no damage or status effect
+PASS rejected same faction D1 sends no damage or status effect
+PASS rejected changed character identity sends no damage or status effect
+PASS rejected exhausted damage budget sends no damage or status effect
+PASS rejected ended match sends no damage or status effect
+PASS accepted packet forwards committed canonical damage, not the client claim or a second guard input
+PASS fresh D1 stats replace missing or forged socket damage and absorption caches
+PASS lethal hit scores once; replay is readonly and a fresh corpse hit does not relay
+All 13 TK admission groups passed

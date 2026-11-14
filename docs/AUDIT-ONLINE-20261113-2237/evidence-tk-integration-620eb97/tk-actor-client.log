@@ -1,0 +1,8 @@
+PASS actual TongKim player packets carry canonical skill and World frame, never bot source
+PASS actual tkTrung -> tkHit -> danhBot -> guiTin preserves local projectile skill
+PASS actual direct player skill path keeps its ID instead of silently declaring a basic hit
+PASS replayed bot and peer projectiles cannot be reattributed as local player damage
+PASS World replacement drops old queued hits and rejects old callbacks without relabelling new epoch
+PASS gateway retains its separate preexisting source-field and projectile attribution protocol
+(node:41676) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)

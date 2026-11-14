@@ -1,0 +1,4 @@
+PASS authenticated outsider denied across gameplay HTTP including E09; no character/assets mutation
+PASS outsider and spoofed identity cannot admit WebSocket
+PASS ongoing socket session check honors changed/closed staging allowlist
+PASS QA authentic login/new character/HTTP pulse/WS/Sơ nhập read work with isolation enabled
