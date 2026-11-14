@@ -1,0 +1,33 @@
+PASS normal refinement consumes one crystal and exact native coin cost
+PASS refinement cannot overwrite replacement CID at matching version
+PASS refinement cannot overwrite replacement CID through retry
+PASS invalid numeric input preserves assets {"o":0.5}
+PASS invalid numeric input preserves assets {"o":4294967296}
+PASS invalid numeric input preserves assets {"u":1000000.5}
+PASS invalid numeric input preserves assets {"u":4295967296}
+PASS invalid numeric input preserves assets {"ht":10.5}
+PASS invalid numeric input preserves assets {"ht":4294967306}
+PASS invalid numeric input preserves assets {"khoa":[1.5]}
+PASS invalid numeric input preserves assets {"khoa":[4294967297]}
+PASS changed selected item at the same UID is preserved after CAS retry
+PASS unrelated coin update during retry preserves the concurrent update
+PASS changed refine pricing or fortune state cannot be silently used by a retry
+PASS safe UID above32bits selects the exact owned item
+PASS automatic crystal selection cannot consume a higher level after CAS conflict
+PASS save failure preserves item rolls, crystals, coins and counters
+FAIL lost refinement ACK cannot consume crystals or coins a second time: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- true
+
+FAIL one issued menu cannot authorize different lock or crystal choices after commit: Expected values to be strictly equal:
+
+200 !== 409
+
+FAIL forged CID or token cannot change item attributes or materials: Expected values to be strictly equal:
+
+200 !== 409
+
+PASS failed save keeps the same issued operation retryable
+18 refinement conservation checks passed; 3 failed

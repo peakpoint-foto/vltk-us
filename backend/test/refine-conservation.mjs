@@ -6,6 +6,7 @@ import {npcTayLuyen,capDo} from '../src/api/npctayluyen.js';
 import {dat} from '../src/luoi.js';
 import GOC from '../src/do-goc-base.json';
 import V from '../src/do-vang.json';
+import {issueNpcOperation} from '../src/npc-operation.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'refine-fixture','fixture','fixture')");
 const itemKey=Object.keys(GOC.items).find(key=>key.startsWith('meleeweapon:')&&capDo(key)===1);
@@ -18,7 +19,16 @@ function initial(){
   for(const item of items)assert.ok(dat(hero.bag,item));
   return seed(hero);
 }
-const call=body=>chayCoThu({env:{DB},nd:{id:1,ten:'refine-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,viec:'tay',u:1000000,ht:10,...body})})},npcTayLuyen);
+const env={DB,SESSION_KEY:'isolated-refine-operation-fixture'};
+const packet=async body=>{
+  const row=DB.raw.prepare('SELECT id,ver FROM characters WHERE user_id=1 AND slot=0').get();
+  const operation=await issueNpcOperation(row,'tay-luyen',env.SESSION_KEY,read());
+  return {o:0,viec:'tay',u:1000000,ht:10,...body,cid:operation.cid,npcToken:operation.token};
+};
+const call=async body=>{
+  const outgoing=body.npcToken?{o:0,viec:'tay',u:1000000,ht:10,...body}:await packet(body);
+  return chayCoThu({env,nd:{id:1,ten:'refine-fixture'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify(outgoing)})},npcTayLuyen);
+};
 let passed=0,failed=0;
 async function test(name,fn){try{initial();await fn();passed++;console.log('PASS '+name);}catch(error){failed++;console.log('FAIL '+name+': '+error.message);}}
 await test('normal refinement consumes one crystal and exact native coin cost',async()=>{
@@ -60,5 +70,21 @@ await test('save failure preserves item rolls, crystals, coins and counters',asy
   const before=read(),prepare=DB.prepare,batch=DB.batch;
   DB.batch=async()=>{throw Error('fixture save failed');};DB.prepare=query=>{const st=prepare(query);if(!query.startsWith('UPDATE characters SET data'))return st;return {...st,bind:(...args)=>({...st.bind(...args),run:async()=>{throw Error('fixture save failed');}})};};
   try{await assert.rejects(call({}),/fixture save failed/);assert.deepEqual(read(),before);}finally{DB.prepare=prepare;DB.batch=batch;}
+});
+await test('lost refinement ACK cannot consume crystals or coins a second time',async()=>{
+  const selected=await packet({khoa:[]}),first=await call(selected);assert.equal(first.status,200);const committed=read();
+  const replay=await call(selected);assert.equal(replay.status,200);const reply=await replay.json();assert.equal(reply.npcAck?.replayed,true);assert.deepEqual(read(),committed);assert.deepEqual(reply.nv,committed);
+});
+await test('one issued menu cannot authorize different lock or crystal choices after commit',async()=>{
+  const selected=await packet({khoa:[]});assert.equal((await call(selected)).status,200);const committed=read();assert.equal((await call({...selected,khoa:[1]})).status,409);assert.deepEqual(read(),committed);
+});
+await test('forged CID or token cannot change item attributes or materials',async()=>{
+  const selected=await packet({khoa:[]}),before=read();for(const forged of [{...selected,cid:selected.cid+1},{...selected,npcToken:selected.npcToken+'x'}]){assert.equal((await call(forged)).status,409);assert.deepEqual(read(),before);}
+});
+await test('failed save keeps the same issued operation retryable',async()=>{
+  const selected=await packet({khoa:[]}),before=read(),batch=DB.batch;
+  DB.batch=async()=>{throw Error('fixture operation save failed');};
+  try{await assert.rejects(call(selected),/fixture operation save failed/);assert.deepEqual(read(),before);}finally{DB.batch=batch;}
+  assert.equal((await call(selected)).status,200);assert.equal(read().bag.find(b=>b.k==='ms:9119').n,3);
 });
 DB.raw.close();console.log(`${passed} refinement conservation checks passed; ${failed} failed`);process.exitCode=failed?1:0;
