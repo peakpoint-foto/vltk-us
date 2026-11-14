@@ -1,0 +1,65 @@
+{
+  "extensions": [
+    {
+      "extension": ".spr",
+      "count": 11246,
+      "bytes": 1571235533
+    },
+    {
+      "extension": ".png",
+      "count": 7046,
+      "bytes": 195386276
+    },
+    {
+      "extension": ".jpg",
+      "count": 2637,
+      "bytes": 376078163
+    },
+    {
+      "extension": ".webp",
+      "count": 1708,
+      "bytes": 152166620
+    },
+    {
+      "extension": ".mp3",
+      "count": 189,
+      "bytes": 25633061
+    },
+    {
+      "extension": ".json",
+      "count": 72,
+      "bytes": 11739447
+    },
+    {
+      "extension": ".wav",
+      "count": 71,
+      "bytes": 7910774
+    },
+    {
+      "extension": ".woff2",
+      "count": 11,
+      "bytes": 442968
+    },
+    {
+      "extension": ".ttf",
+      "count": 5,
+      "bytes": 183288
+    },
+    {
+      "extension": ".svg",
+      "count": 5,
+      "bytes": 1514
+    },
+    {
+      "extension": ".txt",
+      "count": 3,
+      "bytes": 13196
+    },
+    {
+      "extension": ".bak_chuanhoa",
+      "count": 1,
+      "bytes": 122169
+    }
+  ],
+  "over25MiB": []
+}

@@ -1,11 +1,14 @@
 """Actual candidate Main/World/HUD against isolated local Worker+D1 fixture."""
 import hashlib
+import os
+from urllib.parse import urlparse
 import json
 import subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://127.0.0.1:59937/'
+BASE = os.environ.get('FINAL_GAME_URL','http://127.0.0.1:59937/')
+assert urlparse(BASE).scheme=='http' and urlparse(BASE).hostname=='127.0.0.1', 'local fixture only'
 OUT = Path('C:/Users/Admin/.codex/visualizations/2026/11/14/01a1da56-27f9-7333-877f-d9dd7fc4dbe3')
 ROOT = Path('C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION')
 errors = []
@@ -27,6 +30,7 @@ def enter(page, login=False):
     page.locator('#s-select').wait_for(state='visible', timeout=30000)
     page.get_by_role('button', name='Vào trò chơi', exact=True).click()
     page.wait_for_function("() => window.VL?.world && document.querySelector('#hud').classList.contains('on')", timeout=90000)
+    page.locator('.zl.on').wait_for(state='hidden', timeout=90000)
 
 def saved(page):
     return page.request.get(BASE + 'src/audit-travel-state.js').json()['hero']
@@ -63,7 +67,7 @@ with sync_playwright() as p:
         assert response.ok
         page.reload(wait_until='domcontentloaded')
         enter(page)
-        page.wait_for_function("() => document.body.innerText.includes('Thịt tươi: 2/3')",timeout=30000)
+        page.wait_for_function("() => document.body.innerText.includes('Thịt tươi: 2/3') && !document.querySelector('.zl.on')",timeout=30000)
         page.screenshot(path=str(OUT/'phase-1-base-444bf10-sonhap-progress-desktop.png'))
         results.append({'case':'server progress survives reload','passed':True})
         page.set_viewport_size({'width':390,'height':844})

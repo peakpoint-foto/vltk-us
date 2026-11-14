@@ -1,0 +1,42 @@
+[
+  {
+    "test": "sonhap-hud",
+    "exit": 0
+  },
+  {
+    "test": "revive-api",
+    "exit": 0
+  },
+  {
+    "test": "revive-client",
+    "exit": 0
+  },
+  {
+    "test": "travel-queue",
+    "exit": 0
+  },
+  {
+    "test": "activity-travel",
+    "exit": 0
+  },
+  {
+    "test": "activity-client",
+    "exit": 0
+  },
+  {
+    "test": "activity-stale-pulse",
+    "exit": 0
+  },
+  {
+    "test": "activity-atomic",
+    "exit": 0
+  },
+  {
+    "test": "vuotai",
+    "exit": 0
+  },
+  {
+    "test": "viemde",
+    "exit": 0
+  }
+]

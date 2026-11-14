@@ -1,0 +1,37 @@
+{
+  "candidateHead": "f30c6bd4ad2af984cad8b968cc2468edd5568806",
+  "browserLoadedHashes": {
+    "src/game/main.js": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8",
+    "src/game/world.js": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be",
+    "src/game/sonhap-hud.js": "ddbd38151fabd3a65a202db5cb7a997b64239e588a176a8e6a7ced602837bd2a"
+  },
+  "environment": "isolated local Miniflare Worker+D1, actual Main/World, fresh lvl1 fixture; static missing media from existing asset directory",
+  "base": "444bf10",
+  "results": [
+    {
+      "case": "new character desktop / guidance no reward",
+      "passed": true
+    },
+    {
+      "case": "server progress survives reload",
+      "passed": true
+    },
+    {
+      "case": "mobile actual game rendered / screenshot",
+      "passed": true
+    }
+  ],
+  "sourceHashes": {
+    "src/game/main.js": "01b931d857f418ddb48c753350672f7b0e8b49ff22465252a719fd6333e7fef8",
+    "src/game/sonhap-hud.js": "ddbd38151fabd3a65a202db5cb7a997b64239e588a176a8e6a7ced602837bd2a",
+    "src/game/world.js": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+  },
+  "pageErrors": [],
+  "notTested": [
+    "full quest rewards/join",
+    "desktop/mobile all stages",
+    "two realms",
+    "network loss/restart",
+    "load"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "candidate": "f30c6bd",
+  "scope": "Remote D1 schema-only export -> SQLite restore and table/column type/null/PK comparison; NOT data/DO/indices/CHECK/FK recovery proof",
+  "schemaSha256": "a0167839baaf0dd6bebee1b3091758bcccea5debaafe39d39f9a43c7bb314790",
+  "expectedTables": 45,
+  "actualTables": 56,
+  "differences": [
+    {
+      "table": "phong_hoa",
+      "missing": true
+    },
+    {
+      "table": "viem_de",
+      "column": "ngay",
+      "property": "notnull",
+      "actual": 0,
+      "expected": 1
+    },
+    {
+      "table": "vuot_ai",
+      "missing": true
+    }
+  ],
+  "quickCheck": {
+    "quick_check": "ok"
+  }
+}
