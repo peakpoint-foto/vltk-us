@@ -37,7 +37,6 @@ export class Phong {
   async fetch(request) {
     const url = new URL(request.url);
     await loadQc(this);
-    await PHONG_HOA.nap(this);   // nạp trận Phong Hỏa (DO có thể bị reset)
     if (url.pathname.endsWith("/nhip")) {
       const body = await request.json().catch(() => ({}));
       if((body.zone|0)===53)await migrateMcv(this);
@@ -50,7 +49,7 @@ export class Phong {
       }
       // PHONG HỎA: sát thương gửi kèm nhịp (dự phòng khi kênh tức thời đổi bãi/đứt) — máy chủ vẫn tự tính
       if ((body.zone | 0) === 580 && body.ph && Array.isArray(body.ph.d)) {
-        await PHONG_HOA.dam(this, { ten, tk: body.tk || "", chiso: body.chiso ? { dmg: body.chiso } : null }, body.ph);
+        await PHONG_HOA.dam(this, { ten, tk: body.tk || "", uid:body.uid, o:Number(body.o), characterId:body.characterId, zone:580, chiso: body.chiso ? { dmg: body.chiso } : null }, body.ph);
       }
       this.donRac();
       const ai = [...this.nguoi.entries()]
@@ -122,7 +121,9 @@ export class Phong {
       this.socks.add(sock);
       let closed = false, timer, pending = 0, queue = Promise.resolve();
       const detach = () => {
-        this.roiPhongVD(sock); this.roiPhongTK(sock); PHONG_HOA.roi(this, sock);
+        this.roiPhongVD(sock); this.roiPhongTK(sock);
+        const phDetached = PHONG_HOA.roi(this, sock).catch(()=>console.error("ph-host-commit-failed"));
+        if (this.state.waitUntil) this.state.waitUntil(phDetached);
         QUAI_CHUNG.roi(this, sock, sock.zone | 0);
       };
       const cleanup = () => {
@@ -172,7 +173,7 @@ export class Phong {
         // ---- phòng Phong Hỏa Liên Thành (client: phonghoa.js — phVao / phd / phn / phAn)
         if (m.t === "phVao") { await this.vaoPhongPH(sock); return; }
         if (m.t === "phd") { await PHONG_HOA.dam(this, sock, m); return; }
-        if (m.t === "phn") { PHONG_HOA.npc(this, sock, m); return; }
+        if (m.t === "phn") { await PHONG_HOA.npc(this, sock, m); return; }
         if (m.t === "phAn") { return; }
         if (m.t === "phh") { return; }   // vị trí do chủ trận gửi; máy chủ không mô phỏng lại đường đi từng con
         // ---- trùm thế giới: client gửi phần sát thương đã đánh (bosstg.js tick 250 ms)
@@ -255,19 +256,25 @@ export class Phong {
   // ---- Phong Hỏa Liên Thành (bãi 580): client gửi "phVao" mỗi giây khi ở trong bãi
   async vaoPhongPH(sock) {
     const s = await PHONG_HOA.vao(this, sock);
-    if (sock.closed) { PHONG_HOA.roi(this, sock); return; }
+    if (sock.closed) { await PHONG_HOA.roi(this, sock); return; }
     if (!s) return PHONG_HOA.baoKhong(this, sock, 1);
-    if (!this.phChay) this.phChay = setInterval(() => {
-      // G6: trận đã xong (hoặc quá hạn) thì xoá vòng để DO ngủ — không đốt GB-s khi bãi vắng
-      if (PHONG_HOA.nenDung(PHONG_HOA.lay(this))) {
-        clearInterval(this.phChay); this.phChay = null;
-        if (this.phRoom && this.phRoom.ket) this.phRoom = null;
-        return;
-      }
-      PHONG_HOA.tick(this); PHONG_HOA.phat(this);
-    }, 1000);
+    if (!this.phChay) this.phChay = setInterval(() => this.tickPhongPH().catch(()=>console.error("ph-room-commit-failed")), 1000);
     PHONG_HOA.phat(this);
     return s;
+  }
+  async tickPhongPH() {
+    if (this.phTicking) return;
+    this.phTicking = true;
+    try {
+      await PHONG_HOA.tick(this);
+      const room = this.phVisible;
+      if (PHONG_HOA.nenDung(room)) {
+        clearInterval(this.phChay); this.phChay = null;
+        if (room?.ket) this.phRoom = null;
+        return;
+      }
+      PHONG_HOA.phat(this);
+    } finally { this.phTicking = false; }
   }
   async tenNhanVat(uid, o) {
     const row = await this.env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(uid, o | 0).first();

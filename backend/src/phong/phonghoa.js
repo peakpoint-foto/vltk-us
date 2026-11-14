@@ -8,6 +8,8 @@ import Q from "../phong-hoa-quan.json";
 import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
+import {phSchema,phUnpack,phEvent,phReadOwner,phOwnerGuard,phOwnerKey} from "../ph-settlement.js";
+import {chanNT} from "../nguyentu.js";
 
 const BAI = Number(CFG.bai) || 580;
 const VAI_ENEMY = ["th", "dt", "tp", "ct"];
@@ -40,7 +42,7 @@ export const PHONG_HOA = {
 
   taoPhong(now) {
     const ph = {
-      u: Math.floor(now / 1000), bd: now,
+      u: Math.floor(now / 1000), bd: now, moneyV: 1, run: crypto.randomUUID(),
       kc: now + GH.ph.baoDanh * 1000,
       het: now + (GH.ph.baoDanh + GH.ph.phut * 60) * 1000,
       pha: "bd", ket: null, ra: 0,
@@ -98,95 +100,93 @@ export const PHONG_HOA = {
 
   // ---------------- lưu bền (DO có thể bị reset) ----------------
   async nap(ph) {
-    try {
-      if (!ph.env || !ph.env.DB) return;
-      // CHỈ nạp khi chưa có trận trong bộ nhớ. Trước đây nạp lại MỖI request ⇒ bản D1 (chụp lúc `vao`,
-      // pha "bd") đè lên trạng thái đang chạy ⇒ `dam` thấy `pha !== "danh"` và BỎ MỌI ĐÒN (lỗi 11/11).
-      if (ph.phRoom) return;
-      const row = await ph.env.DB.prepare("SELECT data FROM phong_tt WHERE khoa = 'ph'").first();
-      if (!row || !row.data) return;
-      const v = JSON.parse(row.data);
-      ph.phRoom = { ...v, ds: new Map((v.ds || []).map((m) => [m.u, m])), nguoi: new Map(v.nguoi || []) };
-    } catch { /* chưa có bảng / lỗi đọc: bắt đầu phiên mới */ }
+    if (ph.phRoom) return;
+    await phSchema(ph.env.DB);
+    const row = await ph.env.DB.prepare("SELECT data FROM phong_tt WHERE khoa = 'ph'").first();
+    if (row) ph.phRoom = phUnpack(row.data);
+    ph.phVisible = structuredClone(ph.phRoom || null);
   },
-  async luu(ph) {
-    try {
-      if (!ph.env || !ph.env.DB) return;
-      const s = this.lay(ph);
-      if (!s) return;
-      const data = JSON.stringify({ ...s, ds: [...s.ds.values()], nguoi: [...s.nguoi] });
-      await ph.env.DB.prepare("INSERT INTO phong_tt (khoa, data, sua_luc) VALUES ('ph', ?, datetime('now')) ON CONFLICT(khoa) DO UPDATE SET data = excluded.data, sua_luc = datetime('now')").bind(data).run();
-    } catch { /* ghi lỗi: bỏ qua, vòng sau ghi lại */ }
-  },
-  async diemNguoi(ph, ten, giet, diem) {
-    try {
-      if (!ph.env || !ph.env.DB || !ten) return;
-      await ph.env.DB.prepare("INSERT INTO ph_diem (tk, ngay, diem, giet, sua_luc) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(tk) DO UPDATE SET ngay = excluded.ngay, diem = excluded.diem, giet = excluded.giet, sua_luc = datetime('now')")
-        .bind(ten, homNay(), Math.max(0, diem | 0), Math.max(0, giet | 0)).run();
-    } catch { /* bỏ qua: điểm vẫn còn trong bộ nhớ phiên */ }
-  },
+  async diemNguoi() { throw Error('ph-cumulative-publication-unsupported'); },
 
   // ---------------- vào phòng ----------------
   async vao(ph, sock) {
-    const ten = sock.ten || "";
-    const khoa = sock.tk || ten;
-    if (!ten) return null;
-    let s = this.lay(ph);
-    const now = Date.now();
-    if (!s || (s.ket && now >= (s.ra || 0)) || (!s.ket && now > s.het + 60000)) { s = this.taoPhong(now); ph.phRoom = s; await this.luu(ph); }
-    if (!s.chu) s.chu = ten;
-    if (!s.nguoi.has(khoa)) s.nguoi.set(khoa, { ten, diem: 0, giet: 0 });
-    sock.phRoom = s;
-    sock.phSv = 0;
-    await this.luu(ph);
+    const s = await phEvent(ph, async commands => {
+      const owner = await phReadOwner(ph.env.DB, sock);
+      if (!owner) return null;
+      commands.push(phOwnerGuard(ph.env.DB, owner));
+      let room = this.lay(ph);
+      const now = Date.now();
+      if (!room || (room.ket && now >= (room.ra || 0)) || (!room.ket && now > room.het + 60000)) {
+        room = this.taoPhong(now); ph.phRoom = room;
+      }
+      if (!room.chu) room.chu = owner.ten;
+      const key = phOwnerKey(owner);
+      if (!room.nguoi.has(key)) room.nguoi.set(key, {ten:owner.ten,diem:0,giet:0});
+      return room;
+    });
+    if (!s || sock.closed) return null;
+    sock.phRoom = s; sock.phSv = 0;
     return s;
   },
-  roi(ph, sock) {
-    const s = this.lay(ph);
-    if (!s || !sock.ten) return;
-    if (s.chu === sock.ten) s.chu = [...s.nguoi.values()].map((v) => v.ten).find((t) => t !== sock.ten) || "";
+  async roi(ph, sock) {
+    const joined = !!sock.phRoom;
     sock.phRoom = null;
+    if (!joined && sock.zone !== BAI) return;
+    return phEvent(ph, () => {
+      const s = this.lay(ph);
+      if (!s || s.chu !== sock.ten) return;
+      s.chu = [...(ph.socks || [])].find(x=>x!==sock&&!x.closed&&x.zone===BAI&&x.phRoom?.run===s.run)?.ten || "";
+    });
   },
 
   // ---------------- sát thương ----------------
   // client (chủ trận) báo: { s, d:[[uid, dmg]], st:[[uid, choang, cham]] }
   async dam(ph, sock, m) {
-    const s = this.lay(ph);
-    if (!s || s.ket || s.pha !== "danh") return;
-    const khoa = sock.tk || sock.ten;
-    const acc = s.nguoi.get(khoa) || { ten: sock.ten, diem: 0, giet: 0 };
-    const toiDa = Math.max(1, Math.round(satThuongPvp(sock, "", 1) * (GH.ph.heSoSatThuong || 1)));
-    for (const r of Array.isArray(m.d) ? m.d.slice(0, 64) : []) {
-      const u = Number(r[0]) | 0;
-      const it = s.ds.get(u);
-      if (!it || it.phe) continue;                       // chỉ quân địch mới bị đánh
-      const khai = Math.max(0, Number(r[1]) || 0);
-      if (khai > toiDa) canhBao(ph.env, sock.ten, "ph-dmg", `khai ${Math.round(khai)} > ${toiDa}`);
-      // sát thương do MÁY CHỦ tính; số client khai chỉ dùng để cảnh báo, không dùng để trừ máu
-      it.hp = Math.max(0, it.hp - toiDa);
-      if (it.hp > 0) continue;
-      s.ds.delete(u);
-      s.seq += 1;
-      if (it.vai === "cs") { s.soai = Math.max(0, s.soai - 1); s.diem += 3; } else s.diem += 1;
-      acc.giet += 1; acc.diem += it.vai === "cs" ? 3 : 1;
-      s.nguoi.set(khoa, acc);
-      await this.diemNguoi(ph, khoa, acc.giet, acc.diem);
-      this.tin(s, `${sock.ten} hạ ${it.vai === "cs" ? "chủ soái" : "quân Tống"} — điểm thủ thành ${s.diem}/${GH.ph.diemMax}`);
-      if (s.diem >= GH.ph.diemMax) this.ketThuc(ph, "thang");
-    }
-    s.ack = Math.max(s.ack, Number(m.s) || 0);
-    await this.luu(ph);   // lưu tiến độ để DO reset không mất máu/điểm
+    return phEvent(ph, async commands => {
+      const s = this.lay(ph);
+      if (!s || s.ket || s.pha !== "danh") return;
+      const owner = await phReadOwner(ph.env.DB, sock);
+      if (!owner) return;
+      const khoa = phOwnerKey(owner), acc = s.nguoi.get(khoa) || {ten:owner.ten,diem:0,giet:0};
+      const toiDa = Math.max(1, Math.round(satThuongPvp(sock, "", 1) * (GH.ph.heSoSatThuong || 1)));
+      let guarded = false;
+      for (const r of Array.isArray(m.d) ? m.d.slice(0, 64) : []) {
+        if (!Array.isArray(r)) continue;
+        const u = Number(r[0]) | 0, it = s.ds.get(u);
+        if (!it || it.phe) continue;
+        if (!guarded) { commands.push(phOwnerGuard(ph.env.DB, owner)); guarded = true; }
+        const khai = Math.max(0, Number(r[1]) || 0);
+        if (khai > toiDa) canhBao(ph.env, owner.ten, "ph-dmg", `khai ${Math.round(khai)} > ${toiDa}`);
+        it.hp = Math.max(0, it.hp - toiDa);
+        if (it.hp > 0) continue;
+        const diem = it.vai === "cs" ? 3 : 1;
+        commands.push(ph.env.DB.prepare("INSERT INTO ph_rewards(run,actor,user_id,slot,character_id,token,ngay,diem,giet,exp) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(run,actor) DO NOTHING")
+          .bind(s.run,u,owner.uid,owner.o,owner.characterId,owner.token,homNay(),diem,1,diem*GH.ph.expMoiDiem+GH.ph.expMoiGiet), chanNT(ph.env.DB));
+        s.ds.delete(u); s.seq += 1;
+        if (it.vai === "cs") s.soai = Math.max(0, s.soai - 1);
+        s.diem += diem; acc.giet += 1; acc.diem += diem; s.nguoi.set(khoa, acc);
+        this.tin(s, `${owner.ten} hạ ${it.vai === "cs" ? "chủ soái" : "quân Tống"} — điểm thủ thành ${s.diem}/${GH.ph.diemMax}`);
+        if (s.diem >= GH.ph.diemMax) this.ketThuc(ph, "thang");
+      }
+      if (guarded) s.ack = Math.max(s.ack, Number(m.s) || 0);
+    });
   },
-  // chủ trận báo sát thương quân giữ thành gây cho quân địch (mô phỏng NPC đánh nhau)
-  npc(ph, sock, m) {
-    const s = this.lay(ph);
-    if (!s || s.ket || s.pha !== "danh" || s.chu !== sock.ten) return;
-    for (const r of Array.isArray(m.d) ? m.d.slice(0, 64) : []) {
-      const it = s.ds.get(Number(r[0]) | 0);
-      if (!it || it.phe) continue;
-      it.hp = Math.max(0, it.hp - Math.max(0, Math.min(GH.ph.satThuongNpc, Number(r[1]) || 0)));
-      if (it.hp <= 0) { s.ds.delete(it.u); s.seq += 1; if (it.vai === "cs") s.soai = Math.max(0, s.soai - 1); }
-    }
+  // NPC damage shares the canonical commit boundary; it grants no player receipt.
+  async npc(ph, sock, m) {
+    return phEvent(ph, async commands => {
+      const s = this.lay(ph);
+      if (!s || s.ket || s.pha !== "danh") return;
+      const owner = await phReadOwner(ph.env.DB, sock);
+      if (!owner || s.chu !== owner.ten) return;
+      commands.push(phOwnerGuard(ph.env.DB, owner));
+      for (const r of Array.isArray(m.d) ? m.d.slice(0, 64) : []) {
+        if (!Array.isArray(r)) continue;
+        const it = s.ds.get(Number(r[0]) | 0);
+        if (!it || it.phe) continue;
+        it.hp = Math.max(0, it.hp - Math.max(0, Math.min(GH.ph.satThuongNpc, Number(r[1]) || 0)));
+        if (it.hp <= 0) { s.ds.delete(it.u); s.seq += 1; if (it.vai === "cs") s.soai = Math.max(0, s.soai - 1); }
+      }
+    });
   },
 
   ketThuc(ph, ket) {
@@ -199,9 +199,12 @@ export const PHONG_HOA = {
   },
 
   // ---------------- vòng chạy ----------------
-  tick(ph) {
+  async tick(ph) {
+    return phEvent(ph, () => {
     const s = this.lay(ph);
     if (!s) return;
+    const live = [...(ph.socks || [])].filter(x=>!x.closed&&x.zone===BAI&&x.phRoom?.run===s.run);
+    if (s.chu && !live.some(x=>x.ten===s.chu)) s.chu = live[0]?.ten || "";
     const now = Date.now();
     if (s.pha === "bd" && now >= s.kc) { s.pha = "danh"; this.tin(s, "Khai chiến — quân Tống bắt đầu tiến công"); }
     if (!s.ket && now >= s.het) this.ketThuc(ph, s.diem >= GH.ph.diemMax ? "thang" : "thua");
@@ -230,6 +233,7 @@ export const PHONG_HOA = {
       }
       s.tq = [...s.ds.values()].filter((m) => m.phe === 1 && m.vai === "tq").length;
     }
+    });
   },
 
   // ---------------- trạng thái gửi client ----------------
@@ -239,7 +243,7 @@ export const PHONG_HOA = {
       rows.push([m.u, m.tpl, m.lv, m.he, m.hpMax, m.x, m.y, m.loai, m.vai, m.duong, m.cs, m.phe,
         0, 0, 0, 0, null, null, m.toc]);
     }
-    const khoa = sock ? (sock.tk || sock.ten) : ten;
+    const khoa = sock ? phOwnerKey(sock) : ten;
     const acc = s.nguoi.get(khoa) || { diem: 0, giet: 0 };
     const p = {
       u: s.u, gio: Date.now(), pha: s.pha, ket: s.ket, ra: s.ra,
@@ -260,10 +264,10 @@ export const PHONG_HOA = {
   },
 
   phat(ph) {
-    const s = this.lay(ph);
+    const s = ph.phVisible;
     if (!s) return;
     for (const sock of ph.socks) {
-      if ((sock.zone | 0) !== BAI || !sock.phRoom) continue;
+      if ((sock.zone | 0) !== BAI || sock.phRoom?.run !== s.run) continue;
       try { sock.ws.send(JSON.stringify({ t: "ph", p: this.bao(s, sock.ten, sock) })); } catch { /* socket đã đóng */ }
     }
   },
