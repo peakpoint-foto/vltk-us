@@ -1,0 +1,289 @@
+{
+  "sources": {
+    "maps.pak": "d703f53cdac559a970b7b8d9274baf786983aa95729ab769a77a7ecd8474f563",
+    "maps.pak.txt": "419f740c1f882eb46f13869eada7b998f4cb5b875b24edac4edcc96d9746f979",
+    "npcs.txt": "f872c61af66bf5fcd979cecd88b9e9a6e1f79ab101f8dd02fe6c6e3c0e411a83",
+    "assets/web/map/map.json": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
+    "assets/web/map/full/index.json": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7",
+    "tools/trich-xa-phu-pak.py": "e1ed53af10409064433fe9245bdcbef08df55842f344a4f570f4fc30db1a4541",
+    "tools/giai-ma-map/pak.py": "a3a286f240119109fbdb10761e6de24c59220a5f72c068a37dd845934e7a5634",
+    "tools/giai-ma-map/ucl.py": "a4f5e664c8d5da3f28ac0e0ae555ac8b86ea5bdf1c4fa99f1e39b52b6b1333e9"
+  },
+  "maps": {
+    "37": [
+      {
+        "tpl": 236,
+        "res": "passerby040_2",
+        "x": 51030,
+        "y": 95774,
+        "script": "\\script\\中原北区\\汴京\\汴京\\npc\\汴京_驿站车夫对话.lua",
+        "region": "\\maps\\中原北区\\汴京\\汴京\\v_093\\099_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 52170,
+        "y": 101961,
+        "script": "\\script\\中原北区\\汴京\\汴京\\npc\\汴京_驿站车夫对话.lua",
+        "region": "\\maps\\中原北区\\汴京\\汴京\\v_099\\101_region_s.dat"
+      },
+      {
+        "tpl": 236,
+        "res": "passerby040_2",
+        "x": 54565,
+        "y": 103124,
+        "script": "\\script\\中原北区\\汴京\\汴京\\npc\\汴京_驿站车夫对话.lua",
+        "region": "\\maps\\中原北区\\汴京\\汴京\\v_100\\106_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 59566,
+        "y": 93639,
+        "script": "\\script\\中原北区\\汴京\\汴京\\npc\\汴京_驿站车夫对话.lua",
+        "region": "\\maps\\中原北区\\汴京\\汴京\\v_091\\116_region_s.dat"
+      }
+    ],
+    "325": [],
+    "53": [
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 50507,
+        "y": 103567,
+        "script": "\\script\\两湖区\\巴陵县\\npc\\巴陵县_驿站车夫对话.lua",
+        "region": "\\maps\\两湖区\\巴陵县\\v_101\\098_region_s.dat"
+      }
+    ],
+    "78": [
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 45997,
+        "y": 102754,
+        "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\襄阳\\襄阳\\v_100\\089_region_s.dat"
+      },
+      {
+        "tpl": 393,
+        "res": "passerby040_4",
+        "x": 48315,
+        "y": 100422,
+        "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\襄阳\\襄阳\\v_098\\094_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 51140,
+        "y": 108054,
+        "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\襄阳\\襄阳\\v_105\\099_region_s.dat"
+      },
+      {
+        "tpl": 393,
+        "res": "passerby040_4",
+        "x": 54138,
+        "y": 103427,
+        "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\襄阳\\襄阳\\v_101\\105_region_s.dat"
+      }
+    ],
+    "1": [
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 48603,
+        "y": 103347,
+        "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+        "region": "\\maps\\西北南区\\凤翔\\v_100\\094_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 49890,
+        "y": 99423,
+        "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+        "region": "\\maps\\西北南区\\凤翔\\v_097\\097_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 52697,
+        "y": 101274,
+        "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+        "region": "\\maps\\西北南区\\凤翔\\v_098\\102_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 52898,
+        "y": 104953,
+        "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+        "region": "\\maps\\西北南区\\凤翔\\v_102\\103_region_s.dat"
+      }
+    ],
+    "11": [
+      {
+        "tpl": 238,
+        "res": "passerby041",
+        "x": 96559,
+        "y": 162841,
+        "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
+        "region": "\\maps\\西南北区\\成都\\成都\\v_159\\188_region_s.dat"
+      },
+      {
+        "tpl": 238,
+        "res": "passerby041",
+        "x": 96892,
+        "y": 158668,
+        "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
+        "region": "\\maps\\西南北区\\成都\\成都\\v_154\\189_region_s.dat"
+      },
+      {
+        "tpl": 238,
+        "res": "passerby041",
+        "x": 102326,
+        "y": 166191,
+        "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
+        "region": "\\maps\\西南北区\\成都\\成都\\v_162\\199_region_s.dat"
+      },
+      {
+        "tpl": 238,
+        "res": "passerby041",
+        "x": 104395,
+        "y": 160114,
+        "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
+        "region": "\\maps\\西南北区\\成都\\成都\\v_156\\203_region_s.dat"
+      }
+    ],
+    "162": [
+      {
+        "tpl": 236,
+        "res": "passerby040_2",
+        "x": 47029,
+        "y": 104604,
+        "script": "\\script\\西南南区\\大理府\\大理府\\npc\\职能_车夫.lua",
+        "region": "\\maps\\西南南区\\大理\\大理府\\v_102\\091_region_s.dat"
+      },
+      {
+        "tpl": 393,
+        "res": "passerby040_4",
+        "x": 53364,
+        "y": 99998,
+        "script": "\\script\\西南南区\\大理府\\大理府\\npc\\职能_车夫.lua",
+        "region": "\\maps\\西南南区\\大理\\大理府\\v_097\\104_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 54353,
+        "y": 104856,
+        "script": "\\script\\西南南区\\大理府\\大理府\\npc\\职能_车夫.lua",
+        "region": "\\maps\\西南南区\\大理\\大理府\\v_102\\106_region_s.dat"
+      }
+    ],
+    "80": [
+      {
+        "tpl": 236,
+        "res": "passerby040_2",
+        "x": 50971,
+        "y": 102164,
+        "script": "\\script\\中原南区\\扬州\\npc\\扬州_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\扬州\\v_099\\099_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 53483,
+        "y": 95692,
+        "script": "\\script\\中原南区\\扬州\\npc\\扬州_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\扬州\\v_093\\104_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 54980,
+        "y": 102330,
+        "script": "\\script\\中原南区\\扬州\\npc\\扬州_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\扬州\\v_099\\107_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 58379,
+        "y": 98002,
+        "script": "\\script\\中原南区\\扬州\\npc\\扬州_驿站车夫对话.lua",
+        "region": "\\maps\\中原南区\\扬州\\v_095\\114_region_s.dat"
+      }
+    ],
+    "100": [
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 51311,
+        "y": 101368,
+        "script": "\\script\\中原北区\\朱仙镇\\npc\\朱仙镇_车夫对话.lua",
+        "region": "\\maps\\中原北区\\朱仙镇\\v_098\\100_region_s.dat"
+      },
+      {
+        "tpl": 238,
+        "res": "passerby041",
+        "x": 51543,
+        "y": 99110,
+        "script": "\\script\\中原北区\\朱仙镇\\npc\\朱仙镇_车夫对话.lua",
+        "region": "\\maps\\中原北区\\朱仙镇\\v_096\\100_region_s.dat"
+      },
+      {
+        "tpl": 237,
+        "res": "passerby040_3",
+        "x": 53709,
+        "y": 99265,
+        "script": "\\script\\中原北区\\朱仙镇\\npc\\朱仙镇_车夫对话.lua",
+        "region": "\\maps\\中原北区\\朱仙镇\\v_096\\104_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 55034,
+        "y": 102942,
+        "script": "\\script\\中原北区\\朱仙镇\\npc\\朱仙镇_车夫对话.lua",
+        "region": "\\maps\\中原北区\\朱仙镇\\v_100\\107_region_s.dat"
+      }
+    ],
+    "176": [
+      {
+        "tpl": 393,
+        "res": "passerby040_4",
+        "x": 43278,
+        "y": 96463,
+        "script": "\\script\\江南区\\临安\\临安\\npc\\职能_车夫.lua",
+        "region": "\\maps\\江南区\\临安\\临安\\v_094\\084_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 43890,
+        "y": 106580,
+        "script": "\\script\\江南区\\临安\\临安\\npc\\职能_车夫.lua",
+        "region": "\\maps\\江南区\\临安\\临安\\v_104\\085_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 51246,
+        "y": 93172,
+        "script": "\\script\\江南区\\临安\\临安\\npc\\职能_车夫.lua",
+        "region": "\\maps\\江南区\\临安\\临安\\v_090\\100_region_s.dat"
+      },
+      {
+        "tpl": 239,
+        "res": "passerby042",
+        "x": 54286,
+        "y": 105340,
+        "script": "\\script\\江南区\\临安\\临安\\npc\\职能_车夫.lua",
+        "region": "\\maps\\江南区\\临安\\临安\\v_102\\106_region_s.dat"
+      }
+    ]
+  }
+}
