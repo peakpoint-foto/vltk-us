@@ -28,7 +28,7 @@ name = "PHONG"
 class_name = "Phong"
 
 [[durable_objects.bindings]]
-name = "PVE"
+name = "PVE_WORLDS"
 class_name = "PveWorld"
 
 [[migrations]]
