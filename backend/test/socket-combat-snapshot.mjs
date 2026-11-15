@@ -29,7 +29,7 @@ try{
   });
   await test('QC damage uses the refreshed row instead of the join snapshot',async()=>{
     save({...original,attr:{str:0}});assert.equal(await room.dungBaiWS(sock),true);
-    const q=QUAI_CHUNG.lay(room,319);q.mobs.set(1,{u:1,tpl:588,lvl:75,se:0,hpMax:10000,hp:10000,x:1,y:1,dmg:new Map()});
+    const q=QUAI_CHUNG.lay(room,319);q.mobs.set(1,{u:1,tpl:588,lvl:75,se:0,hpMax:10000,hp:10000,x:1,y:1,ta:0,eliteSlot:0,dmg:new Map()});q.eliteSlots[0]=0;
     QUAI_CHUNG.dam(room,sock,319,{d:[[1,1]]});
     assert.equal(q.mobs.get(1).hp,9998);
   });
