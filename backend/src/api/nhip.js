@@ -290,7 +290,10 @@ export async function nhip(c) {
           const kindK = Number(k[3]) || 0;             // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ, 4 võ công
           // 255: add_boss_damage chỉ nhân cho boss (kind 1) — máu boss coi như giảm theo hệ số
           const bossK = kindK === 1 && chiso.bossDmg > 0 ? 1 + chiso.bossDmg / 100 : 1;
-          if (coHit) {
+          // Sổ sát thương phải tiêu được cả khi nhịp này KHÔNG mang `hit` (đòn ở nhịp trước,
+          // kill báo sang nhịp sau). Trước đây nhánh này chỉ chạy khi có `hit` nên sổ còn lại
+          // không bị trừ — và khi thiếu cả `hit` lẫn `k[9]` thì không kiểm gì (E09).
+          if (coHit || coSo > 0) {
             const duSt = laBossSt && (coSo >= stBoss.mau * 0.5 || dmgKhai0 >= stBoss.mau * P.dmgMin);
             if (coSo * bossK < mauQ && !duSt) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `máy chủ mới cộng ${Math.round(coSo)}/${mauQ} — bỏ kill`); continue; }
             srv.dmg[mobId] = Math.max(0, coSo - mauQ / bossK);
@@ -310,6 +313,12 @@ export async function nhip(c) {
             const per = Math.max(1, Math.round(dmgTb * (Number(k[10]) ? GH.pvp.heSoChieu : GH.pvp.heSoThuong) * (k[11] ? GH.pvp.crit : 1) * bossK));
             if (dmgKhai < mauQ * P.dmgMin) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `khai ${Math.round(dmgKhai)} < máu ${mauQ} — bỏ kill`); continue; }
             if (dmgKhai > mauQ + per * GH.pvp.lechBoDon) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `khai ${Math.round(dmgKhai)} > ${mauQ}+${per}×${GH.pvp.lechBoDon} — bỏ kill`); continue; }
+          }
+          // E09: không có `hit`, sổ sát thương trống, cũng không khai `k[9]` = xin thưởng mà
+          // không đánh. Không có bằng chứng sát thương thì không có EXP/ngân lượng/đồ rơi.
+          // Boss nhiệm vụ Sát thủ và bãi thuyền Phong Lăng Độ giữ luật riêng của chúng.
+          if (!coHit && coSo <= 0 && dmgKhai <= 0 && !laBossSt && !laThuyenBai) {
+            boQuaMau++; canhBao(env, nd.ten, "pve-khong-danh", `kill ${mobId} không có bằng chứng sát thương — bỏ`); continue;
           }
           daTieu += mauQ;
           if (laBossSt && !hero.satThu.xong) { hero.satThu.xong = 1; hero.satThu.lucXong = Date.now(); }
