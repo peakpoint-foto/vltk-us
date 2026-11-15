@@ -89,7 +89,7 @@ for (const smithZone of [176, 80, 162]) for (const sex of ["m", "f"]) for (let s
   bind("AddItem", (...a) => { args = a; return 123; });
   bind("SetCurDurability", (id, value) => { assert.equal(id, 123); durability = value; }); bind("Msg2Player", () => {});
   L.run(docPc("script/task/newtask/education/jiaoyutasknpc.lua")); L.call("Uworld1000_repair", []);
-  const h = { ...structuredClone(fresh), sex, series, lvl: 20, exp: 0, bag: [], taskPc: { 1000: stage }, viTri: { z: smithZone } }; await save(h);
+  const h = tai(smithZone, { sex, series, lvl: 20, exp: 0, bag: [], taskPc: { 1000: stage } }); await save(h);
   const r = await talk("thoren", stage); assert.equal(r.status, 200);
   const after = await read(), item = after.bag[0];
   assert.equal(after.taskPc[1000], tasks[1000]); assert.equal(total(after), total(h)); assert.equal(after.bag.length, 1);
@@ -98,8 +98,8 @@ for (const smithZone of [176, 80, 162]) for (const sex of ["m", "f"]) for (let s
   assert.deepEqual(item.d, taoThuongSoNhap(item.k, item.s, 255, [7], item.pcReward.seed).d);
   assert.equal((await talk("thoren", stage)).status, 409); assert.deepEqual(await read(), after);
 }
-const full = { ...structuredClone(fresh), lvl: 20, exp: 0, series: 0, taskPc: { 1000: 380 }, viTri: { z: 176 },
-  bag: Array.from({ length: 60 }, (_, i) => ({ k: "potion:1", n: 1, u: i + 1, x: i % 6, y: Math.floor(i / 6) })) };
+const full = tai(176, { lvl: 20, exp: 0, series: 0, taskPc: { 1000: 380 },
+  bag: Array.from({ length: 60 }, (_, i) => ({ k: "potion:1", n: 1, u: i + 1, x: i % 6, y: Math.floor(i / 6) })) });
 await save(full); assert.equal((await talk("thoren", 380)).status, 409); assert.deepEqual(await read(), full, "túi đầy không mất bước/nhận đồ dở");
 for (const stage of [360, 420]) { const h = { ...structuredClone(full), bag: [], taskPc: { 1000: stage } }; await save(h);
   assert.equal((await talk("thoren", stage)).status, 409); assert.deepEqual(await read(), h); }
@@ -109,14 +109,14 @@ assert.equal(raceArmor.filter((r) => r.status === 200).length, 1); assert.equal(
 for (const smithZone of [176, 80, 162]) for (const sex of ["m", "f"]) for (const equipped of [false, true]) {
   const armor = { ...taoThuongSoNhap(sex === "f" ? "armor:91" : "armor:1", 2, 255, [7], 3), ben: 14, u: 123 };
   const expected = thongTinSuaAo(armor);
-  const h = { ...structuredClone(fresh), sex, lvl: 20, exp: 0, gold: 100, viTri: { z: smithZone }, taskPc: { 1000: 400 },
-    bag: equipped ? [] : [armor], equip: equipped ? { Cloth: armor } : {} }; await save(h);
+  const h = tai(smithZone, { sex, lvl: 20, exp: 0, gold: 100, taskPc: { 1000: 400 },
+    bag: equipped ? [] : [armor], equip: equipped ? { Cloth: armor } : {} }); await save(h);
   const ds = await talk("thoren", 400, "ds"); assert.ok(ds.j.options.some((o) => o[1] === "sua:123")); assert.deepEqual(await read(), h);
   const r = await talk("thoren", 400, "sua:123"); assert.equal(r.status, 200);
   const after = await read(), repaired = equipped ? after.equip.Cloth : after.bag[0];
   assert.equal(repaired.ben, expected.max); assert.equal(after.gold, h.gold - expected.price); assert.equal(after.exp, h.exp);
   assert.deepEqual(after.taskPc, h.taskPc); assert.equal((await talk("thoren", 400, "sua:123")).status, 409); assert.deepEqual(await read(), after);
-  for (const bad of [{ ...h, gold: 0 }, { ...h, viTri: { z: 53 } }, { ...h, srv: { vt: { z: 53 } } }]) {
+  for (const bad of [{ ...h, gold: 0 }, { ...h, viTri: { z: 53, x: 1, y: 1 }, srv: { ...h.srv, vt: { z: 53, x: 1, y: 1, c: 0, t: Date.now() } } }, { ...h, srv: { ...h.srv, vt: { z: 53, x: 1, y: 1, c: 0, t: Date.now() } } }]) {
     await save(bad); assert.equal((await talk("thoren", 400, "sua:123")).status, 409); assert.deepEqual(await read(), bad);
   }
   await save(h); assert.equal((await talk("tientrang", 400, "sua:123")).status, 409); assert.deepEqual(await read(), h);
@@ -125,7 +125,7 @@ for (const smithZone of [176, 80, 162]) for (const sex of ["m", "f"]) for (const
   assert.equal(repairRace.filter((r) => r.status === 200).length, 1); assert.equal((await read()).gold, h.gold - expected.price);
 }
 for (const smithZone of [176, 80, 162]) for (const stage of [400, 410]) {
-  const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: smithZone }, srv: { totalOnlineSeconds: 100 } }; await save(h);
+  const h = tai(smithZone, { lvl: 20, exp: 0, taskPc: { 1000: stage } }); h.srv.totalOnlineSeconds = 100; await save(h);
   const r = await talk("thoren", stage); assert.equal(r.status, 200);
   const after = await read(); assert.equal(after.taskPc[1000], 420); assert.equal(total(after) - total(h), 2000);
   assert.deepEqual(after.npcStates[441], { level: 1, value: 10, untilOnline: 3700 }); assert.equal(r.j.nv.npcOnlineSeconds, 100);
@@ -133,7 +133,7 @@ for (const smithZone of [176, 80, 162]) for (const stage of [400, 410]) {
   await call("/api/nv/0", { hero: { ...after, npcStates: { 441: { level: 1, value: 999, untilOnline: 999999 } }, npcOnlineSeconds: -999, srv: { totalOnlineSeconds: 0 } } }, "PUT");
   const protectedHero = await read(); assert.deepEqual(protectedHero.npcStates, after.npcStates); assert.equal(protectedHero.srv.totalOnlineSeconds, 100); assert.equal(protectedHero.npcOnlineSeconds, undefined);
 }
-const luckyHero = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: 400 }, viTri: { z: 176 } }; await save(luckyHero);
+const luckyHero = tai(176, { lvl: 20, exp: 0, taskPc: { 1000: 400 } }); await save(luckyHero);
 const luckRace = await Promise.all([talk("thoren", 400), talk("thoren", 400)]);
 assert.equal(luckRace.filter((r) => r.status === 200).length, 1); assert.equal(total(await read()) - total(luckyHero), 2000);
 for (const [npc, zone, faction] of guides) for (const stage of [420, 430]) {
