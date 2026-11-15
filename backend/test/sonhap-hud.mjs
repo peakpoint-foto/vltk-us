@@ -32,9 +32,14 @@ test('guide follows faction grouping and reports unknown faction rather than cho
   }
   assert.equal(view({taskPc:{1000:300}}).guide,null);
 });
-test('unimplemented final step and malformed future state never claim completion', () => {
-  const end=view({taskPc:{1000:420}});assert.match(JSON.stringify(end),/hoàn thiện/);assert.equal(end.trang,'lam');
-  for(const value of [-1,NaN,Infinity,999,{},'bad'])assert.match(JSON.stringify(view({taskPc:{1000:value}})),/chưa xác minh/);
+test('letter steps 420/430 point at the faction guide, 440 reports the received bag', () => {
+  for(const [fac,npc] of [[0,'aoyunzong'],[1,'liunanyun'],[3,'tuoba']]){
+    const v=view({lastFaction:fac,taskPc:{1000:420}});assert.equal(v.guide.npc,npc);assert.equal(v.trang,'tra');
+    assert.equal(view({lastFaction:fac,taskPc:{1000:430}}).guide.npc,npc);
+  }
+  assert.equal(view({taskPc:{1000:420}}).guide,null);
+  const done=view({taskPc:{1000:440}});assert.match(JSON.stringify(done),/túi thư/);assert.equal(done.guide,null);
+  for(const value of [-1,NaN,Infinity,999,{},'bad',450])assert.match(JSON.stringify(view({taskPc:{1000:value}})),/chưa xác minh/);
 });
 test('navigation uses existing NPC walking and never executes reward actions', () => {
   assert.equal(typeof api.navigateSoNhap,'function');

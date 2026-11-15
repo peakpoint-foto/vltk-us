@@ -20,7 +20,7 @@ export function soNhapHud(hero){
   const raw=hero?.taskPc?.[1000]??0, stage=Number(raw);
   let key='longngu',text='Gặp Long Ngũ để nhận nhiệm vụ Sơ nhập.',td=null,ready=true;
   const meat=count(hero?.taskPc?.[1065]),level=count(hero?.lvl);
-  if(!Number.isInteger(stage)||stage<0||stage>420||stage%10!==0){key=null;text='Bước Sơ nhập chưa xác minh. Hãy đối thoại lại với Long Ngũ.';ready=false;}
+  if(!Number.isInteger(stage)||stage<0||stage>440||stage%10!==0){key=null;text='Bước Sơ nhập chưa xác minh. Hãy đối thoại lại với Long Ngũ.';ready=false;}
   else if([10,20,30,180,190].includes(stage)){
     key='vosu';const need=stage===10?3:stage===180?5:0;
     ready=!need||meat>=need;td=need?[meat,need]:null;
@@ -39,7 +39,13 @@ export function soNhapHud(hero){
   }else if([340,350].includes(stage)){key='truyennhan';text='Gặp Võ Lâm Truyền Nhân để nghe chỉ dẫn.';}
   else if([360,370].includes(stage)){key='tientrang';text='Gặp Chủ tiền trang tại Lâm An để nghe chỉ dẫn giữ ngân lượng.';}
   else if([380,390,400,410].includes(stage)){key='thoren';text=stage<400?'Gặp Thợ rèn Lâm An để nhận áo Sơ nhập.':'Gặp Thợ rèn Lâm An để nghe chỉ dẫn ngũ hành trang bị.';}
-  else if(stage===420){key=null;text='Đã nhận chỉ dẫn ngũ hành. Phần túi thư tiếp theo đang hoàn thiện.';ready=false;}
+  else if([420,430].includes(stage)){
+    const fac=Number(hero?.lastFaction??hero?.fac??-1);
+    key=[0,4,6,8].includes(fac)?'aoyunzong':[1,2,5,9].includes(fac)?'liunanyun':[3,7].includes(fac)?'tuoba':null;
+    ready=!!key;
+    text=key?`Gặp ${NPC[key].name} để nhận túi thư của Long Ngũ.`:'Chưa xác định môn phái; hãy đối thoại lại với Long Ngũ.';
+  }
+  else if(stage===440){key=null;text='Đã nhận túi thư của Long Ngũ. Mở túi thư (ms:131) để đọc; nếu làm mất thì xin lại tại chỗ.';ready=true;}
   else if(stage!==0)text='Trở lại gặp Long Ngũ để tiếp tục chỉ dẫn.';
   const guide=key?{...NPC[key]}:null;
   const dong=[[[text]]];
