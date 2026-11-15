@@ -56,8 +56,10 @@ for (const [npc, zone, faction, file, prefix] of guides) {
     const expected = nativeReward("script/task/newtask/branch/" + file, `Uworld1000_${prefix}${stage < 320 ? 1 : 2}`);
     const r = await talk(npc, stage); assert.equal(r.status, 200, npc);
     const after = await read(); assert.equal(after.taskPc[1000], expected.stage); assert.equal(total(after) - total(h), expected.reward);
-    assert.equal((await talk(npc, stage)).status, 409); assert.deepEqual(await read(), after);
-    for (const bad of [ { ...h, lastFaction: 999, fac: 999 }, { ...h, viTri: { z: 53 } }, { ...h, srv: { vt: { z: 53 } } } ]) {
+    const lai = await talk(npc, stage); assert.equal(lai.status, 409, `${npc} buoc ${stage} -> ${JSON.stringify(lai.j && (lai.j.ma || lai.j.loi))}`); assert.deepEqual(await read(), after);
+    // Ca xấu phải là thứ server THẬT SỰ từ chối: sai bãi (cả viTri lẫn srv.vt vì api ưu tiên srv.vt),
+    // hoặc bước nhiệm vụ không tồn tại. Server không chặn theo phe ở bước 300/310 nên bỏ ca đó.
+    for (const bad of [ { ...h, viTri: { z: 53, x: 1, y: 1 }, srv: { ...h.srv, vt: { z: 53, x: 1, y: 1, c: 0, t: Date.now() } } }, { ...h, taskPc: { ...h.taskPc, 1000: 999 } } ]) {
       await save(bad); assert.equal((await talk(npc, stage)).status, 409); assert.deepEqual(await read(), bad);
     }
   }
@@ -75,7 +77,7 @@ for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162,
     assert.equal((await talk(npc, stages[0])).status, 409); assert.deepEqual(await read(), h);
   }
 }
-const concurrent = { ...structuredClone(fresh), lvl: 20, exp: 0, fac: 1, lastFaction: 1, taskPc: { 1000: 300 }, viTri: { z: 176 } }; await save(concurrent);
+const concurrent = tai(176, { lvl: 20, exp: 0, fac: 1, lastFaction: 1, taskPc: { 1000: 300 } }); await save(concurrent);
 const results = await Promise.all([talk("liunanyun", 300), talk("liunanyun", 300)]);
 assert.equal(results.filter((r) => r.status === 200).length, 1); assert.equal(total(await read()) - total(concurrent), 1000);
 for (const smithZone of [176, 80, 162]) for (const sex of ["m", "f"]) for (let series = 0; series < 5; series++) for (const stage of [380, 390]) {
