@@ -66,3 +66,19 @@ export function normalDropRewards(zone, mob, level, series, random = Math.random
 export function eliteDropRewards(zone, mob, level, series, random = Math.random) {
   return dropRewards(zone, mob, level, series, random, true);
 }
+
+// Preserve the native money gate and unused probability mass. The extra
+// opportunity emits equipment candidates only; it never awards extra money.
+export function equipmentOnlyRows(zone, mob, random = Math.random, elite = false) {
+  if (!SOURCE.maps[String(zone)]?.[String(mob)]) return null;
+  const link = elite ? SOURCE.elites[String(zone)] : SOURCE.maps[String(zone)][String(mob)];
+  const table = link && SOURCE.tables[link.file];
+  if (!table) return null;
+  const rows = [];
+  for (let i = 0; i < link.rolls; i++) {
+    if (Math.floor(random() * 100) < Number(table.main.MoneyRate)) continue;
+    const row = selectDropRow(table, Math.floor(random() * Number(table.main.RandRange)));
+    if (row?.[0] === 0) rows.push(row);
+  }
+  return rows;
+}
