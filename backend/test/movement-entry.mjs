@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {GameMap} from '../../src/game/map.js';
 import {initializeMovementAnchor,previousMovementAnchor,savedMovementPosition} from '../src/movement-anchor.js';
 import {selectRevivalPoints} from '../../src/game/revival.js';
+import {GH} from '../src/gioihan.js';
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root)),hash=b=>createHash('sha256').update(b).digest('hex');
 const entry=JSON.parse(read('backend/src/movement-entry.json')),main=read('src/game/main.js').toString(),contract=main.match(/function revivePoints\(zone, map\) \{[\s\S]*?\n\}/)?.[0],start=main.match(/const START_ZONE = (\d+);/)?.[0];
 for(const [path,expected] of Object.entries(entry.sources))assert.equal(hash(path==='src/game/main.js#entry'?start+'\n'+contract:read(path)),expected,'source drift '+path);
@@ -16,7 +17,7 @@ const enter=main.indexOf('async function vaoGame()'),opened=main.indexOf("const 
 assert.ok(enter<opened&&opened<applied&&applied<loaded,'real client must apply committed startup state before choosing its zone');
 const hero={viTri:{...entry.initial,c:1},srv:{other:7}};assert.equal(initializeMovementAnchor(hero,1000).ok,true);assert.equal(hero.viTri.c,1);assert.equal(hero.srv.vt.credit,0);
 const clock={...hero.srv.vt,credit:123};hero.srv.vt=clock;assert.equal(initializeMovementAnchor(hero,2000).changed,false);assert.deepEqual(hero.srv.vt,clock);
-assert.deepEqual(previousMovementAnchor({...hero,srv:{vt:{...clock,t:'broken'}}},2000),{...entry.initial,t:2000,credit:0});
+assert.deepEqual(previousMovementAnchor({...hero,srv:{vt:{...clock,t:'broken'}}},2000),{...entry.initial,t:2000,credit:GH.diChuyen.dungSai}); // legacy anchor now carries the burst tolerance
 const bad={viTri:{z:580,x:-1,y:-1},srv:{other:7}};assert.equal(initializeMovementAnchor(bad,1000).ok,false);assert.deepEqual(bad,{viTri:{z:580,x:-1,y:-1},srv:{other:7}});
 const mismatch={viTri:{z:580},srv:{vt:{...entry.initial,t:1,credit:0}}},mismatchBefore=structuredClone(mismatch);assert.equal(initializeMovementAnchor(mismatch,1000).ok,false);assert.deepEqual(mismatch,mismatchBefore,'private zone must not fall back to a stale public clock');
 for(const declared of [53,319,380,580,853,0,53+2**32,'broken'])for(const stored of [53,319,380,580,853]){

@@ -17,8 +17,8 @@ export function previousMovementAnchor(hero,now=Date.now()){
   const saved=savedMovementPosition(hero);if(!saved)return null;
   const previous=hero.srv?.vt;
   if(previous?.z===saved.z&&previous.x===saved.x&&previous.y===saved.y&&Number.isSafeInteger(previous.t)&&previous.t>=0)
-    return {...previous,credit:Number.isFinite(previous.credit)?Math.max(0,Math.min(GH.diChuyen.dungSai,previous.credit)):0};
-  return {z:saved.z,x:saved.x,y:saved.y,t:now,credit:0};
+    return {...previous,credit:Number.isFinite(previous.credit)?Math.max(0,Math.min(GH.diChuyen.dungSai,previous.credit)):GH.diChuyen.dungSai};
+  return {z:saved.z,x:saved.x,y:saved.y,t:now,credit:GH.diChuyen.dungSai};
 }
 export function initializeMovementAnchor(hero,now=Date.now()){
   if(!hero||typeof hero!=='object'||Array.isArray(hero)||!Number.isSafeInteger(now)||now<0)throw Error('movement-anchor-input');

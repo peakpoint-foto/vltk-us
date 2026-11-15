@@ -56,7 +56,8 @@ await check('many pulses at one server time cannot regenerate movement tolerance
     // This full 800px corridor is clear in the source map, so terrain cannot
     // accidentally make a broken movement-credit implementation look safe.
     save({...hero(),viTri:{z:319,x:1075,y:50},srv:{vt:{z:319,x:1075,y:50,t:now}}});
-    for(let i=1;i<=20;i++)assert.equal((await call(nhip,{o:0,s:{z:319,x:1075+i*40,y:50}},'POST')).status,200);
+    for(let i=1;i<=20;i++){const r=await call(nhip,{o:0,s:{z:319,x:1075+i*40,y:50}},'POST'); if(i===1)console.error('DBG p1',r.status,JSON.stringify(await r.json())); assert.equal(r.status,200);}
+
     assert.equal(read().viTri.x,1475);assert.equal(read().srv.vt.credit,0);
   }finally{Date.now=originalNow;}
 });
