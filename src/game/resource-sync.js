@@ -18,6 +18,13 @@ export function applyManaSnapshot(hero,world,cid,snapshot,preservePotion=false){
  if(!hero||!world?.player||world.hero!==hero)return false;
  return applyMana(hero,world,cid,snapshot,preservePotion);
 }
+// Apply a paid reply atomically under the same managed resource revision. A
+// newer pulse already containing the payment must not be debited a second time.
+export function applyCastResources(hero,world,cid,r,preservePotion=false){
+ if(!r||r.v!==1||r.cid!==cid||!Number.isSafeInteger(r.at)||r.at<1||!r.hp||!finite(r.hp.hpMax,1)||!finite(r.hp.hp)||r.hp.hp>r.hp.hpMax)return false;
+ if(!applyManaSnapshot(hero,world,cid,r.mana,preservePotion))return false;
+ Object.assign(world.player,{hp:r.hp.hp,hpMax:r.hp.hpMax});return true;
+}
 // Entry must not briefly invent a full bar while waiting for the first pulse.
 // Carry prediction only from the World owning our latest accepted revision.
 export function initializeMana(hero,world,cid,previous){
@@ -31,12 +38,6 @@ export function initializeMana(hero,world,cid,previous){
  if(ratio!==null)world.player.mp=ratio*world.player.mpMax;
  return true;
 }
-export function applyCanonicalHealthReply(hero,world,cid,health){
- if(!hero||!world?.player||world.hero!==hero)return false;
- const managed=Number.isSafeInteger(cid)&&cid>0&&(hero.srv?.privateMana?.cid===cid||seen.get(hero)?.cid===cid);
- const p=world.player;
- return applyWorldHealth(world,managed&&health?{...health,mp:p.mp,mpMax:p.mpMax}:health);
-}
 export function applyHealthReply(hero,world,cid,reply){
  if(!hero||!world?.player||world.hero!==hero)return false;
  const p=world.player,m=reply?.hp;
@@ -47,4 +48,12 @@ export function applyHealthReply(hero,world,cid,reply){
   if(!reply.mana&&!managed&&finite(m.mpMax,1)&&finite(m.mp)&&m.mp<=m.mpMax){p.mpMax=m.mpMax;p.mp=m.mp;}
  }
  return applied;
+}
+
+// Canonical health reply: managed mana keeps the client's mp and only takes hp from the server.
+export function applyCanonicalHealthReply(hero,world,cid,health){
+ if(!hero||!world?.player||world.hero!==hero)return false;
+ const managed=Number.isSafeInteger(cid)&&cid>0&&(hero.srv?.privateMana?.cid===cid||seen.get(hero)?.cid===cid);
+ const p=world.player;
+ return applyWorldHealth(world,managed&&health?{...health,mp:p.mp,mpMax:p.mpMax}:health);
 }

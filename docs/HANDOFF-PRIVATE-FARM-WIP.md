@@ -416,3 +416,20 @@ Browser tools/kiem/private-farm-epoch.mjs dùng luồngreal Net/Worker/D1/DO ri�
 95script hiện có đạt,46historicalfiles thiếu,0failed; không coi missing/phong/smoke baseline là đạt. CHUAN-HOA/private-farm-epoch-tests.json. BuildWrangler4.162.0 dryrunexit0,5064.79KiB/gzip642.55KiB; reviewđãduyệt. Ảnhlocalmới private-farm-epoch-return.png (quaylạivàHPdở), ground.png/picked.png (tiếp tục nhậnđồ), browserreportprivate-farm-epoch-browser.json. Scriptchờframe/countervẽtrướckhichụp, tựđóngserver3039/browser/khôiphụcRNG và khôngđổi save.json.
 
 Chưa mainautoactivation hoặc deploy, PRIVATE_FARM_V2 vẫn giữtắt. Fullclient lifecycle/position handshake across tab/World, paid skillchild/DOT/trigger/aura, serverportal/travelauthorization/mode rules, resourceproducers/geometry/collision/density/fullreconnect/multitabdeathplay/edgeproof cònmở. Optional metaposition và pay4tharg phải mang cùng store/Phong/gateway/helpers, khôngcherry-pick riênguard. Rollback sauadoption phảigiữ readeroptionalmeta và expectedbinding gate; workerstorecũ sẽtừchối meta cókeymới hoặc bỏepochguard nên không antoàn. Đừngxóa meta/receipts/position đểlàmtrống hoặc resetHP/seed. Finalsession giữquyềntíchhợp/deploy.
+
+
+## Main lifecycle opt-in — checkpoint 70bf175bf822cab1c620024f29376edc1e5599c2
+
+Đã nối main optional leave/enter/tick vào controller standalone, serverpool initialfill/deathrefill, giữ cursor đúng hero và snapshot source qua travel. Gateway admission fence chặn oldepoch vao resetnewstream. 96availabletests/46missing/0failed, review và builddryrun đạt; browser local đi53→145→53→145, giữHP/UUID, ordinarykill/refill/alarm/claim/itempickup/replay, ảnh mới private-farm-lifecycle-*.png. Contract và thao tác tích hợp xem HANDOFF-PRIVATE-FARM-LIFECYCLE.md cùng HANDOFF-GROUP3-INTEGRATION.md/CHUAN-HOA/group3-dependencies.json.
+
+Đây là opt-in localcheckpoint; không tự tạo controller từ main/env, không bậtflag, khôngmergecandidate/deployedge. Fullskill/effect/resource/travelgeometry/density/reconnect/death vẫn phải hoàn tất. Những mục cũ nói chưa có mainhooks đã được thay thế trong phạm vi explicitfixture này; không suy rộng thành mở gameplay cho người chơi.
+
+
+## Compact density — checkpoint d2e18a626863b0f7da331512c037c7a18e2e8361
+
+Lifecycle nay dùng planner source-preserving với cutoff1240 và paddedviewport. Plain actor quáxa/ngoàikhungnhìn được retire+spawn tại vị trí mới trong cùngpacket, khôngđổiUUID/cấp/hệ/sourceKey/HP/generation/budget. Elite/boss/target/aggro/attack giữ tại thời điểmplan; không biếnpresenter thành servergeometryauthority.97availabletests và browser đi bộ thật/17normalmoves/woundedHP908/itempickup đạt; ảnh private-farm-density-before/moved/picked.png đềuLOCAL. Xem HANDOFF-PRIVATE-FARM-DENSITY.md và manifest mới. Những mục trước nói chưa có retire/reposition đã được thay thế trong phạm vi opt-in này; toànrelease vẫn chưa hoàn tất. Không deploy/bậtflag.
+
+
+## Earned boss client — checkpoint 0a0410a18c310c8dc630c891e049f3a3116611e0
+
+Lifecycle đã gửi boss-only/combinedplan từ authoritativecredit, plannerưu tiênbossvalidspot vàkhôngbirthkhibossalive.98tests hiệncóđạt/46missing; browser249fixture+finalnormaldeath→1sourceboss→giữwoundedHPquamap→fullfight/sourcebossdrop/pickup/replay, ảnhprivate-boss-client-*LOCAL. Xem HANDOFF-PRIVATE-BOSS-CLIENT.md vàmanifest mới. Counter250/HP×6 làwebpolicy, khôngnative schedule. Khôngdeploy/activation; goalactive.

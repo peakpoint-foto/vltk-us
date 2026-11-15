@@ -832,6 +832,7 @@ export class World {
       if (p.act !== "sit") this.setAct(p, "sit");
       return;
     }
+    if(this.privateFarmView&&p.privateCastWait)return;
     // xong động tác trong vòng này thì đi tiếp luôn (ra đòn / chiêu kế ngay, không lóe 1 khung đứng giữa 2 chiêu)
     if (p.act === "attack" && !this.heroAttacking(p, dt)) return;
     if (p.dash) return; // đang lướt tới mục tiêu (võ công MisslesForm 11 — vocong.js vcUpdate di chuyển)
@@ -1633,6 +1634,7 @@ export class World {
   }
   // ---------- vẽ ----------
   draw(ctx, cam, vw, vh) {
+    if(this.privateFarmView)this.privateFarmViewport={x:cam.x-200,y:cam.y-60,w:vw+400,h:vh+310};
     const P = this.P, map = this.map;
     // nền: chỉ phần ảnh trong khung nhìn (1 ảnh, hoặc ô ảnh của bản đồ dựng nguyên từ client)
     ctx.fillStyle = "#0b0d0e"; ctx.fillRect(0, 0, vw, vh);

@@ -1,6 +1,7 @@
 // Conservative finite bounds for the existing WEB projectile engine, not a
 // collision simulator. Missing geometry is never claimed to be native parity.
-import {installVoCong,lvAttrs,LAP_LAI,kindOf} from '../../src/game/vocong.js';
+import {installVoCong,lvAttrs,LAP_LAI,kindOf,CAST_T,CAST_HIT_AT} from '../../src/game/vocong.js';
+import {atkFrames} from '../../src/game/rules.js';
 import {PRIVATE_COMBAT,PRIVATE_CAST_DELIVERY_MS} from '../../backend/src/private-combat-limits.js';
 const DMG=/^(physicsenhance_p|physicsdamage_v|colddamage_v|firedamage_v|lightingdamage_v|poisondamage_v|magicdamage_v)$/;
 const empty=()=>({frames:0,perTarget:0,total:0,loose:false,repeatLoose:false});
@@ -64,7 +65,10 @@ export function compilePrivateCastEnvelope(db,pack,factions,targetBound){
     result={frames:w.dashN(k)+1,perTarget:damage?1:0,total:damage?targetBound:0,loose:false};
    }else result=walk(id,lv);
   }
-  const windowMs=Math.ceil(result.frames/18*1000),seconds=(windowMs+PRIVATE_CAST_DELIVERY_MS)/1000;
+  // Payment now precedes the root animation. Reserve its finite worst-case
+  // windup, without increasing projectile hit quotas during that wait.
+  const windup=kind==='attack'&&!(k?.style===1&&k?.form===11)?Math.ceil(atkFrames(CAST_T,-90)/18*1000*CAST_HIT_AT):0;
+  const effectWindowMs=Math.ceil(result.frames/18*1000),windowMs=effectWindowMs+windup,seconds=(effectWindowMs+PRIVATE_CAST_DELIVERY_MS)/1000;
   const conservative=result.loose&&(result.perTarget>0||result.total>0);
   const perTarget=conservative&&result.repeatLoose?Math.max(result.perTarget,Math.ceil(PRIVATE_COMBAT.targetBurst+PRIVATE_COMBAT.targetRate*seconds)):result.perTarget;
   const total=conservative?Math.max(perTarget,result.total,Math.ceil(PRIVATE_COMBAT.burst+PRIVATE_COMBAT.rate*seconds)):Math.max(perTarget,result.total);

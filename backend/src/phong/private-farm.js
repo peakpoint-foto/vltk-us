@@ -8,11 +8,12 @@ import {requirePrivateFarm,readPrivateBody,checkPrivateAction,privateFarmAuthori
 export async function privateFarmRoom(ph,request){
  try{
   requirePrivateFarm(ph.env);if(request.method!=='POST')throw new PrivateFarmError(405,'Phương thức không hợp lệ');
-  const body=await readPrivateBody(request);checkPrivateAction(body,['owner','viec','packet']);
+  const body=await readPrivateBody(request);checkPrivateAction(body,['owner','position','viec','packet']);
   const name=privateFarmRoomName(body.owner),expected=ph.env.PHONG.idFromName(name);
   if(ph.state.id?.toString()!==expected.toString())throw new PrivateFarmError(403,'Phòng luyện công không khớp nhân vật');
+  // Gateway binding fences delayed entry before it can reset a newer stream.
   // Both checks run inside the character queue; the second precedes save/return.
-  const admission={admit:()=>privateFarmAuthority(ph.env,body.owner),confirm:async authority=>{const fresh=await privateFarmAuthority(ph.env,body.owner);assertPositionBinding(fresh.hero,body.owner.characterId,body.owner.zone,privatePositionBinding(authority.hero,body.owner.characterId,body.owner.zone));return fresh;},pay:async (intent,authority)=>{
+  const admission={admit:async()=>{const fresh=await privateFarmAuthority(ph.env,body.owner);assertPositionBinding(fresh.hero,body.owner.characterId,body.owner.zone,body.position===undefined?null:body.position);return fresh;},confirm:async authority=>{const fresh=await privateFarmAuthority(ph.env,body.owner);assertPositionBinding(fresh.hero,body.owner.characterId,body.owner.zone,privatePositionBinding(authority.hero,body.owner.characterId,body.owner.zone));return fresh;},pay:async (intent,authority)=>{
    for(let i=0;i<SO_LAN_THU;i++){
     try{return await payPrivateCastPacket(ph.env,body.owner,intent,privatePositionBinding(authority.hero,body.owner.characterId,body.owner.zone));}
     catch(error){if(!(error instanceof XungDot)||i===SO_LAN_THU-1)throw error;}
