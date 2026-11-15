@@ -1,0 +1,22 @@
+FAIL snapshot counts actual wave actors and excludes captured or zero-HP actors Expected values to be strictly equal:
+
+undefined !== 4
+
+FAIL an empty ended wave exposes numeric zero counts Expected values to be strictly equal:
+
+undefined !== 0
+
+PASS projection preserves actor state receipts and per-account daily quota
+FAIL real client renderer receives numeric wave counts separate from daily quota The input was expected to not match the regular expression /undefined|NaN/. Input:
+
+'<b>Săn Nhím Béo Phì</b> <span>còn undefined/undefined con</span> <em>· 1:00</em> <i class="">· hôm nay 2/3</i>'
+
+FAIL capturing the final living actor changes remaining count without shrinking total Expected values to be strictly equal:
+
+undefined !== 1
+
+1 passed; 4 failed
+(node:49128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/coordinator-sn-projection/WEB%20VERSION/backend/src/phong/san-nhim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

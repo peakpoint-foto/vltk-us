@@ -1,0 +1,9 @@
+PASS one hundred packets issue two quota reads and persist credit before each read
+PASS quota-query failure cannot refund durable credits across reconnect/reload
+PASS failed or ambiguous admission storage never queries quota before acknowledgement
+PASS second commit failure rolls back damage while retaining the paid admission
+PASS forged, reused, wrong-owner or old-wave permits cannot apply damage
+PASS permits bind character, account, room and damage and are consumed on mismatch
+PASS disconnect during admission commit skips quota but retains spent credit
+PASS wave expiry while reading quota cannot hit a replacement mob
+PASS closed actors and invalid targets never query quota

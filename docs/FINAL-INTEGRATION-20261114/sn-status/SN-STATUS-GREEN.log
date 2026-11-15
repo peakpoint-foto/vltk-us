@@ -1,0 +1,10 @@
+PASS snapshot counts actual wave actors and excludes captured or zero-HP actors
+PASS an empty ended wave exposes numeric zero counts
+PASS projection preserves actor state receipts and per-account daily quota
+PASS real client renderer receives numeric wave counts separate from daily quota
+PASS capturing the final living actor changes remaining count without shrinking total
+5 passed; 0 failed
+(node:26912) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Admin/.codex/worktrees/coordinator-sn-projection/WEB%20VERSION/backend/src/phong/san-nhim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\Admin\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
