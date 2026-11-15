@@ -8,6 +8,7 @@ import QVC from "./quai-vc.json";
 import TC from "./thuong-cap.json";
 import { RUONG_MO_GIA, LUONG_MOT_XU } from "./kho.js";
 import { QC_ENABLED_ZONES } from './quai-chung-rules.js';
+import {realmPolicy} from './realm-policy.js';
 export const TEN_COOKIE = "phien";
 
 // Giá gốc vũ khí theo bậc (1…10) cho client (luat().vuKhi.gia[cl-1], dùng khi sửa đồ):
@@ -130,18 +131,20 @@ export async function danhSachNv(env, userId) {
 //   • `banLai`/`giaBan`/`vuKhi` nay do MÁY CHỦ gửi số thật (trước là 0,5 / 20 / {} nên tooltip lệch server);
 //   • các nhánh nâng cao (quaiChung, canBang…) vẫn để rỗng, client dùng mặc định của nó.
 export function svInfo(env) {
+  const policy=['ctc','phlt'].includes(env.REALM_ID)?realmPolicy(env):null;
   return {
     server: 1,
+    realmId:policy?.realmId??null,
     name: env.SERVER_NAME || "Đồ xanh",
     luat: {
       sua: { gia: 1, dong: 1 },
       vuKhi: { gia: GIA_VU_KHI },
       uyThac: {},
-      dangNhap: { xu: XU, phiTiep: PHI_TIEP },
+      dangNhap: policy?{enabled:false,xu:[],phiTiep:0}:{xu: XU, phiTiep: PHI_TIEP },
       ruongChuy: 0,
       ruongXanh: {},
       ruong: { moRong: RUONG_MO_GIA },
-      tienTrang: { luongMotXu: LUONG_MOT_XU },
+      tienTrang: policy?{enabled:!!policy.exchange,luongMotXu:policy.exchange?.goldPerXu??0,weeklyLimit:policy.exchange?.weeklyLimit??0}:{enabled:true,luongMotXu: LUONG_MOT_XU},
       choTroi: { thue: GH.choTroi.thue },
       thuongCap: TC.moc.map((m) => Number(m.cap) | 0),
       tanThu: {},

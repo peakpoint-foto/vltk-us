@@ -185,7 +185,7 @@ export async function xuLyKho(c) {
     return { msg: `Đã mua rương mở rộng thứ ${dau + 1} — ${gia} Xu` };
   }
   if (act === "datMk") {
-    if (!u32(hero.ruongMo)) return { loi: "Cần mua chức năng mở rộng rương trước" };
+    if (!u32(hero.ruongMo) && !env.REALM_ID) return { loi: "Cần mua chức năng mở rộng rương trước" };
     if (hero.coMk) return { loi: "Rương đã có mật mã — dùng chức năng đổi mật mã" };
     if (!mkHopLe(String(body.moi == null ? "" : body.moi))) return { loi: "Mật mã gồm 1 đến 9 chữ số, không phải số 0" };
     if(await docMk(env,nd,slot))return {loi:'Dữ liệu mật mã rương cần đối soát trước khi thiết lập lại'};
@@ -201,7 +201,7 @@ export async function xuLyKho(c) {
     return { msg: "Đã đổi mật mã rương" };
   }
   if (act === "khoa") {
-    if (!u32(hero.ruongMo)) return { loi: "Cần mua chức năng mở rộng rương trước" };
+    if (!u32(hero.ruongMo) && !env.REALM_ID) return { loi: "Cần mua chức năng mở rộng rương trước" };
     if (!hero.coMk) return { loi: "Chưa thiết lập mật mã rương" };
     hero.khoa = 1;
     return { msg: "Đã khóa rương" };

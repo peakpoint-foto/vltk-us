@@ -200,6 +200,8 @@ export async function nhanVat(c) {
           if (lvlClient !== lvlCu) kep = { lvl: ghi.lvl, exp: ghi.exp };
         }
       }
+      // Admin autosaves still cannot smuggle rolled attributes or skip canonicalisation.
+      if(!cu&&savedHero)kiemNhanVat(env, nd.ten, ghi, savedHero);
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
         .bind(JSON.stringify(ghi), nd.id, slot).run();
       const online = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();

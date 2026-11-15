@@ -260,6 +260,8 @@ export async function quanTri(c) {
     // PUT /api/nv kế tiếp không được đè — xem api/nv.js (so srv.qluc với mốc client gửi kèm).
     const danhDauQluc = (h) => { h.srv = { ...(h.srv && typeof h.srv === "object" ? h.srv : {}), qluc: Date.now() }; return h; };
 
+    // Realm deployments mint Xu only through verified economic receipts.
+    if(env.REALM_ID&&['qua','qua-tat'].includes(viec)&&body.xu!=null&&Number(body.xu)!==0)return loi(409,'Xu chỉ được cấp qua giao dịch kinh tế có chứng từ xác minh.','mint-forbidden');
     // quà cho mọi nhân vật (ai = "tat") hoặc chỉ nhân vật vừa hoạt động trong 10 phút (ai = "dang")
     if (viec === "qua-tat") {      const tien = Math.max(0, Math.min(1e9, Number(body.tien) || 0)), xu = Math.max(0, Math.min(1e7, Number(body.xu) || 0));
       const mon = (Array.isArray(body.mon) ? body.mon : []).slice(0, 20);
