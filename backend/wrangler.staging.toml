@@ -27,6 +27,10 @@ database_id = "cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
 name = "PHONG"
 class_name = "Phong"
 
+[[durable_objects.bindings]]
+name = "PVE"
+class_name = "PveWorld"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phong"]
@@ -40,3 +44,7 @@ STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114"
 
 
 # TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PveWorld"]

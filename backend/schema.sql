@@ -283,3 +283,13 @@ CREATE TABLE IF NOT EXISTS vuot_ai (
   luc TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS vuot_ai_daily ON vuot_ai(user_id,slot,ngay);
+-- Idempotent preview actor bookkeeping (PvE). No production operation in this phase.
+CREATE TABLE IF NOT EXISTS pve_visits (character_id INTEGER PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE, revision INTEGER NOT NULL DEFAULT 0 CHECK(revision >= 0));
+CREATE TRIGGER IF NOT EXISTS pve_character_visit AFTER UPDATE OF data ON characters
+WHEN CASE WHEN json_valid(OLD.data) AND json_valid(NEW.data) THEN
+  typeof(COALESCE(json_extract(OLD.data, '$.viTri.z'), json_extract(OLD.data, '$.srv.vt.z'), 0)) IN ('integer', 'real')
+  AND typeof(COALESCE(json_extract(NEW.data, '$.viTri.z'), json_extract(NEW.data, '$.srv.vt.z'), 0)) IN ('integer', 'real')
+  AND COALESCE(json_extract(OLD.data, '$.viTri.z'), json_extract(OLD.data, '$.srv.vt.z'), 0)
+      IS NOT COALESCE(json_extract(NEW.data, '$.viTri.z'), json_extract(NEW.data, '$.srv.vt.z'), 0)
+ELSE 0 END
+BEGIN UPDATE pve_visits SET revision = revision + 1 WHERE character_id = NEW.id; END;

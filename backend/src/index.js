@@ -26,6 +26,8 @@ import { nhanVat } from "./api/nv.js";
 import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
 import {openDrinkStream} from './api/drink-stream.js';
+import {openPveWorld} from './api/pve-world.js';
+import {openPveStream} from './api/pve-stream.js';
 import {travel} from './api/travel.js';
 import {moKho} from './api/mokho.js';
 import {openPrivatePosition} from './api/private-position.js';
@@ -86,6 +88,7 @@ import { hopLeZone } from "./zone.js";
 import { moWs, dongWs } from "./wslimit.js";
 
 export { Phong } from "./phong/index.js";
+export { PveWorld } from './phong/pve-world.js';
 
 // F1: endpoint nào thuộc tính năng có công tắc (tắt = 503 "Tính năng đang tắt").
 // Thêm tính năng mới thì thêm một dòng ở đây + một dòng ở backend/src/congtac.js.
@@ -152,6 +155,8 @@ const RIENG = {
   "chat:POST": chat,
   "do:POST": doVat,
   "drink-stream:POST": openDrinkStream,
+  "pve-world:POST": openPveWorld,
+  "pve-stream:POST": openPveStream,
   "travel:POST": travel,
   "private-position:POST": openPrivatePosition,
   "tu-lam:POST": tuLam,
