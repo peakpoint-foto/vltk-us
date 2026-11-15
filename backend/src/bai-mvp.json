@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "zones": [
+    {"id": 140, "name": "Dược Vương Cốc", "level": 5, "role": "starter", "drops": "native", "shared": true},
+    {"id": 319, "name": "Lâm Du Quan", "level": 75, "role": "advanced", "drops": "native", "shared": true}
+  ],
+  "note": "Shared proof zones only; ordinary map access remains unchanged. Population and completion time still require pilot measurements."
+}

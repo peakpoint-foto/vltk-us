@@ -33,7 +33,7 @@ const ELEM_KEYS = ["poison", "cold", "fire", "light"];
 const NO_BONUS = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, wdmg: null, dmgAdd: 0, dmgPct: 0, elem: {}, atkSpeed: 0,
   moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0,
   sorb: 0, sorbPct: 0, hurtTime: 0, stunTime: 0, bossDmg: 0, antiPhysRes: 0 };
-const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const ri = (a, b, random = Math.random) => a + Math.floor(random() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // chiêu LUYỆN (anh 29/10 — như engine: chiêu sách 90 / 120 / 150 có cờ IsExpSkill, skills.json exp = 1): không cộng điểm kỹ năng, lên cấp bằng
@@ -175,12 +175,12 @@ export function mobStats(def, id, lvl, boss, reach, MS, series) {
 export const atkFrames = (base, spd) => Math.max(1, Math.floor((base * 100) / (100 + Math.max(-90, spd || 0))));
 export const hitPercent = (ar, def) => clamp(ar + def > 0 ? (ar * 100) / (ar + def) : 50, HIT_MIN, HIT_MAX);
 // sát thương vật lý sau kháng (kháng âm thì tăng sát thương như client)
-const physHit = (dmg, res) => Math.max(1, Math.floor((ri(dmg[0], dmg[1]) * (100 - res)) / 100));
+const physHit = (dmg, res, random = Math.random) => Math.max(1, Math.floor((ri(dmg[0], dmg[1], random) * (100 - res)) / 100));
 
-export function heroDamage(p, m) {
-  if (Math.random() * 100 >= hitPercent(p.ar, m.def * (1 - (p.ignoreDef || 0) / 100))) return { miss: true }; // "Bỏ qua né tránh %"
+export function heroDamage(p, m, random = Math.random) {
+  if (random() * 100 >= hitPercent(p.ar, m.def * (1 - (p.ignoreDef || 0) / 100))) return { miss: true }; // "Bỏ qua né tránh %"
   const physRes = Math.max(0, (m.res.phys || 0) - (p.antiPhysRes || 0)); // 263: bỏ qua phòng thủ vật lý
-  let v = physHit(p.dmg, physRes), cold = 0, doc = 0;
+  let v = physHit(p.dmg, physRes, random), cold = 0, doc = 0;
   for (const k of ELEM_KEYS) if (p.elem && p.elem[k] > 0) {
     const x = Math.max(0, Math.floor((p.elem[k] * (100 - (m.res[k] || 0))) / 100));
     if (k === "poison") { doc = x; continue; } // độc: điểm / lần, mất dần theo nhịp (World.docDon — anh 30/10), không cộng vào đòn
@@ -190,7 +190,7 @@ export function heroDamage(p, m) {
   if (p.vsSeries && p.vsSeries[m.series]) { v = Math.floor(v * (1 + p.vsSeries[m.series] / 100)); doc = Math.floor(doc * (1 + p.vsSeries[m.series] / 100)); }
   // 255: tăng sát thương lên Boss Hoàng Kim (boss thế giới — m.btg)
   if (p.bossDmg > 0 && m.btg) v = Math.floor(v * (1 + p.bossDmg / 100));
-  const crit = p.crit > 0 && Math.random() * 100 < p.crit;
+  const crit = p.crit > 0 && random() * 100 < p.crit;
   // cold: phần băng sát (world.land làm chậm quái); doc: độc mỗi lần của đòn (world.land gắn lớp độc)
   return crit ? { v: v * 2, crit, cold, doc } : { v, cold, doc };
 }
