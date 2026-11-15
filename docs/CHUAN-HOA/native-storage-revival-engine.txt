@@ -1,0 +1,222 @@
+server1 jx_linux_y SHA256 0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900
+SetRevPos registry nameVA=0x82546b0 entryVA=0x82b28b0 function=0x812b660
+
+_Z22LuaSetPlayerRevivalPosP9lua_State
+0x812b660 push ebp
+0x812b661 mov ebp, esp
+0x812b663 sub esp, 0x38
+0x812b666 mov dword ptr [ebp - 8], esi
+0x812b669 mov esi, dword ptr [ebp + 8]
+0x812b66c mov dword ptr [ebp - 0xc], ebx
+0x812b66f mov dword ptr [ebp - 4], edi
+0x812b672 mov dword ptr [esp], esi
+0x812b675 call 0x822c420
+0x812b67a mov dword ptr [esp], esi
+0x812b67d mov ebx, eax
+0x812b67f call 0x811db20
+0x812b684 test eax, eax
+0x812b686 mov edi, eax
+0x812b688 js 0x812b703
+0x812b68a cmp ebx, 1
+0x812b68d jle 0x812b712
+0x812b693 mov dword ptr [esp + 4], 1
+0x812b69b mov dword ptr [esp], esi
+0x812b69e call 0x822d4f0
+0x812b6a3 mov dword ptr [esp + 4], 2
+0x812b6ab mov dword ptr [esp], esi
+0x812b6ae fnstcw word ptr [ebp - 0x12]
+0x812b6b1 movzx eax, word ptr [ebp - 0x12]
+0x812b6b5 mov ah, 0xc
+0x812b6b7 mov word ptr [ebp - 0x14], ax
+0x812b6bb fldcw word ptr [ebp - 0x14]
+0x812b6be fistp qword ptr [ebp - 0x20]
+0x812b6c1 fldcw word ptr [ebp - 0x12]
+0x812b6c4 mov eax, dword ptr [ebp - 0x20]
+0x812b6c7 mov ebx, eax
+0x812b6c9 call 0x822d4f0
+0x812b6ce fnstcw word ptr [ebp - 0x12]
+0x812b6d1 movzx eax, word ptr [ebp - 0x12]
+0x812b6d5 mov ah, 0xc
+0x812b6d7 mov word ptr [ebp - 0x14], ax
+0x812b6db fldcw word ptr [ebp - 0x14]
+0x812b6de fistp qword ptr [ebp - 0x20]
+0x812b6e1 fldcw word ptr [ebp - 0x12]
+0x812b6e4 mov eax, dword ptr [ebp - 0x20]
+0x812b6e7 mov dword ptr [esp + 8], eax
+0x812b6eb imul eax, edi, 0x28844
+0x812b6f1 add eax, dword ptr [0x88a1a20]
+0x812b6f7 mov dword ptr [esp + 4], ebx
+0x812b6fb mov dword ptr [esp], eax
+0x812b6fe call 0x80c48c0
+0x812b703 mov ebx, dword ptr [ebp - 0xc]
+0x812b706 xor eax, eax
+0x812b708 mov esi, dword ptr [ebp - 8]
+0x812b70b mov edi, dword ptr [ebp - 4]
+0x812b70e mov esp, ebp
+0x812b710 pop ebp
+0x812b711 ret
+0x812b712 jne 0x812b703
+0x812b714 mov dword ptr [esp + 4], 1
+0x812b71c mov ebx, 0xffffffff
+0x812b721 mov dword ptr [esp], esi
+0x812b724 jmp 0x812b6c9
+
+_ZN7KPlayer13SetRevivalPosEii
+0x80c48c0 push ebp
+0x80c48c1 mov ebp, esp
+0x80c48c3 sub esp, 0x138
+0x80c48c9 mov eax, dword ptr [ebp + 0xc]
+0x80c48cc mov dword ptr [ebp - 0xc], ebx
+0x80c48cf mov ebx, dword ptr [ebp + 8]
+0x80c48d2 mov dword ptr [ebp - 8], esi
+0x80c48d5 mov esi, dword ptr [ebp + 0x10]
+0x80c48d8 mov dword ptr [ebp - 4], edi
+0x80c48db test eax, eax
+0x80c48dd mov edi, dword ptr [ebx + 0x10]
+0x80c48e0 js 0x80c49c0
+0x80c48e6 mov dword ptr [ebx + 0x10], eax
+0x80c48e9 lea eax, [ebp - 0x14]
+0x80c48ec mov dword ptr [esp + 0xc], eax
+0x80c48f0 mov dword ptr [esp + 8], esi
+0x80c48f4 mov eax, dword ptr [ebx + 0x10]
+0x80c48f7 mov dword ptr [esp], 0x9467b00
+0x80c48fe mov dword ptr [esp + 4], eax
+0x80c4902 call 0x8110c60
+0x80c4907 test eax, eax
+0x80c4909 je 0x80c4936
+0x80c490b mov ecx, dword ptr [ebp - 0x14]
+0x80c490e mov edx, dword ptr [ebp - 0x10]
+0x80c4911 mov eax, dword ptr [ebx + 0x10]
+0x80c4914 mov dword ptr [ebx + 0x14], esi
+0x80c4917 mov dword ptr [ebx + 0x18], ecx
+0x80c491a mov dword ptr [ebx + 0x1c], edx
+0x80c491d mov dword ptr [ebx + 0x20], eax
+0x80c4920 mov dword ptr [ebx + 0x24], esi
+0x80c4923 mov dword ptr [ebx + 0x28], ecx
+0x80c4926 mov dword ptr [ebx + 0x2c], edx
+0x80c4929 mov ebx, dword ptr [ebp - 0xc]
+0x80c492c mov esi, dword ptr [ebp - 8]
+0x80c492f mov edi, dword ptr [ebp - 4]
+0x80c4932 mov esp, ebp
+0x80c4934 pop ebp
+0x80c4935 ret
+0x80c4936 mov dword ptr [ebx + 0x10], edi
+0x80c4939 mov dword ptr [esp + 4], 0x824900f
+0x80c4941 mov dword ptr [esp], 0x8250502
+0x80c4948 call 0x804abf8
+0x80c494d test eax, eax
+0x80c494f mov edi, eax
+0x80c4951 je 0x80c4929
+0x80c4953 mov eax, dword ptr [ebp - 0x10]
+0x80c4956 mov dword ptr [esp + 0x10], esi
+0x80c495a mov dword ptr [esp + 0x18], eax
+0x80c495e mov eax, dword ptr [ebp - 0x14]
+0x80c4961 mov dword ptr [esp + 0x14], eax
+0x80c4965 mov eax, dword ptr [ebx + 0x10]
+0x80c4968 mov dword ptr [esp + 0xc], eax
+0x80c496c lea eax, [ebx + 0x25c88]
+0x80c4972 mov dword ptr [esp + 8], eax
+0x80c4976 mov eax, dword ptr [0x9479aac]
+0x80c497b lea ebx, [ebp - 0x113]
+0x80c4981 mov dword ptr [esp], ebx
+0x80c4984 mov dword ptr [esp + 4], eax
+0x80c4988 call 0x804a498
+0x80c498d mov dword ptr [esp], ebx
+0x80c4990 call 0x804a3e8
+0x80c4995 mov dword ptr [esp + 0xc], edi
+0x80c4999 mov dword ptr [esp + 4], 1
+0x80c49a1 mov dword ptr [esp], ebx
+0x80c49a4 mov dword ptr [esp + 8], eax
+0x80c49a8 call 0x804a378
+0x80c49ad mov dword ptr [esp], edi
+0x80c49b0 call 0x804aae8
+0x80c49b5 jmp 0x80c4929
+0x80c49ba lea esi, [esi]
+0x80c49c0 mov eax, dword ptr [0x8320a00]
+0x80c49c5 imul edx, dword ptr [ebx + 0x20404], 0x1924
+0x80c49cf imul edx, dword ptr [edx + eax + 0x1170], 0x63fc8
+0x80c49da mov eax, dword ptr [0x8cb7de0]
+0x80c49df mov eax, dword ptr [edx + eax + 0xc]
+0x80c49e3 jmp 0x80c48e6
+
+_ZN12KSubWorldSet19GetRevivalPosFromIdEmiP8tagPOINT
+0x8110c60 push ebp
+0x8110c61 mov ebp, esp
+0x8110c63 sub esp, 0x78
+0x8110c66 mov dword ptr [ebp - 4], edi
+0x8110c69 mov edi, dword ptr [ebp + 0x14]
+0x8110c6c mov dword ptr [ebp - 0xc], ebx
+0x8110c6f mov dword ptr [ebp - 8], esi
+0x8110c72 test edi, edi
+0x8110c74 je 0x8110d03
+0x8110c7a mov eax, dword ptr [ebp + 0xc]
+0x8110c7d lea esi, [ebp - 0x54]
+0x8110c80 mov dword ptr [esp + 4], 0x8248fdc
+0x8110c88 lea ebx, [ebp - 0x34]
+0x8110c8b mov dword ptr [esp], esi
+0x8110c8e mov dword ptr [esp + 8], eax
+0x8110c92 call 0x804a498
+0x8110c97 mov eax, dword ptr [ebp + 0x10]
+0x8110c9a mov dword ptr [esp + 4], 0x8257819
+0x8110ca2 mov dword ptr [esp], ebx
+0x8110ca5 mov dword ptr [esp + 8], eax
+0x8110ca9 call 0x804a498
+0x8110cae lea eax, [ebp - 0x14]
+0x8110cb1 mov dword ptr [esp + 0x10], eax
+0x8110cb5 lea eax, [ebp - 0x10]
+0x8110cb8 mov dword ptr [esp + 0xc], eax
+0x8110cbc mov eax, dword ptr [ebp + 8]
+0x8110cbf mov dword ptr [ebp - 0x10], 0xc800
+0x8110cc6 mov dword ptr [ebp - 0x14], 0x19000
+0x8110ccd mov dword ptr [esp + 8], ebx
+0x8110cd1 add eax, 0x98
+0x8110cd6 mov dword ptr [esp + 4], esi
+0x8110cda mov dword ptr [esp], eax
+0x8110cdd call 0x821a2d0
+0x8110ce2 test eax, eax
+0x8110ce4 je 0x8110d03
+0x8110ce6 mov eax, dword ptr [ebp - 0x10]
+0x8110ce9 mov dword ptr [edi], eax
+0x8110ceb mov eax, dword ptr [ebp - 0x14]
+0x8110cee mov dword ptr [edi + 4], eax
+0x8110cf1 mov eax, 1
+0x8110cf6 mov ebx, dword ptr [ebp - 0xc]
+0x8110cf9 mov esi, dword ptr [ebp - 8]
+0x8110cfc mov edi, dword ptr [ebp - 4]
+0x8110cff mov esp, ebp
+0x8110d01 pop ebp
+0x8110d02 ret
+0x8110d03 xor eax, eax
+0x8110d05 jmp 0x8110cf6
+
+_ZN7KPlayer18GetLoginRevivalPosEPiS0_S0_
+0x80bf1c0 push ebp
+0x80bf1c1 mov ebp, esp
+0x80bf1c3 mov edx, dword ptr [ebp + 8]
+0x80bf1c6 mov eax, dword ptr [ebp + 0xc]
+0x80bf1c9 mov ecx, dword ptr [edx + 0x10]
+0x80bf1cc mov dword ptr [eax], ecx
+0x80bf1ce mov eax, dword ptr [ebp + 0x10]
+0x80bf1d1 mov ecx, dword ptr [edx + 0x18]
+0x80bf1d4 mov dword ptr [eax], ecx
+0x80bf1d6 mov eax, dword ptr [ebp + 0x14]
+0x80bf1d9 mov edx, dword ptr [edx + 0x1c]
+0x80bf1dc mov dword ptr [eax], edx
+0x80bf1de pop ebp
+0x80bf1df ret
+
+_ZN7KPlayer18GetDeathRevivalPosEPiS0_S0_
+0x80bf1e0 push ebp
+0x80bf1e1 mov ebp, esp
+0x80bf1e3 mov edx, dword ptr [ebp + 8]
+0x80bf1e6 mov eax, dword ptr [ebp + 0xc]
+0x80bf1e9 mov ecx, dword ptr [edx + 0x20]
+0x80bf1ec mov dword ptr [eax], ecx
+0x80bf1ee mov eax, dword ptr [ebp + 0x10]
+0x80bf1f1 mov ecx, dword ptr [edx + 0x28]
+0x80bf1f4 mov dword ptr [eax], ecx
+0x80bf1f6 mov eax, dword ptr [ebp + 0x14]
+0x80bf1f9 mov edx, dword ptr [edx + 0x2c]
+0x80bf1fc mov dword ptr [eax], edx
+0x80bf1fe pop ebp
+0x80bf1ff ret

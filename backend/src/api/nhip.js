@@ -12,6 +12,10 @@ import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
 import {committedPresence} from '../committed-presence.js';
 import BAI from "../bai-cap.json";
+import {capQuaiNguon} from '../map-native-levels.js';
+import {capHeQuaiHopLe} from '../native-spawns.js';
+import {ownsQcGround} from '../qc-loot-claim.js';
+import {isolatePrivateLegacy} from '../private-farm-legacy.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -21,7 +25,9 @@ import EXP_TABLE from "../exp-table.json";
 import DROPS from "../drops.json";
 import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
+import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
 import { tinhChiso } from "../chiso.js";
 import { congLuyen, diemKyNang } from "../luyen.js";
 import { congTienDo } from "./nhiemvu.js";
@@ -64,6 +70,8 @@ export async function nhip(c) {
     const sourceActivity=activityKind(deathSourceZone);
     if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity&&heroNhip[sourceActivity]?.dang))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");
+    let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
+    if(position)mutation.persist=true;
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);
@@ -88,7 +96,7 @@ export async function nhip(c) {
       const slot = Number(body.o) | 0;
       const row = rowNhip;
       if (row) {
-        const hero = JSON.parse(row.data);
+        const hero = heroNhip;
         const groundClaims = [];
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
@@ -96,6 +104,16 @@ export async function nhip(c) {
         // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
         const G = GH.nhip, bay = Date.now();
         const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+        // Managed templates cannot earn both UUID receipts and legacy rewards.
+        // The current zone selects the source pool; client kind/claimed zone cannot exempt it.
+        const legacyEncounters=isolatePrivateLegacy(hero,env,zone),incoming=kills.length;
+        if(legacyEncounters)kills=kills.flatMap(k=>{
+          const encounter=legacyEncounters.get(Number(k[1]));if(!encounter)return[];
+          const level=encounter.level??capQuaiNguon(zone,Number(k[1]),Number(k[2]),encounter.kind);
+          if(!Number.isInteger(level)||level<1||level>200)return[];
+          const copy=[...k];copy[3]=encounter.kind;copy[2]=level;return[copy];
+        });
+        const privateFarmDropped=incoming-kills.length;
         const stBoss = bossDangLam(hero);   // G4: boss của nhiệm vụ Sát thủ (nếu có)
         const giay = srv.nk ? Math.min(G.giayToiDa, Math.max(0, (bay - srv.nk) / 1000)) : G.giayLanDau;
         const choPhep = Math.min(200, Math.floor(G.killNen + G.killMoiGiay * giay));
@@ -135,7 +153,8 @@ export async function nhip(c) {
                   canhBao(env, nd.ten, "di-chuyen", `đích/đường đi không hợp lệ hoặc vượt ngân sách ${Math.round(movement.available)} — kéo về`);
                 }
             }
-            srv.vt = movement.position;
+            const committedMode=srv.vt?.c??hero.viTri?.c;
+            srv.vt = {...movement.position,...(committedMode===0||committedMode===1?{c:committedMode}:{})};
           }
           hero.viTri = { ...(hero.viTri || {}), z: baiNay,
             ...(srv.vt && srv.vt.z === baiNay ? { x: srv.vt.x, y: srv.vt.y } : {}) };
@@ -143,7 +162,9 @@ export async function nhip(c) {
         if (!Array.isArray(hero.bag)) hero.bag = [];
         const P = GH.pve, chiso = tinhChiso(hero);
         chisoDmg = chiso.dmg;
-        const hpMaxNv = Math.max(1, Number(chiso.hpMax) || 1), mpMaxNv = Math.max(1, Number(chiso.mpMax) || 1);
+        const nativeMana=privateManaEnabled(hero)?settlePrivateMana(hero,rowNhip.id):null;
+        const hpMaxNv=nativeMana?.hpMax??Math.max(1,Number(chiso.hpMax)||1);
+        let mpMaxNv=nativeMana?.mpMax??Math.max(1,Number(chiso.mpMax)||1);
         // ---- MÁU / NỘI LỰC (11/11/2026): client báo % máu/nội lực mỗi nhịp. Máy chủ giữ mốc tuyệt đối
         // trong hero.srv.mau và CHẶN HỒI ẢO (tối đa GH.hp.hoiToiDa mỗi giây); mất máu nhanh hơn
         // GH.hp.matToiDa mỗi giây cũng bị kẹp. Khi phải sửa, trả `mau` để client đặt lại thanh máu.
@@ -153,7 +174,7 @@ export async function nhip(c) {
           const pct = (x) => Math.max(0, Math.min(100, Number(x) || 0));
           const reportHp=body.hp??body.s?.hp,reportMp=body.mp??body.s?.mp;
           if (reportHp != null || reportMp != null) {
-            const hpK = Math.round(pct(reportHp) / 100 * hpMax), mpK = Math.round(pct(reportMp) / 100 * mpMax);
+            const hpK = nativeMana&&reportHp==null?Math.min(hpMax,Math.max(0,Number(srv.mau?.hp)||0)):Math.round(pct(reportHp)/100*hpMax), mpK = nativeMana?nativeMana.mp:Math.round(pct(reportMp)/100*mpMax);
             const now = Date.now(), truoc = srv.mau;
             if (knownDead(hero)) {
               // Only the authorized revive transaction can clear death and
@@ -173,7 +194,7 @@ export async function nhip(c) {
                 hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
               }
               if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
-              srv.mau = { hp: Math.round(hpM), mp: Math.round(Math.min(mpMax, mpM)), t: now };
+              srv.mau = { hp: Math.round(hpM), mp: nativeMana?Math.min(mpMax,mpM):Math.round(Math.min(mpMax,mpM)), t: now };
             }
             // Mint one server death identity and apply the penalty once,
             // including the first health observation when no clock exists.
@@ -212,7 +233,7 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
-        const hits = Array.isArray(body.hit) ? body.hit.slice(0, 300) : [];
+        const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
         const coHit = hits.length > 0;
         if (coHit) {
           srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
@@ -235,6 +256,7 @@ export async function nhip(c) {
           // Nhịp thiếu bãi đã lấy bãi nhân vật phía trên; kill không được chọn thêm bãi khác.
           if (zone !== baiNay) { boQuaBai++; continue; }
           const mobId = String(Number(k[1]));
+          if(legacyEncounters&&stBoss&&Number(stBoss.bai)===baiNay&&Number(stBoss.tpl)===Number(mobId)&&hero.satThu.xong){boQuaBai++;continue;}
           // Estimated fallback HP supports display, not authority to mint rewards.
           if(!quaiDaBiet(mobId)) { boQuaBai++; continue; }
           // KIỂM PHÁT HÀNH 11/11/2026: bãi có cấp quái cố định (maplist autoLevel) → cấp THẬT của con quái do máy chủ đặt; máu quái
@@ -242,13 +264,15 @@ export async function nhip(c) {
           // EXP/rơi dùng cấp đã đối chiếu bãi, rồi mới áp giới hạn chênh cấp của web.
           const capBai = BAI_CAP[String(zone)];
           const lvKhai = Math.max(1, Number(k[2]) || lvl);
-          const lvThat = capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai;
+          const loaiThuong = Number(k[3]) || 0;
+          const lvRegion = capQuaiNguon(zone,mobId,lvKhai,loaiThuong);
+          const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai);
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
           // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
-          const loaiThuong = Number(k[3]) || 0;
-          const lvThuong = loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai;
+          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
           const mobLvl = Math.min(lvThuong, lvl + G.vuotCapQuai);
-          const mobLvlMau = capBai ? lvThat : mobLvl;
+          const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
+          if ((loaiThuong===0||loaiThuong===2)&&capHeQuaiHopLe(zone,mobId,lvThat,Number(k[4]))===false) {boQuaBai++;continue;}
           // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
           const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
           const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
@@ -372,13 +396,21 @@ export async function nhip(c) {
                 const found = groundClaims.some(it => it.id === g) ? null : await raw.prepare("SELECT id, item FROM ground_items WHERE id = ? AND zone = ? AND expires > ?").bind(g, baiNay, Date.now()).first();
                 if (found) {
                   const item = JSON.parse(found.item);
+                  if(!ownsQcGround(item,g,nd.id,slot,row.id)){pickupResult.mat.push(g);nhatLa++;continue;}
                   if (pickTaskItem(hero, item) || nhanMon(hero, item)) { groundClaims.push(found); pickupResult.mat.push(g); nhatOk++; continue; }
                   pickupResult.day.push(g); continue;
                 }
               }
               pickupResult.mat.push(g); nhatLa++; continue;
             }
+            let ownedRecord;
+            if(g.startsWith('qc:')||g.startsWith('pve:')||d.groundOwner){
+              const registry=await groundDB(env);
+              ownedRecord=groundClaims.some(it=>it.id===g)?null:await registry.prepare('SELECT id,item FROM ground_items WHERE id=? AND zone=? AND expires>?').bind(g,baiNay,Date.now()).first();
+              if(!ownedRecord||ownedRecord.item!==JSON.stringify(d)||!ownsQcGround(d,g,nd.id,slot,row.id)){pickupResult.day.push(g);continue;}
+            }
             if (!pickTaskItem(hero, d) && !nhanMon(hero, { ...d, n: Math.max(1, Number(d.n) || 1) })) { pickupResult.day.push(g); continue; }
+            if(ownedRecord)groundClaims.push(ownedRecord);
             con.delete(g);
             pickupResult.mat.push(g);
             if (laHiem(d.k)) hiem.push(String(d.k));
@@ -395,6 +427,7 @@ export async function nhip(c) {
         hero.bag = hero.bag.filter((b) => b && (b.n == null || Number(b.n) > 0));
         hero.exp = exp;
         hero.lvl = lvl;
+        if(nativeMana)mpMaxNv=settlePrivateMana(hero,rowNhip.id).mpMax;
         // Never truncate already-owned items; full inventory must reject a claim.
         if (vang > 0) hero.gold = (Number(hero.gold) || 0) + vang;
         {   // thống kê + đồng hồ online (thongke.js): EXP nhận được tính cả phần đã đổi thành cấp
@@ -405,7 +438,7 @@ export async function nhip(c) {
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
         if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
         if (nhatLa > 0) canhBao(env, nd.ten, "nhat-la", `${nhatLa} món nhặt không có trên đất — đã bỏ`);
-        nhipBo = { bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
+        nhipBo = { privateFarm:privateFarmDropped, bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
         // ---- CHIÊU DÙNG MÀ CHƯA HỌC (11/11/2026): client gửi `luyen` = số lần trúng của từng chiêu.
         // Máy chủ đối chiếu hero.skills (máy chủ giữ) — chiêu không có trong danh sách đã học thì cảnh báo.
         let chieuLa = 0;
@@ -462,13 +495,14 @@ export async function nhip(c) {
         }
         nhipBo.vt = vtKeo;   // null = vị trí hợp lệ; có số = client phải đặt lại vị trí
         nhipBo.hp = mauVe;
+        if(nativeMana)nhipBo.mana=privateManaSnapshot(hero,rowNhip.id);
         if (phat) nhipBo.phat = phat;  // null = máu client báo hợp lệ; có số = máy chủ sửa (hồi ảo / tụt quá nhanh)
         // chốt danh sách trên đất: cắt bớt món cũ, lưu lại mã kế tiếp; vào bãi thì gửi cả danh sách
         hero.dat = hero.dat.slice(-P.datToiDa);
         hero.datSeq = datSeq;
         datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
         // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
-        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length, cap: lvl, vang });
+        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
         if (groundClaims.length) {
           await groundDB(env);
           const commands = mutation.commands;
@@ -510,11 +544,14 @@ export async function nhip(c) {
     const j = structuredClone(roomReply);
     // quái chung / Săn Nhím: EXP do MÁY CHỦ cộng (client chỉ hiện tin) — kẹp 5.000/nhịp
     // Transient room responses are display data, never an authority to credit.
-    delete j.qcKq;delete j.snThuong;delete j.mcvKq;
+    delete j.pveKq;delete j.qcKq;delete j.qcLoot;delete j.snThuong;delete j.mcvKq;
     const claimed=await claimRoomRewards(env,nd.id,slotNhip,mutation);
     if(claimed) {
       const h=claimed.hero;tui={exp:h.exp,lvl:h.lvl,gold:h.gold,bag:h.bag,...(h.taskPc?{taskPc:h.taskPc}:{}),...(h.npcStates?npcStateView(h):{})};
+      if(claimed.output.pveDeath)j.pveKq=claimed.output.pveDeath;
       if(claimed.output.qcKq) j.qcKq=claimed.output.qcKq;
+      if(claimed.output.qcLoot){const loot=claimed.output.qcLoot,exp=j.qcKq||{kn:0,tin:[]};j.qcKq={...exp,tin:[...exp.tin,...loot.tin]};}
+      if(claimed.ground?.length)datGui=[...(datGui||[]),...claimed.ground.filter(d=>d.z===zone)];
       if(claimed.output.mcvKq) j.mcvKq=claimed.output.mcvKq;
       if(claimed.output.snThuong) j.snThuong=claimed.output.snThuong.events.map(event=>({...event,len:0,mon:[],bai:37,tenBai:'Săn Nhím'}));
     }
@@ -551,7 +588,7 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    return json({ ...j, gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

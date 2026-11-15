@@ -9,8 +9,9 @@ function setup() {
   const ph = { env: {}, socks: new Set([sock]) };
   QC.vao(ph, sock, 319);
   const q = QC.lay(ph, 319);
-  const mob = (u, hp = 1000000) => ({ u, tpl: 588, lvl: 75, se: 0, hpMax: hp, hp, x: 0, y: 0, dmg: new Map() });
+  const mob = (u, hp = 1000000) => ({ u, tpl: 588, lvl: 75, se: 0, hpMax: hp, hp, ta:0, x: 0, y: 0, dmg: new Map() });
   for (let u=1;u<=8;u++) q.mobs.set(u,mob(u));
+  delete q.eliteSlots; // Explicit legacy fixture: assigned on first access without a draw.
   const hit = (s = sock, u = 1, extra = {}) => QC.dam(ph,s,319,{ d: [[u,1]], ...extra });
   return { ph, q, sock, hit };
 }
@@ -39,8 +40,9 @@ try {
     const {q,hit}=setup();
     let damage=0;
     // Simulate repeated owner replacement of monsters: target IDs are not authority.
+    const template=q.mobs.get(1);template.eliteSlot=0;q.eliteSlots=Array(8).fill(null);q.eliteSlots[0]=0;
     for(let u=1;u<=100;u++) {
-      const template=q.mobs.get(1);
+      q.mobs.clear();
       q.mobs.set(u,{...template,u,hp:1000000,dmg:new Map()});
       hit(undefined,u);
       damage+=1000000-q.mobs.get(u).hp;
@@ -54,6 +56,18 @@ try {
     const other={...sock,uid:2,ten:'other',tk:'otheraccount'}; ph.socks.add(other);
     hit(other); hit(other);
     assert.equal(1000000-q.mobs.get(1).hp,400);
+  });
+  await check('switching character cannot reassign pinned victim contribution', () => {
+    const {ph,q,sock,hit}=setup(); sock.characterId=10; sock.lootLuck=7; sock.lootVersion=1;
+    hit(); const victim=q.mobs.get(1),before=victim.hp;
+    for(const changed of [{o:1,characterId:11},{characterId:12},{uid:2}]) {
+      hit({...sock,...changed,lootLuck:255,lootVersion:99});
+      assert.equal(victim.hp,before); assert.equal(victim.rewardOwners.get('account').characterId,10);
+    }
+    hit({...sock,lootLuck:20,lootVersion:2});
+    assert.equal(victim.rewardOwners.get('account').luck,20);
+    assert.equal(victim.rewardOwners.get('account').characterId,10);
+    assert.equal(victim.dmg.get('account'),200);
   });
   await check('ordinary paced combat continues without losing hits', () => {
     const {q,hit}=setup();
@@ -86,7 +100,7 @@ try {
   });
   await check('dead targets are pruned without resetting the total budget', () => {
     const {ph,q,hit}=setup();
-    const base=q.mobs.get(1);
+    const base=q.mobs.get(1);base.eliteSlot=0;q.eliteSlots=Array(8).fill(null);q.eliteSlots[0]=0;
     for(let u=1;u<=500;u++) {
       q.mobs.clear(); q.mobs.set(u,{...base,u,hp:1000000,dmg:new Map()});
       hit(undefined,u); now+=200;

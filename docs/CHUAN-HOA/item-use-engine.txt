@@ -1,0 +1,109 @@
+Dump of assembler code for function KPlayer::EatItem(unsigned char*):
+   0x080c6d30 <+0>:	push   %ebp
+   0x080c6d31 <+1>:	mov    %esp,%ebp
+   0x080c6d33 <+3>:	push   %edi
+   0x080c6d34 <+4>:	push   %esi
+   0x080c6d35 <+5>:	push   %ebx
+   0x080c6d36 <+6>:	sub    $0x1c,%esp
+   0x080c6d39 <+9>:	mov    0x8(%ebp),%eax
+   0x080c6d3c <+12>:	imul   $0x1924,0x20404(%eax),%edx
+   0x080c6d46 <+22>:	mov    0x8320a00,%eax
+   0x080c6d4b <+27>:	mov    0x15a0(%edx,%eax,1),%ebx
+   0x080c6d52 <+34>:	test   %ebx,%ebx
+   0x080c6d54 <+36>:	je     0x80c6dfe <KPlayer::EatItem(unsigned char*)+206>
+   0x080c6d5a <+42>:	mov    0xc(%ebp),%edx
+   0x080c6d5d <+45>:	mov    0x8(%ebp),%edi
+   0x080c6d60 <+48>:	mov    0x2(%edx),%ebx
+   0x080c6d63 <+51>:	mov    $0x828cbfbf,%edx
+   0x080c6d68 <+56>:	add    $0x286f0,%edi
+   0x080c6d6e <+62>:	mov    %ebx,0x8(%edi)
+   0x080c6d71 <+65>:	imul   $0x7385,%ebx,%ebx
+   0x080c6d77 <+71>:	add    $0xf25,%ebx
+   0x080c6d7d <+77>:	mov    %ebx,%eax
+   0x080c6d7f <+79>:	mul    %edx
+   0x080c6d81 <+81>:	mov    $0x1,%eax
+   0x080c6d86 <+86>:	mov    %eax,%esi
+   0x080c6d88 <+88>:	shr    $0x7,%edx
+   0x080c6d8b <+91>:	imul   $0xfb,%edx,%edx
+   0x080c6d91 <+97>:	sub    %edx,%ebx
+   0x080c6d93 <+99>:	shl    $0x5,%ebx
+   0x080c6d96 <+102>:	lea    0x82b3b80(%ebx),%edx
+   0x080c6d9c <+108>:	mov    %edx,0x4(%edi)
+   0x080c6d9f <+111>:	mov    %edx,-0x14(%ebp)
+   0x080c6da2 <+114>:	movzbl 0x1(%edx),%ecx
+   0x080c6da6 <+118>:	mov    %eax,%edx
+   0x080c6da8 <+120>:	shl    %cl,%edx
+   0x080c6daa <+122>:	mov    -0x14(%ebp),%ecx
+   0x080c6dad <+125>:	movzbl 0x2(%ecx),%ecx
+   0x080c6db1 <+129>:	shl    %cl,%esi
+   0x080c6db3 <+131>:	movzbl 0x82b3b80(%ebx),%ecx
+   0x080c6dba <+138>:	or     %esi,%edx
+   0x080c6dbc <+140>:	shl    %cl,%eax
+   0x080c6dbe <+142>:	or     %eax,%edx
+   0x080c6dc0 <+144>:	mov    0xc(%ebp),%eax
+   0x080c6dc3 <+147>:	mov    %edx,0x10(%edi)
+   0x080c6dc6 <+150>:	mov    0x8(%eax),%edx
+   0x080c6dc9 <+153>:	mov    %edx,0xc(%edi)
+   0x080c6dcc <+156>:	movzbl 0x82b3b80(%ebx),%ecx
+   0x080c6dd3 <+163>:	mov    %edx,%eax
+   0x080c6dd5 <+165>:	sar    %cl,%eax
+   0x080c6dd7 <+167>:	test   $0x1,%al
+   0x080c6dd9 <+169>:	je     0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6ddb <+171>:	mov    -0x14(%ebp),%esi
+   0x080c6dde <+174>:	mov    %edx,%eax
+   0x080c6de0 <+176>:	movzbl 0x1(%esi),%ecx
+   0x080c6de4 <+180>:	sar    %cl,%eax
+   0x080c6de6 <+182>:	test   $0x1,%al
+   0x080c6de8 <+184>:	je     0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6dea <+186>:	movzbl 0x2(%esi),%ecx
+   0x080c6dee <+190>:	mov    %edx,%eax
+   0x080c6df0 <+192>:	sar    %cl,%eax
+   0x080c6df2 <+194>:	test   $0x1,%al
+   0x080c6df4 <+196>:	jne    0x80c6e38 <KPlayer::EatItem(unsigned char*)+264>
+   0x080c6df6 <+198>:	mov    %edi,(%esp)
+   0x080c6df9 <+201>:	call   0x81536e0 <KAntiBotMan::StartTimer()>
+   0x080c6dfe <+206>:	mov    0xc(%ebp),%edx
+   0x080c6e01 <+209>:	mov    0xc(%edx),%eax
+   0x080c6e04 <+212>:	mov    %eax,0x10(%esp)
+   0x080c6e08 <+216>:	movzbl 0x6(%edx),%eax
+   0x080c6e0c <+220>:	mov    %eax,0xc(%esp)
+   0x080c6e10 <+224>:	movzbl 0x1(%edx),%eax
+   0x080c6e14 <+228>:	mov    %eax,0x8(%esp)
+   0x080c6e18 <+232>:	movzbl 0x7(%edx),%eax
+   0x080c6e1c <+236>:	mov    %eax,0x4(%esp)
+   0x080c6e20 <+240>:	mov    0x8(%ebp),%eax
+   0x080c6e23 <+243>:	add    $0x2040c,%eax
+   0x080c6e28 <+248>:	mov    %eax,(%esp)
+   0x080c6e2b <+251>:	call   0x807c830 <KItemList::EatMecidine(int, int, int, unsigned long)>
+   0x080c6e30 <+256>:	add    $0x1c,%esp
+   0x080c6e33 <+259>:	pop    %ebx
+   0x080c6e34 <+260>:	pop    %esi
+   0x080c6e35 <+261>:	pop    %edi
+   0x080c6e36 <+262>:	pop    %ebp
+   0x080c6e37 <+263>:	ret
+   0x080c6e38 <+264>:	movzbl 0x3(%esi),%ecx
+   0x080c6e3c <+268>:	mov    %edx,%eax
+   0x080c6e3e <+270>:	sar    %cl,%eax
+   0x080c6e40 <+272>:	test   $0x1,%al
+   0x080c6e42 <+274>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e44 <+276>:	movzbl 0x7(%esi),%ecx
+   0x080c6e48 <+280>:	mov    %edx,%eax
+   0x080c6e4a <+282>:	sar    %cl,%eax
+   0x080c6e4c <+284>:	test   $0x1,%al
+   0x080c6e4e <+286>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e50 <+288>:	movzbl 0x8(%esi),%ecx
+   0x080c6e54 <+292>:	mov    %edx,%eax
+   0x080c6e56 <+294>:	sar    %cl,%eax
+   0x080c6e58 <+296>:	test   $0x1,%al
+   0x080c6e5a <+298>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e5c <+300>:	movzbl 0x9(%esi),%ecx
+   0x080c6e60 <+304>:	mov    %edx,%eax
+   0x080c6e62 <+306>:	sar    %cl,%eax
+   0x080c6e64 <+308>:	test   $0x1,%al
+   0x080c6e66 <+310>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e68 <+312>:	movzbl 0xa(%esi),%ecx
+   0x080c6e6c <+316>:	sar    %cl,%edx
+   0x080c6e6e <+318>:	and    $0x1,%edx
+   0x080c6e71 <+321>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e73 <+323>:	jmp    0x80c6dfe <KPlayer::EatItem(unsigned char*)+206>
+End of assembler dump.

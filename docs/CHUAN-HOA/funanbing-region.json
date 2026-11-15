@@ -1,0 +1,8 @@
+{
+  "source": "server1/pak/maps.pak",
+  "region": "\\maps\\中原北区\\汴京\\汴京\\v_098\\106_region_s.dat",
+  "tpl": 376,
+  "x": 54467,
+  "y": 101087,
+  "script": "\\script\\中原北区\\汴京\\汴京\\npc\\汴京_路人11傅南冰对话.lua"
+}

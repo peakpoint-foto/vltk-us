@@ -70,7 +70,7 @@ await check('full recipient budget cannot kill a mob or mint a partial contribut
   const ph=fresh();
   for(let i=1;i<=LIMITS.pending;i++)assert.equal(add(ph,1,'snThuong',{dem:i}),true);
   const before=ph.qcCho.get('budget').kn;
-  const q=QC.lay(ph,319);q.mobs.set(1,{u:1,hp:1,hpMax:51,dmg:new Map([['other',50]]),rewardOwners:new Map([['other',{uid:2,o:0,lvl:30}]]),boss:0,ta:0});
+  const q=QC.lay(ph,319);q.eliteSlots[0]=0;q.mobs.set(1,{u:1,hp:1,hpMax:51,dmg:new Map([['other',50]]),rewardOwners:new Map([['other',{uid:2,o:0,lvl:30}]]),boss:0,ta:0,eliteSlot:0});
   QC.dam(ph,owner,319,{d:[[1,1]]});
   assert.equal(q.mobs.get(1)?.hp,1);assert.equal(ph.qcCho.get('budget').kn,before);assert.equal(ph.qcCho.has('other'),false);
 });

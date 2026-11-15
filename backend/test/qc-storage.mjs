@@ -43,7 +43,7 @@ await test('cleanup storage failure after D1 commit never republishes extra EXP'
  const next=room(store);await qcEvent(next,()=>{}, {publish:true});assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,10);assert.equal(next.qcCho.get('durableqc')._grants.length,0);
 });
 await test('nested combat maps and spent admission credits survive restart',async()=>{
- const store=storage(),ph=room(store);await qcEvent(ph,()=>{ph.qc=new Map([[319,{seq:1,t:100,mobs:new Map([[1,{u:1,hp:50,dmg:new Map([['durableqc',9]]),rewardOwners:new Map([['durableqc',owner]])}]])}]]);ph.qcDon=new Map([['1:0',{t:100,tok:0,targets:new Map([[1,{t:100,tok:0}]])}]]);});
+ const store=storage(),ph=room(store);await qcEvent(ph,()=>{ph.qc=new Map([[319,{seq:1,t:100,eliteSlots:[0,...Array(7).fill(null)],mobs:new Map([[1,{u:1,hp:50,ta:0,eliteSlot:0,dmg:new Map([['durableqc',9]]),rewardOwners:new Map([['durableqc',owner]])}]])}]]);ph.qcDon=new Map([['1:0',{t:100,tok:0,targets:new Map([[1,{t:100,tok:0}]])}]]);});
  const next=room(store);await loadQc(next);assert.equal(next.qc.get(319).mobs.get(1).dmg.get('durableqc'),9);assert.equal(next.qc.get(319).mobs.get(1).rewardOwners.get('durableqc').characterId,1);assert.equal(next.qcDon.get('1:0').targets.get(1).tok,0);
  const writes=store.writes;await qcEvent(next,()=>{});assert.equal(store.writes,writes);
 });

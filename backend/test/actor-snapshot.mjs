@@ -31,6 +31,22 @@ try{
     assert.throws(()=>view.chiso.dmg[0]=999,TypeError);assert.throws(()=>view.skills[99]=1,TypeError);
     const sock=socket();bindActorSnapshot(sock,view);assert.equal(sock.chiso.dmg[0],11);assert.equal(sock.actorSnapshot,view);
   });
+  await test('each admitted snapshot refreshes loot luck and version after gear changes',async()=>{
+    const sock=socket(),h=hero();h.equip={weapon:{d:[['lucky_v',15]]}};
+    db.raw.prepare('UPDATE characters SET data=?,ver=ver+1 WHERE id=?').run(JSON.stringify(h),cid);
+    const equipped=await read();bindActorSnapshot(sock,equipped);
+    assert.equal(sock.lootLuck,15);assert.equal(sock.lootVersion,equipped.version);
+    h.equip={};db.raw.prepare('UPDATE characters SET data=?,ver=ver+1 WHERE id=?').run(JSON.stringify(h),cid);
+    const removed=await read();bindActorSnapshot(sock,removed);
+    assert.equal(sock.lootLuck,0);assert.equal(sock.lootVersion,removed.version);
+  });
+  await test('queued actor admission applies live staging allowlist from the same account snapshot',async()=>{
+    env.STAGING_SAFE_MODE='1';env.STAGING_ALLOWED_ACCOUNTS='actor';
+    try{
+      assert.ok(await read());env.STAGING_ALLOWED_ACCOUNTS='';assert.equal(await read(),null);
+      env.STAGING_ALLOWED_ACCOUNTS='different-account';assert.equal(await read({...socket(),tk:'different-account'}),null);
+    }finally{delete env.STAGING_SAFE_MODE;delete env.STAGING_ALLOWED_ACCOUNTS;}
+  });
   await test('revocation, lock, expiry, wrong identity and zone deny before combat binding',async()=>{
     for(const change of [{uid:2},{o:1},{characterId:cid+1},{ten:'Impostor'},{zone:37},{roomZone:37},{closed:true},{wsId:'missing'}])assert.equal(await read({...socket(),...change}),null);
     db.raw.prepare('INSERT INTO portal_account_versions(user_id,version) VALUES(1,1)').run();assert.equal(await read(),null);db.raw.exec('DELETE FROM portal_account_versions');

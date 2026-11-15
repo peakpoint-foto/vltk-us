@@ -1,0 +1,177 @@
+Dump of assembler code for function KBuySell::BuyCallBack(int, int, int):
+   0x081fb9d0 <+0>:	push   ebp
+   0x081fb9d1 <+1>:	mov    ebp,esp
+   0x081fb9d3 <+3>:	push   edi
+   0x081fb9d4 <+4>:	push   esi
+   0x081fb9d5 <+5>:	mov    esi,0x1
+   0x081fb9da <+10>:	push   ebx
+   0x081fb9db <+11>:	sub    esp,0x15c
+   0x081fb9e1 <+17>:	imul   edi,DWORD PTR [ebp+0xc],0x28844
+   0x081fb9e8 <+24>:	mov    edx,edi
+   0x081fb9ea <+26>:	add    edx,DWORD PTR ds:0x88a1a20
+   0x081fb9f0 <+32>:	mov    eax,DWORD PTR [edx+0x25264]
+   0x081fb9f6 <+38>:	test   eax,eax
+   0x081fb9f8 <+40>:	jne    0x81fba07 <KBuySell::BuyCallBack(int, int, int)+55>
+   0x081fb9fa <+42>:	add    esp,0x15c
+   0x081fba00 <+48>:	mov    eax,esi
+   0x081fba02 <+50>:	pop    ebx
+   0x081fba03 <+51>:	pop    esi
+   0x081fba04 <+52>:	pop    edi
+   0x081fba05 <+53>:	pop    ebp
+   0x081fba06 <+54>:	ret
+   0x081fba07 <+55>:	mov    ebx,DWORD PTR [edx+0x20404]
+   0x081fba0d <+61>:	xor    si,si
+   0x081fba10 <+64>:	mov    DWORD PTR [esp],eax
+   0x081fba13 <+67>:	call   0x8067010 <g_GetScript(unsigned long)>
+   0x081fba18 <+72>:	test   eax,eax
+   0x081fba1a <+74>:	mov    DWORD PTR [ebp-0x144],eax
+   0x081fba20 <+80>:	je     0x81fb9fa <KBuySell::BuyCallBack(int, int, int)+42>
+   0x081fba22 <+82>:	mov    eax,ds:0x88a1a20
+   0x081fba27 <+87>:	imul   ebx,ebx,0x1924
+   0x081fba2d <+93>:	fild   DWORD PTR [ebp+0xc]
+   0x081fba30 <+96>:	mov    edx,DWORD PTR [edi+eax*1+0x25264]
+   0x081fba37 <+103>:	mov    eax,ds:0x8320a00
+   0x081fba3c <+108>:	mov    DWORD PTR [ebx+eax*1+0x14c4],edx
+   0x081fba43 <+115>:	fstp   QWORD PTR [esp+0x4]
+   0x081fba47 <+119>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fba4d <+125>:	mov    eax,DWORD PTR [edx+0x10c]
+   0x081fba53 <+131>:	mov    DWORD PTR [esp],eax
+   0x081fba56 <+134>:	call   0x822cba0 <lua_pushnumber>
+   0x081fba5b <+139>:	mov    DWORD PTR [esp+0x4],0x824a7b5
+   0x081fba63 <+147>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fba69 <+153>:	mov    DWORD PTR [esp],eax
+   0x081fba6c <+156>:	call   0x821a960 <KLuaScript::SetGlobalName(char const*)>
+   0x081fba71 <+161>:	mov    eax,ds:0x88a1a20
+   0x081fba76 <+166>:	xor    edx,edx
+   0x081fba78 <+168>:	mov    eax,DWORD PTR [edi+eax*1+0x20400]
+   0x081fba7f <+175>:	push   edx
+   0x081fba80 <+176>:	push   eax
+   0x081fba81 <+177>:	fild   QWORD PTR [esp]
+   0x081fba84 <+180>:	add    esp,0x8
+   0x081fba87 <+183>:	fstp   QWORD PTR [esp+0x4]
+   0x081fba8b <+187>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fba91 <+193>:	mov    eax,DWORD PTR [edx+0x10c]
+   0x081fba97 <+199>:	mov    DWORD PTR [esp],eax
+   0x081fba9a <+202>:	call   0x822cba0 <lua_pushnumber>
+   0x081fba9f <+207>:	mov    DWORD PTR [esp+0x4],0x824a7c1
+   0x081fbaa7 <+215>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fbaad <+221>:	mov    DWORD PTR [esp],eax
+   0x081fbab0 <+224>:	call   0x821a960 <KLuaScript::SetGlobalName(char const*)>
+   0x081fbab5 <+229>:	mov    eax,ds:0x8320a00
+   0x081fbaba <+234>:	fild   DWORD PTR [ebx+eax*1+0x1170]
+   0x081fbac1 <+241>:	fstp   QWORD PTR [esp+0x4]
+   0x081fbac5 <+245>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fbacb <+251>:	mov    eax,DWORD PTR [edx+0x10c]
+   0x081fbad1 <+257>:	mov    DWORD PTR [esp],eax
+   0x081fbad4 <+260>:	call   0x822cba0 <lua_pushnumber>
+   0x081fbad9 <+265>:	mov    DWORD PTR [esp+0x4],0x8253e0d
+   0x081fbae1 <+273>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fbae7 <+279>:	mov    DWORD PTR [esp],eax
+   0x081fbaea <+282>:	call   0x821a960 <KLuaScript::SetGlobalName(char const*)>
+   0x081fbaef <+287>:	lea    eax,[ebp-0x14]
+   0x081fbaf2 <+290>:	mov    DWORD PTR [ebp-0x14],0x0
+   0x081fbaf9 <+297>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbafd <+301>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fbb03 <+307>:	mov    DWORD PTR [esp],edx
+   0x081fbb06 <+310>:	call   0x821aae0 <KLuaScript::SafeCallBegin(int*)>
+   0x081fbb0b <+315>:	mov    eax,ds:0x8263267
+   0x081fbb10 <+320>:	add    edi,DWORD PTR ds:0x88a1a20
+   0x081fbb16 <+326>:	mov    DWORD PTR [ebp-0x29],eax
+   0x081fbb19 <+329>:	mov    esi,DWORD PTR ds:0x826326b
+   0x081fbb1f <+335>:	mov    DWORD PTR [ebp-0x25],esi
+   0x081fbb22 <+338>:	mov    ebx,DWORD PTR ds:0x826326f
+   0x081fbb28 <+344>:	mov    DWORD PTR [ebp-0x21],ebx
+   0x081fbb2b <+347>:	mov    ecx,DWORD PTR ds:0x8263273
+   0x081fbb31 <+353>:	mov    DWORD PTR [ebp-0x1d],ecx
+   0x081fbb34 <+356>:	mov    edx,DWORD PTR ds:0x8263277
+   0x081fbb3a <+362>:	mov    DWORD PTR [ebp-0x19],edx
+   0x081fbb3d <+365>:	movzx  eax,BYTE PTR ds:0x826327b
+   0x081fbb44 <+372>:	mov    BYTE PTR [ebp-0x15],al
+   0x081fbb47 <+375>:	lea    eax,[ebp-0x128]
+   0x081fbb4d <+381>:	mov    DWORD PTR [ebp-0x14c],eax
+   0x081fbb53 <+387>:	mov    eax,ds:0x8263267
+   0x081fbb58 <+392>:	mov    DWORD PTR [ebp-0x11c],ecx
+   0x081fbb5e <+398>:	mov    DWORD PTR [ebp-0x124],esi
+   0x081fbb64 <+404>:	mov    DWORD PTR [ebp-0x120],ebx
+   0x081fbb6a <+410>:	mov    DWORD PTR [ebp-0x128],eax
+   0x081fbb70 <+416>:	mov    eax,DWORD PTR [ebp+0x14]
+   0x081fbb73 <+419>:	mov    DWORD PTR [ebp-0x118],edx
+   0x081fbb79 <+425>:	mov    BYTE PTR [ebp-0x114],0x3d
+   0x081fbb80 <+432>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fbb84 <+436>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x081fbb87 <+439>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fbb8b <+443>:	lea    eax,[edi+0x25268]
+   0x081fbb91 <+449>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbb95 <+453>:	lea    eax,[ebp-0x113]
+   0x081fbb9b <+459>:	mov    DWORD PTR [esp],eax
+   0x081fbb9e <+462>:	call   0x804a498 <sprintf@plt>
+   0x081fbba3 <+467>:	lea    ecx,[ebp-0x128]
+   0x081fbba9 <+473>:	mov    eax,DWORD PTR [ecx]
+   0x081fbbab <+475>:	add    ecx,0x4
+   0x081fbbae <+478>:	lea    edx,[eax-0x1010101]
+   0x081fbbb4 <+484>:	not    eax
+   0x081fbbb6 <+486>:	and    edx,eax
+   0x081fbbb8 <+488>:	and    edx,0x80808080
+   0x081fbbbe <+494>:	je     0x81fbba9 <KBuySell::BuyCallBack(int, int, int)+473>
+   0x081fbbc0 <+496>:	test   edx,0x8080
+   0x081fbbc6 <+502>:	je     0x81fbc20 <KBuySell::BuyCallBack(int, int, int)+592>
+   0x081fbbc8 <+504>:	add    dl,dl
+   0x081fbbca <+506>:	sbb    ecx,0x3
+   0x081fbbcd <+509>:	xor    esi,esi
+   0x081fbbcf <+511>:	sub    ecx,DWORD PTR [ebp-0x14c]
+   0x081fbbd5 <+517>:	lea    edx,[ebp-0x128]
+   0x081fbbdb <+523>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fbbe3 <+531>:	mov    DWORD PTR [esp+0x8],ecx
+   0x081fbbe7 <+535>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fbbeb <+539>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fbbf1 <+545>:	mov    DWORD PTR [esp],eax
+   0x081fbbf4 <+548>:	call   0x821ba30 <KLuaScript::LoadBuffer(unsigned char*, unsigned long, char const*)>
+   0x081fbbf9 <+553>:	test   eax,eax
+   0x081fbbfb <+555>:	jne    0x81fbc28 <KBuySell::BuyCallBack(int, int, int)+600>
+   0x081fbbfd <+557>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x081fbc00 <+560>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbc04 <+564>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fbc0a <+570>:	mov    DWORD PTR [esp],eax
+   0x081fbc0d <+573>:	call   0x821aab0 <KLuaScript::SafeCallEnd(int)>
+   0x081fbc12 <+578>:	add    esp,0x15c
+   0x081fbc18 <+584>:	mov    eax,esi
+   0x081fbc1a <+586>:	pop    ebx
+   0x081fbc1b <+587>:	pop    esi
+   0x081fbc1c <+588>:	pop    edi
+   0x081fbc1d <+589>:	pop    ebp
+   0x081fbc1e <+590>:	ret
+   0x081fbc1f <+591>:	nop
+   0x081fbc20 <+592>:	shr    edx,0x10
+   0x081fbc23 <+595>:	add    ecx,0x2
+   0x081fbc26 <+598>:	jmp    0x81fbbc8 <KBuySell::BuyCallBack(int, int, int)+504>
+   0x081fbc28 <+600>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fbc2e <+606>:	mov    DWORD PTR [esp],edx
+   0x081fbc31 <+609>:	call   0x821b850 <KLuaScript::ExecuteCode()>
+   0x081fbc36 <+614>:	test   eax,eax
+   0x081fbc38 <+616>:	mov    esi,eax
+   0x081fbc3a <+618>:	je     0x81fbbfd <KBuySell::BuyCallBack(int, int, int)+557>
+   0x081fbc3c <+620>:	lea    eax,[ebp-0x29]
+   0x081fbc3f <+623>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbc43 <+627>:	mov    eax,DWORD PTR [ebp-0x144]
+   0x081fbc49 <+633>:	mov    DWORD PTR [esp],eax
+   0x081fbc4c <+636>:	call   0x821a8e0 <KLuaScript::GetGlobalName(char const*)>
+   0x081fbc51 <+641>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fbc57 <+647>:	mov    eax,DWORD PTR [edx+0x10c]
+   0x081fbc5d <+653>:	mov    DWORD PTR [esp],eax
+   0x081fbc60 <+656>:	call   0x822c420 <lua_gettop>
+   0x081fbc65 <+661>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbc69 <+665>:	mov    edx,DWORD PTR [ebp-0x144]
+   0x081fbc6f <+671>:	mov    eax,DWORD PTR [edx+0x10c]
+   0x081fbc75 <+677>:	mov    DWORD PTR [esp],eax
+   0x081fbc78 <+680>:	call   0x822d4f0 <lua_tonumber>
+   0x081fbc7d <+685>:	fnstcw WORD PTR [ebp-0x132]
+   0x081fbc83 <+691>:	movzx  eax,WORD PTR [ebp-0x132]
+   0x081fbc8a <+698>:	mov    ah,0xc
+   0x081fbc8c <+700>:	mov    WORD PTR [ebp-0x134],ax
+   0x081fbc93 <+707>:	fldcw  WORD PTR [ebp-0x134]
+   0x081fbc99 <+713>:	fistp  QWORD PTR [ebp-0x140]
+   0x081fbc9f <+719>:	fldcw  WORD PTR [ebp-0x132]
+   0x081fbca5 <+725>:	mov    eax,DWORD PTR [ebp-0x140]
+   0x081fbcab <+731>:	mov    esi,eax
+   0x081fbcad <+733>:	jmp    0x81fbbfd <KBuySell::BuyCallBack(int, int, int)+557>
+End of assembler dump.

@@ -1,0 +1,56 @@
+{
+  "scope": "Local real compact map145, isolated authenticated Worker/D1+DO: actual PrivateFarmClient start/spawn, paid cast committed then response lost, new command blocked, exact retry reconciles HP; MP118 to116 once",
+  "actors": [
+    {
+      "id": "433a882c-59cc-435e-8828-f1a9b90c27a9",
+      "tpl": 3,
+      "lvl": 33,
+      "se": 2,
+      "hp": 1005,
+      "max": 1005
+    },
+    {
+      "id": "24cac3a9-5e39-4b47-93f6-a6b724cc06d6",
+      "tpl": 3,
+      "lvl": 39,
+      "se": 2,
+      "hp": 1215,
+      "max": 1215
+    },
+    {
+      "id": "46da5bbe-d60c-4b3e-b5aa-f20d99e81e3f",
+      "tpl": 4,
+      "lvl": 39,
+      "se": 2,
+      "hp": 1215,
+      "max": 1215
+    },
+    {
+      "id": "e1d4e1c5-0dc2-4a9a-a5a2-e9635534d441",
+      "tpl": 4,
+      "lvl": 39,
+      "se": 1,
+      "hp": 1215,
+      "max": 1215
+    },
+    {
+      "id": "8466f15b-9923-4d42-becc-283da240f2b0",
+      "tpl": 4,
+      "lvl": 36,
+      "se": 2,
+      "hp": 1110,
+      "max": 1110
+    },
+    {
+      "id": "cf159e01-aa07-4a33-bc48-fef35a8144d8",
+      "tpl": 4,
+      "lvl": 34,
+      "se": 2,
+      "hp": 1040,
+      "max": 1040
+    }
+  ],
+  "victimBefore": 1005,
+  "victimAfter": 984,
+  "pageErrors": []
+}

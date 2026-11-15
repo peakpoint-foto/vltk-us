@@ -1,0 +1,470 @@
+{
+  "before": {
+    "rows": 46,
+    "unique": 26
+  },
+  "after": {
+    "rows": 38,
+    "unique": 38
+  },
+  "maps": [
+    {
+      "id": 2,
+      "name": "Hoa Sơn",
+      "old": [
+        10,
+        20
+      ],
+      "current": [
+        10,
+        20
+      ],
+      "authority": "native-region-range"
+    },
+    {
+      "id": 140,
+      "name": "Dược Vương Cốc",
+      "old": [
+        1,
+        10
+      ],
+      "current": [
+        15,
+        15
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 195,
+      "name": "Nhạn Đãng sơn",
+      "old": [
+        10,
+        20
+      ],
+      "current": [
+        15,
+        15
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 3,
+      "name": "Kiếm Các Tây Bắc",
+      "old": [
+        20,
+        30
+      ],
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 7,
+      "name": "Tần Lăng",
+      "old": [
+        20,
+        30
+      ],
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 19,
+      "name": "Kiếm Các Tây Nam",
+      "old": null,
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 43,
+      "name": "Kiếm Các Trung Nguyên",
+      "old": null,
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 70,
+      "name": "Vũ Lăng sơn",
+      "old": null,
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 179,
+      "name": "La Tiêu sơn",
+      "old": null,
+      "current": [
+        25,
+        25
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 145,
+      "name": "Tuyết Báo động tầng 1",
+      "old": null,
+      "current": [
+        31,
+        39
+      ],
+      "authority": "native-region-range"
+    },
+    {
+      "id": 74,
+      "name": "Miêu Lĩnh",
+      "old": null,
+      "current": [
+        35,
+        35
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 90,
+      "name": "Phục Ngưu Sơn Đông",
+      "old": [
+        30,
+        40
+      ],
+      "current": [
+        35,
+        35
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 92,
+      "name": "Thục Cương sơn",
+      "old": [
+        30,
+        40
+      ],
+      "current": [
+        35,
+        35
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 193,
+      "name": "Vũ Di sơn",
+      "old": null,
+      "current": [
+        35,
+        35
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 21,
+      "name": "Thanh Thành sơn",
+      "old": [
+        40,
+        50
+      ],
+      "current": [
+        45,
+        45
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 41,
+      "name": "Phục Ngưu Sơn Tây",
+      "old": [
+        40,
+        50
+      ],
+      "current": [
+        45,
+        45
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 122,
+      "name": "Hoàng Hà Nguyên Đầu",
+      "old": null,
+      "current": [
+        45,
+        45
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 167,
+      "name": "Điểm Thương sơn",
+      "old": null,
+      "current": [
+        45,
+        45
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 42,
+      "name": "Thiên Tâm động",
+      "old": [
+        50,
+        60
+      ],
+      "current": [
+        55,
+        55
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 56,
+      "name": "Hoành Sơn Phái",
+      "old": [
+        60,
+        70
+      ],
+      "current": [
+        65,
+        65
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 68,
+      "name": "Thanh Loa đảo",
+      "old": [
+        60,
+        70
+      ],
+      "current": [
+        65,
+        65
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 123,
+      "name": "Lão Hổ động",
+      "old": [
+        80,
+        90
+      ],
+      "current": [
+        75,
+        75
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 319,
+      "name": "Lâm Du Quan",
+      "old": [
+        70,
+        80
+      ],
+      "current": [
+        75,
+        75
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 201,
+      "name": "Băng Hà động",
+      "old": [
+        180,
+        190
+      ],
+      "current": [
+        85,
+        85
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 205,
+      "name": "Dương Trung động",
+      "old": [
+        190,
+        200
+      ],
+      "current": [
+        85,
+        85
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 224,
+      "name": "Sa mạc địa biểu",
+      "old": [
+        70,
+        80
+      ],
+      "current": [
+        85,
+        85
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 320,
+      "name": "Chân núi Trường Bạch",
+      "old": [
+        80,
+        90
+      ],
+      "current": [
+        85,
+        85
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 75,
+      "name": "Khoả Lang động",
+      "old": [
+        120,
+        130
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 93,
+      "name": "Tiến Cúc động",
+      "old": [
+        110,
+        120
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 225,
+      "name": "Sa Mạc 1",
+      "old": [
+        90,
+        100
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 226,
+      "name": "Sa Mạc 2",
+      "old": [
+        100,
+        110
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 227,
+      "name": "Sa Mạc 3",
+      "old": [
+        130,
+        140
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 321,
+      "name": "Trường Bạch sơn Nam",
+      "old": [
+        140,
+        150
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 322,
+      "name": "Trường Bạch sơn Bắc",
+      "old": [
+        150,
+        160
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 336,
+      "name": "Phong Lăng độ",
+      "old": null,
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 340,
+      "name": "Mạc Cao Quật",
+      "old": [
+        170,
+        180
+      ],
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 341,
+      "name": "Mạc Bắc Thảo Nguyên",
+      "old": null,
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    },
+    {
+      "id": 342,
+      "name": "Vi sơn đảo",
+      "old": null,
+      "current": [
+        95,
+        95
+      ],
+      "authority": "native-auto-level"
+    }
+  ]
+}

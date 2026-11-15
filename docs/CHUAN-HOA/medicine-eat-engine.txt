@@ -1,0 +1,261 @@
+Dump of assembler code for function KPlayer::EatItem(unsigned char*):
+   0x080c6d30 <+0>:	push   ebp
+   0x080c6d31 <+1>:	mov    ebp,esp
+   0x080c6d33 <+3>:	push   edi
+   0x080c6d34 <+4>:	push   esi
+   0x080c6d35 <+5>:	push   ebx
+   0x080c6d36 <+6>:	sub    esp,0x1c
+   0x080c6d39 <+9>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x080c6d3c <+12>:	imul   edx,DWORD PTR [eax+0x20404],0x1924
+   0x080c6d46 <+22>:	mov    eax,ds:0x8320a00
+   0x080c6d4b <+27>:	mov    ebx,DWORD PTR [edx+eax*1+0x15a0]
+   0x080c6d52 <+34>:	test   ebx,ebx
+   0x080c6d54 <+36>:	je     0x80c6dfe <KPlayer::EatItem(unsigned char*)+206>
+   0x080c6d5a <+42>:	mov    edx,DWORD PTR [ebp+0xc]
+   0x080c6d5d <+45>:	mov    edi,DWORD PTR [ebp+0x8]
+   0x080c6d60 <+48>:	mov    ebx,DWORD PTR [edx+0x2]
+   0x080c6d63 <+51>:	mov    edx,0x828cbfbf
+   0x080c6d68 <+56>:	add    edi,0x286f0
+   0x080c6d6e <+62>:	mov    DWORD PTR [edi+0x8],ebx
+   0x080c6d71 <+65>:	imul   ebx,ebx,0x7385
+   0x080c6d77 <+71>:	add    ebx,0xf25
+   0x080c6d7d <+77>:	mov    eax,ebx
+   0x080c6d7f <+79>:	mul    edx
+   0x080c6d81 <+81>:	mov    eax,0x1
+   0x080c6d86 <+86>:	mov    esi,eax
+   0x080c6d88 <+88>:	shr    edx,0x7
+   0x080c6d8b <+91>:	imul   edx,edx,0xfb
+   0x080c6d91 <+97>:	sub    ebx,edx
+   0x080c6d93 <+99>:	shl    ebx,0x5
+   0x080c6d96 <+102>:	lea    edx,[ebx+0x82b3b80]
+   0x080c6d9c <+108>:	mov    DWORD PTR [edi+0x4],edx
+   0x080c6d9f <+111>:	mov    DWORD PTR [ebp-0x14],edx
+   0x080c6da2 <+114>:	movzx  ecx,BYTE PTR [edx+0x1]
+   0x080c6da6 <+118>:	mov    edx,eax
+   0x080c6da8 <+120>:	shl    edx,cl
+   0x080c6daa <+122>:	mov    ecx,DWORD PTR [ebp-0x14]
+   0x080c6dad <+125>:	movzx  ecx,BYTE PTR [ecx+0x2]
+   0x080c6db1 <+129>:	shl    esi,cl
+   0x080c6db3 <+131>:	movzx  ecx,BYTE PTR [ebx+0x82b3b80]
+   0x080c6dba <+138>:	or     edx,esi
+   0x080c6dbc <+140>:	shl    eax,cl
+   0x080c6dbe <+142>:	or     edx,eax
+   0x080c6dc0 <+144>:	mov    eax,DWORD PTR [ebp+0xc]
+   0x080c6dc3 <+147>:	mov    DWORD PTR [edi+0x10],edx
+   0x080c6dc6 <+150>:	mov    edx,DWORD PTR [eax+0x8]
+   0x080c6dc9 <+153>:	mov    DWORD PTR [edi+0xc],edx
+   0x080c6dcc <+156>:	movzx  ecx,BYTE PTR [ebx+0x82b3b80]
+   0x080c6dd3 <+163>:	mov    eax,edx
+   0x080c6dd5 <+165>:	sar    eax,cl
+   0x080c6dd7 <+167>:	test   al,0x1
+   0x080c6dd9 <+169>:	je     0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6ddb <+171>:	mov    esi,DWORD PTR [ebp-0x14]
+   0x080c6dde <+174>:	mov    eax,edx
+   0x080c6de0 <+176>:	movzx  ecx,BYTE PTR [esi+0x1]
+   0x080c6de4 <+180>:	sar    eax,cl
+   0x080c6de6 <+182>:	test   al,0x1
+   0x080c6de8 <+184>:	je     0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6dea <+186>:	movzx  ecx,BYTE PTR [esi+0x2]
+   0x080c6dee <+190>:	mov    eax,edx
+   0x080c6df0 <+192>:	sar    eax,cl
+   0x080c6df2 <+194>:	test   al,0x1
+   0x080c6df4 <+196>:	jne    0x80c6e38 <KPlayer::EatItem(unsigned char*)+264>
+   0x080c6df6 <+198>:	mov    DWORD PTR [esp],edi
+   0x080c6df9 <+201>:	call   0x81536e0 <KAntiBotMan::StartTimer()>
+   0x080c6dfe <+206>:	mov    edx,DWORD PTR [ebp+0xc]
+   0x080c6e01 <+209>:	mov    eax,DWORD PTR [edx+0xc]
+   0x080c6e04 <+212>:	mov    DWORD PTR [esp+0x10],eax
+   0x080c6e08 <+216>:	movzx  eax,BYTE PTR [edx+0x6]
+   0x080c6e0c <+220>:	mov    DWORD PTR [esp+0xc],eax
+   0x080c6e10 <+224>:	movzx  eax,BYTE PTR [edx+0x1]
+   0x080c6e14 <+228>:	mov    DWORD PTR [esp+0x8],eax
+   0x080c6e18 <+232>:	movzx  eax,BYTE PTR [edx+0x7]
+   0x080c6e1c <+236>:	mov    DWORD PTR [esp+0x4],eax
+   0x080c6e20 <+240>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x080c6e23 <+243>:	add    eax,0x2040c
+   0x080c6e28 <+248>:	mov    DWORD PTR [esp],eax
+   0x080c6e2b <+251>:	call   0x807c830 <KItemList::EatMecidine(int, int, int, unsigned long)>
+   0x080c6e30 <+256>:	add    esp,0x1c
+   0x080c6e33 <+259>:	pop    ebx
+   0x080c6e34 <+260>:	pop    esi
+   0x080c6e35 <+261>:	pop    edi
+   0x080c6e36 <+262>:	pop    ebp
+   0x080c6e37 <+263>:	ret
+   0x080c6e38 <+264>:	movzx  ecx,BYTE PTR [esi+0x3]
+   0x080c6e3c <+268>:	mov    eax,edx
+   0x080c6e3e <+270>:	sar    eax,cl
+   0x080c6e40 <+272>:	test   al,0x1
+   0x080c6e42 <+274>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e44 <+276>:	movzx  ecx,BYTE PTR [esi+0x7]
+   0x080c6e48 <+280>:	mov    eax,edx
+   0x080c6e4a <+282>:	sar    eax,cl
+   0x080c6e4c <+284>:	test   al,0x1
+   0x080c6e4e <+286>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e50 <+288>:	movzx  ecx,BYTE PTR [esi+0x8]
+   0x080c6e54 <+292>:	mov    eax,edx
+   0x080c6e56 <+294>:	sar    eax,cl
+   0x080c6e58 <+296>:	test   al,0x1
+   0x080c6e5a <+298>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e5c <+300>:	movzx  ecx,BYTE PTR [esi+0x9]
+   0x080c6e60 <+304>:	mov    eax,edx
+   0x080c6e62 <+306>:	sar    eax,cl
+   0x080c6e64 <+308>:	test   al,0x1
+   0x080c6e66 <+310>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e68 <+312>:	movzx  ecx,BYTE PTR [esi+0xa]
+   0x080c6e6c <+316>:	sar    edx,cl
+   0x080c6e6e <+318>:	and    edx,0x1
+   0x080c6e71 <+321>:	jne    0x80c6df6 <KPlayer::EatItem(unsigned char*)+198>
+   0x080c6e73 <+323>:	jmp    0x80c6dfe <KPlayer::EatItem(unsigned char*)+206>
+End of assembler dump.
+Dump of assembler code for function KNpc::AddPoisonState(int, int, int, int):
+   0x08091c10 <+0>:	push   ebp
+   0x08091c11 <+1>:	mov    ebp,esp
+   0x08091c13 <+3>:	sub    esp,0x48
+   0x08091c16 <+6>:	mov    DWORD PTR [ebp-0x4],edi
+   0x08091c19 <+9>:	mov    edi,DWORD PTR [ebp+0x10]
+   0x08091c1c <+12>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x08091c1f <+15>:	mov    DWORD PTR [ebp-0x8],esi
+   0x08091c22 <+18>:	test   edi,edi
+   0x08091c24 <+20>:	je     0x8091c30 <KNpc::AddPoisonState(int, int, int, int)+32>
+   0x08091c26 <+22>:	mov    esi,DWORD PTR [ebp+0x14]
+   0x08091c29 <+25>:	test   esi,esi
+   0x08091c2b <+27>:	jne    0x8091c40 <KNpc::AddPoisonState(int, int, int, int)+48>
+   0x08091c2d <+29>:	lea    esi,[esi+0x0]
+   0x08091c30 <+32>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x08091c33 <+35>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x08091c36 <+38>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x08091c39 <+41>:	mov    esp,ebp
+   0x08091c3b <+43>:	pop    ebp
+   0x08091c3c <+44>:	ret
+   0x08091c3d <+45>:	lea    esi,[esi+0x0]
+   0x08091c40 <+48>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x08091c43 <+51>:	mov    eax,DWORD PTR [edx+0x1b8]
+   0x08091c49 <+57>:	test   eax,eax
+   0x08091c4b <+59>:	je     0x8091d68 <KNpc::AddPoisonState(int, int, int, int)+344>
+   0x08091c51 <+65>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x08091c54 <+68>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x08091c57 <+71>:	mov    esi,DWORD PTR [ecx+0x1b4]
+   0x08091c5d <+77>:	mov    edx,DWORD PTR [edx+0x1b0]
+   0x08091c63 <+83>:	test   esi,esi
+   0x08091c65 <+85>:	mov    DWORD PTR [ebp-0x14],edx
+   0x08091c68 <+88>:	jle    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+   0x08091c6e <+94>:	mov    ebx,DWORD PTR [ebp+0x18]
+   0x08091c71 <+97>:	test   ebx,ebx
+   0x08091c73 <+99>:	jle    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+   0x08091c79 <+105>:	test   edx,edx
+   0x08091c7b <+107>:	jle    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+   0x08091c81 <+113>:	test   edi,edi
+   0x08091c83 <+115>:	jle    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+   0x08091c89 <+121>:	fild   DWORD PTR [ebp-0x14]
+   0x08091c8c <+124>:	push   edi
+   0x08091c8d <+125>:	fild   DWORD PTR [ebp+0x18]
+   0x08091c90 <+128>:	fild   DWORD PTR [esp]
+   0x08091c93 <+131>:	mov    DWORD PTR [esp],esi
+   0x08091c96 <+134>:	fild   DWORD PTR [esp]
+   0x08091c99 <+137>:	mov    DWORD PTR [esp],eax
+   0x08091c9c <+140>:	fild   DWORD PTR [esp]
+   0x08091c9f <+143>:	add    esp,0x4
+   0x08091ca2 <+146>:	fmul   st,st(4)
+   0x08091ca4 <+148>:	fnstcw WORD PTR [ebp-0xe]
+   0x08091ca7 <+151>:	fmul   st,st(3)
+   0x08091ca9 <+153>:	movzx  eax,WORD PTR [ebp-0xe]
+   0x08091cad <+157>:	fild   DWORD PTR [ebp+0x14]
+   0x08091cb0 <+160>:	fmul   st,st(3)
+   0x08091cb2 <+162>:	mov    ah,0xc
+   0x08091cb4 <+164>:	mov    WORD PTR [ebp-0x10],ax
+   0x08091cb8 <+168>:	fmul   st,st(2)
+   0x08091cba <+170>:	cmp    DWORD PTR [ecx+0x24],0x1
+   0x08091cbe <+174>:	faddp  st(1),st
+   0x08091cc0 <+176>:	fxch   st(4)
+   0x08091cc2 <+178>:	fmulp  st(3),st
+   0x08091cc4 <+180>:	fmulp  st(1),st
+   0x08091cc6 <+182>:	faddp  st(1),st
+   0x08091cc8 <+184>:	fdivrp st(1),st
+   0x08091cca <+186>:	fldcw  WORD PTR [ebp-0x10]
+   0x08091ccd <+189>:	fistp  DWORD PTR [ecx+0x1b8]
+   0x08091cd3 <+195>:	fldcw  WORD PTR [ebp-0xe]
+   0x08091cd6 <+198>:	jne    0x8091dd7 <KNpc::AddPoisonState(int, int, int, int)+455>
+   0x08091cdc <+204>:	mov    eax,ds:0x82bbc9c
+   0x08091ce1 <+209>:	test   eax,eax
+   0x08091ce3 <+211>:	mov    ebx,edi
+   0x08091ce5 <+213>:	jle    0x8091d05 <KNpc::AddPoisonState(int, int, int, int)+245>
+   0x08091ce7 <+215>:	mov    ebx,DWORD PTR [ebp+0x18]
+   0x08091cea <+218>:	mov    edx,DWORD PTR [ebp+0x18]
+   0x08091ced <+221>:	imul   edx,DWORD PTR [ebp-0x14]
+   0x08091cf1 <+225>:	add    ebx,ebx
+   0x08091cf3 <+227>:	imul   ebx,eax
+   0x08091cf6 <+230>:	mov    eax,edx
+   0x08091cf8 <+232>:	sar    edx,0x1f
+   0x08091cfb <+235>:	idiv   esi
+   0x08091cfd <+237>:	sub    ebx,eax
+   0x08091cff <+239>:	cmp    ebx,edi
+   0x08091d01 <+241>:	jle    0x8091d05 <KNpc::AddPoisonState(int, int, int, int)+245>
+   0x08091d03 <+243>:	mov    ebx,edi
+   0x08091d05 <+245>:	test   ebx,ebx
+   0x08091d07 <+247>:	jle    0x8091de1 <KNpc::AddPoisonState(int, int, int, int)+465>
+   0x08091d0d <+253>:	mov    ecx,DWORD PTR [ebp+0x18]
+   0x08091d10 <+256>:	add    ecx,esi
+   0x08091d12 <+258>:	imul   ebx,ecx
+   0x08091d15 <+261>:	mov    edx,ebx
+   0x08091d17 <+263>:	mov    eax,ebx
+   0x08091d19 <+265>:	mov    ebx,DWORD PTR [ebp-0x14]
+   0x08091d1c <+268>:	sar    edx,0x1f
+   0x08091d1f <+271>:	idiv   DWORD PTR [ebp+0x18]
+   0x08091d22 <+274>:	imul   ebx,ecx
+   0x08091d25 <+277>:	mov    edx,ebx
+   0x08091d27 <+279>:	sar    edx,0x1f
+   0x08091d2a <+282>:	mov    DWORD PTR [ebp-0x18],eax
+   0x08091d2d <+285>:	mov    eax,ebx
+   0x08091d2f <+287>:	idiv   esi
+   0x08091d31 <+289>:	mov    esi,eax
+   0x08091d33 <+291>:	mov    eax,DWORD PTR [ebp-0x18]
+   0x08091d36 <+294>:	add    eax,esi
+   0x08091d38 <+296>:	mov    edx,eax
+   0x08091d3a <+298>:	shr    edx,0x1f
+   0x08091d3d <+301>:	add    edx,eax
+   0x08091d3f <+303>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x08091d42 <+306>:	sar    edx,1
+   0x08091d44 <+308>:	mov    DWORD PTR [ebp-0x14],edx
+   0x08091d47 <+311>:	mov    DWORD PTR [eax+0x1b0],edx
+   0x08091d4d <+317>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x08091d50 <+320>:	mov    eax,ecx
+   0x08091d52 <+322>:	shr    eax,0x1f
+   0x08091d55 <+325>:	lea    esi,[eax+ecx*1]
+   0x08091d58 <+328>:	sar    esi,1
+   0x08091d5a <+330>:	mov    eax,DWORD PTR [edx+0x1b8]
+   0x08091d60 <+336>:	mov    DWORD PTR [edx+0x1b4],esi
+   0x08091d66 <+342>:	jmp    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+   0x08091d68 <+344>:	mov    ecx,DWORD PTR [ebp+0x14]
+   0x08091d6b <+347>:	mov    eax,DWORD PTR [ebp+0x18]
+   0x08091d6e <+350>:	mov    esi,DWORD PTR [ebp+0x18]
+   0x08091d71 <+353>:	mov    DWORD PTR [edx+0x1b0],edi
+   0x08091d77 <+359>:	mov    DWORD PTR [edx+0x1b8],ecx
+   0x08091d7d <+365>:	mov    DWORD PTR [edx+0x1b4],eax
+   0x08091d83 <+371>:	mov    eax,ecx
+   0x08091d85 <+373>:	mov    DWORD PTR [ebp-0x14],edi
+   0x08091d88 <+376>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x08091d8b <+379>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x08091d8e <+382>:	mov    DWORD PTR [edx+0x14dc],ecx
+   0x08091d94 <+388>:	mov    edx,DWORD PTR [ebp+0x14]
+   0x08091d97 <+391>:	mov    DWORD PTR [esp+0x20],eax
+   0x08091d9b <+395>:	mov    ecx,DWORD PTR [ebp+0x18]
+   0x08091d9e <+398>:	mov    eax,DWORD PTR [ebp-0x14]
+   0x08091da1 <+401>:	mov    DWORD PTR [esp+0x1c],esi
+   0x08091da5 <+405>:	mov    DWORD PTR [esp+0x14],edx
+   0x08091da9 <+409>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x08091dac <+412>:	mov    DWORD PTR [esp+0x10],ecx
+   0x08091db0 <+416>:	mov    ecx,DWORD PTR [ebp+0xc]
+   0x08091db3 <+419>:	mov    DWORD PTR [esp+0x18],eax
+   0x08091db7 <+423>:	mov    DWORD PTR [esp+0xc],edi
+   0x08091dbb <+427>:	mov    DWORD PTR [esp+0x8],0x824ec18
+   0x08091dc3 <+435>:	mov    eax,DWORD PTR [edx+0x4]
+   0x08091dc6 <+438>:	mov    DWORD PTR [esp],ecx
+   0x08091dc9 <+441>:	mov    DWORD PTR [esp+0x4],eax
+   0x08091dcd <+445>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x08091dd2 <+450>:	jmp    0x8091c30 <KNpc::AddPoisonState(int, int, int, int)+32>
+   0x08091dd7 <+455>:	mov    eax,ds:0x82bbc98
+   0x08091ddc <+460>:	jmp    0x8091ce1 <KNpc::AddPoisonState(int, int, int, int)+209>
+   0x08091de1 <+465>:	mov    ecx,DWORD PTR [ebp+0x8]
+   0x08091de4 <+468>:	mov    eax,DWORD PTR [ecx+0x1b8]
+   0x08091dea <+474>:	jmp    0x8091d88 <KNpc::AddPoisonState(int, int, int, int)+376>
+End of assembler dump.

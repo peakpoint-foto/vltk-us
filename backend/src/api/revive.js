@@ -1,3 +1,5 @@
+import {privateResourceProfile} from '../private-resource-profile.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {SO_O,json,loi} from '../util.js';
 import CATALOG from '../travel-catalog.json';
 import PLD from '../phong-lang-do.json';
@@ -15,7 +17,7 @@ import {serverTransfer} from '../server-transfer.js';
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const boat=z=>Number.isInteger(z)&&z>=337&&z<=339;
 function health(hero){
-  const stats=tinhChiso(hero),mau=hero.srv?.mau;
+  const stats=privateManaEnabled(hero)?privateResourceProfile(hero):tinhChiso(hero),mau=hero.srv?.mau;
   const value=(n,max)=>n!=null&&Number.isFinite(Number(n))?Math.max(0,Math.min(max,Number(n))):max;
   return {hp:knownDead(hero)?0:value(mau?.hp,stats.hpMax),hpMax:stats.hpMax,
     mp:value(mau?.mp,stats.mpMax),mpMax:stats.mpMax};
@@ -28,7 +30,7 @@ export async function revive(c,body){
   const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id = ? AND slot = ?').bind(c.nd.id,slot).first();
   if(!row||!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
   const hero=JSON.parse(row.data),origin=savedMovementPosition(hero);
-  const frame=async(h,r)=>({nv:h,drinks:drinkSnapshot(h,r.id),character:{cid:r.id,ver:r.ver,epoch:h.srv?.travelEpoch??0},health:health(h),death:{dead:knownDead(h),id:await deathToken(h,r.id)},activity:await activityView(h,r.id,savedMovementPosition(h))});
+  const frame=async(h,r)=>({nv:h,drinks:drinkSnapshot(h,r.id),character:{cid:r.id,ver:r.ver,epoch:h.srv?.travelEpoch??0},health:health(h),...(h.srv?.privateMana!==undefined?{nhipBo:{mana:privateManaSnapshot(h,r.id)}}:{}),death:{dead:knownDead(h),id:await deathToken(h,r.id)},activity:await activityView(h,r.id,savedMovementPosition(h))});
   const deny=async(status,message,ma)=>json({...await frame(JSON.parse(row.data),row),loi:message,...(ma?{ma}:{})},status);
   if(!origin)return deny(409,'Hãy vào lại nhân vật để khôi phục vị trí');
   if(body.kind==='revive-info')return json(await frame(hero,row));
@@ -77,7 +79,12 @@ export async function revive(c,body){
     if((!source&&origin.z!==PLD.bac)||!town(target)||body.z===CATALOG.signup.z)return deny(403,'Không thể hồi sinh về thành này');
     destination={z:body.z,x:target.at[0],y:target.at[1]};
   }
-  const di=reviving?applyReviveState(hero,destination).di:serverTransfer(hero,destination.z,destination.x,destination.y);
+  const resourceTime=Date.now(),managedRevive=reviving&&privateManaEnabled(hero);
+  // Settle while still dead: expired potion tails and the dead interval cannot
+  // become regeneration after the authorized revival changes health.
+  const nativeStats=managedRevive?settlePrivateMana(hero,row.id,resourceTime):null;
+  const di=reviving?applyReviveState(hero,destination,resourceTime,nativeStats).di:serverTransfer(hero,destination.z,destination.x,destination.y);
+  if(managedRevive)settlePrivateMana(hero,row.id,resourceTime);
   commitMovementIntent(hero,ticket,{...di,...(reviving?{death:body.death}:{}),...(body.activity?{activity:body.activity,run:body.run}:{}),epoch:hero.srv.travelEpoch});
   await chayNT(raw,[...guards,...activityWrite(raw,c.nd.id,slot,hero,row),...after]);
   return respond(true);

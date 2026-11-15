@@ -1,0 +1,72 @@
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080a22b0 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x4e0>:
+ 80a22b0:	20 1a                	and    %bl,(%edx)
+ 80a22b2:	8a 08                	mov    (%eax),%cl
+ 80a22b4:	89 04 24             	mov    %eax,(%esp)
+ 80a22b7:	e8 84 0c 02 00       	call   80c2f40 <KPlayer::RegisterProcessEvent(int)>
+ 80a22bc:	8b 75 cc             	mov    -0x34(%ebp),%esi
+ 80a22bf:	8d 9e 90 00 00 00    	lea    0x90(%esi),%ebx
+ 80a22c5:	83 c7 10             	add    $0x10,%edi
+ 80a22c8:	8b 77 04             	mov    0x4(%edi),%esi
+ 80a22cb:	85 f6                	test   %esi,%esi
+ 80a22cd:	7e 62                	jle    80a2331 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x561>
+ 80a22cf:	c7 04 24 64 00 00 00 	movl   $0x64,(%esp)
+ 80a22d6:	e8 95 e1 17 00       	call   8220470 <g_Random(unsigned int)>
+ 80a22db:	83 f8 3b             	cmp    $0x3b,%eax
+ 80a22de:	7f 51                	jg     80a2331 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x561>
+ 80a22e0:	f6 47 0c 02          	testb  $0x2,0xc(%edi)
+ 80a22e4:	0f 84 66 03 00 00    	je     80a2650 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x880>
+ 80a22ea:	8b 45 08             	mov    0x8(%ebp),%eax
+ 80a22ed:	83 78 24 01          	cmpl   $0x1,0x24(%eax)
+ 80a22f1:	74 0f                	je     80a2302 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x532>
+ 80a22f3:	a1 00 0a 32 08       	mov    0x8320a00,%eax
+ 80a22f8:	8b 55 98             	mov    -0x68(%ebp),%edx
+ 80a22fb:	83 7c 02 24 02       	cmpl   $0x2,0x24(%edx,%eax,1)
+ 80a2300:	75 2f                	jne    80a2331 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x561>
+ 80a2302:	8b 4d 08             	mov    0x8(%ebp),%ecx
+ 80a2305:	8b 41 04             	mov    0x4(%ecx),%eax
+ 80a2308:	85 c0                	test   %eax,%eax
+ 80a230a:	7e 25                	jle    80a2331 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x561>
+ 80a230c:	69 c0 24 19 00 00    	imul   $0x1924,%eax,%eax
+ 80a2312:	03 05 00 0a 32 08    	add    0x8320a00,%eax
+ 80a2318:	c7 44 24 08 00 00 00 	movl   $0x0,0x8(%esp)
+ 80a231f:	00
+ 80a2320:	89 7c 24 04          	mov    %edi,0x4(%esp)
+ 80a2324:	05 38 02 00 00       	add    $0x238,%eax
+ 80a2329:	89 04 24             	mov    %eax,(%esp)
+ 80a232c:	e8 2f ba 05 00       	call   80fdd60 <KSkillList::AddSkillExp(KMagicAttrib*, int)>
+ 80a2331:	39 df                	cmp    %ebx,%edi
+ 80a2333:	75 90                	jne    80a22c5 <KNpc::ReceiveDamage(int, int, int, void*, int, int, NPC_RELATION, int)+0x4f5>
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080fde64 <KSkillList::AddSkillExp(KMagicAttrib*, int)+0x104>:
+ 80fde64:	8b 85 18 fc ff ff    	mov    -0x3e8(%ebp),%eax
+ 80fde6a:	8b 80 18 01 00 00    	mov    0x118(%eax),%eax
+ 80fde70:	89 85 24 fc ff ff    	mov    %eax,-0x3dc(%ebp)
+ 80fde76:	8b 45 10             	mov    0x10(%ebp),%eax
+ 80fde79:	85 c0                	test   %eax,%eax
+ 80fde7b:	0f 85 11 02 00 00    	jne    80fe092 <KSkillList::AddSkillExp(KMagicAttrib*, int)+0x332>
+ 80fde81:	8b 4d 0c             	mov    0xc(%ebp),%ecx
+ 80fde84:	8b 49 08             	mov    0x8(%ecx),%ecx
+ 80fde87:	89 8d 28 fc ff ff    	mov    %ecx,-0x3d8(%ebp)
+ 80fde8d:	8d 04 7f             	lea    (%edi,%edi,2),%eax
+ 80fde90:	69 d3 1c 01 00 00    	imul   $0x11c,%ebx,%edx
+ 80fde96:	c1 e0 04             	shl    $0x4,%eax
+ 80fde99:	8d 0c 30             	lea    (%eax,%esi,1),%ecx
+ 80fde9c:	8b 41 0c             	mov    0xc(%ecx),%eax
+ 80fde9f:	3b 82 28 b7 8b 08    	cmp    0x88bb728(%edx),%eax
+ 80fdea5:	73 68                	jae    80fdf0f <KSkillList::AddSkillExp(KMagicAttrib*, int)+0x1af>
+ 80fdea7:	8b 85 28 fc ff ff    	mov    -0x3d8(%ebp),%eax
+ 80fdead:	03 41 28             	add    0x28(%ecx),%eax
+ 80fdeb0:	0f 88 91 03 00 00    	js     80fe247 <KSkillList::AddSkillExp(KMagicAttrib*, int)+0x4e7>
+ 80fdeb6:	3b 85 24 fc ff ff    	cmp    -0x3dc(%ebp),%eax
+ 80fdebc:	89 41 28             	mov    %eax,0x28(%ecx)

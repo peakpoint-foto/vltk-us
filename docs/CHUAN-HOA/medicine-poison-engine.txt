@@ -1,0 +1,27 @@
+Temporary breakpoint 1 at 0x804ad27: file ./swordonline/gameworld/gameserver/GameServer.cpp, line 5.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=1, argv=0xffffdd44) at ./swordonline/gameworld/gameserver/GameServer.cpp:5
+$1 = (void (KNpcAttribModify::*)(KNpcAttribModify * const, KNpc *, KNpc *, KMagicAttrib *)) 0x80ae070 <KNpcAttribModify::PoisonDamageReduceV(KNpc*, KNpc*, KMagicAttrib*)>
+$2 = (void (KNpcAttribModify::*)(KNpcAttribModify * const, KNpc *, KNpc *, KMagicAttrib *)) 0x80ae010 <KNpcAttribModify::PoisonTimeReduceP(KNpc*, KNpc*, KMagicAttrib*)>
+Dump of assembler code for function KNpcAttribModify::PoisonDamageReduceV(KNpc*, KNpc*, KMagicAttrib*):
+   0x080ae070 <+0>:	push   ebp
+   0x080ae071 <+1>:	mov    ebp,esp
+   0x080ae073 <+3>:	mov    edx,DWORD PTR [ebp+0x10]
+   0x080ae076 <+6>:	mov    ecx,DWORD PTR [ebp+0x14]
+   0x080ae079 <+9>:	mov    eax,DWORD PTR [edx+0x1b0]
+   0x080ae07f <+15>:	sub    eax,DWORD PTR [ecx+0x4]
+   0x080ae082 <+18>:	test   eax,eax
+   0x080ae084 <+20>:	mov    DWORD PTR [edx+0x1b0],eax
+   0x080ae08a <+26>:	jg     0x80ae096 <KNpcAttribModify::PoisonDamageReduceV(KNpc*, KNpc*, KMagicAttrib*)+38>
+   0x080ae08c <+28>:	mov    DWORD PTR [edx+0x1b8],0x0
+   0x080ae096 <+38>:	mov    eax,DWORD PTR [ecx+0x4]
+   0x080ae099 <+41>:	mov    DWORD PTR [ebp+0x10],eax
+   0x080ae09c <+44>:	lea    eax,[edx+0x1441]
+   0x080ae0a2 <+50>:	mov    DWORD PTR [ebp+0xc],eax
+   0x080ae0a5 <+53>:	mov    eax,ds:0x94799bc
+   0x080ae0aa <+58>:	mov    DWORD PTR [ebp+0x8],eax
+   0x080ae0ad <+61>:	pop    ebp
+   0x080ae0ae <+62>:	jmp    0x8216c70 <g_DebugLog(char const*, ...)>
+End of assembler dump.

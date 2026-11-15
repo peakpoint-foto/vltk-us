@@ -1,0 +1,27 @@
+Temporary breakpoint 1 at 0x804ad27: file ./swordonline/gameworld/gameserver/GameServer.cpp, line 5.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=1, argv=0xffffdcb4) at ./swordonline/gameworld/gameserver/GameServer.cpp:5
+SHOP99 656 1 100 100 0 0 5000
+SHOP99 1 1 50 50 0 0 50
+SHOP99 2 1 100 100 0 0 100
+SHOP99 3 1 250 250 0 0 250
+SHOP99 4 1 500 500 0 0 500
+SHOP99 5 1 0 0 0 0 2000
+SHOP99 6 1 50 50 0 0 50
+SHOP99 7 1 100 100 0 0 100
+SHOP99 8 1 250 250 0 0 250
+SHOP99 9 1 500 500 0 0 500
+SHOP99 10 1 0 0 0 0 2000
+SHOP99 11 1 80 80 0 0 80
+SHOP99 12 1 150 150 0 0 150
+SHOP99 13 1 375 375 0 0 375
+SHOP99 14 1 750 750 0 0 750
+SHOP99 15 1 0 0 0 0 3000
+SHOP99 21 1 10 10 0 0 10
+SHOP99 22 1 20 20 0 0 20
+SHOP99 23 1 50 50 0 0 50
+SHOP99 24 1 100 100 0 0 100
+SHOP99 25 1 200 200 0 0 200
+SHOP99 2108 1 12000 12000 0 0 1

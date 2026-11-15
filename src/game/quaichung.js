@@ -39,19 +39,19 @@ const VE_DU = 0.05, VE_MAX = 1, VE_NHO = 0.98, VE_GIU = 12;
 const DON_MS = 30, DI_TRE = 0.15, DI_BAM = 0.2;
 // chủ bãi: con chưa có mục tiêu thỉnh thoảng đi loanh quanh chỗ đứng (như quái thường — World.updateMob đi lang thang: 3–8 giây, 30–110 điểm)
 const LANG_GIAY = [3, 8], LANG_R = [30, 110];
-const THU_LINH_MOI = 250, TINH_ANH_MOI = 50; // như world.js khi bãi không ghi canBang.thuLinhMoi / tinhAnhMoi
+const THU_LINH_MOI = 250; // Boss credit remains a separate web encounter policy.
 
 export const QuaiChung = {
   p: null, w: null, spec: null, mob: new Map(), vt: new Map(), qb: new Map(), dh: null, hpSv: new Map(), lech: 0, seq: 0, cho: new Map(), choPt: new Map(), st: new Map(), // choPt: sát thương phân thân (anh 05/11 — gửi mục dp)
   daTT: new Map(), gui: [], dan: new Map(), chuCu: null,
-  guiLuc: 0, vtLuc: 0, vtDuLuc: 0, donLuc: 0, chonLuc: 0, datLuc: 0, xinLuc: 0, sinhLuc: 0, songLuc: 0, xaLuc: 0, demBoss: 0, demTA: 0,
+  guiLuc: 0, vtLuc: 0, vtDuLuc: 0, donLuc: 0, chonLuc: 0, datLuc: 0, xinLuc: 0, sinhLuc: 0, songLuc: 0, xaLuc: 0, demBoss: 0,
 
   laTo() { return !!(this.p && this.w && this.w.zone.id === this.p.bai); },
   laChu() { return this.laTo() && this.p.chu === this.w.hero.name; },
   ganWorld(w) {
     this.w = w; this.p = null; this.spec = null; this.mob = new Map(); this.vt = new Map(); this.qb = new Map(); this.dh = null; this.hpSv = new Map();
     this.cho.clear(); this.choPt.clear(); this.st.clear(); this.daTT.clear(); this.dan.clear(); this.gui = []; this.chuCu = null;
-    this.demBoss = 0; this.demTA = 0;
+    this.demBoss = 0;
     if (w) { this.xinLuc = 0; this.xin(); }
   },
   // xin máy chủ gửi đủ trạng thái (vào bãi, nối lại kênh) — kèm báo tab ẩn / hiện
@@ -102,7 +102,7 @@ export const QuaiChung = {
         const sb = s[9] && w.P.satThu ? w.P.satThu.boss[s[9]] : null; // Boss Sát thủ chung
         m = w.spawnMob(!!s[7], 0, { id: s[1], lvl: s[2], series: s[3], at: v ? [v.x, v.y] : [s[5], s[6]], ...(s[8] ? { ta: true } : {}), ...(sb ? { sat: s[9], ten: `BOSS Sát thủ - ${sb.ten}` } : {}) });
         if (!m) continue;
-        Object.assign(m, { vaDoi: uid, qc: 1, hpMax: s[4], hp: Math.min(s[4], mau), home: [s[5], s[6]], mucTen: null, muc: null, aggro: false });
+        Object.assign(m, { vaDoi: uid, qc: 1, ta:!!s[8], dacBiet:!!s[8]||m.dacBiet, hpMax: s[4], hp: Math.min(s[4], mau), home: [s[5], s[6]], mucTen: null, muc: null, aggro: false });
         const D = sb && w.satDat ? w.satDat[sb.cap] : null;
         if (D) { m.dmg = D.st.slice(); m.ar = D.ar; m.def = D.def; }
         // quái bản chung mạnh hơn (anh 03/11 "mạnh hơn 50% bao gồm cả tần suất tấn công" — luật quaiChung.manh; máu máy chủ đã nhân): sát thương ×
@@ -121,10 +121,9 @@ export const QuaiChung = {
   chet(m) {
     const w = this.w; if (m.alive) w.kill(m);
     if (!this.laChu() || m.sat) return; // Boss Sát thủ chung: không đếm ra thủ lĩnh / tinh anh
-    this.demBoss = m.boss ? 0 : this.demBoss + 1; this.demTA = m.ta ? 0 : this.demTA + 1;
+    this.demBoss = m.boss ? 0 : this.demBoss + 1;
     const cb = w.canBang || {}, Z = w.zone, song = [...this.mob.values()].filter((x) => x.alive), ds = [];
     if (!m.boss && this.demBoss >= (cb.thuLinhMoi || THU_LINH_MOI) && Z.boss != null && !song.some((x) => x.boss)) { const s = this.thu(true, {}); if (s) { ds.push(s); this.demBoss = 0; } }
-    if (!m.ta && this.demTA >= (cb.tinhAnhMoi || TINH_ANH_MOI) && cb.ta && cb.ta[Z.id] && !song.some((x) => x.ta)) { const s = this.thu(false, { ta: true }); if (s) { ds.push(s); this.demTA = 0; } }
     if (ds.length) Net.wsGui({ t: "qcSinh", ds });
   },
   // chủ bãi: sinh thử 1 con trên World (chỗ đi được, tránh sát mình / sát quái khác, cấp / hệ / máu như quái riêng) rồi bỏ ra — gửi máy chủ cấp mã.
@@ -140,7 +139,7 @@ export const QuaiChung = {
     return [m.id, m.lvl, m.series, m.hpMax, Math.round(m.x), Math.round(m.y), boss ? 1 : 0, m.ta ? 1 : 0];
   },
   boSung() {
-    const song = [...this.mob.values()].filter((m) => m.alive && !m.boss && !m.ta && !m.sat).length, thieu = Math.min(4, (this.p.cap | 0) - song), ds = [];
+    const song = [...this.mob.values()].filter((m) => m.alive && !m.boss && !m.sat).length, thieu = Math.min(4, (this.p.cap | 0) - song), ds = [];
     for (let i = 0; i < thieu; i++) { const s = this.thu(false, {}); if (s) ds.push(s); }
     if (ds.length) Net.wsGui({ t: "qcSinh", ds });
   },

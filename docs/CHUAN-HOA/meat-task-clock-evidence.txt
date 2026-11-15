@@ -1,0 +1,43 @@
+0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900  /home/jxser/server1/jx_linux_y
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+Contents of section .data:
+ 82b2ea0 1f4f2508 c0741308                    .O%..t..
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+081374c0 <LuaGetTotalTimeInGame(lua_State*)>:
+ 81374c0:	55                   	push   %ebp
+ 81374c1:	89 e5                	mov    %esp,%ebp
+ 81374c3:	53                   	push   %ebx
+ 81374c4:	83 ec 14             	sub    $0x14,%esp
+ 81374c7:	8b 5d 08             	mov    0x8(%ebp),%ebx
+ 81374ca:	89 1c 24             	mov    %ebx,(%esp)
+ 81374cd:	e8 4e 66 fe ff       	call   811db20 <GetPlayerIndex(lua_State*)>
+ 81374d2:	85 c0                	test   %eax,%eax
+ 81374d4:	d9 ee                	fldz
+ 81374d6:	7e 2b                	jle    8137503 <LuaGetTotalTimeInGame(lua_State*)+0x43>
+ 81374d8:	dd d8                	fstp   %st(0)
+ 81374da:	69 d0 44 88 02 00    	imul   $0x28844,%eax,%edx
+ 81374e0:	a1 20 1a 8a 08       	mov    0x88a1a20,%eax
+ 81374e5:	8b 94 02 8c 00 00 00 	mov    0x8c(%edx,%eax,1),%edx
+ 81374ec:	b8 39 8e e3 38       	mov    $0x38e38e39,%eax
+ 81374f1:	8d 14 92             	lea    (%edx,%edx,4),%edx
+ 81374f4:	c1 e2 02             	shl    $0x2,%edx
+ 81374f7:	f7 e2                	mul    %edx
+ 81374f9:	c1 ea 02             	shr    $0x2,%edx
+ 81374fc:	52                   	push   %edx
+ 81374fd:	db 04 24             	fildl  (%esp)
+ 8137500:	83 c4 04             	add    $0x4,%esp
+ 8137503:	89 1c 24             	mov    %ebx,(%esp)
+ 8137506:	dd 5c 24 04          	fstpl  0x4(%esp)
+ 813750a:	e8 91 56 0f 00       	call   822cba0 <lua_pushnumber>
+ 813750f:	83 c4 14             	add    $0x14,%esp
+ 8137512:	b8 01 00 00 00       	mov    $0x1,%eax
+ 8137517:	5b                   	pop    %ebx
+ 8137518:	5d                   	pop    %ebp
+ 8137519:	c3                   	ret

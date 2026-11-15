@@ -1,0 +1,129 @@
+0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900  /home/jxser/server1/jx_linux_y
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+08098140 <KNpc::DeathPunish(int, int, int)>:
+ 8098140:	55                   	push   %ebp
+ 8098141:	89 e5                	mov    %esp,%ebp
+ 8098143:	57                   	push   %edi
+ 8098144:	56                   	push   %esi
+ 8098145:	53                   	push   %ebx
+ 8098146:	81 ec 8c 00 00 00    	sub    $0x8c,%esp
+ 809814c:	8b 7d 08             	mov    0x8(%ebp),%edi
+ 809814f:	8b 5d 0c             	mov    0xc(%ebp),%ebx
+ 8098152:	83 7f 24 01          	cmpl   $0x1,0x24(%edi)
+ 8098156:	0f 84 84 01 00 00    	je     80982e0 <KNpc::DeathPunish(int, int, int)+0x1a0>
+ 809815c:	8b 75 10             	mov    0x10(%ebp),%esi
+ 809815f:	85 f6                	test   %esi,%esi
+ 8098161:	0f 8e 01 01 00 00    	jle    8098268 <KNpc::DeathPunish(int, int, int)+0x128>
+ 8098167:	8b 87 60 16 00 00    	mov    0x1660(%edi),%eax
+ 809816d:	85 c0                	test   %eax,%eax
+ 809816f:	74 35                	je     80981a6 <KNpc::DeathPunish(int, int, int)+0x66>
+ 8098171:	69 97 70 11 00 00 c8 	imul   $0x63fc8,0x1170(%edi),%edx
+ 8098178:	3f 06 00
+ 809817b:	03 15 e0 7d cb 08    	add    0x8cb7de0,%edx
+ 8098181:	8b 9a 98 f2 04 00    	mov    0x4f298(%edx),%ebx
+ 8098187:	85 db                	test   %ebx,%ebx
+ 8098189:	0f 85 87 05 00 00    	jne    8098716 <KNpc::DeathPunish(int, int, int)+0x5d6>
+ 809818f:	8b 48 34             	mov    0x34(%eax),%ecx
+ 8098192:	85 c9                	test   %ecx,%ecx
+ 8098194:	0f 85 9a 05 00 00    	jne    8098734 <KNpc::DeathPunish(int, int, int)+0x5f4>
+ 809819a:	8b 97 f4 12 00 00    	mov    0x12f4(%edi),%edx
+ 80981a0:	31 f6                	xor    %esi,%esi
+ 80981a2:	85 d2                	test   %edx,%edx
+ 80981a4:	7f 7d                	jg     8098223 <KNpc::DeathPunish(int, int, int)+0xe3>
+ 80981a6:	8b 5d 14             	mov    0x14(%ebp),%ebx
+ 80981a9:	89 5c 24 08          	mov    %ebx,0x8(%esp)
+ 80981ad:	8b 45 10             	mov    0x10(%ebp),%eax
+ 80981b0:	c7 04 24 20 87 8b 08 	movl   $0x88b8720,(%esp)
+ 80981b7:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80981bb:	e8 b0 c9 04 00       	call   80e4b70 <KTeamSet::CheckTeammate(int, int)>
+ 80981c0:	85 c0                	test   %eax,%eax
+ 80981c2:	0f 85 d8 00 00 00    	jne    80982a0 <KNpc::DeathPunish(int, int, int)+0x160>
+ 80981c8:	89 5c 24 10          	mov    %ebx,0x10(%esp)
+ 80981cc:	8b 47 04             	mov    0x4(%edi),%eax
+ 80981cf:	c7 44 24 08 b8 ea 24 	movl   $0x824eab8,0x8(%esp)
+ 80981d6:	08
+ 80981d7:	c7 44 24 04 7c bb 2b 	movl   $0x82bbb7c,0x4(%esp)
+ 80981de:	08
+ 80981df:	89 44 24 0c          	mov    %eax,0xc(%esp)
+ 80981e3:	69 45 10 44 88 02 00 	imul   $0x28844,0x10(%ebp),%eax
+ 80981ea:	03 05 20 1a 8a 08    	add    0x88a1a20,%eax
+ 80981f0:	89 04 24             	mov    %eax,(%esp)
+ 80981f3:	e8 38 0b 03 00       	call   80c8d30 <KPlayer::ExecuteScript(char const*, char const*, int, unsigned int)>
+ 80981f8:	81 c4 8c 00 00 00    	add    $0x8c,%esp
+ 80981fe:	5b                   	pop    %ebx
+ 80981ff:	5e                   	pop    %esi
+ 8098200:	5f                   	pop    %edi
+ 8098201:	5d                   	pop    %ebp
+ 8098202:	c3                   	ret
+ 8098203:	8b 45 10             	mov    0x10(%ebp),%eax
+ 8098206:	83 c6 01             	add    $0x1,%esi
+ 8098209:	89 3c 24             	mov    %edi,(%esp)
+ 809820c:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 8098210:	e8 6b f5 ff ff       	call   8097780 <KNpc::LoseMoney(int)>
+ 8098215:	39 b7 f4 12 00 00    	cmp    %esi,0x12f4(%edi)
+ 809821b:	7e 3a                	jle    8098257 <KNpc::DeathPunish(int, int, int)+0x117>
+ 809821d:	8b 87 60 16 00 00    	mov    0x1660(%edi),%eax
+ 8098223:	8b 58 0c             	mov    0xc(%eax),%ebx
+ 8098226:	c7 04 24 64 00 00 00 	movl   $0x64,(%esp)
+ 809822d:	e8 3e 82 18 00       	call   8220470 <g_Random(unsigned int)>
+ 8098232:	39 c3                	cmp    %eax,%ebx
+ 8098234:	7f cd                	jg     8098203 <KNpc::DeathPunish(int, int, int)+0xc3>
+ 8098236:	8b 55 14             	mov    0x14(%ebp),%edx
+ 8098239:	83 c6 01             	add    $0x1,%esi
+ 809823c:	89 54 24 08          	mov    %edx,0x8(%esp)
+ 8098240:	8b 4d 10             	mov    0x10(%ebp),%ecx
+ 8098243:	89 3c 24             	mov    %edi,(%esp)
+ 8098246:	89 4c 24 04          	mov    %ecx,0x4(%esp)
+ 809824a:	e8 11 f2 ff ff       	call   8097460 <KNpc::LoseSingleItem(int, int)>
+ 809824f:	39 b7 f4 12 00 00    	cmp    %esi,0x12f4(%edi)
+ 8098255:	7f c6                	jg     809821d <KNpc::DeathPunish(int, int, int)+0xdd>
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+0809778f <KNpc::LoseMoney(int)+0xf>:
+ 809778f:	8b 86 60 16 00 00    	mov    0x1660(%esi),%eax
+ 8097795:	85 c0                	test   %eax,%eax
+ 8097797:	0f 84 93 01 00 00    	je     8097930 <KNpc::LoseMoney(int)+0x1b0>
+ 809779d:	8b 58 10             	mov    0x10(%eax),%ebx
+ 80977a0:	b9 1f 85 eb 51       	mov    $0x51eb851f,%ecx
+ 80977a5:	0f af 9e 78 11 00 00 	imul   0x1178(%esi),%ebx
+ 80977ac:	89 d8                	mov    %ebx,%eax
+ 80977ae:	f7 e9                	imul   %ecx
+ 80977b0:	c1 fb 1f             	sar    $0x1f,%ebx
+ 80977b3:	c1 fa 05             	sar    $0x5,%edx
+ 80977b6:	29 da                	sub    %ebx,%edx
+ 80977b8:	0f af 15 44 b2 2b 08 	imul   0x82bb244,%edx
+ 80977bf:	89 d0                	mov    %edx,%eax
+ 80977c1:	89 55 c0             	mov    %edx,-0x40(%ebp)
+ 80977c4:	f7 e9                	imul   %ecx
+ 80977c6:	c1 7d c0 1f          	sarl   $0x1f,-0x40(%ebp)
+ 80977ca:	89 d3                	mov    %edx,%ebx
+ 80977cc:	c1 fb 05             	sar    $0x5,%ebx
+ 80977cf:	2b 5d c0             	sub    -0x40(%ebp),%ebx
+ 80977d2:	85 db                	test   %ebx,%ebx
+ 80977d4:	0f 8e 56 01 00 00    	jle    8097930 <KNpc::LoseMoney(int)+0x1b0>
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080a031f <KNpc::LoadDataFromTemplate(int, int, int)+0x33f>:
+ 80a031f:	8b 0d 40 b2 2b 08    	mov    0x82bb240,%ecx
+ 80a0325:	0f af 8f c0 00 00 00 	imul   0xc0(%edi),%ecx
+ 80a032c:	89 c8                	mov    %ecx,%eax
+ 80a032e:	f7 ea                	imul   %edx
+ 80a0330:	c1 f9 1f             	sar    $0x1f,%ecx
+ 80a0333:	c1 fa 05             	sar    $0x5,%edx
+ 80a0336:	29 ca                	sub    %ecx,%edx
+ 80a0338:	89 96 e4 14 00 00    	mov    %edx,0x14e4(%esi)
+ 80a033e:	89 96 78 11 00 00    	mov    %edx,0x1178(%esi)
+{"complete": {"map": 19, "treasure": 1, "region_id": 8126658, "region_index": 543, "money": [{"amount": 118, "result": 513}], "add_calls": 1, "attacker": 113276, "experience": 251, "generator_calls": 0, "item_attempts": 0, "attacker_level": 23, "drop_file": "\\settings\\item\\banlidroprate.ini", "global_money_rate": 95, "money_rolls": [{"rate": 10, "roll": 4}], "money_attempts": 1, "ground": [], "bag_calls": 0, "kind": 0, "npc_level": 25, "tpl": 12, "actor": 7076, "map_drop_file": "\\settings\\droprate\\npcdroprate20.ini", "money_scale": 50, "drop_ptr_matches_map": true}, "ts": 1794586365.939313}

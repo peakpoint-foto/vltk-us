@@ -1,3 +1,6 @@
+import {privateResourceProfile} from '../src/private-resource-profile.js';
+import {settlePrivateMana,privateManaSnapshot} from '../src/private-mana.js';
+import {applyManaSnapshot,initializeMana} from '../../src/game/resource-sync.js';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
@@ -64,5 +67,26 @@ await check('PH membership ending between read and write cannot grant revive',as
   reset(PH.bai);const day=new Date().toISOString().slice(0,10),hero=read();hero.ph={ngay:day,vao:Date.now()};write(hero);DB.raw.prepare('INSERT INTO phong_hoa(user_id,slot,ngay,cap,phi,ket) VALUES(1,0,?,?,?,0)').run(day,PH.cap,PH.phi);const body=await prepare({z:undefined}),before=row(),batch=DB.batch;let injected=false;
   DB.batch=async commands=>{if(!injected){injected=true;DB.raw.exec('UPDATE phong_hoa SET ket=1');}return batch(commands);};
   try{assert.equal((await call(body)).status,403);assert.equal(injected,true,'test must interrupt a revive transaction');assert.deepEqual(row(),before);}finally{DB.batch=batch;}
+});
+await check('signed managed revive advances mana revision and replay cannot refill it again',async()=>{
+  reset();const h=read();settlePrivateMana(h,cid,Date.now(),{initialize:true});h.srv.mau.mp=1;h.srv.privateMana.t-=10000;h.srv.privateManaPotion={v:1,cid,value:5,left:19,next:h.srv.privateMana.t+500};write(h);
+  const oldRev=h.srv.privateMana.rev,oldWorld={hero:h,player:{hp:0,hpMax:100,mp:1,mpMax:h.srv.privateMana.max}};
+  applyManaSnapshot(h,oldWorld,cid,privateManaSnapshot(h,cid));
+  const body=await prepare(),result=await call(body);assert.equal(result.status,200);
+  const committed=read();assert.ok(committed.srv.privateMana.rev>oldRev);assert.equal(committed.srv.privateManaPotion,undefined);assert.equal(committed.srv.mau.mp,Math.round(tinhChiso(committed).mpMax*.1));
+  assert.equal(result.nhipBo.mana.rev,committed.srv.privateMana.rev);
+  assert.equal(result.nhipBo.mana.mp,committed.srv.mau.mp);
+  Object.assign(h,result.nv);const next={hero:h,player:{hp:20,mp:0,mpMax:100}};
+  assert.equal(initializeMana(h,next,cid,oldWorld),true);assert.equal(next.player.mp,committed.srv.mau.mp);
+  const saved=row();assert.equal((await call(body)).travel.replay,true);assert.deepEqual(row(),saved);
+});
+for(const skill of [166,274])await check('managed revival uses native passive max for skill '+skill,async()=>{
+  reset();const h=read();h.lvl=200;h.start={str:20,dex:20,vit:20,eng:1000};h.attr={};h.skills={[skill]:20};
+  settlePrivateMana(h,cid,Date.now(),{initialize:true});h.srv.mau.mp=1;write(h);
+  const profile=privateResourceProfile(h);assert.notEqual(profile.mpMax,tinhChiso(h).mpMax);
+  const body=await prepare(),result=await call(body);assert.equal(result.status,200);
+  assert.equal(read().srv.mau.mp,Math.round(profile.mpMax*.1));
+  assert.equal(result.health.mpMax,profile.mpMax);assert.equal(result.health.hpMax,profile.hpMax);
+  const before=row();assert.equal((await call(body)).travel.replay,true);assert.deepEqual(row(),before);
 });
 if(failures)process.exitCode=1;

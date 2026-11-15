@@ -1,0 +1,157 @@
+﻿// Chạy toàn bộ bộ test backend + 2 so khớp baseline (bản Node của tools/chay-tat-ca-test.sh,
+// vì WSL `bash` trên máy này hỏng: /bin/bash: No such file or directory).
+// Dùng: node tools/chay-tat-ca-test.mjs        (SMOKE_BASE=out_v18.txt để đổi baseline)
+import { spawnSync } from "node:child_process";
+import { readFileSync, existsSync, writeFileSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const NODE = process.execPath;
+const IMP = ["--import", "./backend/test/register.mjs"];
+const BO = [
+  "private-mana-api",
+  "private-mana-profile",
+  "private-mana-ui",
+  "private-mana-entry",
+  "private-mana-potion",
+  "private-farm-view",
+  "private-farm-client",
+  "private-farm-basic",
+  "server-progress-ui",
+  "private-position-save",
+  "private-position-order",
+  "private-farm-epoch",
+  "private-position-client",
+  "private-cast-envelope",
+  "private-farm-casts",
+  "private-cast-payment",
+  "private-skill-policy",
+  "private-farm-admission",
+  "private-farm-boss",
+  "private-farm-legacy",
+  "farm-combat-budget",
+  "private-farm-alarm",
+  "private-farm-receipts",
+  "private-farm-death",
+  "private-farm-api",
+  "private-spawn-source",
+  "private-farm-store",
+  "qc-native-elites",
+  "qc-elite-durability",
+  "qc-authority",
+  "qc-permission",
+  "training-guide",
+  "qc-reward-labels",
+  "qc-native-loot",
+  "qc-loot-receipts",
+  "qc-combat",
+  "city-revival-api",
+  "city-revival-ui",
+  "npc-functions",
+  "da-tau-ui",
+  "da-tau-api",
+  "native-boss-spawns",
+  "town-combat",
+  "native-spawn-series",
+  "map-native-record-levels",
+  "city-storage",
+  "city-storage-ui",
+  "horse-vendors",
+  "shop-horse-stats",
+  "legacy-city-services",
+  "native-town-prep",
+  "native-town-prep-ui",
+  "city-service-sprites",
+  "city-walkability",
+  "three-city-services",
+  "lam-an-services",
+  "chu-tien-services",
+  "tieu-ky-nhi-receipt",
+  "tieu-ky-nhi",
+  "van-nhi",
+  "van-nhi-api",
+  "cua-hang-thanh",
+  "thuoc-giai-doc",
+  "duoc-diem-nhiem-vu",
+  "duoc-diem-ui",
+  "cua-hang-mua",
+  "cua-hang-nguon",
+  "cua-hang-gia",
+  "so-nhap-skill",
+  "so-nhap-trang-bi",
+  "so-nhap-ao",
+  "so-nhap-sua-ao",
+  "npc-luck",
+  "so-nhap-thu",
+  "long-khi",
+  "long-khi-dai-ly",
+  "dai-ly",
+  "duong-chau",
+  "so-nhap-ui",
+  "long-khi-ui",
+  "long-khi-quai",
+  "quai-sinh-nguon",
+  "quai-chung-he",
+  "quai-chung-cap",
+  "quai-chung-migrate",
+  "map-cap-nguon",
+  "nhapphai",
+  "so-nhap-thanh",
+  "npc-join-ui",
+  "drop-weighted",
+  "drop-cap-do",
+  "trang-bi-native",
+  "drop-catalog",
+  "baoloi", "roi-hiem", "npchang", "npcvang", "npchuyentinh", "npctayluyen", "npckimhoang", "npccongtrang","bang","sukien",
+  "boss", "chiso", "chiphi", "congtac", "chuanhoa", "datchung", "diemo", "donbang", "f1316", "g0g3",
+  "g4g5", "gianlan", "gioihan", "kho", "lichsu", "luat", "luuip", "ngua", "nho", "noidung", "phonghoa",
+  "phucduyen", "quaicanh", "quaicung", "quantri", "sannhim", "satthu-roi", "thongbaohen", "thuongcap",
+  "thuongdn", "thuongonline", "tienich", "tongkim", "trangbi-moi", "viemde", "vong5", "xemdo", "migrate-nv",
+];
+const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
+
+const run = (args, timeout = 600000) => spawnSync(NODE, args, { cwd: ROOT, encoding: "utf8", timeout, maxBuffer: 64 << 20 });
+
+let ok = 0, bad = 0;
+const failed = [];
+for (const t of BO) {
+  const r = run([...IMP, `backend/test/${t}.mjs`]);
+  if (r.status === 0) { ok++; console.log("OK   " + t); }
+  else {
+    bad++; failed.push(t); console.log("FAIL " + t);
+    const out = ((r.stdout || "") + (r.stderr || "")).trim().split("\n");
+    console.log(out.slice(-5).map((l) => "     " + l).join("\n"));
+  }
+}
+
+// phong: chạy rồi so với pout_kiem1.txt
+const tmpA = join(tmpdir(), "pout_chay.txt"), tmpB = join(tmpdir(), "smoke_chay.txt");
+// phong.mjs / smoke.mjs TỰ ghi file kết quả theo tham số (stdout chỉ là dòng "ghi N dòng") — không ghi đè file
+const cmp = (a, b) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
+
+let r = run([...IMP, "backend/test/phong.mjs", "backend/src/phong/index.js", tmpA]);
+if (cmp(tmpA, join(ROOT, "backend/test/pout_kiem1.txt"))) { ok++; console.log("OK   phong (khớp pout_kiem1)"); }
+else { bad++; failed.push("phong"); console.log("LỆCH phong so với pout_kiem1 (xem diff; chỉ chấp nhận nếu cố ý)"); }
+
+r = run([...IMP, "backend/test/smoke.mjs", "backend/src/index.js", tmpB]);
+// chuẩn hoá như sed của bản bash: "dang":true|false -> "dang":X
+const norm = (f) => {
+  if (!existsSync(f)) return null;
+  return readFileSync(f, "utf8").split('"dang":true').join('"dang":X').split('"dang":false').join('"dang":X');
+};
+const a = norm(tmpB), b = norm(join(ROOT, "backend/test", SMOKE_BASE));
+if (a != null && b != null && a === b) { ok++; console.log(`OK   smoke (khớp ${SMOKE_BASE})`); }
+else {
+  bad++; failed.push("smoke"); console.log(`LỆCH smoke so với ${SMOKE_BASE}`);
+  if (a != null && b != null) {
+    const A = a.split("\n"), B = b.split("\n");
+    let n = 0;
+    for (let i = 0; i < Math.max(A.length, B.length) && n < 6; i++) if (A[i] !== B[i]) { console.log(`     dòng ${i + 1}\n       chạy : ${A[i]}\n       gốc  : ${B[i]}`); n++; }
+  } else console.log("     (thiếu file kết quả)");
+}
+
+for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
+console.log(`\nTổng: ${ok} đạt, ${bad} trượt` + (failed.length ? ` (trượt: ${failed.join(", ")})` : ""));
+process.exit(bad ? 1 : 0);

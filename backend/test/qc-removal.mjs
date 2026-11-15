@@ -4,7 +4,7 @@ import {QUAI_CHUNG as QC} from '../src/phong/quai-chung.js';
 function setup(){
   const sock={ten:'owner',tk:'account',uid:1,o:0,characterId:1,lvl:75,zone:319,chiso:{dmg:[100,100]}};
   const ph={qc:new Map(),socks:new Set([sock]),env:{}};
-  QC.vao(ph,sock,319);QC.sinh(ph,319,[[588,75,0,1,100,100,0,0]],sock);
+  QC.vao(ph,sock,319);QC.lay(ph,319).eliteSlots[0]=0;QC.sinh(ph,319,[[588,75,0,1,100,100,0,0]],sock);
   return {ph,sock,q:ph.qc.get(319)};
 }
 let failed=0;
@@ -27,23 +27,14 @@ await check('owner cannot discard an earned boss and lose its spent credit',()=>
   const boss=[...q.mobs.values()].find(m=>m.boss);assert.ok(boss);assert.equal(q.bossCredit,0);
   QC.bo(ph,319,[boss.u],sock);assert.equal(q.mobs.get(boss.u),boss);assert.equal(q.bossCredit,0);
 });
-await check('cleanup only removes untouched normal mobs from a mixed request',()=>{
-  const {ph,sock,q}=setup(),fresh=[...q.mobs.values()][0];
-  const protectedMobs=[
-    {...fresh,u:2,hp:fresh.hpMax-1},
-    {...fresh,u:3,dmg:new Map([['prior',1]])},
-    {...fresh,u:4,rewardOwners:new Map([['prior',{uid:2,o:0}]])},
-    {...fresh,u:5,ta:1},
-    {...fresh,u:6,hpMax:undefined},
-    {...fresh,u:7,hp:0},
-    {...fresh,u:8,sat:1},
-    {...fresh,u:9,dmg:undefined},
-    {...fresh,u:10,rewardOwners:{}},
-  ];
-  for(const mob of protectedMobs)q.mobs.set(mob.u,mob);
-  QC.bo(ph,319,[fresh.u,...protectedMobs.map(m=>m.u)],sock);
-  assert.equal(q.mobs.has(fresh.u),false);
-  assert.deepEqual([...q.mobs.keys()],protectedMobs.map(m=>m.u));
+await check('cleanup preserves each protected normal or elite actor with valid slot ownership',()=>{
+  const changes=[{hpDelta:-1},{dmg:new Map([['prior',1]])},{rewardOwners:new Map([['prior',{uid:2,o:0}]])},{ta:1},{hpMax:undefined},{hp:0},{sat:1},{dmg:undefined},{rewardOwners:{}}];
+  for(const change of changes){
+    const {ph,sock,q}=setup(),fresh=[...q.mobs.values()][0];
+    const mob={...fresh,...change};if(change.hpDelta)mob.hp=fresh.hpMax+change.hpDelta;
+    q.eliteSlots[mob.eliteSlot]=mob.ta;q.mobs.set(mob.u,mob);
+    QC.bo(ph,319,[mob.u],sock);assert.equal(q.mobs.get(mob.u),mob);
+  }
 });
 await check('cleanup does not coerce malformed IDs or partially match other mobs',()=>{
   const {ph,sock,q}=setup(),id=[...q.mobs.keys()][0];

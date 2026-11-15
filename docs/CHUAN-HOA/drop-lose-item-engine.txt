@@ -1,0 +1,349 @@
+Dump of assembler code for function KNpc::LoseSingleItem(int, int):
+   0x08097460 <+0>:	push   %ebp
+   0x08097461 <+1>:	mov    %esp,%ebp
+   0x08097463 <+3>:	push   %edi
+   0x08097464 <+4>:	push   %esi
+   0x08097465 <+5>:	push   %ebx
+   0x08097466 <+6>:	sub    $0x12c,%esp
+   0x0809746c <+12>:	mov    0x10(%ebp),%esi
+   0x0809746f <+15>:	mov    0x8(%ebp),%ebx
+   0x08097472 <+18>:	mov    %esi,0x8(%esp)
+   0x08097476 <+22>:	mov    0xc(%ebp),%eax
+   0x08097479 <+25>:	movl   $0x88b8720,(%esp)
+   0x08097480 <+32>:	mov    %eax,0x4(%esp)
+   0x08097484 <+36>:	call   0x80e4b70 <KTeamSet::CheckTeammate(int, int)>
+   0x08097489 <+41>:	test   %eax,%eax
+   0x0809748b <+43>:	je     0x8097662 <KNpc::LoseSingleItem(int, int)+514>
+   0x08097491 <+49>:	mov    0x28(%ebx),%eax
+   0x08097494 <+52>:	movl   $0x0,0xc(%esp)
+   0x0809749c <+60>:	mov    %eax,0x10(%esp)
+   0x080974a0 <+64>:	mov    0x20(%ebx),%eax
+   0x080974a3 <+67>:	mov    %eax,0x8(%esp)
+   0x080974a7 <+71>:	mov    0x1660(%ebx),%eax
+   0x080974ad <+77>:	mov    %esi,(%esp)
+   0x080974b0 <+80>:	mov    %eax,0x4(%esp)
+   0x080974b4 <+84>:	call   0x8094c40 <gGenRandomItem(int, KItemDropRate*, int, int, int)>
+   0x080974b9 <+89>:	mov    %eax,%edi
+   0x080974bb <+91>:	test   %edi,%edi
+   0x080974bd <+93>:	jle    0x8097648 <KNpc::LoseSingleItem(int, int)+488>
+   0x080974c3 <+99>:	mov    0xc(%ebp),%esi
+   0x080974c6 <+102>:	test   %esi,%esi
+   0x080974c8 <+104>:	jle    0x80974e6 <KNpc::LoseSingleItem(int, int)+134>
+   0x080974ca <+106>:	imul   $0x28844,0xc(%ebp),%esi
+   0x080974d1 <+113>:	mov    %esi,%eax
+   0x080974d3 <+115>:	add    0x88a1a20,%eax
+   0x080974d9 <+121>:	cmpl   $0x1,0xb0(%eax)
+   0x080974e0 <+128>:	je     0x80976ee <KNpc::LoseSingleItem(int, int)+654>
+   0x080974e6 <+134>:	lea    -0x14(%ebp),%eax
+   0x080974e9 <+137>:	mov    %eax,0x1c(%esp)
+   0x080974ed <+141>:	lea    -0x10(%ebp),%eax
+   0x080974f0 <+144>:	mov    %eax,0x18(%esp)
+   0x080974f4 <+148>:	mov    0x13ec(%ebx),%eax
+   0x080974fa <+154>:	mov    %eax,0x14(%esp)
+   0x080974fe <+158>:	mov    0x13e8(%ebx),%eax
+   0x08097504 <+164>:	mov    %eax,0x10(%esp)
+   0x08097508 <+168>:	mov    0x13e0(%ebx),%eax
+   0x0809750e <+174>:	mov    %eax,0xc(%esp)
+   0x08097512 <+178>:	mov    0x13dc(%ebx),%eax
+   0x08097518 <+184>:	mov    %eax,0x8(%esp)
+   0x0809751c <+188>:	mov    0x1174(%ebx),%eax
+   0x08097522 <+194>:	mov    %eax,0x4(%esp)
+   0x08097526 <+198>:	imul   $0x63fc8,0x1170(%ebx),%eax
+   0x08097530 <+208>:	add    0x8cb7de0,%eax
+   0x08097536 <+214>:	mov    %eax,(%esp)
+   0x08097539 <+217>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x0809753e <+222>:	mov    -0x10(%ebp),%eax
+   0x08097541 <+225>:	mov    %eax,-0x1c(%ebp)
+   0x08097544 <+228>:	mov    -0x14(%ebp),%eax
+   0x08097547 <+231>:	mov    %eax,-0x18(%ebp)
+   0x0809754a <+234>:	lea    -0x1c(%ebp),%eax
+   0x0809754d <+237>:	mov    %eax,0x4(%esp)
+   0x08097551 <+241>:	imul   $0x63fc8,0x1170(%ebx),%eax
+   0x0809755b <+251>:	add    0x8cb7de0,%eax
+   0x08097561 <+257>:	mov    %eax,(%esp)
+   0x08097564 <+260>:	call   0x8109280 <KSubWorld::GetFreeObjPos(tagPOINT&)>
+   0x08097569 <+265>:	mov    0x1170(%ebx),%edx
+   0x0809756f <+271>:	lea    -0x2c(%ebp),%eax
+   0x08097572 <+274>:	lea    -0xac(%ebp),%ebx
+   0x08097578 <+280>:	mov    %edx,-0x40(%ebp)
+   0x0809757b <+283>:	imul   $0x63fc8,%edx,%edx
+   0x08097581 <+289>:	mov    %eax,0x1c(%esp)
+   0x08097585 <+293>:	lea    -0x30(%ebp),%eax
+   0x08097588 <+296>:	mov    %eax,0x18(%esp)
+   0x0809758c <+300>:	lea    -0x34(%ebp),%eax
+   0x0809758f <+303>:	mov    %eax,0x14(%esp)
+   0x08097593 <+307>:	lea    -0x38(%ebp),%eax
+   0x08097596 <+310>:	mov    %eax,0x10(%esp)
+   0x0809759a <+314>:	lea    -0x3c(%ebp),%eax
+   0x0809759d <+317>:	mov    %eax,0xc(%esp)
+   0x080975a1 <+321>:	mov    -0x18(%ebp),%eax
+   0x080975a4 <+324>:	add    0x8cb7de0,%edx
+   0x080975aa <+330>:	mov    %eax,0x8(%esp)
+   0x080975ae <+334>:	mov    -0x1c(%ebp),%eax
+   0x080975b1 <+337>:	mov    %edx,(%esp)
+   0x080975b4 <+340>:	mov    %eax,0x4(%esp)
+   0x080975b8 <+344>:	call   0x8108670 <KSubWorld::Mps2Map(int, int, int*, int*, int*, int*, int*)>
+   0x080975bd <+349>:	mov    %ebx,0x4(%esp)
+   0x080975c1 <+353>:	mov    %edi,(%esp)
+   0x080975c4 <+356>:	call   0x80be550 <KObjSet::MakeObjItemInfo(int, KObjItemInfo&)>
+   0x080975c9 <+361>:	xor    %edx,%edx
+   0x080975cb <+363>:	lea    0x20(%esp),%ecx
+   0x080975cf <+367>:	cmp    $0x6c,%edx
+   0x080975d2 <+370>:	jb     0x8097653 <KNpc::LoseSingleItem(int, int)+499>
+   0x080975d4 <+372>:	mov    -0x40(%ebp),%eax
+   0x080975d7 <+375>:	imul   $0x278,%edi,%edx
+   0x080975dd <+381>:	mov    %eax,0x8(%esp)
+   0x080975e1 <+385>:	mov    -0x3c(%ebp),%eax
+   0x080975e4 <+388>:	mov    %eax,0xc(%esp)
+   0x080975e8 <+392>:	mov    -0x38(%ebp),%eax
+   0x080975eb <+395>:	mov    %eax,0x10(%esp)
+   0x080975ef <+399>:	mov    -0x34(%ebp),%eax
+   0x080975f2 <+402>:	mov    %eax,0x14(%esp)
+   0x080975f6 <+406>:	mov    -0x30(%ebp),%eax
+   0x080975f9 <+409>:	mov    %eax,0x18(%esp)
+   0x080975fd <+413>:	mov    -0x2c(%ebp),%eax
+   0x08097600 <+416>:	mov    %eax,0x1c(%esp)
+   0x08097604 <+420>:	mov    0x82bbd40,%eax
+   0x08097609 <+425>:	mov    0x10(%edx,%eax,1),%eax
+   0x0809760d <+429>:	movl   $0x88a1760,(%esp)
+   0x08097614 <+436>:	mov    %eax,0x4(%esp)
+   0x08097618 <+440>:	call   0x80bd9a0 <KObjSet::Add(int, KMapPos, KObjItemInfo)>
+   0x0809761d <+445>:	cmp    $0xffffffff,%eax
+   0x08097620 <+448>:	je     0x8097694 <KNpc::LoseSingleItem(int, int)+564>
+   0x08097622 <+450>:	mov    0xc(%ebp),%ebx
+   0x08097625 <+453>:	test   %ebx,%ebx
+   0x08097627 <+455>:	jle    0x80976c7 <KNpc::LoseSingleItem(int, int)+615>
+   0x0809762d <+461>:	mov    0xc(%ebp),%edx
+   0x08097630 <+464>:	imul   $0x118,%eax,%eax
+   0x08097636 <+470>:	add    0x88a175c,%eax
+   0x0809763c <+476>:	mov    %edx,0x4(%esp)
+   0x08097640 <+480>:	mov    %eax,(%esp)
+   0x08097643 <+483>:	call   0x80bbb50 <KObj::SetItemBelong(int)>
+   0x08097648 <+488>:	add    $0x12c,%esp
+   0x0809764e <+494>:	pop    %ebx
+   0x0809764f <+495>:	pop    %esi
+   0x08097650 <+496>:	pop    %edi
+   0x08097651 <+497>:	pop    %ebp
+   0x08097652 <+498>:	ret
+   0x08097653 <+499>:	movzbl (%ebx,%edx,1),%eax
+   0x08097657 <+503>:	mov    %al,(%ecx,%edx,1)
+   0x0809765a <+506>:	add    $0x1,%edx
+   0x0809765d <+509>:	jmp    0x80975cf <KNpc::LoseSingleItem(int, int)+367>
+   0x08097662 <+514>:	mov    0x28(%ebx),%eax
+   0x08097665 <+517>:	movl   $0x0,0xc(%esp)
+   0x0809766d <+525>:	mov    %eax,0x10(%esp)
+   0x08097671 <+529>:	mov    0x20(%ebx),%eax
+   0x08097674 <+532>:	mov    %eax,0x8(%esp)
+   0x08097678 <+536>:	mov    0x1660(%ebx),%eax
+   0x0809767e <+542>:	mov    %eax,0x4(%esp)
+   0x08097682 <+546>:	mov    0xc(%ebp),%edx
+   0x08097685 <+549>:	mov    %edx,(%esp)
+   0x08097688 <+552>:	call   0x8094c40 <gGenRandomItem(int, KItemDropRate*, int, int, int)>
+   0x0809768d <+557>:	mov    %eax,%edi
+   0x0809768f <+559>:	jmp    0x80974bb <KNpc::LoseSingleItem(int, int)+91>
+   0x08097694 <+564>:	mov    %edi,0x4(%esp)
+   0x08097698 <+568>:	movl   $0x1,0x10(%esp)
+   0x080976a0 <+576>:	movl   $0x0,0xc(%esp)
+   0x080976a8 <+584>:	movl   $0x0,0x8(%esp)
+   0x080976b0 <+592>:	movl   $0x82bbe60,(%esp)
+   0x080976b7 <+599>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x080976bc <+604>:	add    $0x12c,%esp
+   0x080976c2 <+610>:	pop    %ebx
+   0x080976c3 <+611>:	pop    %esi
+   0x080976c4 <+612>:	pop    %edi
+   0x080976c5 <+613>:	pop    %ebp
+   0x080976c6 <+614>:	ret
+   0x080976c7 <+615>:	imul   $0x118,%eax,%eax
+   0x080976cd <+621>:	add    0x88a175c,%eax
+   0x080976d3 <+627>:	movl   $0xffffffff,0x4(%esp)
+   0x080976db <+635>:	mov    %eax,(%esp)
+   0x080976de <+638>:	call   0x80bbb50 <KObj::SetItemBelong(int)>
+   0x080976e3 <+643>:	add    $0x12c,%esp
+   0x080976e9 <+649>:	pop    %ebx
+   0x080976ea <+650>:	pop    %esi
+   0x080976eb <+651>:	pop    %edi
+   0x080976ec <+652>:	pop    %ebp
+   0x080976ed <+653>:	ret
+   0x080976ee <+654>:	movl   $0x0,0x10(%esp)
+   0x080976f6 <+662>:	movl   $0x1,0xc(%esp)
+   0x080976fe <+670>:	movl   $0x1,0x8(%esp)
+   0x08097706 <+678>:	mov    %edi,0x4(%esp)
+   0x0809770a <+682>:	mov    %eax,(%esp)
+   0x0809770d <+685>:	call   0x80c68b0 <KPlayer::AddItemOnBody(int, int, int, int)>
+   0x08097712 <+690>:	test   %eax,%eax
+   0x08097714 <+692>:	je     0x8097694 <KNpc::LoseSingleItem(int, int)+564>
+   0x0809771a <+698>:	imul   $0x278,%edi,%edx
+   0x08097720 <+704>:	mov    0x82bbd40,%eax
+   0x08097725 <+709>:	movb   $0x86,-0x25(%ebp)
+   0x08097729 <+713>:	add    0x88a1a20,%esi
+   0x0809772f <+719>:	movw   $0xf,-0x22(%ebp)
+   0x08097735 <+725>:	mov    0x214(%edx,%eax,1),%eax
+   0x0809773c <+732>:	movw   $0x8,-0x24(%ebp)
+   0x08097742 <+738>:	mov    %eax,-0x20(%ebp)
+   0x08097745 <+741>:	lea    -0x25(%ebp),%eax
+   0x08097748 <+744>:	movl   $0x9,0x8(%esp)
+   0x08097750 <+752>:	mov    %eax,0x4(%esp)
+   0x08097754 <+756>:	mov    %esi,(%esp)
+   0x08097757 <+759>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x0809775c <+764>:	jmp    0x8097648 <KNpc::LoseSingleItem(int, int)+488>
+   0x08097761 <+769>:	mov    %eax,%ebx
+   0x08097763 <+771>:	mov    -0x20(%ebp),%eax
+   0x08097766 <+774>:	test   %eax,%eax
+   0x08097768 <+776>:	je     0x8097772 <KNpc::LoseSingleItem(int, int)+786>
+   0x0809776a <+778>:	mov    %eax,(%esp)
+   0x0809776d <+781>:	call   0x804a848 <_ZdaPv@plt>
+   0x08097772 <+786>:	mov    %ebx,(%esp)
+   0x08097775 <+789>:	call   0x804aab8 <_Unwind_Resume@plt>
+End of assembler dump.
+Dump of assembler code for function g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int):
+   0x080971f0 <+0>:	push   %ebp
+   0x080971f1 <+1>:	mov    %esp,%ebp
+   0x080971f3 <+3>:	push   %edi
+   0x080971f4 <+4>:	push   %esi
+   0x080971f5 <+5>:	push   %ebx
+   0x080971f6 <+6>:	sub    $0x12c,%esp
+   0x080971fc <+12>:	mov    0x10(%ebp),%edi
+   0x080971ff <+15>:	mov    0x8(%ebp),%ebx
+   0x08097202 <+18>:	mov    0xc(%ebp),%esi
+   0x08097205 <+21>:	mov    0x1c(%ebp),%ecx
+   0x08097208 <+24>:	test   %edi,%edi
+   0x0809720a <+26>:	je     0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x08097210 <+32>:	test   %ecx,%ecx
+   0x08097212 <+34>:	jle    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x08097218 <+40>:	cmp    $0x4af,%esi
+   0x0809721e <+46>:	jbe    0x80973e0 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+496>
+   0x08097224 <+52>:	test   %ebx,%ebx
+   0x08097226 <+54>:	jle    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x0809722c <+60>:	xor    %esi,%esi
+   0x0809722e <+62>:	cmp    0x82bb4a8,%ebx
+   0x08097234 <+68>:	jge    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x0809723a <+74>:	mov    0x18(%ebp),%eax
+   0x0809723d <+77>:	mov    %edi,0x4(%esp)
+   0x08097241 <+81>:	mov    %ecx,0x8(%esp)
+   0x08097245 <+85>:	mov    %esi,(%esp)
+   0x08097248 <+88>:	mov    %eax,0x10(%esp)
+   0x0809724c <+92>:	mov    0x14(%ebp),%eax
+   0x0809724f <+95>:	mov    %eax,0xc(%esp)
+   0x08097253 <+99>:	call   0x8094c40 <gGenRandomItem(int, KItemDropRate*, int, int, int)>
+   0x08097258 <+104>:	test   %eax,%eax
+   0x0809725a <+106>:	mov    %eax,%edi
+   0x0809725c <+108>:	jle    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x08097262 <+114>:	imul   $0x1924,%ebx,%ebx
+   0x08097268 <+120>:	add    0x8320a00,%ebx
+   0x0809726e <+126>:	lea    -0x14(%ebp),%eax
+   0x08097271 <+129>:	mov    %eax,0x1c(%esp)
+   0x08097275 <+133>:	lea    -0x10(%ebp),%eax
+   0x08097278 <+136>:	mov    %eax,0x18(%esp)
+   0x0809727c <+140>:	mov    0x13ec(%ebx),%eax
+   0x08097282 <+146>:	mov    %eax,0x14(%esp)
+   0x08097286 <+150>:	mov    0x13e8(%ebx),%eax
+   0x0809728c <+156>:	mov    %eax,0x10(%esp)
+   0x08097290 <+160>:	mov    0x13e0(%ebx),%eax
+   0x08097296 <+166>:	mov    %eax,0xc(%esp)
+   0x0809729a <+170>:	mov    0x13dc(%ebx),%eax
+   0x080972a0 <+176>:	mov    %eax,0x8(%esp)
+   0x080972a4 <+180>:	mov    0x1174(%ebx),%eax
+   0x080972aa <+186>:	mov    %eax,0x4(%esp)
+   0x080972ae <+190>:	imul   $0x63fc8,0x1170(%ebx),%eax
+   0x080972b8 <+200>:	add    0x8cb7de0,%eax
+   0x080972be <+206>:	mov    %eax,(%esp)
+   0x080972c1 <+209>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x080972c6 <+214>:	mov    -0x10(%ebp),%eax
+   0x080972c9 <+217>:	mov    %eax,-0x1c(%ebp)
+   0x080972cc <+220>:	mov    -0x14(%ebp),%eax
+   0x080972cf <+223>:	mov    %eax,-0x18(%ebp)
+   0x080972d2 <+226>:	lea    -0x1c(%ebp),%eax
+   0x080972d5 <+229>:	mov    %eax,0x4(%esp)
+   0x080972d9 <+233>:	imul   $0x63fc8,0x1170(%ebx),%eax
+   0x080972e3 <+243>:	add    0x8cb7de0,%eax
+   0x080972e9 <+249>:	mov    %eax,(%esp)
+   0x080972ec <+252>:	call   0x8109280 <KSubWorld::GetFreeObjPos(tagPOINT&)>
+   0x080972f1 <+257>:	mov    0x1170(%ebx),%eax
+   0x080972f7 <+263>:	mov    %eax,-0x34(%ebp)
+   0x080972fa <+266>:	lea    -0x20(%ebp),%eax
+   0x080972fd <+269>:	mov    %eax,0x1c(%esp)
+   0x08097301 <+273>:	lea    -0x24(%ebp),%eax
+   0x08097304 <+276>:	mov    %eax,0x18(%esp)
+   0x08097308 <+280>:	lea    -0x28(%ebp),%eax
+   0x0809730b <+283>:	mov    %eax,0x14(%esp)
+   0x0809730f <+287>:	lea    -0x2c(%ebp),%eax
+   0x08097312 <+290>:	mov    %eax,0x10(%esp)
+   0x08097316 <+294>:	lea    -0x30(%ebp),%eax
+   0x08097319 <+297>:	mov    %eax,0xc(%esp)
+   0x0809731d <+301>:	mov    -0x18(%ebp),%eax
+   0x08097320 <+304>:	mov    %eax,0x8(%esp)
+   0x08097324 <+308>:	mov    -0x1c(%ebp),%eax
+   0x08097327 <+311>:	mov    %eax,0x4(%esp)
+   0x0809732b <+315>:	imul   $0x63fc8,0x1170(%ebx),%eax
+   0x08097335 <+325>:	add    0x8cb7de0,%eax
+   0x0809733b <+331>:	lea    -0xa0(%ebp),%ebx
+   0x08097341 <+337>:	mov    %eax,(%esp)
+   0x08097344 <+340>:	call   0x8108670 <KSubWorld::Mps2Map(int, int, int*, int*, int*, int*, int*)>
+   0x08097349 <+345>:	mov    %ebx,0x4(%esp)
+   0x0809734d <+349>:	mov    %edi,(%esp)
+   0x08097350 <+352>:	call   0x80be550 <KObjSet::MakeObjItemInfo(int, KObjItemInfo&)>
+   0x08097355 <+357>:	xor    %edx,%edx
+   0x08097357 <+359>:	lea    0x20(%esp),%ecx
+   0x0809735b <+363>:	cmp    $0x6c,%edx
+   0x0809735e <+366>:	jb     0x8097405 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+533>
+   0x08097364 <+372>:	mov    -0x34(%ebp),%eax
+   0x08097367 <+375>:	imul   $0x278,%edi,%edx
+   0x0809736d <+381>:	mov    %eax,0x8(%esp)
+   0x08097371 <+385>:	mov    -0x30(%ebp),%eax
+   0x08097374 <+388>:	mov    %eax,0xc(%esp)
+   0x08097378 <+392>:	mov    -0x2c(%ebp),%eax
+   0x0809737b <+395>:	mov    %eax,0x10(%esp)
+   0x0809737f <+399>:	mov    -0x28(%ebp),%eax
+   0x08097382 <+402>:	mov    %eax,0x14(%esp)
+   0x08097386 <+406>:	mov    -0x24(%ebp),%eax
+   0x08097389 <+409>:	mov    %eax,0x18(%esp)
+   0x0809738d <+413>:	mov    -0x20(%ebp),%eax
+   0x08097390 <+416>:	mov    %eax,0x1c(%esp)
+   0x08097394 <+420>:	mov    0x82bbd40,%eax
+   0x08097399 <+425>:	mov    0x10(%edx,%eax,1),%eax
+   0x0809739d <+429>:	movl   $0x88a1760,(%esp)
+   0x080973a4 <+436>:	mov    %eax,0x4(%esp)
+   0x080973a8 <+440>:	call   0x80bd9a0 <KObjSet::Add(int, KMapPos, KObjItemInfo)>
+   0x080973ad <+445>:	cmp    $0xffffffff,%eax
+   0x080973b0 <+448>:	je     0x8097432 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+578>
+   0x080973b6 <+454>:	test   %esi,%esi
+   0x080973b8 <+456>:	jle    0x8097414 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+548>
+   0x080973ba <+458>:	imul   $0x118,%eax,%eax
+   0x080973c0 <+464>:	add    0x88a175c,%eax
+   0x080973c6 <+470>:	mov    %esi,0x4(%esp)
+   0x080973ca <+474>:	mov    %eax,(%esp)
+   0x080973cd <+477>:	call   0x80bbb50 <KObj::SetItemBelong(int)>
+   0x080973d2 <+482>:	add    $0x12c,%esp
+   0x080973d8 <+488>:	pop    %ebx
+   0x080973d9 <+489>:	pop    %esi
+   0x080973da <+490>:	pop    %edi
+   0x080973db <+491>:	pop    %ebp
+   0x080973dc <+492>:	ret
+   0x080973dd <+493>:	lea    0x0(%esi),%esi
+   0x080973e0 <+496>:	imul   $0x28844,%esi,%edx
+   0x080973e6 <+502>:	mov    0x88a1a20,%eax
+   0x080973eb <+507>:	mov    0x20404(%edx,%eax,1),%eax
+   0x080973f2 <+514>:	test   %eax,%eax
+   0x080973f4 <+516>:	jle    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x080973f6 <+518>:	test   %ebx,%ebx
+   0x080973f8 <+520>:	jg     0x809723a <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+74>
+   0x080973fe <+526>:	mov    %eax,%ebx
+   0x08097400 <+528>:	jmp    0x809723a <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+74>
+   0x08097405 <+533>:	movzbl (%ebx,%edx,1),%eax
+   0x08097409 <+537>:	mov    %al,(%ecx,%edx,1)
+   0x0809740c <+540>:	add    $0x1,%edx
+   0x0809740f <+543>:	jmp    0x809735b <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+363>
+   0x08097414 <+548>:	imul   $0x118,%eax,%eax
+   0x0809741a <+554>:	add    0x88a175c,%eax
+   0x08097420 <+560>:	movl   $0xffffffff,0x4(%esp)
+   0x08097428 <+568>:	mov    %eax,(%esp)
+   0x0809742b <+571>:	call   0x80bbb50 <KObj::SetItemBelong(int)>
+   0x08097430 <+576>:	jmp    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+   0x08097432 <+578>:	movl   $0x1,0x10(%esp)
+   0x0809743a <+586>:	movl   $0x0,0xc(%esp)
+   0x08097442 <+594>:	movl   $0x0,0x8(%esp)
+   0x0809744a <+602>:	mov    %edi,0x4(%esp)
+   0x0809744e <+606>:	movl   $0x82bbe60,(%esp)
+   0x08097455 <+613>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x0809745a <+618>:	jmp    0x80973d2 <g_LoseSingleItemFromSpecifyDropRate(int, int, KItemDropRate*, int, int, int)+482>
+End of assembler dump.

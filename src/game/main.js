@@ -20,12 +20,18 @@ import { GameWindows } from "./windows.js";
 import {soNhapHud,navigateSoNhap} from "./sonhap-hud.js";
 import { soNhapSkills } from "./so-nhap-skill.js";
 import { npcLuckView } from "./npc-luck.js";
+import { alignZoneLevels } from "./map-levels.js";
 import { Hotkeys } from "./hotkeys.js";
 import { FxPack } from "./fx.js";
 import { doHoaThap, datDoHoaThap, dprToiDa, doFps } from "./dohoa.js";   // M5: chế độ đồ họa thấp
 import { moBaoLoi } from "./baoloi.js";                                   // A: báo lỗi trong game
 import { RoiPack } from "./roi.js";
 import { ItemDB, looksOf, syncRanged, isPotion, isPhu, benMax, benCua, weaponKind, laVatTk } from "./itemdb.js";
+import {registeredRevival,selectRevivalPoints} from "./revival.js";
+import {filterFunctionalNpcs} from "./npc-functions.js";
+import {daTauMenu,daTauState} from "./da-tau-ui.js";
+import {syncServerLevel} from "./server-progress.js";
+import {applyCanonicalHealthReply,applyManaSnapshot,initializeMana} from "./resource-sync.js";
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
@@ -125,14 +131,15 @@ async function boot() {
     P.bossTg = btgData;
     P.phongHoa = phData; PhongHoa.D = phData;
     if (full) mergeFullMaps(maps, hud, full);
+    alignZoneLevels(maps.zones, maplist);
     if (skillTip) setTextColors(skillTip.colors); // t�n m�u <color=���> của chữ client = bảng m�u engine
     Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb: suaVoCong(skills.skills), skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: (lkData && lkData.ky) || {}, tin: (tinData && tinData.tin) || [], audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     window.__P = P;                      // hook kiểm thử (dữ liệu bản đồ/vùng/quái) — không dùng trong gameplay
     // Bản web tự chủ: bảo đảm mỗi vùng có danh sách quái HỢP LỆ.
     // maplist của bản gốc có sẵn zone.m nhưng id có thể không nằm trong monsters.json
     // (spawnMob: P.mons[id] không có -> trả null -> vùng không có quái, world.mobs = 0).
-    // Thôn/thành KHÔNG có quái: zone-mobs.json có khoá 53 (Ba Lăng huyện) từng làm Tật Vũ /
-    // Phiến Khách đứng giữa phố — chặn ở đây để mọi nguồn dữ liệu sau này cũng không sinh quái trong thành.
+    // Town rosters start empty. diemQuai only enables explicitly published native
+    // Country wildlife, such as Ba Lang; generic zone-mobs fallback cannot enable it.
     try {
       const zm = await j("assets/data/zone-mobs.json");
       const hopLe = (arr) => (arr || []).filter((id) => P.mons[id]);
@@ -596,7 +603,8 @@ async function vaoGame() {
   P.hud.setAuto(world.auto);
   P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff); // n�t L�n xu��ng ngựa theo nh�n vật vừa v�o
   show(null);
-  P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung, +${qcPct()}% kinh nghiệm và ngân lượng)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
+  daTau({viec:"ds"},true); // restore persisted daily task without opening a dialogue
+  P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
   if (tiepDanh) P.hud.msg("Tự đánh: Bật — lần trước thoát game lúc đang tự đánh (Space để tắt)");
   // tin cập nhật chưa xem (anh 29/10): 1 d�ng nhắc + chữ "M��i" �� n�t Tin cập nhật của bảng Esc / chấm ��ỏ �� n�t T�y ch��nh thanh dư��i
   { const moi = tinChuaXem(); GW.datTinMoi(moi.length > 0); if (moi.length) P.hud.msg(`Có ${moi.length} tin cập nhật mới — mới nhất: ${moi[0].ten} (${moi[0].ngay}). Bấm Esc → Tin cập nhật để xem.`, [255, 217, 78]); }
@@ -676,7 +684,7 @@ async function loadTravelSnapshot(snapshot,opt={}) {
   const point=snapshot.nv?.viTri,z=P.maps.zones.find(zone=>zone.id===point?.z);
   if(!z)throw Error('Chưa có bản đồ máy chủ xác nhận — hãy tải lại game');
   if(snapshot.travel?.moved===false&&snapshot.travel.effectEpoch===snapshot.character?.epoch&&world?.zone.id===point.z&&!!world.chung===(point.c===1)){
-    world.player.x=point.x;world.player.y=point.y;if(snapshot.health)applyWorldHealth(world,snapshot.health);return;
+    world.player.x=point.x;world.player.y=point.y;if(snapshot.health)applyCanonicalHealthReply(hero,world,pending.uong.cid,snapshot.health);if(snapshot.nhipBo?.mana)applyManaSnapshot(hero,world,pending.uong.cid,snapshot.nhipBo.mana,pending.uong.size>0);return;
   }
   await gotoZone(z,{...opt,health:snapshot.health,at:[point.x,point.y],chung:point.c===1});
 }
@@ -775,6 +783,7 @@ async function loadZone(zone, opt, L) {
   // b�a ����ng ����i d�ng l�n m�nh (World.buaTuDoi ���nh dấu tuDoi) kh�ng theo sang bản ri�ng / b�i chưa c� bản chung (anh 06/11 "buff ch�� c� th�� c��ng �� b�i qu�i
   // chung" ��� so�t 06/11: carryBuffs mang theo mọi b�a ��ang c�)
   if (!w.chiaBuff()) { let bo = false; for (const [k, b] of w.player.buffs) if (b.tuDoi) { w.player.buffs.delete(k); bo = true; } if (bo) w.refreshStats(false); }
+  initializeMana(hero,w,pending.uong.cid,world);
   datMocNhan(w, zone, P); // Ba L��ng huy��n: 5 m��c nh�n 5 h�� luyện công (mocnhan.js)
   if (laDao(zone)) datCocDao(w, zone, P); // Đảo Tẩy Tủy: Cọc g�� / Bao c�t / M��c nh�n của client (mocnhan.js)
   if (world) { w.auto = world.auto; w.dev = world.dev; w.doiTen = world.doiTen; w.luyenDem = world.luyenDem; } // giữ tự đánhh + cờ c�ng cụ thử + ����ng ����i (v�ng s�ng) + ���n luy��n chưa gửi khi ����i b�i
@@ -791,7 +800,7 @@ async function loadZone(zone, opt, L) {
   w.onAnToan = (an) => TongKim.laTran() || laTk(zone) ? null : TongKim.laTo() ? P.hud.msg(an ? "Vào doanh trại phe mình — khu an toàn, không đánh nhau được" : "Rời doanh trại — vào trận") : P.hud.msg(an ? `Vào khu vực an toàn của ${zone.n} — trạng thái phi chiến đấu, không thể đánh nhau` : `Rời khu vực an toàn — trạng thái chiến đấu`);
   // Rương chứa ���� (vật bản ���� ��� script client OpenBox()): m�� khung rương + cửa s�� Đ�� d�ng
   w.onTalk = (n) => {
-    if (n.viec === "ruong") return GW && GW.openStore();
+    if (n.viec === "ruong") return Net.server || laPh(zone) || laTk(zone) ? GW && GW.openStore() : moKhoGoi(n);
     if (n.tkHau) return tkQuanY(n); // T��ng Kim trận thật: Qu�n y hậu doanh (b�n thu��c, rời chiến trường)
     // Đi��m b�o danh T��ng Kim 325 (anh 09/11 "map v�o t��ng kim, xa phu ��i v�o, c� t��ng v� kim như client"): M�� binh quan / Qu�n Nhu quan m��i phe (script client song_ / jin_ signup, shop)
     { const bd = /[\\/](song|jin)_(signup|shop)\.lua$/.exec(n.script || ""); if (bd) return tongKimNpc(bd[2] === "shop" ? { viec: "qn" } : { viec: "mo", phe: bd[1] === "jin" ? 1 : 0 }, n); }
@@ -802,6 +811,11 @@ async function loadZone(zone, opt, L) {
     if (n.script && /seasonnpc\.lua$/i.test(n.script)) return daTau({ viec: "mo" }); // D� Tẩu (anh 27/10 ��� may-chu/da-tau.js)
     const soNhapGuide = { "s1:passerby_liunanyun": "liunanyun", "s1:passerby_aoyunzong": "aoyunzong", "s1:passerby_tuoba": "tuoba" };
     if (soNhapGuide[n.script]) return soNhapGoi(soNhapGuide[n.script]);
+    if ((zone.id === 80 && n.script === "s1:duong-chau-pharmacy") || (zone.id === 162 && n.script === "s1:dai-ly-pharmacy")) return duocDiemGoi();
+    if (zone.id === 176 && n.script === "s1:thai-cong-cong") return vanNhiGoi("ds", undefined, "thai-cong-cong");
+    if (zone.id === 100 && n.script === "s1:van-nhi") return vanNhiGoi();
+    if (zone.id === 37 && n.script?.endsWith("汴京_路人11傅南冰对话.lua") && [10, 20, 30].includes(Number(hero.taskPc?.[1002]))) return longKhiGoi();
+    if (zone.id === 162 && n.script === "s1:mochou" && [10, 20, 30].includes(Number(hero.taskPc?.[1001]))) return longKhiGoi("ds", undefined, "mochou", 1001);
     if (n.script?.endsWith("路人_武林盟传人.lua")) {
       if ([340, 350].includes(Number(hero.taskPc?.[1000]))) return soNhapGoi("truyennhan");
       return phucDuyen({ viec: "mo" });
@@ -876,7 +890,7 @@ async function loadZone(zone, opt, L) {
   QuaiChung.ganWorld(chung ? w : null);
   PhongHoa.ganWorld(laPh(zone) ? w : null);
   TongKim.ganWorld(w); // T��ng Kim b�i thử: ph�ng ��ang m�� �� b�i n�y th� v�o trận
-  if (chung && hudMounted) P.hud.msg(`${zone.n} — bãi quái chung: cùng đánh một bầy quái với người chơi khác, thêm ${qcPct()}% kinh nghiệm và ngân lượng`, MAU_TIN.kn);
+  if (chung && hudMounted) P.hud.msg(`${zone.n} — bãi quái chung: cùng đánh với người chơi khác, chia EXP theo sát thương`, MAU_TIN.kn);
   if (w.auto) w.neo = [w.player.x, w.player.y]; // Trợ Thủ "quanh chỗ bật tự đánh": v�o b�i m��i th� lấy ch�� ��ứng ��ầu ti�n
   // v�o th�nh / th�n l�c tự đánhh ��ang bật (Th�� Đ��a Ph�, trọng thương, Trợ Thủ về l�m vi��c���): tạm dừng tự đánhh ��� kh�ng lao v�o ���nh m��c nh�n
   // (anh 31/10 khuya); ra b�i th� World m��i tự đánhh tiếp, bấm bật lại (Space 2 lần) th� ���nh m��c nh�n như thường. Trợ Thủ ��ang về l�m vi��c ��
@@ -1053,7 +1067,7 @@ function deathBox(town) {
     if (FARM_KINDS.has(world.zone.kind)) { hero.farmZone = world.zone.chiThuyen ? world.zone.goc : world.zone.id; hero.farmChung = world.chung ? 1 : 0; }
     // Trợ Thủ (��ang tự đánhh ��� như tự về th�nh, kh�ng cần bật "Treo ��"; anh 31/10 khuya): về th�nh c� Dược ��iếm, b�n / mua thu��c + Th�� Đ��a Ph�
     // rồi mới dưỡng sức
-    const treo = world.auto, to = (treo && shopTown()) || town;
+    const treo = world.auto, to = registeredRevival(hero,P.maps.zones,P.revive)?.zone || (treo && shopTown()) || townZone() || town;
     if (treo) thanh = { buoc: "di", t0: performance.now(), why: "trọng thương" };
     P.audio.ui("click"); P.hud.msg(`Về ${to.n} dưỡng sức`);
     return revive({kind:'revive',z:to.id});
@@ -1072,17 +1086,7 @@ function deathBox(town) {
 // ngo�i phần bản ���� ��� cắt (Bi��n Kinh: cả 4 ��i��m, gần nhất ��� ��i��m 23 ��� l��ch 48 ��i��m khỏi m�p tr�i) th� k�o v�o c�ch m�p 150 ��i��m (��ứng
 // s�t m�p th� khung nh�n kh�ng ��i t��i, h�nh b�� khuất) r��i lấy � ��i ��ược gần nhất; l��ch xa hơn 300 ��i��m th� bỏ. Kh�ng c� th� ngẫu nhi�n.
 function revivePoint(zone, map) { const l = revivePoints(zone, map); return l.length ? l[Math.floor(Math.random() * l.length)] : null; }
-function revivePoints(zone, map) {
-  const m = P.maps.maps[zone.map], c = m && m.client, s = P.maps.scale, pts = c && c.region && P.revive.maps[c.id], out = [], E = 150;
-  for (const [lx, ly] of Object.values(pts || {})) {
-    const x = (lx - c.region[0] * 512) * s, y = ((ly - c.region[1] * 1024) / 2) * s;
-    const cx = Math.min(map.w - E, Math.max(E, x)), cy = Math.min(map.h - E, Math.max(E, y));
-    if (Math.hypot(cx - x, cy - y) > 300) continue;
-    const i = map.nearestCell(cx, cy, 20);
-    if (i >= 0) out.push(map.center(i));
-  }
-  return out;
-}
+function revivePoints(zone, map) { return selectRevivalPoints(zone,map,P,hero); }
 
 // ---------- NPC của th�n / th�nh (anh ch��t 23/10: NPC tiếp dẫn c�c ph�i �� Ba L��ng ��� 24/10 bỏ Hoa Sơn / V� H��n / Ti�u Dao, c�n 10; n�i chuy��n, nghe gi��i thi��u m�n ph�i, ����ng � l� v�o
 // ph�i, nh�n vật vẫn �� bản ���� ���) ----------
@@ -1122,10 +1126,22 @@ function zoneNpcs(zone) {
   const xy = (n) => ({ x: (n.x - c.region[0] * 512) * s, y: ((n.y - c.region[1] * 1024) / 2) * s });
   const vat = (P.vatBanDo && P.vatBanDo.maps[c.id]) || [], them = (P.npcThem && P.npcThem.maps[c.id]) || []; // NPC game th�m (assets/data/npc-them.json)
   // tk: M�� binh quan ("mb") / Qu�n Nhu quan ("qn") T��ng Kim �� Bi��n Kinh (anh 06/11 ��� ��ặc tả ��ợt 2)
-  return [...[...L.talk, ...them].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...xy(n) })),
+  return [...filterFunctionalNpcs([...L.talk, ...them],P.npcDlg,c.id).map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...xy(n) })),
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // vi��c của script khi nhập ph�i (SetFaction / SetCamp / SetRank���, src/game/npcdlg.js) -> nh�n vật
+let openingStorage=null;
+async function moKhoGoi(n){
+  const actor=hero,w=world;if(!actor||!w||!GW||(openingStorage?.actor===actor&&openingStorage.w===w)||n.viec!=="ruong"||!n.script)return;
+  const request={actor,w,n};openingStorage=request;
+  try{
+    const result=await Net.moKho(actor.slot|0,n.script);
+    if(hero!==actor||openingStorage!==request)return;
+    applyServer(result);
+    if(world===w&&w.player.hp>0&&ldist(w.player.x,w.player.y,n.x,n.y)<=220&&result.openStore)GW.openStore();
+  }catch(e){if(hero===actor&&e.ma!=="het-phien")P.hud.msg(e.loi||e.message);}
+  finally{if(openingStorage===request)openingStorage=null;}
+}
 let NPCD = null;
 function npcApi() {
   return {
@@ -1221,7 +1237,7 @@ function mountHud() {
   });
   // � chữ g�c tr�i dải tr�n: t�n m�y chủ của nh�n vật, s�� người trực tuyến, ping t��i m�y chủ game
   NPCD = new NpcDialog(P.win, P.npcDlg, npcApi());
-  TT = new TroThu(P.win, { P, net: Net, hoi: (...a) => GW.hoi(...a), hero: () => hero, world: () => world, save, saveSettings, msg: (t) => P.hud.msg(t), doItem, farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1)), moBai: (z) => moBai(z), capVao, coChung: (z) => laQc(z), qcPct, treo: treoStart, shown: (o) => P.hud.setTroThu(o),
+  TT = new TroThu(P.win, { P, net: Net, hoi: (...a) => GW.hoi(...a), hero: () => hero, world: () => world, save, saveSettings, msg: (t) => P.hud.msg(t), doItem, farmZones: () => P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1)), moBai: (z) => moBai(z), capVao, coChung: (z) => laQc(z), treo: treoStart, shown: (o) => P.hud.setTroThu(o),
     doi: () => doiTt, boCuc, dangKeo: () => !!P.hud.dangKeo, dt: () => DT, hz: () => rafHz, khungNen: () => khungNen, datKhungNen,
     skills: skillsUsable, skillsChanged: () => { if (world) world.refreshStats(false); skillHud(); },
     // anh 03/11: thẻ con Boss Ho�ng Kim (trạng th�i boss), Về th�nh (th�nh c� bản ����), Ti��n �ch ��� Nhi��m vụ ng�y (tulam.js ��� m�� kh�a bằng Xu)
@@ -1473,18 +1489,20 @@ function applyServer(j, at) {
     if (doiCap) { if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }
   }
   for (const [id, cu, moi] of j.luyenLen || []) P.hud.msg(`${((P.skillDb[id] || {}).n || "Kỹ năng").trim()} luyện thành công: cấp ${cu} — ${moi}`, MAU_TIN.kn);
+  const previousLevel=hero.lvl;
   if (j.tui) { Object.assign(hero, j.tui); bagMinus(pending.uong); syncRanged(hero); if (world) world.applyLooks(); skillHud(); } // ����i vũ kh�: icon ���n thường � T // thu��c u��ng m� chưa gửi: trừ lại
   if (j.nv) {
-    const up = j.nv.lvl - (hero.lvl || 1);
     Object.assign(hero, j.nv);
     portalView();
     if(pending.uong.batch&&Array.isArray(j.nv.bag))bagMinus(pending.uong);
-    if (world && up > 0) world.levelUp(up);
-    else if (world && up < 0) { fixPoints(hero); world.refreshStats(false); haChieu(); }
   }
+  const up=syncServerLevel(hero,world,previousLevel);
+  if(world&&up<0){fixPoints(hero);world.refreshStats(false);haChieu();}
+  for(const t of j.pveKq?.tin||[])P.hud.msg(t,MAU_TIN.kn);
   if(!Net.server&&world){
     const wasDead=world.player.hp<=0;
-    if(applyWorldHealth(world,j.health||j.nhipBo?.hp)&&wasDead&&world.player.hp>0){
+    const health=j.health||j.nhipBo?.hp;
+    if(applyCanonicalHealthReply(hero,world,pending.uong.cid,health)&&wasDead&&world.player.hp>0){
       const dialog=P.win.get('info2');clearTimeout(dialog._t);dialog.hide();dialog.sticky=false;
     }
   }
@@ -1556,6 +1574,7 @@ function applyServer(j, at) {
     for (const t of L) P.hud.msg(t.replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
     if (GW && L.length && !TongKim.laTo()) GW.bao(`<color=yellow>Tống Kim — thưởng cuối trận<color>${L.map((t) => `<enter>${t}`).join("")}`);
   }
+  if(j.nhipBo?.mana)applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana,pending.uong.size>0);
   if(!Net.server)characterView.observe(j);
   return true;
 }
@@ -2236,9 +2255,14 @@ function diemVao(z) {
 // ��i��m ��ặt qu�i của b�i tr�n bản ���� dựng nguy�n (assets/data/mapnpcs.json maps[m� client].mobs ��� qu�i của b�i), px bản ���� web
 const DIEM = new Map();
 function diemQuai(zone) {
+  if (TOWN_KINDS.has(zone.kind)) {
+    const nativeTown = zone.kind === "thôn" && P.maplist?.maps?.[zone.id]?.nativeSpawns?.townMobs;
+    zone.m = nativeTown?.length ? [...nativeTown] : []; zone.boss = null;
+    if (!zone.m.length) { DIEM.delete(zone.id); return null; }
+  }
   if (DIEM.has(zone.id)) return DIEM.get(zone.id);
   const m = P.maps.maps[zone.map], c = m && m.tiles && m.client, L = c && P.mapNpcs && P.mapNpcs.maps[c.id], s = P.maps.scale;
-  // Bãi chưa khai danh sách quái (`zone.m` rỗng — Ba Lăng huyện…): lấy mẫu quái từ dữ liệu đặt quái của bản đồ,
+  // Bãi luyện chưa khai danh sách quái: lấy mẫu từ dữ liệu đặt quái của bản đồ,
   // nếu không bãi sẽ không sinh quái nào (world.js chỉ sinh khi zone.m có phần tử).
   if (L && L.mobs && L.mobs.length && (!zone.m || !zone.m.length)) zone.m = [...new Set(L.mobs.map((q) => q[0]))];
   const ids = new Set([...(zone.m || []), zone.boss]);
@@ -2712,9 +2736,8 @@ function vaQuai(w, B, o) {
 // dang.bd = l�c ra qu�i ��� cau-hinh.json vuotAi.chuanBi) r��i m��i ra qu�i; hết m��i ���m ngh�� VA_NGHI gi�y r��i m��i ra ���m sau
 const VA_NGHI = 5;
 // b�i c� bản qu�i chung (anh 02/11 ��� cau-hinh.json quaiChung.bai, m�y chủ gửi trong luat; anh 03/11: b�i ch�nh m��i d�y cấp c� 2 bản, qu�i ri�ng +
-// qu�i chung): �� bản chung World kh�ng tự sinh qu�i, QuaiChung lo (src/game/quaichung.js). qcPct: % kinh nghi��m / ng�n lượng th�m �� bản chung
+// qu�i chung): �� bản chung World kh�ng tự sinh qu�i, QuaiChung lo (src/game/quaichung.js). phần thưởng theo công sát thương
 const laQc = (z) => !!z && (((luat().quaiChung || {}).bai) || []).includes(z.id);
-const qcPct = () => Math.round((((luat().quaiChung || {}).thuong || 1) - 1) * 100);
 function vaTick() {
   const w = world; if (!w || !laAi(w.zone) || zoneLoad || !P.vuotAi) return;
   if(w.player.hp<=0)return;
@@ -2791,19 +2814,26 @@ function vaTickDoi(w, D) {
 }
 // Máy chủ trả: say { text, opts: [[nh�n, vi��c, tham s��]] } (khung Say của client) | talk [c�u] (khung Talk, xong quay lại hỏi chuy��n) | giao
 // { tieuDe, loi } (khung Giao vật phẩm ��� ��ặt m�n r��i X�c nhận) | thuong { text, ds } (khung chọn phần thư��ng); tin = c�u b�o khung tin
-function daTau(b) {
-  if (!hero) return;
-  Net.daTau(hero.slot | 0, b).then(xuLyDaTau).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+let daTauRequest=0;
+function daTau(b,quiet=false) {
+  const actor=hero;if (!actor) return;const serial=++daTauRequest;
+  Net.daTau(actor.slot | 0, b).then(j=>{if(hero===actor&&serial===daTauRequest)xuLyDaTau(j,actor,quiet);}).catch((e) => { if (hero===actor&&e.ma !== "het-phien") P.hud.msg(e.message); });
 }
 // phản h��i D� Tẩu (NPC hoặc c�ng cụ thử) -> khung client
-function xuLyDaTau(j) {
+function xuLyDaTau(j, actor=hero,quiet=false) {
+  if(hero!==actor)return;
   applyServer(j);
   for (const t of j.tin || []) P.hud.msg(t.replace(/<color=?\w*>/g, ""));
   if (GW) GW.refresh(true);
-  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => daTau({ viec, ...(viec === "huy" ? { cach: x } : {}) }) : null]));
-  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Dã Tẩu")), 0, () => daTau({ viec: "mo" }));
-  if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds) daTau({ viec: "xong", u: ds }); });
-  if (j.thuong && GW) GW.chonThuong(j.thuong).then((i) => { if (i != null) daTau({ viec: "chon", i }); });
+  if (j.msg) P.hud.msg(j.msg);
+  const state=daTauState(j,k=>(ItemDB.item(k)||{}).n||k);if(state)hero.dtc=state;
+  if(quiet)return j;
+  const menu=daTauMenu(j,k=>(ItemDB.item(k)||{}).n||k);
+  if(menu&&NPCD){NPCD.close();NPCD.choose("msgsel","InfoText",richText(menu.text,hero.name,"Dã Tẩu"),menu.opts.map(([label,body])=>[label,body?()=>{if(hero===actor)daTau(body);}:null]));}
+  if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Dã Tẩu"), j.say.opts.map(([nhan, viec, x]) => [nhan, viec ? () => hero===actor&&daTau({ viec, ...(viec === "huy" ? { cach: x } : {}) }) : null]));
+  if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Dã Tẩu")), 0, () => hero===actor&&daTau({ viec: "mo" }));
+  if (j.giao && GW) GW.giaoDo(j.giao).then((ds) => { if (ds&&hero===actor) daTau({ viec: "xong", u: ds }); });
+  if (Array.isArray(j.thuong?.ds) && GW) GW.chonThuong(j.thuong).then((i) => { if (i != null&&hero===actor) daTau({ viec: "chon", i }); });
   return j;
 }
 // mặc / th�o / ��ặt / b�n / b�� lọc tự b�n: hỏi m�y chủ (cửa s�� Đ�� d�ng, trang Trang b�� ��� src/game/windows.js). Trả true nếu ��ược.
@@ -2831,11 +2861,14 @@ async function xepTui(b) {
 // Thi�n: trả hoiSo -> khung nhập s�� (AskClientForNumber "Xin mời nhập s�� cần r�t")
 async function dungVat(b, them = {}) {
   if (!hero || !b) return; // m�n kh�ng c�n trong t�i (thử 06/11: gọi v��i m�n ��� d�ng hết -> l��i ��ọc b.k)
+  const usingHero = hero;
   const D = (ItemDB.item(b.k) || {}).dung;
   if (D && /^(sach|sach120|daiThanh|matTich|tayTuy)$/.test(D.loai)) await Net.flush().catch(() => {});
-  const j = await Net.doItem(hero.slot | 0, { act: "dung", u: b.u, ...them }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
-  if (!j) return;
+  if (hero !== usingHero) return;
+  const j = await Net.doItem(usingHero.slot | 0, { act: "dung", u: b.u, k: b.k, ...them }).catch((e) => { if (hero === usingHero && e.ma !== "het-phien") P.hud.msg(e.message); return null; });
+  if (!j || hero !== usingHero) return;
   applyServer(j);
+  if (j.soNhapLetter && NPCD) NPCD.choose("msgsel", "InfoText", j.soNhapLetter, [["Đã đọc thư", null]]);
   // Bảo rương ���� xanh (anh 04/11): t�n m�n m�� ra t� m�u ���� xanh như c�u nhặt ����
   if (j.moRuong) P.hud.msg([[`Mở ${((ItemDB.item(b.k) || {}).n || "rương").trim()}: nhận được `], [j.moRuong.n, mauMon({ d: j.moRuong.d })], [` (${j.moRuong.d} dùng)${j.moRuong.cho ? " — hành trang không đủ chỗ đặt món này, món chờ nhận: dọn túi là tự vào" : ""}`]]);
   else if (j.msg) P.hud.msg(j.msg);
@@ -2889,7 +2922,8 @@ function trangThaiHud() {
   ttAt = performance.now();
   const T = P.trangThai.ds, L = [], co = new Set(), them = (k, t) => { const e = T[k]; if (e && !co.has(k)) { co.add(k); L.push({ img: e[2], t, n: e[0], d: e[1], xau: e[3] }); } };
   const lucky = npcLuckView(hero);
-  if (lucky && T[67]) L.push({ img: T[67][2], t: lucky.remaining, n: "Thiên Sơn Bảo Lộ", d: `May mắn +${lucky.value}; thời hạn tính theo giờ online.`, xau: 0 });
+  const luckyIcon = ItemDB.item("ms:72")?.ic;
+  if (lucky && luckyIcon) L.push({ img: "../web/icon/" + luckyIcon, t: lucky.remaining, n: "Thiên Sơn Bảo Lộ", d: `May mắn +${lucky.value}; thời hạn tính theo giờ online.`, xau: 0 });
   const au = hero.oChieu && hero.oChieu.phai, a = au && world.skLv(au) > 0 && P.skillDb[au];
   if (a && a.aura && !a.target.enemy) { them(iconVong(au), null); for (const [id] of auraGhep(a, world.skLv(au), hero.skills || {})) them(iconVong(id), null); }
   for (const id of world.vongHan ? world.vongHan.keys() : []) them(iconVong(id), null); // v�ng vừa ����i / xoay (Nga My) c�n t�c dụng ��� World.vongCapNhat
@@ -2976,6 +3010,7 @@ function nhiemVuDs() {
   const ngay = [soNhapHud(hero)];
   // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
   const D = hero.dtc;
+  if(D?.item)D.tienDo=[(hero.bag||[]).some(b=>b.k===D.item&&b.s===D.series&&b.n>=1)?1:0,1];
   if (D && (D.buoc === 1 || D.buoc === 2)) {
     const dong = [];
     if (D.buoc === 1 && D.nv) {
@@ -3097,7 +3132,7 @@ function drink(it) {
   const x = it && ItemDB.item(it.k);
   if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false; // ��ang sắp xếp h�nh trang (xepTui): chờ m�y chủ trả t�i m��i
   if(pending.uong.add){
-    if(world.player.hp<=0||(!x.hp&&!x.mp))return false;
+    if(world.player.hp<=0||(!x.hp&&!x.mp&&!x.giaiDoc))return false;
     if(!pending.uong.add(it.u)){if(performance.now()-drinkWarnAt>5000){drinkWarnAt=performance.now();P.hud.msg('Chưa đồng bộ được thuốc. Hãy tải lại trò chơi trước khi uống tiếp.');}return false;}
     world.drink(x); // HP was checked synchronously; persist before prediction.
   }else{
@@ -3423,8 +3458,8 @@ function xaPhuFn(id) {
     const z = P.maps.zones.find((x) => x.id === +id.split(":")[1]);
     if (!z || !moBai(z)) return { text: XE_KHONG, opts: [] };
     // khung lời client ngắt d�ng giữa chữ (bản ��ầu "người chơi kh� / c") -> tự xu��ng d�ng, m��i d�ng ��� ~50 k� tự
-    return { text: `${z.n} có hai bản, ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh chung bầy quái với người khác,<enter>thêm <color=yellow>${qcPct()}%<color> kinh nghiệm và ngân lượng.`,
-      opts: [["Quái riêng", () => xeToi(z, null, false)], [`Quái chung (+${qcPct()}%)`, () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
+    return { text: `${z.n} có hai bản, ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh chung bầy quái với người khác,<enter>chia EXP theo sát thương, đồ rơi dành cho người góp sát thương nhiều nhất.`,
+      opts: [["Quái riêng", () => xeToi(z, null, false)], ["Quái chung", () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
   }
   // "Khu vực luyện công" (anh 29/10 ��� game th�m, client kh�ng c�): � = 1 m��c cấp (b�i c�ng cấp v�o, như bản ���� chia 1���10, 10���20 ���), chọn �
   // th� ra c�c b�i của m��c ���. Ch�� b�i ��ủ cấp v�o; bờ Bắc Phong L��ng Đ�� ch�� t��i bằng thuyền n�n kh�ng c�
@@ -3523,13 +3558,66 @@ function chucNangFn(id) {
 }
 // l�n xe t��i b�i z (at = ch�� ��ứng: "Tr�� lại ����a ��i��m cũ"; chung = bản qu�i chung). Đ��i vi�n m� ����i trư��ng ��ang �� b�i z: v�o c�ng bản v��i ����i
 // trư��ng (anh 03/11 ��� bản kh�c th� kh�ng thấy nhau, kh�ng theo sau / chia kinh nghi��m ��ược)
+async function vanNhiGoi(viec = "ds", buoc, npc = "van-nhi") {
+  const actor = hero;
+  try {
+    await Net.flush();
+    if (hero !== actor) return;
+    const response = await Net.vanNhi(actor.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}) });
+    if (hero !== actor) return;
+    applyServer(response);
+    if (response.msg) P.hud.msg(response.msg);
+    if (GW) GW.refresh(true);
+    const text = response.lines.map(line => richText(line, actor.name));
+    NPCD.close();
+    NPCD.talk(text, 0, () => {
+      if (hero === actor && response.action) vanNhiGoi(response.action, response.buoc, npc);
+    });
+  } catch (error) { if (hero === actor) P.hud.msg(error.loi || error.message); }
+}
+async function longKhiGoi(viec = "ds", buoc, npc = "funanbing", task = 1002) {
+  const actor = hero;
+  try {
+    await Net.flush();
+    if (hero !== actor) return;
+    const j = await Net.longKhi(actor.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}) });
+    if (hero !== actor) return;
+    applyServer(j);
+    if (world) world.refreshStats(false);
+    if (j.msg) P.hud.msg(j.msg);
+    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
+      if (hero === actor) longKhiGoi(action, Number(j.nv.taskPc[task]) || 0, npc, task);
+    }]), ["Đóng", null]]);
+  } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
+}
+async function duocDiemGoi(viec = "ds", buoc) {
+  const actor = hero;
+  try {
+    await Net.flush();
+    if (hero !== actor) return;
+    const j = await Net.duocDiem(actor.slot | 0, { viec, ...(buoc != null ? { buoc } : {}) });
+    if (hero !== actor) return;
+    applyServer(j);
+    if (GW) GW.refresh(true);
+    if (j.msg) P.hud.msg(j.msg);
+    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
+      if (hero !== actor) return;
+      if (action === "shop99") { NPCD.close(); if (GW) GW.openShop(99); }
+      else duocDiemGoi(action, j.buoc);
+    }]), ["Kết thúc", null]]);
+  } catch (e) { if (hero === actor) P.hud.msg(e.loi || e.message); }
+}
 function soNhapGoi(npc, viec = "ds", buoc, lan) {
-  Net.soNhap(hero.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}), ...(lan != null ? { lan } : {}) }).then((j) => {
+  const actor = hero;
+  return Net.soNhap(actor.slot | 0, { npc, viec, ...(buoc != null ? { buoc } : {}), ...(lan != null ? { lan } : {}) }).then((j) => {
+    if (hero !== actor) return;
     applyServer(j);
     if (j.nv?.skills) { if (world) world.refreshStats(false); skillHud(); quickHud(); }
     if (j.msg) P.hud.msg(j.msg);
-    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => soNhapGoi(npc, action, Number(j.nv.taskPc[1000]) || 0, Number(j.nv.taskPc.meatSeq) || 0)]), ["Kết thúc", null]]);
-  }).catch((e) => P.hud.msg(e.loi || e.message));
+    NPCD.choose("msgsel", "InfoText", j.text, [...j.options.map(([label, action]) => [label, () => {
+      if (hero === actor) soNhapGoi(npc, action, Number(j.nv.taskPc[1000]) || 0, Number(j.nv.taskPc.meatSeq) || 0);
+    }]), ["Kết thúc", null]]);
+  }).catch((e) => { if (hero === actor) P.hud.msg(e.loi || e.message); });
 }
 function xeToi(z, at, chung) {
   if (!moBai(z)) return P.hud.msg(chuaMo(z));
@@ -3621,12 +3709,20 @@ function treoTick() {
     thanh.buoc = "mua";
     thanh.truoc = { tui: freeCells(), thuoc: hpPotions(), nl: mpPotions() };
     const giu = A.nhat.kieu === "rac" ? giuRac(A.nhat) : null; // Nhặt r�c (anh 08/11): m�y chủ b�n mọi trang b�� trừ c�c m�n n�y
-    doItem({ act: "thanh", ban: T.ban || !!giu, ...(giu ? { giu } : {}), sua: T.sua.thanh, mua: [...T.mua.filter((m) => m.on).map((m) => [m.k, m.n]), ...(T.phu && T.phu.on ? [["townportal:1", T.phu.n]] : [])], ...(T.cat.on ? { cat: T.cat.giu } : {}) }).then(() => {
+    const owner=hero,prep=thanh;
+    doItem({ act: "thanh", ban: T.ban || !!giu, ...(giu ? { giu } : {}), sua: T.sua.thanh, mua: T.mua.filter((m) => m.on).map((m) => [m.k, m.n]), ...(T.cat.on ? { cat: T.cat.giu } : {}) }).then(() => {
+      if(hero!==owner||world!==w||thanh!==prep)return;
       for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k); // thu��c vừa mua v�o � ph�m tắt
       if (!thanh) return;
       // anh 31/10: b�n xong c�n m�n mức Tự b�n giữ lại (��ủ d�ng) -> chạy t��i Rương chứa ���� cất v�o (act catDo); th�nh kh�ng c� rương th� th�i
-      if (giu ? giu.length && ruongNpc(world) : T.catDo && T.ban && hero.locDo > 0 && (hero.bag || []).some(giuLai) && ruongNpc(world)) { thanh.buoc = "ruong"; thanh.t1 = performance.now(); thanh.giu = giu; return; }
-      nghiThanh(T);
+      if(T.phu?.on&&tapHoaNpc(w)){thanh.buoc='tapHoa';thanh.t1=performance.now();thanh.giu=giu;return;}
+      xongMuaThanh(T,giu);
+    });
+  } else if(thanh.buoc==='tapHoa'){
+    if(chayToi(tapHoaNpc(w),thanh.t1))return;
+    const owner=hero,prep=thanh;thanh.buoc='muaPhu';
+    doItem({act:'thanh',ban:0,mua:[['townportal:1',T.phu.n]]}).then(()=>{
+      if(hero===owner&&world===w&&thanh===prep)xongMuaThanh(T,thanh.giu);
     });
   } else if (thanh.buoc === "ruong") {
     if (chayToi(ruongNpc(w), thanh.t1)) return;
@@ -3650,6 +3746,18 @@ function veBai(w = world, treo = true, dau = "Đã hồi phục") {
 }
 // b�i ���nh qu�i của tự l�m nhi��m vụ (tulam.js ��� D� Tẩu kinh nghi��m / Sơn H� X� Tắc): b�i treo m�y, kh�ng bật th� b�i vừa ���nh, chưa c� th� b�i v�o ��ược
 // cao nhất -> { z, c } | null
+function xongMuaThanh(T,giu){
+  if(giu?giu.length&&ruongNpc(world):T.catDo&&T.ban&&hero.locDo>0&&(hero.bag||[]).some(giuLai)&&ruongNpc(world)){
+    thanh.buoc='ruong';thanh.t1=performance.now();thanh.giu=giu;return;
+  }
+  nghiThanh(T);
+}
+function tapHoaNpc(w){
+  return w.npcs.find(n=>{
+    const s=P.npcDlg.scripts?.[n.script];
+    return Object.values(s?.nodes||{}).some(nd=>(nd.acts||[]).some(a=>a[0]==='Sale'&&(ItemDB.shops[a[1]]||[]).some(x=>(typeof x==='string'?x:x.k)==='townportal:1')));
+  })||null;
+}
 function baiTreo() {
   const T = hero.auto.treo, z = P.maps.zones.find((x) => x.id === (T.on && T.bai != null ? T.bai : hero.farmZone));
   if (z && moBai(z)) return { z: z.id, c: laQc(z) && (T.on && T.bai != null ? !!T.chung : !!hero.farmChung) };
@@ -3676,7 +3784,7 @@ const ruongNpc = (w) => w.npcs.find((n) => n.viec === "ruong") || null;
 // 03/11 "ch�� về th�nh cho chọn nơi lưu rương (ba l��ng - bi��n kinh)"), kh�ng c� th� Ba L��ng (START_ZONE) như trư��c
 const banThuoc = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).length)); };
 // NPC b�n thu��c (Dược ��iếm ��� Ba L��ng Ng� thần y, Bi��n Kinh Chủ dược ��iếm): Trợ Thủ chạy t��i ��� l�m vi��c �� th�nh; kh�ng c� th� NPC cửa h�ng ��ầu ti�n
-const banThuocThat = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).some((k) => (ItemDB.item(k) || {}).thuoc))); };
+const banThuocThat = (n) => { const s = n.script && P.npcDlg.scripts && P.npcDlg.scripts[n.script]; return !!s && Object.values(s.nodes || {}).some((nd) => (nd.acts || []).some((a) => a[0] === "Sale" && (ItemDB.shops[a[1]] || []).some((k) => (ItemDB.item(typeof k === "string" ? k : k.k) || {}).thuoc))); };
 const shopNpc = (w) => w.npcs.find(banThuocThat) || w.npcs.find(banThuoc) || null;
 let shopTownDs;
 function shopTown() {
@@ -4476,7 +4584,7 @@ function hud() {
   if (PhongHoa.w && PhongHoa.w === world) { PhongHoa.tick(); phMuaTick(); } PhongHoa.ve(world);
   TongKim.tick(); // T��ng Kim b�i thử: gửi tin, v�� tr� bot (chủ trận), dựng bot, bảng ��i��m
   // khung rương ch�� m�� khi ��ứng cạnh Rương chứa ����: ��i xa (hoặc sang bản ���� kh�c) th� ���ng
-  if (GW && GW.storeOpen) { const c = world.npcs.find((n) => n.viec === "ruong"), p0 = world.player; if (!c || ldist(p0.x, p0.y, c.x, c.y) > 220) GW.W.get("store").hide(); }
+  if (GW && GW.storeOpen) { const p0 = world.player; if (!world.npcs.some((n) => n.viec === "ruong" && ldist(p0.x, p0.y, n.x, n.y) <= 220)) GW.W.get("store").hide(); }
   (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible)); // bảng m��c nh�n: hi��n khi ��ứng gần (ẩn khi m�� cửa h�ng ��� c�ng g�c tr�i)
   const p = world.player, need = P.chr.exp[hero.lvl - 1] || 1;
   P.hud.update({ lvl: hero.lvl, life: p.hp, lifeMax: p.hpMax, mana: p.mp, manaMax: p.mpMax, stamina: p.st, staminaMax: p.stMax, exp: hero.exp || 0, expMax: need, rank: hangCap ?? "?" });

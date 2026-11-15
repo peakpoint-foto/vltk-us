@@ -11,9 +11,9 @@ const source=read('src/game/main.js').toString(),merge=source.match(/function me
 const merged=structuredClone(base);Function('maps','hud','full',merge+';mergeFullMaps(maps,hud,full);')(merged,{M:{minimap:{maps:{}}}},full);
 const data=JSON.parse(read('backend/src/movement-terrain-extra.json'));
 for(const [path,hash] of Object.entries(data.sources))assert.equal(createHash('sha256').update(path==='src/game/main.js#mergeFullMaps'?merge:read(path)).digest('hex'),hash,'source drift '+path);
-assert.equal(merged.zones.length,55);assert.deepEqual(Object.keys(data.catalog).map(Number).sort((a,b)=>a-b),merged.zones.map(z=>z.id).sort((a,b)=>a-b));
-assert.equal(Object.keys(data.zones).length,10);
-console.log('PASS terrain registry covers all 55 actual client catalog zones with tracked source hashes');
+assert.equal(merged.zones.length,58);assert.deepEqual(Object.keys(data.catalog).map(Number).sort((a,b)=>a-b),merged.zones.map(z=>z.id).sort((a,b)=>a-b));
+assert.equal(Object.keys(data.zones).length,13);
+console.log('PASS terrain registry covers all 58 actual client catalog zones with tracked source hashes');
 let count=0;
 for(const zone of merged.zones){
   const image=merged.maps[zone.map],map=new GameMap(zone.map,image,merged.jmo[image.jmo],null,merged),p=movementTerrain(zone.id);

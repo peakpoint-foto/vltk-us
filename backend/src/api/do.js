@@ -1,4 +1,6 @@
 // Endpoint /api/do  (tách từ index.js)
+import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
+import { giaMuaNguon,coCuaHangNguon,cuaHangNguonGan,giaMuaChuanBi } from "../gia-mua-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
@@ -7,6 +9,7 @@ import GIA_THUOC from "../gia-thuoc.json";
 import HANG_BAN from "../hang-ban.json";
 import { GH, canhBao } from "../gioihan.js";
 import { nhanMon } from "../tui.js";
+import { moThuSoNhap, LETTER_ITEMS } from "../so-nhap-thu.js";
 import LIMIT from "../skill-gioi-han.json";
 import CH from "../cua-hang.json";
 import { diemKyNang } from "../luyen.js";
@@ -18,10 +21,12 @@ import { groundDB } from "../dat-ben.js";
 import { chayNT } from "../nguyentu.js";
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {consumeDrinks} from '../drink.js';
+import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 
-// giá bán cho NPC: giá PC (settings/item/004) × hệ số; món không có trong bảng (ms/qk…) dùng mức cũ
+// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có.
 export const giaBan = (k) => {
+  if (Object.hasOwn(GIA_BAN_NGUON, k)) return GIA_BAN_NGUON[k];
   const pc = Number((GIA.gia || {})[String(k)]) || 0;
   return pc > 0 ? Math.max(1, Math.round(pc * GH.ban.heSo)) : GH.ban.macDinh;
 };
@@ -88,12 +93,14 @@ export async function doVat(c) {
       }
     };
     let msg = "";
+    if (act === "ban" && (LETTER_ITEMS.has(timTrongTui()?.k) || timTrongTui()?.k === "qk:142")) return loi(409, "Vật phẩm nhiệm vụ không thể bán");
     let vut = null, them = null;
     const sql=[];
     // G1: kiểm "đứng gần cửa hàng" theo VỊ TRÍ MÁY CHỦ GIỮ (hero.srv.vt, nhip.js ghi) thay vì hero.viTri
     // do client khai. Hai hệ toạ độ trùng nhau (srv.vt lấy từ chính x/y client gửi ở nhịp, cùng không gian
     // với toạ độ đã quy đổi trong cua-hang.json). Chưa có nhịp nào thì mới dùng hero.viTri (nhân vật mới).
     const gan = () => {
+      if(coCuaHangNguon(hero))return cuaHangNguonGan(hero).length>0;
       const svt = hero.srv && hero.srv.vt;
       const vt = svt && Number(svt.t) > 0 ? svt : (hero.viTri || {});
       return (CH.shops || []).some((s) => Number(s.bai) === Number(vt.z) && Math.hypot(Number(vt.x) - s.x, Number(vt.y) - s.y) <= (CH.banKinh || 400));
@@ -102,7 +109,7 @@ export async function doVat(c) {
     // `dat` có z = vứt xuống đất (tương thích bản cũ); không có z = kéo-thả trong túi (client windows.js _handToBag)
     const khoAct = KHO_ACTS.has(act) && !(act === "dat" && body.z != null);
     if (khoAct || THANH_ACTS.has(act)) {
-      const ng = { env, nd, slot, hero, bag, equip, body, act, sql, gan, hangBan: (k) => (HANG_BAN.tatCa || []).includes(k), gia: { ban: giaBan, mua: giaMua } };
+      const ng = { env, nd, slot, hero, bag, equip, body, act, sql, gan, ...(coCuaHangNguon(hero)?{nativeBuy:k=>giaMuaChuanBi(hero,k)}:{}), hangBan: (k) => (HANG_BAN.tatCa || []).includes(k), gia: { ban: giaBan, mua: giaMua } };
       const r = khoAct ? await xuLyKho(ng) : await xuLyThanh(ng);
       if (r.loi) {
         if(sql.length)await chayNT(raw,[...activityWrite(raw,nd.id,slot,before,row),...sql]);
@@ -163,15 +170,18 @@ export async function doVat(c) {
       const n = Number(body.n??1);
       if(!Number.isSafeInteger(n)||n<1||n>99)return loi(400,'Số lượng mua không hợp lệ (1–99)');
       // phải đứng gần NPC bán hàng (bảng cua-hang.json, toạ độ web đã quy đổi)
-      if (!gan()) return loi(409, "Phải đứng gần cửa hàng để mua");
+      if(body.shop==null&&coCuaHangNguon(hero))return loi(409,'Hãy chọn cửa hàng để mua đúng mặt hàng');
+      const native = body.shop != null ? giaMuaNguon(hero, body.shop, k, body.goods) : null;
+      if (native?.error) return loi(409, native.error);
+      if (!native && !gan()) return loi(409, "Phải đứng gần cửa hàng để mua");
       // chỉ bán món có trong cửa hàng PC (settings/buysell.txt + goods.txt → hang-ban.json). Chưa biết người chơi
       // đứng ở NPC nào nên kiểm theo hợp của mọi cửa hàng; ngoài PC (đồ rơi/sự kiện) không mua được bằng lượng.
-      if (!(HANG_BAN.tatCa || []).includes(k)) return loi(409, "Cửa hàng không bán món này: " + k);
-      const gia = giaMua(k);
+      if (!native && !(HANG_BAN.tatCa || []).includes(k)) return loi(409, "Cửa hàng không bán món này: " + k);
+      const gia = native ? native.gia : giaMua(k);
       if (gia == null) return loi(409, "Cửa hàng không bán món này: " + k);
       const tong = gia * n;
       if ((Number(hero.gold) || 0) < tong) return loi(409, `Không đủ ngân lượng (cần ${tong})`);
-      if(!nhanMon(hero,{k,n}))return loi(409,'Hành trang không đủ chỗ nhận vật phẩm');
+      if(!nhanMon(hero,{...(native?.item || {k}),n}))return loi(409,'Hành trang không đủ chỗ nhận vật phẩm');
       bag=hero.bag;hero.gold = (Number(hero.gold) || 0) - tong;
       msg = `Mua ${n} × ${k} — ${tong} lượng`;
     } else if ((act === "dat" || act === "vut") && u) {
@@ -207,9 +217,15 @@ export async function doVat(c) {
     } else if (act === "dung" && u) {
       const b = timTrongTui();
       if (!b) return loi(409, "Không có vật phẩm trong túi");
+      if (LETTER_ITEMS.has(b.k) && body.k !== b.k) return loi(409, "Thư trong ô này đã thay đổi — hãy chọn lại vật phẩm");
       // server1 script/item/ib/zimudai.lua removes exactly one command and
       // sets permanent partner-bag level10. Local UID never identifies a type.
-      if (String(b.k) === "ms:1427") {
+      const letter = moThuSoNhap(hero, b);
+      if (letter) {
+        if (letter.error) return loi(409, letter.error);
+        bag = hero.bag = letter.bag; hero.taskPc = letter.taskPc; msg = letter.msg;
+        if (letter.letter) them = { soNhapLetter: letter.letter };
+      } else if (String(b.k) === "ms:1427") {
         if(hero.srv?.tmVinhVien===1)return loi(409,'Túi tử mẫu đã được khai mở vĩnh viễn');
         hero.srv={...hero.srv,tmVinhVien:1};
         bot1(b);
@@ -223,6 +239,7 @@ export async function doVat(c) {
     if (chuanO(bag) > het0) return loi(409, "Hành trang đã đầy — dọn túi rồi thử lại");
     hero.bag = bag;
     hero.equip = equip;
+    if(privateManaEnabled(hero))settlePrivateMana(hero,row.id);
     if (vut) {
       await groundDB(env);
       await chayNT(raw, [
@@ -231,5 +248,5 @@ export async function doVat(c) {
           .bind(vut.g, vut.z, JSON.stringify(vut), vut.t + 300000),
       ]);
     } else await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),...sql]);
-    return json({ nv: hero, msg, character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0}, drinks:drinkSnapshot(hero,row.id), ...(consumed.health?{nhipBo:{uong:consumed.count,hp:consumed.health}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
+    return json({ nv: hero, msg, character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0}, drinks:drinkSnapshot(hero,row.id), ...(consumed.health||privateManaEnabled(hero)?{nhipBo:{uong:consumed.count,hp:consumed.health,...(privateManaEnabled(hero)?{mana:privateManaSnapshot(hero,row.id)}:{})}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
 }

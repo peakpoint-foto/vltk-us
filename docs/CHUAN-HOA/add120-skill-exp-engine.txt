@@ -1,0 +1,114 @@
+Dump of assembler code for function KPlayer::Add120SkillExp(int):
+   0x080c6240 <+0>:	push   %ebp
+   0x080c6241 <+1>:	mov    %esp,%ebp
+   0x080c6243 <+3>:	sub    $0x38,%esp
+   0x080c6246 <+6>:	mov    %ebx,-0xc(%ebp)
+   0x080c6249 <+9>:	mov    0xc(%ebp),%ebx
+   0x080c624c <+12>:	mov    %esi,-0x8(%ebp)
+   0x080c624f <+15>:	mov    %edi,-0x4(%ebp)
+   0x080c6252 <+18>:	test   %ebx,%ebx
+   0x080c6254 <+20>:	je     0x80c626b <KPlayer::Add120SkillExp(int)+43>
+   0x080c6256 <+22>:	mov    0x8(%ebp),%edx
+   0x080c6259 <+25>:	mov    0x20404(%edx),%eax
+   0x080c625f <+31>:	test   %eax,%eax
+   0x080c6261 <+33>:	jle    0x80c626b <KPlayer::Add120SkillExp(int)+43>
+   0x080c6263 <+35>:	cmp    0x82bb4a8,%eax
+   0x080c6269 <+41>:	jl     0x80c6280 <KPlayer::Add120SkillExp(int)+64>
+   0x080c626b <+43>:	xor    %eax,%eax
+   0x080c626d <+45>:	mov    -0xc(%ebp),%ebx
+   0x080c6270 <+48>:	mov    -0x8(%ebp),%esi
+   0x080c6273 <+51>:	mov    -0x4(%ebp),%edi
+   0x080c6276 <+54>:	mov    %ebp,%esp
+   0x080c6278 <+56>:	pop    %ebp
+   0x080c6279 <+57>:	ret
+   0x080c627a <+58>:	lea    0x0(%esi),%esi
+   0x080c6280 <+64>:	mov    %edx,%esi
+   0x080c6282 <+66>:	add    $0x28188,%esi
+   0x080c6288 <+72>:	movl   $0x99f,0x4(%esp)
+   0x080c6290 <+80>:	mov    %esi,(%esp)
+   0x080c6293 <+83>:	call   0x80e3a80 <KPlayerTask::GetSaveVal(int) const>
+   0x080c6298 <+88>:	mov    %eax,-0x24(%ebp)
+   0x080c629b <+91>:	sub    $0x1,%eax
+   0x080c629e <+94>:	cmp    $0x7ce,%eax
+   0x080c62a3 <+99>:	ja     0x80c626b <KPlayer::Add120SkillExp(int)+43>
+   0x080c62a5 <+101>:	movl   $0x9a1,0x4(%esp)
+   0x080c62ad <+109>:	mov    %esi,(%esp)
+   0x080c62b0 <+112>:	call   0x80e3a80 <KPlayerTask::GetSaveVal(int) const>
+   0x080c62b5 <+117>:	movl   $0x9a0,0x4(%esp)
+   0x080c62bd <+125>:	mov    %esi,(%esp)
+   0x080c62c0 <+128>:	mov    %eax,-0x20(%ebp)
+   0x080c62c3 <+131>:	call   0x80e3a80 <KPlayerTask::GetSaveVal(int) const>
+   0x080c62c8 <+136>:	mov    0x9479100,%ecx
+   0x080c62ce <+142>:	xor    %edx,%edx
+   0x080c62d0 <+144>:	test   %ecx,%ecx
+   0x080c62d2 <+146>:	mov    %eax,%edi
+   0x080c62d4 <+148>:	jne    0x80c63e4 <KPlayer::Add120SkillExp(int)+420>
+   0x080c62da <+154>:	cmp    %edx,-0x20(%ebp)
+   0x080c62dd <+157>:	je     0x80c630d <KPlayer::Add120SkillExp(int)+205>
+   0x080c62df <+159>:	mov    %edx,0x8(%esp)
+   0x080c62e3 <+163>:	xor    %edi,%edi
+   0x080c62e5 <+165>:	movl   $0x9a1,0x4(%esp)
+   0x080c62ed <+173>:	mov    %esi,(%esp)
+   0x080c62f0 <+176>:	call   0x80e3f50 <KPlayerTask::SetSaveVal(int, unsigned long)>
+   0x080c62f5 <+181>:	movl   $0x0,0x8(%esp)
+   0x080c62fd <+189>:	movl   $0x9a0,0x4(%esp)
+   0x080c6305 <+197>:	mov    %esi,(%esp)
+   0x080c6308 <+200>:	call   0x80e3f50 <KPlayerTask::SetSaveVal(int, unsigned long)>
+   0x080c630d <+205>:	test   %ebx,%ebx
+   0x080c630f <+207>:	jle    0x80c635d <KPlayer::Add120SkillExp(int)+285>
+   0x080c6311 <+209>:	mov    0x8cb11e0,%eax
+   0x080c6316 <+214>:	cmp    %eax,%edi
+   0x080c6318 <+216>:	jb     0x80c633e <KPlayer::Add120SkillExp(int)+254>
+   0x080c631a <+218>:	mov    0x8(%ebp),%edx
+   0x080c631d <+221>:	mov    %eax,0x8(%esp)
+   0x080c6321 <+225>:	movl   $0x825053b,0x4(%esp)
+   0x080c6329 <+233>:	mov    0x20404(%edx),%eax
+   0x080c632f <+239>:	mov    %eax,(%esp)
+   0x080c6332 <+242>:	call   0x80acf10 <g_120DBG(int, char const*, ...)>
+   0x080c6337 <+247>:	xor    %eax,%eax
+   0x080c6339 <+249>:	jmp    0x80c626d <KPlayer::Add120SkillExp(int)+45>
+   0x080c633e <+254>:	sub    %edi,%eax
+   0x080c6340 <+256>:	cmp    %eax,%ebx
+   0x080c6342 <+258>:	jle    0x80c6346 <KPlayer::Add120SkillExp(int)+262>
+   0x080c6344 <+260>:	mov    %eax,%ebx
+   0x080c6346 <+262>:	lea    (%ebx,%edi,1),%eax
+   0x080c6349 <+265>:	mov    %eax,0x8(%esp)
+   0x080c634d <+269>:	movl   $0x9a0,0x4(%esp)
+   0x080c6355 <+277>:	mov    %esi,(%esp)
+   0x080c6358 <+280>:	call   0x80e3f50 <KPlayerTask::SetSaveVal(int, unsigned long)>
+   0x080c635d <+285>:	mov    0x8(%ebp),%eax
+   0x080c6360 <+288>:	movl   $0x9a0,0x4(%esp)
+   0x080c6368 <+296>:	mov    %eax,(%esp)
+   0x080c636b <+299>:	call   0x80c0600 <KPlayer::SyncTaskValueToClient(int)>
+   0x080c6370 <+304>:	mov    -0x24(%ebp),%edx
+   0x080c6373 <+307>:	mov    %ebx,0xc(%esp)
+   0x080c6377 <+311>:	movl   $0x8250556,0x4(%esp)
+   0x080c637f <+319>:	mov    %edx,0x8(%esp)
+   0x080c6383 <+323>:	mov    0x8(%ebp),%edx
+   0x080c6386 <+326>:	mov    0x20404(%edx),%eax
+   0x080c638c <+332>:	mov    %eax,(%esp)
+   0x080c638f <+335>:	call   0x80acf10 <g_120DBG(int, char const*, ...)>
+   0x080c6394 <+340>:	mov    -0x24(%ebp),%eax
+   0x080c6397 <+343>:	mov    0x8(%ebp),%edx
+   0x080c639a <+346>:	movl   $0x49,-0x1c(%ebp)
+   0x080c63a1 <+353>:	mov    %ebx,-0x14(%ebp)
+   0x080c63a4 <+356>:	mov    %eax,-0x18(%ebp)
+   0x080c63a7 <+359>:	lea    -0x1c(%ebp),%eax
+   0x080c63aa <+362>:	movl   $0x0,-0x10(%ebp)
+   0x080c63b1 <+369>:	movl   $0x0,0x8(%esp)
+   0x080c63b9 <+377>:	mov    %eax,0x4(%esp)
+   0x080c63bd <+381>:	imul   $0x1924,0x20404(%edx),%eax
+   0x080c63c7 <+391>:	add    0x8320a00,%eax
+   0x080c63cd <+397>:	add    $0x238,%eax
+   0x080c63d2 <+402>:	mov    %eax,(%esp)
+   0x080c63d5 <+405>:	call   0x80fdd60 <KSkillList::AddSkillExp(KMagicAttrib*, int)>
+   0x080c63da <+410>:	mov    $0x1,%eax
+   0x080c63df <+415>:	jmp    0x80c626d <KPlayer::Add120SkillExp(int)+45>
+   0x080c63e4 <+420>:	movl   $0x0,(%esp)
+   0x080c63eb <+427>:	call   0x804a538 <time@plt>
+   0x080c63f0 <+432>:	mov    $0xc22e4507,%edx
+   0x080c63f5 <+437>:	add    0x9479104,%eax
+   0x080c63fb <+443>:	mul    %edx
+   0x080c63fd <+445>:	shr    $0x10,%edx
+   0x080c6400 <+448>:	jmp    0x80c62da <KPlayer::Add120SkillExp(int)+154>
+End of assembler dump.

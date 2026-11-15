@@ -1,0 +1,20 @@
+=== HƯỚNG DẪN CHƠI VÕ LÂM IDLE OFFLINE ===
+
+1. CÁCH CHƠI NGAY:
+   - Nhấp đúp vào file "Chay_Offline.bat".
+   - Trình duyệt sẽ tự động mở http://localhost:3000.
+   - Bấm "Đăng nhập" (tài khoản/mật khẩu bất kỳ) và tạo nhân vật chơi bình thường.
+   - Toàn bộ tiến trình sẽ được tự động lưu vào file "save.json".
+
+2. CÁCH ĐỒNG BỘ NHÂN VẬT ĐANG CHƠI TỪ BRAVE SANG OFFLINE:
+   - Trên trình duyệt Brave đang chơi game: Nhấn phím F12 (hoặc chuột phải chọn Kiểm tra / Inspect).
+   - Chuyển sang tab "Console".
+   - Nhập lệnh sau rồi bấm Enter:
+       copy(JSON.stringify(Net.me))
+   - Mở file "save.json" trong thư mục VoLamIdle bằng Notepad, bôi đen toàn bộ (Ctrl+A) rồi Dán (Ctrl+V) đè vào.
+   - Lưu lại (Ctrl+S) rồi mở Chay_Offline.bat là có đầy đủ đồ đạc, cấp độ, nhân vật của bạn!
+
+3. THƯ MỤC NGUYÊN BẢN:
+   - src/          : Toàn bộ mã nguồn JavaScript frontend của game.
+   - assets/       : Giao diện, âm thanh, nhạc nền, bản đồ, kỹ năng, ngoại trang, quái.
+   - server-offline.mjs : Server Node.js giả lập API để chơi offline không cần mạng.

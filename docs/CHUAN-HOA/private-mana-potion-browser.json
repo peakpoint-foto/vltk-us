@@ -1,0 +1,11 @@
+{
+  "scope": "Local full game, isolated Worker/D1; shortcut1 consumes one potion6, first tick5 then19x500ms to118+100=218; cursor replay no extra debit/heal; original paid echo/stale snapshot and native death/revival1040 also checked",
+  "snapshots": 16,
+  "pageErrors": [],
+  "final": {
+    "zone": 53,
+    "hp": 36,
+    "mp": 1040,
+    "mpMax": 1040
+  }
+}

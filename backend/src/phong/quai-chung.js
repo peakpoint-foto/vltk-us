@@ -9,7 +9,13 @@
 //   qcd {d: [[u, dmg]], …} -> sát thương từng người
 //   nhận: {t:"qc", p:{bai, gio, sv, q:[[u,tpl,lvl,se,hpMax,x,y,boss,ta],…], hp:[[u,hp],…]}}
 //         {t:"qcKq", kn, tin} khi hạ được quái
+import {reserveQcCombat} from '../qc-combat-authority.js';
+const RESERVED=Symbol('server-combat-reservation');
 import EXP_TABLE from "../exp-table.json";
+import NPC_SERIES from "../npc-series.json";
+import BAI_CAP from "../bai-cap.json";
+import {capQuaiNguon,chonCapQuaiNguon,capQuaiRegion} from '../map-native-levels.js';
+import {nativeSpawnKey,sinhQuaiNguon,capHeQuaiHopLe} from '../native-spawns.js';
 import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
@@ -20,14 +26,39 @@ import {validQcSpawn} from '../quai-chung-spawn.js';
 import {sendQc} from './qc-storage.js';
 import {takeCombatCredit} from './combat-budget.js';
 import {qcZoneEnabled} from '../quai-chung-rules.js';
+import {rollNativeElite} from '../native-elite-spawns.js';
+import {initEliteSlots,freeEliteSlot,releaseEliteSlot} from './qc-elite-slots.js';
+import {hasQcLootTable,canQueueQcLoot,makeQcLoot,newQcLootGrant,readQcLoot} from '../qc-loot.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
+const rewardOwner=s=>({uid:s.uid,o:s.o,lvl:s.lvl,characterId:s.characterId,...(Number.isInteger(s.lootLuck)&&s.lootLuck>=0&&s.lootLuck<=255?{luck:s.lootLuck,luckVersion:s.lootVersion||0}:{})});
 
 
 export const QUAI_CHUNG = {
   lay(ph, zone) {
     let q = ph.qc && ph.qc.get(zone);
     if (!q) { q = { seq: 0, mobs: new Map(), t: Date.now() }; (ph.qc || (ph.qc = new Map())).set(zone, q); }
+    const profile = PROFILES.zones[zone], cap = BAI_CAP.bai[zone];
+    const regionLevels=capQuaiRegion(zone);
+    const stamp = `${NPC_SERIES.sha256}:${cap ? cap.join(",") : "web"}:${JSON.stringify(regionLevels)}:${nativeSpawnKey(zone)}`;
+    if (profile && q.nativeSpawnStamp !== stamp) {
+      const allowed = new Set([...profile.normal, profile.boss]); let removed = false;
+      for (const [id, mob] of q.mobs) {
+        if (!allowed.has(mob.tpl)) continue;
+        const series = NPC_SERIES.values[mob.tpl];
+        const nativeValid=capHeQuaiHopLe(zone,mob.tpl,mob.lvl,mob.se);
+        const badSeries = nativeValid!==null ? !nativeValid : !Number.isInteger(series) || (series >= 0 ? mob.se !== series : !Number.isInteger(mob.se) || mob.se < 0 || mob.se > 4);
+        const nativeLevel=capQuaiNguon(zone,mob.tpl,mob.lvl,mob.boss?1:0);
+        const badLevel = nativeLevel!==null ? mob.lvl!==nativeLevel : cap && (!Number.isInteger(mob.lvl) || mob.lvl < cap[0] || mob.lvl > cap[1]);
+        if (!badSeries && !badLevel) continue;
+        q.mobs.delete(id); removed = true;
+        // Quái cũ bị dọn không phải một lần hạ thủ lĩnh; giữ quyền sinh lại.
+        if (mob.boss && mob.tpl === profile.boss) q.bossCredit = (q.bossCredit || 0) + profile.bossEvery;
+      }
+      if (removed) q.seq++;
+      q.nativeSpawnStamp = stamp;
+    }
+    initEliteSlots(q);
     return q;
   },
 
@@ -82,25 +113,35 @@ export const QUAI_CHUNG = {
     const q = this.lay(ph, zone);
     const profile = PROFILES.zones[zone];
     if (!profile || !Array.isArray(ds)) return;
+    const cap = BAI_CAP.bai[zone] || [profile.level, profile.level];
     for (const r of ds.slice(0, 12)) {
       if (!Array.isArray(r) || q.mobs.size >= (GH.qc.toiDa || 60)) continue;
-      const tpl = Number(r[0]), lvl = profile.level, se = Math.floor(Math.random() * 5);
+      const tpl = Number(r[0]);
       const x = r[4], y = r[5];
-      // Coordinates are image pixels, already rounded by the client. Reject instead
-      // of coercing/clamping: invalid proposals must not consume IDs or boss credit.
       if (!Number.isInteger(tpl) || !validQcSpawn(profile,x,y)) continue;
-      const boss = r[6] ? 1 : 0, ta = 0;
-      // Elite spawning is not enabled in the server's current shared-zone rules.
+      const templateSeries = NPC_SERIES.values[tpl];
+      if (!Number.isInteger(templateSeries) || templateSeries < -1 || templateSeries > 4) continue;
+
+      const boss = r[6] ? 1 : 0;
+      // The client cannot request an elite; the server rolls once per durable slot.
       if (r[7]) continue;
       if (boss) {
         if (tpl !== profile.boss || (q.bossCredit || 0) < profile.bossEvery || [...q.mobs.values()].some(m => m.boss)) continue;
-      } else if (!profile.normal.includes(tpl) || [...q.mobs.values()].filter(m => !m.boss && !m.ta).length >= (GH.qc.cap || 8)) continue;
+      } else if (!profile.normal.includes(tpl) || [...q.mobs.values()].filter(m => !m.boss).length >= (GH.qc.cap || 8)) continue;
+      const native=sinhQuaiNguon(zone,tpl),lvl=native?.level??chonCapQuaiNguon(zone,tpl)??(cap[0]===cap[1]?cap[0]:cap[0]+Math.floor(Math.random()*(cap[1]-cap[0]+1)));
+      const se = native?.series ?? (templateSeries < 0 ? Math.floor(Math.random() * 5) : templateSeries);
+      const baseHp=mauQuai(tpl,se,lvl);
+      if(!Number.isFinite(baseHp)||baseHp<=0)continue;
+      const eliteSlot=boss?-1:freeEliteSlot(q);
+      if(!boss&&eliteSlot<0)continue;
+      const ta=boss?0:q.eliteSlots[eliteSlot]??rollNativeElite(zone);
       // Client level, HP and reward flags never define server difficulty.
-      const goc = Math.max(1, mauQuai(tpl, se, lvl)) * (GH.qc.heSoMau || 10) * (boss ? 6 : ta ? 2 : 1);
+      const goc = Math.max(1, baseHp) * (GH.qc.heSoMau || 10) * (boss ? 6 : ta ? 2 : 1);
       const hpMax = Math.max(1, Math.min(5_000_000, goc));
       if (boss) q.bossCredit -= profile.bossEvery;
+      else q.eliteSlots[eliteSlot]=ta;
       q.mobs.set(++q.seq, { u: q.seq, tpl, lvl, se, hpMax, hp: hpMax,
-        x, y, boss, ta, dmg: new Map() });
+        x, y, boss, ta, ...(!boss?{eliteSlot}:{}), dmg: new Map() });
     }
     this.gui(ph, zone);
   },
@@ -122,10 +163,25 @@ export const QUAI_CHUNG = {
     this.gui(ph, zone);
   },
 
-  dam(ph, sock, zone, m) {
+  async damReserved(ph,sock,zone,m){
+    if(!qcZoneEnabled(zone)||!sock||sock.closed||!sock.ten||sock.zone!==zone||!Array.isArray(m?.d))return;
+    const identity={uid:sock.uid,o:sock.o,characterId:sock.characterId,zone:sock.zone},q=this.lay(ph,zone),targets=[],seen=new Set(),account=sock.tk||sock.ten;
+    for(const r of m.d.slice(0,80)){
+      if(!Array.isArray(r))continue;const u=Number(r[0])|0,it=q.mobs.get(u),owner=it?.rewardOwners?.get(account);
+      if(u<=0||seen.has(u)||!it||it.hp<=0||!(Number(r[1])>0)||owner&&(owner.o!==sock.o||owner.uid&&owner.uid!==sock.uid||owner.characterId&&owner.characterId!==sock.characterId)||!it.dmg.has(account)&&it.dmg.size>=ROOM_REWARD_LIMITS.accounts)continue;
+      seen.add(u);targets.push(u);if(targets.length>=64)break;
+    }
+    if(!targets.length)return;
+    const reservation=await reserveQcCombat(ph,sock,zone,targets);
+    if(!reservation||sock.closed||Object.keys(identity).some(k=>sock[k]!==identity[k]))return;
+    sock.lootLuck=reservation.luck;sock.lootVersion=reservation.version;sock.lvl=reservation.level;
+    return this.dam(ph,sock,zone,m,{[RESERVED]:true,allowed:new Set(reservation.accepted),damage:reservation.damage});
+  },
+  dam(ph, sock, zone, m, reservation) {
     if (!qcZoneEnabled(zone) || !sock || sock.closed || !sock.ten || (sock.zone | 0) !== (zone | 0) || !Array.isArray(m?.d)) return;
+    if(ph.env?.PRIVATE_FARM_V2==='1'&&!reservation?.[RESERVED])return this.damReserved(ph,sock,zone,m);
     const q = this.lay(ph, zone);
-    const toiDa = satThuongPvp(sock, "", 0);
+    const toiDa = reservation?.[RESERVED]?reservation.damage:satThuongPvp(sock, "", 0);
     if (!Number.isFinite(toiDa) || toiDa <= 0) return;
     let chet = [];
     const seen = new Set();
@@ -139,7 +195,7 @@ export const QUAI_CHUNG = {
       const account=sock.tk||sock.ten,owner=it.rewardOwners?.get(account);
       if(owner&&(owner.o!==sock.o||(owner.uid&&owner.uid!==sock.uid)||(owner.characterId&&owner.characterId!==sock.characterId))) continue;
       if(!it.dmg.has(account)&&it.dmg.size>=ROOM_REWARD_LIMITS.accounts)continue;
-      if (!takeCombatCredit(ph, sock, u)) continue;
+      if (reservation?.[RESERVED]?!reservation.allowed.has(u):!takeCombatCredit(ph,sock,u)) continue;
       // SÁT THƯƠNG DO MÁY CHỦ TÍNH (như PvP/Phong Hỏa/Tống Kim): số client khai chỉ để cảnh báo,
       // không dùng để trừ máu — trước đây `min(khai, toiDa)` nên client khai 1 là chỉ mất 1 máu.
       if (khai > toiDa * GH.pvp.lechBoDon) canhBao(ph.env, sock.ten, "qc-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);
@@ -147,18 +203,19 @@ export const QUAI_CHUNG = {
       if(nhan>=it.hp) {
         const projected={...it,dmg:new Map(it.dmg),rewardOwners:new Map(it.rewardOwners||[])};
         projected.dmg.set(account,(projected.dmg.get(account)||0)+nhan);
-        if(!projected.rewardOwners.has(account))projected.rewardOwners.set(account,{uid:sock.uid,o:sock.o,lvl:sock.lvl,characterId:sock.characterId});
+        projected.rewardOwners.set(account,rewardOwner(sock));
         if(!this.thuong(ph,sock,zone,projected))continue;
       }
       it.hp = Math.max(0, it.hp - nhan);
       // khoá theo TÀI KHOẢN (WS có X-Tk) để khớp `ten` của nhịp (nd.ten) — trước đây ghi theo tên nhân vật
       // nên `qcCho` nằm dưới khoá khác và EXP không bao giờ tới người chơi.
       const khoa = sock.tk || sock.ten;
-      if(!it.rewardOwners?.has(khoa)) (it.rewardOwners||(it.rewardOwners=new Map())).set(khoa,{uid:sock.uid,o:sock.o,lvl:sock.lvl,characterId:sock.characterId});
+      (it.rewardOwners||(it.rewardOwners=new Map())).set(khoa,rewardOwner(sock));
       it.dmg.set(khoa, (it.dmg.get(khoa) || 0) + nhan);
       if (it.hp <= 0) chet.push(it);
     }
     for (const it of chet) {
+      releaseEliteSlot(q,it);
       q.mobs.delete(it.u);
       if (!it.boss) q.bossCredit = (q.bossCredit || 0) + 1;
     }
@@ -169,6 +226,13 @@ export const QUAI_CHUNG = {
   thuong(ph, sock, zone, it) {
     const tong = [...it.dmg.values()].reduce((a, v) => a + v, 0) || 1;
     const ds = [...it.dmg.entries()].sort((x, y) => y[1] - x[1]);
+    // One draw per committed death, never one draw per EXP contributor.
+    const winner=ds[0]?.[0],owner=it.rewardOwners?.get(winner);
+    let luck=owner?.luck,luckVersion=owner?.luckVersion||0;
+    for(const s of ph.socks)if((s.tk||s.ten)===winner&&s.uid===owner?.uid&&s.o===owner?.o&&s.characterId===owner?.characterId&&!s.closed&&Number.isInteger(s.lootLuck)&&(s.lootVersion||0)>=luckVersion){luck=s.lootLuck;luckVersion=s.lootVersion||0;}
+    const lootEligible=hasQcLootTable(zone,it.tpl)&&Number.isSafeInteger(owner?.uid)&&owner.uid>0&&Number.isSafeInteger(owner?.characterId)&&owner.characterId>0&&Number.isInteger(owner?.o)&&owner.o>=0&&owner.o<=2&&Number.isInteger(luck)&&luck>=0&&luck<=255;
+    // Reserve the worst-case per-death row BEFORE any draw or EXP mutation.
+    if(lootEligible&&!canQueueQcLoot(ph))return false;
     const awards=[];
     for (const [ten, d] of ds) {
       const owner=it.rewardOwners?.get(ten);
@@ -177,6 +241,11 @@ export const QUAI_CHUNG = {
       const pct = d / tong, kn = Math.max(1, Math.round((need(lv) / 1200) * (it.boss ? 6 : it.ta ? 2 : 1) * (0.5 + pct)));
       awards.push({account:ten,owner:it.rewardOwners?.get(ten)||s,kind:'qcKq',zone,kn,tin:[`Quái chung: +${kn} điểm kinh nghiệm (${Math.round(pct * 100)}% sát thương).`]});
     }
-    return queueRoomRewards(ph,'qcCho',awards);
+    if(!queueRoomRewards(ph,'qcCho',awards))return false;
+    if(lootEligible){
+      const seed=crypto.getRandomValues(new Uint32Array(1))[0],metadata=makeQcLoot(it,zone,luck,seed);
+      if(metadata){const result=readQcLoot(metadata);if(result.money||result.items.length){const grant=newQcLootGrant(winner,owner,zone,metadata);(ph.qcDrops||(ph.qcDrops=new Map())).set(grant.id,grant);}}
+    }
+    return true;
   },
 };

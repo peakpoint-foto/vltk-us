@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {docJson} from '../../tools/chuan-hoa/lib.mjs';
+import {GameMap} from '../../src/game/map.js';
+import {registeredRevival,selectRevivalPoints} from '../../src/game/revival.js';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const full=docJson('assets/web/map/full/index.json'),revive=docJson('assets/data/revive.json'),crates=docJson('assets/data/vat-ban-do.json');
+const base=docJson('assets/web/map/map.json'),zones=[...base.zones,...full.zones.filter(z=>!base.zones.some(b=>b.map===z.map))],maps={...base,maps:{...base.maps,...full.maps},jmo:{...base.jmo,...full.jmo},zones};
+let count=0;
+for(const[id,rows]of Object.entries(crates.maps))for(const crate of rows){
+ const zone=zones.find(z=>z.id===+id),meta=maps.maps[zone.map],map=new GameMap(zone.map,meta,maps.jmo[zone.map],null,{}),hero={revival:{map:+id,id:crate.nativeRevPos}};
+ const registered=registeredRevival(hero,zones,revive);assert.equal(registered.zone,zone);assert.equal(registered.id,crate.nativeRevPos);
+ const points=selectRevivalPoints(zone,map,{maps,revive},hero);assert.equal(points.length,1,'selected crate ID, not random city points');
+ const [x,y]=revive.maps[id][crate.nativeRevPos],wx=(x-meta.client.region[0]*512)*.75,wy=(y-meta.client.region[1]*1024)/2*.75;
+ assert.ok(Math.hypot(points[0][0]-wx,(points[0][1]-wy)*2)<70,'native revival location projects to a nearby walkable cell');
+ count++;
+}
+assert.equal(count,32);assert.equal(registeredRevival({revival:{map:37,id:0}},zones,revive),null);
+assert.equal(registeredRevival({revival:{map:1,id:0}},zones,revive)?.id,0,'zero is a valid native ID');
+assert.equal(registeredRevival({revival:{map:115,id:53}},zones,revive),null,'unpublished sect map cannot become a city destination');
+const main=fs.readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8').replace(/\r\n/g,'\n'),a=main.indexOf('let openingStorage='),b=main.indexOf('let NPCD = null;',a);
+const actor={slot:0},world={player:{hp:100,x:0,y:0}},requests=[],messages=[];let opened=0,ctx;
+ctx=vm.createContext({hero:actor,world,GW:{openStore:()=>opened++},P:{hud:{msg:t=>messages.push(t)}},ldist:(x,y,u,v)=>Math.hypot(x-u,(y-v)*2),applyServer:j=>Object.assign(ctx.hero,j.nv),Net:{moKho:(slot,script)=>new Promise((resolve,reject)=>requests.push({slot,script,resolve,reject}))}});
+vm.runInContext(main.slice(a,b),ctx);ctx.n={viec:'ruong',script:'crate',x:0,y:0};
+vm.runInContext('moKhoGoi(n);moKhoGoi(n);',ctx);assert.equal(requests.length,1,'one pending open per actor/world');
+ctx.hero={slot:1};ctx.world={player:{hp:100,x:0,y:0}};vm.runInContext('moKhoGoi(n)',ctx);assert.equal(requests.length,2,'old actor request must not block next actor');
+requests[0].resolve({nv:{revival:{map:1,id:0}},openStore:true});await new Promise(setImmediate);assert.equal(opened,0);assert.equal(ctx.hero.revival,undefined);
+requests[1].resolve({nv:{revival:{map:37,id:23}},openStore:true});await new Promise(setImmediate);assert.equal(opened,1);assert.equal(ctx.hero.revival.id,23);
+vm.runInContext('moKhoGoi(n)',ctx);ctx.world={player:{hp:100,x:1000,y:0}};requests[2].resolve({nv:{revival:{map:1,id:0}},openStore:true});await new Promise(setImmediate);assert.equal(opened,1,'leaving map while awaiting response does not open storage');assert.equal(ctx.hero.revival.id,0);
+vm.runInContext('moKhoGoi(n)',ctx);requests[3].reject(new Error('denied'));await new Promise(setImmediate);assert.equal(opened,1);assert.equal(messages.length,1);
+const branch=main.split('\n').find(s=>s.includes('if (n.viec === "ruong") return'));
+let cloud=0,battle=0;const talk=new Function('Net','zone','laPh','laTk','GW','moKhoGoi','n',branch);
+for(const zone of [{ph:1},{tk:1},{}])talk({server:false},zone,z=>z.ph,z=>z.tk,{openStore:()=>battle++},()=>cloud++,{viec:'ruong'});
+assert.equal(battle,2,'scriptless Phong Hoa/Tong Kim crates retain storage function');assert.equal(cloud,1,'city crate registers through server');
+console.log('32 native saved city revival points selected by exact ID; valid0 and unsupported-map fallback checked');

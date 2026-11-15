@@ -2,7 +2,7 @@
   "source": "assets/web/map/map.json",
   "sha256": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
   "fullSource": "assets/web/map/full/index.json",
-  "fullSha256": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b",
+  "fullSha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7",
   "zones": {
     "2": {
       "bounds": {

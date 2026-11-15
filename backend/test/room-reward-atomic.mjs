@@ -62,7 +62,7 @@ await test('second slot cannot take over same-account combat contribution',async
   const characterId=DB.raw.prepare('SELECT id FROM characters WHERE slot=0').get().id;
   const a={uid:1,o:0,characterId,tk:'rewardowner',ten:'Actor',zone:319,lvl:30,chiso:{dmg:[100,100]},ws:{send(){}}},b={...a,o:1,lvl:1,ten:'Alt',characterId:characterId+1};
   room.socks.add(a);room.socks.add(b);
-  const q=QUAI_CHUNG.lay(room,319),it={u:1,hp:200,hpMax:200,dmg:new Map(),boss:0,ta:0};q.mobs.set(1,it);
+  const q=QUAI_CHUNG.lay(room,319),it={u:1,hp:200,hpMax:200,dmg:new Map(),boss:0,ta:0,eliteSlot:0};q.eliteSlots[0]=0;q.mobs.set(1,it);
   QUAI_CHUNG.dam(room,a,319,{d:[[1,100]]});assert.equal(it.hp,100);
   QUAI_CHUNG.dam(room,b,319,{d:[[1,100]]});assert.equal(it.hp,100);
   const budget=room.qcDon.get('1:0');budget.tok=1;budget.targets.get(1).tok=1;

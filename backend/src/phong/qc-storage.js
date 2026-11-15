@@ -3,13 +3,15 @@
 import {flushRoomRewards,publishRoomRewardCheckpoint,preflightRoomRewardSource} from '../room-rewards.js';
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
+import {validQcLootGrant,QC_LOOT} from '../qc-loot.js';
+import {initEliteSlots} from './qc-elite-slots.js';
 import {prepareReceiptPositions,validateReceiptState,receiptCheckpointPending,ReceiptCheckpointConflict} from './receipt-sequence.js';
 import {validateActorRecord,ACTOR_SNAPSHOT_LIMITS} from './actor-state.js';
 const storageOf=ph=>ph.state?.storage;
-const FIELDS=['qc','qcDon','qcActorViews','qcCho','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
+const FIELDS=['qc','qcDon','qcActorViews','qcCho','qcDrops','snh','snCho','mcv','mcvCho','mcvImported','qcRetry','qcReceiptState'];
 const REWARD_MAPS=['qcCho','snCho','mcvCho'];
 export const QC_RETRY_LIMITS=Object.freeze({baseMs:5000,maxMs:300000,maxAttempt:16});
-const pendingCombat=ph=>REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
+const pendingCombat=ph=>!!ph.qcDrops?.size||REWARD_MAPS.some(key=>[...(ph[key]?.values()||[])].some(e=>e._grants?.length||e._legacy||(!e._published&&Number(e.kn)>0)));
 const pendingWork=ph=>ph.qcReceiptState?.blockedCheckpoint===undefined&&(pendingCombat(ph)||receiptCheckpointPending(ph));
 const seal=ph=>{for(const key of REWARD_MAPS)sealRoomRewardSnapshot(ph,key);};
 function capture(ph){return structuredClone(Object.fromEntries(FIELDS.map(key=>[key,ph[key]])));}
@@ -29,6 +31,7 @@ function rowsOf(ph){
   for(const [id,actor] of ph.qcDon||[])put('qc:actor:'+id,'actor',{...actor,targets:[...actor.targets],id});
   for(const [id,view] of ph.qcActorViews||[]){validateActorRecord(view);rows.set('qc:actorView:'+id,{v:2,type:'actorView',value:view});}
   for(const [account,entry] of ph.qcCho||[])put('qc:reward:'+encodeURIComponent(account),'reward',{account,entry});
+  for(const [id,grant] of ph.qcDrops||[])put('qc:drop:'+id,'drop',grant);
   if(ph.snh){
     const meta={...ph.snh};delete meta.ds;put('qc:snMeta:37','snMeta',meta);
     for(const [id,mob] of ph.snh.ds)put('qc:snMob:'+id,'snMob',{...mob,nhan:[...mob.nhan]});
@@ -48,14 +51,14 @@ export async function loadQc(ph){
   const storage=storageOf(ph);if(!storage)return;
   if(ph.qcReceiptPoison){await blockReceiptSource(ph,ph.qcReceiptPoison);throw Error('receipt-source-blocked');}
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
-    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),actorViews=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
+    const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),actorViews=new Map(),rewards=new Map(),drops=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv,receiptState;
     for(const [key,row] of rows){
       if(row?.v!==1&&!(row?.v===2&&['receiptState','actorView'].includes(row.type))){
         const version=Number.isSafeInteger(row?.v)?row.v:typeof row?.v;
         const type=typeof row?.type==='string'?row.type.slice(0,32):typeof row?.type;
         throw Error('qc-storage-version '+JSON.stringify({version,type}));
       }
-      if(!['meta','mob','actor','actorView','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
+      if(!['meta','mob','actor','actorView','reward','drop','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry','receiptState'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
       if(row.type==='actorView'){
         if(row.v!==2)throw Error('actor-view-version');validateActorRecord(row.value);
         if(key!=='qc:actorView:'+row.value.uid+':'+row.value.slot)throw Error('actor-view-key');
@@ -72,12 +75,13 @@ export async function loadQc(ph){
         receiptState=structuredClone(row.value);
       }
     }
-    for(const [,row] of rows){
+    for(const [key,row] of rows){
       const value=structuredClone(row.value);
       if(row.type==='mob'){
         const q=qc.get(row.zone);if(!q)throw Error('qc-storage-parent');
         q.mobs.set(value.u,{...value,dmg:new Map(value.dmg),rewardOwners:new Map(value.rewardOwners)});
       }else if(row.type==='actor'){const {id,...actor}=value;actors.set(id,{...actor,targets:new Map(actor.targets)});}
+      else if(row.type==='drop'){if(!validQcLootGrant(value)||key!=='qc:drop:'+value.id)throw Error('qc-storage-drop');drops.set(value.id,value);}
       else if(row.type==='reward')rewards.set(value.account,value.entry);
       else if(row.type==='snMob'){
         if(!snh)throw Error('qc-storage-sn-parent');snh.ds.set(value.u,{...value,nhan:new Map(value.nhan)});
@@ -92,7 +96,9 @@ export async function loadQc(ph){
         retry=value;
       }
     }
-    ph.qc=qc;ph.qcDon=actors;ph.qcActorViews=actorViews;ph.qcCho=rewards;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
+    for(const q of qc.values())initEliteSlots(q);
+    if(drops.size>QC_LOOT.pending)throw Error('qc-storage-drop-capacity');
+    ph.qc=qc;ph.qcDon=actors;ph.qcActorViews=actorViews;ph.qcCho=rewards;ph.qcDrops=drops;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
     ph.qcRetry=retry;ph.qcReceiptState=receiptState;ph.qcStored=known;validateReceiptState(ph);seal(ph);
     if(receiptState?.blockedCheckpoint!==undefined){ph.qcReceiptPoison={producer:receiptState.producer,checkpoint:receiptState.blockedCheckpoint,persisted:true};throw Error('receipt-source-blocked');}
     await preflightRoomRewardSource(ph);

@@ -12,6 +12,7 @@ function setup() {
   QC.vao(ph, sock, 319);
   return { ph, sock, q: ph.qc.get(319) };
 }
+const originalRandom=Math.random;Math.random=()=>.999999;
 let failed = 0;
 async function check(name, run) { try { await run(); console.log('PASS', name); } catch(e) { failed++; console.error('FAIL', name, e.message); } }
 await check('trusted spawn profiles match the checked-in map source', () => {
@@ -93,3 +94,5 @@ await check('all spawn bounds match the client map overlay and both source hashe
   }
 });
 process.exitCode=failed?1:0;
+
+Math.random=originalRandom;

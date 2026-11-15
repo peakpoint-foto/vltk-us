@@ -1,0 +1,617 @@
+{
+  "worktree": "E:/ALL JX/NEWEST/.codex-worktrees/server1-map-npc-drop",
+  "branch": "phase/server1-map-npc-drop",
+  "base": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
+  "codeCheckpoint": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
+  "integrationOwner": "01a1da56-27f9-7333-877f-d9dd7fc4dbe3",
+  "state": "Verified local inactive checkpoint; not integrated candidate or deployed edge",
+  "requiredFlag": "PRIVATE_FARM_V2 must remain absent/off",
+  "priorPrerequisites": [
+    {
+      "sha": "19c0be28630423d5c4e79ff99cc63f54314d1249",
+      "subject": "feat: align native level-series spawn pairs across 38 training maps (GREEN)"
+    },
+    {
+      "sha": "d4c86f1dbfa2fe9a0d1f4518e97ce20118735536",
+      "subject": "fix: prevent NaN wildlife and restore Ba Lang combat death flow (GREEN)"
+    },
+    {
+      "sha": "73e7e820a4264af9c01fa333051567fde142112e",
+      "subject": "fix: preserve native scripted boss levels and series"
+    },
+    {
+      "sha": "d9fcd3318a627b27fc20858891fb3a5a34ad6b4e",
+      "subject": "fix: restore Da Tau receiving and hide NPCs without implemented functions"
+    },
+    {
+      "sha": "9d5933ae485c83ce2565612869cdce974b081f71",
+      "subject": "fix: persist native city crate revival points and honor exact saved destinations"
+    },
+    {
+      "sha": "c28ae99aa72e03a162f0fb8c8aad47940b33a29a",
+      "subject": "feat: deliver durable source loot for authoritative shared victims"
+    },
+    {
+      "sha": "ded648f12f746574027df9d38ec259138d2d47e6",
+      "subject": "fix: align complete training guidance with native levels and actual rewards"
+    },
+    {
+      "sha": "f60db042dbb107ee3125d8e56089c7a8d9e11c81",
+      "subject": "feat: spawn native shared elites with durable anti-reroll tickets"
+    }
+  ],
+  "keyGreenCheckpoints": [
+    {
+      "sha": "9ea4805a6ac4c85472a7dc138a016b2d358c63b0",
+      "subject": "feat: build inactive authoritative private spawn and durable stream foundation"
+    },
+    {
+      "sha": "ac6731182f5f3f607ecb5fb1505b6e57301494c2",
+      "subject": "feat: stage authenticated private farm gateway with strict room ownership"
+    },
+    {
+      "sha": "d7955a44c98b7ab6711e8f459062a35ba379d468",
+      "subject": "feat: unify private character authority and isolate fresh serialized zone pools"
+    },
+    {
+      "sha": "26b2f1faf347e92ff7452b52e2bead7ec6c467bf",
+      "subject": "feat: persist private damage budgets and atomic source death grants"
+    },
+    {
+      "sha": "6376626c95c91127b28a180836fb14061d2b8302",
+      "subject": "feat: verify private death publication and atomically claim source loot"
+    },
+    {
+      "sha": "a66294077e5387752f59e484b564560aac9c06d8",
+      "subject": "feat: schedule private death delivery with durable cold-start alarm retries"
+    },
+    {
+      "sha": "5c82f643fcac34a9596e831b69d1cbdb51f38478",
+      "subject": "feat: share character combat budgets across private and all QC farm maps"
+    },
+    {
+      "sha": "e3620504c72e00ae9001a80d8dd2f3b11d149a89",
+      "subject": "feat: isolate managed farm rewards and bind legacy encounters to server roles and levels"
+    },
+    {
+      "sha": "494c022ec6cb323f5c4815b69b591922baeab796",
+      "subject": "feat: earn private boss identities with source-bound roles and durable rewards"
+    },
+    {
+      "sha": "f5d19253cb03c878243de935027d49ba354f7f04",
+      "subject": "feat: admit private combat from queued D1 authority before durable commit"
+    },
+    {
+      "sha": "0c9ff0fe7fb4666bcceffe482adaf039740b1523",
+      "subject": "feat: derive private cast metadata from patched web skill sources"
+    },
+    {
+      "sha": "2bd2a561fd4162a0be39031f1f9d4e1ce1d28e26",
+      "subject": "feat: persist private cast prepayment and source cooldown with character CAS"
+    },
+    {
+      "sha": "7685ca3e655dff589f69815d9bba5ed56be5dc34",
+      "subject": "feat: bind private gateway damage to durable prepaid cast identities"
+    },
+    {
+      "sha": "8c0dc6132881c80578607025f34e1149bcd57cc1",
+      "subject": "feat: enforce frozen source projectile windows and private cast quotas"
+    },
+    {
+      "sha": "ac4994c8d1be9f975190c14cb1a92e9801318d9a",
+      "subject": "feat: reconcile prepaid mana with native basal resources and guarded UI"
+    },
+    {
+      "sha": "0a8ecd5abaf841ea25cb5c68580209076064df6b",
+      "subject": "feat: hydrate managed mana at map entry without refunding travel predictions"
+    },
+    {
+      "sha": "29fdf866c20d361bb0ecc9fefbfdb2629a4e7cfe",
+      "subject": "feat: settle managed mana potions in durable half-second ticks"
+    },
+    {
+      "sha": "89d5c4dd291f0d7b8218253b6f443d59ec492221",
+      "subject": "feat: render authoritative private actors with source identity and health"
+    },
+    {
+      "sha": "c0b4ff91cf8ba54db742463c0cbca0d34de1c715",
+      "subject": "feat: serialize private commands and recover exact pending acknowledgments"
+    },
+    {
+      "sha": "f4583b5faa5720eb0591cbee3d9b1e9738d321bd",
+      "subject": "feat: route ordinary private combat impacts through authoritative commands"
+    },
+    {
+      "sha": "560c69dd3ceb0a2e7d925a6baa0fae67f55c7650",
+      "subject": "feat: reconcile private reward levels and preserve managed death resources"
+    },
+    {
+      "sha": "0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe",
+      "subject": "fix: preserve accepted private position across stale character autosaves"
+    },
+    {
+      "sha": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
+      "subject": "feat: order private position pulses with durable writer sessions and client ACK guards"
+    }
+  ],
+  "orderedCommits": [
+    {
+      "sha": "5834da9b8c1c10a42642a594d04c790814369bb0",
+      "subject": "docs: hand off verified native shared elite staging release"
+    },
+    {
+      "sha": "a20ecf54d25acf528e54c9d2d0eaa30096aba392",
+      "subject": "test(red): capture missing server-owned private spawn source factory"
+    },
+    {
+      "sha": "61638dbefdc6762069379f21dd0f80fa3aa34394",
+      "subject": "test(red): capture missing durable private spawn stream and replay store"
+    },
+    {
+      "sha": "9ea4805a6ac4c85472a7dc138a016b2d358c63b0",
+      "subject": "feat: build inactive authoritative private spawn and durable stream foundation"
+    },
+    {
+      "sha": "bea7d72de0f6b87ff9e5783a8c3a15e0b1586af9",
+      "subject": "test(red): capture missing authenticated private farm transport"
+    },
+    {
+      "sha": "ac6731182f5f3f607ecb5fb1505b6e57301494c2",
+      "subject": "feat: stage authenticated private farm gateway with strict room ownership"
+    },
+    {
+      "sha": "efe2e5a3da9d2666c6f5a5a519364a31f982b704",
+      "subject": "test(red): require one private character room and isolated fresh zone stores"
+    },
+    {
+      "sha": "d7955a44c98b7ab6711e8f459062a35ba379d468",
+      "subject": "feat: unify private character authority and isolate fresh serialized zone pools"
+    },
+    {
+      "sha": "b4cd950e74a09771cb6a07690513c41d9a3b0860",
+      "subject": "test(red): capture missing private damage death receipts and durable budget"
+    },
+    {
+      "sha": "26b2f1faf347e92ff7452b52e2bead7ec6c467bf",
+      "subject": "feat: persist private damage budgets and atomic source death grants"
+    },
+    {
+      "sha": "927ddb845d7c7c96a85cc5f9c0f9a0bf49bd597f",
+      "subject": "test(red): require verified private death publication and atomic loot claims"
+    },
+    {
+      "sha": "6376626c95c91127b28a180836fb14061d2b8302",
+      "subject": "feat: verify private death publication and atomically claim source loot"
+    },
+    {
+      "sha": "c85622d387f03dc81addc0c18f6cbabba5f8d593",
+      "subject": "test(red): require durable private death alarm scheduling and cold retries"
+    },
+    {
+      "sha": "a66294077e5387752f59e484b564560aac9c06d8",
+      "subject": "feat: schedule private death delivery with durable cold-start alarm retries"
+    },
+    {
+      "sha": "0be2b7c28bb6a1071817632e1d96a5f6e1f9c0d2",
+      "subject": "test(red): require one damage budget across private and all shared farm maps"
+    },
+    {
+      "sha": "5c82f643fcac34a9596e831b69d1cbdb51f38478",
+      "subject": "feat: share character combat budgets across private and all QC farm maps"
+    },
+    {
+      "sha": "4079e3f1f383f561fcdb90f3b7e17afffba80014",
+      "subject": "test(red): capture missing sticky private enrollment and legacy reward isolation"
+    },
+    {
+      "sha": "4979698c4ec813d4ef0bf434fb37d19addb2f66d",
+      "subject": "test(red): reject forged non-roster legacy victims in managed farm maps"
+    },
+    {
+      "sha": "f67153885a2704c89310b26502e4c57f79b77ac4",
+      "subject": "test(red): bind legacy encounter roles and task levels to server sources"
+    },
+    {
+      "sha": "c65379fed6488195fcdb5922039e682aca41be3b",
+      "subject": "test(red): cover source level binding for all separate farm bosses"
+    },
+    {
+      "sha": "e3620504c72e00ae9001a80d8dd2f3b11d149a89",
+      "subject": "feat: isolate managed farm rewards and bind legacy encounters to server roles and levels"
+    },
+    {
+      "sha": "741077abcb6b75c5cd675d54328b76c9f05b8d1b",
+      "subject": "test(red): require source-bound private boss identities and earned spawn lifecycle"
+    },
+    {
+      "sha": "0654cfaec1b8a0ebd9371906d6f7abd4e9c63adf",
+      "subject": "test(red): require atomic boss enrollment and sticky legacy boss isolation"
+    },
+    {
+      "sha": "494c022ec6cb323f5c4815b69b591922baeab796",
+      "subject": "feat: earn private boss identities with source-bound roles and durable rewards"
+    },
+    {
+      "sha": "95e9439652d1845f44dad95dc2a45ba1626bcff9",
+      "subject": "test(red): require queued private gateway authority and precommit confirmation"
+    },
+    {
+      "sha": "c4def56531db404549dc126027d8bfc92c92be25",
+      "subject": "test(red): reject private admission after canonical map transitions"
+    },
+    {
+      "sha": "f5d19253cb03c878243de935027d49ba354f7f04",
+      "subject": "feat: admit private combat from queued D1 authority before durable commit"
+    },
+    {
+      "sha": "60c41c290809ffd20eacd5a3a7eaf984ad64c41a",
+      "subject": "test(red): require source-derived private cast cost cooldown and range policy"
+    },
+    {
+      "sha": "0c9ff0fe7fb4666bcceffe482adaf039740b1523",
+      "subject": "feat: derive private cast metadata from patched web skill sources"
+    },
+    {
+      "sha": "68b70d0ed477e6b108c6c72cc9e10b65de94391d",
+      "subject": "test(red): require durable once-only private cast payment and cooldown"
+    },
+    {
+      "sha": "2bd2a561fd4162a0be39031f1f9d4e1ce1d28e26",
+      "subject": "feat: persist private cast prepayment and source cooldown with character CAS"
+    },
+    {
+      "sha": "a0d8ddd9465a302807c3c5c5df27258169c23524",
+      "subject": "test(red): require paid cast IDs at the private combat gateway"
+    },
+    {
+      "sha": "e792bbaa4b7ea160ad52d7526cbe416aea34eca5",
+      "subject": "test(red): deny unearned boss before private cast prepayment"
+    },
+    {
+      "sha": "7685ca3e655dff589f69815d9bba5ed56be5dc34",
+      "subject": "feat: bind private gateway damage to durable prepaid cast identities"
+    },
+    {
+      "sha": "000cf5acdba4b8684c4ae3efd9a0c10dc3dc6702",
+      "subject": "test(red): require source-derived finite private cast event envelopes"
+    },
+    {
+      "sha": "134f468ebffa656833002c463585af0efe960b08",
+      "subject": "test(red): reject reuse beyond native single-projectile cast allowance"
+    },
+    {
+      "sha": "05b8f27ae8a0cb262459f82068b3b06546e8d34c",
+      "subject": "test(red): preserve per-victim limits for piercing projectiles"
+    },
+    {
+      "sha": "9282d64a4ea9cb753a56612b616006813be24a79",
+      "subject": "test(red): recover prepaid source limits after rejected DO persistence"
+    },
+    {
+      "sha": "8c0dc6132881c80578607025f34e1149bcd57cc1",
+      "subject": "feat: enforce frozen source projectile windows and private cast quotas"
+    },
+    {
+      "sha": "4042f89722c211407b0bd1d7e1df6f6ad24f5c5d",
+      "subject": "test(red): prevent pulse MP echoes from refunding paid casts"
+    },
+    {
+      "sha": "bd7c57d116ec07a50f82821668fb169137157188",
+      "subject": "test(red): preserve fractional managed mana through potion replay"
+    },
+    {
+      "sha": "3d3a8d7d4611bb1fd167d8986a530a9194907765",
+      "subject": "test(red): reject malformed present mana authority without reseeding"
+    },
+    {
+      "sha": "8ac8afd757ca21080d9a2db39cbacca264000a4d",
+      "subject": "test(red): read managed health from actual nested Net pulse payload"
+    },
+    {
+      "sha": "ac4994c8d1be9f975190c14cb1a92e9801318d9a",
+      "subject": "feat: reconcile prepaid mana with native basal resources and guarded UI"
+    },
+    {
+      "sha": "525f5f7ad51d21fbb888a160393c29d8aec60d8b",
+      "subject": "test(red): hydrate managed mana before map entry and preserve travel predictions"
+    },
+    {
+      "sha": "0a8ecd5abaf841ea25cb5c68580209076064df6b",
+      "subject": "feat: hydrate managed mana at map entry without refunding travel predictions"
+    },
+    {
+      "sha": "296515d0ec8cb581675590f7ca2ce60329c4cddf",
+      "subject": "test(red): mana potion credits full duration instead of half-second ticks"
+    },
+    {
+      "sha": "44175b79e592df7585d3f50209c122b20d933dc6",
+      "subject": "test(red): reconcile predicted mana potion tail with server ticks"
+    },
+    {
+      "sha": "888883594aa586dd49c8b36982a86d4324a9e192",
+      "subject": "test(red): same revision across maps cannot restart potion prediction"
+    },
+    {
+      "sha": "4c8d2a84a1c129e07d60c6a4d4bbeb89cc043c3a",
+      "subject": "test(red): potion quantity debits each bottle but loses initial ticks"
+    },
+    {
+      "sha": "7ce630501834e8a3f3fd2cf912f159bf6f8a6b08",
+      "subject": "test(red): orphan mana potion bypasses managed resource validation"
+    },
+    {
+      "sha": "29fdf866c20d361bb0ecc9fefbfdb2629a4e7cfe",
+      "subject": "feat: settle managed mana potions in durable half-second ticks"
+    },
+    {
+      "sha": "07ce6f638c45eaa0f0192460272926411c1ece4d",
+      "subject": "test(red): project authoritative private actors into the compact game map"
+    },
+    {
+      "sha": "ceb61332e9317e816972fc3b6dd2cd561d28e4fa",
+      "subject": "test(red): reject private actor identity mutation and boss role mismatch"
+    },
+    {
+      "sha": "ff4956e587eb023a8437ffb70cc10493c404f28c",
+      "subject": "test(red): private UUID relocation and local distance culling lose actor identity"
+    },
+    {
+      "sha": "89d5c4dd291f0d7b8218253b6f443d59ec492221",
+      "subject": "feat: render authoritative private actors with source identity and health"
+    },
+    {
+      "sha": "2619eec63c3a83e7550afb518481f1c1072a7ec9",
+      "subject": "test(red): private client serializes immutable commands and recovers exact pending packet"
+    },
+    {
+      "sha": "3ae86d3fdadaeeb0a5cb6915de429123be6b1935",
+      "subject": "test(red): validate missing private transport after fixing test fixture syntax"
+    },
+    {
+      "sha": "a10cfe9bff3868f9a31b0b3646786e3ba9dbb171",
+      "subject": "test(red): stop private transport when World switches to shared mode"
+    },
+    {
+      "sha": "03a0dbde7dafe6670c0d629ca8053c2d85d8d2bb",
+      "subject": "test(red): bound private command payload before sending"
+    },
+    {
+      "sha": "c0b4ff91cf8ba54db742463c0cbca0d34de1c715",
+      "subject": "feat: serialize private commands and recover exact pending acknowledgments"
+    },
+    {
+      "sha": "094bd846bc4452a07020ed1bc1b58fe1b99ba7ba",
+      "subject": "test(red): ordinary private impacts must route UUID intent without local combat effects"
+    },
+    {
+      "sha": "419a8dc774303a096bc79a7cb675c5f9950df561",
+      "subject": "test(red): basic bridge cannot recover after pre-send queue capacity rejection"
+    },
+    {
+      "sha": "ee04b7ff4db68a30b1440e466b510d15ccceb35f",
+      "subject": "test(red): unsupported private skill impacts grant local steal and training"
+    },
+    {
+      "sha": "f4583b5faa5720eb0591cbee3d9b1e9738d321bd",
+      "subject": "feat: route ordinary private combat impacts through authoritative commands"
+    },
+    {
+      "sha": "3a7c67d33d3a16fc9fdf8223ccc29f62f5071973",
+      "subject": "test(red): reconcile reward level changes after both authoritative snapshots"
+    },
+    {
+      "sha": "6d0342f73d9f38519e8e652ed2fd5851497ab3bf",
+      "subject": "test(red): asynchronous reward level-up revives dead hero and refills managed mana"
+    },
+    {
+      "sha": "560c69dd3ceb0a2e7d925a6baa0fae67f55c7650",
+      "subject": "feat: reconcile private reward levels and preserve managed death resources"
+    },
+    {
+      "sha": "afbcc83ef8e52c0f0825301cd40d70c5b860cb16",
+      "subject": "docs: hand off complete group3 dependencies and inactive rollout gates"
+    },
+    {
+      "sha": "1af4a4d07960ff51abc02e235b56a3ae3b841f60",
+      "subject": "test(red): delayed character save reverts accepted private map position"
+    },
+    {
+      "sha": "b22c5a8f2218e62fb598c763bd6819880ff83df6",
+      "subject": "test(red): ordinary admin save bypasses managed position and ledger ownership"
+    },
+    {
+      "sha": "4ef901ad197d78873244b744db0bf37110f52a3b",
+      "subject": "test(red): managed autosave selection breaks legacy malformed admin repair"
+    },
+    {
+      "sha": "0d924e333abeb6a8dbe09f4b1c6f27b5e41fe2fe",
+      "subject": "fix: preserve accepted private position across stale character autosaves"
+    },
+    {
+      "sha": "14a1f74ba60502a46bad84b1434e77220dcb582a",
+      "subject": "docs: supplement group3 handoff with verified stale-save travel fix"
+    },
+    {
+      "sha": "aa303152cebf1e7fe3629cd916b7867f9f104f99",
+      "subject": "test(red): bind private position writers and reject late pulses before mutation"
+    },
+    {
+      "sha": "4409bab588cafbb4fdbbc0c978e797cf9271574d",
+      "subject": "test(red): stamp outgoing pulses and reject stale position replies before UI"
+    },
+    {
+      "sha": "a0f1e0a29b9e4ae254dc21b78fcd96e7f514107a",
+      "subject": "test(red): discard legacy pulse response after binding position cursor"
+    },
+    {
+      "sha": "638bd6e977ef2b36a6006a41fb0f3c0f4bebc2b9",
+      "subject": "test(red): leave ACK must advance cursor before older pulse response"
+    },
+    {
+      "sha": "42fd83853a6c471d95bba3b915f3deda5f228ef1",
+      "subject": "feat: order private position pulses with durable writer sessions and client ACK guards"
+    }
+  ],
+  "changedFiles": [
+    "backend/src/api/do.js",
+    "backend/src/api/nhip.js",
+    "backend/src/api/nv.js",
+    "backend/src/api/private-position.js",
+    "backend/src/api/privatefarm.js",
+    "backend/src/drink.js",
+    "backend/src/index.js",
+    "backend/src/phong/index.js",
+    "backend/src/phong/private-budget.js",
+    "backend/src/phong/private-farm.js",
+    "backend/src/phong/quai-chung.js",
+    "backend/src/private-boss-source.json",
+    "backend/src/private-cast-bounds.js",
+    "backend/src/private-cast-payment.js",
+    "backend/src/private-combat-limits.js",
+    "backend/src/private-farm-access.js",
+    "backend/src/private-farm-casts.js",
+    "backend/src/private-farm-claim.js",
+    "backend/src/private-farm-combat.js",
+    "backend/src/private-farm-legacy.js",
+    "backend/src/private-farm-receipts.js",
+    "backend/src/private-farm-retry.js",
+    "backend/src/private-farm-source.json",
+    "backend/src/private-farm-store.js",
+    "backend/src/private-mana-potion.js",
+    "backend/src/private-mana.js",
+    "backend/src/private-position.js",
+    "backend/src/private-resource-profile.js",
+    "backend/src/private-skill-policy.js",
+    "backend/src/private-skill-policy.json",
+    "backend/src/private-spawn.js",
+    "backend/src/qc-combat-authority.js",
+    "backend/src/qc-loot-claim.js",
+    "backend/src/room-rewards.js",
+    "backend/test/farm-combat-budget.mjs",
+    "backend/test/private-cast-envelope.mjs",
+    "backend/test/private-cast-payment.mjs",
+    "backend/test/private-farm-admission.mjs",
+    "backend/test/private-farm-alarm.mjs",
+    "backend/test/private-farm-api.mjs",
+    "backend/test/private-farm-basic.mjs",
+    "backend/test/private-farm-boss.mjs",
+    "backend/test/private-farm-casts.mjs",
+    "backend/test/private-farm-client.mjs",
+    "backend/test/private-farm-death.mjs",
+    "backend/test/private-farm-legacy.mjs",
+    "backend/test/private-farm-receipts.mjs",
+    "backend/test/private-farm-store.mjs",
+    "backend/test/private-farm-view.mjs",
+    "backend/test/private-mana-api.mjs",
+    "backend/test/private-mana-entry.mjs",
+    "backend/test/private-mana-potion.mjs",
+    "backend/test/private-mana-profile.mjs",
+    "backend/test/private-mana-ui.mjs",
+    "backend/test/private-position-client.mjs",
+    "backend/test/private-position-order.mjs",
+    "backend/test/private-position-save.mjs",
+    "backend/test/private-skill-policy.mjs",
+    "backend/test/private-spawn-source.mjs",
+    "backend/test/qc-permission.mjs",
+    "backend/test/server-progress-ui.mjs",
+    "docs/CHUAN-HOA/farm-combat-budget-tests.json",
+    "docs/CHUAN-HOA/group3-dependencies.json",
+    "docs/CHUAN-HOA/private-cast-envelope-tests.json",
+    "docs/CHUAN-HOA/private-cast-payment-tests.json",
+    "docs/CHUAN-HOA/private-farm-admission-tests.json",
+    "docs/CHUAN-HOA/private-farm-alarm-tests.json",
+    "docs/CHUAN-HOA/private-farm-basic-browser.json",
+    "docs/CHUAN-HOA/private-farm-basic-death.png",
+    "docs/CHUAN-HOA/private-farm-basic-spawn.png",
+    "docs/CHUAN-HOA/private-farm-basic-tests.json",
+    "docs/CHUAN-HOA/private-farm-boss-tests.json",
+    "docs/CHUAN-HOA/private-farm-casts-tests.json",
+    "docs/CHUAN-HOA/private-farm-character-room-tests.json",
+    "docs/CHUAN-HOA/private-farm-client-browser.json",
+    "docs/CHUAN-HOA/private-farm-client-hit.png",
+    "docs/CHUAN-HOA/private-farm-client-spawn.png",
+    "docs/CHUAN-HOA/private-farm-client-tests.json",
+    "docs/CHUAN-HOA/private-farm-death-tests.json",
+    "docs/CHUAN-HOA/private-farm-foundation-tests.json",
+    "docs/CHUAN-HOA/private-farm-legacy-tests.json",
+    "docs/CHUAN-HOA/private-farm-receipts-tests.json",
+    "docs/CHUAN-HOA/private-farm-reward-browser.json",
+    "docs/CHUAN-HOA/private-farm-reward-ground.png",
+    "docs/CHUAN-HOA/private-farm-reward-picked.png",
+    "docs/CHUAN-HOA/private-farm-reward-spawn.png",
+    "docs/CHUAN-HOA/private-farm-reward-tests.json",
+    "docs/CHUAN-HOA/private-farm-transport-tests.json",
+    "docs/CHUAN-HOA/private-farm-view-browser.json",
+    "docs/CHUAN-HOA/private-farm-view-hit.png",
+    "docs/CHUAN-HOA/private-farm-view-spawn.png",
+    "docs/CHUAN-HOA/private-farm-view-tests.json",
+    "docs/CHUAN-HOA/private-mana-browser.json",
+    "docs/CHUAN-HOA/private-mana-browser.png",
+    "docs/CHUAN-HOA/private-mana-entry-browser.json",
+    "docs/CHUAN-HOA/private-mana-entry-initial.png",
+    "docs/CHUAN-HOA/private-mana-entry-reconciled.png",
+    "docs/CHUAN-HOA/private-mana-entry-revive.png",
+    "docs/CHUAN-HOA/private-mana-entry-tests.json",
+    "docs/CHUAN-HOA/private-mana-entry-zero.png",
+    "docs/CHUAN-HOA/private-mana-paid.png",
+    "docs/CHUAN-HOA/private-mana-potion-active.png",
+    "docs/CHUAN-HOA/private-mana-potion-browser.json",
+    "docs/CHUAN-HOA/private-mana-potion-finished.png",
+    "docs/CHUAN-HOA/private-mana-potion-tests.json",
+    "docs/CHUAN-HOA/private-mana-tests.json",
+    "docs/CHUAN-HOA/private-position-order-browser.json",
+    "docs/CHUAN-HOA/private-position-order-ground.png",
+    "docs/CHUAN-HOA/private-position-order-picked.png",
+    "docs/CHUAN-HOA/private-position-order-spawn.png",
+    "docs/CHUAN-HOA/private-position-order-tests.json",
+    "docs/CHUAN-HOA/private-position-save-browser.json",
+    "docs/CHUAN-HOA/private-position-save-ground.png",
+    "docs/CHUAN-HOA/private-position-save-picked.png",
+    "docs/CHUAN-HOA/private-position-save-spawn.png",
+    "docs/CHUAN-HOA/private-position-save-tests.json",
+    "docs/CHUAN-HOA/private-skill-policy-tests.json",
+    "docs/CHUAN-HOA/qc-elite-staging-check.json",
+    "docs/HANDOFF-GROUP3-INTEGRATION.md",
+    "docs/HANDOFF-PRIVATE-FARM-WIP.md",
+    "docs/HANDOFF-PRIVATE-MANA-WIP.md",
+    "docs/HANDOFF-QC-NATIVE-ELITES.md",
+    "docs/HANDOFF-SERVER1-MAP.md",
+    "docs/MAP-SERVER1-IMPLEMENTATION.md",
+    "docs/superpowers/plans/2026-11-14-private-farm-authority.md",
+    "docs/superpowers/plans/2026-11-14-private-position-order.md",
+    "docs/superpowers/plans/2026-11-14-qc-native-elites.md",
+    "src/game/itemdb.js",
+    "src/game/main.js",
+    "src/game/net.js",
+    "src/game/private-farm-basic.js",
+    "src/game/private-farm-client.js",
+    "src/game/private-farm-view.js",
+    "src/game/private-position.js",
+    "src/game/resource-sync.js",
+    "src/game/server-progress.js",
+    "src/game/vocong.js",
+    "src/game/world.js",
+    "tools/chay-tat-ca-test.mjs",
+    "tools/chuan-hoa/private-boss-source.mjs",
+    "tools/chuan-hoa/private-cast-envelope.mjs",
+    "tools/chuan-hoa/private-farm-source.mjs",
+    "tools/chuan-hoa/private-skill-policy.mjs",
+    "tools/kiem/private-farm-basic.mjs",
+    "tools/kiem/private-farm-client.mjs",
+    "tools/kiem/private-farm-reward.mjs",
+    "tools/kiem/private-farm-view.mjs",
+    "tools/kiem/private-mana-entry.mjs",
+    "tools/kiem/private-mana-potion.mjs",
+    "tools/kiem/private-mana.mjs",
+    "tools/kiem/private-position-order.mjs",
+    "tools/kiem/private-position-save.mjs"
+  ],
+  "evidence": {
+    "tests": "private-position-order-tests.json",
+    "browser": "private-position-order-browser.json",
+    "images": [
+      "private-position-order-ground.png",
+      "private-position-order-picked.png"
+    ]
+  }
+}

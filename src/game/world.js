@@ -27,6 +27,8 @@
 // vòng sáng (ô tay phải) cộng vào chỉ số (refreshStats); quái mang choáng / chậm / độc / bùa hại (mobTick, mobSpeedK, mobAtkK).
 
 import { ldist } from "./map.js";
+import { pickRecordLevel } from "./spawn-levels.js";
+import { pickNativeSpawn } from "./native-spawn.js";
 import { doHoaThap } from "./dohoa.js";   // M5: chế độ đồ họa thấp
 import { dirOf } from "../dir.js";
 const SV_TEN = { "野猪": "heo rừng", "刺猬": "nhím" }; // tên quái máy chủ (Trung) -> tên quái web (chọn hình)
@@ -338,7 +340,7 @@ export class World {
   // opt (công cụ thử): id quái, lvl cấp, series hệ, near [x, y] = sinh quanh điểm đó (120–260 logic), aggro = lao vào đánh ngay.
   // Boss Sát thủ (main.js datBossSat): at [x, y] = đứng đúng chỗ đó, sat = số hiệu boss (báo giết loại 3), ten = tên hiện trên đầu.
   // quanh [x, y]: bản đồ dựng nguyên — chọn điểm đặt quái quanh chỗ đó thay vì quanh mình (quái chung: quanh 1 người trong bãi — quaichung.js thu).
-  // Hệ mỗi con ngẫu nhiên, chia đều 5 hệ ở mọi bãi (anh 01/11 — mapSeries).
+  // Published region placements keep paired level/series, then apply map overrides.
   spawnMob(boss, minDist = 320, opt = {}) {
     const Z = this.zone, id = opt.id ?? (boss ? Z.boss : Z.m && Z.m.length ? pick(Z.m) : null), def = this.P.mons[id];
     if (!def) return null;
@@ -354,8 +356,12 @@ export class World {
     // cấp ngẫu nhiên trong bãi; capQuai (máy chủ tính — cau-hinh.json doKho): bỏ cấp bảng client nhảy xuống (Sa Mạc 2: cấp 100 còn theo công
     // thức bãi 90–100, máu gấp 3)
     const capMap = this.P.maplist?.maps?.[Z.id]?.autoLevel;
-    const lvl = opt.lvl ?? Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi])));
-    const series = opt.series ?? this.mapSeries();
+    const nativeLevels = this.P.maplist?.maps?.[Z.id]?.spawnLevels?.[id];
+    const native = !opt.sat && !opt.btg ? pickNativeSpawn(this.P.maplist?.maps?.[Z.id]?.nativeSpawns,id,rand) : null;
+    const lvl = opt.lvl ?? native?.level ?? (!capMap && nativeLevels ? pickRecordLevel(nativeLevels,rand) : Math.round(rnd(...(capMap || B.capQuai || [Z.lo, Z.hi]))));
+    if (!Number.isInteger(lvl) || lvl < 1) return null;
+    const templateSeries = this.P.mobstats.mobs[id]?.series;
+    const series = opt.series ?? native?.series ?? (Number.isInteger(templateSeries) && templateSeries >= 0 && templateSeries <= 4 ? templateSeries : this.mapSeries());
     // tinh anh (opt.ta): quái thường của bãi × hệ số kiểu quái hoàng kim của bản đồ (client npcgoldtemplate.txt — vd "Thông dụng (thấp)": máu
     // × 20, sát thương × 2, chính xác × 1,5, phòng thủ × 2; kinh nghiệm × 10 máy chủ tính)
     const TA = opt.ta && !boss && cb && cb.ta ? cb.ta[Z.id] : null;
@@ -399,7 +405,7 @@ export class World {
   // quái thường ở quá xa (người chơi đã đi chỗ khác trên bản đồ rộng) và chưa đánh nhau: bỏ để sinh lại quanh người chơi
   boQuaiXa() {
     const p = this.player, xa = DIEM_R + 600;
-    this.mobs = this.mobs.filter((m) => !m.alive || m.boss || m.ta || m.sat || m.va || m.nhim || m.mcv || m.aggro || m === p.target || ldist(m.x, m.y, p.x, p.y) <= xa);
+    this.mobs = this.mobs.filter((m) => !m.alive || m.privateActor || m.boss || m.ta || m.sat || m.va || m.nhim || m.mcv || m.aggro || m === p.target || ldist(m.x, m.y, p.x, p.y) <= xa);
   }
 
   // hệ quái: chia đều 5 hệ ở mọi bãi (anh 01/11 "ngũ hành quái random đồng đều trên toàn bộ map, tránh map ra đa số toàn quái khắc hệ" —
@@ -740,7 +746,7 @@ export class World {
     if (this.diem && !this.suKien && (this._xaT = (this._xaT || 0) + dt) > 2) { this._xaT = 0; this.boQuaiXa(); }
     if (this.respawnT == null) this.respawnT = 0;
     const alive = this.mobs.filter((m) => m.alive && !m.boss).length;
-    if (alive < this.cap && !this.svMode && !this.dev.noSpawn && !this.suKien && this.zone.m && this.zone.m.length) { this.respawnT -= dt; if (this.respawnT <= 0) { this.spawnMob(false); this.respawnT = rnd(...RESPAWN) / Math.max(1, this.cap - alive); } }
+    if (alive < this.cap && !this.privateFarmView && !this.svMode && !this.dev.noSpawn && !this.suKien && this.zone.m && this.zone.m.length) { this.respawnT -= dt; if (this.respawnT <= 0) { this.spawnMob(false); this.respawnT = rnd(...RESPAWN) / Math.max(1, this.cap - alive); } }
     for (const n of this.npcs) n.t += dt;
     for (const e of this.others.values()) this.updateOther(e, dt);
     for (const e of this.ptKhac.values()) this.updateOther(e, dt);
@@ -767,6 +773,16 @@ export class World {
   // uống thuốc x (ItemDB.item của thuốc): lần hồi đầu ngay khi uống. Trả false nếu đang trọng thương.
   drink(x) {
     const p = this.player; if (p.hp <= 0) return false;
+    // Native109 reduces the current poison amount once; distribute over the existing web layers.
+    if (x.giaiDoc && Number(x.giaiDoc[0]) > 0) {
+      let left = Number(x.giaiDoc[0]);
+      const old = p.poison;
+      const list = (old?.list || []).filter(l => l.until > this.time && l.v > 0).map(l => {
+        const cut = Math.min(left, l.v); left -= cut;
+        return { ...l, v: l.v - cut };
+      }).filter(l => l.v > 0);
+      p.poison = list.length ? { ...old, list, until: Math.max(...list.map(l => l.until)) } : null;
+    }
     if (x.hp) p.potHp = { v: x.hp[0], n: x.hp[1], t: 0.5 };
     if (x.mp) p.potMp = { v: x.mp[0], n: x.mp[1], t: 0.5 };
     if (x.st) p.potSt = { v: x.st[0], n: x.st[1], t: 0.5 };   // thể lực (PC stamina_v — Tam Hoa Tán, potion:16)
@@ -936,6 +952,7 @@ export class World {
 
   // đòn thường trúng: sát thương + hiệu ứng trúng của đạn (63 tay không / kiếm / đao…, 64 thương / côn, 65 ám khí) + tiếng nếu client có
   land(p, m, id) {
+    if(m.privateActor){if(p===this.player&&p.hp>0&&m.alive)this.onPrivateAttack?.(m);return;}
     const d = R.heroDamage(p, m);
     this.hit(p, m, d);
     if (!d.miss && d.cold > 0) this.slowMob(m, this.quaiVC ? this.khungCham(null) : null); // băng sát của đòn thường (đồ, Như Lai Thiên Diệp…) cũng làm chậm
@@ -1345,6 +1362,7 @@ export class World {
     if (src === this.player && dst.kind === "mob" && dmg.v > 0 && this.hitLog && this.hitLog.length < 300) this.hitLog.push([dst.id, dmg.ref | 0, dmg.crit ? 1 : 0]);
     if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
     if (dmg.none) return;
+    if (!Number.isFinite(dmg.v)) return;
     if (dst.unreachN && src === this.player) dst.unreachN = 0; // đánh trúng được: thôi tính bỏ qua dài (boMuc)
     if (dst.kind === "hero" && this.P.vc && dmg.v > 0) dmg = { ...dmg, v: this.shieldTake(dmg.v) }; // Lưỡng Nghi Chân Khí: nội lực đỡ đòn
     // "Nội lực hộ thân +N điểm" (dòng dynamicmagicshield_v — Côn Lôn Huyền Thiên Vô Cực; anh 09/11 "côn lôn còn 1 chiêu này nữa, em xem có bỏ sót hay k"): engine KNpc — mỗi đòn
@@ -1430,8 +1448,10 @@ export class World {
     if (up) this.levelUp(up);
   }
   // vừa lên up cấp (máy chủ báo, hoặc công cụ thử): điểm tiềm năng / kỹ năng tính lại theo cấp, đầy sinh lực / nội lực, chữ "Lên cấp"
-  levelUp(up) {
-    R.fixPoints(this.hero); this.refreshStats(true);
+  levelUp(up, {full=true,preserveMana=false}={}) {
+    const mp=this.player.mp;
+    R.fixPoints(this.hero); this.refreshStats(full);
+    if(preserveMana)this.player.mp=Math.min(this.player.mpMax,mp);
     this.text(this.player, "Lên cấp " + this.hero.lvl + "!", "#ffd54a", true);
     if (this.onLevel) this.onLevel(this.hero.lvl, up);
   }
@@ -1484,10 +1504,11 @@ export class World {
     const id = o.item ? R.ofItem(o.item.k) : R.ofMoney(o.gold); if (id == null) return;
     // nhiều vật cùng 1 con: xòe ra quanh chỗ quái chết như client
     const n = o.tuoi ? 0 : this.drops.filter((d) => d.x0 === x && d.y0 === y).length, a = n * 2.4, r = n ? 14 + 4 * n : 0;
+    const itemName=o.item&&(typeof o.item.n === "string" ? o.item.n : (ItemDB.item(o.item.k)||{}).n||o.item.k), lines=Array.isArray(o.item?.d)?o.item.d.length:(o.item?.d|0);
     this.drops.push({ g: o.g, id, x0: x, y0: y, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.5, t: o.tuoi ? R.fallTime(id) + o.tuoi : 0,
       // sl: số bình của món thuốc rơi thành chồng -> "<số> <tên>"
-      life: R.fallTime(id) + (R.M.vat[id].life || 2400) * TICK, name: o.item ? (o.item.sl > 1 ? o.item.sl + " " : "") + o.item.n : `${o.gold} lượng`, color: R.color(o.item && o.item.db ? 2 : o.item && o.item.d ? 3 : 0),
-      loai: o.gold ? "tien" : isPotion(o.item) ? "thuoc" : o.item && o.item.db ? "db" : "do", dong: (o.item && o.item.d) | 0, k: o.item && o.item.k, dl: o.item && o.item.dl,
+      life: R.fallTime(id) + (R.M.vat[id].life || 2400) * TICK, name: o.item ? (o.item.sl > 1 ? o.item.sl + " " : "") + itemName : `${o.gold} lượng`, color: R.color(o.item && o.item.db ? 2 : o.item && o.item.d ? 3 : 0),
+      loai: o.gold ? "tien" : isPotion(o.item) ? "thuoc" : o.item && o.item.db ? "db" : "do", dong: lines, k: o.item && o.item.k, dl: o.item && o.item.dl,
       chung: !!o.chung }); // chung: món người chơi vứt ra — cả bãi thấy (datChung)
     if (this.drops.length > DROP_MAX) this.drops.shift();
     const snd = !o.tuoi && R.sound(id); if (snd) this.P.audio.play(snd, 0.5);

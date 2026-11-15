@@ -1,0 +1,11 @@
+{
+  "scope": "Local full game, all APIs isolated Worker/D1; paid120->118, high/low echo, stale revision, controlled HP0 native dialog/OK/registered Ba Lang revival",
+  "snapshots": 5,
+  "pageErrors": [],
+  "final": {
+    "zone": 53,
+    "hp": 36,
+    "mp": 140,
+    "mpMax": 140
+  }
+}

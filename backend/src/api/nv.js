@@ -6,6 +6,10 @@ import { taoHeroMoi } from "../hero-moi.js";
 import { ZONE_RIENG } from "../zone.js";
 import { tradeSchema } from "../trade-schema.js";
 import {roomRewardSchema} from '../room-rewards.js';
+import {privateFarmEnrolled} from '../private-farm-legacy.js';
+import {privateManaEnabled} from '../private-mana.js';
+import {privatePositionEnabled} from '../private-position.js';
+const serverPositionOwned=hero=>privateFarmEnrolled(hero)||privateManaEnabled(hero)||privatePositionEnabled(hero);
 
 // Kiểm "nhân vật tự khai" khi lưu (11/11/2026): trước đây client gửi attr/skills/diemTk… sao lưu vậy.
 // - attr: tổng điểm đã cộng ≤ 5 × (cấp − 1) + điểm thêm (tiemNangThem)
@@ -74,7 +78,7 @@ function kiemNhanVat(env, ten, hero, truoc) {
 // cài đặt giao diện…). Vị trí chỉ do luồng di chuyển/API riêng ghi; PUT giữ mốc DB.
 const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
   "tiemNangThem", "skMin", "mt", "kyNangThem", "tt", "books", "skills", "name", "fac", "facKey", "series", "start", "slot", "created",
-  "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival",
+  "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival", "revival",
   // Q&A 11/11/2026 "client → máy chủ": kho đồ + khoá/mật mã + tiến trình trước đây do client tự khai (PUT lưu nguyên) nay máy chủ giữ
   "ruong", "ruongPhu", "tuiTM", "tmHet", "tienRuong", "ruongMo", "coMk", "khoa", "xoaMk", "xoaMkNgay", "locDo", "pld", "satThu", "luyen", "lostSkills", "lostFac", "svSkills"];
 // bản tóm tắt hiển thị do máy chủ gửi (trạng thái thật ở bảng minh_chu / da_tau): không lưu vào nhân vật
@@ -110,6 +114,12 @@ export function hopNhat(env, ten, hero, truoc) {
     }
   }
   if (moi.zone != null && ZONE_RIENG.has(Number(moi.zone)) && Number(moi.zone) !== z0) moi.zone = truoc.zone ?? null;
+  // Pulse/service writers own managed map position. A delayed preference save
+  // must never restore the previous map while retaining the new srv.vt anchor.
+  if(serverPositionOwned(truoc)){
+    if(truoc.viTri===undefined)delete moi.viTri;
+    else moi.viTri=truoc.viTri;
+  }
   if (doi.length) canhBao(env, ten, "nv-tai-san", `client gửi đổi ${doi.join(",")} — giữ bản trong DB`.slice(0, 280));
   if (bo.length) canhBao(env, ten, "nv-truong-la", `bỏ ${bo.join(",")}`.slice(0, 280));
   return moi;
@@ -152,10 +162,14 @@ export async function nhanVat(c) {
       const clientLast = Number(hero.last) || 0;   // mốc bản client đang giữ, phải đọc TRƯỚC khi ghi đè
       hero.slot = slot; hero.last = Date.now();
       let kep = null;
-      const cu = nd.admin ? null : await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      const saved = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      let savedHero=null;try{if(saved)savedHero=JSON.parse(saved.data);}catch{ /* retain the existing malformed-row repair path */ }
+      // Explicit admin tools remain separate; ordinary gameplay autosaves must
+      // retain server-owned private ledgers even for an administrator account.
+      const cu = nd.admin && (!savedHero||!serverPositionOwned(savedHero)) ? null : saved;
       let ghi = hero;
       if (cu) {
-        let truoc = null; try { truoc = JSON.parse(cu.data); } catch { /* bản ghi hỏng: bỏ qua */ }
+        const truoc=savedHero;
         if (truoc) {
           // quản trị vừa sửa thẳng DB (qua / qua-tat / cap / phai / luyen) — xem quantri.js danhDauQluc:
           // trong 2 phút sau đó, bản client đang giữ là cũ nên KHÔNG ghi đè; trả bản trong DB để client nạp lại.

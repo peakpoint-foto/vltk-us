@@ -27,6 +27,9 @@ import { nhip, chat } from "./api/nhip.js";
 import { doVat } from "./api/do.js";
 import {openDrinkStream} from './api/drink-stream.js';
 import {travel} from './api/travel.js';
+import {moKho} from './api/mokho.js';
+import {openPrivatePosition} from './api/private-position.js';
+import {privateFarm} from './api/privatefarm.js';
 import { quanTri } from "./api/quantri.js";
 import { tuLam } from "./api/tulam.js";
 import { minhChu } from "./api/minhchu.js";
@@ -36,6 +39,9 @@ import { thuongDn } from "./api/thuongdn.js";
 import { chiso } from "./api/chiso.js";
 import { nhiemVu } from "./api/nhiemvu.js";
 import { soNhap } from "./api/sonhap.js";
+import { duocDiem } from "./api/duocdiem.js";
+import { vanNhi } from "./api/vannhi.js";
+import { longKhi } from "./api/longkhi.js";
 import { nhapPhai } from "./api/nhapphai.js";
 import { phongHoa } from "./api/phonghoa.js";
 import { vuotAi } from "./api/vuotai.js";
@@ -139,6 +145,7 @@ const CONG_KHAI = {
 
 // Endpoint cần phiên đăng nhập; khoá = "<đường dẫn sau /api/>:<phương thức>"
 const RIENG = {
+  "private-farm:POST": privateFarm,
   "dang-xuat:POST": dangXuat,
   "toi:GET": toi,
   "nhip:POST": nhip,
@@ -146,6 +153,7 @@ const RIENG = {
   "do:POST": doVat,
   "drink-stream:POST": openDrinkStream,
   "travel:POST": travel,
+  "private-position:POST": openPrivatePosition,
   "tu-lam:POST": tuLam,
   "minh-chu:POST": minhChu,
   "nhat-chia-se:POST": nhatChiaSe,
@@ -155,6 +163,9 @@ const RIENG = {
   "nhiem-vu:GET": nhiemVu,
   "nhiem-vu:POST": nhiemVu,
   "so-nhap:POST": soNhap,
+  "long-khi:POST": longKhi,
+    "van-nhi:POST": vanNhi,
+    "duoc-diem:POST": duocDiem,
   "nhap-phai:POST": nhapPhai,
   "phong-hoa:POST": phongHoa,
   "vuot-ai:POST": vuotAi,
@@ -163,6 +174,7 @@ const RIENG = {
   "viem-de:POST": viemDe,
   "tong-kim:POST": tongKim,
   "da-tau:POST": daTau,
+  "mo-kho:POST": moKho,
   "doi:POST": doiNhom,
   "giao-dich:POST": giaoDich,
   "cho:POST": choTroi,

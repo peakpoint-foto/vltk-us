@@ -1,0 +1,18 @@
+{
+  "scope": "Local full game; controlled server combat/seed/arrival, real periodic pulse, World.drop and clickDrop update/pickup API",
+  "zone": 319,
+  "victim": {
+    "tpl": 588,
+    "level": 75,
+    "series": 0,
+    "elite": true
+  },
+  "visible": {
+    "g": "qc:06f242e7-5271-481c-81ad-a2db02d71d59:0",
+    "name": "Hồng Anh Thoa",
+    "lines": 1
+  },
+  "pulses": 3,
+  "pickup": true,
+  "pageErrors": []
+}

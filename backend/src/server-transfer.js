@@ -13,6 +13,6 @@ export function serverTransfer(hero,zone,x,y,now=Date.now()){
   advanceMovementEpoch(hero);
   const srv=hero.srv&&typeof hero.srv==='object'&&!Array.isArray(hero.srv)?hero.srv:(hero.srv={});
   hero.viTri={...position};
-  srv.vt={...position,t:now,credit:GH.diChuyen.dungSai};
+  srv.vt={...position,c:0,t:now,credit:GH.diChuyen.dungSai};
   return {z:zone,at:[position.x,position.y]};
 }

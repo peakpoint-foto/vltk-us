@@ -1,0 +1,51 @@
+{
+  "version": "5506e256-e7d7-489b-96cd-9b71f6d7a88d",
+  "code": "f60db04",
+  "results": [
+    {
+      "path": "src/game/quaichung.js",
+      "status": 200,
+      "bytes": 28321,
+      "same": true
+    },
+    {
+      "path": "src/game/main.js",
+      "status": 200,
+      "bytes": 423618,
+      "same": true
+    },
+    {
+      "path": "src/game/world.js",
+      "status": 200,
+      "bytes": 188632,
+      "same": true
+    },
+    {
+      "path": "assets/data/maplist.json",
+      "status": 200,
+      "bytes": 180632,
+      "same": true
+    },
+    {
+      "path": "/play",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/api/nhip",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/api/da-tau",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/api/mo-kho",
+      "method": "POST",
+      "status": 401
+    }
+  ],
+  "scope": "Remote exact asset parity and anonymous endpoint auth; gameplay tested with local Worker/D1, no real staging account modified"
+}

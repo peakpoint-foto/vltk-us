@@ -1,0 +1,262 @@
+Dump of assembler code for function LuaAddNpc(lua_State*):
+   0x0813cf70 <+0>:	push   %ebp
+   0x0813cf71 <+1>:	mov    %esp,%ebp
+   0x0813cf73 <+3>:	push   %edi
+   0x0813cf74 <+4>:	push   %esi
+   0x0813cf75 <+5>:	push   %ebx
+   0x0813cf76 <+6>:	sub    $0x6c,%esp
+   0x0813cf79 <+9>:	mov    0x8(%ebp),%edi
+   0x0813cf7c <+12>:	mov    %edi,(%esp)
+   0x0813cf7f <+15>:	call   0x822c420 <lua_gettop>
+   0x0813cf84 <+20>:	cmp    $0x4,%eax
+   0x0813cf87 <+23>:	mov    %eax,-0x3c(%ebp)
+   0x0813cf8a <+26>:	jg     0x813cf96 <LuaAddNpc(lua_State*)+38>
+   0x0813cf8c <+28>:	add    $0x6c,%esp
+   0x0813cf8f <+31>:	xor    %eax,%eax
+   0x0813cf91 <+33>:	pop    %ebx
+   0x0813cf92 <+34>:	pop    %esi
+   0x0813cf93 <+35>:	pop    %edi
+   0x0813cf94 <+36>:	pop    %ebp
+   0x0813cf95 <+37>:	ret
+   0x0813cf96 <+38>:	movl   $0x1,0x4(%esp)
+   0x0813cf9e <+46>:	mov    %edi,(%esp)
+   0x0813cfa1 <+49>:	call   0x822c510 <lua_type>
+   0x0813cfa6 <+54>:	cmp    $0x2,%eax
+   0x0813cfa9 <+57>:	je     0x813d150 <LuaAddNpc(lua_State*)+480>
+   0x0813cfaf <+63>:	movl   $0x1,0x4(%esp)
+   0x0813cfb7 <+71>:	mov    %edi,(%esp)
+   0x0813cfba <+74>:	call   0x822c580 <lua_isstring>
+   0x0813cfbf <+79>:	test   %eax,%eax
+   0x0813cfc1 <+81>:	je     0x813cf8c <LuaAddNpc(lua_State*)+28>
+   0x0813cfc3 <+83>:	movl   $0x1,0x4(%esp)
+   0x0813cfcb <+91>:	mov    %edi,(%esp)
+   0x0813cfce <+94>:	call   0x822d4a0 <lua_tostring>
+   0x0813cfd3 <+99>:	movl   $0x1,0x8(%esp)
+   0x0813cfdb <+107>:	movl   $0x82b97c0,(%esp)
+   0x0813cfe2 <+114>:	mov    %eax,0x4(%esp)
+   0x0813cfe6 <+118>:	call   0x8221480 <KTabFile::FindRow(char const*, int)>
+   0x0813cfeb <+123>:	lea    -0x2(%eax),%ebx
+   0x0813cfee <+126>:	movl   $0x2,0x4(%esp)
+   0x0813cff6 <+134>:	mov    %edi,(%esp)
+   0x0813cff9 <+137>:	call   0x822d4f0 <lua_tonumber>
+   0x0813cffe <+142>:	movl   $0x1,-0x2c(%ebp)
+   0x0813d005 <+149>:	fnstcw -0x12(%ebp)
+   0x0813d008 <+152>:	movzwl -0x12(%ebp),%eax
+   0x0813d00c <+156>:	mov    $0xc,%ah
+   0x0813d00e <+158>:	mov    %ax,-0x14(%ebp)
+   0x0813d012 <+162>:	fldcw  -0x14(%ebp)
+   0x0813d015 <+165>:	fistpl -0x24(%ebp)
+   0x0813d018 <+168>:	fldcw  -0x12(%ebp)
+   0x0813d01b <+171>:	mov    -0x24(%ebp),%eax
+   0x0813d01e <+174>:	test   %eax,%eax
+   0x0813d020 <+176>:	js     0x813d028 <LuaAddNpc(lua_State*)+184>
+   0x0813d022 <+178>:	movzwl %ax,%eax
+   0x0813d025 <+181>:	mov    %eax,-0x2c(%ebp)
+   0x0813d028 <+184>:	call   0x804a7a8 <rand@plt>
+   0x0813d02d <+189>:	cmpl   $0x8,-0x3c(%ebp)
+   0x0813d031 <+193>:	movl   $0xffffffff,-0x38(%ebp)
+   0x0813d038 <+200>:	mov    %eax,%esi
+   0x0813d03a <+202>:	jg     0x813d230 <LuaAddNpc(lua_State*)+704>
+   0x0813d040 <+208>:	movl   $0x5,0x4(%esp)
+   0x0813d048 <+216>:	mov    %edi,(%esp)
+   0x0813d04b <+219>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d050 <+224>:	fstpl  -0x50(%ebp)
+   0x0813d053 <+227>:	movl   $0x4,0x4(%esp)
+   0x0813d05b <+235>:	mov    %edi,(%esp)
+   0x0813d05e <+238>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d063 <+243>:	fstpl  -0x48(%ebp)
+   0x0813d066 <+246>:	movl   $0x3,0x4(%esp)
+   0x0813d06e <+254>:	mov    %edi,(%esp)
+   0x0813d071 <+257>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d076 <+262>:	mov    -0x38(%ebp),%eax
+   0x0813d079 <+265>:	mov    $0x66666667,%edx
+   0x0813d07e <+270>:	mov    %eax,0x18(%esp)
+   0x0813d082 <+274>:	fnstcw -0x12(%ebp)
+   0x0813d085 <+277>:	fldl   -0x50(%ebp)
+   0x0813d088 <+280>:	movzwl -0x12(%ebp),%eax
+   0x0813d08c <+284>:	mov    $0xc,%ah
+   0x0813d08e <+286>:	mov    %ax,-0x14(%ebp)
+   0x0813d092 <+290>:	mov    %ebx,%eax
+   0x0813d094 <+292>:	fldcw  -0x14(%ebp)
+   0x0813d097 <+295>:	fistpl 0x14(%esp)
+   0x0813d09b <+299>:	fldcw  -0x12(%ebp)
+   0x0813d09e <+302>:	sar    $0x1f,%eax
+   0x0813d0a1 <+305>:	not    %eax
+   0x0813d0a3 <+307>:	and    %eax,%ebx
+   0x0813d0a5 <+309>:	fldl   -0x48(%ebp)
+   0x0813d0a8 <+312>:	shl    $0x10,%ebx
+   0x0813d0ab <+315>:	fldcw  -0x14(%ebp)
+   0x0813d0ae <+318>:	fistpl 0x10(%esp)
+   0x0813d0b2 <+322>:	fldcw  -0x12(%ebp)
+   0x0813d0b5 <+325>:	fldcw  -0x14(%ebp)
+   0x0813d0b8 <+328>:	fistpl 0xc(%esp)
+   0x0813d0bc <+332>:	fldcw  -0x12(%ebp)
+   0x0813d0bf <+335>:	or     %ebx,-0x2c(%ebp)
+   0x0813d0c2 <+338>:	mov    -0x2c(%ebp),%eax
+   0x0813d0c5 <+341>:	movl   $0x889f680,(%esp)
+   0x0813d0cc <+348>:	mov    %eax,0x8(%esp)
+   0x0813d0d0 <+352>:	mov    %esi,%eax
+   0x0813d0d2 <+354>:	imul   %edx
+   0x0813d0d4 <+356>:	mov    %esi,%eax
+   0x0813d0d6 <+358>:	sar    $0x1f,%eax
+   0x0813d0d9 <+361>:	sar    %edx
+   0x0813d0db <+363>:	sub    %eax,%edx
+   0x0813d0dd <+365>:	lea    (%edx,%edx,4),%edx
+   0x0813d0e0 <+368>:	sub    %edx,%esi
+   0x0813d0e2 <+370>:	mov    %esi,0x4(%esp)
+   0x0813d0e6 <+374>:	call   0x80b5c20 <KNpcSet::Add(int, int, int, int, int, NPCKIND)>
+   0x0813d0eb <+379>:	test   %eax,%eax
+   0x0813d0ed <+381>:	mov    %eax,-0x34(%ebp)
+   0x0813d0f0 <+384>:	jle    0x813d133 <LuaAddNpc(lua_State*)+451>
+   0x0813d0f2 <+386>:	cmpl   $0x5,-0x3c(%ebp)
+   0x0813d0f6 <+390>:	jne    0x813d180 <LuaAddNpc(lua_State*)+528>
+   0x0813d0fc <+396>:	imul   $0x1924,%eax,%edx
+   0x0813d102 <+402>:	movl   $0x0,-0x30(%ebp)
+   0x0813d109 <+409>:	mov    %edx,-0x28(%ebp)
+   0x0813d10c <+412>:	mov    -0x28(%ebp),%ebx
+   0x0813d10f <+415>:	add    0x8320a00,%ebx
+   0x0813d115 <+421>:	cmpl   $0x3,0x24(%ebx)
+   0x0813d119 <+425>:	je     0x813d2db <LuaAddNpc(lua_State*)+875>
+   0x0813d11f <+431>:	movl   $0x0,0x17d4(%ebx)
+   0x0813d129 <+441>:	cmpl   $0x7,-0x3c(%ebp)
+   0x0813d12d <+445>:	jg     0x813d261 <LuaAddNpc(lua_State*)+753>
+   0x0813d133 <+451>:	fildl  -0x34(%ebp)
+   0x0813d136 <+454>:	fstpl  0x4(%esp)
+   0x0813d13a <+458>:	mov    %edi,(%esp)
+   0x0813d13d <+461>:	call   0x822cba0 <lua_pushnumber>
+   0x0813d142 <+466>:	add    $0x6c,%esp
+   0x0813d145 <+469>:	mov    $0x1,%eax
+   0x0813d14a <+474>:	pop    %ebx
+   0x0813d14b <+475>:	pop    %esi
+   0x0813d14c <+476>:	pop    %edi
+   0x0813d14d <+477>:	pop    %ebp
+   0x0813d14e <+478>:	ret
+   0x0813d14f <+479>:	nop
+   0x0813d150 <+480>:	movl   $0x1,0x4(%esp)
+   0x0813d158 <+488>:	mov    %edi,(%esp)
+   0x0813d15b <+491>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d160 <+496>:	fnstcw -0x12(%ebp)
+   0x0813d163 <+499>:	movzwl -0x12(%ebp),%eax
+   0x0813d167 <+503>:	mov    $0xc,%ah
+   0x0813d169 <+505>:	mov    %ax,-0x14(%ebp)
+   0x0813d16d <+509>:	fldcw  -0x14(%ebp)
+   0x0813d170 <+512>:	fistpll -0x20(%ebp)
+   0x0813d173 <+515>:	fldcw  -0x12(%ebp)
+   0x0813d176 <+518>:	mov    -0x20(%ebp),%eax
+   0x0813d179 <+521>:	mov    %eax,%ebx
+   0x0813d17b <+523>:	jmp    0x813cfee <LuaAddNpc(lua_State*)+126>
+   0x0813d180 <+528>:	movl   $0x6,0x4(%esp)
+   0x0813d188 <+536>:	mov    %edi,(%esp)
+   0x0813d18b <+539>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d190 <+544>:	fnstcw -0x12(%ebp)
+   0x0813d193 <+547>:	movzwl -0x12(%ebp),%eax
+   0x0813d197 <+551>:	mov    $0xc,%ah
+   0x0813d199 <+553>:	mov    %ax,-0x14(%ebp)
+   0x0813d19d <+557>:	fldcw  -0x14(%ebp)
+   0x0813d1a0 <+560>:	fistpll -0x20(%ebp)
+   0x0813d1a3 <+563>:	fldcw  -0x12(%ebp)
+   0x0813d1a6 <+566>:	mov    -0x20(%ebp),%eax
+   0x0813d1a9 <+569>:	mov    %eax,-0x30(%ebp)
+   0x0813d1ac <+572>:	imul   $0x1924,-0x34(%ebp),%eax
+   0x0813d1b3 <+579>:	mov    %eax,-0x28(%ebp)
+   0x0813d1b6 <+582>:	mov    -0x30(%ebp),%eax
+   0x0813d1b9 <+585>:	mov    -0x28(%ebp),%edx
+   0x0813d1bc <+588>:	test   %eax,%eax
+   0x0813d1be <+590>:	mov    0x8320a00,%eax
+   0x0813d1c3 <+595>:	setne  0x1738(%edx,%eax,1)
+   0x0813d1cb <+603>:	cmpl   $0x6,-0x3c(%ebp)
+   0x0813d1cf <+607>:	jle    0x813d10c <LuaAddNpc(lua_State*)+412>
+   0x0813d1d5 <+613>:	movl   $0x7,0x4(%esp)
+   0x0813d1dd <+621>:	mov    %edi,(%esp)
+   0x0813d1e0 <+624>:	call   0x822d4a0 <lua_tostring>
+   0x0813d1e5 <+629>:	test   %eax,%eax
+   0x0813d1e7 <+631>:	je     0x813d10c <LuaAddNpc(lua_State*)+412>
+   0x0813d1ed <+637>:	cmpb   $0x0,(%eax)
+   0x0813d1f0 <+640>:	je     0x813d10c <LuaAddNpc(lua_State*)+412>
+   0x0813d1f6 <+646>:	mov    -0x28(%ebp),%esi
+   0x0813d1f9 <+649>:	add    0x8320a00,%esi
+   0x0813d1ff <+655>:	mov    %eax,0x4(%esp)
+   0x0813d203 <+659>:	movl   $0x20,0x8(%esp)
+   0x0813d20b <+667>:	lea    0x1441(%esi),%ebx
+   0x0813d211 <+673>:	mov    %ebx,(%esp)
+   0x0813d214 <+676>:	call   0x8220850 <g_StrCpyLen(char*, char const*, int)>
+   0x0813d219 <+681>:	mov    %ebx,(%esp)
+   0x0813d21c <+684>:	call   0x8217fb0 <g_FileName2Id(char const*)>
+   0x0813d221 <+689>:	mov    %eax,0x1464(%esi)
+   0x0813d227 <+695>:	jmp    0x813d10c <LuaAddNpc(lua_State*)+412>
+   0x0813d22c <+700>:	lea    0x0(%esi,%eiz,1),%esi
+   0x0813d230 <+704>:	movl   $0x9,0x4(%esp)
+   0x0813d238 <+712>:	mov    %edi,(%esp)
+   0x0813d23b <+715>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d240 <+720>:	fnstcw -0x12(%ebp)
+   0x0813d243 <+723>:	movzwl -0x12(%ebp),%eax
+   0x0813d247 <+727>:	mov    $0xc,%ah
+   0x0813d249 <+729>:	mov    %ax,-0x14(%ebp)
+   0x0813d24d <+733>:	fldcw  -0x14(%ebp)
+   0x0813d250 <+736>:	fistpll -0x20(%ebp)
+   0x0813d253 <+739>:	fldcw  -0x12(%ebp)
+   0x0813d256 <+742>:	mov    -0x20(%ebp),%eax
+   0x0813d259 <+745>:	mov    %eax,-0x38(%ebp)
+   0x0813d25c <+748>:	jmp    0x813d040 <LuaAddNpc(lua_State*)+208>
+   0x0813d261 <+753>:	movl   $0x8,0x4(%esp)
+   0x0813d269 <+761>:	mov    %edi,(%esp)
+   0x0813d26c <+764>:	call   0x822d4f0 <lua_tonumber>
+   0x0813d271 <+769>:	fnstcw -0x12(%ebp)
+   0x0813d274 <+772>:	movzwl -0x12(%ebp),%eax
+   0x0813d278 <+776>:	mov    $0xc,%ah
+   0x0813d27a <+778>:	mov    %ax,-0x14(%ebp)
+   0x0813d27e <+782>:	fldcw  -0x14(%ebp)
+   0x0813d281 <+785>:	fistpll -0x20(%ebp)
+   0x0813d284 <+788>:	fldcw  -0x12(%ebp)
+   0x0813d287 <+791>:	mov    -0x20(%ebp),%eax
+   0x0813d28a <+794>:	cmp    $0x1,%eax
+   0x0813d28d <+797>:	je     0x813d325 <LuaAddNpc(lua_State*)+949>
+   0x0813d293 <+803>:	cmp    $0x2,%eax
+   0x0813d296 <+806>:	jne    0x813d133 <LuaAddNpc(lua_State*)+451>
+   0x0813d29c <+812>:	mov    -0x28(%ebp),%eax
+   0x0813d29f <+815>:	add    0x8320a00,%eax
+   0x0813d2a5 <+821>:	add    $0x78,%eax
+   0x0813d2a8 <+824>:	mov    %eax,(%esp)
+   0x0813d2ab <+827>:	call   0x80b4120 <KNpcGold::SetGoldTypeAndBackData()>
+   0x0813d2b0 <+832>:	mov    0x8320a00,%eax
+   0x0813d2b5 <+837>:	movl   $0x0,0x8(%esp)
+   0x0813d2bd <+845>:	movl   $0xf4240,0x4(%esp)
+   0x0813d2c5 <+853>:	add    %eax,-0x28(%ebp)
+   0x0813d2c8 <+856>:	mov    -0x28(%ebp),%eax
+   0x0813d2cb <+859>:	add    $0x78,%eax
+   0x0813d2ce <+862>:	mov    %eax,(%esp)
+   0x0813d2d1 <+865>:	call   0x80b4890 <KNpcGold::RandChangeGold(int, int)>
+   0x0813d2d6 <+870>:	jmp    0x813d133 <LuaAddNpc(lua_State*)+451>
+   0x0813d2db <+875>:	mov    0x1170(%ebx),%eax
+   0x0813d2e1 <+881>:	test   %eax,%eax
+   0x0813d2e3 <+883>:	js     0x813d2ed <LuaAddNpc(lua_State*)+893>
+   0x0813d2e5 <+885>:	cmp    0x82bb4a0,%eax
+   0x0813d2eb <+891>:	jl     0x813d314 <LuaAddNpc(lua_State*)+932>
+   0x0813d2ed <+893>:	xor    %eax,%eax
+   0x0813d2ef <+895>:	mov    %eax,0x8(%esp)
+   0x0813d2f3 <+899>:	lea    0x1441(%ebx),%eax
+   0x0813d2f9 <+905>:	mov    %eax,0x4(%esp)
+   0x0813d2fd <+909>:	movl   $0x82bb200,(%esp)
+   0x0813d304 <+916>:	call   0x806c5b0 <KGlobalValue::GetNpcPermitDialogInfo(char const*, int)>
+   0x0813d309 <+921>:	mov    %eax,0x17d4(%ebx)
+   0x0813d30f <+927>:	jmp    0x813d129 <LuaAddNpc(lua_State*)+441>
+   0x0813d314 <+932>:	imul   $0x63fc8,%eax,%edx
+   0x0813d31a <+938>:	mov    0x8cb7de0,%eax
+   0x0813d31f <+943>:	mov    0xc(%edx,%eax,1),%eax
+   0x0813d323 <+947>:	jmp    0x813d2ef <LuaAddNpc(lua_State*)+895>
+   0x0813d325 <+949>:	mov    -0x28(%ebp),%eax
+   0x0813d328 <+952>:	add    0x8320a00,%eax
+   0x0813d32e <+958>:	mov    %eax,(%esp)
+   0x0813d331 <+961>:	call   0x809f360 <KNpc::AppendBossProp()>
+   0x0813d336 <+966>:	mov    -0x30(%ebp),%esi
+   0x0813d339 <+969>:	test   %esi,%esi
+   0x0813d33b <+971>:	je     0x813d355 <LuaAddNpc(lua_State*)+997>
+   0x0813d33d <+973>:	mov    0x8320a00,%eax
+   0x0813d342 <+978>:	mov    -0x28(%ebp),%edx
+   0x0813d345 <+981>:	movl   $0x3,0x1730(%edx,%eax,1)
+   0x0813d350 <+992>:	jmp    0x813d133 <LuaAddNpc(lua_State*)+451>
+   0x0813d355 <+997>:	mov    0x8320a00,%eax
+   0x0813d35a <+1002>:	mov    -0x28(%ebp),%edx
+   0x0813d35d <+1005>:	movl   $0x2,0x1730(%edx,%eax,1)
+   0x0813d368 <+1016>:	jmp    0x813d133 <LuaAddNpc(lua_State*)+451>
+End of assembler dump.

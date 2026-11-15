@@ -759,7 +759,7 @@ export class GameWindows {
   }
   _potHint(x, n, act) {
     const p = (e, t) => `${e[0] * e[1]} ${t} / ${String(e[1] / 2).replace(".", ",")} giây`;
-    return [...(n != null ? [`Còn ${n} bình`] : []), "Hồi " + [x.hp && p(x.hp, "sinh lực"), x.mp && p(x.mp, "nội lực"), x.st && p(x.st, "thể lực")].filter(Boolean).join(" · "), ...(act ? [].concat(act) : [])];
+    return [...(n != null ? [`Còn ${n} bình`] : []), ...((x.hp || x.mp || x.st) ? ["Hồi " + [x.hp && p(x.hp, "sinh lực"), x.mp && p(x.mp, "nội lực"), x.st && p(x.st, "thể lực")].filter(Boolean).join(" · ")] : []), ...(x.giaiDoc ? [`Giảm ${x.giaiDoc[0]} điểm độc đang chịu`] : []), ...(act ? [].concat(act) : [])];
   }
 
   // Cửa sổ mở cùng nhau (anh 26/10: "mở lên đồng nhất, tránh lệch lạc"): khung bên trái (cửa hàng, rương) đỉnh ngang đỉnh cửa sổ Đồ dùng
@@ -811,6 +811,7 @@ export class GameWindows {
   openShop(id, tien) {
     const goods = (ItemDB.shops || {})[id];
     if (!goods || !goods.length) return false;
+    this.shopId = Number(id); this.shopNative = (ItemDB.nativeShops || [99]).includes(this.shopId);
     this.shopTien = TIEN_DIEM[tien] ? tien : null;
     const w = this.W.get("shop"), I = w.def.sec.ItemBox, pages = [[]];
     let used = [];
@@ -838,7 +839,7 @@ export class GameWindows {
     box.querySelectorAll(".jw-it").forEach((e) => e.remove());
     for (const { o, x, eq, at, cw, ch } of pages[this.shopPage] || []) {
       const k = o.k, gia = o.gia ?? x.gia;
-      const el = document.createElement("div"), it = { k, gia, ...(eq ? { s: o.s, d: [] } : {}) };
+      const el = document.createElement("div"), it = { k, gia, shop: this.shopId, nativeShop: this.shopNative, goods: o.goods, ...(eq ? { s: o.s, d: [] } : {}) };
       el.className = "jw-it";
       Object.assign(el.style, { left: at[0] * UNIT + "px", top: at[1] * UNIT + "px", width: cw * UNIT + "px", height: ch * UNIT + "px" });
       el.innerHTML = x.ic ? `<img class="jw-icon" src="assets/web/icon/${esc(x.ic)}" alt="">` : ""; // thuốc: không tô nền (như client)
@@ -852,7 +853,7 @@ export class GameWindows {
       el.onmousemove = (e) => { if (!this.hand) this._showTip(it, e, pd ? hintPd : x.thuoc ? this._potHint(x, null, hint) : hint, null, pd ? null : gia); };
       el.onmouseleave = () => this._hideTip();
       el.onclick = (e) => { e.stopPropagation(); if (this.hand) return; this._hideTip(); this._tradeOpen(pd ? this.shopTien : "buy", it); };
-      el.oncontextmenu = (e) => { e.preventDefault(); if ((e.shiftKey || dt) && !this.hand) { this._hideTip(); if (pd) return this.api.doItem({ act: TD.act, k, n: 1 }); this.api.doItem({ act: "mua", k, n: 1 }).then((ok) => ok && this.api.bought(k)); } };
+      el.oncontextmenu = (e) => { e.preventDefault(); if ((e.shiftKey || dt) && !this.hand) { this._hideTip(); if (pd) return this.api.doItem({ act: TD.act, k, n: 1 }); this.api.doItem({ act: "mua", k, n: 1, ...(it.nativeShop ? { shop: it.shop, ...(it.goods != null ? { goods: it.goods } : {}) } : {}) }).then((ok) => ok && this.api.bought(k)); } };
       box.appendChild(el);
     }
     // số trang trên nút ◀ ▶ (client: chữ của nút trống — game ghi "trang / tổng" khi có nhiều trang)
@@ -899,6 +900,7 @@ export class GameWindows {
       const x = ItemDB.item(T.it.k), L = api.luat();
       if (T.mode === "sap") return T.it.mua;
       if (T.mode === "buy" || T.mode === "ktc" || TIEN_DIEM[T.mode]) return (T.it.gia ?? x.gia) * num();
+      if (Object.hasOwn(L.giaBanMon || {}, T.it.k)) return L.giaBanMon[T.it.k];
       return x.thuoc || x.phu ? Math.floor(x.gia * L.banLai) * T.it.n : Math.round(L.giaBan * (T.it.m || 1) * (1 + 2 * (T.it.d || []).length));
     };
     const upd = () => {
@@ -927,7 +929,7 @@ export class GameWindows {
       }
       if (T.mode === "buy") {
         const n = num(); if (!n) return;
-        api.doItem({ act: "mua", k: T.it.k, n }).then((r) => { if (r) { api.bought(T.it.k); if (this.trade === T) w.hide(); } });
+        api.doItem({ act: "mua", k: T.it.k, n, ...(T.it.nativeShop ? { shop: T.it.shop, ...(T.it.goods != null ? { goods: T.it.goods } : {}) } : {}) }).then((r) => { if (r) { api.bought(T.it.k); if (this.trade === T) w.hide(); } });
       } else api.doItem({ act: "ban", u: T.it.u }).then((r) => { if (r && this.trade === T) w.hide(); });
     };
     inp.onkeydown = (e) => {

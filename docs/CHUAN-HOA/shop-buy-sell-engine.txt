@@ -1,0 +1,1286 @@
+Dump of assembler code for function KBuySell::Sell(int, int, int):
+   0x081fbd50 <+0>:	push   ebp
+   0x081fbd51 <+1>:	mov    ebp,esp
+   0x081fbd53 <+3>:	sub    esp,0xf8
+   0x081fbd59 <+9>:	mov    DWORD PTR [ebp-0x4],edi
+   0x081fbd5c <+12>:	mov    edi,DWORD PTR [ebp+0xc]
+   0x081fbd5f <+15>:	mov    DWORD PTR [ebp-0x8],esi
+   0x081fbd62 <+18>:	mov    esi,DWORD PTR [ebp+0x14]
+   0x081fbd65 <+21>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x081fbd68 <+24>:	lea    eax,[edi-0x1]
+   0x081fbd6b <+27>:	cmp    eax,0x4ae
+   0x081fbd70 <+32>:	ja     0x81fbd80 <KBuySell::Sell(int, int, int)+48>
+   0x081fbd72 <+34>:	test   esi,esi
+   0x081fbd74 <+36>:	jle    0x81fbd80 <KBuySell::Sell(int, int, int)+48>
+   0x081fbd76 <+38>:	cmp    esi,DWORD PTR ds:0x82bb4ac
+   0x081fbd7c <+44>:	jl     0x81fbd90 <KBuySell::Sell(int, int, int)+64>
+   0x081fbd7e <+46>:	xchg   ax,ax
+   0x081fbd80 <+48>:	xor    eax,eax
+   0x081fbd82 <+50>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x081fbd85 <+53>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x081fbd88 <+56>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x081fbd8b <+59>:	mov    esp,ebp
+   0x081fbd8d <+61>:	pop    ebp
+   0x081fbd8e <+62>:	ret
+   0x081fbd8f <+63>:	nop
+   0x081fbd90 <+64>:	imul   ebx,esi,0x278
+   0x081fbd96 <+70>:	mov    edx,ebx
+   0x081fbd98 <+72>:	add    edx,DWORD PTR ds:0x82bbd40
+   0x081fbd9e <+78>:	cmp    edi,DWORD PTR [edx+0x268]
+   0x081fbda4 <+84>:	jne    0x81fbd80 <KBuySell::Sell(int, int, int)+48>
+   0x081fbda6 <+86>:	imul   eax,edi,0x28844
+   0x081fbdac <+92>:	mov    ecx,eax
+   0x081fbdae <+94>:	add    ecx,DWORD PTR ds:0x88a1a20
+   0x081fbdb4 <+100>:	mov    DWORD PTR [ebp-0x70],eax
+   0x081fbdb7 <+103>:	imul   eax,DWORD PTR [ecx+0x20404],0x1924
+   0x081fbdc1 <+113>:	add    eax,DWORD PTR ds:0x8320a00
+   0x081fbdc7 <+119>:	cmp    DWORD PTR [eax+0x15a0],0x0
+   0x081fbdce <+126>:	jne    0x81fbd80 <KBuySell::Sell(int, int, int)+48>
+   0x081fbdd0 <+128>:	cmp    DWORD PTR [edx],0x4
+   0x081fbdd3 <+131>:	je     0x81fbe12 <KBuySell::Sell(int, int, int)+194>
+   0x081fbdd5 <+133>:	cmp    DWORD PTR [edx+0x260],0x0
+   0x081fbddc <+140>:	jne    0x81fbe12 <KBuySell::Sell(int, int, int)+194>
+   0x081fbdde <+142>:	cmp    BYTE PTR [edx+0x26f],0x0
+   0x081fbde5 <+149>:	jne    0x81fbe12 <KBuySell::Sell(int, int, int)+194>
+   0x081fbde7 <+151>:	mov    ecx,DWORD PTR [ecx+0x2522c]
+   0x081fbded <+157>:	cmp    ecx,DWORD PTR [ebp+0x10]
+   0x081fbdf0 <+160>:	mov    DWORD PTR [ebp-0x6c],ecx
+   0x081fbdf3 <+163>:	je     0x81fbe72 <KBuySell::Sell(int, int, int)+290>
+   0x081fbdf5 <+165>:	add    eax,0x1441
+   0x081fbdfa <+170>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbdfe <+174>:	mov    eax,ds:0x9479bd0
+   0x081fbe03 <+179>:	mov    DWORD PTR [esp],eax
+   0x081fbe06 <+182>:	call   0x8216c70 <g_DebugLog(char const*, ...)>
+   0x081fbe0b <+187>:	xor    eax,eax
+   0x081fbe0d <+189>:	jmp    0x81fbd82 <KBuySell::Sell(int, int, int)+50>
+   0x081fbe12 <+194>:	mov    eax,ds:0x947a044
+   0x081fbe17 <+199>:	mov    DWORD PTR [esp],eax
+   0x081fbe1a <+202>:	call   0x804a3e8 <strlen@plt>
+   0x081fbe1f <+207>:	mov    edx,DWORD PTR ds:0x947a044
+   0x081fbe25 <+213>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fbe29 <+217>:	mov    DWORD PTR [esp],0x1
+   0x081fbe30 <+224>:	mov    DWORD PTR [esp+0xc],edx
+   0x081fbe34 <+228>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fbe38 <+232>:	mov    eax,ds:0x9479368
+   0x081fbe3d <+237>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fbe41 <+241>:	call   0x81df070 <KPlayerChat::SendSystemInfo(int, int, char const*, char const*, int)>
+   0x081fbe46 <+246>:	mov    ecx,DWORD PTR ds:0x88a1a20
+   0x081fbe4c <+252>:	lea    eax,[ebp-0x14]
+   0x081fbe4f <+255>:	add    DWORD PTR [ebp-0x70],ecx
+   0x081fbe52 <+258>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbe56 <+262>:	mov    eax,DWORD PTR [ebp-0x70]
+   0x081fbe59 <+265>:	mov    BYTE PTR [ebp-0x14],0x8e
+   0x081fbe5d <+269>:	mov    DWORD PTR [esp+0x8],0x1
+   0x081fbe65 <+277>:	mov    DWORD PTR [esp],eax
+   0x081fbe68 <+280>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x081fbe6d <+285>:	jmp    0x81fbd80 <KBuySell::Sell(int, int, int)+48>
+   0x081fbe72 <+290>:	mov    DWORD PTR [esp],edx
+   0x081fbe75 <+293>:	call   0x806ea30 <KItem::GetPrice()>
+   0x081fbe7a <+298>:	mov    edx,eax
+   0x081fbe7c <+300>:	sar    edx,0x1f
+   0x081fbe7f <+303>:	shr    edx,0x1e
+   0x081fbe82 <+306>:	add    edx,eax
+   0x081fbe84 <+308>:	mov    eax,DWORD PTR [ebp-0x70]
+   0x081fbe87 <+311>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x081fbe8d <+317>:	sar    edx,0x2
+   0x081fbe90 <+320>:	mov    DWORD PTR [ebp-0x78],edx
+   0x081fbe93 <+323>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fbe97 <+327>:	mov    DWORD PTR [esp],eax
+   0x081fbe9a <+330>:	call   0x80c1be0 <KPlayer::Earn(int)>
+   0x081fbe9f <+335>:	mov    eax,ds:0x82bbb5c
+   0x081fbea4 <+340>:	test   eax,eax
+   0x081fbea6 <+342>:	jne    0x81fbf90 <KBuySell::Sell(int, int, int)+576>
+   0x081fbeac <+348>:	cmp    DWORD PTR [ebp-0x78],0x270f
+   0x081fbeb3 <+355>:	jle    0x81fbf4c <KBuySell::Sell(int, int, int)+508>
+   0x081fbeb9 <+361>:	mov    eax,ebx
+   0x081fbebb <+363>:	mov    edx,DWORD PTR [ebp-0x70]
+   0x081fbebe <+366>:	add    eax,DWORD PTR ds:0x82bbd40
+   0x081fbec4 <+372>:	add    edx,DWORD PTR ds:0x88a1a20
+   0x081fbeca <+378>:	mov    ecx,DWORD PTR [ebp-0x78]
+   0x081fbecd <+381>:	add    eax,0x2c
+   0x081fbed0 <+384>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fbed4 <+388>:	mov    eax,ds:0x9467b00
+   0x081fbed9 <+393>:	mov    DWORD PTR [esp],0x88a4b40
+   0x081fbee0 <+400>:	mov    DWORD PTR [esp+0x18],ecx
+   0x081fbee4 <+404>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fbee8 <+408>:	lea    eax,[edx+0x264]
+   0x081fbeee <+414>:	add    edx,0x25c88
+   0x081fbef4 <+420>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fbef8 <+424>:	mov    eax,ds:0x9479bd4
+   0x081fbefd <+429>:	mov    DWORD PTR [esp+0x8],edx
+   0x081fbf01 <+433>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fbf05 <+437>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x081fbf0a <+442>:	mov    eax,DWORD PTR [ebp-0x6c]
+   0x081fbf0d <+445>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x081fbf10 <+448>:	add    ebx,DWORD PTR ds:0x82bbd40
+   0x081fbf16 <+454>:	mov    DWORD PTR [esp+0x1c],0x1
+   0x081fbf1e <+462>:	add    eax,0x1
+   0x081fbf21 <+465>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fbf25 <+469>:	mov    eax,DWORD PTR [ebp-0x78]
+   0x081fbf28 <+472>:	mov    DWORD PTR [esp+0x18],0x1
+   0x081fbf30 <+480>:	mov    DWORD PTR [esp+0x10],0x1
+   0x081fbf38 <+488>:	mov    DWORD PTR [esp+0x8],ebx
+   0x081fbf3c <+492>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fbf40 <+496>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fbf44 <+500>:	mov    DWORD PTR [esp],edx
+   0x081fbf47 <+503>:	call   0x81fb390 <KBuySell::WriteLog(int, KItem*, int, CurrencyType, int, KBuySell::SALE_BEHAVIOR, int)>
+   0x081fbf4c <+508>:	mov    eax,DWORD PTR [ebp-0x70]
+   0x081fbf4f <+511>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x081fbf55 <+517>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fbf59 <+521>:	add    eax,0x2040c
+   0x081fbf5e <+526>:	mov    DWORD PTR [esp],eax
+   0x081fbf61 <+529>:	call   0x807af60 <KItemList::Remove(int)>
+   0x081fbf66 <+534>:	test   eax,eax
+   0x081fbf68 <+536>:	jne    0x81fc33f <KBuySell::Sell(int, int, int)+1519>
+   0x081fbf6e <+542>:	mov    ecx,DWORD PTR ds:0x88a1a20
+   0x081fbf74 <+548>:	add    DWORD PTR [ebp-0x70],ecx
+   0x081fbf77 <+551>:	mov    edx,DWORD PTR [ebp-0x78]
+   0x081fbf7a <+554>:	mov    eax,DWORD PTR [ebp-0x70]
+   0x081fbf7d <+557>:	mov    DWORD PTR [esp+0x4],edx
+   0x081fbf81 <+561>:	mov    DWORD PTR [esp],eax
+   0x081fbf84 <+564>:	call   0x80c0830 <KPlayer::Pay(int)>
+   0x081fbf89 <+569>:	xor    eax,eax
+   0x081fbf8b <+571>:	jmp    0x81fbd82 <KBuySell::Sell(int, int, int)+50>
+   0x081fbf90 <+576>:	cmp    eax,0x2
+   0x081fbf93 <+579>:	je     0x81fbfa5 <KBuySell::Sell(int, int, int)+597>
+   0x081fbf95 <+581>:	cmp    eax,0x3
+   0x081fbf98 <+584>:	jne    0x81fbf4c <KBuySell::Sell(int, int, int)+508>
+   0x081fbf9a <+586>:	mov    ecx,DWORD PTR [ebp-0x78]
+   0x081fbf9d <+589>:	cmp    ecx,DWORD PTR ds:0x82bbb60
+   0x081fbfa3 <+595>:	jl     0x81fbf4c <KBuySell::Sell(int, int, int)+508>
+   0x081fbfa5 <+597>:	mov    eax,ds:0x82bbd40
+   0x081fbfaa <+602>:	add    eax,ebx
+   0x081fbfac <+604>:	mov    edx,DWORD PTR [eax+0x4]
+   0x081fbfaf <+607>:	mov    DWORD PTR [ebp-0x74],eax
+   0x081fbfb2 <+610>:	mov    DWORD PTR [ebp-0x34],edx
+   0x081fbfb5 <+613>:	sub    edx,0x1
+   0x081fbfb8 <+616>:	je     0x81fc3a4 <KBuySell::Sell(int, int, int)+1620>
+   0x081fbfbe <+622>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fbfc1 <+625>:	mov    eax,DWORD PTR [eax+0x8]
+   0x081fbfc4 <+628>:	mov    DWORD PTR [ebp-0x30],eax
+   0x081fbfc7 <+631>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fbfca <+634>:	mov    eax,DWORD PTR [edx+0x14]
+   0x081fbfcd <+637>:	test   eax,eax
+   0x081fbfcf <+639>:	je     0x81fbff1 <KBuySell::Sell(int, int, int)+673>
+   0x081fbfd1 <+641>:	mov    ecx,DWORD PTR [edx+0x218]
+   0x081fbfd7 <+647>:	test   ecx,ecx
+   0x081fbfd9 <+649>:	mov    DWORD PTR [ebp-0x2c],ecx
+   0x081fbfdc <+652>:	jle    0x81fbff1 <KBuySell::Sell(int, int, int)+673>
+   0x081fbfde <+654>:	mov    eax,DWORD PTR [edx+0x21c]
+   0x081fbfe4 <+660>:	test   eax,eax
+   0x081fbfe6 <+662>:	jle    0x81fc3b2 <KBuySell::Sell(int, int, int)+1634>
+   0x081fbfec <+668>:	cmp    DWORD PTR [ebp-0x2c],eax
+   0x081fbfef <+671>:	jle    0x81fbff8 <KBuySell::Sell(int, int, int)+680>
+   0x081fbff1 <+673>:	mov    DWORD PTR [ebp-0x2c],0x1
+   0x081fbff8 <+680>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fbffb <+683>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fbffe <+686>:	mov    ecx,DWORD PTR [ebp-0x74]
+   0x081fc001 <+689>:	movzx  eax,BYTE PTR [eax+0x254]
+   0x081fc008 <+696>:	mov    edx,DWORD PTR [edx+0x1f8]
+   0x081fc00e <+702>:	mov    ecx,DWORD PTR [ecx+0x1f4]
+   0x081fc014 <+708>:	mov    BYTE PTR [ebp-0x25],al
+   0x081fc017 <+711>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fc01a <+714>:	mov    DWORD PTR [ebp-0x68],edx
+   0x081fc01d <+717>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fc020 <+720>:	mov    DWORD PTR [ebp-0x64],ecx
+   0x081fc023 <+723>:	mov    ecx,DWORD PTR [ebp-0x74]
+   0x081fc026 <+726>:	mov    eax,DWORD PTR [eax+0x1f0]
+   0x081fc02c <+732>:	mov    edx,DWORD PTR [edx+0x1ec]
+   0x081fc032 <+738>:	mov    ecx,DWORD PTR [ecx+0x1e8]
+   0x081fc038 <+744>:	mov    DWORD PTR [ebp-0x60],eax
+   0x081fc03b <+747>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fc03e <+750>:	mov    DWORD PTR [ebp-0x5c],edx
+   0x081fc041 <+753>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fc044 <+756>:	mov    DWORD PTR [ebp-0x58],ecx
+   0x081fc047 <+759>:	mov    ecx,DWORD PTR [ebp-0x74]
+   0x081fc04a <+762>:	mov    eax,DWORD PTR [eax+0x1e4]
+   0x081fc050 <+768>:	mov    edx,DWORD PTR [edx+0x200]
+   0x081fc056 <+774>:	mov    ecx,DWORD PTR [ecx+0x28]
+   0x081fc059 <+777>:	mov    DWORD PTR [ebp-0x54],eax
+   0x081fc05c <+780>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fc05f <+783>:	mov    DWORD PTR [ebp-0x50],edx
+   0x081fc062 <+786>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fc065 <+789>:	mov    DWORD PTR [ebp-0x4c],ecx
+   0x081fc068 <+792>:	mov    ecx,DWORD PTR [ebp-0x74]
+   0x081fc06b <+795>:	mov    eax,DWORD PTR [eax+0x24]
+   0x081fc06e <+798>:	mov    edx,DWORD PTR [edx+0xc]
+   0x081fc071 <+801>:	mov    ecx,DWORD PTR [ecx]
+   0x081fc073 <+803>:	mov    DWORD PTR [ebp-0x48],eax
+   0x081fc076 <+806>:	mov    DWORD PTR [ebp-0x44],edx
+   0x081fc079 <+809>:	mov    DWORD PTR [ebp-0x40],ecx
+   0x081fc07c <+812>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fc07f <+815>:	mov    edx,DWORD PTR [ebp-0x74]
+   0x081fc082 <+818>:	mov    ecx,DWORD PTR [ebp-0x70]
+   0x081fc085 <+821>:	mov    eax,DWORD PTR [eax+0x1e0]
+   0x081fc08b <+827>:	mov    edx,DWORD PTR [edx+0x1fc]
+   0x081fc091 <+833>:	mov    DWORD PTR [ebp-0x3c],eax
+   0x081fc094 <+836>:	mov    eax,ds:0x88a1a20
+   0x081fc099 <+841>:	mov    DWORD PTR [ebp-0x38],edx
+   0x081fc09c <+844>:	imul   edx,DWORD PTR [eax+ecx*1+0x20404],0x1924
+   0x081fc0a7 <+855>:	add    edx,DWORD PTR ds:0x8320a00
+   0x081fc0ad <+861>:	lea    ecx,[ebp-0x14]
+   0x081fc0b0 <+864>:	lea    eax,[ebp-0x10]
+   0x081fc0b3 <+867>:	mov    DWORD PTR [esp+0x18],ecx
+   0x081fc0b7 <+871>:	mov    DWORD PTR [esp+0x1c],eax
+   0x081fc0bb <+875>:	mov    eax,DWORD PTR [edx+0x13ec]
+   0x081fc0c1 <+881>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x081fc0c8 <+888>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fc0cc <+892>:	mov    eax,DWORD PTR [edx+0x13e8]
+   0x081fc0d2 <+898>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fc0d6 <+902>:	mov    eax,DWORD PTR [edx+0x13e0]
+   0x081fc0dc <+908>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fc0e0 <+912>:	mov    eax,DWORD PTR [edx+0x13dc]
+   0x081fc0e6 <+918>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fc0ea <+922>:	mov    eax,DWORD PTR [edx+0x1174]
+   0x081fc0f0 <+928>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fc0f4 <+932>:	imul   eax,DWORD PTR [edx+0x1170],0x63fc8
+   0x081fc0fe <+942>:	add    eax,DWORD PTR ds:0x8cb7de0
+   0x081fc104 <+948>:	mov    DWORD PTR [esp],eax
+   0x081fc107 <+951>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x081fc10c <+956>:	mov    eax,DWORD PTR [ebp-0x10]
+   0x081fc10f <+959>:	mov    ecx,DWORD PTR [ebp-0x70]
+   0x081fc112 <+962>:	mov    DWORD PTR [ebp-0x24],eax
+   0x081fc115 <+965>:	mov    eax,ds:0x88a1a20
+   0x081fc11a <+970>:	imul   edx,DWORD PTR [eax+ecx*1+0x20404],0x1924
+   0x081fc125 <+981>:	add    edx,DWORD PTR ds:0x8320a00
+   0x081fc12b <+987>:	lea    ecx,[ebp-0x10]
+   0x081fc12e <+990>:	lea    eax,[ebp-0x14]
+   0x081fc131 <+993>:	mov    DWORD PTR [esp+0x18],ecx
+   0x081fc135 <+997>:	mov    DWORD PTR [esp+0x1c],eax
+   0x081fc139 <+1001>:	mov    eax,DWORD PTR [edx+0x13ec]
+   0x081fc13f <+1007>:	mov    DWORD PTR [ebp-0x10],0x0
+   0x081fc146 <+1014>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fc14a <+1018>:	mov    eax,DWORD PTR [edx+0x13e8]
+   0x081fc150 <+1024>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fc154 <+1028>:	mov    eax,DWORD PTR [edx+0x13e0]
+   0x081fc15a <+1034>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fc15e <+1038>:	mov    eax,DWORD PTR [edx+0x13dc]
+   0x081fc164 <+1044>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fc168 <+1048>:	mov    eax,DWORD PTR [edx+0x1174]
+   0x081fc16e <+1054>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fc172 <+1058>:	imul   eax,DWORD PTR [edx+0x1170],0x63fc8
+   0x081fc17c <+1068>:	add    eax,DWORD PTR ds:0x8cb7de0
+   0x081fc182 <+1074>:	mov    DWORD PTR [esp],eax
+   0x081fc185 <+1077>:	call   0x8108550 <KSubWorld::Map2Mps(int, int, int, int, int, int*, int*)>
+   0x081fc18a <+1082>:	mov    eax,DWORD PTR [ebp-0x10]
+   0x081fc18d <+1085>:	mov    ecx,DWORD PTR [ebp-0x70]
+   0x081fc190 <+1088>:	add    ecx,DWORD PTR ds:0x88a1a20
+   0x081fc196 <+1094>:	mov    DWORD PTR [ebp-0x20],eax
+   0x081fc199 <+1097>:	mov    eax,ds:0x8320a00
+   0x081fc19e <+1102>:	imul   edx,DWORD PTR [ecx+0x20404],0x1924
+   0x081fc1a8 <+1112>:	mov    eax,DWORD PTR [edx+eax*1+0x1170]
+   0x081fc1af <+1119>:	test   eax,eax
+   0x081fc1b1 <+1121>:	js     0x81fc39d <KBuySell::Sell(int, int, int)+1613>
+   0x081fc1b7 <+1127>:	cmp    eax,DWORD PTR ds:0x82bb4a0
+   0x081fc1bd <+1133>:	jge    0x81fc39d <KBuySell::Sell(int, int, int)+1613>
+   0x081fc1c3 <+1139>:	imul   edx,eax,0x63fc8
+   0x081fc1c9 <+1145>:	mov    eax,ds:0x8cb7de0
+   0x081fc1ce <+1150>:	mov    edx,DWORD PTR [edx+eax*1+0xc]
+   0x081fc1d2 <+1154>:	mov    eax,DWORD PTR [ebp-0x2c]
+   0x081fc1d5 <+1157>:	mov    DWORD PTR [esp+0x78],eax
+   0x081fc1d9 <+1161>:	movzx  eax,BYTE PTR [ebp-0x25]
+   0x081fc1dd <+1165>:	mov    DWORD PTR [esp+0x74],eax
+   0x081fc1e1 <+1169>:	mov    eax,DWORD PTR [ebp-0x68]
+   0x081fc1e4 <+1172>:	mov    DWORD PTR [esp+0x70],eax
+   0x081fc1e8 <+1176>:	mov    eax,DWORD PTR [ebp-0x64]
+   0x081fc1eb <+1179>:	mov    DWORD PTR [esp+0x6c],eax
+   0x081fc1ef <+1183>:	mov    eax,DWORD PTR [ebp-0x60]
+   0x081fc1f2 <+1186>:	mov    DWORD PTR [esp+0x68],eax
+   0x081fc1f6 <+1190>:	mov    eax,DWORD PTR [ebp-0x5c]
+   0x081fc1f9 <+1193>:	mov    DWORD PTR [esp+0x64],eax
+   0x081fc1fd <+1197>:	mov    eax,DWORD PTR [ebp-0x58]
+   0x081fc200 <+1200>:	mov    DWORD PTR [esp+0x60],eax
+   0x081fc204 <+1204>:	mov    eax,DWORD PTR [ebp-0x54]
+   0x081fc207 <+1207>:	mov    DWORD PTR [esp+0x5c],eax
+   0x081fc20b <+1211>:	mov    eax,DWORD PTR [ebp-0x50]
+   0x081fc20e <+1214>:	mov    DWORD PTR [esp+0x58],eax
+   0x081fc212 <+1218>:	mov    eax,DWORD PTR [ebp-0x4c]
+   0x081fc215 <+1221>:	mov    DWORD PTR [esp+0x54],eax
+   0x081fc219 <+1225>:	mov    eax,DWORD PTR [ebp-0x48]
+   0x081fc21c <+1228>:	mov    DWORD PTR [esp+0x50],eax
+   0x081fc220 <+1232>:	mov    eax,DWORD PTR [ebp-0x44]
+   0x081fc223 <+1235>:	mov    DWORD PTR [esp+0x4c],eax
+   0x081fc227 <+1239>:	mov    eax,DWORD PTR [ebp-0x30]
+   0x081fc22a <+1242>:	mov    DWORD PTR [esp+0x48],eax
+   0x081fc22e <+1246>:	mov    eax,DWORD PTR [ebp-0x40]
+   0x081fc231 <+1249>:	mov    DWORD PTR [esp+0x44],eax
+   0x081fc235 <+1253>:	mov    eax,DWORD PTR [ebp-0x34]
+   0x081fc238 <+1256>:	mov    DWORD PTR [esp+0x40],eax
+   0x081fc23c <+1260>:	mov    eax,DWORD PTR [ebp-0x3c]
+   0x081fc23f <+1263>:	mov    DWORD PTR [esp+0x3c],eax
+   0x081fc243 <+1267>:	mov    eax,DWORD PTR [ebp-0x38]
+   0x081fc246 <+1270>:	mov    DWORD PTR [esp+0x38],eax
+   0x081fc24a <+1274>:	mov    eax,DWORD PTR [ebp-0x74]
+   0x081fc24d <+1277>:	mov    DWORD PTR [esp+0x28],edx
+   0x081fc251 <+1281>:	mov    DWORD PTR [esp+0x4],0x824cf94
+   0x081fc259 <+1289>:	mov    DWORD PTR [esp],0x88a4d80
+   0x081fc260 <+1296>:	add    eax,0x2c
+   0x081fc263 <+1299>:	mov    DWORD PTR [esp+0x34],eax
+   0x081fc267 <+1303>:	mov    eax,DWORD PTR [ebp-0x24]
+   0x081fc26a <+1306>:	sar    eax,0x1f
+   0x081fc26d <+1309>:	shr    eax,0x1b
+   0x081fc270 <+1312>:	add    eax,DWORD PTR [ebp-0x24]
+   0x081fc273 <+1315>:	sar    eax,0x5
+   0x081fc276 <+1318>:	mov    DWORD PTR [esp+0x30],eax
+   0x081fc27a <+1322>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x081fc27d <+1325>:	sar    eax,0x1f
+   0x081fc280 <+1328>:	shr    eax,0x1b
+   0x081fc283 <+1331>:	add    eax,DWORD PTR [ebp-0x20]
+   0x081fc286 <+1334>:	sar    eax,0x5
+   0x081fc289 <+1337>:	mov    DWORD PTR [esp+0x2c],eax
+   0x081fc28d <+1341>:	mov    eax,ds:0x9467b08
+   0x081fc292 <+1346>:	mov    DWORD PTR [esp+0x24],eax
+   0x081fc296 <+1350>:	mov    eax,ds:0x9467b0c
+   0x081fc29b <+1355>:	mov    DWORD PTR [esp+0x20],eax
+   0x081fc29f <+1359>:	mov    eax,ds:0x9467b10
+   0x081fc2a4 <+1364>:	mov    DWORD PTR [esp+0x1c],eax
+   0x081fc2a8 <+1368>:	mov    eax,ds:0x9467b14
+   0x081fc2ad <+1373>:	mov    DWORD PTR [esp+0x18],eax
+   0x081fc2b1 <+1377>:	mov    eax,ds:0x9467b18
+   0x081fc2b6 <+1382>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fc2ba <+1386>:	mov    eax,ds:0x9467b1c
+   0x081fc2bf <+1391>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fc2c3 <+1395>:	lea    eax,[ecx+0x25c88]
+   0x081fc2c9 <+1401>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fc2cd <+1405>:	lea    eax,[ecx+0x264]
+   0x081fc2d3 <+1411>:	mov    DWORD PTR [esp+0x8],eax
+   0x081fc2d7 <+1415>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x081fc2dc <+1420>:	mov    edx,DWORD PTR [ebp-0x78]
+   0x081fc2df <+1423>:	mov    eax,ds:0x9479bdc
+   0x081fc2e4 <+1428>:	mov    DWORD PTR [esp],0x88a4d80
+   0x081fc2eb <+1435>:	mov    DWORD PTR [esp+0x8],edx
+   0x081fc2ef <+1439>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fc2f3 <+1443>:	call   0x82178e0 <KSG_LogFile::printf_t(char const*, ...)>
+   0x081fc2f8 <+1448>:	mov    eax,DWORD PTR [ebp-0x6c]
+   0x081fc2fb <+1451>:	mov    ecx,DWORD PTR [ebp-0x78]
+   0x081fc2fe <+1454>:	add    ebx,DWORD PTR ds:0x82bbd40
+   0x081fc304 <+1460>:	mov    DWORD PTR [esp+0x1c],0x1
+   0x081fc30c <+1468>:	add    eax,0x1
+   0x081fc30f <+1471>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fc313 <+1475>:	mov    eax,DWORD PTR [ebp+0x8]
+   0x081fc316 <+1478>:	mov    DWORD PTR [esp+0x18],0x1
+   0x081fc31e <+1486>:	mov    DWORD PTR [esp+0x10],0x1
+   0x081fc326 <+1494>:	mov    DWORD PTR [esp+0xc],ecx
+   0x081fc32a <+1498>:	mov    DWORD PTR [esp+0x8],ebx
+   0x081fc32e <+1502>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fc332 <+1506>:	mov    DWORD PTR [esp],eax
+   0x081fc335 <+1509>:	call   0x81fb390 <KBuySell::WriteLog(int, KItem*, int, CurrencyType, int, KBuySell::SALE_BEHAVIOR, int)>
+   0x081fc33a <+1514>:	jmp    0x81fbf4c <KBuySell::Sell(int, int, int)+508>
+   0x081fc33f <+1519>:	mov    edx,DWORD PTR ds:0x88a1a20
+   0x081fc345 <+1525>:	add    DWORD PTR [ebp-0x70],edx
+   0x081fc348 <+1528>:	mov    ecx,DWORD PTR [ebp-0x70]
+   0x081fc34b <+1531>:	mov    DWORD PTR [esp+0x10],esi
+   0x081fc34f <+1535>:	mov    DWORD PTR [esp+0xc],0x825781a
+   0x081fc357 <+1543>:	mov    DWORD PTR [esp+0x8],0x826327c
+   0x081fc35f <+1551>:	mov    DWORD PTR [esp],ecx
+   0x081fc362 <+1554>:	mov    DWORD PTR [esp+0x4],0x8263088
+   0x081fc36a <+1562>:	call   0x80c5f80 <KPlayer::FormatCallNotReturn(char const*, char const*, char const*, ...)>
+   0x081fc36f <+1567>:	mov    DWORD PTR [esp+0x10],0x1
+   0x081fc377 <+1575>:	mov    DWORD PTR [esp+0xc],0x1
+   0x081fc37f <+1583>:	mov    DWORD PTR [esp+0x8],edi
+   0x081fc383 <+1587>:	mov    DWORD PTR [esp+0x4],esi
+   0x081fc387 <+1591>:	mov    DWORD PTR [esp],0x82bbe60
+   0x081fc38e <+1598>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x081fc393 <+1603>:	mov    eax,0x1
+   0x081fc398 <+1608>:	jmp    0x81fbd82 <KBuySell::Sell(int, int, int)+50>
+   0x081fc39d <+1613>:	xor    edx,edx
+   0x081fc39f <+1615>:	jmp    0x81fc1d2 <KBuySell::Sell(int, int, int)+1154>
+   0x081fc3a4 <+1620>:	mov    ecx,DWORD PTR [eax+0x80]
+   0x081fc3aa <+1626>:	mov    DWORD PTR [ebp-0x30],ecx
+   0x081fc3ad <+1629>:	jmp    0x81fbfc7 <KBuySell::Sell(int, int, int)+631>
+   0x081fc3b2 <+1634>:	mov    eax,0x1
+   0x081fc3b7 <+1639>:	jmp    0x81fbfec <KBuySell::Sell(int, int, int)+668>
+End of assembler dump.
+Dump of assembler code for function KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int):
+   0x081fc3c0 <+0>:	push   ebp
+   0x081fc3c1 <+1>:	mov    ebp,esp
+   0x081fc3c3 <+3>:	sub    esp,0x448
+   0x081fc3c9 <+9>:	mov    edx,DWORD PTR [ebp+0xc]
+   0x081fc3cc <+12>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x081fc3cf <+15>:	mov    ecx,DWORD PTR [ebp+0x1c]
+   0x081fc3d2 <+18>:	mov    ebx,DWORD PTR [ebp+0x20]
+   0x081fc3d5 <+21>:	mov    DWORD PTR [ebp-0x8],esi
+   0x081fc3d8 <+24>:	lea    eax,[edx-0x1]
+   0x081fc3db <+27>:	cmp    eax,0x4ae
+   0x081fc3e0 <+32>:	mov    DWORD PTR [ebp-0x4],edi
+   0x081fc3e3 <+35>:	mov    DWORD PTR [ebp-0x430],ecx
+   0x081fc3e9 <+41>:	mov    DWORD PTR [ebp-0x42c],ebx
+   0x081fc3ef <+47>:	ja     0x81fc5e0 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+544>
+   0x081fc3f5 <+53>:	mov    ebx,DWORD PTR [ebp+0x10]
+   0x081fc3f8 <+56>:	test   ebx,ebx
+   0x081fc3fa <+58>:	je     0x81fc5e0 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+544>
+   0x081fc400 <+64>:	imul   edx,edx,0x28844
+   0x081fc406 <+70>:	mov    ebx,DWORD PTR [ebp+0x14]
+   0x081fc409 <+73>:	mov    DWORD PTR [ebp-0x14],0x0
+   0x081fc410 <+80>:	mov    DWORD PTR [ebp-0x420],0x82633c8
+   0x081fc41a <+90>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fc422 <+98>:	mov    eax,edx
+   0x081fc424 <+100>:	add    eax,DWORD PTR ds:0x88a1a20
+   0x081fc42a <+106>:	mov    DWORD PTR [ebp-0x424],edx
+   0x081fc430 <+112>:	mov    DWORD PTR [ebp-0x18],ebx
+   0x081fc433 <+115>:	mov    DWORD PTR [ebp-0x41c],eax
+   0x081fc439 <+121>:	lea    eax,[ebp-0x420]
+   0x081fc43f <+127>:	mov    DWORD PTR [esp+0x14],eax
+   0x081fc443 <+131>:	lea    eax,[ebp-0x14]
+   0x081fc446 <+134>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fc44a <+138>:	mov    eax,DWORD PTR [ebp+0x10]
+   0x081fc44d <+141>:	mov    DWORD PTR [esp+0x8],0xffffffff
+   0x081fc455 <+149>:	mov    DWORD PTR [esp],0x82bbe60
+   0x081fc45c <+156>:	mov    DWORD PTR [esp+0x4],eax
+   0x081fc460 <+160>:	call   0x8083670 <KItemSet::Add(KItem*, int, DupedDef::OP_LEVEL, DupedDef::OP_RESULT&, IItemEnv*)>
+   0x081fc465 <+165>:	test   eax,eax
+   0x081fc467 <+167>:	mov    edi,eax
+   0x081fc469 <+169>:	jle    0x81fc5e0 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+544>
+   0x081fc46f <+175>:	mov    ebx,DWORD PTR [ebp+0x10]
+   0x081fc472 <+178>:	add    ebx,0x2d8
+   0x081fc478 <+184>:	mov    ecx,DWORD PTR [ebx+0x10]
+   0x081fc47b <+187>:	cmp    ecx,0x47868c00
+   0x081fc481 <+193>:	jg     0x81fc620 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+608>
+   0x081fc487 <+199>:	cmp    ecx,0x0
+   0x081fc48a <+202>:	jle    0x81fc5f1 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+561>
+   0x081fc490 <+208>:	mov    edx,DWORD PTR ds:0x9479100
+   0x081fc496 <+214>:	xor    eax,eax
+   0x081fc498 <+216>:	test   edx,edx
+   0x081fc49a <+218>:	jne    0x81fc64a <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+650>
+   0x081fc4a0 <+224>:	add    eax,DWORD PTR [ebx+0x10]
+   0x081fc4a3 <+227>:	mov    ebx,eax
+   0x081fc4a5 <+229>:	test   ebx,ebx
+   0x081fc4a7 <+231>:	je     0x81fc4b7 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+247>
+   0x081fc4a9 <+233>:	mov    ecx,DWORD PTR ds:0x9479100
+   0x081fc4af <+239>:	test   ecx,ecx
+   0x081fc4b1 <+241>:	jne    0x81fc5c3 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+515>
+   0x081fc4b7 <+247>:	imul   esi,edi,0x278
+   0x081fc4bd <+253>:	mov    edx,DWORD PTR ds:0x82bbd40
+   0x081fc4c3 <+259>:	movzx  ecx,WORD PTR [ebp+0x14]
+   0x081fc4c7 <+263>:	mov    eax,esi
+   0x081fc4c9 <+265>:	add    eax,edx
+   0x081fc4cb <+267>:	mov    WORD PTR [eax+0x244],cx
+   0x081fc4d2 <+274>:	mov    ecx,DWORD PTR [ebp+0x10]
+   0x081fc4d5 <+277>:	mov    DWORD PTR [esi+edx*1+0x25c],ebx
+   0x081fc4dc <+284>:	movzx  ebx,WORD PTR [ebp+0x24]
+   0x081fc4e0 <+288>:	mov    WORD PTR [eax+0x246],bx
+   0x081fc4e7 <+295>:	mov    eax,DWORD PTR [ecx+0x2ec]
+   0x081fc4ed <+301>:	test   eax,eax
+   0x081fc4ef <+303>:	je     0x81fc4f8 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+312>
+   0x081fc4f1 <+305>:	mov    DWORD PTR [esi+edx*1+0x258],eax
+   0x081fc4f8 <+312>:	mov    ecx,DWORD PTR [ebp-0x430]
+   0x081fc4fe <+318>:	mov    ebx,DWORD PTR [ebp-0x42c]
+   0x081fc504 <+324>:	mov    eax,DWORD PTR [ebp+0x18]
+   0x081fc507 <+327>:	mov    DWORD PTR [esi+edx*1+0x24c],ecx
+   0x081fc50e <+334>:	mov    DWORD PTR [esi+edx*1+0x250],ebx
+   0x081fc515 <+341>:	mov    ebx,esi
+   0x081fc517 <+343>:	mov    DWORD PTR [esi+edx*1+0x248],eax
+   0x081fc51e <+350>:	add    ebx,DWORD PTR ds:0x82bbd40
+   0x081fc524 <+356>:	call   0x82204a0 <g_GetRandomSeed()>
+   0x081fc529 <+361>:	mov    DWORD PTR [ebx+0x1e0],eax
+   0x081fc52f <+367>:	mov    DWORD PTR [esp],0x1
+   0x081fc536 <+374>:	call   0x8220470 <g_Random(unsigned int)>
+   0x081fc53b <+379>:	mov    DWORD PTR [esp],0x0
+   0x081fc542 <+386>:	call   0x804a538 <time@plt>
+   0x081fc547 <+391>:	mov    edx,DWORD PTR ds:0x82bbd40
+   0x081fc54d <+397>:	mov    ebx,DWORD PTR [ebp+0x24]
+   0x081fc550 <+400>:	mov    DWORD PTR [esi+edx*1+0x264],eax
+   0x081fc557 <+407>:	mov    eax,DWORD PTR [ebp+0x2c]
+   0x081fc55a <+410>:	mov    DWORD PTR [esp+0x14],0x0
+   0x081fc562 <+418>:	mov    DWORD PTR [esp+0x8],ebx
+   0x081fc566 <+422>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fc56a <+426>:	mov    DWORD PTR [esp+0x10],eax
+   0x081fc56e <+430>:	mov    eax,DWORD PTR [ebp+0x28]
+   0x081fc571 <+433>:	mov    DWORD PTR [esp+0xc],eax
+   0x081fc575 <+437>:	mov    eax,ds:0x88a1a20
+   0x081fc57a <+442>:	add    DWORD PTR [ebp-0x424],eax
+   0x081fc580 <+448>:	mov    eax,DWORD PTR [ebp-0x424]
+   0x081fc586 <+454>:	add    eax,0x2040c
+   0x081fc58b <+459>:	mov    DWORD PTR [esp],eax
+   0x081fc58e <+462>:	call   0x807c9c0 <KItemList::Add(int, int, int, int, int)>
+   0x081fc593 <+467>:	test   eax,eax
+   0x081fc595 <+469>:	jg     0x81fc5e2 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+546>
+   0x081fc597 <+471>:	mov    DWORD PTR [esp+0x4],edi
+   0x081fc59b <+475>:	xor    edi,edi
+   0x081fc59d <+477>:	mov    DWORD PTR [esp+0x10],0x1
+   0x081fc5a5 <+485>:	mov    DWORD PTR [esp+0xc],0x0
+   0x081fc5ad <+493>:	mov    DWORD PTR [esp+0x8],0x0
+   0x081fc5b5 <+501>:	mov    DWORD PTR [esp],0x82bbe60
+   0x081fc5bc <+508>:	call   0x80825b0 <KItemSet::Remove(int, int, enumItemConsumeMode, int)>
+   0x081fc5c1 <+513>:	jmp    0x81fc5e2 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+546>
+   0x081fc5c3 <+515>:	mov    DWORD PTR [esp],0x0
+   0x081fc5ca <+522>:	call   0x804a538 <time@plt>
+   0x081fc5cf <+527>:	add    eax,DWORD PTR ds:0x9479108
+   0x081fc5d5 <+533>:	cmp    ebx,eax
+   0x081fc5d7 <+535>:	jae    0x81fc4b7 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+247>
+   0x081fc5dd <+541>:	lea    esi,[esi+0x0]
+   0x081fc5e0 <+544>:	xor    edi,edi
+   0x081fc5e2 <+546>:	mov    eax,edi
+   0x081fc5e4 <+548>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x081fc5e7 <+551>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x081fc5ea <+554>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x081fc5ed <+557>:	mov    esp,ebp
+   0x081fc5ef <+559>:	pop    ebp
+   0x081fc5f0 <+560>:	ret
+   0x081fc5f1 <+561>:	je     0x81fc661 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+673>
+   0x081fc5f3 <+563>:	mov    esi,DWORD PTR ds:0x9479100
+   0x081fc5f9 <+569>:	mov    ebx,0xffffffff
+   0x081fc5fe <+574>:	test   esi,esi
+   0x081fc600 <+576>:	je     0x81fc4a9 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+233>
+   0x081fc606 <+582>:	mov    DWORD PTR [esp],0x0
+   0x081fc60d <+589>:	call   0x804a538 <time@plt>
+   0x081fc612 <+594>:	add    eax,DWORD PTR ds:0x9479108
+   0x081fc618 <+600>:	lea    ebx,[eax-0x1]
+   0x081fc61b <+603>:	jmp    0x81fc4a5 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+229>
+   0x081fc620 <+608>:	mov    eax,ecx
+   0x081fc622 <+610>:	mov    edx,0x88888889
+   0x081fc627 <+615>:	imul   edx
+   0x081fc629 <+617>:	mov    DWORD PTR [esp+0x4],0x0
+   0x081fc631 <+625>:	add    edx,ecx
+   0x081fc633 <+627>:	sar    edx,0x5
+   0x081fc636 <+630>:	sar    ecx,0x1f
+   0x081fc639 <+633>:	sub    edx,ecx
+   0x081fc63b <+635>:	mov    DWORD PTR [esp],edx
+   0x081fc63e <+638>:	call   0x8205a10 <IntString2Time(int, int)>
+   0x081fc643 <+643>:	mov    ebx,eax
+   0x081fc645 <+645>:	jmp    0x81fc4a5 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+229>
+   0x081fc64a <+650>:	mov    DWORD PTR [esp],0x0
+   0x081fc651 <+657>:	call   0x804a538 <time@plt>
+   0x081fc656 <+662>:	add    eax,DWORD PTR ds:0x9479108
+   0x081fc65c <+668>:	jmp    0x81fc4a0 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+224>
+   0x081fc661 <+673>:	xor    ebx,ebx
+   0x081fc663 <+675>:	jmp    0x81fc4b7 <KBuySell::AddGoodsToPlayer(int, KGoods*, CurrencyType, int, long long, int, int, int)+247>
+End of assembler dump.
+type = struct KGoods : public KItem {
+  private:
+    int m_pnPriceList[17];
+    CurrencyType m_nUniPriceType;
+    int m_nUniPriceAmount;
+    int m_nCurrentPrice;
+    int m_nGoodsPrice_OrginCoin;
+    int m_nGoodsPrice_OrginGoldCoin;
+    int m_nRetScore_GoldCoin;
+    BOOL m_bSaleLogRequired;
+    KGoods::TPromotionSaleDate m_PromotionData;
+    int m_nConsumeType;
+    DWORD m_dwSaleStats[17][2];
+    KTaskTimer::string m_strGoodsName;
+    KTaskTimer::string m_strGoodsFullName;
+
+    int _GetGoodsRealPrice(int, int) const;
+  public:
+    KGoods(void);
+    BOOL CheckSaleDate(void) const;
+    CurrencyType GetUniPriceType(void) const;
+    int GetUniPriceAmount(void) const;
+    int GetPrice(CurrencyType) const;
+    int GetOriginalPrice(CurrencyType) const;
+    int GetRetScore_GoldCoin(void);
+    KGoods::TPromotionSaleDate * GetGoods_PromotionDate(void);
+    void SetCurrentPrice(int);
+    int GetCurrentPrice(void) const;
+    void SetGoodsPrice_OrginCoin(int);
+    void SetGoodsPrice_OrginGoldCoin(int);
+    void SetGoodsPrice_GoldCoinScore(int);
+    void SetUniPrice(int, int);
+    void SetPrice(CurrencyType, int);
+    void SetRetScore_GoldCoin(int);
+    BOOL IsSaleLogRequired(void);
+    void SetIfSaleLog(BOOL);
+    void SetGoods_SaleDate(int, int);
+    void SetGoods_AbateDate(int, int);
+    enumIB_ItemUseType GetUseConsumeType(void);
+    void SetConsumeType(int);
+    BOOL OnSale(CurrencyType, DWORD);
+    DWORD GetSaleStat(CurrencyType, KGoods::._262);
+    void CleanSaleStat(CurrencyType, KGoods::._262);
+    void SetGoodsUsedTimeInfo(DWORD);
+    DWORD GetGoodsUsedTimeInfo(void);
+    LPCSTR GetName(void);
+    LPCSTR GetGoodsName(void);
+}
+type = struct KItem {
+  public:
+    struct {
+        int nItemGenre;
+        int nItemQuality;
+        int nDetailType;
+        int nParticularType;
+        int nObjIdx;
+        BOOL bStack;
+        int nWidth;
+        int nHeight;
+        int nPrice;
+        int nLevel;
+        int nSeries;
+        char szItemName[80];
+        int nNpcImage;
+        int nRecordIndex;
+    } m_CommonAttrib;
+    KMagicAttrib m_aryBaseAttrib[7];
+    KMagicAttrib m_aryRequireAttrib[6];
+    KMagicAttrib m_aryMagicAttrib[6];
+    int m_nBelongSuiteID;
+    int m_nExtSuiteID;
+    int m_nExtSuiteNo;
+    KMagicAttrib m_asExtMagicAttrib[2];
+    struct {
+        UINT uRandomSeed;
+        int nGeneratorLevel[6];
+        int nVersion;
+        int nLuck;
+    } m_GeneratorParam;
+    WORD m_wPlatinaMagicIdx[2];
+    DWORD m_dwExchangeValue;
+    DWORD m_dwFortuneValue;
+    DWORD m_dwNewFeatureNo;
+  private:
+    DWORD m_dwID;
+    int m_nCurrentDur;
+    int m_nMaxDurability;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    WORD m_wCurrencyType;
+    WORD m_wComeFromPlace;
+    int m_nGoodsPrice;
+    INT64 m_nItemGUID;
+    BYTE m_arybtExParam[2];
+    WORD m_wExParam;
+    DWORD m_dwLeftUsageTime;
+    DWORD m_dwExpiredTime;
+    int m_nBindState;
+    DWORD m_dwGenTime;
+    int m_nBelong;
+    KForbitProp m_forbitProp;
+
+  public:
+    KItem(void);
+    ~KItem(int);
+    static void SetAttribute_Req(const struct {
+    int nType;
+    int nPara;
+} *, KMagicAttrib *, int);
+    static void SetAttribute_Base(const struct {
+    int nType;
+    struct {...} sRange;
+} *, KMagicAttrib *, int, int *, int *, DWORD *);
+    static void SetAttribute_Common(const KBASICPROP_BASEDATA *, struct {
+    int nItemGenre;
+    int nItemQuality;
+    int nDetailType;
+    int nParticularType;
+    int nObjIdx;
+    BOOL bStack;
+    int nWidth;
+    int nHeight;
+    int nPrice;
+    int nLevel;
+    int nSeries;
+    char szItemName[80];
+    int nNpcImage;
+    int nRecordIndex;
+} *);
+    static void SetAttribute_MA(const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMagicAttrib *, int, int *, KMAGICATTR_SCALE *);
+    static void SetAttribute_MA_Scale(const KMAGICATTR_SCALE *, const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMagicAttrib *, int, int *);
+    PLATINA_ITEM_LEVEL GetPlatinaLevel(void) const;
+    void SetPlatinaLevel(PLATINA_ITEM_LEVEL);
+    LPCSTR GetDescription(void);
+    BOOL GetPtMagicAttrExValue(INT64 &);
+    LPCSTR GetGmCommand(LPSTR, size_t);
+    int GetBindState(void);
+    void SetBindState(int);
+    void ApplyBaseAttribToNPC(KNpc *);
+    void RemoveBaseAttribFromNPC(KNpc *);
+    void ApplyMagicAttribToNPC(KNpc *, int);
+    void RemoveMagicAttribFromNPC(KNpc *, int);
+    void ApplyBaseAndMagicAttribToNPC(KNpc *, int);
+    void RemoveBaseAndMagicAttribFromNPC(KNpc *, int);
+    void ApplyHiddenMagicAttribToNPC(KNpc *, int);
+    void RemoveHiddenMagicAttribFromNPC(KNpc *, int);
+    struct {...} * GetItemParam(void);
+    int GetVersion(void);
+    int GetLuck(void);
+    int GetMagicLevel(int);
+    void SetMagicLevel(int, int);
+    UINT GetRandSeed(void);
+    void SetID(DWORD);
+    DWORD GetID(void) const;
+    int GetGenre(void) const;
+    int GetQuality(void) const;
+    void SetQuality(int);
+    void SetItemComeFromInfo(CurrencyType, int);
+    void GetItemComeFromInfo(WORD &, WORD &);
+    int GetPattern(void) const;
+    int GetDetailType(void) const;
+    int GetSeries(void) const;
+    int GetParticular(void) const;
+    int GetLevel(void) const;
+    void SetSeries(int);
+    int GetWidth(void) const;
+    int GetHeight(void) const;
+    int GetPrice(void);
+    char * GetName(void) const;
+    int GetObjIdx(void);
+    KMagicAttrib * GetRequirement(int);
+    int GetOrgMaxDurability(void);
+    int GetTotalMagicLevel(void);
+    int GetRepairPrice(void);
+    int GetDurRepairPrice(void);
+    int Script_GetRepairPrice(void);
+    void Remove(void);
+    void Clear(void);
+    BOOL SetBaseAttrib(const KMagicAttrib *);
+    BOOL SetRequireAttrib(const KMagicAttrib *);
+    BOOL SetMagicAttrib(const KMagicAttrib *);
+    KMagicAttrib * GetMagicAttrib(int);
+    void SetDurability(int);
+    int GetDurability(void) const;
+    void SetMaxDurability(int);
+    int GetMaxDurability(void) const;
+    int GetCount(void);
+    BOOL SetCount(int);
+    int GetMaxCount(void);
+    BOOL SetMaxCount(int);
+    struct {...} * GetGeneratorParam(void);
+    int Abrade(int);
+    int AbradePercent(int);
+    BOOL CanBeRepaired(void);
+    BOOL IsStackable(void);
+    BOOL IsSameForStackWith(KItem *);
+    BOOL IsTradable(void);
+    BYTE GetExParam(int) const;
+    BYTE SetExParam(int, BYTE);
+    WORD GetExParamW(void);
+    WORD SetExParamW(WORD);
+    DWORD GetLeftUsageTime(void);
+    void SetLeftUsageTime(DWORD);
+    void SetDupedItemMark(BYTE);
+    BYTE GetDupedItemMark(void);
+    int GetPlatinaMagicAttributes(KActiveMagicAttr *, int);
+    BOOL IsDupedItem(void);
+    BOOL ForBitForDupedItem(void);
+    void SetRandomSeed2(WORD);
+    WORD GetRandSeed2(void);
+    void SetExpiredTime(DWORD);
+    DWORD GetExpiredTime(void);
+    void SetGoodsPrice(int);
+    DWORD GetGoodsPrice(void);
+    void SetItemGUID(INT64);
+    INT64 GetItemGUID(void);
+    void SetGenTime(DWORD);
+    DWORD GetGenTime(void);
+    int GetBelong(void);
+    void SetBelong(int);
+    void SetForbitMove(BYTE);
+    void SetForbitThrowAway(BYTE);
+    void SetForbitTrade(BYTE);
+    void SetForbitSell(BYTE);
+    void SetForbitValuable(BYTE);
+    void SetForbitDrop(BYTE);
+    BOOL IsForbitMove(void);
+    BOOL IsForbitThrowAway(void);
+    BOOL IsForbitTrade(void);
+    BOOL IsForbitSell(void);
+    BOOL IsForbitValuable(void);
+    BOOL IsForbitDrop(void);
+    void SetNewFeature(DWORD);
+    DWORD GetNewFeature(void);
+    BOOL IsDisable(void);
+    BOOL ModifyBrokenFlag(BOOL);
+    void SetRecordIndex(int);
+    int GetRecordIndex(void) const;
+    int GetBelongSuiteID(void);
+    int GetExtSuiteID(void) const;
+    int GetExtSuiteNo(void) const;
+    void SetExtSuiteAttrib(void);
+    void MakeMagicAttrib(int, KMagicAttrib &);
+    void ActivateExtMagicAttrib(int, int, bool) const;
+    int GetItemValue(void);
+  private:
+    BOOL SetAttrib_CBR(const KBASICPROP_EQUIPMENT *);
+    BOOL SetAttrib_MA(const KMagicAttrib *);
+    BOOL SetAttrib_MA(const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMAGICATTR_SCALE *);
+    void operator=(const KBASICPROP_MEDMATERIAL &);
+    void operator=(const KBASICPROP_MINE &);
+    void operator=(const KBASICPROP_MEDICINE &);
+    void operator=(const struct {
+    char m_szName[80];
+    int m_nItemGenre;
+    int m_nDetailType;
+    int m_nObjIdx;
+    int m_nWidth;
+    int m_nHeight;
+    int m_nParticularType;
+    BOOL m_bStack;
+    int m_nStackMax;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    char m_szImageName[1];
+    char m_szIntro[1];
+    char m_szPreviewImg[1];
+} &);
+    void operator=(const struct {
+    char m_szName[80];
+    int m_nItemGenre;
+    int m_nObjIdx;
+    int m_nWidth;
+    int m_nHeight;
+    int m_nPrice;
+    BOOL m_bStack;
+    int m_nStackMax;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    char m_szImageName[1];
+    char m_szIntro[1];
+    char m_szPreviewImg[1];
+} &);
+    void operator=(const KBASICPROP_MAGICORSCRIPT &);
+    BOOL SetAttrib_Base(const struct {
+    int nType;
+    struct {...} sRange;
+} *);
+    BOOL SetAttrib_Req(const struct {
+    int nType;
+    int nPara;
+} *);
+    void AssignKRUImage(void);
+    BOOL Trans2BrokenEquip(void);
+    BOOL Restore2NormalEquip(void);
+
+    typedef ForbititItem::tagForbitProp KForbitProp;
+}
+Dump of assembler code for function KItem::GetPrice():
+   0x0806ea30 <+0>:	push   ebp
+   0x0806ea31 <+1>:	xor    eax,eax
+   0x0806ea33 <+3>:	mov    ebp,esp
+   0x0806ea35 <+5>:	mov    edx,DWORD PTR [ebp+0x8]
+   0x0806ea38 <+8>:	mov    ecx,DWORD PTR [edx+0x20]
+   0x0806ea3b <+11>:	test   ecx,ecx
+   0x0806ea3d <+13>:	jle    0x806ea68 <KItem::GetPrice()+56>
+   0x0806ea3f <+15>:	mov    eax,DWORD PTR [edx+0x14]
+   0x0806ea42 <+18>:	test   eax,eax
+   0x0806ea44 <+20>:	je     0x806ea60 <KItem::GetPrice()+48>
+   0x0806ea46 <+22>:	mov    eax,DWORD PTR [edx+0x218]
+   0x0806ea4c <+28>:	test   eax,eax
+   0x0806ea4e <+30>:	jle    0x806ea60 <KItem::GetPrice()+48>
+   0x0806ea50 <+32>:	mov    edx,DWORD PTR [edx+0x21c]
+   0x0806ea56 <+38>:	test   edx,edx
+   0x0806ea58 <+40>:	jle    0x806ea6a <KItem::GetPrice()+58>
+   0x0806ea5a <+42>:	cmp    eax,edx
+   0x0806ea5c <+44>:	jle    0x806ea65 <KItem::GetPrice()+53>
+   0x0806ea5e <+46>:	xchg   ax,ax
+   0x0806ea60 <+48>:	mov    eax,0x1
+   0x0806ea65 <+53>:	imul   eax,ecx
+   0x0806ea68 <+56>:	pop    ebp
+   0x0806ea69 <+57>:	ret
+   0x0806ea6a <+58>:	mov    edx,0x1
+   0x0806ea6f <+63>:	nop
+   0x0806ea70 <+64>:	jmp    0x806ea5a <KItem::GetPrice()+42>
+End of assembler dump.
+type = struct KItem {
+  public:
+    struct {
+        int nItemGenre;
+        int nItemQuality;
+        int nDetailType;
+        int nParticularType;
+        int nObjIdx;
+        BOOL bStack;
+        int nWidth;
+        int nHeight;
+        int nPrice;
+        int nLevel;
+        int nSeries;
+        char szItemName[80];
+        int nNpcImage;
+        int nRecordIndex;
+    } m_CommonAttrib;
+    KMagicAttrib m_aryBaseAttrib[7];
+    KMagicAttrib m_aryRequireAttrib[6];
+    KMagicAttrib m_aryMagicAttrib[6];
+    int m_nBelongSuiteID;
+    int m_nExtSuiteID;
+    int m_nExtSuiteNo;
+    KMagicAttrib m_asExtMagicAttrib[2];
+    struct {
+        UINT uRandomSeed;
+        int nGeneratorLevel[6];
+        int nVersion;
+        int nLuck;
+    } m_GeneratorParam;
+    WORD m_wPlatinaMagicIdx[2];
+    DWORD m_dwExchangeValue;
+    DWORD m_dwFortuneValue;
+    DWORD m_dwNewFeatureNo;
+  private:
+    DWORD m_dwID;
+    int m_nCurrentDur;
+    int m_nMaxDurability;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    WORD m_wCurrencyType;
+    WORD m_wComeFromPlace;
+    int m_nGoodsPrice;
+    INT64 m_nItemGUID;
+    BYTE m_arybtExParam[2];
+    WORD m_wExParam;
+    DWORD m_dwLeftUsageTime;
+    DWORD m_dwExpiredTime;
+    int m_nBindState;
+    DWORD m_dwGenTime;
+    int m_nBelong;
+    KForbitProp m_forbitProp;
+
+  public:
+    KItem(void);
+    ~KItem(int);
+    static void SetAttribute_Req(const struct {
+    int nType;
+    int nPara;
+} *, KMagicAttrib *, int);
+    static void SetAttribute_Base(const struct {
+    int nType;
+    struct {...} sRange;
+} *, KMagicAttrib *, int, int *, int *, DWORD *);
+    static void SetAttribute_Common(const KBASICPROP_BASEDATA *, struct {
+    int nItemGenre;
+    int nItemQuality;
+    int nDetailType;
+    int nParticularType;
+    int nObjIdx;
+    BOOL bStack;
+    int nWidth;
+    int nHeight;
+    int nPrice;
+    int nLevel;
+    int nSeries;
+    char szItemName[80];
+    int nNpcImage;
+    int nRecordIndex;
+} *);
+    static void SetAttribute_MA(const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMagicAttrib *, int, int *, KMAGICATTR_SCALE *);
+    static void SetAttribute_MA_Scale(const KMAGICATTR_SCALE *, const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMagicAttrib *, int, int *);
+    PLATINA_ITEM_LEVEL GetPlatinaLevel(void) const;
+    void SetPlatinaLevel(PLATINA_ITEM_LEVEL);
+    LPCSTR GetDescription(void);
+    BOOL GetPtMagicAttrExValue(INT64 &);
+    LPCSTR GetGmCommand(LPSTR, size_t);
+    int GetBindState(void);
+    void SetBindState(int);
+    void ApplyBaseAttribToNPC(KNpc *);
+    void RemoveBaseAttribFromNPC(KNpc *);
+    void ApplyMagicAttribToNPC(KNpc *, int);
+    void RemoveMagicAttribFromNPC(KNpc *, int);
+    void ApplyBaseAndMagicAttribToNPC(KNpc *, int);
+    void RemoveBaseAndMagicAttribFromNPC(KNpc *, int);
+    void ApplyHiddenMagicAttribToNPC(KNpc *, int);
+    void RemoveHiddenMagicAttribFromNPC(KNpc *, int);
+    struct {...} * GetItemParam(void);
+    int GetVersion(void);
+    int GetLuck(void);
+    int GetMagicLevel(int);
+    void SetMagicLevel(int, int);
+    UINT GetRandSeed(void);
+    void SetID(DWORD);
+    DWORD GetID(void) const;
+    int GetGenre(void) const;
+    int GetQuality(void) const;
+    void SetQuality(int);
+    void SetItemComeFromInfo(CurrencyType, int);
+    void GetItemComeFromInfo(WORD &, WORD &);
+    int GetPattern(void) const;
+    int GetDetailType(void) const;
+    int GetSeries(void) const;
+    int GetParticular(void) const;
+    int GetLevel(void) const;
+    void SetSeries(int);
+    int GetWidth(void) const;
+    int GetHeight(void) const;
+    int GetPrice(void);
+    char * GetName(void) const;
+    int GetObjIdx(void);
+    KMagicAttrib * GetRequirement(int);
+    int GetOrgMaxDurability(void);
+    int GetTotalMagicLevel(void);
+    int GetRepairPrice(void);
+    int GetDurRepairPrice(void);
+    int Script_GetRepairPrice(void);
+    void Remove(void);
+    void Clear(void);
+    BOOL SetBaseAttrib(const KMagicAttrib *);
+    BOOL SetRequireAttrib(const KMagicAttrib *);
+    BOOL SetMagicAttrib(const KMagicAttrib *);
+    KMagicAttrib * GetMagicAttrib(int);
+    void SetDurability(int);
+    int GetDurability(void) const;
+    void SetMaxDurability(int);
+    int GetMaxDurability(void) const;
+    int GetCount(void);
+    BOOL SetCount(int);
+    int GetMaxCount(void);
+    BOOL SetMaxCount(int);
+    struct {...} * GetGeneratorParam(void);
+    int Abrade(int);
+    int AbradePercent(int);
+    BOOL CanBeRepaired(void);
+    BOOL IsStackable(void);
+    BOOL IsSameForStackWith(KItem *);
+    BOOL IsTradable(void);
+    BYTE GetExParam(int) const;
+    BYTE SetExParam(int, BYTE);
+    WORD GetExParamW(void);
+    WORD SetExParamW(WORD);
+    DWORD GetLeftUsageTime(void);
+    void SetLeftUsageTime(DWORD);
+    void SetDupedItemMark(BYTE);
+    BYTE GetDupedItemMark(void);
+    int GetPlatinaMagicAttributes(KActiveMagicAttr *, int);
+    BOOL IsDupedItem(void);
+    BOOL ForBitForDupedItem(void);
+    void SetRandomSeed2(WORD);
+    WORD GetRandSeed2(void);
+    void SetExpiredTime(DWORD);
+    DWORD GetExpiredTime(void);
+    void SetGoodsPrice(int);
+    DWORD GetGoodsPrice(void);
+    void SetItemGUID(INT64);
+    INT64 GetItemGUID(void);
+    void SetGenTime(DWORD);
+    DWORD GetGenTime(void);
+    int GetBelong(void);
+    void SetBelong(int);
+    void SetForbitMove(BYTE);
+    void SetForbitThrowAway(BYTE);
+    void SetForbitTrade(BYTE);
+    void SetForbitSell(BYTE);
+    void SetForbitValuable(BYTE);
+    void SetForbitDrop(BYTE);
+    BOOL IsForbitMove(void);
+    BOOL IsForbitThrowAway(void);
+    BOOL IsForbitTrade(void);
+    BOOL IsForbitSell(void);
+    BOOL IsForbitValuable(void);
+    BOOL IsForbitDrop(void);
+    void SetNewFeature(DWORD);
+    DWORD GetNewFeature(void);
+    BOOL IsDisable(void);
+    BOOL ModifyBrokenFlag(BOOL);
+    void SetRecordIndex(int);
+    int GetRecordIndex(void) const;
+    int GetBelongSuiteID(void);
+    int GetExtSuiteID(void) const;
+    int GetExtSuiteNo(void) const;
+    void SetExtSuiteAttrib(void);
+    void MakeMagicAttrib(int, KMagicAttrib &);
+    void ActivateExtMagicAttrib(int, int, bool) const;
+    int GetItemValue(void);
+  private:
+    BOOL SetAttrib_CBR(const KBASICPROP_EQUIPMENT *);
+    BOOL SetAttrib_MA(const KMagicAttrib *);
+    BOOL SetAttrib_MA(const struct {
+    int nPropKind;
+    struct {...} aryRange[3];
+} *, KMAGICATTR_SCALE *);
+    void operator=(const KBASICPROP_MEDMATERIAL &);
+    void operator=(const KBASICPROP_MINE &);
+    void operator=(const KBASICPROP_MEDICINE &);
+    void operator=(const struct {
+    char m_szName[80];
+    int m_nItemGenre;
+    int m_nDetailType;
+    int m_nObjIdx;
+    int m_nWidth;
+    int m_nHeight;
+    int m_nParticularType;
+    BOOL m_bStack;
+    int m_nStackMax;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    char m_szImageName[1];
+    char m_szIntro[1];
+    char m_szPreviewImg[1];
+} &);
+    void operator=(const struct {
+    char m_szName[80];
+    int m_nItemGenre;
+    int m_nObjIdx;
+    int m_nWidth;
+    int m_nHeight;
+    int m_nPrice;
+    BOOL m_bStack;
+    int m_nStackMax;
+    BOOL m_bStackCmpLevel;
+    BOOL m_bStackCmpSeries;
+    BOOL m_bStackCmpLuck;
+    BOOL m_arybStackCmpMagicLvl[6];
+    char m_szImageName[1];
+    char m_szIntro[1];
+    char m_szPreviewImg[1];
+} &);
+    void operator=(const KBASICPROP_MAGICORSCRIPT &);
+    BOOL SetAttrib_Base(const struct {
+    int nType;
+    struct {...} sRange;
+} *);
+    BOOL SetAttrib_Req(const struct {
+    int nType;
+    int nPara;
+} *);
+    void AssignKRUImage(void);
+    BOOL Trans2BrokenEquip(void);
+    BOOL Restore2NormalEquip(void);
+
+    typedef ForbititItem::tagForbitProp KForbitProp;
+}
+Dump of assembler code for function LuaSale(lua_State*):
+   0x0812f920 <+0>:	push   ebp
+   0x0812f921 <+1>:	mov    ebp,esp
+   0x0812f923 <+3>:	sub    esp,0x58
+   0x0812f926 <+6>:	mov    DWORD PTR [ebp-0x8],esi
+   0x0812f929 <+9>:	mov    esi,DWORD PTR [ebp+0x8]
+   0x0812f92c <+12>:	mov    DWORD PTR [ebp-0xc],ebx
+   0x0812f92f <+15>:	mov    DWORD PTR [ebp-0x4],edi
+   0x0812f932 <+18>:	mov    DWORD PTR [esp],esi
+   0x0812f935 <+21>:	call   0x822c420 <lua_gettop>
+   0x0812f93a <+26>:	test   eax,eax
+   0x0812f93c <+28>:	mov    ebx,eax
+   0x0812f93e <+30>:	jle    0x812f990 <LuaSale(lua_State*)+112>
+   0x0812f940 <+32>:	mov    DWORD PTR [esp],esi
+   0x0812f943 <+35>:	call   0x811db20 <GetPlayerIndex(lua_State*)>
+   0x0812f948 <+40>:	test   eax,eax
+   0x0812f94a <+42>:	mov    edi,eax
+   0x0812f94c <+44>:	jle    0x812f990 <LuaSale(lua_State*)+112>
+   0x0812f94e <+46>:	mov    DWORD PTR [esp+0x4],0x1
+   0x0812f956 <+54>:	mov    DWORD PTR [esp],esi
+   0x0812f959 <+57>:	call   0x822d4f0 <lua_tonumber>
+   0x0812f95e <+62>:	cmp    ebx,0x2
+   0x0812f961 <+65>:	fnstcw WORD PTR [ebp-0x12]
+   0x0812f964 <+68>:	movzx  eax,WORD PTR [ebp-0x12]
+   0x0812f968 <+72>:	mov    ah,0xc
+   0x0812f96a <+74>:	mov    WORD PTR [ebp-0x14],ax
+   0x0812f96e <+78>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812f971 <+81>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812f974 <+84>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812f977 <+87>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812f97a <+90>:	mov    DWORD PTR [ebp-0x24],eax
+   0x0812f97d <+93>:	je     0x812fa20 <LuaSale(lua_State*)+256>
+   0x0812f983 <+99>:	jg     0x812f9a0 <LuaSale(lua_State*)+128>
+   0x0812f985 <+101>:	sub    ebx,0x1
+   0x0812f988 <+104>:	je     0x812fa7c <LuaSale(lua_State*)+348>
+   0x0812f98e <+110>:	xchg   ax,ax
+   0x0812f990 <+112>:	mov    ebx,DWORD PTR [ebp-0xc]
+   0x0812f993 <+115>:	xor    eax,eax
+   0x0812f995 <+117>:	mov    esi,DWORD PTR [ebp-0x8]
+   0x0812f998 <+120>:	mov    edi,DWORD PTR [ebp-0x4]
+   0x0812f99b <+123>:	mov    esp,ebp
+   0x0812f99d <+125>:	pop    ebp
+   0x0812f99e <+126>:	ret
+   0x0812f99f <+127>:	nop
+   0x0812f9a0 <+128>:	cmp    ebx,0x3
+   0x0812f9a3 <+131>:	je     0x812faa2 <LuaSale(lua_State*)+386>
+   0x0812f9a9 <+137>:	cmp    ebx,0x4
+   0x0812f9ac <+140>:	jne    0x812f990 <LuaSale(lua_State*)+112>
+   0x0812f9ae <+142>:	mov    DWORD PTR [esp+0x4],0x2
+   0x0812f9b6 <+150>:	mov    DWORD PTR [esp],esi
+   0x0812f9b9 <+153>:	call   0x822d4f0 <lua_tonumber>
+   0x0812f9be <+158>:	mov    DWORD PTR [esp+0x4],0x3
+   0x0812f9c6 <+166>:	mov    DWORD PTR [esp],esi
+   0x0812f9c9 <+169>:	fstp   QWORD PTR [ebp-0x38]
+   0x0812f9cc <+172>:	call   0x822d4f0 <lua_tonumber>
+   0x0812f9d1 <+177>:	mov    DWORD PTR [esp+0x4],0x4
+   0x0812f9d9 <+185>:	mov    DWORD PTR [esp],esi
+   0x0812f9dc <+188>:	fstp   QWORD PTR [ebp-0x30]
+   0x0812f9df <+191>:	call   0x822d4a0 <lua_tostring>
+   0x0812f9e4 <+196>:	fnstcw WORD PTR [ebp-0x12]
+   0x0812f9e7 <+199>:	fld    QWORD PTR [ebp-0x30]
+   0x0812f9ea <+202>:	mov    DWORD PTR [esp+0x14],eax
+   0x0812f9ee <+206>:	movzx  eax,WORD PTR [ebp-0x12]
+   0x0812f9f2 <+210>:	mov    ah,0xc
+   0x0812f9f4 <+212>:	mov    WORD PTR [ebp-0x14],ax
+   0x0812f9f8 <+216>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812f9fb <+219>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812f9fe <+222>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812fa01 <+225>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812fa04 <+228>:	fld    QWORD PTR [ebp-0x38]
+   0x0812fa07 <+231>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812fa0a <+234>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812fa0d <+237>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812fa10 <+240>:	mov    DWORD PTR [esp+0x10],eax
+   0x0812fa14 <+244>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812fa17 <+247>:	mov    DWORD PTR [esp+0xc],eax
+   0x0812fa1b <+251>:	jmp    0x812fa5d <LuaSale(lua_State*)+317>
+   0x0812fa1d <+253>:	lea    esi,[esi+0x0]
+   0x0812fa20 <+256>:	mov    DWORD PTR [esp+0x4],0x2
+   0x0812fa28 <+264>:	mov    DWORD PTR [esp],esi
+   0x0812fa2b <+267>:	call   0x822d4f0 <lua_tonumber>
+   0x0812fa30 <+272>:	mov    DWORD PTR [esp+0x14],0x0
+   0x0812fa38 <+280>:	mov    DWORD PTR [esp+0x10],0x64
+   0x0812fa40 <+288>:	fnstcw WORD PTR [ebp-0x12]
+   0x0812fa43 <+291>:	movzx  eax,WORD PTR [ebp-0x12]
+   0x0812fa47 <+295>:	mov    ah,0xc
+   0x0812fa49 <+297>:	mov    WORD PTR [ebp-0x14],ax
+   0x0812fa4d <+301>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812fa50 <+304>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812fa53 <+307>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812fa56 <+310>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812fa59 <+313>:	mov    DWORD PTR [esp+0xc],eax
+   0x0812fa5d <+317>:	mov    eax,DWORD PTR [ebp-0x24]
+   0x0812fa60 <+320>:	mov    DWORD PTR [esp+0x4],edi
+   0x0812fa64 <+324>:	mov    DWORD PTR [esp],0x949b1a0
+   0x0812fa6b <+331>:	sub    eax,0x1
+   0x0812fa6e <+334>:	mov    DWORD PTR [esp+0x8],eax
+   0x0812fa72 <+338>:	call   0x81fc920 <KBuySell::OpenSale(int, int, CurrencyType, int, char const*)>
+   0x0812fa77 <+343>:	jmp    0x812f990 <LuaSale(lua_State*)+112>
+   0x0812fa7c <+348>:	mov    DWORD PTR [esp+0x4],edi
+   0x0812fa80 <+352>:	mov    DWORD PTR [esp],0x82b8f80
+   0x0812fa87 <+359>:	call   0x8060f80 <KCityWarDataGS::GetPlayerPriceRate(int)>
+   0x0812fa8c <+364>:	mov    DWORD PTR [esp+0x14],0x0
+   0x0812fa94 <+372>:	mov    DWORD PTR [esp+0xc],0x1
+   0x0812fa9c <+380>:	mov    DWORD PTR [esp+0x10],eax
+   0x0812faa0 <+384>:	jmp    0x812fa5d <LuaSale(lua_State*)+317>
+   0x0812faa2 <+386>:	mov    DWORD PTR [esp+0x4],0x2
+   0x0812faaa <+394>:	mov    DWORD PTR [esp],esi
+   0x0812faad <+397>:	call   0x822d4f0 <lua_tonumber>
+   0x0812fab2 <+402>:	mov    DWORD PTR [esp+0x4],0x3
+   0x0812faba <+410>:	mov    DWORD PTR [esp],esi
+   0x0812fabd <+413>:	fstp   QWORD PTR [ebp-0x40]
+   0x0812fac0 <+416>:	call   0x822d4f0 <lua_tonumber>
+   0x0812fac5 <+421>:	mov    DWORD PTR [esp+0x14],0x0
+   0x0812facd <+429>:	fnstcw WORD PTR [ebp-0x12]
+   0x0812fad0 <+432>:	movzx  eax,WORD PTR [ebp-0x12]
+   0x0812fad4 <+436>:	mov    ah,0xc
+   0x0812fad6 <+438>:	mov    WORD PTR [ebp-0x14],ax
+   0x0812fada <+442>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812fadd <+445>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812fae0 <+448>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812fae3 <+451>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812fae6 <+454>:	fld    QWORD PTR [ebp-0x40]
+   0x0812fae9 <+457>:	fldcw  WORD PTR [ebp-0x14]
+   0x0812faec <+460>:	fistp  QWORD PTR [ebp-0x20]
+   0x0812faef <+463>:	fldcw  WORD PTR [ebp-0x12]
+   0x0812faf2 <+466>:	mov    DWORD PTR [esp+0x10],eax
+   0x0812faf6 <+470>:	mov    eax,DWORD PTR [ebp-0x20]
+   0x0812faf9 <+473>:	mov    DWORD PTR [esp+0xc],eax
+   0x0812fafd <+477>:	jmp    0x812fa5d <LuaSale(lua_State*)+317>
+End of assembler dump.
+type = enum CurrencyType {CURRENCYTYPE_NONE, CURRENCYTYPE_MONEY, CURRENCYTYPE_FUYUAN, CURRENCYTYPE_COIN, CURRENCYTYPE_SCORE, CURRENCYTYPE_GOLDCOIN, CURRENCYTYPE_SLIVER, CURRENCYTYPE_TICKET, CURRENCYTYPE_YUANBAO, CURRENCYTYPE_GOLDCOIN_NEW, CURRENCYTYPE_CONTRIBUTION, CURRENCYTYPE_HONOUR, CURRENCYTYPE_GOLDCOIN_SCORE, CURRENCYTYPE_RESPECT, CURRENCYTYPE_REFINING, CURRENCYTYPE_ENERGY, CURRENCYTYPE_ARENA_CREDITS, CURRENCYTYPE_END}

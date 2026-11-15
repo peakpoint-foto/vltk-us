@@ -1,0 +1,122 @@
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080c30b0 <KPlayer::AddFaction(int)>:
+ 80c30b0:	55                   	push   %ebp
+ 80c30b1:	89 e5                	mov    %esp,%ebp
+ 80c30b3:	56                   	push   %esi
+ 80c30b4:	53                   	push   %ebx
+ 80c30b5:	83 ec 10             	sub    $0x10,%esp
+ 80c30b8:	8b 75 08             	mov    0x8(%ebp),%esi
+ 80c30bb:	8b 45 0c             	mov    0xc(%ebp),%eax
+ 80c30be:	8d 9e e0 5c 02 00    	lea    0x25ce0(%esi),%ebx
+ 80c30c4:	89 44 24 08          	mov    %eax,0x8(%esp)
+ 80c30c8:	a1 00 0a 32 08       	mov    0x8320a00,%eax
+ 80c30cd:	69 96 04 04 02 00 24 	imul   $0x1924,0x20404(%esi),%edx
+ 80c30d4:	19 00 00
+ 80c30d7:	8b 44 02 28          	mov    0x28(%edx,%eax,1),%eax
+ 80c30db:	89 1c 24             	mov    %ebx,(%esp)
+ 80c30de:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80c30e2:	e8 29 69 01 00       	call   80d9a10 <KPlayerFaction::AddFaction(int, int)>
+ 80c30e7:	31 d2                	xor    %edx,%edx
+ 80c30e9:	85 c0                	test   %eax,%eax
+ 80c30eb:	74 31                	je     80c311e <KPlayer::AddFaction(int)+0x6e>
+ 80c30ed:	89 1c 24             	mov    %ebx,(%esp)
+ 80c30f0:	e8 fb 69 01 00       	call   80d9af0 <KPlayerFaction::GetGurFactionCamp()>
+ 80c30f5:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80c30f9:	69 86 04 04 02 00 24 	imul   $0x1924,0x20404(%esi),%eax
+ 80c3100:	19 00 00
+ 80c3103:	03 05 00 0a 32 08    	add    0x8320a00,%eax
+ 80c3109:	89 04 24             	mov    %eax,(%esp)
+ 80c310c:	e8 df 0f fd ff       	call   80940f0 <KNpc::SetCamp(int)>
+ 80c3111:	89 34 24             	mov    %esi,(%esp)
+ 80c3114:	e8 17 ce ff ff       	call   80bff30 <KPlayer::SendFactionData()>
+ 80c3119:	ba 01 00 00 00       	mov    $0x1,%edx
+ 80c311e:	83 c4 10             	add    $0x10,%esp
+ 80c3121:	89 d0                	mov    %edx,%eax
+ 80c3123:	5b                   	pop    %ebx
+ 80c3124:	5e                   	pop    %esi
+ 80c3125:	5d                   	pop    %ebp
+ 80c3126:	c3                   	ret
+ 80c3127:	90                   	nop
+ 80c3128:	90                   	nop
+ 80c3129:	8d b4 26 00 00 00 00 	lea    0x0(%esi,%eiz,1),%esi
+
+080c3130 <KPlayer::AddFaction(char*)>:
+ 80c3130:	55                   	push   %ebp
+ 80c3131:	89 e5                	mov    %esp,%ebp
+ 80c3133:	56                   	push   %esi
+ 80c3134:	53                   	push   %ebx
+ 80c3135:	83 ec 10             	sub    $0x10,%esp
+ 80c3138:	8b 75 08             	mov    0x8(%ebp),%esi
+ 80c313b:	8b 45 0c             	mov    0xc(%ebp),%eax
+ 80c313e:	8d 9e e0 5c 02 00    	lea    0x25ce0(%esi),%ebx
+ 80c3144:	89 44 24 08          	mov    %eax,0x8(%esp)
+ 80c3148:	a1 00 0a 32 08       	mov    0x8320a00,%eax
+ 80c314d:	69 96 04 04 02 00 24 	imul   $0x1924,0x20404(%esi),%edx
+ 80c3154:	19 00 00
+ 80c3157:	8b 44 02 28          	mov    0x28(%edx,%eax,1),%eax
+ 80c315b:	89 1c 24             	mov    %ebx,(%esp)
+ 80c315e:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80c3162:	e8 d9 69 01 00       	call   80d9b40 <KPlayerFaction::AddFaction(int, char*)>
+ 80c3167:	31 d2                	xor    %edx,%edx
+ 80c3169:	85 c0                	test   %eax,%eax
+ 80c316b:	74 31                	je     80c319e <KPlayer::AddFaction(char*)+0x6e>
+ 80c316d:	89 1c 24             	mov    %ebx,(%esp)
+ 80c3170:	e8 7b 69 01 00       	call   80d9af0 <KPlayerFaction::GetGurFactionCamp()>
+ 80c3175:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80c3179:	69 86 04 04 02 00 24 	imul   $0x1924,0x20404(%esi),%eax
+ 80c3180:	19 00 00
+ 80c3183:	03 05 00 0a 32 08    	add    0x8320a00,%eax
+ 80c3189:	89 04 24             	mov    %eax,(%esp)
+ 80c318c:	e8 5f 0f fd ff       	call   80940f0 <KNpc::SetCamp(int)>
+ 80c3191:	89 34 24             	mov    %esi,(%esp)
+ 80c3194:	e8 97 cd ff ff       	call   80bff30 <KPlayer::SendFactionData()>
+ 80c3199:	ba 01 00 00 00       	mov    $0x1,%edx
+ 80c319e:	83 c4 10             	add    $0x10,%esp
+ 80c31a1:	89 d0                	mov    %edx,%eax
+ 80c31a3:	5b                   	pop    %ebx
+ 80c31a4:	5e                   	pop    %esi
+ 80c31a5:	5d                   	pop    %ebp
+ 80c31a6:	c3                   	ret
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080d9a10 <KPlayerFaction::AddFaction(int, int)>:
+ 80d9a10:	55                   	push   %ebp
+ 80d9a11:	89 e5                	mov    %esp,%ebp
+ 80d9a13:	8b 45 0c             	mov    0xc(%ebp),%eax
+ 80d9a16:	8b 4d 08             	mov    0x8(%ebp),%ecx
+ 80d9a19:	8b 55 10             	mov    0x10(%ebp),%edx
+ 80d9a1c:	83 f8 04             	cmp    $0x4,%eax
+ 80d9a1f:	77 2f                	ja     80d9a50 <KPlayerFaction::AddFaction(int, int)+0x40>
+ 80d9a21:	01 c0                	add    %eax,%eax
+ 80d9a23:	39 d0                	cmp    %edx,%eax
+ 80d9a25:	7f 29                	jg     80d9a50 <KPlayerFaction::AddFaction(int, int)+0x40>
+ 80d9a27:	83 c0 02             	add    $0x2,%eax
+ 80d9a2a:	39 c2                	cmp    %eax,%edx
+ 80d9a2c:	7d 22                	jge    80d9a50 <KPlayerFaction::AddFaction(int, int)+0x40>
+ 80d9a2e:	8b 41 0c             	mov    0xc(%ecx),%eax
+ 80d9a31:	89 11                	mov    %edx,(%ecx)
+ 80d9a33:	83 c0 01             	add    $0x1,%eax
+ 80d9a36:	89 41 0c             	mov    %eax,0xc(%ecx)
+ 80d9a39:	83 e8 01             	sub    $0x1,%eax
+ 80d9a3c:	74 16                	je     80d9a54 <KPlayerFaction::AddFaction(int, int)+0x44>
+ 80d9a3e:	83 fa ff             	cmp    $0xffffffff,%edx
+ 80d9a41:	b8 01 00 00 00       	mov    $0x1,%eax
+ 80d9a46:	74 03                	je     80d9a4b <KPlayerFaction::AddFaction(int, int)+0x3b>
+ 80d9a48:	89 51 08             	mov    %edx,0x8(%ecx)
+ 80d9a4b:	5d                   	pop    %ebp
+ 80d9a4c:	c3                   	ret
+ 80d9a4d:	8d 76 00             	lea    0x0(%esi),%esi
+ 80d9a50:	5d                   	pop    %ebp
+ 80d9a51:	31 c0                	xor    %eax,%eax
+ 80d9a53:	c3                   	ret
+ 80d9a54:	89 51 04             	mov    %edx,0x4(%ecx)
+ 80d9a57:	eb e5                	jmp    80d9a3e <KPlayerFaction::AddFaction(int, int)+0x2e>

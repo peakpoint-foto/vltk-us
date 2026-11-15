@@ -1,0 +1,18 @@
+{
+  "scope": "Local full game; controlled server combat/seed/arrival, real periodic pulse, World.drop and clickDrop update/pickup API",
+  "zone": 145,
+  "victim": {
+    "tpl": 3,
+    "level": 32,
+    "series": 1,
+    "elite": false
+  },
+  "visible": {
+    "g": "qc:c88e4214-fc48-4682-a3c1-5c7eb71977cd:0",
+    "name": "áo ăn mày",
+    "lines": 1
+  },
+  "pulses": 3,
+  "pickup": true,
+  "pageErrors": []
+}

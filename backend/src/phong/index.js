@@ -1,6 +1,7 @@
 ﻿// Durable Object "Phong": hiện diện + chat + WebSocket. Phòng Viêm Đế / Tống Kim nằm ở viemde.js / tongkim.js.
 import { json } from "../util.js";
 import { tinhChiso } from "../chiso.js";
+import {dropLuck} from '../npc-luck.js';
 import { VIEMDE } from "./viemde.js";
 import { TONGKIM } from "./tongkim.js";
 import { BOSS_TG } from "./boss.js";
@@ -26,8 +27,11 @@ import {qcActorEvent,authorizeQueuedActor} from './actor-event.js';
 import {qcZoneEnabled} from '../quai-chung-rules.js';
 const QC_MESSAGES=new Set(['qcVao','qcSinh','qcBo','qcd']);
 
+import {privateBudgetRoom} from './private-budget.js';
+import {privateFarmRoom,privateFarmAlarm} from './private-farm.js';
+
 export class Phong {
-  async alarm(){await qcAlarm(this);}
+  async alarm(){if(!await privateFarmAlarm(this))await qcAlarm(this);}
   vdEvent(action,room){return vdEvent(this,action,room);}
   constructor(state, env) {
     this.state = state;
@@ -47,6 +51,8 @@ export class Phong {
       const result=applyCommittedPresence(this,await request.json().catch(()=>null));
       return result?json(result):json({loi:'Snapshot hiện diện không hợp lệ'},400);
     }
+    if(url.pathname==='/private-budget')return privateBudgetRoom(this,request);
+    if(url.pathname==='/private-farm')return privateFarmRoom(this,request);
     await loadQc(this);
     if (url.pathname.endsWith("/nhip")) {
       const body = await request.json().catch(() => ({}));
@@ -247,13 +253,15 @@ export class Phong {
     // Một kết nối chỉ giữ một nhân vật: đổi ô cần nối lại để dọn hết thành viên cũ.
     if (sock.ten && sock.o !== o) return false;
     try {
-      const row2 = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
+      const row2 = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, o).first();
       const h = row2 ? JSON.parse(row2.data) : null;
       if (!h?.name || zoneNhanVat(h) !== zone || sock.closed || (sock.ten && sock.ten !== String(h.name))) return false;
       const chiso = tinhChiso(h);
       if(sock.characterId&&sock.characterId!==row2.id) return false;
       sock.characterId=row2.id;
       sock.o = o; sock.zone = zone; sock.ten = String(h.name); sock.chiso = chiso;
+      sock.lootLuck=Math.min(255,dropLuck(h));
+      sock.lootVersion=Number(row2.ver)||0;
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
@@ -270,12 +278,13 @@ export class Phong {
   }
   async dungBaiWS(sock, refreshCombat = true) {
     try {
-      const row = await this.env.DB.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
+      const row = await this.env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(sock.uid, sock.o).first();
       const h = row ? JSON.parse(row.data) : null;
       if (sock.closed || !h || (sock.characterId && sock.characterId !== row.id)
         || String(h.name || '') !== sock.ten || zoneNhanVat(h) !== sock.zone || sock.zone !== sock.roomZone) return false;
       // Idle checks run outside the message queue and must never overwrite a
       // newer message snapshot with the result of an older delayed read.
+      sock.lootLuck=Math.min(255,dropLuck(h));sock.lootVersion=Number(row.ver)||0;
       if (!refreshCombat) return true;
       // This row already gates every message. Refresh combat authority from that
       // same snapshot so changing gear or skills cannot retain join-time rights.

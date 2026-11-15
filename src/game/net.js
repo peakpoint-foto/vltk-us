@@ -1,3 +1,4 @@
+import {PositionCursor} from "./private-position.js";
 ﻿// Nói chuyện với máy chủ chung (chay-game.js + may-chu/api.js): đăng nhập, 3 ô nhân vật, lưu nhân vật, số người trực tuyến.
 //   await Net.check()            -> đã đăng nhập (cookie phiên còn) hay chưa
 //   await Net.login(tên, mk) / Net.logout()
@@ -78,19 +79,30 @@ export const Net = {
   async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); this.me.nv[o] = j.hero; return j.hero; },
   async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; this._dirty.delete(o); },
 
+  usePrivatePosition(ticket,slot){this._privatePosition=ticket?new PositionCursor(ticket,slot):null;return this._privatePosition;},
   async pulse(o, s, extra, opt={}) {
-    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra },opt);
+    const cursor=this._privatePosition,position=cursor?.next(o);
+    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra,...(position?{position}:{}) },opt);
+    if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))throw Object.assign(Error("private-position-stale-response"),{status:409,ma:"private-position"});
     if ('gd' in j) this.rememberTrade(o,j.gd);
     this.ping = performance.now() - t0; this.tinId = j.tinId; this.online = j.online;
     if (j.gh) this.ghId = j.gh.id; // ghim của quản trị: máy chủ chỉ gửi khi mã khác mã đang có (may-chu/api.js nhip — main.js ghimNhan)
     return j;
   },
-  leave(o, keepalive, extra) { return this.me ? this.call("POST", "nhip", { o, s: null, tin: this.tinId, ...extra }, { keepalive }).catch(() => null) : Promise.resolve(null); },
+  leave(o, keepalive, extra) {
+    if(!this.me)return Promise.resolve(null);
+    const cursor=this._privatePosition,position=cursor?.next(o);
+    return this.call("POST","nhip",{o,s:null,tin:this.tinId,...extra,...(position?{position}:{})},{keepalive}).then(j=>{
+      if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))return null;
+      return j;
+    }).catch(()=>null);
+  },
   chat(o, ch, t) { return this.call("POST", "chat", { o, ch, t }); },
   danh(o, id, skill) { return this.call("POST", "danh", { o, id, ...(skill ? { skill } : {}) }).catch(() => null); },
   hanh(viec, id) { return this.call("POST", "hanh", { viec, ...(id ? { id } : {}) }).catch(() => null); }, // hành động thật qua server: noi (thoại NPC) | nhat (nhặt đồ) | hoisinh — gateway_web /api/hanh
   doItem(o, b) { const uong=b.uong??this.drinkPacket?.(o);return this.call("POST", "do", { o, ...b, ...(uong?{uong}:{}) }); },
   travel(o,b,opt={}) { return this.call('POST','travel',{o,...b},opt); },
+  moKho(o, script) { return this.call("POST", "mo-kho", { o, script }); },
   devSync(o, hero) { return this.call("POST", "quan-tri/nv", { o, hero }); },
   thuongDN(o, b) { return this.call("POST", "thuong-dn", { o, ...b }); }, // đăng nhập nhận thưởng: {} xem | { nhan, chon? } nhận
   maQua(o, ma) { return this.call("POST", "ma-qua", { o, ma }); }, // mã kích hoạt — Lễ quan (may-chu/ma-qua.js): -> { ds, loi, nv, tui }
@@ -174,7 +186,10 @@ export const Net = {
   npcTayLuyen(o, b) { return this.call("POST", "npc-tay-luyen", { o, ...(b || {}) }); },   // cụm 2: tẩy luyện đồ xanh
   npcHuyenTinh(o, b) { return this.call("POST", "npc-huyen-tinh", { o, ...(b || {}) }); },   // cụm 2: ghép Huyền Tinh
   npcVang(o, b) { return this.call("POST", "npc-vang", { o, ...(b || {}) }); },   // cụm 1: trang bị vàng 3 bậc   // M3: hàng 4 NPC Tương Dương
-  soNhap(o, b) { return this.call("POST", "so-nhap", { o, ...(b || {}) }); },
+  duocDiem(o, b) { return this.call("POST", "duoc-diem", { o, ...(b || {}) }); },
+    soNhap(o, b) { return this.call("POST", "so-nhap", { o, ...(b || {}) }); },
+  vanNhi(o, b) { return this.call("POST", "van-nhi", { o, ...(b || {}) }); },
+    longKhi(o, b) { return this.call("POST", "long-khi", { o, ...(b || {}) }); },
   nhapPhai(o, b) { return this.call("POST", "nhap-phai", { o, ...(b || {}) }); },
   toCao(o, b) { return this.call("POST", "to-cao", { o, ...(b || {}) }); },
   cho(o, b) { return this.call("POST", "cho", { o, ...b }); }, // chợ trời (may-chu/cho-troi.js): { viec: "toi" | "loiRao" | "dinhGia" | "thuHoi" | "mo" | "xem" | "mua" | "ds", … }

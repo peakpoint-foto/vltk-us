@@ -1,0 +1,91 @@
+OK   so-nhap-skill
+OK   so-nhap-trang-bi
+OK   so-nhap-ao
+OK   so-nhap-sua-ao
+OK   nhapphai
+OK   so-nhap-thanh
+OK   npc-join-ui
+OK   drop-weighted
+OK   drop-cap-do
+OK   trang-bi-native
+OK   drop-catalog
+OK   baoloi
+OK   roi-hiem
+OK   npchang
+OK   npcvang
+OK   npchuyentinh
+OK   npctayluyen
+OK   npckimhoang
+OK   npccongtrang
+OK   bang
+OK   sukien
+OK   boss
+OK   chiso
+OK   chiphi
+OK   congtac
+OK   chuanhoa
+OK   datchung
+OK   diemo
+OK   donbang
+OK   f1316
+OK   g0g3
+OK   g4g5
+OK   gianlan
+OK   gioihan
+OK   kho
+FAIL lichsu
+
+       ok  chỉ thấy sổ của chính mình: người không giao dịch -> rỗng
+       ok  tối đa 50 dòng, mới nhất trước; n=100 bị kẹp
+       ok  chưa đăng nhập -> 401
+     CÓ LỖI
+FAIL luat
+       ok  tham số web tự chọn có lý do cụ thể (không để trống)
+       ok  Phong Hỏa: mọi tham số GH.ph.* đều là web chọn (dữ liệu PC không có mốc/thưởng) và ghi rõ 'web chọn'
+       ok  bảng thưởng đăng nhập 42 ngày: có mặt và được ghi rõ là web chọn (bảng thật nằm trong engine)
+       ok  quái có võ công: máy chủ gửi phai/chieu1x/chieu6x và mọi mã chiêu đều có trong skills.json
+     CÓ LỖI
+OK   luuip
+OK   ngua
+OK   nho
+OK   noidung
+OK   phonghoa
+OK   phucduyen
+OK   quaicanh
+OK   quaicung
+OK   quantri
+OK   sannhim
+OK   satthu-roi
+OK   thongbaohen
+OK   thuongcap
+OK   thuongdn
+OK   thuongonline
+OK   tienich
+OK   tongkim
+OK   trangbi-moi
+OK   viemde
+OK   vong5
+OK   xemdo
+OK   migrate-nv
+LỆCH phong so với pout_kiem1 (xem diff; chỉ chấp nhận nếu cố ý)
+LỆCH smoke so với out_v19.txt
+     dòng 20
+       chạy : ngu1 POST /api/nhip  -> 200 {"ai":[],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":1,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":100,"gold":100000,"lvl":30}}
+       gốc  : ngu1 POST /api/nhip  -> 200 {"ai":[],"online":1,"tin":[],"tinId":0}
+     dòng 21
+       chạy : ngu1 POST /api/nhip  -> 200 {"ai":[],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":1,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":11935,"gold":104267,"lvl":30}}
+       gốc  : ngu1 POST /api/nhip  -> 200 {"ai":[],"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":1,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":15644,"gold":104267,"lvl":30}}
+     dòng 22
+       chạy : ngu1 POST /api/nhip  -> 200 {"ai":[],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"mcv":{"bai":53,"ds":[[1,53,7932,1782,180000,180000,0,0,0],[2,53,7212,1878,180000,180000,0,0,0],[3,53,8172,1974,180000,180000,0,0,0],[4,53,8988,1974,180000,180000,0,0,0]],"ket":0,"lv":60,"ten":"Quái cảnh","thay":600,"tpl":588,"v":1},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":1,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":13581,"gold":104267,"lvl":30}}
+       gốc  : ngu1 POST /api/nhip  -> 200 {"ai":[],"mcv":{"bai":53,"ds":[[1,53,7932,1782,180000,180000,0,0,0],[2,53,7212,1878,180000,180000,0,0,0],[3,53,8172,1974,180000,180000,0,0,0],[4,53,8988,1974,180000,180000,0,0,0]],"ket":0,"lv":60,"ten":"Quái cảnh","thay":600,"tpl":588,"v":1},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":1,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":17290,"gold":104267,"lvl":30}}
+     dòng 23
+       chạy : ngu2 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":2,"y":2,"z":11},"ten":"ngu1"}],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":2,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":100,"gold":100000,"lvl":30}}
+       gốc  : ngu2 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":2,"y":2,"z":11},"ten":"ngu1"}],"online":2,"tin":[],"tinId":0}
+     dòng 24
+       chạy : ngu1 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":3,"y":3,"z":11},"ten":"ngu2"}],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":2,"tin":[],"tinId":0,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":13581,"gold":104267,"lvl":30}}
+       gốc  : ngu1 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":3,"y":3,"z":11},"ten":"ngu2"}],"online":2,"tin":[],"tinId":0}
+     dòng 26
+       chạy : ngu2 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":2,"y":2,"z":11},"ten":"ngu1"}],"dc":{"ds":[],"v":"<ts>"},"gd":{"mo":false,"p":null,"xin":[]},"nhipBo":{"bai":0,"buaLa":0,"buffLa":0,"chieuLa":0,"hp":null,"mau":0,"nhat":0,"nhatLa":0,"uong":0,"vt":null},"online":2,"tin":[{"ch":"chung","id":1,"luc":"<t>","name":"ngu1","t":"<t>","ten":"ngu1","text":"xin chào","zone":11}],"tinId":1,"tui":{"bag":[{"k":"srv:1","n":5,"u":1}],"exp":100,"gold":100000,"lvl":30}}
+       gốc  : ngu2 POST /api/nhip  -> 200 {"ai":[{"o":0,"s":{"x":2,"y":2,"z":11},"ten":"ngu1"}],"online":2,"tin":[{"ch":"chung","id":1,"luc":"<t>","name":"ngu1","t":"<t>","ten":"ngu1","text":"xin chào","zone":11}],"tinId":1}
+
+Tổng: 57 đạt, 4 trượt (trượt: lichsu, luat, phong, smoke)

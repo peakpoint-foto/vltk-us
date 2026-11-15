@@ -1,0 +1,737 @@
+Read-only server1 jx_linux_y
+SHA256 0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900
+RandChangeGold0x80b4890 calls g_Random(1000000), accepts result < rate.
+LoseMoney(int)0x8097780 reads current drop table+0x1660, MoneyScale+0x10 and NPC base/current money experience+0x1178. GoldTemplate Init loads column2 Exp at template+0; RandChangeGold0x80b4abb..0x80b4ad5 applies this to NPC+0x14e4, not +0x1178. Template+8 is column4 LifeReplenish, applied to NPC+0x1180. Do not multiply elite money by Gold Exp again.
+
+_ZN8KNpcGold14RandChangeGoldEii 0x80b4890
+0x80b4890: push ebp
+0x80b4891: mov ebp, esp
+0x80b4893: push edi
+0x80b4894: push esi
+0x80b4895: push ebx
+0x80b4896: sub esp, 0x2c
+0x80b4899: mov eax, dword ptr [ebp + 8]
+0x80b489c: mov edi, dword ptr [ebp + 0x10]
+0x80b489f: mov ebx, dword ptr [eax]
+0x80b48a1: test ebx, ebx
+0x80b48a3: jle 0x80b48b9
+0x80b48a5: mov ecx, dword ptr [eax + 4]
+0x80b48a8: mov esi, dword ptr [0x8320a00]
+0x80b48ae: test ecx, ecx
+0x80b48b0: je 0x80b48b9
+0x80b48b2: mov edx, dword ptr [eax + 8]
+0x80b48b5: test edx, edx
+0x80b48b7: je 0x80b48c1
+0x80b48b9: add esp, 0x2c
+0x80b48bc: pop ebx
+0x80b48bd: pop esi
+0x80b48be: pop edi
+0x80b48bf: pop ebp
+0x80b48c0: ret
+0x80b48c1: mov dword ptr [esp], 0xf4240
+0x80b48c8: call 0x8220470
+0x80b48cd: cmp eax, dword ptr [ebp + 0xc]
+0x80b48d0: jge 0x80b48b9
+0x80b48d2: mov ecx, dword ptr [0x88a0aa8]
+0x80b48d8: test ecx, ecx
+0x80b48da: jle 0x80b48b9
+0x80b48dc: imul eax, ebx, 0x1924
+0x80b48e2: cmp ecx, edi
+0x80b48e4: lea ebx, [eax + esi]
+0x80b48e7: jle 0x80b4e94
+0x80b48ed: test edi, edi
+0x80b48ef: jle 0x80b4e94
+0x80b48f5: mov edx, dword ptr [ebp + 8]
+0x80b48f8: lea eax, [edi - 1]
+0x80b48fb: mov dword ptr [edx + 0xc], eax
+0x80b48fe: mov eax, dword ptr [ebp + 8]
+0x80b4901: mov ecx, 0x51eb851f
+0x80b4906: mov dword ptr [eax + 8], 1
+0x80b490d: imul eax, dword ptr [eax + 0xc], 0xac
+0x80b4914: lea esi, [eax + 0x889f680]
+0x80b491a: mov edi, dword ptr [esi + 0x54]
+0x80b491d: imul edi, dword ptr [ebx + 0x18c4]
+0x80b4924: mov eax, edi
+0x80b4926: imul ecx
+0x80b4928: sar edi, 0x1f
+0x80b492b: sar edx, 5
+0x80b492e: sub edx, edi
+0x80b4930: mov dword ptr [ebx + 0x18c4], edx
+0x80b4936: mov edi, dword ptr [esi + 0x54]
+0x80b4939: imul edi, edx
+0x80b493c: mov eax, edi
+0x80b493e: imul ecx
+0x80b4940: sar edi, 0x1f
+0x80b4943: sar edx, 5
+0x80b4946: sub edx, edi
+0x80b4948: mov dword ptr [ebx + 0x18c4], edx
+0x80b494e: mov edi, dword ptr [esi + 0x58]
+0x80b4951: imul edi, dword ptr [ebx + 0x1250]
+0x80b4958: mov eax, edi
+0x80b495a: imul ecx
+0x80b495c: sar edi, 0x1f
+0x80b495f: sar edx, 5
+0x80b4962: sub edx, edi
+0x80b4964: mov dword ptr [ebx + 0x1250], edx
+0x80b496a: mov edi, dword ptr [esi + 0x5c]
+0x80b496d: imul edi, dword ptr [ebx + 0x18cc]
+0x80b4974: mov eax, edi
+0x80b4976: imul ecx
+0x80b4978: sar edi, 0x1f
+0x80b497b: sar edx, 5
+0x80b497e: sub edx, edi
+0x80b4980: mov dword ptr [ebx + 0x18cc], edx
+0x80b4986: mov edi, dword ptr [esi + 0x5c]
+0x80b4989: imul edi, edx
+0x80b498c: mov eax, edi
+0x80b498e: imul ecx
+0x80b4990: sar edi, 0x1f
+0x80b4993: sar edx, 5
+0x80b4996: sub edx, edi
+0x80b4998: mov dword ptr [ebx + 0x18cc], edx
+0x80b499e: mov edi, dword ptr [esi + 0x60]
+0x80b49a1: imul edi, dword ptr [ebx + 0x1254]
+0x80b49a8: mov eax, edi
+0x80b49aa: imul ecx
+0x80b49ac: sar edi, 0x1f
+0x80b49af: sar edx, 5
+0x80b49b2: sub edx, edi
+0x80b49b4: mov dword ptr [ebx + 0x1254], edx
+0x80b49ba: mov edi, dword ptr [esi + 0x64]
+0x80b49bd: imul edi, dword ptr [ebx + 0x18dc]
+0x80b49c4: mov eax, edi
+0x80b49c6: imul ecx
+0x80b49c8: sar edx, 5
+0x80b49cb: sar edi, 0x1f
+0x80b49ce: sub edx, edi
+0x80b49d0: mov dword ptr [ebx + 0x18dc], edx
+0x80b49d6: mov edi, dword ptr [esi + 0x64]
+0x80b49d9: imul edi, edx
+0x80b49dc: mov eax, edi
+0x80b49de: imul ecx
+0x80b49e0: sar edi, 0x1f
+0x80b49e3: sar edx, 5
+0x80b49e6: sub edx, edi
+0x80b49e8: mov dword ptr [ebx + 0x18dc], edx
+0x80b49ee: mov edi, dword ptr [esi + 0x68]
+0x80b49f1: imul edi, dword ptr [ebx + 0x125c]
+0x80b49f8: mov eax, edi
+0x80b49fa: imul ecx
+0x80b49fc: sar edi, 0x1f
+0x80b49ff: sar edx, 5
+0x80b4a02: sub edx, edi
+0x80b4a04: mov dword ptr [ebx + 0x125c], edx
+0x80b4a0a: mov edi, dword ptr [esi + 0x6c]
+0x80b4a0d: imul edi, dword ptr [ebx + 0x18d4]
+0x80b4a14: mov eax, edi
+0x80b4a16: imul ecx
+0x80b4a18: sar edi, 0x1f
+0x80b4a1b: sar edx, 5
+0x80b4a1e: sub edx, edi
+0x80b4a20: mov dword ptr [ebx + 0x18d4], edx
+0x80b4a26: mov edi, dword ptr [esi + 0x6c]
+0x80b4a29: imul edi, edx
+0x80b4a2c: mov eax, edi
+0x80b4a2e: imul ecx
+0x80b4a30: sar edi, 0x1f
+0x80b4a33: sar edx, 5
+0x80b4a36: sub edx, edi
+0x80b4a38: mov dword ptr [ebx + 0x18d4], edx
+0x80b4a3e: mov edi, dword ptr [esi + 0x70]
+0x80b4a41: imul edi, dword ptr [ebx + 0x1258]
+0x80b4a48: mov eax, edi
+0x80b4a4a: imul ecx
+0x80b4a4c: sar edi, 0x1f
+0x80b4a4f: sar edx, 5
+0x80b4a52: sub edx, edi
+0x80b4a54: mov dword ptr [ebx + 0x1258], edx
+0x80b4a5a: mov edi, dword ptr [esi + 0x74]
+0x80b4a5d: imul edi, dword ptr [ebx + 0x18e4]
+0x80b4a64: mov eax, edi
+0x80b4a66: imul ecx
+0x80b4a68: sar edi, 0x1f
+0x80b4a6b: sar edx, 5
+0x80b4a6e: sub edx, edi
+0x80b4a70: mov dword ptr [ebx + 0x18e4], edx
+0x80b4a76: mov edi, dword ptr [esi + 0x74]
+0x80b4a79: imul edi, edx
+0x80b4a7c: mov eax, edi
+0x80b4a7e: imul ecx
+0x80b4a80: sar edi, 0x1f
+0x80b4a83: sar edx, 5
+0x80b4a86: sub edx, edi
+0x80b4a88: mov dword ptr [ebx + 0x18e4], edx
+0x80b4a8e: mov edi, dword ptr [esi + 0x78]
+0x80b4a91: imul edi, dword ptr [ebx + 0x1260]
+0x80b4a98: mov eax, edi
+0x80b4a9a: imul ecx
+0x80b4a9c: mov eax, dword ptr [esi + 0x30]
+0x80b4a9f: sar edi, 0x1f
+0x80b4aa2: sar edx, 5
+0x80b4aa5: sub edx, edi
+0x80b4aa7: test eax, eax
+0x80b4aa9: mov dword ptr [ebx + 0x1260], edx
+0x80b4aaf: je 0x80b4abb
+0x80b4ab1: cmp byte ptr [esi + 0x34], 0
+0x80b4ab5: jne 0x80b4ecf
+0x80b4abb: mov edi, dword ptr [esi]
+0x80b4abd: mov ecx, 0x51eb851f
+0x80b4ac2: imul edi, dword ptr [ebx + 0x14e4]
+0x80b4ac9: mov eax, edi
+0x80b4acb: imul ecx
+0x80b4acd: sar edi, 0x1f
+0x80b4ad0: sar edx, 5
+0x80b4ad3: sub edx, edi
+0x80b4ad5: mov dword ptr [ebx + 0x14e4], edx
+0x80b4adb: mov edi, dword ptr [esi + 4]
+0x80b4ade: imul edi, dword ptr [ebx + 0x18f0]
+0x80b4ae5: mov eax, edi
+0x80b4ae7: imul ecx
+0x80b4ae9: sar edi, 0x1f
+0x80b4aec: sar edx, 5
+0x80b4aef: sub edx, edi
+0x80b4af1: mov dword ptr [ebx + 0x18f0], edx
+0x80b4af7: mov edi, dword ptr [esi + 4]
+0x80b4afa: imul edi, dword ptr [ebx + 0x18ec]
+0x80b4b01: mov eax, edi
+0x80b4b03: imul ecx
+0x80b4b05: sar edi, 0x1f
+0x80b4b08: sar edx, 5
+0x80b4b0b: sub edx, edi
+0x80b4b0d: mov dword ptr [ebx + 0x18ec], edx
+0x80b4b13: mov edi, dword ptr [esi + 8]
+0x80b4b16: imul edi, dword ptr [ebx + 0x1180]
+0x80b4b1d: mov eax, edi
+0x80b4b1f: imul ecx
+0x80b4b21: sar edi, 0x1f
+0x80b4b24: sar edx, 5
+0x80b4b27: sub edx, edi
+0x80b4b29: mov dword ptr [ebx + 0x1180], edx
+0x80b4b2f: mov edi, dword ptr [esi + 0xc]
+0x80b4b32: imul edi, dword ptr [ebx + 0x1244]
+0x80b4b39: mov eax, edi
+0x80b4b3b: imul ecx
+0x80b4b3d: sar edi, 0x1f
+0x80b4b40: sar edx, 5
+0x80b4b43: sub edx, edi
+0x80b4b45: mov dword ptr [ebx + 0x1244], edx
+0x80b4b4b: mov edi, dword ptr [esi + 0x10]
+0x80b4b4e: imul edi, dword ptr [ebx + 0x1248]
+0x80b4b55: mov eax, edi
+0x80b4b57: imul ecx
+0x80b4b59: sar edi, 0x1f
+0x80b4b5c: sar edx, 5
+0x80b4b5f: sub edx, edi
+0x80b4b61: mov dword ptr [ebx + 0x1248], edx
+0x80b4b67: mov edi, dword ptr [esi + 0x14]
+0x80b4b6a: imul edi, dword ptr [ebx + 0x11a8]
+0x80b4b71: mov eax, edi
+0x80b4b73: imul ecx
+0x80b4b75: sar edx, 5
+0x80b4b78: sar edi, 0x1f
+0x80b4b7b: sub edx, edi
+0x80b4b7d: mov dword ptr [ebx + 0x11a8], edx
+0x80b4b83: mov edi, dword ptr [esi + 0x18]
+0x80b4b86: imul edi, dword ptr [ebx + 0x11b0]
+0x80b4b8d: mov eax, edi
+0x80b4b8f: imul ecx
+0x80b4b91: sar edi, 0x1f
+0x80b4b94: sar edx, 5
+0x80b4b97: sub edx, edi
+0x80b4b99: mov dword ptr [ebx + 0x11b0], edx
+0x80b4b9f: mov edi, dword ptr [esi + 0x14]
+0x80b4ba2: imul edi, dword ptr [ebx + 0x11f8]
+0x80b4ba9: mov eax, edi
+0x80b4bab: imul ecx
+0x80b4bad: sar edi, 0x1f
+0x80b4bb0: sar edx, 5
+0x80b4bb3: sub edx, edi
+0x80b4bb5: mov dword ptr [ebx + 0x11f8], edx
+0x80b4bbb: mov edi, dword ptr [esi + 0x18]
+0x80b4bbe: imul edi, dword ptr [ebx + 0x1200]
+0x80b4bc5: mov eax, edi
+0x80b4bc7: imul ecx
+0x80b4bc9: sar edi, 0x1f
+0x80b4bcc: sar edx, 5
+0x80b4bcf: sub edx, edi
+0x80b4bd1: mov dword ptr [ebx + 0x1200], edx
+0x80b4bd7: mov edi, dword ptr [esi + 0x14]
+0x80b4bda: imul edi, dword ptr [ebx + 0x11c8]
+0x80b4be1: mov eax, edi
+0x80b4be3: imul ecx
+0x80b4be5: sar edi, 0x1f
+0x80b4be8: sar edx, 5
+0x80b4beb: sub edx, edi
+0x80b4bed: mov dword ptr [ebx + 0x11c8], edx
+0x80b4bf3: mov edi, dword ptr [esi + 0x18]
+0x80b4bf6: imul edi, dword ptr [ebx + 0x11d0]
+0x80b4bfd: mov eax, edi
+0x80b4bff: imul ecx
+0x80b4c01: sar edi, 0x1f
+0x80b4c04: sar edx, 5
+0x80b4c07: sub edx, edi
+0x80b4c09: mov dword ptr [ebx + 0x11d0], edx
+0x80b4c0f: mov edi, dword ptr [esi + 0x14]
+0x80b4c12: imul edi, dword ptr [ebx + 0x1208]
+0x80b4c19: mov eax, edi
+0x80b4c1b: imul ecx
+0x80b4c1d: sar edi, 0x1f
+0x80b4c20: sar edx, 5
+0x80b4c23: sub edx, edi
+0x80b4c25: mov dword ptr [ebx + 0x1208], edx
+0x80b4c2b: mov edi, dword ptr [esi + 0x18]
+0x80b4c2e: imul edi, dword ptr [ebx + 0x1210]
+0x80b4c35: mov eax, edi
+0x80b4c37: imul ecx
+0x80b4c39: sar edi, 0x1f
+0x80b4c3c: sar edx, 5
+0x80b4c3f: sub edx, edi
+0x80b4c41: mov dword ptr [ebx + 0x1210], edx
+0x80b4c47: mov edi, dword ptr [esi + 0x14]
+0x80b4c4a: imul edi, dword ptr [ebx + 0x11d8]
+0x80b4c51: mov eax, edi
+0x80b4c53: imul ecx
+0x80b4c55: sar edi, 0x1f
+0x80b4c58: sar edx, 5
+0x80b4c5b: sub edx, edi
+0x80b4c5d: mov dword ptr [ebx + 0x11d8], edx
+0x80b4c63: mov edi, dword ptr [esi + 0x18]
+0x80b4c66: imul edi, dword ptr [ebx + 0x11e0]
+0x80b4c6d: mov eax, edi
+0x80b4c6f: imul ecx
+0x80b4c71: sar edi, 0x1f
+0x80b4c74: sar edx, 5
+0x80b4c77: sub edx, edi
+0x80b4c79: mov dword ptr [ebx + 0x11e0], edx
+0x80b4c7f: mov edi, dword ptr [esi + 0x14]
+0x80b4c82: imul edi, dword ptr [ebx + 0x1218]
+0x80b4c89: mov eax, edi
+0x80b4c8b: imul ecx
+0x80b4c8d: sar edi, 0x1f
+0x80b4c90: sar edx, 5
+0x80b4c93: sub edx, edi
+0x80b4c95: mov dword ptr [ebx + 0x1218], edx
+0x80b4c9b: mov edi, dword ptr [esi + 0x18]
+0x80b4c9e: imul edi, dword ptr [ebx + 0x1220]
+0x80b4ca5: mov eax, edi
+0x80b4ca7: imul ecx
+0x80b4ca9: sar edi, 0x1f
+0x80b4cac: sar edx, 5
+0x80b4caf: sub edx, edi
+0x80b4cb1: mov dword ptr [ebx + 0x1220], edx
+0x80b4cb7: mov edi, dword ptr [esi + 0x14]
+0x80b4cba: imul edi, dword ptr [ebx + 0x11b8]
+0x80b4cc1: mov eax, edi
+0x80b4cc3: imul ecx
+0x80b4cc5: sar edi, 0x1f
+0x80b4cc8: sar edx, 5
+0x80b4ccb: sub edx, edi
+0x80b4ccd: mov dword ptr [ebx + 0x11b8], edx
+0x80b4cd3: mov edi, dword ptr [esi + 0x18]
+0x80b4cd6: imul edi, dword ptr [ebx + 0x11c0]
+0x80b4cdd: mov eax, edi
+0x80b4cdf: imul ecx
+0x80b4ce1: sar edi, 0x1f
+0x80b4ce4: sar edx, 5
+0x80b4ce7: sub edx, edi
+0x80b4ce9: mov dword ptr [ebx + 0x11c0], edx
+0x80b4cef: mov edi, dword ptr [esi + 0x14]
+0x80b4cf2: imul edi, dword ptr [ebx + 0x1228]
+0x80b4cf9: mov eax, edi
+0x80b4cfb: imul ecx
+0x80b4cfd: sar edi, 0x1f
+0x80b4d00: sar edx, 5
+0x80b4d03: sub edx, edi
+0x80b4d05: mov dword ptr [ebx + 0x1228], edx
+0x80b4d0b: mov edi, dword ptr [esi + 0x18]
+0x80b4d0e: imul edi, dword ptr [ebx + 0x1230]
+0x80b4d15: mov eax, edi
+0x80b4d17: imul ecx
+0x80b4d19: mov eax, dword ptr [ebx + 0x11e8]
+0x80b4d1f: sar edi, 0x1f
+0x80b4d22: sar edx, 5
+0x80b4d25: sub edx, edi
+0x80b4d27: test eax, eax
+0x80b4d29: mov dword ptr [ebx + 0x1230], edx
+0x80b4d2f: jle 0x80b4d5d
+0x80b4d31: mov edi, eax
+0x80b4d33: imul edi, dword ptr [esi + 0x18]
+0x80b4d37: mov dword ptr [ebx + 0x11ec], 0x3c
+0x80b4d41: mov dword ptr [ebx + 0x11f0], 0xa
+0x80b4d4b: mov eax, edi
+0x80b4d4d: imul ecx
+0x80b4d4f: sar edi, 0x1f
+0x80b4d52: sar edx, 5
+0x80b4d55: sub edx, edi
+0x80b4d57: mov dword ptr [ebx + 0x11e8], edx
+0x80b4d5d: mov eax, dword ptr [ebx + 0x1238]
+0x80b4d63: test eax, eax
+0x80b4d65: jle 0x80b4d93
+0x80b4d67: mov edi, eax
+0x80b4d69: imul edi, dword ptr [esi + 0x18]
+0x80b4d6d: mov dword ptr [ebx + 0x123c], 0x3c
+0x80b4d77: mov dword ptr [ebx + 0x1240], 0xa
+0x80b4d81: mov eax, edi
+0x80b4d83: imul ecx
+0x80b4d85: sar edi, 0x1f
+0x80b4d88: sar edx, 5
+0x80b4d8b: sub edx, edi
+0x80b4d8d: mov dword ptr [ebx + 0x1238], edx
+0x80b4d93: mov eax, dword ptr [esi + 0x1c]
+0x80b4d96: mov edx, dword ptr [ebx + 0x18f0]
+0x80b4d9c: mov dword ptr [ebx + 0x12f4], eax
+0x80b4da2: mov eax, dword ptr [esi + 0x20]
+0x80b4da5: add dword ptr [ebx + 0x126c], eax
+0x80b4dab: mov eax, dword ptr [esi + 0x24]
+0x80b4dae: add dword ptr [ebx + 0x1270], eax
+0x80b4db4: mov eax, dword ptr [esi + 0x28]
+0x80b4db7: add dword ptr [ebx + 0x1910], eax
+0x80b4dbd: mov eax, dword ptr [esi + 0x28]
+0x80b4dc0: add dword ptr [ebx + 0x190c], eax
+0x80b4dc6: mov eax, dword ptr [esi + 0x2c]
+0x80b4dc9: add dword ptr [ebx + 0x1918], eax
+0x80b4dcf: mov eax, dword ptr [esi + 0x2c]
+0x80b4dd2: add dword ptr [ebx + 0x1914], eax
+0x80b4dd8: mov eax, dword ptr [ebx + 0x18ec]
+0x80b4dde: cmp eax, edx
+0x80b4de0: jge 0x80b4de4
+0x80b4de2: mov eax, edx
+0x80b4de4: mov dword ptr [ebx + 0x117c], eax
+0x80b4dea: mov eax, dword ptr [esi + 0x7c]
+0x80b4ded: lea edx, [esi + 0x80]
+0x80b4df3: lea ecx, [ebx + 0x156c]
+0x80b4df9: mov dword ptr [ebx + 0x1568], eax
+0x80b4dff: mov eax, dword ptr [esi + 0x80]
+0x80b4e05: mov dword ptr [ebx + 0x156c], eax
+0x80b4e0b: mov eax, dword ptr [edx + 4]
+0x80b4e0e: mov dword ptr [ecx + 4], eax
+0x80b4e11: mov eax, dword ptr [edx + 8]
+0x80b4e14: mov dword ptr [ecx + 8], eax
+0x80b4e17: mov eax, dword ptr [edx + 0xc]
+0x80b4e1a: mov dword ptr [ecx + 0xc], eax
+0x80b4e1d: mov eax, dword ptr [edx + 0x10]
+0x80b4e20: mov dword ptr [ecx + 0x10], eax
+0x80b4e23: mov eax, dword ptr [edx + 0x14]
+0x80b4e26: mov dword ptr [ecx + 0x14], eax
+0x80b4e29: mov eax, dword ptr [edx + 0x18]
+0x80b4e2c: mov dword ptr [ecx + 0x18], eax
+0x80b4e2f: mov eax, dword ptr [edx + 0x1c]
+0x80b4e32: mov dword ptr [ecx + 0x1c], eax
+0x80b4e35: mov eax, dword ptr [edx + 0x20]
+0x80b4e38: mov dword ptr [ecx + 0x20], eax
+0x80b4e3b: mov eax, dword ptr [edx + 0x24]
+0x80b4e3e: mov dword ptr [ecx + 0x24], eax
+0x80b4e41: mov eax, dword ptr [esi + 0xa8]
+0x80b4e47: mov byte ptr [ebx + 0x1410], al
+0x80b4e4d: mov edx, dword ptr [ebp + 8]
+0x80b4e50: mov byte ptr [ebp - 0x13], 0x9a
+0x80b4e54: mov eax, dword ptr [ebx]
+0x80b4e56: mov dword ptr [ebp - 0x12], eax
+0x80b4e59: mov dword ptr [esp], edx
+0x80b4e5c: call 0x80b38b0
+0x80b4e61: mov word ptr [ebp - 0xe], ax
+0x80b4e65: lea eax, [ebp - 0x13]
+0x80b4e68: mov dword ptr [esp], ebx
+0x80b4e6b: mov dword ptr [esp + 0x10], 0
+0x80b4e73: mov dword ptr [esp + 0xc], 0x64
+0x80b4e7b: mov dword ptr [esp + 8], 7
+0x80b4e83: mov dword ptr [esp + 4], eax
+0x80b4e87: call 0x8091490
+0x80b4e8c: add esp, 0x2c
+0x80b4e8f: pop ebx
+0x80b4e90: pop esi
+0x80b4e91: pop edi
+0x80b4e92: pop ebp
+0x80b4e93: ret
+0x80b4e94: imul edx, dword ptr [ebx + 0x1170], 0x63fc8
+0x80b4e9e: mov eax, dword ptr [0x8cb7de0]
+0x80b4ea3: mov eax, dword ptr [edx + eax + 0x63e84]
+0x80b4eaa: test eax, eax
+0x80b4eac: je 0x80b4ebc
+0x80b4eae: mov edx, dword ptr [ebp + 8]
+0x80b4eb1: sub eax, 1
+0x80b4eb4: mov dword ptr [edx + 0xc], eax
+0x80b4eb7: jmp 0x80b48fe
+0x80b4ebc: mov dword ptr [esp], ecx
+0x80b4ebf: call 0x8220470
+0x80b4ec4: mov edx, dword ptr [ebp + 8]
+0x80b4ec7: mov dword ptr [edx + 0xc], eax
+0x80b4eca: jmp 0x80b48fe
+0x80b4ecf: mov eax, dword ptr [ebp + 8]
+0x80b4ed2: imul edx, dword ptr [eax], 0x1924
+0x80b4ed8: add edx, dword ptr [0x8320a00]
+0x80b4ede: lea eax, [esi + 0x34]
+0x80b4ee1: mov dword ptr [esp + 0x10], eax
+0x80b4ee5: mov eax, dword ptr [edx + 0x20]
+0x80b4ee8: mov dword ptr [esp + 0xc], eax
+0x80b4eec: mov eax, dword ptr [edx + 0x28]
+0x80b4eef: mov dword ptr [esp + 4], 0x824f3d1
+0x80b4ef7: mov dword ptr [esp + 8], eax
+0x80b4efb: mov eax, dword ptr [0x82b9b34]
+0x80b4f00: mov dword ptr [esp], eax
+0x80b4f03: call 0x80b8de0
+0x80b4f08: mov dword ptr [esp + 0xc], eax
+0x80b4f0c: mov eax, dword ptr [esi + 0x30]
+0x80b4f0f: mov dword ptr [esp + 4], 5
+0x80b4f17: mov dword ptr [esp + 8], eax
+0x80b4f1b: mov edx, dword ptr [ebp + 8]
+0x80b4f1e: imul eax, dword ptr [edx], 0x1924
+0x80b4f24: add eax, dword ptr [0x8320a00]
+0x80b4f2a: add eax, 0x238
+0x80b4f2f: mov dword ptr [esp], eax
+0x80b4f32: call 0x80fc500
+0x80b4f37: mov eax, dword ptr [esi + 0x30]
+0x80b4f3a: mov dword ptr [esp + 4], eax
+0x80b4f3e: mov edx, dword ptr [ebp + 8]
+0x80b4f41: imul eax, dword ptr [edx], 0x1924
+0x80b4f47: add eax, dword ptr [0x8320a00]
+0x80b4f4d: mov dword ptr [esp], eax
+0x80b4f50: call 0x809c770
+0x80b4f55: jmp 0x80b4abb
+
+_ZN4KNpc9LoseMoneyEi 0x8097780
+0x8097780: push ebp
+0x8097781: mov ebp, esp
+0x8097783: push edi
+0x8097784: push esi
+0x8097785: push ebx
+0x8097786: sub esp, 0x5c
+0x8097789: mov esi, dword ptr [ebp + 8]
+0x809778c: mov edi, dword ptr [ebp + 0xc]
+0x809778f: mov eax, dword ptr [esi + 0x1660]
+0x8097795: test eax, eax
+0x8097797: je 0x8097930
+0x809779d: mov ebx, dword ptr [eax + 0x10]
+0x80977a0: mov ecx, 0x51eb851f
+0x80977a5: imul ebx, dword ptr [esi + 0x1178]
+0x80977ac: mov eax, ebx
+0x80977ae: imul ecx
+0x80977b0: sar ebx, 0x1f
+0x80977b3: sar edx, 5
+0x80977b6: sub edx, ebx
+0x80977b8: imul edx, dword ptr [0x82bb244]
+0x80977bf: mov eax, edx
+0x80977c1: mov dword ptr [ebp - 0x40], edx
+0x80977c4: imul ecx
+0x80977c6: sar dword ptr [ebp - 0x40], 0x1f
+0x80977ca: mov ebx, edx
+0x80977cc: sar ebx, 5
+0x80977cf: sub ebx, dword ptr [ebp - 0x40]
+0x80977d2: test ebx, ebx
+0x80977d4: jle 0x8097930
+0x80977da: test edi, edi
+0x80977dc: jle 0x80977f7
+0x80977de: imul eax, edi, 0x28844
+0x80977e4: add eax, dword ptr [0x88a1a20]
+0x80977ea: cmp dword ptr [eax + 0xb0], 1
+0x80977f1: je 0x8097938
+0x80977f7: lea eax, [ebp - 0x14]
+0x80977fa: mov dword ptr [esp + 0x1c], eax
+0x80977fe: lea eax, [ebp - 0x10]
+0x8097801: mov dword ptr [esp + 0x18], eax
+0x8097805: mov eax, dword ptr [esi + 0x13ec]
+0x809780b: mov dword ptr [esp + 0x14], eax
+0x809780f: mov eax, dword ptr [esi + 0x13e8]
+0x8097815: mov dword ptr [esp + 0x10], eax
+0x8097819: mov eax, dword ptr [esi + 0x13e0]
+0x809781f: mov dword ptr [esp + 0xc], eax
+0x8097823: mov eax, dword ptr [esi + 0x13dc]
+0x8097829: mov dword ptr [esp + 8], eax
+0x809782d: mov eax, dword ptr [esi + 0x1174]
+0x8097833: mov dword ptr [esp + 4], eax
+0x8097837: imul eax, dword ptr [esi + 0x1170], 0x63fc8
+0x8097841: add eax, dword ptr [0x8cb7de0]
+0x8097847: mov dword ptr [esp], eax
+0x809784a: call 0x8108550
+0x809784f: mov eax, dword ptr [ebp - 0x10]
+0x8097852: mov dword ptr [ebp - 0x1c], eax
+0x8097855: mov eax, dword ptr [ebp - 0x14]
+0x8097858: mov dword ptr [ebp - 0x18], eax
+0x809785b: lea eax, [ebp - 0x1c]
+0x809785e: mov dword ptr [esp + 4], eax
+0x8097862: imul eax, dword ptr [esi + 0x1170], 0x63fc8
+0x809786c: add eax, dword ptr [0x8cb7de0]
+0x8097872: mov dword ptr [esp], eax
+0x8097875: call 0x8109280
+0x809787a: mov edx, dword ptr [esi + 0x1170]
+0x8097880: lea eax, [ebp - 0x20]
+0x8097883: mov dword ptr [ebp - 0x34], edx
+0x8097886: imul edx, edx, 0x63fc8
+0x809788c: mov dword ptr [esp + 0x1c], eax
+0x8097890: lea eax, [ebp - 0x24]
+0x8097893: mov dword ptr [esp + 0x18], eax
+0x8097897: lea eax, [ebp - 0x28]
+0x809789a: mov dword ptr [esp + 0x14], eax
+0x809789e: lea eax, [ebp - 0x2c]
+0x80978a1: mov dword ptr [esp + 0x10], eax
+0x80978a5: lea eax, [ebp - 0x30]
+0x80978a8: mov dword ptr [esp + 0xc], eax
+0x80978ac: mov eax, dword ptr [ebp - 0x18]
+0x80978af: add edx, dword ptr [0x8cb7de0]
+0x80978b5: mov dword ptr [esp + 8], eax
+0x80978b9: mov eax, dword ptr [ebp - 0x1c]
+0x80978bc: mov dword ptr [esp], edx
+0x80978bf: mov dword ptr [esp + 4], eax
+0x80978c3: call 0x8108670
+0x80978c8: mov dword ptr [esp + 0x1c], ebx
+0x80978cc: mov eax, dword ptr [ebp - 0x34]
+0x80978cf: mov dword ptr [esp + 4], eax
+0x80978d3: mov eax, dword ptr [ebp - 0x30]
+0x80978d6: mov dword ptr [esp + 8], eax
+0x80978da: mov eax, dword ptr [ebp - 0x2c]
+0x80978dd: mov dword ptr [esp + 0xc], eax
+0x80978e1: mov eax, dword ptr [ebp - 0x28]
+0x80978e4: mov dword ptr [esp + 0x10], eax
+0x80978e8: mov eax, dword ptr [ebp - 0x24]
+0x80978eb: mov dword ptr [esp + 0x14], eax
+0x80978ef: mov eax, dword ptr [ebp - 0x20]
+0x80978f2: mov dword ptr [esp], 0x88a1760
+0x80978f9: mov dword ptr [esp + 0x18], eax
+0x80978fd: call 0x80be480
+0x8097902: test eax, eax
+0x8097904: jle 0x8097930
+0x8097906: cmp eax, dword ptr [0x82bb4b0]
+0x809790c: jge 0x8097930
+0x809790e: test edi, edi
+0x8097910: jle 0x809794c
+0x8097912: imul eax, eax, 0x118
+0x8097918: add eax, dword ptr [0x88a175c]
+0x809791e: mov dword ptr [esp + 4], edi
+0x8097922: mov dword ptr [esp], eax
+0x8097925: call 0x80bbb50
+0x809792a: lea esi, [esi]
+0x8097930: add esp, 0x5c
+0x8097933: pop ebx
+0x8097934: pop esi
+0x8097935: pop edi
+0x8097936: pop ebp
+0x8097937: ret
+0x8097938: mov dword ptr [esp + 4], ebx
+0x809793c: mov dword ptr [esp], eax
+0x809793f: call 0x80c1be0
+0x8097944: add esp, 0x5c
+0x8097947: pop ebx
+0x8097948: pop esi
+0x8097949: pop edi
+0x809794a: pop ebp
+0x809794b: ret
+0x809794c: imul eax, eax, 0x118
+0x8097952: add eax, dword ptr [0x88a175c]
+0x8097958: mov dword ptr [esp + 4], 0xffffffff
+0x8097960: mov dword ptr [esp], eax
+0x8097963: call 0x80bbb50
+0x8097968: jmp 0x8097930
+
+_ZN4KNpc9LoseMoneyEii 0x8097e30
+0x8097e30: push ebp
+0x8097e31: mov ebp, esp
+0x8097e33: push edi
+0x8097e34: push esi
+0x8097e35: push ebx
+0x8097e36: sub esp, 0x5c
+0x8097e39: mov esi, dword ptr [ebp + 0x10]
+0x8097e3c: mov ebx, dword ptr [ebp + 8]
+0x8097e3f: mov edi, dword ptr [ebp + 0xc]
+0x8097e42: test esi, esi
+0x8097e44: jle 0x8097f9a
+0x8097e4a: test edi, edi
+0x8097e4c: jle 0x8097e67
+0x8097e4e: imul eax, edi, 0x28844
+0x8097e54: add eax, dword ptr [0x88a1a20]
+0x8097e5a: cmp dword ptr [eax + 0xb0], 1
+0x8097e61: je 0x8097fa2
+0x8097e67: lea eax, [ebp - 0x14]
+0x8097e6a: mov dword ptr [esp + 0x1c], eax
+0x8097e6e: lea eax, [ebp - 0x10]
+0x8097e71: mov dword ptr [esp + 0x18], eax
+0x8097e75: mov eax, dword ptr [ebx + 0x13ec]
+0x8097e7b: mov dword ptr [esp + 0x14], eax
+0x8097e7f: mov eax, dword ptr [ebx + 0x13e8]
+0x8097e85: mov dword ptr [esp + 0x10], eax
+0x8097e89: mov eax, dword ptr [ebx + 0x13e0]
+0x8097e8f: mov dword ptr [esp + 0xc], eax
+0x8097e93: mov eax, dword ptr [ebx + 0x13dc]
+0x8097e99: mov dword ptr [esp + 8], eax
+0x8097e9d: mov eax, dword ptr [ebx + 0x1174]
+0x8097ea3: mov dword ptr [esp + 4], eax
+0x8097ea7: imul eax, dword ptr [ebx + 0x1170], 0x63fc8
+0x8097eb1: add eax, dword ptr [0x8cb7de0]
+0x8097eb7: mov dword ptr [esp], eax
+0x8097eba: call 0x8108550
+0x8097ebf: mov eax, dword ptr [ebp - 0x10]
+0x8097ec2: mov dword ptr [ebp - 0x1c], eax
+0x8097ec5: mov eax, dword ptr [ebp - 0x14]
+0x8097ec8: mov dword ptr [ebp - 0x18], eax
+0x8097ecb: lea eax, [ebp - 0x1c]
+0x8097ece: mov dword ptr [esp + 4], eax
+0x8097ed2: imul eax, dword ptr [ebx + 0x1170], 0x63fc8
+0x8097edc: add eax, dword ptr [0x8cb7de0]
+0x8097ee2: mov dword ptr [esp], eax
+0x8097ee5: call 0x8109280
+0x8097eea: mov edx, dword ptr [ebx + 0x1170]
+0x8097ef0: lea eax, [ebp - 0x20]
+0x8097ef3: mov dword ptr [ebp - 0x34], edx
+0x8097ef6: imul edx, edx, 0x63fc8
+0x8097efc: mov dword ptr [esp + 0x1c], eax
+0x8097f00: lea eax, [ebp - 0x24]
+0x8097f03: mov dword ptr [esp + 0x18], eax
+0x8097f07: lea eax, [ebp - 0x28]
+0x8097f0a: mov dword ptr [esp + 0x14], eax
+0x8097f0e: lea eax, [ebp - 0x2c]
+0x8097f11: mov dword ptr [esp + 0x10], eax
+0x8097f15: lea eax, [ebp - 0x30]
+0x8097f18: mov dword ptr [esp + 0xc], eax
+0x8097f1c: mov eax, dword ptr [ebp - 0x18]
+0x8097f1f: add edx, dword ptr [0x8cb7de0]
+0x8097f25: mov dword ptr [esp + 8], eax
+0x8097f29: mov eax, dword ptr [ebp - 0x1c]
+0x8097f2c: mov dword ptr [esp], edx
+0x8097f2f: mov dword ptr [esp + 4], eax
+0x8097f33: call 0x8108670
+0x8097f38: mov dword ptr [esp + 0x1c], esi
+0x8097f3c: mov eax, dword ptr [ebp - 0x34]
+0x8097f3f: mov dword ptr [esp + 4], eax
+0x8097f43: mov eax, dword ptr [ebp - 0x30]
+0x8097f46: mov dword ptr [esp + 8], eax
+0x8097f4a: mov eax, dword ptr [ebp - 0x2c]
+0x8097f4d: mov dword ptr [esp + 0xc], eax
+0x8097f51: mov eax, dword ptr [ebp - 0x28]
+0x8097f54: mov dword ptr [esp + 0x10], eax
+0x8097f58: mov eax, dword ptr [ebp - 0x24]
+0x8097f5b: mov dword ptr [esp + 0x14], eax
+0x8097f5f: mov eax, dword ptr [ebp - 0x20]
+0x8097f62: mov dword ptr [esp], 0x88a1760
+0x8097f69: mov dword ptr [esp + 0x18], eax
+0x8097f6d: call 0x80be480
+0x8097f72: test eax, eax
+0x8097f74: jle 0x8097f9a
+0x8097f76: cmp eax, dword ptr [0x82bb4b0]
+0x8097f7c: jge 0x8097f9a
+0x8097f7e: test edi, edi
+0x8097f80: jle 0x8097fb6
+0x8097f82: imul eax, eax, 0x118
+0x8097f88: add eax, dword ptr [0x88a175c]
+0x8097f8e: mov dword ptr [esp + 4], edi
+0x8097f92: mov dword ptr [esp], eax
+0x8097f95: call 0x80bbb50
+0x8097f9a: add esp, 0x5c
+0x8097f9d: pop ebx
+0x8097f9e: pop esi
+0x8097f9f: pop edi
+0x8097fa0: pop ebp
+0x8097fa1: ret
+0x8097fa2: mov dword ptr [esp + 4], esi
+0x8097fa6: mov dword ptr [esp], eax
+0x8097fa9: call 0x80c1be0
+0x8097fae: add esp, 0x5c
+0x8097fb1: pop ebx
+0x8097fb2: pop esi
+0x8097fb3: pop edi
+0x8097fb4: pop ebp
+0x8097fb5: ret
+0x8097fb6: imul eax, eax, 0x118
+0x8097fbc: add eax, dword ptr [0x88a175c]
+0x8097fc2: mov dword ptr [esp + 4], 0xffffffff
+0x8097fca: mov dword ptr [esp], eax
+0x8097fcd: call 0x80bbb50
+0x8097fd2: jmp 0x8097f9a

@@ -1,0 +1,56 @@
+{
+  "scope": "Local real compact map145, isolated authenticated Worker/D1+DO: six native actors projected with exact tpl/level/series/HP; local hit cannot debit; server hit reconciles",
+  "actors": [
+    {
+      "id": "f2b10143-bef4-4b07-a467-a2b70cd93db8",
+      "tpl": 3,
+      "lvl": 33,
+      "se": 2,
+      "hp": 1005,
+      "max": 1005
+    },
+    {
+      "id": "9b6afc28-7c2c-40bf-9971-b82ec9f29893",
+      "tpl": 3,
+      "lvl": 31,
+      "se": 2,
+      "hp": 935,
+      "max": 935
+    },
+    {
+      "id": "b15b1690-3fd8-4687-8d03-7c448979b9df",
+      "tpl": 4,
+      "lvl": 36,
+      "se": 2,
+      "hp": 1110,
+      "max": 1110
+    },
+    {
+      "id": "3f76d6ad-0792-47bc-b269-bc5ce00a420d",
+      "tpl": 4,
+      "lvl": 36,
+      "se": 1,
+      "hp": 1110,
+      "max": 1110
+    },
+    {
+      "id": "8935f0f0-2582-4b9d-8b97-213f1fc598dc",
+      "tpl": 3,
+      "lvl": 31,
+      "se": 1,
+      "hp": 935,
+      "max": 935
+    },
+    {
+      "id": "80086f2d-d0ba-4f1f-8d40-37a76468b35a",
+      "tpl": 4,
+      "lvl": 34,
+      "se": 2,
+      "hp": 1040,
+      "max": 1040
+    }
+  ],
+  "victimBefore": 1005,
+  "victimAfter": 996,
+  "pageErrors": []
+}

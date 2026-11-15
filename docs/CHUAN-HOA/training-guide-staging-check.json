@@ -1,0 +1,52 @@
+{
+  "version": "2101ef80-58c3-4234-b521-81d6eb891f29",
+  "code": "ded648f",
+  "results": [
+    {
+      "path": "src/game/training-guide.js",
+      "status": 200,
+      "bytes": 782,
+      "same": true
+    },
+    {
+      "path": "src/game/huongdan.js",
+      "status": 200,
+      "bytes": 31076,
+      "same": true
+    },
+    {
+      "path": "src/game/trothu.js",
+      "status": 200,
+      "bytes": 76766,
+      "same": true
+    },
+    {
+      "path": "src/game/main.js",
+      "status": 200,
+      "bytes": 423618,
+      "same": true
+    },
+    {
+      "path": "assets/data/map-luyen-cap.json",
+      "status": 200,
+      "bytes": 4256,
+      "same": true
+    },
+    {
+      "path": "/play",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/api/nhip",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/api/da-tau",
+      "method": "POST",
+      "status": 401
+    }
+  ],
+  "scope": "Remote byte parity and unauthenticated HTTP checks; gameplay verified on local fullgame, no real staging account modified"
+}

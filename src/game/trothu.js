@@ -5,7 +5,7 @@
 // chuột phải ô phím tắt trống ở thanh dưới (nút "Ủy thác" của bảng Esc nay là Tin cập nhật — 29/10). Lần đầu mở: sát góc phải màn hình, dưới bản đồ nhỏ (anh muốn);
 // kéo được bằng tiêu đề / nền như các cửa sổ khác (lớp jw-drag — src/game/uiwin.js), kéo rồi thì giữ chỗ.
 //   const T = new TroThu(W, api); T.open(thẻ?)   api = { P, net, hoi(html, ok, huy) -> Promise, hero(), world(), save(), msg(t), doItem(b), farmZones(), moBai(bãi), capVao(bãi),
-//                                                  coChung(bãi) -> có bản quái chung, qcPct() -> % thưởng bản chung, treo(), shown(mở), skills() -> [{ id, n, lv, kind }], skillsChanged(), doi() -> tổ đội | null,
+//                                                  coChung(bãi) -> có bản quái chung, treo(), shown(mở), skills() -> [{ id, n, lv, kind }], skillsChanged(), doi() -> tổ đội | null,
 //                                                  boCuc(việc) (main.js — bố cục màn hình), dangKeo() -> đang kéo thả bảng,
 //                                                  dt() -> giao diện điện thoại dọc (dienthoai.js) | null }
 
@@ -369,18 +369,18 @@ export class TroThu {
     return out;
   }
   // dòng bản quái chung trong danh sách bãi treo máy (anh 03/11 chọn: chữ kiểu 2, màu xanh lá kiểu 3; null: như dòng thường)
-  _tenChung(z, ten, pct) { return `${ten} · Quái chung +${pct}%`; }
+  _tenChung(z, ten) { return `${ten} · Quái chung`; }
   _mauChung() { return "#7cf07c"; }
   // bãi treo máy (anh 28/10 lần 4 "treo máy có thể để qua cùng với cái tự đánh" — trước ở thẻ Treo máy)
   _bai(A, h) {
     const T = A.treo, api = this.api, zs = api.farmZones(), out = [];
-    out.push(this._h("Bãi treo máy", `Đi bằng Xa phu. Bật "Treo ở": về thành xong quay lại bãi này (không bật: về chỗ đã dùng Thổ Địa Phù). Bãi có dòng "Quái chung": đánh chung một bầy quái với người chơi khác, thêm ${api.qcPct()}% kinh nghiệm và ngân lượng.`));
+    out.push(this._h("Bãi treo máy", `Đi bằng Xa phu. Bật "Treo ở": về thành xong quay lại bãi này (không bật: về chỗ đã dùng Thổ Địa Phù). Bãi có dòng "Quái chung": đánh chung một bầy quái với người chơi khác, chia EXP theo sát thương; đồ rơi dành cho người góp sát thương nhiều nhất.`));
     if (T.bai == null && zs.length) T.bai = (zs.find((z) => z.id === h.farmZone) || zs[0]).id;
     // mọi bãi Xa phu đi được — cả bãi phụ (anh 01/11 "xa phu đi được nhiều bãi mà auto không treo được"; bản trước chỉ bãi chính), xếp theo cấp như
     // danh sách cũ (bản có dòng nhóm "Cấp 70 – 80" anh chê xấu, sai ý — bỏ). Bãi chưa đủ cấp: hiện mà không chọn được (main.js moBai — anh 25/10).
     // Bãi có bản quái chung (anh 03/11 — main.js laQc): thêm dòng bản chung ngay sau dòng bãi đó; giá trị "c<mã>" -> T.bai + T.chung
     const ten = (z) => `${z.n} (${z.lo}–${z.hi})`, khoa = (z) => (api.moBai(z) ? "" : " — cần cấp " + api.capVao(z));
-    const ds = zs.flatMap((z) => [[z.id, ten(z) + khoa(z), !api.moBai(z)], ...(api.coChung(z) ? [["c" + z.id, this._tenChung(z, ten(z), api.qcPct()) + khoa(z), !api.moBai(z), this._mauChung()]] : [])]);
+    const ds = zs.flatMap((z) => [[z.id, ten(z) + khoa(z), !api.moBai(z)], ...(api.coChung(z) ? [["c" + z.id, this._tenChung(z, ten(z)) + khoa(z), !api.moBai(z), this._mauChung()]] : [])]);
     if (T.chung && !zs.some((z) => z.id === T.bai && api.coChung(z))) T.chung = 0;
     const chon = { v: T.chung ? "c" + T.bai : T.bai };
     const bai = this._s(chon, "v", ds, () => { const s = String(chon.v); T.chung = s[0] === "c" ? 1 : 0; T.bai = +s.replace("c", ""); this._save(); });

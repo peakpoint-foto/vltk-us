@@ -1,22 +1,25 @@
 {
   "sources": {
     "assets/web/map/map.json": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
-    "assets/web/map/full/index.json": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b",
+    "assets/web/map/full/index.json": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7",
     "assets/data/revive.json": "0ad84b4b447c52774411f7751bdbb6905091786a2f2bcd65a42e86296e95395f",
     "assets/data/mapnpcs.json": "2c6a12c8ca30ae0c5b422cf0dfd1bfe639fd38dac11583a1ca15e82b8717237b",
-    "assets/data/npc-them.json": "dbed9b4a9577e9221f258e53b52f67c4a52487479c7553f5655e6d700a3083c0",
+    "assets/data/npc-them.json": "b8db0e12f7ca840e96710b376d15d214ee635599738569457c533b6895d2ed20",
     "assets/data/npcdialog.json": "c83b3ac8fd46fc75b2de361f66b9862515b69579c5bc93f0dff0f02a92205ac3",
     "backend/src/phong-lang-do.json": "2ae21fe739c85e8ac1db0d6745dc815d9327f88ed9aee9fa9e3f927df194e311",
     "src/game/map.js": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32",
+    "src/game/revival.js": "6c4329f26751e3f0500c816a3be71d9d850567653ce598c93b708b0fd7c1def3",
+    "src/game/npc-functions.js": "30284a574694383e68ebc247dba6a072b9b766654104e7d8d5d477aa0c4d2b39",
     "backend/src/movement-terrain.js": "eddd66d64eff9a2ffb60d97b41ad90cb44a6c2736dbd41660576de978a1d2342",
-    "backend/src/movement-terrain-extra.json": "73a2c729b548ffe1d7fcda5bec0f1b7d2cb0e6ec4f8ff43d94bff81237b3ddbd",
-    "backend/src/quai-chung-config.json": "5818f612c480190b2844aa2c1b2c9b4f9976a3b17949a344cb5e2a7231fad14d",
+    "backend/src/movement-terrain-extra.json": "e153c453da3cd74d3cdf5c99fff1de23a7787342a146a23ed2bed333d333ae94",
+    "backend/src/quai-chung-config.json": "d394c712b306e076ac78bcecdadeaf9294b55925a13414d96b5b8c87d7d3f780",
     "backend/src/quai-chung-spawn.js": "0e385cad9e90aedf3ca104c5e07ae8ea7268a922f2f40e57fd8cc96492b45a3f",
-    "tools/sinh-travel-catalog.mjs": "d5ab699d8db8f49cfbb5a8d88df1192a16025d671112e8af30d269e28e82f303",
+    "tools/sinh-travel-catalog.mjs": "e8ff425bd83621fb0196e09bfcad9b6ddfeb6eaf7153c9859d74f71774e76336",
     "tools/bo-sung-xa-phu.mjs": "f8c06116477d6830545a5196b8e5b1d302d5c143faaeb96c15013eb629d23ab0",
+    "docs/FINAL-INTEGRATION-20261114/group3-carriage-source.json": "e0d2db884fa9d5f28929a0e0696a843c3183b57dc877a1f86e42c3a248e4a239",
     "docs/AUDIT-ONLINE-20261113-2237/xa-phu-source.json": "604db3486dea88c2d5d0d79c88bc17cc49ac13428f4f6a6e7355bd35a2e1dad6",
     "docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json": "2037e2c2f87bc429f4c99d16e90bc83d5ad46959261f5f6a8c86dca6f0b1ef1d",
-    "src/game/main.js#travel": "ee48a0b650c25161f11647445cf9fead61787ea0141ce3c7a6866a3a4c8c18d7"
+    "src/game/main.js#travel": "f82cc9fb2177f8528df840585d5e354f648bb0a02691aed904b125a61e1aa6a7"
   },
   "signup": {
     "z": 325,
@@ -36,22 +39,12 @@
       "kind": "thành",
       "minLevel": 1,
       "at": [
-        12684,
-        6210
+        10692,
+        6990
       ],
       "providers": [
         {
-          "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
-          "x": 8804.25,
-          "y": 7267.125,
-          "services": [
-            "StationFun",
-            "TownPortalFun",
-            "WayPointFun"
-          ]
-        },
-        {
-          "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+          "script": "s1:phuong-tuong-station",
           "x": 9769.5,
           "y": 5795.625,
           "services": [
@@ -61,7 +54,7 @@
           ]
         },
         {
-          "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+          "script": "s1:phuong-tuong-station",
           "x": 11874.75,
           "y": 6489.75,
           "services": [
@@ -71,7 +64,17 @@
           ]
         },
         {
-          "script": "\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua",
+          "script": "s1:phuong-tuong-station",
+          "x": 8844,
+          "y": 7242,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:phuong-tuong-station",
           "x": 12025.5,
           "y": 7869.375,
           "services": [
@@ -118,17 +121,7 @@
       ],
       "providers": [
         {
-          "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
-          "x": 9059.25,
-          "y": 6921.375,
-          "services": [
-            "StationFun",
-            "TownPortalFun",
-            "WayPointFun"
-          ]
-        },
-        {
-          "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
+          "script": "s1:thanh-do-station",
           "x": 9309,
           "y": 5356.5,
           "services": [
@@ -138,9 +131,9 @@
           ]
         },
         {
-          "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
-          "x": 13384.5,
-          "y": 8177.625,
+          "script": "s1:thanh-do-station",
+          "x": 14940,
+          "y": 5886,
           "services": [
             "StationFun",
             "TownPortalFun",
@@ -148,9 +141,19 @@
           ]
         },
         {
-          "script": "\\script\\西南北区\\成都\\成都\\职能npc\\西南北区-成都府--驿站车夫对话.lua",
-          "x": 14936.25,
-          "y": 5898.75,
+          "script": "s1:thanh-do-station",
+          "x": 9059.25,
+          "y": 6921.375,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:thanh-do-station",
+          "x": 13384.5,
+          "y": 8177.625,
           "services": [
             "StationFun",
             "TownPortalFun",
@@ -323,22 +326,12 @@
       "kind": "thành",
       "minLevel": 1,
       "at": [
-        4980,
-        4110
+        7908,
+        5070
       ],
       "providers": [
         {
-          "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
-          "x": 4545.75,
-          "y": 4740.75,
-          "services": [
-            "StationFun",
-            "TownPortalFun",
-            "WayPointFun"
-          ]
-        },
-        {
-          "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+          "script": "s1:tuong-duong-station",
           "x": 6284.25,
           "y": 3866.25,
           "services": [
@@ -348,9 +341,9 @@
           ]
         },
         {
-          "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
-          "x": 8403,
-          "y": 6728.25,
+          "script": "s1:tuong-duong-station",
+          "x": 4500,
+          "y": 4746,
           "services": [
             "StationFun",
             "TownPortalFun",
@@ -358,9 +351,69 @@
           ]
         },
         {
-          "script": "\\script\\中原南区\\襄阳\\襄阳\\npc\\襄阳_驿站车夫对话.lua",
+          "script": "s1:tuong-duong-station",
           "x": 10651.5,
           "y": 4993.125,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:tuong-duong-station",
+          "x": 8403,
+          "y": 6728.25,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        }
+      ]
+    },
+    "80": {
+      "kind": "thành",
+      "minLevel": 1,
+      "at": [
+        10716,
+        3342
+      ],
+      "providers": [
+        {
+          "script": "s1:duong-chau-station",
+          "x": 8624.25,
+          "y": 2860.5,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:duong-chau-station",
+          "x": 12296.25,
+          "y": 3726.75,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:duong-chau-station",
+          "x": 6740.25,
+          "y": 5287.5,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:duong-chau-station",
+          "x": 9747,
+          "y": 5349.75,
           "services": [
             "StationFun",
             "TownPortalFun",
@@ -395,6 +448,56 @@
         1374
       ],
       "providers": []
+    },
+    "100": {
+      "kind": "thành",
+      "minLevel": 1,
+      "at": [
+        8388,
+        5202
+      ],
+      "providers": [
+        {
+          "script": "s1:chu-tien-station",
+          "x": 8321.25,
+          "y": 4142.25,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:chu-tien-station",
+          "x": 9996,
+          "y": 4182,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:chu-tien-station",
+          "x": 8147.25,
+          "y": 4989,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:chu-tien-station",
+          "x": 10939.5,
+          "y": 5579.25,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        }
+      ]
     },
     "122": {
       "kind": "phụ",
@@ -431,6 +534,46 @@
         1206
       ],
       "providers": []
+    },
+    "162": {
+      "kind": "thành",
+      "minLevel": 1,
+      "at": [
+        9492,
+        3450
+      ],
+      "providers": [
+        {
+          "script": "s1:dai-ly-station",
+          "x": 11607,
+          "y": 3323.25,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:dai-ly-station",
+          "x": 6852,
+          "y": 5034,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        },
+        {
+          "script": "s1:dai-ly-station",
+          "x": 12324,
+          "y": 5130,
+          "services": [
+            "StationFun",
+            "TownPortalFun",
+            "WayPointFun"
+          ]
+        }
+      ]
     },
     "167": {
       "kind": "phụ",

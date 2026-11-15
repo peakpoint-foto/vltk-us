@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {applyHealthReply,applyManaSnapshot,applyCanonicalHealthReply} from '../../src/game/resource-sync.js';
+const applyResourceReply=(h,w,c,r)=>{applyHealthReply(h,w,c,r);return r?.mana?applyManaSnapshot(h,w,c,r.mana):!!r?.hp;};
+const hero={srv:{}},world={hero,player:{hp:100,hpMax:100,mp:80,mpMax:100}},s=(rev,mp=50,cid=10)=>({v:1,cid,rev,mp,mpMax:100});
+assert.equal(applyResourceReply(hero,world,10,{mana:s(2)}),true);assert.equal(world.player.mp,50);
+world.player.mp=40;assert.equal(applyResourceReply(hero,world,10,{mana:s(2)}),false);assert.equal(world.player.mp,40,'replayed snapshot cannot erase a newer local prediction');
+assert.equal(applyResourceReply(hero,world,10,{mana:s(1,99)}),false);assert.equal(world.player.mp,40);
+assert.equal(applyResourceReply(hero,world,10,{mana:s(3,35)}),true);assert.equal(world.player.mp,35);
+applyResourceReply(hero,world,10,{hp:{hp:90,hpMax:100,mp:99,mpMax:100},mana:s(1,99)});assert.equal(world.player.hp,90);assert.equal(world.player.mp,35,'an old full HP reply cannot bypass the mana revision guard');
+applyResourceReply(hero,world,10,{hp:{hp:80,hpMax:100,mp:99,mpMax:100}});assert.equal(world.player.mp,35,'legacy in-flight reply cannot override established mana authority');
+hero.srv.privateMana={cid:10,rev:5};assert.equal(applyResourceReply(hero,world,10,{mana:s(4,99)}),false);
+assert.equal(applyResourceReply(hero,world,10,{mana:s(6,20,11)}),false);assert.equal(world.player.mp,35);
+const other={hero:{},player:{...world.player}};assert.equal(applyResourceReply(hero,other,10,{mana:s(6,20)}),false);
+for(const change of [q=>q.rev=0,q=>q.mp=NaN,q=>q.mp=101,q=>q.mpMax=0,q=>q.cid='10',q=>q.v=999]){const q=s(6,20);change(q);assert.equal(applyResourceReply(hero,world,10,{mana:q}),false);}
+const next={hero,player:{hp:100,hpMax:100,mp:100,mpMax:100}};assert.equal(applyResourceReply(hero,next,10,{mana:s(6,20)}),true);assert.equal(next.player.mp,20,'new world gets the latest global character resource snapshot');
+const oldHero={srv:{}},oldWorld={hero:oldHero,player:{}};applyResourceReply(oldHero,oldWorld,10,{hp:{hp:0,hpMax:100,mp:25,mpMax:50}});assert.equal(oldWorld.player.hp,0);assert.equal(oldWorld.player.mp,25,'legacy HP0/death and MP path remains supported');
+const uncid={srv:{}},uw={hero:uncid,player:{}};applyHealthReply(uncid,uw,undefined,{hp:{hp:0,hpMax:100,mp:12,mpMax:50}});assert.equal(uw.player.mp,12,'legacy server mode has no worker CID and must keep its MP path');
+const refreshed={srv:{}},rw={hero:refreshed,player:{hp:50,hpMax:100,mp:50,mpMax:100}};applyHealthReply(refreshed,rw,10,{hp:{hp:40,hpMax:100,mp:50,mpMax:100},mana:s(1,30)});rw.player.mp=200;rw.player.mpMax=200;applyManaSnapshot(refreshed,rw,10,s(1,30));assert.equal(rw.player.mp,30);assert.equal(rw.player.hp,40,'late mana correction does not replay older HP after native stat refresh');
+const main=fs.readFileSync(new URL('../../src/game/main.js',import.meta.url),'utf8'),path=main.slice(main.indexOf('function applyServer(j, at)'),main.indexOf('function nhanThuong()'));
+assert.ok(path.includes('applyCanonicalHealthReply(hero,world,pending.uong.cid,health)'));
+assert.ok(path.indexOf('applyManaSnapshot(hero,world,pending.uong.cid,j.nhipBo.mana,')>path.indexOf('if (j.nv)'),'actual main path reconciles MP after native stat changes');
+const ph={srv:{}},pw={hero:ph,player:{mp:10,mpMax:100,potMp:{v:99,n:99,t:0}}};
+assert.equal(applyManaSnapshot(ph,pw,10,{...s(1,15),potion:{value:5,left:19,delayMs:250}}),true);assert.deepEqual(pw.player.potMp,{v:5,n:19,t:.25},'server potion tail replaces already predicted ticks');
+const potionWorld={hero:ph,player:{potMp:null}};applyManaSnapshot(ph,potionWorld,10,{...s(1,15),potion:{value:5,left:19,delayMs:250}});assert.equal(potionWorld.player.potMp,null,'same revision on a new World must not restart cached potion timer');
+applyManaSnapshot(ph,pw,10,{...s(2,20),potion:null},true);assert.equal(pw.player.potMp.n,19,'unacknowledged local drinks retain effect prediction');
+applyManaSnapshot(ph,pw,10,{...s(3,25),potion:null});assert.equal(pw.player.potMp,null,'server expiration clears predicted tail');
+for(const potion of [{value:5,left:0,delayMs:500},{value:5,left:19,delayMs:501},{value:NaN,left:1,delayMs:0}])assert.equal(applyManaSnapshot(ph,pw,10,{...s(4,30),potion}),false);
+console.log('Resource response: CID/world identity, monotonic revision, replay/prediction, old full HP packet, server-hero floor, malformed values and existing HP0/legacy behavior checked');
+
+const deadHero={srv:{}},deadWorld={hero:deadHero,player:{hp:0,hpMax:100,mp:25,mpMax:100,deadT:12,reviving:true,act:'die'}};
+applyManaSnapshot(deadHero,deadWorld,10,s(9,25));
+assert.equal(applyCanonicalHealthReply(deadHero,deadWorld,10,{hp:20,hpMax:100,mp:99,mpMax:100}),true);
+assert.equal(deadWorld.player.hp,20);assert.equal(deadWorld.player.mp,25);
+assert.equal(deadWorld.player.deadT,0);assert.equal(deadWorld.player.reviving,false);assert.equal(deadWorld.player.act,'stand');
+assert.equal(applyManaSnapshot(deadHero,deadWorld,10,s(8,99)),false);assert.equal(deadWorld.player.mp,25);
+assert.ok(path.indexOf('const wasDead=world.player.hp<=0')<path.indexOf('applyCanonicalHealthReply'));
+assert.match(path,/applyCanonicalHealthReply[^\n]+wasDead&&world.player.hp>0/);

@@ -1,4 +1,6 @@
+import {stagingAccess} from '../staging-access.js';
 import {mo,TEN_COOKIE} from '../util.js';
+import {dropLuck} from '../npc-luck.js';
 import {tinhChiso} from '../chiso.js';
 import {zoneNhanVat} from '../zone.js';
 export const ACTOR_SNAPSHOT_LIMITS=Object.freeze({readMs:5000,idleMs:60000,actors:256});
@@ -19,6 +21,7 @@ export async function readActorSnapshot(env,expected,request,onDenied){
   const row=await env.DB.prepare('SELECT c.id,c.data,c.ver,u.ten AS account,COALESCE(v.version,0) AS session_version,k.user_id AS locked,k.den,w.het FROM characters c JOIN users u ON u.id=c.user_id LEFT JOIN portal_account_versions v ON v.user_id=u.id LEFT JOIN khoa_tk k ON k.user_id=u.id LEFT JOIN ws_so w ON w.user_id=u.id AND w.sock=? WHERE c.user_id=? AND c.slot=?')
     .bind(wsId||'',uid,slot).first();
   if(!row||row.id!==characterId||!integer(row.ver))return deny('actor');
+  if(stagingAccess(env,{ten:row.account}))return deny('session');
   if(Number(session.v||0)!==Number(row.session_version)||(expected.transport!=='http'&&!(row.het>Date.now()))||session.t<Date.now())return deny('session');
   const utc=new Date().toISOString().slice(0,19).replace('T',' ');
   if(row.locked!=null&&(!row.den||String(row.den)>utc))return deny('session');
@@ -33,7 +36,7 @@ export async function readActorSnapshot(env,expected,request,onDenied){
   return freeze({uid,slot,characterId,version:row.ver,name:hero.name,account:row.account,zone,...permission,
     digest:[...new Uint8Array(hash)].map(value=>value.toString(16).padStart(2,'0')).join(''),
     position:point?{z:zone,x:point.x,y:point.y}:null,health:{hp,mp,dead:!!hero.srv?.chet||(hp!==null&&hp<=0)},
-    chiso:tinhChiso(hero),skills:hero.skills||{},fac:hero.fac!=null?Number(hero.fac):null,lvl:Math.max(1,Number(hero.lvl)||1)});
+    lootLuck:Math.min(255,dropLuck(hero)),chiso:tinhChiso(hero),skills:hero.skills||{},fac:hero.fac!=null?Number(hero.fac):null,lvl:Math.max(1,Number(hero.lvl)||1)});
 }
 
 export function validateActorRecord(value){
@@ -62,5 +65,5 @@ export function rememberActorSnapshot(ph,view,now=Date.now()){
 }
 export function bindActorSnapshot(sock,view){
   sock.chiso=view.chiso;sock.skills=view.skills;sock.fac=view.fac;sock.lvl=view.lvl;sock.actorSnapshot=view;
-  sock.ten=view.name;sock.tk=view.account;
+  sock.ten=view.name;sock.tk=view.account;sock.lootLuck=view.lootLuck;sock.lootVersion=view.version;
 }

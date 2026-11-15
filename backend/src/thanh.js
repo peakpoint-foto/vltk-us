@@ -60,11 +60,12 @@ export async function xuLyThanh(c) {
       }
     }
     for (const m of (Array.isArray(body.mua) ? body.mua : []).slice(0, 8)) {
-      const k = String(Array.isArray(m) ? m[0] : "").slice(0, 40), g = c.hangBan(k) ? gia.mua(k) : null;
-      if (!g) continue;
-      const can = Math.max(0, Math.min(99, u32(m[1]))), duoc = Math.min(can, Math.floor((Number(hero.gold) || 0) / g));
+      const k = String(Array.isArray(m) ? m[0] : "").slice(0, 40), native=c.nativeBuy?.(k);
+      const g = c.nativeBuy ? (native?.error?null:native.gia) : (c.hangBan(k) ? gia.mua(k) : null);
+      if (g==null||!Number.isSafeInteger(g)||g<0) continue;
+      const can = Math.max(0, Math.min(99, u32(m[1]))), duoc = g===0?can:Math.min(can, Math.floor((Number(hero.gold) || 0) / g));
       if (duoc < 1) continue;
-      if(!nhanMon(hero,{k,n:duoc}))continue;
+      if(!nhanMon(hero,{...(native?.item||{k}),n:duoc}))continue;
       bag.length=0;bag.push(...hero.bag);hero.bag=bag;
       hero.gold = (Number(hero.gold) || 0) - g * duoc; mua += duoc;
     }

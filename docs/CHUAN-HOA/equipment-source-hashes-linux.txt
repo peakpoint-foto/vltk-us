@@ -1,0 +1,12 @@
+e5800a0b6d00986156fb57888b6b97fef011557296a55852e94bc5e1392cca65  /home/jxser/server1/settings/item/004/meleeweapon.txt
+34d69880651170158657ac09ccfafd0a68b8e4e7f30342cecb557e153cfc9ccb  /home/jxser/server1/settings/item/004/rangeweapon.txt
+3d5a2d0a938151f5c1aa9fc0f4537f5d416d746262750808f483268b987df657  /home/jxser/server1/settings/item/004/armor.txt
+74ac8b8be2334a7cfc7eb65571ec5f9bec1f11334f1def67bf19f9a035496da6  /home/jxser/server1/settings/item/004/ring.txt
+e1ad76e7b5890b150400ecd2adf410b7763637f520a6bb6d6aeddd010abd160f  /home/jxser/server1/settings/item/004/amulet.txt
+da4aa0214c25549c22aff3487d89079f9135db59db48c769b91c7cc4def924ec  /home/jxser/server1/settings/item/004/boot.txt
+b74d1e3e2b090cb0eee3e2152b4a6bb0861d54119433a825eff04ef79d1f5de7  /home/jxser/server1/settings/item/004/belt.txt
+3768a0759cdb336087fd58384232967f80c33fa05ca715c6495e7411d39e8d10  /home/jxser/server1/settings/item/004/helm.txt
+2c3286a32d3d284d2f847839319c0f394ef0b3b06c5a1477bd6f87caf362d679  /home/jxser/server1/settings/item/004/cuff.txt
+fa9be0ee090bd698438b355df48745c1b901d862d477da3ad3e5b34789140d60  /home/jxser/server1/settings/item/004/pendant.txt
+d034553c306d6d8844ea0ecfe946722f3e84a46289d2332a18583e91ad9e77ee  /home/jxser/server1/settings/item/004/magicattrib.txt
+7dbdcfb73e77d2fee03fd1d09981e333677a5e87e3417b9cff18ca689d551193  /home/jxser/server1/settings/item/004/magicattrib_limit.txt

@@ -22,6 +22,7 @@ const packet=(seq=1,extra={})=>({cid,stream,seq,from:read().viTri.z,epoch:read()
 const call=async body=>{const response=await chayCoThu({env,nd:{id:1,ten:'travel'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},travel);return {status:response.status,...await response.json()};};
 reset();const first={kind:'farm',z:319,intent:packet(),x:999999,y:999999};
 assert.equal((await call(first)).status,200);assert.deepEqual([read().viTri.x,read().viTri.y],CATALOG.zones[319].at);
+assert.equal(read().srv.vt.c,0);
 const committed=read();assert.equal((await call(first)).status,200);assert.deepEqual(read(),committed,'lost response replay cannot transfer twice');
 assert.equal((await call({...first,z:321})).status,409);assert.deepEqual(read(),committed);
 for(const target of [3360,337,380,580,853,99999]){reset();const before=read();assert.notEqual((await call({kind:'farm',z:target,intent:packet()})).status,200);assert.deepEqual(read(),before);}
@@ -47,7 +48,7 @@ await assert.rejects(()=>call(retry),/travel rollback/);assert.deepEqual(read(),
 assert.equal((await call(retry)).status,200);assert.equal((await call(retry)).status,200);assert.equal(read().bag[0].n,1);
 reset(319);const racing={kind:'phu',z:37,u:1,intent:packet()},replies=await Promise.all([call(racing),call(racing)]);
 assert.ok(replies.every(r=>r.status===200));assert.equal(read().bag[0].n,1);assert.equal(read().srv.travelEpoch,1);
-reset();const sharedTrip={kind:'farm',z:319,c:1,intent:packet()};assert.equal((await call(sharedTrip)).status,200);assert.equal(read().viTri.c,1);
+reset();const sharedTrip={kind:'farm',z:319,c:1,intent:packet()};assert.equal((await call(sharedTrip)).status,200);assert.equal(read().viTri.c,1);assert.equal(read().srv.vt.c,1);
 {const second=read(),issued=issueDrinkStream(second,cid);write(second);const phu2={kind:'phu',z:37,u:1,intent:{...packet(),stream:issued.stream}};
   assert.equal((await call(phu2)).status,200);assert.equal(read().srv.portal.c,1);
   const afterOtherTrip=read(),replayed=await call(sharedTrip);assert.equal(replayed.status,200);assert.equal(replayed.di.z,37,'old receipt acknowledges but does not pull the client back to an earlier destination');assert.deepEqual(read(),afterOtherTrip);

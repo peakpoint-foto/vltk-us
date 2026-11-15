@@ -1,0 +1,30 @@
+{
+  "scope": "Local fullcycle: World.clickMob input path, ordinary animation kill; starts directly in map145, durable grant/alarm/publication, claim level40 to41 and source item ground, UI pickup, alarm replay no EXP/item duplicate; fixture selected source RNG seed only",
+  "victim": {
+    "v": 1,
+    "id": "aea77919-1a9c-4437-91c1-04e2bd19ceb8",
+    "uid": 1,
+    "slot": 0,
+    "characterId": 1,
+    "zone": 145,
+    "actorSlot": 0,
+    "generation": 1,
+    "tpl": 4,
+    "lvl": 36,
+    "se": 2,
+    "ta": 0,
+    "goldenType": 0,
+    "hpMax": 1110,
+    "hp": 1110,
+    "dropFile": "\\settings\\droprate\\npcdroprate30.ini",
+    "treasure": 1,
+    "sourceKey": "3e404d3899f59a84ec94f0512a4779d212d7825baad081b72d447bb2c89452d0:5833df8e52028fe1e11214aca4ef76cb184caac82bc11133d19c95d7d0aab805"
+  },
+  "grants": 1,
+  "level": 41,
+  "exp": 394,
+  "item": "armor:53",
+  "seed": 1788458060,
+  "bagCount": 1,
+  "pageErrors": []
+}

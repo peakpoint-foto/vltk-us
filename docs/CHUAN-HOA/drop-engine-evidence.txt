@@ -1,0 +1,86 @@
+0d819ed0b8f96a7e471ce1ef6d05a4513d7b2a31145abced76443105d230d900  /home/jxser/server1/jx_linux_y
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+08094c85 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0x45>:
+ 8094c85:	8b 43 08             	mov    0x8(%ebx),%eax
+ 8094c88:	89 04 24             	mov    %eax,(%esp)
+ 8094c8b:	e8 e0 b7 18 00       	call   8220470 <g_Random(unsigned int)>
+ 8094c90:	ba ff ff ff ff       	mov    $0xffffffff,%edx
+ 8094c95:	c7 85 94 fb ff ff 00 	movl   $0x0,-0x46c(%ebp)
+ 8094c9c:	00 00 00
+ 8094c9f:	89 85 90 fb ff ff    	mov    %eax,-0x470(%ebp)
+ 8094ca5:	8b 03                	mov    (%ebx),%eax
+ 8094ca7:	85 c0                	test   %eax,%eax
+ 8094ca9:	89 85 88 fb ff ff    	mov    %eax,-0x478(%ebp)
+ 8094caf:	7e 55                	jle    8094d06 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0xc6>
+ 8094cb1:	8b 7b 3c             	mov    0x3c(%ebx),%edi
+ 8094cb4:	31 c9                	xor    %ecx,%ecx
+ 8094cb6:	31 d2                	xor    %edx,%edx
+ 8094cb8:	89 bd 80 fb ff ff    	mov    %edi,-0x480(%ebp)
+ 8094cbe:	eb 24                	jmp    8094ce4 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0xa4>
+ 8094cc0:	8b bd 80 fb ff ff    	mov    -0x480(%ebp),%edi
+ 8094cc6:	83 85 94 fb ff ff 01 	addl   $0x1,-0x46c(%ebp)
+ 8094ccd:	8b 44 17 10          	mov    0x10(%edi,%edx,1),%eax
+ 8094cd1:	83 c2 44             	add    $0x44,%edx
+ 8094cd4:	8b bd 88 fb ff ff    	mov    -0x478(%ebp),%edi
+ 8094cda:	39 bd 94 fb ff ff    	cmp    %edi,-0x46c(%ebp)
+ 8094ce0:	74 95                	je     8094c77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0x37>
+ 8094ce2:	01 c1                	add    %eax,%ecx
+ 8094ce4:	3b 8d 90 fb ff ff    	cmp    -0x470(%ebp),%ecx
+ 8094cea:	7f d4                	jg     8094cc0 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0x80>
+ 8094cec:	8b bd 80 fb ff ff    	mov    -0x480(%ebp),%edi
+ 8094cf2:	89 c8                	mov    %ecx,%eax
+ 8094cf4:	03 44 3a 10          	add    0x10(%edx,%edi,1),%eax
+ 8094cf8:	39 85 90 fb ff ff    	cmp    %eax,-0x470(%ebp)
+ 8094cfe:	7d c0                	jge    8094cc0 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0x80>
+ 8094d00:	8b 95 94 fb ff ff    	mov    -0x46c(%ebp),%edx
+ 8094d06:	8b 85 94 fb ff ff    	mov    -0x46c(%ebp),%eax
+ 8094d0c:	39 85 88 fb ff ff    	cmp    %eax,-0x478(%ebp)
+ 8094d12:	0f 84 5f ff ff ff    	je     8094c77 <gGenRandomItem(int, KItemDropRate*, int, int, int)+0x37>
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+080bacc1 <g_GenItemDropRate(char const*)+0x471>:
+ 80bacc1:	8d 47 10             	lea    0x10(%edi),%eax
+ 80bacc4:	89 44 24 10          	mov    %eax,0x10(%esp)
+ 80bacc8:	8d 95 70 ff ff ff    	lea    -0x90(%ebp),%edx
+ 80bacce:	8d 45 ea             	lea    -0x16(%ebp),%eax
+ 80bacd1:	c7 44 24 0c 00 00 00 	movl   $0x0,0xc(%esp)
+ 80bacd8:	00
+ 80bacd9:	c7 44 24 08 23 fa 24 	movl   $0x824fa23,0x8(%esp)
+ 80bace0:	08
+ 80bace1:	89 44 24 04          	mov    %eax,0x4(%esp)
+ 80bace5:	89 14 24             	mov    %edx,(%esp)
+ 80bace8:	e8 53 f5 15 00       	call   821a240 <KIniFile::GetInteger(char const*, char const*, int, int*)>
+
+/home/jxser/server1/jx_linux_y:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+08220470 <g_Random(unsigned int)>:
+ 8220470:	55                   	push   %ebp
+ 8220471:	31 c9                	xor    %ecx,%ecx
+ 8220473:	89 e5                	mov    %esp,%ebp
+ 8220475:	53                   	push   %ebx
+ 8220476:	8b 5d 08             	mov    0x8(%ebp),%ebx
+ 8220479:	85 db                	test   %ebx,%ebx
+ 822047b:	74 1a                	je     8220497 <g_Random(unsigned int)+0x27>
+ 822047d:	69 05 a4 72 2b 08 25 	imul   $0xf25,0x82b72a4,%eax
+ 8220484:	0f 00 00
+ 8220487:	31 d2                	xor    %edx,%edx
+ 8220489:	05 85 73 00 00       	add    $0x7385,%eax
+ 822048e:	a3 a4 72 2b 08       	mov    %eax,0x82b72a4
+ 8220493:	f7 f3                	div    %ebx
+ 8220495:	89 d1                	mov    %edx,%ecx
+ 8220497:	5b                   	pop    %ebx
+ 8220498:	89 c8                	mov    %ecx,%eax
+ 822049a:	5d                   	pop    %ebp
+ 822049b:	c3                   	ret

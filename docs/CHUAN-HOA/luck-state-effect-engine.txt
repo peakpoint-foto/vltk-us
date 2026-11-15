@@ -1,0 +1,718 @@
+Dump of assembler code for function KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int):
+   0x080a11b0 <+0>:	push   %ebp
+   0x080a11b1 <+1>:	mov    %esp,%ebp
+   0x080a11b3 <+3>:	push   %edi
+   0x080a11b4 <+4>:	push   %esi
+   0x080a11b5 <+5>:	push   %ebx
+   0x080a11b6 <+6>:	sub    $0x1bc,%esp
+   0x080a11bc <+12>:	mov    0x14(%ebp),%eax
+   0x080a11bf <+15>:	mov    0x10(%ebp),%edi
+   0x080a11c2 <+18>:	test   %eax,%eax
+   0x080a11c4 <+20>:	jle    0x80a14a0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+752>
+   0x080a11ca <+26>:	test   %edi,%edi
+   0x080a11cc <+28>:	jle    0x80a14a0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+752>
+   0x080a11d2 <+34>:	cmpl   $0x13,0x1c(%ebp)
+   0x080a11d6 <+38>:	jg     0x80a18a3 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1779>
+   0x080a11dc <+44>:	mov    0x8(%ebp),%eax
+   0x080a11df <+47>:	mov    0x1314(%eax),%esi
+   0x080a11e5 <+53>:	test   %esi,%esi
+   0x080a11e7 <+55>:	je     0x80a1354 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+420>
+   0x080a11ed <+61>:	mov    0xc(%ebp),%edx
+   0x080a11f0 <+64>:	cmp    %edx,0x4(%eax)
+   0x080a11f3 <+67>:	je     0x80a1354 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+420>
+   0x080a11f9 <+73>:	mov    0x13c0(%eax),%ebx
+   0x080a11ff <+79>:	test   %ebx,%ebx
+   0x080a1201 <+81>:	jle    0x80a1354 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+420>
+   0x080a1207 <+87>:	movl   $0x64,(%esp)
+   0x080a120e <+94>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080a1213 <+99>:	cmp    %eax,%ebx
+   0x080a1215 <+101>:	jle    0x80a1ba5 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2549>
+   0x080a121b <+107>:	mov    0x8(%ebp),%ecx
+   0x080a121e <+110>:	mov    0xc(%ebp),%ebx
+   0x080a1221 <+113>:	mov    0x13c0(%ecx),%eax
+   0x080a1227 <+119>:	mov    %ebx,0x4(%esp)
+   0x080a122b <+123>:	movl   $0x824eb80,0x8(%esp)
+   0x080a1233 <+131>:	mov    %eax,0xc(%esp)
+   0x080a1237 <+135>:	mov    0x4(%ecx),%eax
+   0x080a123a <+138>:	mov    %eax,(%esp)
+   0x080a123d <+141>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1242 <+146>:	mov    0x8cb1b20,%ebx
+   0x080a1248 <+152>:	mov    (%ebx),%ecx
+   0x080a124a <+154>:	test   %ecx,%ecx
+   0x080a124c <+156>:	jle    0x80a12f0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+320>
+   0x080a1252 <+162>:	lea    -0x1(%ecx),%eax
+   0x080a1255 <+165>:	cmp    $0x7ce,%eax
+   0x080a125a <+170>:	ja     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1260 <+176>:	mov    %ecx,%eax
+   0x080a1262 <+178>:	shl    $0x8,%eax
+   0x080a1265 <+181>:	mov    0x89460e0(%eax),%eax
+   0x080a126b <+187>:	test   %eax,%eax
+   0x080a126d <+189>:	mov    %eax,-0x180(%ebp)
+   0x080a1273 <+195>:	je     0x80a1d69 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+3001>
+   0x080a1279 <+201>:	mov    -0x180(%ebp),%eax
+   0x080a127f <+207>:	mov    0x4(%ebx),%ebx
+   0x080a1282 <+210>:	mov    0x67c(%eax),%esi
+   0x080a1288 <+216>:	mov    %eax,%edx
+   0x080a128a <+218>:	mov    (%eax),%eax
+   0x080a128c <+220>:	mov    %edx,(%esp)
+   0x080a128f <+223>:	call   *0x8(%eax)
+   0x080a1292 <+226>:	mov    -0x180(%ebp),%edx
+   0x080a1298 <+232>:	mov    0x8(%ebp),%ecx
+   0x080a129b <+235>:	movl   $0x0,0x2c(%esp)
+   0x080a12a3 <+243>:	movl   $0x0,0x28(%esp)
+   0x080a12ab <+251>:	add    $0x53c,%edx
+   0x080a12b1 <+257>:	movl   $0x0,0x24(%esp)
+   0x080a12b9 <+265>:	movl   $0x0,0x20(%esp)
+   0x080a12c1 <+273>:	movl   $0x0,0x1c(%esp)
+   0x080a12c9 <+281>:	mov    %ebx,0x18(%esp)
+   0x080a12cd <+285>:	mov    %esi,0x14(%esp)
+   0x080a12d1 <+289>:	mov    %edx,0x10(%esp)
+   0x080a12d5 <+293>:	movl   $0x1,0xc(%esp)
+   0x080a12dd <+301>:	mov    %eax,0x8(%esp)
+   0x080a12e1 <+305>:	mov    0x4(%ecx),%eax
+   0x080a12e4 <+308>:	mov    %ecx,(%esp)
+   0x080a12e7 <+311>:	mov    %eax,0x4(%esp)
+   0x080a12eb <+315>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x080a12f0 <+320>:	mov    0x2c(%ebp),%ebx
+   0x080a12f3 <+323>:	mov    0x28(%ebp),%eax
+   0x080a12f6 <+326>:	mov    0x24(%ebp),%edx
+   0x080a12f9 <+329>:	mov    0x20(%ebp),%ecx
+   0x080a12fc <+332>:	mov    %ebx,0x24(%esp)
+   0x080a1300 <+336>:	mov    0x1c(%ebp),%ebx
+   0x080a1303 <+339>:	mov    %eax,0x20(%esp)
+   0x080a1307 <+343>:	mov    0x18(%ebp),%eax
+   0x080a130a <+346>:	mov    %edx,0x1c(%esp)
+   0x080a130e <+350>:	mov    0x14(%ebp),%edx
+   0x080a1311 <+353>:	mov    %ecx,0x18(%esp)
+   0x080a1315 <+357>:	mov    0x8(%ebp),%ecx
+   0x080a1318 <+360>:	movl   $0x0,0x2c(%esp)
+   0x080a1320 <+368>:	movl   $0x1,0x28(%esp)
+   0x080a1328 <+376>:	mov    %ebx,0x14(%esp)
+   0x080a132c <+380>:	mov    %eax,0x10(%esp)
+   0x080a1330 <+384>:	mov    %edx,0xc(%esp)
+   0x080a1334 <+388>:	mov    %edi,0x8(%esp)
+   0x080a1338 <+392>:	mov    0x4(%ecx),%eax
+   0x080a133b <+395>:	mov    %eax,0x4(%esp)
+   0x080a133f <+399>:	imul   $0x1924,0xc(%ebp),%eax
+   0x080a1346 <+406>:	add    0x8320a00,%eax
+   0x080a134c <+412>:	mov    %eax,(%esp)
+   0x080a134f <+415>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x080a1354 <+420>:	mov    0x8(%ebp),%edx
+   0x080a1357 <+423>:	mov    0x13c4(%edx),%ebx
+   0x080a135d <+429>:	test   %ebx,%ebx
+   0x080a135f <+431>:	jle    0x80a1398 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+488>
+   0x080a1361 <+433>:	lea    -0x1(%edi),%eax
+   0x080a1364 <+436>:	cmp    $0x7ce,%eax
+   0x080a1369 <+441>:	ja     0x80a1398 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+488>
+   0x080a136b <+443>:	cmpl   $0x3f,0x14(%ebp)
+   0x080a136f <+447>:	jg     0x80a1398 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+488>
+   0x080a1371 <+449>:	mov    %edi,%eax
+   0x080a1373 <+451>:	shl    $0x6,%eax
+   0x080a1376 <+454>:	add    0x14(%ebp),%eax
+   0x080a1379 <+457>:	mov    0x89460dc(,%eax,4),%edx
+   0x080a1380 <+464>:	test   %edx,%edx
+   0x080a1382 <+466>:	je     0x80a1ce5 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2869>
+   0x080a1388 <+472>:	mov    (%edx),%eax
+   0x080a138a <+474>:	mov    %edx,(%esp)
+   0x080a138d <+477>:	call   *0x2c(%eax)
+   0x080a1390 <+480>:	test   %eax,%eax
+   0x080a1392 <+482>:	jne    0x80a1c0f <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2655>
+   0x080a1398 <+488>:	mov    0x8cb3f60(,%edi,4),%ecx
+   0x080a139f <+495>:	test   %ecx,%ecx
+   0x080a13a1 <+497>:	je     0x80a14e2 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+818>
+   0x080a13a7 <+503>:	mov    0x8(%ebp),%eax
+   0x080a13aa <+506>:	mov    0x13bc(%eax),%ebx
+   0x080a13b0 <+512>:	test   %ebx,%ebx
+   0x080a13b2 <+514>:	jle    0x80a14e2 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+818>
+   0x080a13b8 <+520>:	movl   $0x64,(%esp)
+   0x080a13bf <+527>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080a13c4 <+532>:	cmp    %eax,%ebx
+   0x080a13c6 <+534>:	jle    0x80a14bb <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+779>
+   0x080a13cc <+540>:	mov    0x8(%ebp),%edx
+   0x080a13cf <+543>:	mov    0xc(%ebp),%ecx
+   0x080a13d2 <+546>:	mov    0x13bc(%edx),%eax
+   0x080a13d8 <+552>:	movl   $0x824ebac,0x8(%esp)
+   0x080a13e0 <+560>:	mov    %eax,0xc(%esp)
+   0x080a13e4 <+564>:	mov    0x4(%edx),%eax
+   0x080a13e7 <+567>:	mov    %ecx,(%esp)
+   0x080a13ea <+570>:	mov    %eax,0x4(%esp)
+   0x080a13ee <+574>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a13f3 <+579>:	mov    0x8cb1b14,%edx
+   0x080a13f9 <+585>:	mov    (%edx),%ecx
+   0x080a13fb <+587>:	test   %ecx,%ecx
+   0x080a13fd <+589>:	jle    0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1403 <+595>:	lea    -0x1(%ecx),%eax
+   0x080a1406 <+598>:	cmp    $0x7ce,%eax
+   0x080a140b <+603>:	ja     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1411 <+609>:	mov    %ecx,%eax
+   0x080a1413 <+611>:	shl    $0x8,%eax
+   0x080a1416 <+614>:	mov    0x89460e0(%eax),%edi
+   0x080a141c <+620>:	test   %edi,%edi
+   0x080a141e <+622>:	je     0x80a1d16 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2918>
+   0x080a1424 <+628>:	mov    (%edi),%eax
+   0x080a1426 <+630>:	mov    0x4(%edx),%ebx
+   0x080a1429 <+633>:	mov    0x67c(%edi),%esi
+   0x080a142f <+639>:	mov    %edi,(%esp)
+   0x080a1432 <+642>:	call   *0x8(%eax)
+   0x080a1435 <+645>:	lea    0x53c(%edi),%edx
+   0x080a143b <+651>:	mov    %ebx,0x18(%esp)
+   0x080a143f <+655>:	mov    0x8(%ebp),%ebx
+   0x080a1442 <+658>:	movl   $0x0,0x2c(%esp)
+   0x080a144a <+666>:	movl   $0x0,0x28(%esp)
+   0x080a1452 <+674>:	movl   $0x0,0x24(%esp)
+   0x080a145a <+682>:	movl   $0x0,0x20(%esp)
+   0x080a1462 <+690>:	movl   $0x0,0x1c(%esp)
+   0x080a146a <+698>:	mov    %esi,0x14(%esp)
+   0x080a146e <+702>:	mov    %edx,0x10(%esp)
+   0x080a1472 <+706>:	movl   $0x1,0xc(%esp)
+   0x080a147a <+714>:	mov    %eax,0x8(%esp)
+   0x080a147e <+718>:	mov    0x4(%ebx),%eax
+   0x080a1481 <+721>:	mov    %ebx,(%esp)
+   0x080a1484 <+724>:	mov    %eax,0x4(%esp)
+   0x080a1488 <+728>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x080a148d <+733>:	movl   $0x0,-0x178(%ebp)
+   0x080a1497 <+743>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a1499 <+745>:	lea    0x0(%esi,%eiz,1),%esi
+   0x080a14a0 <+752>:	movl   $0xffffffff,-0x178(%ebp)
+   0x080a14aa <+762>:	mov    -0x178(%ebp),%eax
+   0x080a14b0 <+768>:	add    $0x1bc,%esp
+   0x080a14b6 <+774>:	pop    %ebx
+   0x080a14b7 <+775>:	pop    %esi
+   0x080a14b8 <+776>:	pop    %edi
+   0x080a14b9 <+777>:	pop    %ebp
+   0x080a14ba <+778>:	ret
+   0x080a14bb <+779>:	mov    0x8(%ebp),%edx
+   0x080a14be <+782>:	mov    0xc(%ebp),%ecx
+   0x080a14c1 <+785>:	mov    0x13bc(%edx),%eax
+   0x080a14c7 <+791>:	movl   $0x824ebc2,0x8(%esp)
+   0x080a14cf <+799>:	mov    %eax,0xc(%esp)
+   0x080a14d3 <+803>:	mov    0x4(%edx),%eax
+   0x080a14d6 <+806>:	mov    %ecx,(%esp)
+   0x080a14d9 <+809>:	mov    %eax,0x4(%esp)
+   0x080a14dd <+813>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a14e2 <+818>:	mov    0x8cb2020(,%edi,4),%edx
+   0x080a14e9 <+825>:	test   %edx,%edx
+   0x080a14eb <+827>:	je     0x80a1660 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1200>
+   0x080a14f1 <+833>:	mov    0x30(%ebp),%eax
+   0x080a14f4 <+836>:	test   %eax,%eax
+   0x080a14f6 <+838>:	jne    0x80a1660 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1200>
+   0x080a14fc <+844>:	mov    0x8(%ebp),%eax
+   0x080a14ff <+847>:	mov    0x13c0(%eax),%ebx
+   0x080a1505 <+853>:	test   %ebx,%ebx
+   0x080a1507 <+855>:	jle    0x80a1660 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1200>
+   0x080a150d <+861>:	movl   $0x64,(%esp)
+   0x080a1514 <+868>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080a1519 <+873>:	cmp    %eax,%ebx
+   0x080a151b <+875>:	jle    0x80a1c8d <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2781>
+   0x080a1521 <+881>:	mov    0x8(%ebp),%edx
+   0x080a1524 <+884>:	mov    0xc(%ebp),%ecx
+   0x080a1527 <+887>:	mov    0x13c0(%edx),%eax
+   0x080a152d <+893>:	mov    %ecx,0x4(%esp)
+   0x080a1531 <+897>:	movl   $0x824eb80,0x8(%esp)
+   0x080a1539 <+905>:	mov    %eax,0xc(%esp)
+   0x080a153d <+909>:	mov    0x4(%edx),%eax
+   0x080a1540 <+912>:	mov    %eax,(%esp)
+   0x080a1543 <+915>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1548 <+920>:	mov    0x8cb1b20,%ebx
+   0x080a154e <+926>:	mov    (%ebx),%ecx
+   0x080a1550 <+928>:	test   %ecx,%ecx
+   0x080a1552 <+930>:	jle    0x80a15f6 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1094>
+   0x080a1558 <+936>:	lea    -0x1(%ecx),%eax
+   0x080a155b <+939>:	cmp    $0x7ce,%eax
+   0x080a1560 <+944>:	ja     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1566 <+950>:	mov    %ecx,%eax
+   0x080a1568 <+952>:	shl    $0x8,%eax
+   0x080a156b <+955>:	mov    0x89460e0(%eax),%eax
+   0x080a1571 <+961>:	test   %eax,%eax
+   0x080a1573 <+963>:	mov    %eax,-0x17c(%ebp)
+   0x080a1579 <+969>:	je     0x80a1d9a <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+3050>
+   0x080a157f <+975>:	mov    -0x17c(%ebp),%eax
+   0x080a1585 <+981>:	mov    0x4(%ebx),%ebx
+   0x080a1588 <+984>:	mov    0x67c(%eax),%esi
+   0x080a158e <+990>:	mov    %eax,%edx
+   0x080a1590 <+992>:	mov    (%eax),%eax
+   0x080a1592 <+994>:	mov    %edx,(%esp)
+   0x080a1595 <+997>:	call   *0x8(%eax)
+   0x080a1598 <+1000>:	mov    -0x17c(%ebp),%edx
+   0x080a159e <+1006>:	mov    0x8(%ebp),%ecx
+   0x080a15a1 <+1009>:	movl   $0x0,0x2c(%esp)
+   0x080a15a9 <+1017>:	movl   $0x0,0x28(%esp)
+   0x080a15b1 <+1025>:	add    $0x53c,%edx
+   0x080a15b7 <+1031>:	movl   $0x0,0x24(%esp)
+   0x080a15bf <+1039>:	movl   $0x0,0x20(%esp)
+   0x080a15c7 <+1047>:	movl   $0x0,0x1c(%esp)
+   0x080a15cf <+1055>:	mov    %ebx,0x18(%esp)
+   0x080a15d3 <+1059>:	mov    %esi,0x14(%esp)
+   0x080a15d7 <+1063>:	mov    %edx,0x10(%esp)
+   0x080a15db <+1067>:	movl   $0x1,0xc(%esp)
+   0x080a15e3 <+1075>:	mov    %eax,0x8(%esp)
+   0x080a15e7 <+1079>:	mov    0x4(%ecx),%eax
+   0x080a15ea <+1082>:	mov    %ecx,(%esp)
+   0x080a15ed <+1085>:	mov    %eax,0x4(%esp)
+   0x080a15f1 <+1089>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x080a15f6 <+1094>:	mov    0x2c(%ebp),%ebx
+   0x080a15f9 <+1097>:	mov    0x28(%ebp),%eax
+   0x080a15fc <+1100>:	mov    0x24(%ebp),%edx
+   0x080a15ff <+1103>:	mov    0x20(%ebp),%ecx
+   0x080a1602 <+1106>:	mov    %ebx,0x24(%esp)
+   0x080a1606 <+1110>:	mov    0x1c(%ebp),%ebx
+   0x080a1609 <+1113>:	mov    %eax,0x20(%esp)
+   0x080a160d <+1117>:	mov    0x18(%ebp),%eax
+   0x080a1610 <+1120>:	mov    %edx,0x1c(%esp)
+   0x080a1614 <+1124>:	mov    0x14(%ebp),%edx
+   0x080a1617 <+1127>:	mov    %ecx,0x18(%esp)
+   0x080a161b <+1131>:	mov    0x8(%ebp),%ecx
+   0x080a161e <+1134>:	movl   $0x0,0x2c(%esp)
+   0x080a1626 <+1142>:	movl   $0x1,0x28(%esp)
+   0x080a162e <+1150>:	mov    %ebx,0x14(%esp)
+   0x080a1632 <+1154>:	mov    %eax,0x10(%esp)
+   0x080a1636 <+1158>:	mov    %edx,0xc(%esp)
+   0x080a163a <+1162>:	mov    %edi,0x8(%esp)
+   0x080a163e <+1166>:	mov    0x4(%ecx),%eax
+   0x080a1641 <+1169>:	mov    %eax,0x4(%esp)
+   0x080a1645 <+1173>:	imul   $0x1924,0xc(%ebp),%eax
+   0x080a164c <+1180>:	add    0x8320a00,%eax
+   0x080a1652 <+1186>:	mov    %eax,(%esp)
+   0x080a1655 <+1189>:	call   0x80a11b0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)>
+   0x080a165a <+1194>:	lea    0x0(%esi),%esi
+   0x080a1660 <+1200>:	mov    0x8(%ebp),%edx
+   0x080a1663 <+1203>:	mov    0xc(%ebp),%ecx
+   0x080a1666 <+1206>:	mov    0x24(%edx),%eax
+   0x080a1669 <+1209>:	mov    %ecx,0x14d8(%edx)
+   0x080a166f <+1215>:	cmp    $0x1,%eax
+   0x080a1672 <+1218>:	jne    0x80a18c0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1808>
+   0x080a1678 <+1224>:	mov    0x18(%ebp),%eax
+   0x080a167b <+1227>:	test   %eax,%eax
+   0x080a167d <+1229>:	je     0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a1683 <+1235>:	mov    0x1c(%ebp),%eax
+   0x080a1686 <+1238>:	test   %eax,%eax
+   0x080a1688 <+1240>:	js     0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a168e <+1246>:	lea    -0x13c(%ebp),%eax
+   0x080a1694 <+1252>:	lea    -0x160(%ebp),%ebx
+   0x080a169a <+1258>:	lea    0x4(%ebp),%edx
+   0x080a169d <+1261>:	lea    0x0(%esi),%esi
+   0x080a16a0 <+1264>:	movl   $0x0,-0x10(%eax)
+   0x080a16a7 <+1271>:	movl   $0x0,-0x4(%eax)
+   0x080a16ae <+1278>:	movl   $0x0,-0x8(%eax)
+   0x080a16b5 <+1285>:	movl   $0x0,-0xc(%eax)
+   0x080a16bc <+1292>:	add    $0x10,%eax
+   0x080a16bf <+1295>:	cmp    %edx,%eax
+   0x080a16c1 <+1297>:	jne    0x80a16a0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1264>
+   0x080a16c3 <+1299>:	mov    0x8(%ebp),%edx
+   0x080a16c6 <+1302>:	movb   $0x87,-0x160(%ebp)
+   0x080a16cd <+1309>:	mov    0x14(%ebp),%ecx
+   0x080a16d0 <+1312>:	mov    (%edx),%eax
+   0x080a16d2 <+1314>:	movzbl 0x34(%ebp),%edx
+   0x080a16d6 <+1318>:	mov    %ecx,-0x155(%ebp)
+   0x080a16dc <+1324>:	mov    0x18(%ebp),%ecx
+   0x080a16df <+1327>:	mov    %edi,-0x159(%ebp)
+   0x080a16e5 <+1333>:	mov    %eax,-0x15d(%ebp)
+   0x080a16eb <+1339>:	mov    0x20(%ebp),%eax
+   0x080a16ee <+1342>:	mov    %dl,-0x14d(%ebp)
+   0x080a16f4 <+1348>:	lea    -0x14c(%ebp),%edx
+   0x080a16fa <+1354>:	mov    %ecx,0x4(%esp)
+   0x080a16fe <+1358>:	mov    %edx,(%esp)
+   0x080a1701 <+1361>:	mov    %eax,-0x151(%ebp)
+   0x080a1707 <+1367>:	mov    0x1c(%ebp),%eax
+   0x080a170a <+1370>:	shl    $0x4,%eax
+   0x080a170d <+1373>:	mov    %eax,0x8(%esp)
+   0x080a1711 <+1377>:	call   0x804a388 <memcpy@plt>
+   0x080a1716 <+1382>:	mov    $0x14,%eax
+   0x080a171b <+1387>:	mov    0x8(%ebp),%ecx
+   0x080a171e <+1390>:	sub    0x1c(%ebp),%eax
+   0x080a1721 <+1393>:	mov    $0x153,%edx
+   0x080a1726 <+1398>:	shl    $0x4,%eax
+   0x080a1729 <+1401>:	sub    %ax,%dx
+   0x080a172c <+1404>:	mov    0x24(%ecx),%eax
+   0x080a172f <+1407>:	mov    %dx,-0x15f(%ebp)
+   0x080a1736 <+1414>:	cmp    $0x1,%eax
+   0x080a1739 <+1417>:	je     0x80a1c62 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2738>
+   0x080a173f <+1423>:	cmp    $0x2,%eax
+   0x080a1742 <+1426>:	jne    0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a1744 <+1428>:	mov    0x8(%ebp),%ecx
+   0x080a1747 <+1431>:	mov    0x15ac(%ecx),%eax
+   0x080a174d <+1437>:	test   %eax,%eax
+   0x080a174f <+1439>:	je     0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a1751 <+1441>:	mov    0x8(%eax),%ecx
+   0x080a1754 <+1444>:	test   %ecx,%ecx
+   0x080a1756 <+1446>:	je     0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a1758 <+1448>:	movzwl %dx,%eax
+   0x080a175b <+1451>:	add    $0x1,%eax
+   0x080a175e <+1454>:	mov    %eax,0x8(%esp)
+   0x080a1762 <+1458>:	mov    %ebx,0x4(%esp)
+   0x080a1766 <+1462>:	mov    %ecx,(%esp)
+   0x080a1769 <+1465>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x080a176e <+1470>:	xchg   %ax,%ax
+   0x080a1770 <+1472>:	mov    0x8(%ebp),%edx
+   0x080a1773 <+1475>:	mov    0x8(%ebp),%ebx
+   0x080a1776 <+1478>:	mov    0x224(%edx),%eax
+   0x080a177c <+1484>:	add    $0x224,%ebx
+   0x080a1782 <+1490>:	mov    %ebx,-0x18c(%ebp)
+   0x080a1788 <+1496>:	test   %eax,%eax
+   0x080a178a <+1498>:	jne    0x80a179c <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1516>
+   0x080a178c <+1500>:	jmp    0x80a19c0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2064>
+   0x080a1791 <+1505>:	mov    0x4(%eax),%eax
+   0x080a1794 <+1508>:	test   %eax,%eax
+   0x080a1796 <+1510>:	je     0x80a19c0 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2064>
+   0x080a179c <+1516>:	cmp    %edi,0x10(%eax)
+   0x080a179f <+1519>:	mov    %eax,%ebx
+   0x080a17a1 <+1521>:	jne    0x80a1791 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1505>
+   0x080a17a3 <+1523>:	mov    0x18(%eax),%ecx
+   0x080a17a6 <+1526>:	mov    0x20(%ebp),%eax
+   0x080a17a9 <+1529>:	mov    %ecx,-0x178(%ebp)
+   0x080a17af <+1535>:	test   %eax,%eax
+   0x080a17b1 <+1537>:	je     0x80a1b99 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2537>
+   0x080a17b7 <+1543>:	mov    0x28(%ebp),%eax
+   0x080a17ba <+1546>:	test   %eax,%eax
+   0x080a17bc <+1548>:	mov    0x24(%ebp),%eax
+   0x080a17bf <+1551>:	setne  -0x185(%ebp)
+   0x080a17c6 <+1558>:	test   %eax,%eax
+   0x080a17c8 <+1560>:	jne    0x80a18d5 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1829>
+   0x080a17ce <+1566>:	cmpb   $0x0,-0x185(%ebp)
+   0x080a17d5 <+1573>:	jne    0x80a18d5 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1829>
+   0x080a17db <+1579>:	mov    0x14(%ebx),%eax
+   0x080a17de <+1582>:	cmp    0x14(%ebp),%eax
+   0x080a17e1 <+1585>:	je     0x80a1d0b <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2907>
+   0x080a17e7 <+1591>:	cmp    %eax,0x14(%ebp)
+   0x080a17ea <+1594>:	jle    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a17f0 <+1600>:	mov    0x1c(%ebp),%esi
+   0x080a17f3 <+1603>:	test   %esi,%esi
+   0x080a17f5 <+1605>:	jle    0x80a1898 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1768>
+   0x080a17fb <+1611>:	mov    0x18(%ebp),%esi
+   0x080a17fe <+1614>:	lea    0x20(%ebx),%ecx
+   0x080a1801 <+1617>:	mov    %ebx,%edi
+   0x080a1803 <+1619>:	movl   $0x0,-0x170(%ebp)
+   0x080a180d <+1629>:	mov    %ecx,-0x190(%ebp)
+   0x080a1813 <+1635>:	mov    -0x190(%ebp),%eax
+   0x080a1819 <+1641>:	mov    0x8(%ebp),%edx
+   0x080a181c <+1644>:	movl   $0x1,0xc(%esp)
+   0x080a1824 <+1652>:	add    $0x4,%eax
+   0x080a1827 <+1655>:	mov    %eax,0x8(%esp)
+   0x080a182b <+1659>:	mov    0xc(%ebp),%eax
+   0x080a182e <+1662>:	mov    %edx,(%esp)
+   0x080a1831 <+1665>:	mov    %eax,0x4(%esp)
+   0x080a1835 <+1669>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x080a183a <+1674>:	mov    0x8(%ebp),%eax
+   0x080a183d <+1677>:	mov    0xc(%ebp),%ecx
+   0x080a1840 <+1680>:	mov    %esi,0x8(%esp)
+   0x080a1844 <+1684>:	movl   $0x0,0xc(%esp)
+   0x080a184c <+1692>:	mov    %eax,(%esp)
+   0x080a184f <+1695>:	mov    %ecx,0x4(%esp)
+   0x080a1853 <+1699>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x080a1858 <+1704>:	mov    (%esi),%eax
+   0x080a185a <+1706>:	addl   $0x1,-0x170(%ebp)
+   0x080a1861 <+1713>:	mov    0x1c(%ebp),%edx
+   0x080a1864 <+1716>:	addl   $0x10,-0x190(%ebp)
+   0x080a186b <+1723>:	mov    %eax,0x24(%edi)
+   0x080a186e <+1726>:	mov    0x4(%esi),%eax
+   0x080a1871 <+1729>:	neg    %eax
+   0x080a1873 <+1731>:	mov    %eax,0x28(%edi)
+   0x080a1876 <+1734>:	mov    0x8(%esi),%eax
+   0x080a1879 <+1737>:	neg    %eax
+   0x080a187b <+1739>:	mov    %eax,0x2c(%edi)
+   0x080a187e <+1742>:	mov    0xc(%esi),%eax
+   0x080a1881 <+1745>:	add    $0x10,%esi
+   0x080a1884 <+1748>:	neg    %eax
+   0x080a1886 <+1750>:	mov    %eax,0x30(%edi)
+   0x080a1889 <+1753>:	add    $0x10,%edi
+   0x080a188c <+1756>:	cmp    %edx,-0x170(%ebp)
+   0x080a1892 <+1762>:	jne    0x80a1813 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1635>
+   0x080a1898 <+1768>:	mov    0x14(%ebp),%ecx
+   0x080a189b <+1771>:	mov    %ecx,0x14(%ebx)
+   0x080a189e <+1774>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a18a3 <+1779>:	mov    0x8(%ebp),%eax
+   0x080a18a6 <+1782>:	movl   $0x14,0x1c(%ebp)
+   0x080a18ad <+1789>:	mov    0x1314(%eax),%esi
+   0x080a18b3 <+1795>:	test   %esi,%esi
+   0x080a18b5 <+1797>:	je     0x80a1354 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+420>
+   0x080a18bb <+1803>:	jmp    0x80a11ed <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+61>
+   0x080a18c0 <+1808>:	cmp    $0x2,%eax
+   0x080a18c3 <+1811>:	jne    0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a18c9 <+1817>:	lea    0x0(%esi,%eiz,1),%esi
+   0x080a18d0 <+1824>:	jmp    0x80a1678 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1224>
+   0x080a18d5 <+1829>:	mov    0x1c(%ebp),%edi
+   0x080a18d8 <+1832>:	test   %edi,%edi
+   0x080a18da <+1834>:	jle    0x80a197d <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1997>
+   0x080a18e0 <+1840>:	mov    0x18(%ebp),%esi
+   0x080a18e3 <+1843>:	lea    0x20(%ebx),%eax
+   0x080a18e6 <+1846>:	mov    %ebx,%edi
+   0x080a18e8 <+1848>:	movl   $0x0,-0x174(%ebp)
+   0x080a18f2 <+1858>:	mov    %eax,-0x194(%ebp)
+   0x080a18f8 <+1864>:	mov    -0x194(%ebp),%eax
+   0x080a18fe <+1870>:	mov    0x8(%ebp),%ecx
+   0x080a1901 <+1873>:	mov    0xc(%ebp),%edx
+   0x080a1904 <+1876>:	movl   $0x1,0xc(%esp)
+   0x080a190c <+1884>:	add    $0x4,%eax
+   0x080a190f <+1887>:	mov    %ecx,(%esp)
+   0x080a1912 <+1890>:	mov    %eax,0x8(%esp)
+   0x080a1916 <+1894>:	mov    %edx,0x4(%esp)
+   0x080a191a <+1898>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x080a191f <+1903>:	mov    0xc(%ebp),%eax
+   0x080a1922 <+1906>:	mov    0x8(%ebp),%edx
+   0x080a1925 <+1909>:	mov    %esi,0x8(%esp)
+   0x080a1929 <+1913>:	movl   $0x0,0xc(%esp)
+   0x080a1931 <+1921>:	mov    %eax,0x4(%esp)
+   0x080a1935 <+1925>:	mov    %edx,(%esp)
+   0x080a1938 <+1928>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x080a193d <+1933>:	mov    (%esi),%eax
+   0x080a193f <+1935>:	addl   $0x1,-0x174(%ebp)
+   0x080a1946 <+1942>:	mov    0x1c(%ebp),%ecx
+   0x080a1949 <+1945>:	addl   $0x10,-0x194(%ebp)
+   0x080a1950 <+1952>:	mov    %eax,0x24(%edi)
+   0x080a1953 <+1955>:	mov    0x4(%esi),%eax
+   0x080a1956 <+1958>:	neg    %eax
+   0x080a1958 <+1960>:	mov    %eax,0x28(%edi)
+   0x080a195b <+1963>:	mov    0x8(%esi),%eax
+   0x080a195e <+1966>:	neg    %eax
+   0x080a1960 <+1968>:	mov    %eax,0x2c(%edi)
+   0x080a1963 <+1971>:	mov    0xc(%esi),%eax
+   0x080a1966 <+1974>:	add    $0x10,%esi
+   0x080a1969 <+1977>:	neg    %eax
+   0x080a196b <+1979>:	mov    %eax,0x30(%edi)
+   0x080a196e <+1982>:	add    $0x10,%edi
+   0x080a1971 <+1985>:	cmp    %ecx,-0x174(%ebp)
+   0x080a1977 <+1991>:	jne    0x80a18f8 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1864>
+   0x080a197d <+1997>:	mov    0x14(%ebp),%eax
+   0x080a1980 <+2000>:	movzbl 0x28(%ebp),%edx
+   0x080a1984 <+2004>:	mov    %eax,0x14(%ebx)
+   0x080a1987 <+2007>:	mov    %dl,0x1c(%ebx)
+   0x080a198a <+2010>:	mov    0x2c(%ebp),%ecx
+   0x080a198d <+2013>:	mov    0x34(%ebp),%eax
+   0x080a1990 <+2016>:	cmpb   $0x0,-0x185(%ebp)
+   0x080a1997 <+2023>:	mov    %ecx,0x20(%ebx)
+   0x080a199a <+2026>:	mov    %eax,0x16c(%ebx)
+   0x080a19a0 <+2032>:	je     0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a19a6 <+2038>:	mov    0x20(%ebp),%edx
+   0x080a19a9 <+2041>:	mov    %edx,0x18(%ebx)
+   0x080a19ac <+2044>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a19b1 <+2049>:	movl   $0x0,-0x178(%ebp)
+   0x080a19bb <+2059>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a19c0 <+2064>:	mov    0x20(%ebp),%ebx
+   0x080a19c3 <+2067>:	test   %ebx,%ebx
+   0x080a19c5 <+2069>:	je     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a19c7 <+2071>:	movl   $0x170,(%esp)
+   0x080a19ce <+2078>:	call   0x804a148 <_Znwj@plt>
+   0x080a19d3 <+2083>:	mov    %eax,-0x184(%ebp)
+   0x080a19d9 <+2089>:	mov    -0x184(%ebp),%ebx
+   0x080a19df <+2095>:	mov    %eax,%ecx
+   0x080a19e1 <+2097>:	movl   $0x0,0x4(%eax)
+   0x080a19e8 <+2104>:	add    $0x24,%ecx
+   0x080a19eb <+2107>:	movl   $0x0,0x8(%eax)
+   0x080a19f2 <+2114>:	movl   $0x0,0xc(%eax)
+   0x080a19f9 <+2121>:	movl   $0x824f1b8,(%eax)
+   0x080a19ff <+2127>:	lea    0x174(%ebx),%edx
+   0x080a1a05 <+2133>:	add    $0x34,%eax
+   0x080a1a08 <+2136>:	movl   $0x0,-0x10(%eax)
+   0x080a1a0f <+2143>:	movl   $0x0,-0x4(%eax)
+   0x080a1a16 <+2150>:	movl   $0x0,-0x8(%eax)
+   0x080a1a1d <+2157>:	movl   $0x0,-0xc(%eax)
+   0x080a1a24 <+2164>:	add    $0x10,%eax
+   0x080a1a27 <+2167>:	cmp    %edx,%eax
+   0x080a1a29 <+2169>:	jne    0x80a1a08 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2136>
+   0x080a1a2b <+2171>:	mov    -0x184(%ebp),%eax
+   0x080a1a31 <+2177>:	movl   $0x0,0x18(%eax)
+   0x080a1a38 <+2184>:	movl   $0x0,0x14(%eax)
+   0x080a1a3f <+2191>:	movl   $0x0,0x10(%eax)
+   0x080a1a46 <+2198>:	movl   $0x0,0x164(%eax)
+   0x080a1a50 <+2208>:	movb   $0x0,0x1c(%eax)
+   0x080a1a54 <+2212>:	movl   $0x0,0x20(%eax)
+   0x080a1a5b <+2219>:	mov    %ecx,(%esp)
+   0x080a1a5e <+2222>:	movl   $0x140,0x8(%esp)
+   0x080a1a66 <+2230>:	movl   $0x0,0x4(%esp)
+   0x080a1a6e <+2238>:	call   0x804a9e8 <memset@plt>
+   0x080a1a73 <+2243>:	mov    -0x184(%ebp),%edx
+   0x080a1a79 <+2249>:	mov    0x14(%ebp),%ecx
+   0x080a1a7c <+2252>:	mov    0x20(%ebp),%ebx
+   0x080a1a7f <+2255>:	movzbl 0x28(%ebp),%eax
+   0x080a1a83 <+2259>:	mov    %edi,0x10(%edx)
+   0x080a1a86 <+2262>:	mov    %ecx,0x14(%edx)
+   0x080a1a89 <+2265>:	mov    %ebx,0x18(%edx)
+   0x080a1a8c <+2268>:	mov    %al,0x1c(%edx)
+   0x080a1a8f <+2271>:	mov    0x2c(%ebp),%ecx
+   0x080a1a92 <+2274>:	lea    -0x1(%edi),%eax
+   0x080a1a95 <+2277>:	mov    0x34(%ebp),%ebx
+   0x080a1a98 <+2280>:	cmp    $0x7ce,%eax
+   0x080a1a9d <+2285>:	mov    %ecx,0x20(%edx)
+   0x080a1aa0 <+2288>:	mov    %ebx,0x16c(%edx)
+   0x080a1aa6 <+2294>:	jbe    0x80a1bd1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2593>
+   0x080a1aac <+2300>:	mov    -0x184(%ebp),%ebx
+   0x080a1ab2 <+2306>:	movl   $0x0,0x164(%ebx)
+   0x080a1abc <+2316>:	mov    -0x184(%ebp),%edx
+   0x080a1ac2 <+2322>:	mov    0x8(%ebp),%ecx
+   0x080a1ac5 <+2325>:	mov    0x168(%edx),%eax
+   0x080a1acb <+2331>:	mov    %eax,0x8(%esp)
+   0x080a1acf <+2335>:	mov    0x164(%edx),%eax
+   0x080a1ad5 <+2341>:	mov    %ecx,(%esp)
+   0x080a1ad8 <+2344>:	mov    %eax,0x4(%esp)
+   0x080a1adc <+2348>:	call   0x8090920 <KNpc::AddStateInfo(int, int)>
+   0x080a1ae1 <+2353>:	mov    0x1c(%ebp),%ecx
+   0x080a1ae4 <+2356>:	test   %ecx,%ecx
+   0x080a1ae6 <+2358>:	jle    0x80a1b3c <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2444>
+   0x080a1ae8 <+2360>:	mov    0x18(%ebp),%ebx
+   0x080a1aeb <+2363>:	xor    %edi,%edi
+   0x080a1aed <+2365>:	mov    -0x184(%ebp),%esi
+   0x080a1af3 <+2371>:	mov    0xc(%ebp),%eax
+   0x080a1af6 <+2374>:	add    $0x1,%edi
+   0x080a1af9 <+2377>:	mov    0x8(%ebp),%edx
+   0x080a1afc <+2380>:	mov    %ebx,0x8(%esp)
+   0x080a1b00 <+2384>:	movl   $0x0,0xc(%esp)
+   0x080a1b08 <+2392>:	mov    %eax,0x4(%esp)
+   0x080a1b0c <+2396>:	mov    %edx,(%esp)
+   0x080a1b0f <+2399>:	call   0x80930f0 <KNpc::ModifyAttrib(int, KMagicAttrib*, int)>
+   0x080a1b14 <+2404>:	mov    (%ebx),%eax
+   0x080a1b16 <+2406>:	mov    %eax,0x24(%esi)
+   0x080a1b19 <+2409>:	mov    0x4(%ebx),%eax
+   0x080a1b1c <+2412>:	neg    %eax
+   0x080a1b1e <+2414>:	mov    %eax,0x28(%esi)
+   0x080a1b21 <+2417>:	mov    0x8(%ebx),%eax
+   0x080a1b24 <+2420>:	neg    %eax
+   0x080a1b26 <+2422>:	mov    %eax,0x2c(%esi)
+   0x080a1b29 <+2425>:	mov    0xc(%ebx),%eax
+   0x080a1b2c <+2428>:	add    $0x10,%ebx
+   0x080a1b2f <+2431>:	neg    %eax
+   0x080a1b31 <+2433>:	mov    %eax,0x30(%esi)
+   0x080a1b34 <+2436>:	add    $0x10,%esi
+   0x080a1b37 <+2439>:	cmp    0x1c(%ebp),%edi
+   0x080a1b3a <+2442>:	jne    0x80a1af3 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2371>
+   0x080a1b3c <+2444>:	mov    -0x184(%ebp),%ecx
+   0x080a1b42 <+2450>:	mov    0xc(%ecx),%edx
+   0x080a1b45 <+2453>:	test   %edx,%edx
+   0x080a1b47 <+2455>:	je     0x80a1b63 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2483>
+   0x080a1b49 <+2457>:	mov    %ecx,0xc(%esp)
+   0x080a1b4d <+2461>:	mov    0x4(%ecx),%eax
+   0x080a1b50 <+2464>:	mov    %eax,0x8(%esp)
+   0x080a1b54 <+2468>:	mov    0x8(%ecx),%eax
+   0x080a1b57 <+2471>:	mov    %edx,(%esp)
+   0x080a1b5a <+2474>:	mov    %eax,0x4(%esp)
+   0x080a1b5e <+2478>:	call   0x821a5e0 <KList::Remove(KNode*, KNode*, KNode*)>
+   0x080a1b63 <+2483>:	mov    -0x18c(%ebp),%edx
+   0x080a1b69 <+2489>:	mov    -0x184(%ebp),%ebx
+   0x080a1b6f <+2495>:	movl   $0x0,0x8(%esp)
+   0x080a1b77 <+2503>:	mov    %ebx,0xc(%esp)
+   0x080a1b7b <+2507>:	mov    0x4(%edx),%eax
+   0x080a1b7e <+2510>:	mov    %edx,(%esp)
+   0x080a1b81 <+2513>:	mov    %eax,0x4(%esp)
+   0x080a1b85 <+2517>:	call   0x821a5a0 <KList::Insert(KNode*, KNode*, KNode*)>
+   0x080a1b8a <+2522>:	movl   $0x0,-0x178(%ebp)
+   0x080a1b94 <+2532>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a1b99 <+2537>:	movl   $0x0,0x18(%ebx)
+   0x080a1ba0 <+2544>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a1ba5 <+2549>:	mov    0x8(%ebp),%ebx
+   0x080a1ba8 <+2552>:	mov    0x13c0(%ebx),%eax
+   0x080a1bae <+2558>:	movl   $0x824eb96,0x8(%esp)
+   0x080a1bb6 <+2566>:	mov    %eax,0xc(%esp)
+   0x080a1bba <+2570>:	mov    0xc(%ebp),%eax
+   0x080a1bbd <+2573>:	mov    %eax,0x4(%esp)
+   0x080a1bc1 <+2577>:	mov    0x4(%ebx),%eax
+   0x080a1bc4 <+2580>:	mov    %eax,(%esp)
+   0x080a1bc7 <+2583>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1bcc <+2588>:	jmp    0x80a1354 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+420>
+   0x080a1bd1 <+2593>:	cmpl   $0x3f,0x14(%ebp)
+   0x080a1bd5 <+2597>:	jg     0x80a1aac <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2300>
+   0x080a1bdb <+2603>:	mov    %edi,%eax
+   0x080a1bdd <+2605>:	shl    $0x6,%eax
+   0x080a1be0 <+2608>:	add    0x14(%ebp),%eax
+   0x080a1be3 <+2611>:	mov    0x89460dc(,%eax,4),%edx
+   0x080a1bea <+2618>:	test   %edx,%edx
+   0x080a1bec <+2620>:	je     0x80a1d43 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2963>
+   0x080a1bf2 <+2626>:	mov    0x64(%edx),%eax
+   0x080a1bf5 <+2629>:	mov    -0x184(%ebp),%ecx
+   0x080a1bfb <+2635>:	mov    %eax,0x164(%ecx)
+   0x080a1c01 <+2641>:	mov    0x68(%edx),%eax
+   0x080a1c04 <+2644>:	mov    %eax,0x168(%ecx)
+   0x080a1c0a <+2650>:	jmp    0x80a1abc <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2316>
+   0x080a1c0f <+2655>:	mov    0x8(%ebp),%ecx
+   0x080a1c12 <+2658>:	mov    0x13c4(%ecx),%ebx
+   0x080a1c18 <+2664>:	movl   $0x64,(%esp)
+   0x080a1c1f <+2671>:	call   0x8220470 <g_Random(unsigned int)>
+   0x080a1c24 <+2676>:	cmp    %eax,%ebx
+   0x080a1c26 <+2678>:	jle    0x80a1cb9 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2825>
+   0x080a1c2c <+2684>:	mov    0x8(%ebp),%ebx
+   0x080a1c2f <+2687>:	mov    0x13c4(%ebx),%eax
+   0x080a1c35 <+2693>:	movl   $0x824f00c,0x8(%esp)
+   0x080a1c3d <+2701>:	mov    %eax,0xc(%esp)
+   0x080a1c41 <+2705>:	mov    0x4(%ebx),%eax
+   0x080a1c44 <+2708>:	mov    %eax,0x4(%esp)
+   0x080a1c48 <+2712>:	mov    0xc(%ebp),%eax
+   0x080a1c4b <+2715>:	mov    %eax,(%esp)
+   0x080a1c4e <+2718>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1c53 <+2723>:	movl   $0x0,-0x178(%ebp)
+   0x080a1c5d <+2733>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a1c62 <+2738>:	movzwl %dx,%eax
+   0x080a1c65 <+2741>:	add    $0x1,%eax
+   0x080a1c68 <+2744>:	mov    %eax,0x8(%esp)
+   0x080a1c6c <+2748>:	mov    %ebx,0x4(%esp)
+   0x080a1c70 <+2752>:	imul   $0x28844,0x17e0(%ecx),%eax
+   0x080a1c7a <+2762>:	add    0x88a1a20,%eax
+   0x080a1c80 <+2768>:	mov    %eax,(%esp)
+   0x080a1c83 <+2771>:	call   0x80bfa80 <KPlayer::SendData(void const*, unsigned int)>
+   0x080a1c88 <+2776>:	jmp    0x80a1770 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1472>
+   0x080a1c8d <+2781>:	mov    0x8(%ebp),%ebx
+   0x080a1c90 <+2784>:	mov    0x13c0(%ebx),%eax
+   0x080a1c96 <+2790>:	movl   $0x824eb96,0x8(%esp)
+   0x080a1c9e <+2798>:	mov    %eax,0xc(%esp)
+   0x080a1ca2 <+2802>:	mov    0xc(%ebp),%eax
+   0x080a1ca5 <+2805>:	mov    %eax,0x4(%esp)
+   0x080a1ca9 <+2809>:	mov    0x4(%ebx),%eax
+   0x080a1cac <+2812>:	mov    %eax,(%esp)
+   0x080a1caf <+2815>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1cb4 <+2820>:	jmp    0x80a1660 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+1200>
+   0x080a1cb9 <+2825>:	mov    0x8(%ebp),%edx
+   0x080a1cbc <+2828>:	mov    0xc(%ebp),%ecx
+   0x080a1cbf <+2831>:	mov    0x13c4(%edx),%eax
+   0x080a1cc5 <+2837>:	movl   $0x824f02c,0x8(%esp)
+   0x080a1ccd <+2845>:	mov    %eax,0xc(%esp)
+   0x080a1cd1 <+2849>:	mov    0x4(%edx),%eax
+   0x080a1cd4 <+2852>:	mov    %ecx,(%esp)
+   0x080a1cd7 <+2855>:	mov    %eax,0x4(%esp)
+   0x080a1cdb <+2859>:	call   0x80ad030 <g_120DBG(int, int, char const*, ...)>
+   0x080a1ce0 <+2864>:	jmp    0x80a1398 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+488>
+   0x080a1ce5 <+2869>:	mov    0x14(%ebp),%ecx
+   0x080a1ce8 <+2872>:	mov    %edi,0x4(%esp)
+   0x080a1cec <+2876>:	movl   $0x88bb720,(%esp)
+   0x080a1cf3 <+2883>:	mov    %ecx,0x8(%esp)
+   0x080a1cf7 <+2887>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x080a1cfc <+2892>:	test   %eax,%eax
+   0x080a1cfe <+2894>:	mov    %eax,%edx
+   0x080a1d00 <+2896>:	jne    0x80a1388 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+472>
+   0x080a1d06 <+2902>:	jmp    0x80a1398 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+488>
+   0x080a1d0b <+2907>:	mov    0x20(%ebp),%eax
+   0x080a1d0e <+2910>:	mov    %eax,0x18(%ebx)
+   0x080a1d11 <+2913>:	jmp    0x80a14aa <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+762>
+   0x080a1d16 <+2918>:	movl   $0x1,0x8(%esp)
+   0x080a1d1e <+2926>:	mov    %ecx,0x4(%esp)
+   0x080a1d22 <+2930>:	movl   $0x88bb720,(%esp)
+   0x080a1d29 <+2937>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x080a1d2e <+2942>:	test   %eax,%eax
+   0x080a1d30 <+2944>:	mov    %eax,%edi
+   0x080a1d32 <+2946>:	je     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1d38 <+2952>:	mov    0x8cb1b14,%edx
+   0x080a1d3e <+2958>:	jmp    0x80a1424 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+628>
+   0x080a1d43 <+2963>:	mov    0x14(%ebp),%eax
+   0x080a1d46 <+2966>:	mov    %edi,0x4(%esp)
+   0x080a1d4a <+2970>:	movl   $0x88bb720,(%esp)
+   0x080a1d51 <+2977>:	mov    %eax,0x8(%esp)
+   0x080a1d55 <+2981>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x080a1d5a <+2986>:	test   %eax,%eax
+   0x080a1d5c <+2988>:	mov    %eax,%edx
+   0x080a1d5e <+2990>:	jne    0x80a1bf2 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2626>
+   0x080a1d64 <+2996>:	jmp    0x80a1aac <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2300>
+   0x080a1d69 <+3001>:	movl   $0x1,0x8(%esp)
+   0x080a1d71 <+3009>:	mov    %ecx,0x4(%esp)
+   0x080a1d75 <+3013>:	movl   $0x88bb720,(%esp)
+   0x080a1d7c <+3020>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x080a1d81 <+3025>:	test   %eax,%eax
+   0x080a1d83 <+3027>:	mov    %eax,-0x180(%ebp)
+   0x080a1d89 <+3033>:	je     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1d8f <+3039>:	mov    0x8cb1b20,%ebx
+   0x080a1d95 <+3045>:	jmp    0x80a1279 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+201>
+   0x080a1d9a <+3050>:	movl   $0x1,0x8(%esp)
+   0x080a1da2 <+3058>:	mov    %ecx,0x4(%esp)
+   0x080a1da6 <+3062>:	movl   $0x88bb720,(%esp)
+   0x080a1dad <+3069>:	call   0x80fea80 <KSkillManager::InstanceSkill(unsigned long, unsigned long)>
+   0x080a1db2 <+3074>:	test   %eax,%eax
+   0x080a1db4 <+3076>:	mov    %eax,-0x17c(%ebp)
+   0x080a1dba <+3082>:	je     0x80a19b1 <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+2049>
+   0x080a1dc0 <+3088>:	mov    0x8cb1b20,%ebx
+   0x080a1dc6 <+3094>:	jmp    0x80a157f <KNpc::SetStateSkillEffect(int, int, int, KMagicAttrib const*, int, int, int, int, int, int, int)+975>
+End of assembler dump.
