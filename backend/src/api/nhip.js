@@ -68,8 +68,8 @@ export async function nhip(c) {
     // Reject an old world's pulse before health, rewards, cursor or presence.
     // Legacy orphan recovery and the remaining public/TK gates stay separate.
     const sourceActivity=activityKind(deathSourceZone);
-    if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity&&heroNhip[sourceActivity]?.dang))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     if (ZONE_RIENG.has(zone) && zone !== zoneNhanVat(heroNhip)) return loi(403, "Chưa được vào bãi này", "sai-bai");
+    if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity&&heroNhip[sourceActivity]?.dang))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
     if(position)mutation.persist=true;
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
