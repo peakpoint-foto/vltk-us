@@ -11,6 +11,7 @@ import {movementTerrain} from '../movement-terrain.js';
 import {qcZoneEnabled} from '../quai-chung-rules.js';
 import {pld} from './pld.js';
 import {revive} from './revive.js';
+import {recoverActivity} from './activity-recover.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const farm=entry=>entry&&['chính','phụ'].includes(entry.kind);
@@ -26,6 +27,7 @@ export async function travel(c){
   if(!body||typeof body!=='object'||Array.isArray(body))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
   if(body.kind==='ferry')return pld(c,body);
   if(['revive','revive-info','activity-exit'].includes(body.kind))return revive(c,body);
+  if(body.kind==='activity-recover')return recoverActivity(c,body);
   const slot=body.o??0,kind=body.kind;
   if(!Number.isInteger(slot)||slot<0||slot>=SO_O||!['farm','town','return','phu','signup'].includes(kind))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
   if(['farm','town','phu'].includes(kind)&&(!Number.isSafeInteger(body.z)||body.z<=0))return loi(400,'Bãi đến không hợp lệ');
