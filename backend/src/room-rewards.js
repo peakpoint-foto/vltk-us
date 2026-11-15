@@ -1,4 +1,6 @@
 import {congExp} from './thuong.js';
+import {realmExpAward} from './reward-policy.js';
+import {realmPolicy} from './realm-policy.js';
 import {chayNT,chanNT} from './nguyentu.js';
 import {queueCharacterWrite} from './character-write-batch.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
@@ -82,8 +84,8 @@ async function checkPublishedPosition(db,ph,grant,position){
   if(row?.producer!=null){if(row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');return;}
   if(!row||retired<position.sequence)throw Error('room-reward-receipt-position');
 }
-export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],metadata={}) {
-  return queueRoomRewards(ph,mapName,[{account,owner,kind,zone,kn,tin,metadata}]);
+export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],metadata={},objective=null) {
+  return queueRoomRewards(ph,mapName,[{account,owner,kind,zone,kn,tin,metadata,objective}]);
 }
 export async function flushRoomRewards(ph,onlyAccount) {
   const db=ph.env.DB;await roomRewardSchema(db);
@@ -124,7 +126,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
       const character=await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(user.id,grant.slot).first();
       if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
       grant.characterId=character.id;
-      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin})];
+      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,weeklyObjective:grant.objective||null})];
       if(position){
         // Repeat retirement checks inside the same atomic batch as both writes.
         // A concurrent checkpoint/compaction cannot reopen the read/write gap.
@@ -154,6 +156,8 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   const row=mutation?.row||await raw.prepare('SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?').bind(uid,slot).first();
   if(!row)return null;
   const hero=mutation?.hero||JSON.parse(row.data),ver=Number(row.ver)||0,now=Date.now();
+  // Realm deployments scale receipt EXP and record verified weekly kill proofs.
+  const realm=env?.REALM_ID?realmPolicy(env):null,awardedExp=base=>realm?realmExpAward(env,base,'room-receipt'):base;
   const query=cursor=>raw.prepare('SELECT id,zone,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 AND id > ? ORDER BY id LIMIT 100').bind(uid,slot,row.id,cursor).all();
   let cursor=typeof hero.srv?.roomRewardCursor==='string'?hero.srv.roomRewardCursor:'',page=await query(cursor);
   if(!page.results.length&&cursor){cursor='';page=await query(cursor);}
@@ -173,13 +177,22 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
         if(lootResult.ground.length&&!groundReady){await groundDB(env);groundReady=true;}
         for(const item of lootResult.ground)commands.push(raw.prepare('INSERT INTO ground_items(id,zone,item,expires) VALUES(?,?,?,?)').bind(item.g,item.z,JSON.stringify(item),now+GH.pve.datPhut*60000));
         ground.push(...lootResult.ground);tin=[];
-      }else if(quest)tin=applyQuestRoomReward(hero,{kind:key,zone:grant.zone,kn:grant.exp});
-      else congExp(hero,grant.exp);
-      commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id),chanNT(raw));claimed++;
+      }
+      let awarded=grant.exp;
+      if(quest)tin=applyQuestRoomReward(hero,{kind:key,zone:grant.zone,kn:grant.exp});
+      else if(!loot){awarded=awardedExp(grant.exp);congExp(hero,awarded);}
+      if(realm&&payload.weeklyObjective){
+        const {kills,week}=payload.weeklyObjective;
+        if(!['qcKq','mcvKq'].includes(key)||!Number.isSafeInteger(kills)||kills<=0||kills>100000||!/^\d{4}-\d{2}-\d{2}$/.test(week))throw Error('weekly-proof');
+        commands.push(raw.prepare('INSERT INTO weekly_kills(realm_id,user_id,week,earned,spent) VALUES(?,?,?,?,0) ON CONFLICT(realm_id,user_id,week) DO UPDATE SET earned=MIN(400,weekly_kills.earned+excluded.earned)').bind(realm.realmId,uid,week,Math.min(400,kills)));
+      }
+      if(realm)commands.push(raw.prepare("UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0").bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id));
+      else commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id));
+      commands.push(chanNT(raw));claimed++;
       if(tin!==null){
-        const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=grant.exp;
+        const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=awarded;
         if(loot){result.items=(result.items||0)+lootResult.ground.length;result.money=(result.money||0)+lootResult.money;result.tin=[privateDeath?`Bãi riêng: nhận ${result.kn} EXP, rơi ${result.items} vật phẩm và ${result.money} lượng.`:`Quái chung: rơi ${result.items} vật phẩm, nhận ${result.money} lượng.`];}
-        else{result.tin.push(...tin);result.events.push({...payload,tin,kn:grant.exp});}
+        else{result.tin.push(...tin);result.events.push({...payload,tin,...(realm?{baseExp:grant.exp,awardedExp:awarded,policyVersion:realm.version}:{}),kn:awarded});}
       }
       if(scanned>=ROOM_CLAIM_LIMITS.scan||claimed>=ROOM_CLAIM_LIMITS.claims)break outer;
     }

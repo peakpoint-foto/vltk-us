@@ -27,7 +27,8 @@ export function takeRoomRewardNotice(ph,mapName,account) {
 export function queueRoomRewards(ph,mapName,awards) {
   const P=ROOM_REWARD_LIMITS,map=ph[mapName]||new Map(),plans=new Map();
   if(!Array.isArray(awards)||awards.length>P.accounts)return false;
-  for(const {account,owner,kind,zone,kn,tin=[],metadata={}} of awards) {
+  for(const {account,owner,kind,zone,kn,tin=[],metadata={},objective=null} of awards) {
+    if(objective!==null&&(!['qcKq','mcvKq'].includes(kind)||!Number.isSafeInteger(objective?.kills)||objective.kills<=0||objective.kills>100000||!/^\d{4}-\d{2}-\d{2}$/.test(String(objective?.week))))return false;
     if(typeof account!=='string'||!account||account.length>64||!validRoomRewardExp({kind,zone,kn})||!['qcKq','snThuong','mcvKq',TIEU_KY_NHI_REWARD].includes(kind)||!Number.isInteger(zone)||zone<0||zone>=100000)return false;
     if(!Array.isArray(tin)||!metadata||typeof metadata!=='object'||Array.isArray(metadata))return false;
     const fields=Object.entries(metadata);
@@ -37,14 +38,16 @@ export function queueRoomRewards(ph,mapName,awards) {
     const old=plans.get(account)||map.get(account)||{kn:0,tin:[],_grants:[]};
     const total=(Number(old.kn)||0)+kn;if(!Number.isSafeInteger(total))return false;
     const legacy=old._legacy||(!old._published&&!old._grants?.length&&Number(old.kn)>0?{id:crypto.randomUUID(),account,source:mapName,kn:old.kn,tin:old.tin}:null);
-    const grant={account,uid:Number(owner?.uid)||null,slot:Number.isInteger(owner?.o)?owner.o:0,characterId:owner?.characterId||null,kind,zone,kn,tin:lines(tin),metadata:{...metadata}};
+    const grant={account,uid:Number(owner?.uid)||null,slot:Number.isInteger(owner?.o)?owner.o:0,characterId:owner?.characterId||null,kind,zone,kn,tin:lines(tin),metadata:{...metadata},...(objective?{objective:{week:objective.week,kills:objective.kills}}:{})};
     const pending=[...(old._grants||[])];
     // A publish attempt seals its receipt, including an ambiguous commit. Only
     // untouched QC/MCV receipts can be coalesced; hedgehog counters stay per event.
-    const index=kind==='snThuong'||kind===TIEU_KY_NHI_REWARD?-1:pending.findIndex(g=>!g._sealed&&g.uid===grant.uid&&g.slot===grant.slot&&g.characterId===grant.characterId&&g.kind===kind&&g.zone===zone&&JSON.stringify(g.metadata||{})===JSON.stringify(metadata));
+    const index=kind==='snThuong'||kind===TIEU_KY_NHI_REWARD?-1:pending.findIndex(g=>!g._sealed&&g.uid===grant.uid&&g.slot===grant.slot&&g.characterId===grant.characterId&&g.kind===kind&&g.zone===zone&&JSON.stringify(g.metadata||{})===JSON.stringify(metadata)&&(!objective||g.objective?.week===objective.week));
     if(index>=0) {
       const previous=pending[index],sum=previous.kn+kn;if(!Number.isSafeInteger(sum))return false;
-      pending[index]={...previous,kn:sum,tin:lines([...previous.tin,...grant.tin])};
+      const kills=(previous.objective?.kills||0)+(objective?.kills||0);
+      if(kills>100000)return false;
+      pending[index]={...previous,kn:sum,tin:lines([...previous.tin,...grant.tin]),...(objective?{objective:{week:objective.week,kills}}:{})};
     } else {
       if(pending.length>=P.pending)return false;
       pending.push({id:crypto.randomUUID(),...grant});

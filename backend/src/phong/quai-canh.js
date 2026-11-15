@@ -6,6 +6,7 @@ import { GH, canhBao } from "../gioihan.js";
 import { satThuongPvp } from "../pvp.js";
 import { mauQuai } from "../mobhp.js";
 import {queueRoomReward} from '../room-rewards.js';
+import {periodKeyVN} from '../realm-policy.js';
 import {sealRoomRewardSnapshot,takeRoomRewardNotice,ROOM_REWARD_LIMITS} from '../room-reward-budget.js';
 import {takeCombatCredit} from './combat-budget.js';
 
@@ -94,7 +95,7 @@ export const QUAI_CANH = {
     const toiDa = per * GH.btg.tranBoi;
     const nhan = Math.min(khai, toiDa);
     if (khai > toiDa) canhBao(ph.env, sock.ten, "mcv-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);
-    if(it.mau<=nhan&&!queueRoomReward(ph,'mcvCho',khoa,sock,'mcvKq',BAI,Math.max(1,Math.round(mauQuai(TPL.tpl,TPL.he,GH.mcv.cap)/GH.mcv.expChia))))return;
+    if(it.mau<=nhan&&!queueRoomReward(ph,'mcvCho',khoa,sock,'mcvKq',BAI,Math.max(1,Math.round(mauQuai(TPL.tpl,TPL.he,GH.mcv.cap)/GH.mcv.expChia)),[],{},{kills:1,week:periodKeyVN(Date.now()).week}))return;
     it.mau = Math.max(0, it.mau - nhan);
     it.nhan.set(khoa, (it.nhan.get(khoa) || 0) + nhan);
     if (it.mau <= 0) {
