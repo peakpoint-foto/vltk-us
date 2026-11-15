@@ -12,7 +12,7 @@ const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:(url,init)=>room.fetch(new 
 let room=new Phong({},env);
 for(const id of [1,2,3]) {
   await DB.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(?,?,?,?)').bind(id,'ground'+id,'fixture','fixture').run();
-  await DB.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').bind(id,JSON.stringify({name:'ground'+id,lvl:1,bag:[],gold:0,equip:{}})).run();
+  await DB.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').bind(id,JSON.stringify({name:'ground'+id,lvl:1,bag:[],gold:0,equip:{},viTri:{z:2,x:10,y:10}})).run();
 }
 const read=id=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=?').get(id).data);
 const save=(id,h)=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=?').run(JSON.stringify(h),id);

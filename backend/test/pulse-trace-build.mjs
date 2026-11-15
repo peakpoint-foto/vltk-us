@@ -1,6 +1,8 @@
 import {readFileSync} from 'node:fs';
 function once(source,needle,replacement){if(source.split(needle).length!==2)throw Error('pulse-trace-source-drift: '+needle.slice(0,70));return source.replace(needle,replacement);}
 export function traceSource(path,source){
+  // Nguồn có thể ở CRLF (Windows) hoặc LF; marker chỉ khớp khi chuẩn hoá về LF.
+  source=source.replace(/\r\n/g,'\n');
   if(path.replaceAll('\\','/').endsWith('/backend/src/api/nhip.js')){
     source="import {traceMark,traceClose} from '../../test/pulse-trace.mjs';\n"+source;
     const head='export async function nhip(c) {\n  const { request, env, url, p, goc, phuong, nd } = c;';
@@ -11,7 +13,7 @@ export function traceSource(path,source){
       ['const sourceIdentity=await','source-identity'],['if(!roomReply){const r = await','room'],
       ['const j = structuredClone(roomReply);','room-decoded'],['const claimed=await','claim'],
       ['const gh = await docCauHinh','config'],['const snapshot=await tradeSnapshot','trade'],
-      ['const projection=committedPresence','projection'],['return json({ ...j, gd, drinks:','done'],
+      ['const projection=committedPresence','projection'],['return json({ ...j, gd,','done'],
     ])source=once(source,needle,`traceMark(nd.id,'${label}');\n    `+needle);
   }else if(path.replaceAll('\\','/').endsWith('/backend/src/phong/index.js')){
     source="import {traceMark,traceClose} from '../../test/pulse-trace.mjs';\n"+source;
