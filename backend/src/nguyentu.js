@@ -66,8 +66,12 @@ export function lenhGhi(raw, uid, slot, hero, ver) {
 // Câu ngay sau một lệnh cần 'changes() = 1'; nếu không thì lô bị hoàn tác.
 export const chanNT = (raw) => raw.prepare("INSERT INTO chan_nt (x) SELECT NULL WHERE changes() = 0");
 export async function chayNT(raw, danhSach) {
-  try { return await raw.batch(danhSach); }
-  catch (e) { if (/chan_nt|NOT NULL constraint/i.test(String(e && e.message))) throw new XungDot(); throw e; }
+  const out=await (async()=>{try { return await raw.batch(danhSach); }
+  catch (e) { if (/chan_nt|NOT NULL constraint/i.test(String(e && e.message))) throw new XungDot(); throw e; }})();
+  // CAS trên characters: 0 dòng = ver đã đổi ở nơi khác -> xung đột, không được coi là thành công.
+  const first=Array.isArray(out)?out[0]:null,sql=String(danhSach?.[0]?._sql||'');
+  if(first&&first.meta&&Number(first.meta.changes)===0&&/^\s*UPDATE\s+characters\b/i.test(sql)&&/\bver\s*=\s*ver\s*\+\s*1\b/i.test(sql))throw new XungDot();
+  return out;
 }
 
 // Nhân vật ô thấp nhất của một tài khoản (nơi nhận tiền/đồ khi giao dịch/chợ), kèm ver để ghi có điều kiện.

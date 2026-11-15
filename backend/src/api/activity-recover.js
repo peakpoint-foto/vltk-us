@@ -1,6 +1,6 @@
 import {SO_O,json,loi} from '../util.js';
 import {activityOwner,activityWrite} from '../activity-schema.js';
-import {chayNT} from '../nguyentu.js';
+import {chayNT,XungDot} from '../nguyentu.js';
 import {beginMovementIntent,commitMovementIntent} from '../movement-intent.js';
 import {orphanRecoveryView,orphanDestination} from '../activity-orphan.js';
 import {characterStateView} from '../character-state-view.js';
@@ -24,7 +24,7 @@ export async function recoverActivity(c,body){
     const point=orphanDestination(offered.activity),di=serverTransfer(hero,point.z,point.x,point.y);
     // Transport only: preserve health/death, all activity records and rewards.
     commitMovementIntent(hero,ticket,{...di,epoch:hero.srv.travelEpoch});
-    await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));saved=true;
+    try{await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));}catch(error){if(error instanceof XungDot)return deny(409,'Dữ liệu lượt chơi đã thay đổi — cần đối soát');throw error;}saved=true;
   }
   const point=savedMovementPosition(hero);
   return json({...await characterStateView(hero,{...row,ver:row.ver+(saved?1:0)}),travel:{kind:'activity-recover',cid:row.id,stream:ticket.stream,seq:ticket.seq,replay:ticket.replay},di:{z:point.z,at:[point.x,point.y]}});
