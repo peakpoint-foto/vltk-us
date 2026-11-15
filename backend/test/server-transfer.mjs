@@ -40,7 +40,7 @@ const cases=[
 ];
 try{
   for(const [name,handler,body,prepare,z,at] of cases)await check(name+' persists one trusted destination for display and movement',async()=>{
-    save(prepare(hero()));if(body.viec==='chet')await registerActivityFixture(DB,1);const res=await call(handler,body);assert.equal(res.status,200,await res.clone().text());
+    save(prepare(hero()));if(handler===viemDe||handler===vuotAi)await registerActivityFixture(DB,1);const res=await call(handler,body);assert.equal(res.status,200,await res.clone().text());
     const h=read();assert.deepEqual(h.viTri,{z,x:at[0],y:at[1]});
     assert.deepEqual({z:h.srv.vt.z,x:h.srv.vt.x,y:h.srv.vt.y},h.viTri);
     assert.equal(h.srv.vt.t,now);assert.equal(h.srv.marker,'keep');
@@ -60,6 +60,7 @@ try{
   });
   await check('denied entry preserves both persisted position clocks',async()=>{
     const h=hero();h.lvl=1;save(h);
+    await registerActivityFixture(DB,1);
     const before=DB.raw.prepare('SELECT data,ver FROM characters').get();
     assert.equal((await call(viemDe,{viec:'vao'})).status,409);
     assert.deepEqual(DB.raw.prepare('SELECT data,ver FROM characters').get(),before);

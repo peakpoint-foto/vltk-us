@@ -10,7 +10,7 @@ const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
   ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const jar = {};
 async function goi(ai, phuong, duong, body) {
-  if(duong==='/api/vuot-ai'&&['ra','chet'].includes(body?.viec)){const u=await db.prepare("SELECT id FROM users WHERE ten='vax'").first();body=await activityFixtureIntent(db,u.id,body,'va');}
+  if(duong==='/api/vuot-ai'&&['vao','ra','chet'].includes(body?.viec)){const u=await db.prepare("SELECT id FROM users WHERE ten='vax'").first();body=await activityFixtureIntent(db,u.id,body,'va');}
   const res = await mod.default.fetch(new Request("https://t" + duong, { method: phuong, headers: { "Content-Type": "application/json", ...(jar[ai] ? { Cookie: jar[ai] } : {}) }, body: body ? JSON.stringify(body) : undefined }), env);
   const sc = res.headers.get("Set-Cookie"); if (sc) jar[ai] = sc.split(";")[0];
   return { status: res.status, j: await res.json().catch(() => null) };
@@ -22,7 +22,7 @@ let ok = 0; const kiem = (ten, f) => Promise.resolve().then(f).then(() => { ok++
 await goi("a", "POST", "/api/dang-ky", { ten: "vax", mk: "secret123" });
 await goi("a", "POST", "/api/nv/0", { hero: { name: "Vax", sex: "m", series: 0 } });
 let h = await doc(); h.lvl = 100; h.gold = 100000; await ghi(h);
-await registerActivityFixture(db,(await db.prepare("SELECT id FROM users WHERE ten='vax'").first()).id);
+await goi('a','POST','/api/drink-stream',{o:0});
 
 await kiem("vào ải: máy chủ đặt hero.va.dang (đợt 1, tổng 28, hẹn giờ xuất quái)", async () => {
   const r = await goi("a", "POST", "/api/vuot-ai", { viec: "vao", o: 0, cap: 2 });

@@ -16,7 +16,7 @@ const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
 const DO = () => env.PHONG.get("zone-853") && phongs.get("zone-853");
 const jar = {};
 async function goi(ai, ph, duong, body) {
-  if(duong==='/api/viem-de'&&['ra','roi','chet'].includes(body?.viec)){const u=await db.prepare('SELECT id FROM users WHERE ten=?').bind(ai+'xx').first();body=await activityFixtureIntent(db,u.id,body,'vd');}
+  if(duong==='/api/viem-de'&&['vao','ra','roi','chet'].includes(body?.viec)){const u=await db.prepare('SELECT id FROM users WHERE ten=?').bind(ai+'xx').first();body=await activityFixtureIntent(db,u.id,body,'vd');}
   const res = await mod.default.fetch(new Request("https://t" + duong, { method: ph, headers: { "Content-Type": "application/json", ...(jar[ai] ? { Cookie: jar[ai] } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
   const sc = res.headers.get("Set-Cookie"); if (sc) jar[ai] = sc.split(";")[0];
   return { status: res.status, j: await res.json().catch(() => null) };

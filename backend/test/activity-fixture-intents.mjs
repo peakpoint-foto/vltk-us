@@ -13,10 +13,15 @@ export async function registerActivityFixture(DB,uid,slot=0){
   return JSON.parse(JSON.stringify(hero));
 }
 export async function activityFixtureIntent(DB,uid,body,activity){
-  if(body.intent||!['ra','roi','chet'].includes(body.viec))return body;
+  if(body.intent||!['vao','ra','roi','chet'].includes(body.viec))return body;
   const slot=body.o??0,row=await DB.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=?').bind(uid,slot).first();
   if(!row)return body;
   const hero=JSON.parse(row.data),position=savedMovementPosition(hero),view=await activityView(hero,row.id,position),key=uid+':'+slot+':'+activity;
+  if(body.viec==='vao'){
+    const state=drinkState(hero,row.id),stream=state&&Object.keys(state.streams)[0];
+    if(!stream||!position)throw Error('fixture entry needs registered stream and source');
+    return {...body,kind:'activity-enter',activity,intent:{cid:row.id,stream,seq:(hero.srv.travel?.streams?.[stream]?.seq??0)+1,from:position.z,epoch:hero.srv?.travelEpoch??0}};
+  }
   if(!previous.has(DB))previous.set(DB,new Map());const cache=previous.get(DB);
   if(!view||view.kind!==activity)return {...(cache.get(key)||{}),...body};
   const state=drinkState(hero,row.id),stream=state&&Object.keys(state.streams)[0];

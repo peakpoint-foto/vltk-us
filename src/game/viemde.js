@@ -17,6 +17,7 @@ export const ViemDe = {
 
   goi(b) {
     const A = this.api, h = A.hero(); if (!h) return;
+    if(!Net.server&&b.viec==='vao')return A.travel({kind:'activity-enter',activity:'vd',...(b.test===1?{test:1}:{})}).catch(e=>{if(e.ma!=='het-phien')A.P.hud.canh(e.message);});
     if(!Net.server&&['ra','roi','chet'].includes(b.viec))return A.travel({kind:b.viec==='chet'?'revive':'activity-exit',activity:'vd'},{rest:b.viec==='chet'}).catch(e=>{if(e.ma!=='het-phien')A.P.hud.canh(e.message);});
     return Net.viemDe(h.slot | 0, b).then((j) => this.xuLy(j)).catch((e) => { if (e.ma !== "het-phien") A.P.hud.msg(e.message); });
   },
