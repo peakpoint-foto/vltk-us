@@ -12,7 +12,7 @@ import {SAN_NHIM} from '../src/phong/san-nhim.js';
 import {readSnQuota} from '../src/phong/sn-quota.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 let room,failDelivery=false;
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async(url,init)=>{const r=await room.fetch(new Request(url,init));if(failDelivery){failDelivery=false;DB.raw.exec("CREATE TRIGGER fail_credit BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'credit aborted'); END;");}return r;}})}};
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async(url,init)=>{const r=await room.fetch(new Request(url,init));if(failDelivery){failDelivery=false;DB.raw.exec("CREATE TRIGGER fail_credit BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'credit aborted'); END;");}return r;}})}};
 await damBaoBang(env);await roomRewardSchema(DB);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'rewardowner','fixture','fixture')");
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const call=async(o=0)=>{const r=await chayCoThu({env,nd:{id:1,ten:'rewardowner'},request:new Request('https://local.invalid',{method:'POST',body:JSON.stringify({o,s:{z:319,x:100,y:100}})})},nhip);return {status:r.status,...await r.json()};};

@@ -13,7 +13,7 @@ assert.ok(process.env.AUDIT_TOOL_MODULES,'Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_ferry.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ferry-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'ferry-native-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'local-only-ferry-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ferry-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'ferry-native-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-only-ferry-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
 let cookie='',db;
 const call=async(path,body)=>{const r=await mf.dispatchFetch('https://ferry.test'+path,{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(body)});return{status:r.status,cookie:r.headers.get('Set-Cookie'),j:await r.json()};};
 const ride=async body=>{

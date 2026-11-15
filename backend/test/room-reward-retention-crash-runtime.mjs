@@ -20,7 +20,7 @@ const digest=data=>createHash('sha256').update(data).digest('hex');
 const cron='*/10 * * * *',producer='combat:'+'e'.repeat(64);
 
 async function childWork({point,phase,temp,production,instrumented,checkpoint}){
- const options={cf:false,resourcePersistencePath:join(temp,point),workers:[{name:'retention-crash',modules:true,script:readFileSync(phase==='crash'?instrumented:production,'utf8'),compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-crash-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{ROOM_REWARD_RETENTION_ENABLED:'1',...(phase==='crash'?{RETENTION_CRASH_POINT:point}:{})},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+ const options={cf:false,resourcePersistencePath:join(temp,point),workers:[{name:'retention-crash',modules:true,script:readFileSync(phase==='crash'?instrumented:production,'utf8'),compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-crash-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',ROOM_REWARD_RETENTION_ENABLED:'1',...(phase==='crash'?{RETENTION_CRASH_POINT:point}:{})},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
  const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options),db=await mf.getD1Database('DB'),worker=await mf.getWorker();
  const fire=()=>worker.scheduled({cron,scheduledTime:Date.now()});
  const count=async table=>(await db.prepare('SELECT COUNT(*) n FROM '+table).first()).n;

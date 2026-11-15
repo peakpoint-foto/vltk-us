@@ -27,7 +27,7 @@ async function bounded(promise,ms,label){
 async function worker({phase,temp,bundle,kind,probeConflict,checkpoint={}}){
  assert.ok(['sn','qc','mcv'].includes(kind));
  const zone={sn:37,qc:319,mcv:53}[kind],hero=kind.toUpperCase()+'CrashHero',rewardKey={sn:'snThuong',qc:'qcKq',mcv:'mcvKq'}[kind];
- const options={cf:false,resourcePersistencePath:temp,workers:[{name:kind+'-crash',modules:true,script:readFileSync(bundle,'utf8'),compatibilityDate:'2026-01-01',d1Databases:{DB:kind+'-crash-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'combat-crash-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+ const options={cf:false,resourcePersistencePath:temp,workers:[{name:kind+'-crash',modules:true,script:readFileSync(bundle,'utf8'),compatibilityDate:'2026-01-01',d1Databases:{DB:kind+'-crash-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'combat-crash-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
  const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
  const db=await mf.getD1Database('DB'),origin='https://sn-crash.test';let cookie=checkpoint.cookie||'',ws;
  const call=(path,body)=>mf.dispatchFetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});

@@ -13,7 +13,7 @@ async function harness(kill=true){
  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),hero={name:'KiemThu',lvl:40,exp:0,gold:0,series:0,equip:{},skills:{},srv:{mau:{hp:100},vt:{z:145,x:1,y:1,c:0,t:wall}}};
  await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').bind('private_alarm_fixture','salt','hash').run();await db.prepare('INSERT INTO characters(id,user_id,slot,data) VALUES(10,1,0,?)').bind(JSON.stringify(hero)).run();await roomRewardSchema(db);
  const owner={uid:1,slot:0,characterId:10,zone:145},storage=disk(),farm=new PrivateFarmStore(storage,owner,{random:()=>.5,lootSeed:()=>123456}),entry=await farm.enter(),spawned=await farm.command({stream:entry.stream,seq:1,spawn:[{i:0,x:1,y:1}]});storage.rows.get(ACTOR).hp=1;
- const env={DB:db,PHONG:{idFromName:n=>n}},room=()=>new Phong({id:privateFarmRoomName(owner),storage},env),finish=()=>farm.command({stream:entry.stream,seq:2,hits:[{id:spawned.actors[0].spawn.id,skill:0}]},{owner,hero,now:wall});
+ const env={REALM_COMPAT:'1',DB:db,PHONG:{idFromName:n=>n}},room=()=>new Phong({id:privateFarmRoomName(owner),storage},env),finish=()=>farm.command({stream:entry.stream,seq:2,hits:[{id:spawned.actors[0].spawn.id,skill:0}]},{owner,hero,now:wall});
  if(kill)await finish();
  const fire=async at=>{wall=at;storage.alarm=null;await room().alarm();};return{db,env,hero,owner,storage,farm,entry,finish,fire,room};
 }

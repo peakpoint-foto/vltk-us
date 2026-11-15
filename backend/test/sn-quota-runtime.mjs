@@ -13,7 +13,7 @@ const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require
 const root=fileURLToPath(new URL('../../',import.meta.url)),temp=mkdtempSync(join(tmpdir(),'vltk-sn-quota-'));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 console.log('BUNDLE',JSON.stringify({bytes:bundle.outputFiles[0].contents.length,sha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex')}));
-const options={cf:false,resourcePersistencePath:temp,workers:[{name:'sn-quota',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'sn-quota-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'sn-quota-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+const options={cf:false,resourcePersistencePath:temp,workers:[{name:'sn-quota',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'sn-quota-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'sn-quota-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const create=()=>new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);let mf=create(),cookie='',db;const sockets=[],origin='https://sn-quota.test';
 const call=(path,body)=>mf.dispatchFetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});
 const pulse=async slot=>{const r=await call('/api/nhip',{o:slot,s:null});assert.equal(r.status,200);return r.json();};

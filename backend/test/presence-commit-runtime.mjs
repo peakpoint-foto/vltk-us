@@ -11,7 +11,7 @@ const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require
 const root=fileURLToPath(new URL('../../',import.meta.url)),origin='https://presence-commit.test';
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser'});
 const options={cf:false,port:0,workers:[{name:'presence-commit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',
-  d1Databases:{DB:'presence-commit-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'local-presence-commit-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+  d1Databases:{DB:'presence-commit-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-presence-commit-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options),players=[];
 const call=(cookie,path,body)=>mf.dispatchFetch(origin+path,{method:body===undefined?'GET':'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
 const pulse=(id,x)=>call(players[id-1].cookie,'/api/nhip',{o:0,s:{z:319,zone:37,x,y:100,dir:3,tr:[[1,x,100,3,'run',1,1,0]],pt:[{tr:[[1,x+10000,100]]}]}});

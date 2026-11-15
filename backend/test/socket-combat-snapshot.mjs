@@ -11,7 +11,7 @@ db.raw.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').run('snapsh
 const original={name:'SnapshotHero',lvl:75,fac:1,bag:[],equip:{},skills:{11:3},attr:{str:500},viTri:{z:319,x:1,y:1}};
 db.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(original));
 const save=hero=>db.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(hero));
-const room=new Phong({}, {DB:db}),sock={uid:1,tk:'snapshot',roomZone:319,ws:{send(){}}};
+const room=new Phong({}, {DB:db,REALM_COMPAT:'1'}),sock={uid:1,tk:'snapshot',roomZone:319,ws:{send(){}}};
 let failed=0;
 async function test(name,fn){
   save(original);delete sock.closed;delete sock.characterId;delete sock.ten;

@@ -18,7 +18,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),temp=mkdtempSync(joi
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 console.log('BUNDLE',JSON.stringify({bytes:bundle.outputFiles[0].contents.length,sha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex')}));
 console.log('RETENTION_MODULE',JSON.stringify({sha256:createHash('sha256').update(readFileSync(join(root,'backend/src/room-reward-retention.js'))).digest('hex')}));
-const options={cf:false,resourcePersistencePath:temp,workers:[{name:'retention-runtime',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'retention-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+const options={cf:false,resourcePersistencePath:temp,workers:[{name:'retention-runtime',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'retention-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);let ws,cookie='';const origin='https://retention.test';
 const call=(path,body)=>mf.dispatchFetch(origin+path,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)});
 const pulse=async()=>{const response=await call('/api/nhip',{o:0,s:null});assert.equal(response.status,200);return response.json();};

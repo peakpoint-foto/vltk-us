@@ -15,7 +15,7 @@ const built=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:
 for(const name of ['room-reward-retention.js','room-reward-retention-job.js'])assert.ok(Object.keys(built.metafile.inputs).some(path=>path.replaceAll('\\','/').endsWith('backend/src/'+name)));
 console.log('BUNDLE',JSON.stringify({bytes:built.outputFiles[0].contents.length,sha256:createHash('sha256').update(built.outputFiles[0].contents).digest('hex')}));
 const cron='*/10 * * * *',producer='combat:'+'c'.repeat(64),old=Date.now()-8*86400000;
-const options={cf:false,resourcePersistencePath:temp,workers:[...['disabled','enabled'].map(name=>({name,modules:true,script:built.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-scheduled-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{ROOM_REWARD_RETENTION_ENABLED:name==='enabled'?'1':'0'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}))]};
+const options={cf:false,resourcePersistencePath:temp,workers:[...['disabled','enabled'].map(name=>({name,modules:true,script:built.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-scheduled-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',ROOM_REWARD_RETENTION_ENABLED:name==='enabled'?'1':'0'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}))]};
 const create=()=>new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
 let mf=create(),db,enabled,seq=0;
 const count=async table=>(await db.prepare('SELECT COUNT(*) n FROM '+table).first()).n;

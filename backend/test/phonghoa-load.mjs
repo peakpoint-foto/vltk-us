@@ -4,7 +4,7 @@ import {makeStrictDB} from './strict-db.mjs';
 import {Phong} from '../src/phong/index.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 let reads=0;
-const env={DB:{...db,prepare(sql){if(sql==="SELECT data FROM phong_tt WHERE khoa = 'ph'")reads++;return db.prepare(sql);}}};
+const env={REALM_COMPAT:'1',DB:{...db,prepare(sql){if(sql==="SELECT data FROM phong_tt WHERE khoa = 'ph'")reads++;return db.prepare(sql);}}};
 const room=()=>new Phong({},env);
 const call=(p,path,body)=>p.fetch(new Request('https://room.test'+path,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{body:JSON.stringify(body)})}));
 try{

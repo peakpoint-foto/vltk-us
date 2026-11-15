@@ -53,6 +53,6 @@ await test('missing DB binding or empty legacy snapshot cannot install an empty 
  DB.raw.exec("INSERT INTO mcv(zone,data) VALUES(53,'')");const other=room(store);await assert.rejects(()=>migrateMcv(other),/mcv-legacy-shape/);assert.equal(store.rows.size,0);
 });
 await test('an unrelated room never reads or imports a corrupt global scenic snapshot',async()=>{
- DB.raw.prepare('INSERT INTO mcv(zone,data) VALUES(53,?)').run('corrupt-other-zone');const store=storage(),ph=new Phong({storage:store},{DB});const r=await ph.fetch(new Request('https://room/nhip',{method:'POST',body:JSON.stringify({ten:'durablemcv',uid:1,characterId:1,o:0,zone:319})}));assert.equal(r.status,200);assert.ok(!ph.mcvImported);assert.ok(![...store.rows.keys()].some(k=>k.startsWith('qc:mc')));
+ DB.raw.prepare('INSERT INTO mcv(zone,data) VALUES(53,?)').run('corrupt-other-zone');const store=storage(),ph=new Phong({storage:store},{DB,REALM_COMPAT:'1'});const r=await ph.fetch(new Request('https://room/nhip',{method:'POST',body:JSON.stringify({ten:'durablemcv',uid:1,characterId:1,o:0,zone:319})}));assert.equal(r.status,200);assert.ok(!ph.mcvImported);assert.ok(![...store.rows.keys()].some(k=>k.startsWith('qc:mc')));
 });
 DB.raw.close();if(failed)process.exitCode=1;

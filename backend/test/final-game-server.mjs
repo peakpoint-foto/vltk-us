@@ -17,7 +17,7 @@ const reviveFixture=process.env.AUDIT_REVIVE_FIXTURE,ph=JSON.parse(readFileSync(
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wasm':'application/wasm','.woff2':'font/woff2'};
 let mf,db,ready;const seeded=new Promise(done=>{ready=done;});
 const stop=async()=>{await mf.dispose();process.exit(0);};
-mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
+mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
   await seeded;const path=decodeURIComponent(new URL(request.url).pathname);
   if(path==='/src/audit-travel-state.js'){
     const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();

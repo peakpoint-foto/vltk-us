@@ -24,7 +24,7 @@ const bundle=await build({entryPoints:[join(root,'backend/test/actor-queue-entry
 let entered,validated,release;
 const holdEntered=new Promise(resolve=>entered=resolve),oldValidated=new Promise(resolve=>validated=resolve),holdReleased=new Promise(resolve=>release=resolve);
 const options={cf:false,port:0,resourcePersistencePath:mkdtempSync(join(tmpdir(),'actor-queue-')),workers:[{name:'actor-queue',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',
-  d1Databases:{DB:'actor-queue-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'local-actor-queue-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404}),GATE:async request=>{
+  d1Databases:{DB:'actor-queue-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-actor-queue-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404}),GATE:async request=>{
     if(new URL(request.url).pathname==='/hold'){entered();await holdReleased;}else validated();return new Response('released');
   }}}]};
 const create=()=>new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);

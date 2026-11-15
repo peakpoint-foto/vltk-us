@@ -16,7 +16,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const reportFile=requestedDuration===330000?'lease-soak.json':`lease-soak-${requestedDuration}.json`;
 const output=join(root,'docs/AUDIT-ONLINE-20261113-2237',reportFile);
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const options={cf:false,workers:[{name:'lease-soak',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'lease-soak-local-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'lease-soak-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+const options={cf:false,workers:[{name:'lease-soak',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'lease-soak-local-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'lease-soak-local-only'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options),sockets=[],closed=new Map();
 const report={scope:'one account, three rooms, one active and two idle sockets; local workerd/D1/DO only',requestedDuration,status:'running',bundleSha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'),samples:[],pulseMs:[],wsMs:[]};
 const save=()=>writeFileSync(output,JSON.stringify(report,null,2)+'\n');

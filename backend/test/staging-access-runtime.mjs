@@ -15,7 +15,7 @@ assert.equal(stagingAccess({STAGING_SAFE_MODE:'1'}, {ten:'qa'}).status,503);
 assert.equal(stagingAccess({STAGING_SAFE_MODE:'1',STAGING_COMBAT_QA_ACCOUNT:'qa'}, {ten:'qa-other',admin:true}).status,403);
 assert.equal(stagingAccess({STAGING_SAFE_MODE:'1',STAGING_COMBAT_QA_ACCOUNT:' oldqa,stage_owner '}, {ten:'stage_owner'}),null);
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'stage-guard-local',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'stage-guard-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'local-stage-guard-fixture',STAGING_SAFE_MODE:'1',STAGING_COMBAT_QA_ACCOUNT:'original_qa',STAGING_ALLOWED_ACCOUNTS:'stage_owner'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'stage-guard-local',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'stage-guard-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-stage-guard-fixture',STAGING_SAFE_MODE:'1',STAGING_COMBAT_QA_ACCOUNT:'original_qa',STAGING_ALLOWED_ACCOUNTS:'stage_owner'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
 let socket;
 try{
  const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');

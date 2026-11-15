@@ -10,7 +10,7 @@ const require=createRequire(join(resolve(modules),'_inventory_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'inventory-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-inventory-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'isolated-inventory-secret'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'inventory-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'isolated-inventory-only'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'isolated-inventory-secret'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]}));
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
   try{

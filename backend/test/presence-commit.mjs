@@ -8,7 +8,7 @@ import {damBaoBang} from '../src/schema.js';
 import {tradeSnapshot} from '../src/trade-contract.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),calls=[];
 let failProjection=false;
-const env={DB:db,PHONG:{idFromName:n=>n,get:id=>({fetch:async(url,init)=>{
+const env={REALM_COMPAT:'1',DB:db,PHONG:{idFromName:n=>n,get:id=>({fetch:async(url,init)=>{
   const body=JSON.parse(init.body);calls.push({path:new URL(url).pathname,body});
   if(failProjection&&new URL(url).pathname==='/hien-dien')return new Response('',{status:503});
   if(!rooms.has(id))rooms.set(id,new Phong({},env));

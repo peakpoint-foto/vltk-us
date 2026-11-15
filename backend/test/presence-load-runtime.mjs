@@ -25,7 +25,7 @@ const bundle=await build({entryPoints:[join(root,entry)],bundle:true,write:false
 const secret='local-presence-load-only';
 const options={cf:false,...(cpuMode?{inspectorPort:0}:{}),workers:[{name:'presence-load',modules:true,script:bundle.outputFiles[0].text,
   compatibilityDate:'2026-01-01',d1Databases:{DB:'local-presence-load'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},
-  bindings:{SESSION_KEY:secret},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+  bindings:{REALM_COMPAT:'1',SESSION_KEY:secret},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);
 const origin='https://local-presence-load.test';
 const players=[];

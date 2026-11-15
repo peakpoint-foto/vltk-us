@@ -133,7 +133,7 @@ for(const acrossAccounts of [false,true])await check('whole flush snapshot seals
 for(const mapName of ['mcvCho','qcCho'])await check(mapName+' display consumption preserves rewards queued behind the room storage commit',async()=>{
   let rows=new Map(),armed=false,release,entered;const held=new Promise(r=>release=r),seen=new Promise(r=>entered=r);
   const storage={list:async()=>structuredClone(rows),transaction:async fn=>{const next=structuredClone(rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});if(armed){armed=false;entered();await held;}rows=next;}};
-  const ph=new Phong({storage},{DB}),kind=mapName==='mcvCho'?'mcvKq':'qcKq';await migrateMcv(ph);
+  const ph=new Phong({storage},{DB,REALM_COMPAT:'1'}),kind=mapName==='mcvCho'?'mcvKq':'qcKq';await migrateMcv(ph);
   await qcEvent(ph,()=>queueRoomReward(ph,mapName,'budget',owner,kind,53,10,['earned']),{publish:true});armed=true;
   const task=qcEvent(ph,()=>mapName==='mcvCho'?QUAI_CANH.tick(ph,'budget',53):takeRoomRewardNotice(ph,mapName,'budget'));await seen;
   const later=qcEvent(ph,()=>queueRoomReward(ph,mapName,'budget',owner,kind,53,30,['earned']));

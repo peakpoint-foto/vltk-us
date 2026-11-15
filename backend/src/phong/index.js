@@ -1,5 +1,7 @@
 ﻿// Durable Object "Phong": hiện diện + chat + WebSocket. Phòng Viêm Đế / Tống Kim nằm ở viemde.js / tongkim.js.
 import { json } from "../util.js";
+import {realmPolicy,RealmPolicyError} from '../realm-policy.js';
+import {roomActivityAllowed,roomMessageAllowed} from '../room-policy.js';
 import { tinhChiso } from "../chiso.js";
 import {dropLuck} from '../npc-luck.js';
 import { VIEMDE } from "./viemde.js";
@@ -32,7 +34,13 @@ import {privateBudgetRoom} from './private-budget.js';
 import {privateFarmRoom,privateFarmAlarm} from './private-farm.js';
 
 export class Phong {
-  async alarm(){if(!await privateFarmAlarm(this))await qcAlarm(this);}
+  async alarm(){
+    if(!this.env.REALM_ID){if(this.env.REALM_COMPAT!=='1')throw new RealmPolicyError('realm-config');}
+    else realmPolicy(this.env);
+    if(!await privateFarmAlarm(this))await qcAlarm(this);
+  }
+  // Realm deployments only open the activities the policy lists; legacy rooms keep everything.
+  roomOpen(name){return !this.env.REALM_ID||roomActivityAllowed(this.env,name);}
   vdEvent(action,room){return vdEvent(this,action,room);}
   constructor(state, env) {
     this.state = state;
@@ -47,7 +55,13 @@ export class Phong {
   }
 
   async fetch(request) {
+    let realm=false;
+    if(this.env.REALM_ID){
+      try{realmPolicy(this.env);realm=true;}
+      catch(error){if(!(error instanceof RealmPolicyError))throw error;return json({ma:error.code,loi:"Phiên bản game chưa được cấu hình."},503);}
+    }else if(this.env.REALM_COMPAT!=='1')return json({ma:'realm-config',loi:'Phiên bản game chưa được cấu hình.'},503);
     const url = new URL(request.url);
+    if(realm&&url.pathname.endsWith('/vd-ket')&&!roomActivityAllowed(this.env,'viem-de'))return json({ma:'activity-disabled',loi:'Hoạt động chưa mở trong bản thử nghiệm.'},503);
     if(url.pathname==='/hien-dien'){
       const result=applyCommittedPresence(this,await request.json().catch(()=>null));
       return result?json(result):json({loi:'Snapshot hiện diện không hợp lệ'},400);
@@ -165,6 +179,7 @@ export class Phong {
         if (typeof e.data !== "string" || e.data.length > 8192) return;
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (!m || typeof m.t !== "string") return;
+        if(realm&&!roomMessageAllowed(this.env,m.t)){try{server.send(JSON.stringify({t:'loi',ma:'activity-disabled',loi:'Hoạt động chưa mở trong bản thử nghiệm.'}));}catch{}return;}
         const queued=QC_MESSAGES.has(m.t)||m.t==='nst'||m.t==='mcv';
         if(queued){
           const onDenied=reason=>close(reason==='session'?4001:1008,reason==='session'?'het-phien':'da roi bai');
@@ -265,7 +280,8 @@ export class Phong {
       sock.lootVersion=Number(row2.ver)||0;
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
-      if(zone===380&&!projectTkActor(sock,row2,h,chiso))return false;
+      // A closed TK activity must not project actors or deny the join itself.
+      if(zone===380&&this.roomOpen('tong-kim')&&!projectTkActor(sock,row2,h,chiso))return false;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
     } catch { return false; }
     if (sock.closed) return false;
@@ -275,7 +291,7 @@ export class Phong {
     this.nguoi.set(sock.ten,same?{...previous,luc:Date.now()}:
       {uid:sock.uid,o:sock.o,characterId:sock.characterId,ver:-1,zone:sock.zone,s:null,luc:Date.now()});
     // vào bãi Tống Kim: chủ động gửi "tkMo" (client chỉ gửi tkVao sau khi biết có trận)
-    if (sock.zone === 380) await this.vaoPhongTK(sock);
+    if (sock.zone === 380 && this.roomOpen('tong-kim')) await this.vaoPhongTK(sock);
     return !sock.closed;
   }
   async dungBaiWS(sock, refreshCombat = true) {

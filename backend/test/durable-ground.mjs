@@ -8,7 +8,7 @@ import { chayCoThu } from '../src/nguyentu.js';
 import { Phong } from '../src/phong/index.js';
 import { maQua } from '../src/api/maqua.js';
 const DB=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:(url,init)=>room.fetch(new Request(url,init))})}};
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:(url,init)=>room.fetch(new Request(url,init))})}};
 let room=new Phong({},env);
 for(const id of [1,2,3]) {
   await DB.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(?,?,?,?)').bind(id,'ground'+id,'fixture','fixture').run();

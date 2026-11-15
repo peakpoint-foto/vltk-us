@@ -9,7 +9,7 @@ if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_ph.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/test/phonghoa-load-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ph-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'ph-native-local'},durableObjects:{PHONG:{className:'TestPhong',useSQLite:true}},bindings:{SESSION_KEY:'local-only-ph-load-test'}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ph-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'ph-native-local'},durableObjects:{PHONG:{className:'TestPhong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-only-ph-load-test'}}]}));
 const sockets=[];
 const call=(room,path,body,headers={})=>mf.dispatchFetch('https://ph.test'+path+(path.includes('?')?'&':'?')+'room='+room,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});
 const state=async room=>(await call(room,'/__state')).json();

@@ -12,7 +12,7 @@ const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require
 const root=fileURLToPath(new URL('../../',import.meta.url)),origin='https://qc-enabled.test';
 const bundle=await build({entryPoints:[join(root,'backend/test/qc-enabled-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser'});
 const options={cf:false,port:0,workers:[{name:'qc-enabled',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',
-  d1Databases:{DB:'qc-enabled-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{SESSION_KEY:'local-qc-enabled-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
+  d1Databases:{DB:'qc-enabled-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'local-qc-enabled-fixture'},serviceBindings:{ASSETS:()=>new Response('',{status:404})}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options),sockets=[];
 let cookie='';
 const call=(path,body)=>mf.dispatchFetch(origin+path,{method:body===undefined?'GET':'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});

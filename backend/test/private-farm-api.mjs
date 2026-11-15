@@ -5,7 +5,7 @@ import worker from '../src/index.js';
 import {Phong} from '../src/phong/index.js';
 import {privateFarmRoomName,readPrivateCharacter,readPrivateBody} from '../src/private-farm-access.js';
 import SOURCE from '../src/private-farm-source.json';
-const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 const store=()=>({rows:new Map(),async list({prefix}={}){return structuredClone(new Map([...this.rows].filter(([k])=>!prefix||k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k)});this.rows=next;}});
 let beforeRoom=null,afterRoom=null;
 env.PHONG={idFromName:n=>n,get:id=>({fetch:async request=>{

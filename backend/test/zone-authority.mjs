@@ -9,7 +9,7 @@ import { damBaoBang } from '../src/schema.js';
 import { chayCoThu } from '../src/nguyentu.js';
 const DB = makeStrictDB(fileURLToPath(new URL('../schema.sql', import.meta.url)));
 let forwarded = [];
-const env = { DB, PHONG: { idFromName: n => n, get: id => ({ fetch: async (url, init) => {
+const env = {REALM_COMPAT:'1', DB, PHONG: { idFromName: n => n, get: id => ({ fetch: async (url, init) => {
   forwarded.push({ id, body: JSON.parse(init.body) });
   return Response.json({ online: 1 });
 } }) } };

@@ -5,7 +5,7 @@ import {Phong} from '../src/phong/index.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 let reads=0,release,entered,delay=false;
 const tasks=[];
-const env={DB:{...db,prepare(sql){const st=db.prepare(sql);if(!sql.startsWith('SELECT item'))return st;
+const env={REALM_COMPAT:'1',DB:{...db,prepare(sql){const st=db.prepare(sql);if(!sql.startsWith('SELECT item'))return st;
   return {...st,bind(...args){const bound=st.bind(...args);return {...bound,async all(){reads++;const result=await bound.all();if(delay){delay=false;entered();await new Promise(r=>release=r);}return result;}};}};}}};
 const ph=new Phong({waitUntil:p=>tasks.push(p)},env);
 const pulse=async(zone=319)=>{const response=await ph.fetch(new Request('https://room.test/nhip',{method:'POST',body:JSON.stringify({zone})}));assert.equal(response.status,200);return (await response.json()).dc.ds;};

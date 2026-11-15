@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const bundle = await build({ entryPoints: [join(root, 'backend/src/index.js')], bundle: true, write: false, format: 'esm', platform: 'browser', target: 'es2022' });
 const options = { cf: false, workers: [{ name: 'audit', modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-01-01',
   d1Databases: { DB: 'audit-only' }, durableObjects: { PHONG: { className: 'Phong', useSQLite: true } },
-  bindings: { SESSION_KEY: 'local-runtime-secret' }, serviceBindings: { ASSETS: () => new Response('', { status: 404 }) },
+  bindings: { SESSION_KEY: 'local-runtime-secret', REALM_COMPAT: '1' }, serviceBindings: { ASSETS: () => new Response('', { status: 404 }) },
 }] };
 const mf = new Miniflare(convertV4MiniflareOptions ? convertV4MiniflareOptions(options) : options);
 const sockets = [];
