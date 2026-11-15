@@ -21,6 +21,10 @@ import {stagingAccess} from './staging-access.js';
 import { chayCoThu, XungDot } from "./nguyentu.js";
 import {runRoomRewardRetention,ROOM_REWARD_RETENTION_JOB} from './room-reward-retention-job.js';
 import { json, loi, nguoiDung } from "./util.js";
+import {requestRealmPolicy, RealmPolicyError} from './realm-policy.js';
+import {supporter} from './api/supporter.js';
+import {weekly} from './api/weekly.js';
+import {power} from './api/power.js';
 import { dangNhap, dangKy, taiNguyen, trangThai, anhCho, dangXuat, toi } from "./api/taikhoan.js";
 import { nhanVat } from "./api/nv.js";
 import { nhip, chat } from "./api/nhip.js";
@@ -161,6 +165,11 @@ const RIENG = {
   "pve-stream:POST": openPveStream,
   "pve-action:POST": openPveAction,
   "pve-claim:POST": openPveClaim,
+  'weekly:GET': weekly,
+  'weekly:POST': weekly,
+  'luc-chien:GET': power,
+  'supporter:GET': supporter,
+  'supporter:POST': supporter,
   "travel:POST": travel,
   "private-position:POST": openPrivatePosition,
   "tu-lam:POST": tuLam,
@@ -341,6 +350,18 @@ export default {
     catch(error){console.error('room-reward-retention-failed');throw error;}
   },
   async fetch(request, env, ctx) {
+    // Two-realm deployments gate every API activity before the handler runs.
+    // A single-realm worker has no REALM_ID and keeps its current behaviour.
+    if (env.REALM_ID) {
+      try { requestRealmPolicy(request, env); }
+      catch (error) {
+        if (!(error instanceof RealmPolicyError)) throw error;
+        const message = error.code === 'realm-config'
+          ? 'Phiên bản game chưa được cấu hình. Vui lòng thử lại sau.'
+          : 'Hoạt động này chưa mở trong phiên bản thử nghiệm.';
+        return baoMat(json({ok:false,loi:message,ma:error.code,code:error.code},503));
+      }
+    }
     const response = await worker.fetch(request, env, ctx);
     return response.status === 101 ? response : baoMat(response);
   },

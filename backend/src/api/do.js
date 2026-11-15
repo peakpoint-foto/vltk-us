@@ -21,6 +21,7 @@ import { groundDB } from "../dat-ben.js";
 import { chayNT } from "../nguyentu.js";
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {consumeDrinks} from '../drink.js';
+import {exchangeFromInventory} from './exchange.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 
@@ -69,6 +70,7 @@ export async function doVat(c) {
     // Mặc / tháo / bán / vứt / dùng vật phẩm (client: net.js doItem -> POST /api/do {o, act, …}).
     // Trả {nv: hero} để client áp bằng applyServer (Object.assign(hero, j.nv)).
     const body = await request.json().catch(() => ({}));
+    if(typeof body?.act!=='string')return loi(400,'Thao tác hành trang không hợp lệ.','inventory-action');
     const slot = Number(body.o) | 0;
     if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
     const raw=env.DB.raw;
@@ -76,6 +78,12 @@ export async function doVat(c) {
       .bind(nd.id, slot).first();
     if (!row) return loi(409, "Chưa có nhân vật ở ô này");
     if(!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy mở lại hành trang');
+    if(body.act==='doiXu'){
+      if(!c.env.REALM_ID)return loi(409,'Phiên bản này không đổi ngân lượng sang Xu.','mint-forbidden');
+      return exchangeFromInventory(c,body,row);
+    }
+    // Paid Xu shops stay closed in realm deployments; single-realm keeps its current flow.
+    if(c.env.REALM_ID&&(body.act==='muaKtc'||body.act==='moRuong'))return loi(409,'Dịch vụ trả Xu này chưa mở trong phiên bản thử nghiệm.','legacy-xu-shop-disabled');
     const hero = JSON.parse(row.data);
     const before=structuredClone(hero);
     const consumed=consumeDrinks(hero,body.uong,undefined,row.id);
