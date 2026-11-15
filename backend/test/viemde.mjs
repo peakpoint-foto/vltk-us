@@ -10,7 +10,7 @@ const timers = []; const realSet = globalThis.setInterval; globalThis.setInterva
 const mod = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const phongs = new Map();
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
   PHONG: { idFromName: (n) => n, get: (id) => { if (!phongs.has(id)) phongs.set(id, new mod.Phong({}, env)); const i = phongs.get(id); return { fetch: (a, b) => i.fetch(a instanceof Request ? a : new Request(a, b)) }; } },
   ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const DO = () => env.PHONG.get("zone-853") && phongs.get("zone-853");

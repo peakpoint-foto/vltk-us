@@ -10,7 +10,7 @@ const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').bind('ChuBai','fixture','fixture').run();
 await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(2,?,?,?)').bind('Nguoi2','fixture','fixture').run();
 for(const id of [1,2]) await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').bind(id,JSON.stringify({name:id===1?'ChuBai':'Nguoi2',lvl:60,exp:0,bag:[],equip:{}})).run();
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const p = new mod.Phong({}, env);
 let ok = 0; const kiem = (ten, f) => Promise.resolve().then(f).then(() => { ok++; console.log("  ok  " + ten); }, (e) => { console.log("  LOI " + ten + ": " + e.message); process.exitCode = 1; });
 const log = [];

@@ -11,7 +11,7 @@ function deferred(db){
 export class TestPhong extends Phong{
   constructor(state,env){
     const metrics={reads:0,failedReads:0,fail:false},db=env.DB;
-    super(state,{...env,DB:{prepare(sql){if(sql.startsWith('SELECT item')){metrics.reads++;if(metrics.fail){metrics.failedReads++;sql+=' AND fixture_missing_column = 1';}}return db.prepare(sql);},batch:c=>db.batch(c)}});
+    super(state,{...env,REALM_COMPAT:'1',DB:{prepare(sql){if(sql.startsWith('SELECT item')){metrics.reads++;if(metrics.fail){metrics.failedReads++;sql+=' AND fixture_missing_column = 1';}}return db.prepare(sql);},batch:c=>db.batch(c)}});
     this.metrics=metrics;
   }
   async fetch(request){
