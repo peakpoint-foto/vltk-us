@@ -174,7 +174,9 @@ export async function nhanVat(c) {
       // retain server-owned private ledgers even for an administrator account.
       // Admin tools write directly; ordinary autosaves must still merge server-owned
       // fields and the live PvE run. Only the test fixture may replace a character.
-      const cu = nd.admin && env.TEST_MODE==='1' ? null : saved;
+      const cu = !nd.admin ? saved : env.REALM_ID
+        ? (env.TEST_MODE==='1' ? null : saved)
+        : ((!savedHero||!serverPositionOwned(savedHero)) ? null : saved);
       let ghi = hero;
       if (cu) {
         const truoc=savedHero;

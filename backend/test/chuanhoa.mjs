@@ -458,7 +458,7 @@ await kiem("uống thuốc hồi máu: máy chủ cộng theo bảng thuốc (po
   assert.equal(b2.j.tui.bag.find((b) => b.u === 4321), undefined, "hết chai phải rời túi");
 });
 
-await kiem("chết/hồi sinh: máu 0 -> phạt EXP một lần; nhịp ở thành nhận hồi sinh, trong ải thì không", async () => {
+await kiem("chết/hồi sinh: máu 0 -> phạt EXP một lần; hồi sinh phải qua API có receipt, không theo HP client", async () => {
   await datLai({ lvl: 40, exp: 100000, npcStates: { 441: { level: 1, value: 10, untilOnline: 3600 } } });
   const S = { z: 2, x: 2050, y: 750 };
   await goi("a", "POST", "/api/nhip", { o: 0, s: S, hp: 20, mp: 20 });
@@ -473,15 +473,27 @@ await kiem("chết/hồi sinh: máu 0 -> phạt EXP một lần; nhịp ở thà
   const sauChet = await lay();
   assert.ok(Number(sauChet.exp) < 100000, "EXP phải giảm");
   assert.ok(sauChet.srv.chet, "phải ghi trạng thái chết");
-  assert.equal(sauChet.npcStates && sauChet.npcStates[441] != null, true, "trạng thái 441 còn trước khi hồi sinh");
-  // Town pulse is the revive signal (realms checkpoint): death clears once, luck states go with it.
+  // HP client > 0 KHÔNG được làm sống lại.
   const thu = await goi("a", "POST", "/api/nhip", { o: 0, s: S, hp: 100, mp: 100 });
-  assert.equal(thu.status, 200, JSON.stringify(thu.j && thu.j.loi));
-  const hoi = await lay();
-  assert.ok(!hoi.srv.chet, "nhịp ở thành phải xoá trạng thái chết");
-  assert.ok(hoi.srv.mau.hp > 0, "máu phải > 0 sau hồi sinh");
-  assert.equal(hoi.npcStates && hoi.npcStates[441], undefined, "441 bị xóa khi hồi sinh");
-  assert.ok(thu.j.nhipBo.hp && thu.j.nhipBo.hp.hp > 0, "phải trả máu cho client: " + JSON.stringify(thu.j.nhipBo.hp));
+  assert.ok((await lay()).srv.chet, "HP client không được xoá trạng thái chết");
+  // Hồi sinh qua API: info -> death token -> intent -> revive.
+  const info = await goi("a", "POST", "/api/travel", { o: 0, kind: "revive-info" });
+  assert.equal(info.status, 200, JSON.stringify(info.j && info.j.loi));
+  assert.ok(info.j.death && info.j.death.id, "phải trả token trọng thương");
+  const heroNow = await lay();
+  const row = await db.prepare("SELECT id FROM characters WHERE user_id = ? AND slot = 0").bind(u.id).first();
+  const { issueDrinkStream } = await import("../src/drink-stream.js");
+  const stream = issueDrinkStream(heroNow, row.id).stream;
+  await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(heroNow), u.id).run();
+  const seq = (heroNow.srv.travel && heroNow.srv.travel.streams && heroNow.srv.travel.streams[stream] && heroNow.srv.travel.streams[stream].seq || 0) + 1;
+  const intent = { cid: row.id, stream, seq, from: heroNow.viTri.z, epoch: heroNow.srv.travelEpoch ?? 0 };
+  const rv = await goi("a", "POST", "/api/travel", { o: 0, kind: "revive", death: info.j.death.id, z: 53, intent, hp: 100, mp: 100 });
+  assert.equal(rv.status, 200, JSON.stringify(rv.j && (rv.j.loi || rv.j.ma) || rv.j));
+  const h3 = await lay();
+  assert.ok(!h3.srv.chet, "hồi sinh phải xoá trạng thái chết");
+  assert.equal(h3.npcStates && h3.npcStates[441], undefined, "441 bị xóa khi hồi sinh");
+  assert.ok(h3.srv.mau.hp > 0, "máu phải > 0 sau hồi sinh");
+  assert.ok(rv.j.health && rv.j.health.hp > 0, "phải trả máu cho client: " + JSON.stringify(rv.j.health));
 });
 
 await kiem("client nâng chiêu qua máy chủ: windows.js gọi act:\"nang\", không tự tăng cấp chiêu; bùa `bl` kiểm chiêu đã học", async () => {
