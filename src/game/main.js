@@ -1,4 +1,5 @@
 // Kh��i ����ng game: tải kho web -> ����ng nhập m�y chủ chung -> m�n chọn nh�n vật (3 �, như bản 2) -> [� tr��ng: chọn server -> tạo
+import {nextTkAttack} from './tk-attack.js';
 // nh�n vật] -> v�o b�i train; v�ng lặp vẽ / cập nhật; HUD. Nhân vật lưu tr�n m�y chủ (src/game/net.js ��� anh ch��t 24/10: 10 người
 // chơi chung 1 m�y chủ; M5 l�m c�y khi tắt m�y).
 
@@ -216,6 +217,10 @@ async function boot() {
     // ���y kh��i bản ���� nhỏ (bản ����, tọa ����, n�t Tự ���nh��� ��� ph�ng to th� d�i ra): khung trạng th�i m�y t�nh ��ặt ngay dư��i
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
+    attackTicket: frame => {
+      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
+      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+    },
     qt: () => !!(Net.me && Net.me.admin), // b�i thử: ch�� quản tr�� v�o, trừ khi quản tr�� m�� cho mọi người
     taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, // ph�ng thử ���ng: tải lại b�i cho qu�i thường về
     veBienKinh: (cau) => tkVeBienKinh(cau) }; // trận thật: hết trận / kh�ng c� t�n trong trận / rời chiến trường -> Bi��n Kinh
