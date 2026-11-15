@@ -388,13 +388,21 @@ await kiem("chiêu chưa học: nhịp báo luyen của chiêu lạ -> nhipBo.ch
   assert.equal(r2.j.nhipBo.chieuLa, 0);
 });
 
-await kiem("di chuyển: nhảy 5.000 px trong 1 nhịp bị kéo về (~700 px), đi 50 px bình thường không sao", async () => {
-  const b1 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 100, y: 100 }, luyen: [[1055, 1]] });
-  assert.equal(b1.j.nhipBo.vt, null, "nhịp đầu chưa có mốc -> không kéo");
-  const b2 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 5100, y: 100 }, luyen: [[1055, 1]] });
-  assert.ok(b2.j.nhipBo.vt, "nhảy 5.000 px phải bị kéo về");
-  assert.ok(b2.j.nhipBo.vt.x < 1000, "vị trí kéo về: " + JSON.stringify(b2.j.nhipBo.vt));
-  const b3 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: b2.j.nhipBo.vt.x + 50, y: 100 }, luyen: [[1055, 1]] });
+await kiem("di chuyển: nhảy quá ngân sách bị kéo về mốc cũ, đi 50 px hợp lệ", async () => {
+  { // Mốc hợp lệ của zone 2 là (2050,750); đặt sẵn cách đây 300 ms => ngân sách ~760 px.
+    const u0 = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
+    const h0 = JSON.parse((await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(u0.id).first()).data);
+    h0.viTri = { z: 2, x: 2050, y: 750 };
+    h0.srv = { ...(h0.srv || {}), vt: { z: 2, x: 2050, y: 750, c: 0, t: Date.now() - 300, credit: 0 } };
+    await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h0), u0.id).run();
+  }
+  const b1 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 2050, y: 750 }, luyen: [[1055, 1]] });
+  assert.equal(b1.j.nhipBo.vt, null, "đứng yên tại mốc hợp lệ -> không kéo");
+  const b2 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 2680, y: 2680 }, luyen: [[1055, 1]] });
+  assert.ok(b2.j.nhipBo.vt, "nhảy quá ngân sách phải bị kéo về");
+  assert.equal(b2.j.nhipBo.vt.x, 2050, "kéo về đúng mốc cũ: " + JSON.stringify(b2.j.nhipBo.vt));
+  assert.equal(b2.j.nhipBo.vt.y, 750);
+  const b3 = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 2050, y: 800 }, luyen: [[1055, 1]] });
   assert.equal(b3.j.nhipBo.vt, null, "đi 50 px phải hợp lệ");
 });
 
