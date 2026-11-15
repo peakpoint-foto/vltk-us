@@ -48,7 +48,7 @@ await kiem("tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộn
     h.viTri = { z: 19, x: 100, y: 100 };
     await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), u.id).run();
     Math.random = () => 0.99;
-    const r = await goi("a", "POST", "/api/nhip", { o: 0, s: h.viTri, k: [[19, 11, 25, 2, 0, 100, 100]] });
+    const r = await goi("a", "POST", "/api/nhip", { o: 0, s: h.viTri, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[19, 11, 25, 2, 0, 100, 100]] });
     assert.equal(r.status, 200);
     assert.equal(r.j.nhipBo.mau, 0);
     assert.equal(r.j.dat.length, 9);
@@ -71,7 +71,7 @@ await kiem("nhịp giết quái: món rơi nằm TRÊN ĐẤT (j.dat kèm mã g)
   const r0 = Math.random; Math.random = () => ++roll === 1 ? 0.99 : (offset + 0.5) / Number(table.main.RandRange);
   const msqk = (b) => b.filter((x) => /^(ms|qk):/.test(x.k));
   try {
-    const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: [[2, 11, 15, 0, 0, 1, 1]] });
+    const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[2, 11, 15, 0, 0, 1, 1]] });
     assert.equal(r.status, 200);
     const dat = r.j.dat || [];
     const roi = dat.filter((d) => /^(ms|qk):/.test(d.k));
@@ -109,8 +109,8 @@ await kiem("mobstats.json: quái bãi luyện theo npcs.txt máy chủ (588 Lâm
 await kiem("tiền quái thường theo EXP gốc × MoneyScale và hệ số server1", async () => {
   const r0 = Math.random; Math.random = () => 0;   // mọi lượt đều rơi, biên dưới
   try {
-    const a = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: [[2, 11, 15, 0, 0, 1, 1]] });
-    const b = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: [[2, 11, 15, 0, 0, 1, 1]] });
+    const a = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[2, 11, 15, 0, 0, 1, 1]] });
+    const b = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[2, 11, 15, 0, 0, 1, 1]] });
     assert.equal(b.j.tui.gold - a.j.tui.gold, 62, "Heo rừng khai15 chuẩn hóa14 theo region: EXP140 ×95% lấy133, ×50% lấy66, ×95% lấy62");
   } finally { Math.random = r0; }
 });
