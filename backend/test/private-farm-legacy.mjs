@@ -10,6 +10,7 @@ import SAT from '../src/sat-thu.json';
 import PROFILES from '../src/quai-chung-config.json';
 import BAI from '../src/bai-cap.json';
 import {capQuaiNguon} from '../src/map-native-levels.js';
+import {mauQuai} from '../src/mobhp.js';
 async function harness(){
  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),rooms=new Map(),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='',privateCalls=0;
  env.PHONG={idFromName:n=>n,get:id=>({fetch:async request=>{if(!id.startsWith('private-farm-v2:'))return new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}));privateCalls++;if(!rooms.has(id)){const storage={rows:new Map(),async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});this.rows=next;}};rooms.set(id,new Phong({id,storage},env));}return rooms.get(id).fetch(request);}})};
@@ -18,7 +19,7 @@ async function harness(){
  const uid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('legacy_fixture').first()).id,row=await db.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=0').bind(uid).first(),owner={uid,slot:0,characterId:row.id};
  const base={...JSON.parse(row.data),lvl:200,exp:0,gold:0,bag:[],equip:{},skills:{},start:{str:1000000,dex:20,vit:20,eng:20},srv:{vt:{z:145,x:100,y:100,c:0,t:Date.now()},mau:{hp:100},dmg:{3:5000000,9:12345}},viTri:{z:145,x:100,y:100}};
  const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(uid).first()).data),save=h=>db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=0').bind(JSON.stringify(h),uid).run();await save(base);
- const pulse=(zone,tpl,lv,se,kind=0,hit=true)=>({o:0,s:{z:zone,x:100,y:100,c:0},hp:100,mp:100,k:[[zone,tpl,lv,kind,se,100,100]],...(hit?{hit:[[tpl,0,0]]}:{})});
+ const pulse=(zone,tpl,lv,se,kind=0,hit=true)=>{const cap=BAI.bai[String(zone)],cl=cap?Math.min(Math.max(lv,cap[0]),cap[1]):lv,hp=mauQuai(tpl,se,cl);return {o:0,s:{z:zone,x:100,y:100,c:0},hp:100,mp:100,k:[[zone,tpl,lv,kind,se,100,100,0,0,Math.round(hp*0.8),0,0]],...(hit?{hit:[[tpl,0,0]]}:{})};};
  return{db,env,uid,owner,base,call,read,save,pulse,rooms,privateCalls:()=>privateCalls};
 }
 const h=await harness(),normal=createPrivateSpawn(h.owner,145,0,1,()=>.5);await h.call('nhip',h.pulse(145,normal.tpl,normal.lvl,normal.se));assert.ok((await h.read()).exp>0,'baseline flag-off legacy kill must remain functional');
