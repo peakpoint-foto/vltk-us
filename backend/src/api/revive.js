@@ -12,6 +12,7 @@ import {drinkSnapshot} from '../drink-stream.js';
 import {knownDead,deathToken,applyReviveState} from '../revive-state.js';
 import {tinhChiso} from '../chiso.js';
 import {activityView,activityZone,settleActivity} from '../activity-exit.js';
+import {orphanRecoveryView} from '../activity-orphan.js';
 import {serverTransfer} from '../server-transfer.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
@@ -30,7 +31,7 @@ export async function revive(c,body){
   const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id = ? AND slot = ?').bind(c.nd.id,slot).first();
   if(!row||!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi — hãy vào lại nhân vật');
   const hero=JSON.parse(row.data),origin=savedMovementPosition(hero);
-  const frame=async(h,r)=>({nv:h,drinks:drinkSnapshot(h,r.id),character:{cid:r.id,ver:r.ver,epoch:h.srv?.travelEpoch??0},health:health(h),...(h.srv?.privateMana!==undefined?{nhipBo:{mana:privateManaSnapshot(h,r.id)}}:{}),death:{dead:knownDead(h),id:await deathToken(h,r.id)},activity:await activityView(h,r.id,savedMovementPosition(h))});
+  const frame=async(h,r)=>({nv:h,drinks:drinkSnapshot(h,r.id),character:{cid:r.id,ver:r.ver,epoch:h.srv?.travelEpoch??0},health:health(h),...(h.srv?.privateMana!==undefined?{nhipBo:{mana:privateManaSnapshot(h,r.id)}}:{}),death:{dead:knownDead(h),id:await deathToken(h,r.id)},activity:await activityView(h,r.id,savedMovementPosition(h)),recover:await orphanRecoveryView(h,r.id)});
   const deny=async(status,message,ma)=>json({...await frame(JSON.parse(row.data),row),loi:message,...(ma?{ma}:{})},status);
   if(!origin)return deny(409,'Hãy vào lại nhân vật để khôi phục vị trí');
   if(body.kind==='revive-info')return json(await frame(hero,row));

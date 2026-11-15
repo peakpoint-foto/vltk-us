@@ -12,6 +12,8 @@ import {qcZoneEnabled} from '../quai-chung-rules.js';
 import {pld} from './pld.js';
 import {revive} from './revive.js';
 import {recoverActivity} from './activity-recover.js';
+import {vuotAi} from './vuotai.js';
+import {viemDe} from './viemde.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const farm=entry=>entry&&['chính','phụ'].includes(entry.kind);
@@ -28,6 +30,10 @@ export async function travel(c){
   if(body.kind==='ferry')return pld(c,body);
   if(['revive','revive-info','activity-exit'].includes(body.kind))return revive(c,body);
   if(body.kind==='activity-recover')return recoverActivity(c,body);
+  if(body.kind==='activity-enter'){
+    if(!['va','vd'].includes(body.activity))return loi(400,'Hoạt động không hợp lệ');
+    return (body.activity==='va'?vuotAi:viemDe)(c,{...body,viec:'vao'});
+  }
   const slot=body.o??0,kind=body.kind;
   if(!Number.isInteger(slot)||slot<0||slot>=SO_O||!['farm','town','return','phu','signup'].includes(kind))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
   if(['farm','town','phu'].includes(kind)&&(!Number.isSafeInteger(body.z)||body.z<=0))return loi(400,'Bãi đến không hợp lệ');
