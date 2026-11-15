@@ -126,7 +126,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
       const character=await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(user.id,grant.slot).first();
       if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
       grant.characterId=character.id;
-      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,weeklyObjective:grant.objective||null})];
+      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,...(grant.objective?{weeklyObjective:grant.objective}:{})})];
       if(position){
         // Repeat retirement checks inside the same atomic batch as both writes.
         // A concurrent checkpoint/compaction cannot reopen the read/write gap.
