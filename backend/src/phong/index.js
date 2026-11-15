@@ -4,6 +4,7 @@ import { tinhChiso } from "../chiso.js";
 import {dropLuck} from '../npc-luck.js';
 import { VIEMDE } from "./viemde.js";
 import { TONGKIM } from "./tongkim.js";
+import {projectTkActor} from '../tongkim-actor.js';
 import { BOSS_TG } from "./boss.js";
 import { QUAI_CHUNG } from "./quai-chung.js";
 import { SAN_NHIM } from "./san-nhim.js";
@@ -201,7 +202,7 @@ export class Phong {
         if (m.t === "vdAn") { return; }
         // ---- phòng Tống Kim (client: tongkim.js — tkVao / tkn / tkh)
         if (m.t === "tkVao") { await this.vaoPhongTK(sock); return; }
-        if (m.t === "tkn") { this.satThuongTK(sock, m); return; }
+        if (m.t === "tkn") { await this.satThuongTK(sock, m); return; }
         if (m.t === "tkh") { this.viTriTK(sock, m); return; }
         if (m.t === "tkd") { this.satThuongBinhTK(sock, m); return; }
         // ---- phòng Phong Hỏa Liên Thành (client: phonghoa.js — phVao / phd / phn / phAn)
@@ -264,6 +265,7 @@ export class Phong {
       sock.lootVersion=Number(row2.ver)||0;
       sock.skills = (h && h.skills) || {};   // chiêu đã học (server giữ) — chặn dùng chiêu chưa học khi PvP
       sock.fac = h && h.fac != null ? Number(h.fac) : null;
+      if(zone===380&&!projectTkActor(sock,row2,h,chiso))return false;
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
     } catch { return false; }
     if (sock.closed) return false;
