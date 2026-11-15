@@ -38,6 +38,6 @@ await check('concurrent new entry wins CAS without being erased by orphan recove
   try{assert.equal((await call(body)).status,409);assert.equal(injected,true);assert.deepEqual(row(),winner);assert.ok(read().va.dang.run);}finally{DB.batch=batch;}
 });
 await check('orphan VA and VD cannot bypass recovery with a raw public-zone pulse',async()=>{
-  for(const activity of ['va','vd']){reset(activity);const before=row();assert.equal((await call({s:{z:53,x:7548,y:3966},hp:100},nhip)).status,409);assert.deepEqual(row(),before);assert.equal((await call(await prepare())).status,200);}
+  for(const activity of ['va','vd']){reset(activity);const before=row();assert.equal((await call({s:{z:53,x:7548,y:3966},hp:100},nhip)).status,403);assert.deepEqual(row(),before);assert.equal((await call(await prepare())).status,200);}
 });
 if(failures)process.exitCode=1;

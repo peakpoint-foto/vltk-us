@@ -172,7 +172,9 @@ export async function nhanVat(c) {
       let savedHero=null;try{if(saved)savedHero=JSON.parse(saved.data);}catch{ /* retain the existing malformed-row repair path */ }
       // Explicit admin tools remain separate; ordinary gameplay autosaves must
       // retain server-owned private ledgers even for an administrator account.
-      const cu = nd.admin && (!savedHero||!serverPositionOwned(savedHero)) ? null : saved;
+      // Admin tools write directly; ordinary autosaves must still merge server-owned
+      // fields and the live PvE run. Only the test fixture may replace a character.
+      const cu = nd.admin && env.TEST_MODE==='1' ? null : saved;
       let ghi = hero;
       if (cu) {
         const truoc=savedHero;

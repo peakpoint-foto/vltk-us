@@ -7,8 +7,11 @@ import {knownDead} from '../revive-state.js';
 import {activityOwner,activityWrite} from '../activity-schema.js';
 import {chayNT} from '../nguyentu.js';
 import {beginActivityEntry,commitActivityEntry,activityEntryReply,activityEntryDenial} from '../activity-entry.js';
+import {startVaRun,readVaRun,resumeVaRun,leaveVaRun} from '../pve-runs.js';
+import {PveError} from '../pve-va-state.js';
+import {RealmPolicyError,realmPolicy,periodKeyVN} from '../realm-policy.js';
 
-export async function vuotAi(c,parsedBody) {
+async function legacyVuotAi(c,parsedBody) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Vượt Ải — Thách thức thời gian (net.js vuotAi(o,b): {viec: "vao" | "ra" | "chet" | "xem"}).
     // Dữ liệu: assets/data/vuot-ai.json → backend/src/vuot-ai.json (2 bậc: 464 sơ cấp, 480 cao cấp;
@@ -109,4 +112,70 @@ export async function vuotAi(c,parsedBody) {
     }
 
     return loi(400, "viec chưa hỗ trợ: " + viec);
+}
+
+// Realm deployments use the atomic pve-runs implementation; legacy keeps the
+// activity-entry flow it has always served.
+export async function vuotAi(c,parsedBody){
+  if(c.env.REALM_ID)return realmVuotAi(c);
+  return legacyVuotAi(c,parsedBody);
+}
+
+function roomFrame(result,hero){
+  const current=hero.va?.dang?.run;
+  if(!current)return {vaPhong:null};
+  return result?.status==='active'&&result.runId===current?{vaPhong:result.p}:{};
+}
+
+async function realmVuotAi(c){
+  const {env,nd,request}=c,db=env.DB.raw??env.DB;
+  try{
+    const body=await request.json().catch(()=>null);
+    if(!body||!Number.isInteger(body.o)||body.o<0||body.o>2||
+      (body.viec!==undefined&&typeof body.viec!=='string'))return loi(400,'Thao tác hoặc ô nhân vật không hợp lệ.');
+    const action=body.viec||'xem';
+    if(!['mo','xem','xongDot','vao','tieptuc','ra','roi','chet'].includes(action))return loi(400,'Thao tác không hợp lệ.');
+    const row=await db.prepare('SELECT id,data FROM characters WHERE user_id=? AND slot=?').bind(nd.id,body.o).first();
+    if(!row||!activityOwner(c,row,body.o)||(body.characterId!==undefined&&body.characterId!==row.id))return loi(409,'Nhân vật đã thay đổi.','pve-character');
+    const hero=JSON.parse(row.data),identity={slot:body.o,characterId:row.id};
+    if(action==='vao'){
+      const result=await startVaRun(c,{...identity,cap:body.cap,requestId:body.requestId});
+      const active=result.status==='active'&&result.nv.va?.dang?.run===result.runId;
+      const position=result.nv.srv?.vt??result.nv.viTri;
+      return json({...result,requestId:body.requestId,...roomFrame(result,result.nv),
+        ...(active?{di:{z:position.z,at:[position.x,position.y]}}:{}),
+        talk:[result.replayed?'Đã đồng bộ lượt Vượt Ải.':'Đã vào Vượt Ải, phí 5.000 lượng. Hạn mức 4 lượt mỗi ngày dùng chung tài khoản.']});
+    }
+    if(['ra','roi','chet'].includes(action)){
+      if(typeof body.runId!=='string'||!body.runId)return loi(400,'Cần mã lượt đang chơi.');
+      const result=await leaveVaRun(c,{...identity,runId:body.runId});
+      return json({...result,...roomFrame(result,result.nv),msg:'Đã khép lượt Vượt Ải. EXP đã được ghi theo từng đợt hợp lệ.'});
+    }
+    const runId=body.runId??hero.va?.dang?.run;
+    if(action==='tieptuc'){
+      if(!runId)return loi(409,'Không có lượt đang chơi.','pve-run');
+      const result=await resumeVaRun(c,{...identity,runId});
+      return json({...result,...roomFrame(result,result.nv)});
+    }
+    let result;
+    if(runId)result=await readVaRun(c,{...identity,runId});
+    const current=result?.nv??hero,active=!!current.va?.dang?.run;
+    const policy=realmPolicy(env),day=periodKeyVN(Date.now()).day;
+    const quota=await db.prepare("SELECT used FROM pve_daily WHERE realm_id=? AND user_id=? AND activity='va' AND day=?").bind(policy.realmId,nd.id,day).first();
+    return json({nv:current,runId:runId||null,va:current.va||{dang:null},...roomFrame(result,current),
+      homNay:quota?.used||0,toiDa:4,phi:5000,
+      ...(action==='mo'?{say:{text:`Vượt Ải: hôm nay ${quota?.used||0}/4 lượt trên tài khoản. Phí 5.000 lượng; bản thử nghiệm thưởng EXP theo đợt và khi hoàn thành.`,
+        opts:active?[['Tiếp tục lượt đang chơi','tieptuc'],['Rời lượt đang chơi','ra']]:[['Vào ải sơ cấp (50–89)','vao',1],['Vào ải cao cấp (90–200)','vao',2],['Đóng',null]]}}:{})});
+  }catch(error){
+    if(error instanceof RealmPolicyError)return loi(503,'Phiên bản chưa được cấu hình.',error.code);
+    if(error instanceof PveError){
+      const messages={'pve-active':'Tài khoản đang có một lượt PvE. Hãy tiếp tục hoặc ra khỏi lượt đó.',
+        'pve-dead':'Nhân vật đang trọng thương. Hãy rời ải và hồi sinh tại thành trước khi báo danh.',
+        'pve-location':'Hãy về Ba Lăng Huyện để báo danh.','pve-daily-cap':'Đã dùng hết 4 lượt hôm nay trên tài khoản.',
+        'pve-gold':'Cần 5.000 ngân lượng để vào ải.','pve-actor':'Nhân vật chưa đủ điều kiện của bậc ải này.',
+        'pve-receipt-conflict':'Yêu cầu trước có thông tin khác. Hãy đồng bộ lượt đang chơi.'};
+      return loi(409,messages[error.code]||'Chưa thể thực hiện. Hãy đồng bộ lại lượt chơi.',error.code);
+    }
+    throw error;
+  }
 }
