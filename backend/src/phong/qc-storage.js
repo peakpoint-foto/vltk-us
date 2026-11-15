@@ -96,7 +96,9 @@ export async function loadQc(ph){
         retry=value;
       }
     }
-    for(const q of qc.values())initEliteSlots(q);
+    // Shared PvE worlds use native actor ids and their own slots; elite tickets
+    // are a QC-only invariant.
+    for(const q of qc.values())if(q.v!==2)initEliteSlots(q);
     if(drops.size>QC_LOOT.pending)throw Error('qc-storage-drop-capacity');
     ph.qc=qc;ph.qcDon=actors;ph.qcActorViews=actorViews;ph.qcCho=rewards;ph.qcDrops=drops;ph.snh=snh;ph.snCho=snRewards;ph.mcv=mcv;ph.mcvCho=mcRewards;ph.mcvImported=!!mcv;
     ph.qcRetry=retry;ph.qcReceiptState=receiptState;ph.qcStored=known;validateReceiptState(ph);seal(ph);

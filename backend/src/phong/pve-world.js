@@ -5,9 +5,12 @@ import {json,loi} from '../util.js';
 import {PveWorldError} from '../pve-world.js';
 import {loadNativePveSource} from '../pve-native-source.js';
 import {qcEvent,qcAlarm} from './qc-storage.js';
-import {issuePveActionStream} from './pve-action.js';
+import {issuePveActionStream,runPveAction} from './pve-action.js';
 import {readPveActionOwner,validPveOwnerRequest,samePveOwner} from '../pve-action-owner.js';
 import {validatePveDeathObservation} from './pve-death.js';
+import {tinhChiso} from '../chiso.js';
+import {publishPveReceipt} from '../pve-receipts.js';
+import {ensurePveSchema} from '../pve-schema.js';
 const hpSource=CATALOG.hpSource;
 const sourceError=()=>{throw new PveWorldError('Chỉ số hoặc chính sách NPC native chưa được hỗ trợ đầy đủ','pve-source',503);};
 const stateError=()=>{throw new PveWorldError('World native đã hỏng hoặc thay nguồn — cần đối soát dữ liệu','pve-world',503);};
@@ -66,7 +69,7 @@ export class PveWorld{
   async fetch(request){
     if(this.env.PVE_ACTOR_PREVIEW!=='1')return loi(404,'World thử chưa được mở');
     const path=new URL(request.url).pathname;
-    if(request.method!=='POST'||!['/admit','/stream'].includes(path))return loi(404,'Không có chức năng world này');
+    if(request.method!=='POST'||!['/admit','/stream','/action'].includes(path))return loi(404,'Không có chức năng world này');
     if(path==='/stream'){
       const owner=await request.json().catch(()=>null);
       if(!validPveOwnerRequest(owner))return loi(400,'Yêu cầu chủ phiên không hợp lệ');
@@ -76,6 +79,35 @@ export class PveWorld{
       try{
         const before=await readPveActionOwner(this.env.DB,owner),verify=async()=>{const current=await readPveActionOwner(this.env.DB,owner);if(!samePveOwner(before,current))throw new PveWorldError('Dữ liệu nhân vật đang thay đổi — thử lại','pve-owner-version');};
         const stream=await issuePveActionStream(this.host,before.context,verify);await verify();return json({context:before.context,stream});
+      }catch(e){if(e instanceof PveWorldError)return loi(e.status,e.message,e.code);throw e;}
+    }
+    if(path==='/action'){
+      const packetBody=await request.json().catch(()=>null);
+      if(!packetBody||typeof packetBody!=='object'||Array.isArray(packetBody)||Object.keys(packetBody).length!==2||!Object.hasOwn(packetBody,'owner')||!Object.hasOwn(packetBody,'action'))return loi(400,'Yêu cầu hành động không hợp lệ');
+      const owner=packetBody.owner;if(!validPveOwnerRequest(owner))return loi(400,'Yêu cầu chủ phiên không hợp lệ');
+      const expected=this.env.PVE_WORLDS?.idFromName('field-'+owner.zone);
+      if(expected&&this.state.id.toString()!==expected.toString())return loi(409,'World không khớp bãi');
+      if(!this.env.DB?.prepare)return loi(503,'Dữ liệu chủ phiên chưa sẵn sàng');
+      try{
+        await ensurePveSchema(this.env.DB);
+        const current=await readPveActionOwner(this.env.DB,owner),hero=JSON.parse(current.row.data),stats=tinhChiso(hero);
+        if(!Array.isArray(stats.dmg)||!Number.isFinite(stats.dmg[0])||!Number.isFinite(stats.dmg[1])||stats.dmg[0]<0||stats.dmg[1]<stats.dmg[0])throw new PveWorldError('Chỉ số sát thương không hợp lệ','pve-damage',503);
+        const low=Math.max(1,Math.round(stats.dmg[0])),high=Math.max(low,Math.round(stats.dmg[1]));
+        // Damage is rolled from the server-read character stats; the client only
+        // names a target and a skill, never an amount.
+        const apply=async intent=>{
+          const q=this.host.qc?.get(owner.zone),actor=q?.mobs.get(intent.target);
+          if(!actor||actor.kind!==0||!Number.isSafeInteger(actor.hp)||actor.hp<=0)throw new PveWorldError('Mục tiêu không còn hiệu lực — hãy tải lại bãi','pve-target');
+          const roll=high===low?low:low+randomInt(high-low+1),damage=Math.max(1,Math.min(actor.hp,Math.round(roll*(intent.skill===1?1.2:1))));
+          actor.hp=actor.hp-damage;
+          return {damage,hp:actor.hp,hpMax:actor.hpMax,dead:actor.hp===0};
+        };
+        const result=await runPveAction(this.host,current.context,packetBody.action,apply);
+        const death=this.host.qc?.get(owner.zone)?.mobs.get(packetBody.action?.intent?.target)?.pveDeath;
+        if(!death)return json(result);
+        const account=await this.env.DB.prepare('SELECT ten FROM users WHERE id = ?').bind(owner.uid).first();
+        const receipt=await publishPveReceipt(this.env.DB,{death,owner:{uid:owner.uid,slot:owner.o,characterId:owner.cid,zone:owner.zone},account:account?.ten||('uid:'+owner.uid)});
+        return json({...result,receipt});
       }catch(e){if(e instanceof PveWorldError)return loi(e.status,e.message,e.code);throw e;}
     }
     const body=await request.json().catch(()=>null),zone=body?.zone;
