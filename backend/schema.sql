@@ -305,5 +305,6 @@ CREATE TABLE IF NOT EXISTS pve_receipts (
   zone INTEGER NOT NULL,
   kn INTEGER NOT NULL CHECK(typeof(kn) = 'integer' AND kn >= 0),
   at INTEGER NOT NULL CHECK(typeof(at) = 'integer' AND at >= 0),
-  payload TEXT NOT NULL
+  payload TEXT NOT NULL,
+  claimed_at INTEGER
 );

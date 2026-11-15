@@ -29,6 +29,7 @@ import {openDrinkStream} from './api/drink-stream.js';
 import {openPveWorld} from './api/pve-world.js';
 import {openPveStream} from './api/pve-stream.js';
 import {openPveAction} from './api/pve-action.js';
+import {openPveClaim} from './api/pve-claim.js';
 import {travel} from './api/travel.js';
 import {moKho} from './api/mokho.js';
 import {openPrivatePosition} from './api/private-position.js';
@@ -159,6 +160,7 @@ const RIENG = {
   "pve-world:POST": openPveWorld,
   "pve-stream:POST": openPveStream,
   "pve-action:POST": openPveAction,
+  "pve-claim:POST": openPveClaim,
   "travel:POST": travel,
   "private-position:POST": openPrivatePosition,
   "tu-lam:POST": tuLam,

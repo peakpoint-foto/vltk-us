@@ -13,6 +13,10 @@ BEGIN UPDATE pve_visits SET revision = revision + 1 WHERE character_id = NEW.id;
 const ready=new WeakMap();
 export function ensurePveSchema(db){
   let pending=ready.get(db);
-  if(!pending){pending=db.batch([db.prepare(PVE_VISITS_TABLE),db.prepare(PVE_RECEIPTS_TABLE),db.prepare(PVE_VISITS_TRIGGER)]);ready.set(db,pending);pending.catch(()=>ready.delete(db));}
+  if(!pending){pending=(async()=>{
+    await db.batch([db.prepare(PVE_VISITS_TABLE),db.prepare(PVE_RECEIPTS_TABLE),db.prepare(PVE_VISITS_TRIGGER)]);
+    // Older preview rows predate the claim column; heal them once per instance.
+    try{await db.prepare('ALTER TABLE pve_receipts ADD COLUMN claimed_at INTEGER').run();}catch{}
+  })();ready.set(db,pending);pending.catch(()=>ready.delete(db));}
   return pending;
 }
