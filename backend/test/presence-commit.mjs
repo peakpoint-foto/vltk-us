@@ -58,7 +58,9 @@ try{
   });
   await test('missing saved coordinates cannot be invented from malformed client state',async()=>{
     save(1,{...hero(1),viTri:{z:319},srv:{}});
-    assert.equal((await pulse(1,{z:319,x:'NaN',y:1e99,dir:2})).status,200);
+    // Anchor now requires a finite x/y, so the pulse is refused instead of run
+    // with an invented position; either way nothing may be observed.
+    assert.equal((await pulse(1,{z:319,x:'NaN',y:1e99,dir:2})).status,409);
     assert.equal(await observed(),undefined);
   });
   await test('internal committed frames cannot regress a known character incarnation or version',async()=>{
