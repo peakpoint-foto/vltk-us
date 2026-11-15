@@ -8,6 +8,7 @@ for(let i=0;i<30;i++){
  assert.ok([1,2].includes(mob.series),'Tuyết Báo145 phải Mộc20%/Thủy80%, không cố định theo template3 hệHỏa');
 }
 const {pickNativeSpawn,nativeSpawnAllowed}=await import('../../src/game/native-spawn.js');
+const {sinhQuaiNguon}=await import('../src/native-spawns.js');
 const cfg=list.maps[145].nativeSpawns;
 assert.equal(pickNativeSpawn(cfg,3,()=>0).series,1);assert.equal(pickNativeSpawn(cfg,3,()=>.1999).series,1);
 assert.equal(pickNativeSpawn(cfg,3,()=>.2).series,2);assert.equal(pickNativeSpawn(cfg,3,()=>.9999).series,2);
@@ -42,7 +43,9 @@ try{
  for(const random of [0,.2,.9999]){
   Math.random=()=>random;const q={seq:0,mobs:new Map(),chu:'NativeSeries',bossCredit:250},sock={ten:'NativeSeries',zone:145},ph={qc:new Map([[145,q]]),socks:new Set(),env:{}};
   QUAI_CHUNG.sinh(ph,145,[[3,199,4,1,400,400,0,0]],sock);
-  const mob=[...q.mobs.values()][0];assert.equal(mob.se,random<.2?1:2);assert.ok(nativeSpawnAllowed(cfg,3,mob.lvl,mob.se));
+  // Map 145 ngoài QC_ENABLED_ZONES: phải bị từ chối; chuỗi hệ vẫn kiểm bằng nguồn native bên dưới.
+  assert.equal(q.mobs.size,0,'map145: bãi ngoài policy phải bị từ chối');
+  const mau=sinhQuaiNguon(145,3,()=>random);assert.equal(mau.series,random<.2?1:2);assert.ok(nativeSpawnAllowed(cfg,3,mau.level,mau.series));
  }
 }finally{Math.random=old;}
 console.log(`OK native spawn series: 39 maps/${profiles} profiles/source row boundaries/TuyetBao20/80/HoaSon joint pairs/shared spawns/explicit encounters`);

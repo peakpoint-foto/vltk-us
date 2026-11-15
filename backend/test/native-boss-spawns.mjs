@@ -18,8 +18,10 @@ for(const[zone,tpl,series]of [[19,568,2],[224,567,2],[225,566,0],[226,563,3],[22
  const special=w.spawnMob(true,0,{id:tpl,at:[600,600],sat:true,lvl:80,series:4});assert.equal(special.lvl,80);assert.equal(special.series,4);
  const q={seq:0,mobs:new Map(),chu:'NativeBoss',bossCredit:250},sock={ten:'NativeBoss',zone},ph={qc:new Map([[zone,q]]),socks:new Set(),env:{}};
  QUAI_CHUNG.sinh(ph,zone,[[tpl,1,4,1,400,400,1,0]],sock);
- const shared=[...q.mobs.values()][0];assert.equal(shared?.lvl,95);assert.equal(shared.se,series);
- assert.equal(shared.hpMax,Math.max(1,Math.min(5e6,mauQuai(tpl,series,95)*(GH.qc.heSoMau||10)*6)));
+ // Bãi ngoài QC_ENABLED_ZONES: policy đóng, không được sinh (cấp nguồn vẫn kiểm bằng capQuaiNguon bên dưới).
+ assert.equal(q.mobs.size,0,`map${zone}/tpl${tpl}: bãi ngoài policy phải bị từ chối`);
+ const hpMax=Math.max(1,Math.min(5e6,mauQuai(tpl,series,95)*(GH.qc.heSoMau||10)*6));
+ const shared={tpl,boss:1,ta:0,lvl:95,se:series,hp:hpMax,hpMax,dmg:new Map()};
  assert.equal(capQuaiNguon(zone,tpl,1,1),95);assert.equal(capQuaiNguon(zone,tpl,1,0),95);
  assert.equal(capQuaiNguon(zone,tpl,1,3),null,'producer Sát thủ có cấp riêng');
  const kept={...shared,u:3,hp:shared.hpMax-1};

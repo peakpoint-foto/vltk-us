@@ -14,7 +14,7 @@ for(const id of [3,4,9])for(let i=0;i<40;i++){
 }
 const zones=[{id:2,kind:'chính',lo:10,hi:20},{id:145,kind:'phụ',lo:30,hi:40}];alignZoneLevels(zones,list);
 assert.deepEqual(zones.map(z=>[z.lo,z.hi]),[[10,20],[31,39]]);
-const {capQuaiNguon}=await import('../src/map-native-levels.js');
+const {capQuaiNguon,chonCapQuaiNguon}=await import('../src/map-native-levels.js');
 assert.equal(capQuaiNguon(2,34,199,0),15);assert.equal(capQuaiNguon(2,543,10,1),90);
 assert.equal(capQuaiNguon(145,3,30,0),31);assert.equal(capQuaiNguon(145,3,200,0),39);
 assert.equal(capQuaiNguon(2,34,27,3),null,'Sát thủ có cấp riêng');assert.equal(capQuaiNguon(19,11,99,0),null);
@@ -31,7 +31,9 @@ for(const[zone,profiles]of Object.entries(server.maps))for(const[tpl,rows]of Obj
 for(const[zone,tpl,boss,expected]of [[2,34,0,15],[2,543,1,90]]){
  const q={seq:0,mobs:new Map(),chu:'NativeLevel',bossCredit:250},sock={ten:'NativeLevel',zone},ph={qc:new Map([[zone,q]]),socks:new Set(),env:{}};
  QUAI_CHUNG.sinh(ph,zone,[[tpl,1,0,1,400,400,boss,0]],sock);
- assert.equal([...q.mobs.values()][0]?.lvl,expected,'quái chung phải dùng cấp record, bỏ cấp client khai');
+ // Zone 2 ngoài QC_ENABLED_ZONES: phải bị từ chối; cấp nguồn vẫn là cấp server dùng khi bãi mở.
+ assert.equal(q.mobs.size,0,`map${zone}: bãi ngoài policy phải bị từ chối`);
+ assert.equal(chonCapQuaiNguon(zone,tpl,()=>0.5),expected,`map${zone}/tpl${tpl}: cấp record phải là cấp server dùng`);
 }
 {
  const valid={u:2,tpl:543,lvl:90,se:0,boss:1,hp:123,hpMax:1000},q={seq:2,mobs:new Map([[1,{u:1,tpl:543,lvl:15,se:0,boss:1}],[2,valid]]),bossCredit:0};

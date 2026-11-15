@@ -3,9 +3,12 @@ import { QUAI_CHUNG } from "../src/phong/quai-chung.js";
 import { docJson, iniPc } from "../../tools/chuan-hoa/lib.mjs";
 import { mauQuai } from "../src/mobhp.js";
 import { GH } from "../src/gioihan.js";
+import { QC_ENABLED_ZONES } from "../src/quai-chung-rules.js";
+import { validQcSpawn } from "../src/quai-chung-spawn.js";
+const walkable = (p) => { for (let y = 50; y < p.bounds.height; y += 50) for (let x = 50; x < p.bounds.width; x += 50) if (validQcSpawn(p, x, y)) return [x, y]; return null; };
 const profiles = docJson("backend/src/quai-chung-config.json").zones, native = iniPc("settings/maplist.ini").List;
 const server = docJson("backend/src/bai-cap.json").bai, client = docJson("assets/data/maplist.json").maps;
-let count = 0, sourceMaps = 0, correctedMaps = 0;
+let count = 0, closed = 0, sourceMaps = 0, correctedMaps = 0;
 const oldRandom=Math.random;Math.random=()=>.999999;
 for (const [zone, profile] of Object.entries(profiles)) {
   const enabled = Number(native[`${zone}_NpcAutoLevelFlag`]) === 1;
@@ -15,13 +18,17 @@ for (const [zone, profile] of Object.entries(profiles)) {
     assert.equal(expected[0], expected[1], "các map trong corpus hiện tại có cấp cố định");
     sourceMaps++; if (profile.level !== expected[0]) correctedMaps++;
   }
+  const bat = QC_ENABLED_ZONES.includes(+zone), diem = bat ? walkable(profile) : null;
   for (const [tpl, boss] of [...profile.normal.map(id => [id, 0]), ...(profile.boss ? [[profile.boss, 1]] : [])]) {
     const q = { seq: 0, mobs: new Map(), chu: "LevelTest", bossCredit: profile.bossEvery }, sock = { ten: "LevelTest", zone: +zone };
     const ph = { qc: new Map([[+zone, q]]), socks: new Set(), env: {} };
-    QUAI_CHUNG.sinh(ph, +zone, [[tpl, 199, 0, 1, 400, 400, boss, 0]], sock);
-    const mob = [...q.mobs.values()][0]; assert.ok(mob);
     const recordLevels=client[zone]?.spawnLevels?.[tpl];
     const dynamic=client[zone]?.nativeSpawns?.dynamic?.[tpl];
+    if(recordLevels)assert.ok(recordLevels.every(([lv,n])=>Number.isInteger(lv)&&lv>=1&&lv<=200&&Number.isInteger(n)&&n>0), `map${zone}/tpl${tpl}: bảng cấp nguồn không hợp lệ`);
+    assert.doesNotThrow(() => QUAI_CHUNG.sinh(ph, +zone, [[tpl, 199, 0, 1, diem ? diem[0] : 400, diem ? diem[1] : 400, boss, 0]], sock));
+    // Policy: chỉ bãi trong QC_ENABLED_ZONES mới được sinh; bãi ngoài phải bị từ chối.
+    if(!bat){assert.equal(q.mobs.size, 0, `map${zone}/tpl${tpl}: bãi ngoài policy phải bị từ chối`); closed++; continue;}
+    const mob = [...q.mobs.values()][0]; assert.ok(mob, `map${zone}/tpl${tpl}: bãi trong policy phải sinh được quái`);
     if(dynamic)assert.equal(mob.lvl,dynamic.level);
     else if(recordLevels)assert.ok(recordLevels.some(([lv])=>lv===mob.lvl));
     else assert.equal(mob.lvl, expected[0], `map${zone}/tpl${tpl}: cấp phải theo autoLevel server1`);
@@ -41,4 +48,6 @@ assert.deepEqual([...q.mobs.keys()], [3]); assert.equal(q.mobs.get(3), good); as
 assert.equal(q.seq, 5, "tăng version sau dọn quái cũ, không tái dùng mã quái"); assert.equal(q.bossCredit, profile.bossEvery, "hoàn credit thủ lĩnh chưa bị hạ");
 assert.equal(ph.qcCho, grants); assert.deepEqual(grants.get("account"), { kn: 100, tin: ["earned"] });
 QUAI_CHUNG.lay(ph, 75); assert.equal(q.seq, 5); assert.equal(q.bossCredit, profile.bossEvery, "không hoàn credit lần hai");
-console.log(`Cấp bãi chung: ${count} spawn/45map,36map đối chiếu trực tiếp INI,15map sửa cấp sai; HP theo cấp nguồn đạt`);
+assert.ok(count >= 3, "bãi trong policy phải có spawn: " + count);
+assert.ok(closed >= 40, "bãi ngoài policy phải bị từ chối: " + closed);
+console.log(`Cấp bãi chung: ${count} spawn trong policy, ${closed} spawn bị từ chối ngoài policy, 36map đối chiếu INI, 15map sửa cấp`);
