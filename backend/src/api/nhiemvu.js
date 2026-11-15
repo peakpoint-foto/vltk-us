@@ -4,9 +4,11 @@
 import { SO_O, json, loi } from "../util.js";
 import EXP_TABLE from "../exp-table.json";
 import { GH } from "../gioihan.js";
+import {realmExpAward} from '../reward-policy.js';
+import {periodKeyVN} from '../realm-policy.js';
 
 const need = (lvl) => Number(EXP_TABLE[Math.min(Math.max(1, lvl) - 1, EXP_TABLE.length - 1)]) || 1e9;
-const homNay = () => new Date().toISOString().slice(0, 10);
+const homNay = () => periodKeyVN(Date.now()).day;
 
 // đọc trạng thái nhiệm vụ (tự làm mới theo ngày)
 export function trangThai(hero) {
@@ -30,6 +32,8 @@ export async function nhiemVu(c) {
   if (!row) return loi(404, "Chưa có nhân vật ở ô này");
   const hero = JSON.parse(row.data);
   const s = trangThai(hero);
+  // Realm policy scales quest EXP only when this worker is deployed as a realm.
+  if (env?.REALM_ID) s.thuong = realmExpAward(env, s.thuong, 'daily-quest');
 
   if (phuong === "GET") return json({ o: slot, nv: s });
 
@@ -44,5 +48,5 @@ export async function nhiemVu(c) {
   hero.nvDaily.nhan = 1;
   await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
     .bind(JSON.stringify(hero), nd.id, slot).run();
-  return json({ nv: trangThai(hero), hero: { exp, lvl }, msg: `Nhận thưởng nhiệm vụ: +${s.thuong} EXP` });
+  return json({ nv: { ...trangThai(hero), thuong: s.thuong }, hero: { exp, lvl }, msg: `Nhận thưởng nhiệm vụ: +${s.thuong} EXP` });
 }

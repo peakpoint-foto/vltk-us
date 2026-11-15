@@ -1,6 +1,7 @@
 // server1: dragonfive.lua Uworld1000_find/high3; jiaoyutasknpc.lua
 // education_wushi/Uworld1000_end1/Uworld1000_wuxing. Task1000/1065 do server giữ.
 import { json, loi } from "../util.js";
+import {realmExpAward} from '../reward-policy.js';
 import EXP from "../exp-table.json";
 import { nhanMon } from "../tui.js";
 import { taoThuongSoNhap } from "../so-nhap-trang-bi.js";
@@ -160,7 +161,10 @@ export async function soNhap({ request, env, nd }) {
   } else if (action === "tra" && body.npc === "thoren" && [400, 410].includes(stage)) {
     grantNpcLuck(h); reward = 2000; tasks[1000] = stage = 420;
   } else if (action !== "ds") return loi(409, "Bước nhiệm vụ đã thay đổi, hãy đối thoại lại", "sai-buoc");
+  const baseReward = reward;
   if (action !== "ds") {
+    // Realm policy scales quest EXP only; gold and item rewards stay native.
+    if (env?.REALM_ID) reward = realmExpAward(env, baseReward, 'intro-quest');
     h.exp = (Number(h.exp) || 0) + reward;
     while (h.lvl < EXP.length && h.exp >= EXP[h.lvl - 1]) { h.exp -= EXP[h.lvl - 1]; h.lvl++; }
     h.skPts = diemKyNang(h).con;
@@ -244,7 +248,7 @@ export async function soNhap({ request, env, nd }) {
     options.push(need ? ["Giao thịt tươi", "tra"] : ["Nhận nhiệm vụ tìm thịt", "nhan"]);
   }
   return json({ ten: names[body.npc], text, options,
-    ...(action !== "ds" ? { msg: repairCost != null ? `Đã sửa áo Sơ nhập, phí ${repairCost} lượng` : body.npc === "thittuoi" ? reward ? `Nhận ${reward} EXP và ${reward * 2} lượng${h.repute > previousRepute ? ", thêm 1 điểm danh vọng" : ""}` : "Đã nhận nhiệm vụ tìm thịt tươi" : reward ? `Nhận ${reward} EXP` : "Đã cập nhật nhiệm vụ Sơ nhập" } : {}),
+    ...(action !== "ds" ? { msg: repairCost != null ? `Đã sửa áo Sơ nhập, phí ${repairCost} lượng` : body.npc === "thittuoi" ? reward ? `Nhận ${reward} EXP và ${baseReward * 2} lượng${h.repute > previousRepute ? ", thêm 1 điểm danh vọng" : ""}` : "Đã nhận nhiệm vụ tìm thịt tươi" : reward ? `Nhận ${reward} EXP` : "Đã cập nhật nhiệm vụ Sơ nhập" } : {}),
     nv: { taskPc: tasks, skills: h.skills, skMin: h.skMin, mt: h.mt, skPts: h.skPts,
       ...npcStateView(h),
       ...(converted ? { oChieu: h.oChieu, nhanh: h.nhanh, auto: h.auto } : {}),

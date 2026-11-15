@@ -6,6 +6,7 @@ import { taoHeroMoi } from "../hero-moi.js";
 import { ZONE_RIENG } from "../zone.js";
 import { tradeSchema } from "../trade-schema.js";
 import {roomRewardSchema} from '../room-rewards.js';
+import {canonicalAttributes} from '../character-attributes.js';
 import {privateFarmEnrolled} from '../private-farm-legacy.js';
 import {privateManaEnabled} from '../private-mana.js';
 import {privatePositionEnabled} from '../private-position.js';
@@ -20,7 +21,12 @@ const serverPositionOwned=hero=>privateFarmEnrolled(hero)||privateManaEnabled(he
 function kiemNhanVat(env, ten, hero, truoc) {
   const lvl = Math.max(1, Number(hero.lvl) || 1), loi = [];
   // ---- attr
-  const a = hero.attr && typeof hero.attr === "object" ? hero.attr : {};
+  // Legacy saves may carry numeric strings; canonicalize before any addition and
+  // reject arrays/booleans/negative/fractional allocations instead of coercing them.
+  const normalizedAttr = canonicalAttributes(hero.attr);
+  if (normalizedAttr) hero.attr = normalizedAttr;
+  else { loi.push('attr không hợp lệ'); hero.attr = truoc.attr; }
+  const a = hero.attr || {};
   const dung = ["str", "dex", "vit", "eng"].reduce((t, k) => t + Math.max(0, Number(a[k]) || 0), 0);
   const tong = LIMIT.ptsMoiCap * (lvl - 1) + Math.max(0, Number(hero.tiemNangThem) || 0);
   if (dung > tong) { loi.push(`attr ${dung} > ${tong}`); hero.attr = truoc.attr; }
