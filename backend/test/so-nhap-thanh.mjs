@@ -22,6 +22,8 @@ env.TEST_MODE = "1";
 const uid = (await db.prepare("SELECT id FROM users WHERE ten = ?").bind("sonhapthanh").first()).id;
 const read = async () => JSON.parse((await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(uid).first()).data);
 const fresh = await read(), save = (h) => db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), uid).run();
+// srv.vt.z được ưu tiên hơn viTri trong api/sonhap.js: đặt cả hai về đúng bãi đang kiểm.
+const tai = (z, extra = {}) => ({ ...structuredClone(fresh), ...extra, viTri: { z, x: 1, y: 1 }, srv: { ...(fresh.srv || {}), vt: { z, x: 1, y: 1, c: 0, t: Date.now() } } });
 assert.equal(fresh.npcStates, undefined, "tạo nhân vật không nhận trạng thái tự khai");
 const talk = (npc, buoc, viec = "tra") => call("/api/so-nhap", { o: 0, npc, buoc, viec });
 const exp = docJson("backend/src/exp-table.json"), total = (h) => exp.slice(0, h.lvl - 1).reduce((s, n) => s + n, 0) + h.exp;
@@ -43,13 +45,13 @@ for (const [npc, zone, faction, file, prefix] of guides) {
     L.G.set("GetName", { js: () => "Test" }); L.G.set("Talk", { js: () => {} });
     L.run(docPc("script/task/newtask/branch/" + file));
     L.call(npc === "tuoba" ? "task_tuobahuaichuan" : `task_${npc}`, []);
-    const h = { ...structuredClone(fresh), lvl: 20, exp: 0, fac, lastFaction: fac, taskPc: { 1000: 300 }, viTri: { z: zone } };
+    const h = tai(zone, { lvl: 20, exp: 0, fac, lastFaction: fac, taskPc: { 1000: 300 } });
     await save(h); const r = await talk(npc, 300);
-    assert.equal(r.status, tasks[1000] === 310 ? 200 : 409, `${npc}/phái${fac}: điều kiện native`);
+    assert.equal(r.status, tasks[1000] === 310 ? 200 : 409, `${npc}/phái${fac}: điều kiện native ` + JSON.stringify(r.j && (r.j.ma || r.j.loi || r.j)));
     if (tasks[1000] !== 310) assert.deepEqual(await read(), h);
   }
   for (const stage of [300, 310, 320, 330]) {
-    const h = { ...structuredClone(fresh), lvl: 20, exp: 0, fac: faction, lastFaction: faction, taskPc: { 1000: stage }, viTri: { z: zone } };
+    const h = tai(zone, { lvl: 20, exp: 0, fac: faction, lastFaction: faction, taskPc: { 1000: stage } });
     await save(h);
     const expected = nativeReward("script/task/newtask/branch/" + file, `Uworld1000_${prefix}${stage < 320 ? 1 : 2}`);
     const r = await talk(npc, stage); assert.equal(r.status, 200, npc);
@@ -62,14 +64,14 @@ for (const [npc, zone, faction, file, prefix] of guides) {
 }
 for (const [npc, stages, maps, fn] of [["truyennhan", [340, 350], [37, 176, 162, 80], "Uworld1000_queding"], ["tientrang", [360, 370], [176], "Uworld1000_get"]]) {
   for (const zone of maps) for (const stage of stages) {
-    const h = { ...structuredClone(fresh), lvl: 20, exp: 0, taskPc: { 1000: stage }, viTri: { z: zone } }; await save(h);
+    const h = tai(zone, { lvl: 20, exp: 0, taskPc: { 1000: stage } }); await save(h);
     const expected = nativeReward("script/task/newtask/education/jiaoyutasknpc.lua", fn);
     const r = await talk(npc, stage); assert.equal(r.status, 200); const after = await read();
     assert.equal(after.taskPc[1000], expected.stage); assert.equal(total(after) - total(h), expected.reward);
     assert.equal((await talk(npc, stage)).status, 409); assert.deepEqual(await read(), after);
   }
   for (const zone of [53, 78]) {
-    const h = { ...structuredClone(fresh), taskPc: { 1000: stages[0] }, viTri: { z: zone } }; await save(h);
+    const h = tai(zone, { taskPc: { 1000: stages[0] } }); await save(h);
     assert.equal((await talk(npc, stages[0])).status, 409); assert.deepEqual(await read(), h);
   }
 }
@@ -134,7 +136,7 @@ const luckRace = await Promise.all([talk("thoren", 400), talk("thoren", 400)]);
 assert.equal(luckRace.filter((r) => r.status === 200).length, 1); assert.equal(total(await read()) - total(luckyHero), 2000);
 for (const [npc, zone, faction] of guides) for (const stage of [420, 430]) {
   const branch = LETTER_BRANCHES.find((b) => b.npc === npc);
-  const h = { ...structuredClone(fresh), lvl: 30, exp: 0, fac: faction, lastFaction: faction, bag: [], taskPc: { 1000: stage }, viTri: { z: zone } }; await save(h);
+  const h = tai(zone, { lvl: 30, exp: 0, fac: faction, lastFaction: faction, bag: [], taskPc: { 1000: stage } }); await save(h);
   const reward = await talk(npc, stage); assert.equal(reward.status, 200);
   const got = await read(); assert.equal(total(got) - total(h), 20000); assert.equal(got.taskPc[1000], 440); assert.equal(got.taskPc[branch.progress], 10);
   const pack = got.bag.find((b) => b.k === "ms:131"); assert.ok(pack);
