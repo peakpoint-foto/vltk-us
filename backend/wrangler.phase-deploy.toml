@@ -1,3 +1,6 @@
+# CẢNH BÁO (candidate-2): KHÔNG dùng file này sau khi candidate-1/2 đã lên staging. Candidate có Durable Object
+# `PveWorld` (migration v2, wrangler.staging.toml) — file này chỉ biết migration v1 và không khai binding PveWorld.
+# Sau candidate dùng wrangler.staging.toml.
 # Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
 name = "vltk-web-staging"
 main = "src/index.js"
@@ -33,6 +36,11 @@ new_sqlite_classes = ["Phong"]
 
 [vars]
 SESSION_TTL = "604800"
+# F9 (candidate-2): file này deploy vào CHÍNH worker `vltk-web-staging`; `wrangler deploy` thay toàn bộ [vars],
+# nên thiếu 3 biến dưới đây thì cổng allowlist staging bị mở. Giữ khớp với wrangler.staging.toml.
+STAGING_SAFE_MODE = "1"
+STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
+STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114"
 
 
 
