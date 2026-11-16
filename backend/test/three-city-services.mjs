@@ -23,7 +23,7 @@ for(const[id,prefix,smith,general,total]of cities){
  assert.ok(ns.some(n=>n.script==='s1:nieshichen'));
 }
 const {default:worker}=await import('../src/index.js');const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 async function call(url,body){const r=await worker.fetch(new Request('https://t'+url,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('Set-Cookie'))cookie=r.headers.get('Set-Cookie').split(';')[0];return {status:r.status,data:await r.json()};}
 await call('/api/dang-ky',{ten:'threecityshops',mk:'secret123'});await call('/api/nv/0',{hero:{name:'ThreeCityShopTest',series:0,sex:'m'}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten = ?').bind('threecityshops').first()).id;

@@ -5,7 +5,7 @@ import { makeDB } from "./d1shim.mjs";
 const mod = await import("../src/index.js");
 const { QUAI_CANH } = await import("../src/phong/quai-canh.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const p = new mod.Phong({}, env);
 let ok = 0; const kiem = (ten, f) => Promise.resolve().then(f).then(() => { ok++; console.log("  ok  " + ten); }, (e) => { console.log("  LOI " + ten + ": " + e.message); process.exitCode = 1; });
 const sock = (ten, lvl, dmg) => ({ uid:1,o:0,characterId:1,ten, lvl, zone: 53, chiso: { dmg }, skills: {}, ws: { send() {} } });

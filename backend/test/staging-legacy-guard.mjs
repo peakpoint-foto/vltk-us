@@ -8,7 +8,7 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {nhip} from '../src/api/nhip.js';
 import PROFILES from '../src/quai-chung-config.json';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={STAGING_SAFE_MODE:"1",STAGING_COMBAT_QA_ACCOUNT:"stage-owner",DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
+const env={REALM_COMPAT:'1',STAGING_SAFE_MODE:"1",STAGING_COMBAT_QA_ACCOUNT:"stage-owner",DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'e09probe','fixture','fixture')");
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1').get().data);
 const rng=Math.random;

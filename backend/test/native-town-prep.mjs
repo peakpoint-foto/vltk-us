@@ -4,7 +4,7 @@ import {makeDB} from './d1shim.mjs';
 import {docJson} from '../../tools/chuan-hoa/lib.mjs';
 const {default:worker}=await import('../src/index.js'),db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 const sites=docJson('backend/src/cua-hang-vi-tri.json').sites,stock=docJson('backend/src/cua-hang-nguon.json').shops;
-const env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 async function call(url,body){const r=await worker.fetch(new Request('https://t'+url,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('Set-Cookie'))cookie=r.headers.get('Set-Cookie').split(';')[0];return{status:r.status,data:await r.json()};}
 await call('/api/dang-ky',{ten:'nativetownprep',mk:'secret123'});await call('/api/nv/0',{hero:{name:'NativeTownPrep',series:0,sex:'m'}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten = ?').bind('nativetownprep').first()).id;

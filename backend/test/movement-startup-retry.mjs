@@ -8,7 +8,7 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {damBaoBang} from '../src/schema.js';
 import {roomRewardSchema} from '../src/room-rewards.js';
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),calls={source:0,projection:0};
-const env={DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async url=>{if(new URL(url).pathname==='/nhip')calls.source++;else if(new URL(url).pathname==='/hien-dien')calls.projection++;return Response.json({ai:[],online:1});}})}};
+const env={REALM_COMPAT:'1',DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async url=>{if(new URL(url).pathname==='/nhip')calls.source++;else if(new URL(url).pathname==='/hien-dien')calls.projection++;return Response.json({ai:[],online:1});}})}};
 const call=(handler,body)=>chayCoThu({env,nd:{id:1,ten:'anchor-retry'},request:new Request('https://anchor.test',{method:'POST',body:JSON.stringify(body)})},handler);
 await damBaoBang(env);await roomRewardSchema(db);
 const originalBatch=db.batch;

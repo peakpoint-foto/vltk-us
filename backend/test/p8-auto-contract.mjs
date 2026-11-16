@@ -8,7 +8,7 @@ import {ky} from "../src/util.js";
 import HEAL from "../src/thuoc-heal.json";
 
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = {DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
+const env = {REALM_COMPAT:'1',DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
   PHONG: {idFromName: n => n, get: () => ({fetch: async () => new Response("{}")})},
   ASSETS: {fetch: async () => new Response("", {status: 404})}};
 const cookie = "phien=" + await ky(env, {u: 1, v: 0, t: Date.now() + 3_600_000});

@@ -13,7 +13,7 @@ import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'activity','fixture','fixture')");
 let roomFailure=false,roomResult={co:1,xong:1,giet:12,tong:12};
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>{if(roomFailure)throw Error('fixture room unavailable');return Response.json(roomResult);}})}};
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>{if(roomFailure)throw Error('fixture room unavailable');return Response.json(roomResult);}})}};
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const call=async(fn,body,uid=1)=>{if(fn===viemDe)body=await activityFixtureIntent(DB,uid,body,'vd');const r=await chayCoThu({env,nd:{id:uid,ten:'activity'},request:new Request('https://local.invalid',{method:'POST',body:JSON.stringify({o:0,...body})})},fn);return{status:r.status,...await r.json()};};
 let passed=0,failed=0;

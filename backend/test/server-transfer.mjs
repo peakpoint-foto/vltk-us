@@ -15,7 +15,7 @@ import VA from '../src/vuot-ai.json';
 import TK from '../src/tong-kim.json';
 import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-intents.mjs';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB,TEST_MODE:'1',PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
+const env={REALM_COMPAT:'1',DB,TEST_MODE:'1',PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
 await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'transfer','fixture','fixture')");
 DB.raw.exec('INSERT INTO tong_kim(user_id,slot,phe,diem) VALUES(1,0,0,0)');

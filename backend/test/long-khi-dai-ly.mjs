@@ -6,7 +6,7 @@ import { sourceMocSau } from "../../tools/chuan-hoa/long-khi.mjs";
 assert.deepEqual(docJson("backend/src/long-khi-dai-ly.json"), sourceMocSau());
 const { default: worker } = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 let cookie = "";
 async function call(url, body) { const r = await worker.fetch(new Request("https://t" + url, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(body) }), env); if (r.headers.get("Set-Cookie")) cookie = r.headers.get("Set-Cookie").split(";")[0]; return { status: r.status, j: await r.json() }; }
 await call("/api/dang-ky", { ten: "mochoutest", mk: "secret123" });

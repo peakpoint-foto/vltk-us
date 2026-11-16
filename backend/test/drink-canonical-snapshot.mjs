@@ -6,7 +6,7 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {nhip} from '../src/api/nhip.js';
 import {doVat} from '../src/api/do.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'canonical','fixture','fixture')");
 const stream='d4a67eae-098a-4302-a53a-0315f3ba0565';
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1').get().data);

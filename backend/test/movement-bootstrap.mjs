@@ -8,7 +8,7 @@ import {chayCoThu} from '../src/nguyentu.js';
 import {damBaoBang} from '../src/schema.js';
 const created=taoHeroMoi(0,{name:'AnchorNew',sex:'m',series:0,viTri:{z:319,x:9999,y:9999},srv:{vt:{z:319,x:9999,y:9999}}},1000).hero;
 const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));let forwarded=0;
-const env={DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>{forwarded++;return Response.json({});}})}};
+const env={REALM_COMPAT:'1',DB:db,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>{forwarded++;return Response.json({});}})}};
 await damBaoBang(env);db.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'anchor','fixture','fixture')");
 const base={name:'AnchorLegacy',lvl:75,bag:[],equip:{},skills:{},attr:{},gold:0,exp:0};
 const save=h=>db.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').run(JSON.stringify(h));

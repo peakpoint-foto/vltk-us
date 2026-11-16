@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const source=JSON.parse(fs.readFileSync(new URL('../../assets/data/da-tau.json',import.meta.url))),delivery=JSON.parse(fs.readFileSync(new URL('../src/da-tau-delivery.json',import.meta.url)));
 assert.deepEqual(delivery.items,Object.fromEntries(source.nv[1].map(q=>[q.id,{k:q.k,s:q.s}])));
 const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 async function call(path,body){const r=await worker.fetch(new Request('https://test'+path,{method:'POST',headers:{'content-type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {status:r.status,j:await r.json()};}
 await call('/api/dang-ky',{ten:'da_tau_test',mk:'secret123'});await call('/api/nv/0',{hero:{name:'DatauTest',series:0,sex:'m'}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten = ?').bind('da_tau_test').first()).id;

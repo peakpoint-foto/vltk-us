@@ -10,7 +10,7 @@ const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').bind('quest','test','test').run();
 const base={lvl:30,exp:123,gold:456,bag:[],taskPc:{1003:30,1002:20}};
 await db.prepare('INSERT INTO characters(id,user_id,slot,data) VALUES(11,1,0,?)').bind(JSON.stringify(base)).run();
-const env={DB:{raw:db}};
+const env={REALM_COMPAT:'1',DB:{raw:db}};
 const owner={uid:1,o:0,characterId:11};
 const award={account:'quest',owner,kind:'tieuKyNhi',zone:90,kn:0};
 const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE id = 11').first()).data);

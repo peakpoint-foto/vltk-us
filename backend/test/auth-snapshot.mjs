@@ -12,7 +12,7 @@ db.prepare=query=>{
   function wrap(statement){return {...statement,bind:(...values)=>wrap(statement.bind(...values)),first:async(...args)=>{queries.push(query);return statement.first(...args);}};}
   return wrap(prepare(query));
 };
-const env={DB:db,SESSION_KEY:'local-auth-snapshot-fixture'};
+const env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'local-auth-snapshot-fixture'};
 const NativeDate=Date,now=Date.parse('2026-11-14T00:00:00Z');
 globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
 const request=token=>new Request('https://auth-snapshot.test/api/nhip',{headers:token?{Cookie:'phien='+token}:{}});

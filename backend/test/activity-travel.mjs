@@ -11,7 +11,7 @@ import {grantNpcLuck} from '../src/npc-luck.js';
 import VA from '../src/vuot-ai.json';
 import VD from '../src/viem-de.json';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));let roomFailure=false,roomResult={co:1,xong:0,giet:6,tong:12},queried=[];
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async(url,opt)=>{queried.push(JSON.parse(opt.body));if(roomFailure)throw Error('room offline');return Response.json(roomResult);}})}};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'activitytravel','fixture','fixture')");
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async(url,opt)=>{queried.push(JSON.parse(opt.body));if(roomFailure)throw Error('room offline');return Response.json(roomResult);}})}};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'activitytravel','fixture','fixture')");
 let cid,stream,failures=0;
 const row=()=>DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').get(),read=()=>JSON.parse(row().data),write=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1 AND slot=0').run(JSON.stringify(h));
 const call=async(body,handler=travel)=>{if(handler!==travel&&body.viec==='vao')body={...body,kind:'activity-enter',activity:handler===vuotAi?'va':'vd',intent:packetForEntry()};const r=await chayCoThu({env,nd:{id:1,ten:'activitytravel'},request:new Request('https://activity.test',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);return {status:r.status,...await r.json()};};

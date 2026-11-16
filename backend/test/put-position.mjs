@@ -7,7 +7,7 @@ import {makeStrictDB} from './strict-db.mjs';
 import {damBaoBang} from '../src/schema.js';
 
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
-const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
+const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
 await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'positionuser','fixture','fixture')");
 const hero=()=>({name:'PositionHero',lvl:75,exp:0,gold:0,bag:[],equip:{},skills:{},attr:{},viTri:{z:319,x:100,y:100},srv:{vt:{z:319,x:100,y:100,t:Date.now()}}});
 const save=h=>DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').run(JSON.stringify(h));

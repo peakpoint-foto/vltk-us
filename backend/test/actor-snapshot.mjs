@@ -9,7 +9,7 @@ const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 db.raw.exec(readFileSync(new URL('../../portal/migrations/0001_portal.sql',import.meta.url),'utf8'));
 db.raw.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').run('actor','fixture','fixture');
 const realNow=Date.now;let now=realNow();Date.now=()=>now;
-const env={DB:db,SESSION_KEY:'local-actor-snapshot-fixture'};
+const env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'local-actor-snapshot-fixture'};
 const hero=()=>({name:'ActorHero',lvl:75,fac:1,skills:{11:2},attr:{str:50},equip:{},viTri:{z:319,x:100,y:100},srv:{mau:{hp:10,mp:5,t:now}}});
 db.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero()));
 db.raw.prepare('INSERT INTO ws_so(user_id,sock,het) VALUES(1,?,?)').run('actor-socket',now+60000);

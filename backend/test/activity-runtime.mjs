@@ -13,7 +13,7 @@ const runtime=new Miniflare(convertV4MiniflareOptions({name:'activity-audit',mod
 try{
   const DB=await runtime.getD1Database('DB');
   await DB.exec("CREATE TABLE characters(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,data TEXT NOT NULL,ver INTEGER NOT NULL DEFAULT 0,sua_luc TEXT,UNIQUE(user_id,slot)); CREATE TABLE chan_nt(x INTEGER NOT NULL);");
-  const env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({co:1,xong:1,giet:12,tong:12})})}};
+  const env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({co:1,xong:1,giet:12,tong:12})})}};
   let initial={name:'RuntimeActor',lvl:100,exp:0,gold:1000,bag:[],viTri:movementLanding(VD.bai,...VD.vao),vd:{dang:{phong:'vd-853-u1',run:'fixture-run',bd:Date.now(),han:1800}}};
   await DB.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').bind(JSON.stringify(initial)).run();
   initial=await registerActivityFixture(DB,1);

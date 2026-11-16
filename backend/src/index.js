@@ -350,9 +350,9 @@ export default {
     catch(error){console.error('room-reward-retention-failed');throw error;}
   },
   async fetch(request, env, ctx) {
-    // Two-realm deployments gate every API activity before the handler runs.
-    // A single-realm worker has no REALM_ID and keeps its current behaviour.
-    if (env.REALM_ID) {
+    // Every deployment must name its realm. Legacy single-realm hosts opt in
+    // explicitly with REALM_COMPAT=1; anything else is closed before DB access.
+    if (env.REALM_ID || env.REALM_COMPAT !== '1') {
       try { requestRealmPolicy(request, env); }
       catch (error) {
         if (!(error instanceof RealmPolicyError)) throw error;

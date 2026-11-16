@@ -6,7 +6,7 @@ import {makeDB} from "./d1shim.mjs";
 import worker, {PveWorld} from "../src/index.js";
 
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = {DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
+const env = {REALM_COMPAT:'1',DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
   PHONG: {idFromName: (n) => n, get: () => ({fetch: async () => new Response("{}")})},
   PVE_WORLDS: {idFromName: (n) => n, get: () => ({fetch: async () => new Response("{}")})},
   ASSETS: {fetch: async () => new Response("", {status: 404})}};

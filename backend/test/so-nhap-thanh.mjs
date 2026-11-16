@@ -8,7 +8,7 @@ import { thongTinSuaAo } from "../src/so-nhap-sua-ao.js";
 import { LETTER_BRANCHES } from "../src/so-nhap-thu.js";
 const { default: worker } = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 let cookie = "";
 async function call(url, body, method = "POST") {
   const r = await worker.fetch(new Request("https://t" + url, { method, headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(body) }), env);

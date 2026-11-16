@@ -6,7 +6,7 @@ import {roomRewardSchema} from '../src/room-rewards.js';
 import {runRoomRewardRetention,ROOM_REWARD_RETENTION_JOB} from '../src/room-reward-retention-job.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));await roomRewardSchema(DB);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'job','fixture','fixture'); INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,'{\"lvl\":75,\"exp\":0}')");
-const env={DB,ROOM_REWARD_RETENTION_ENABLED:'1'},producer='combat:'+'a'.repeat(64),prepare=DB.prepare,wall=Date.now;
+const env={REALM_COMPAT:'1',DB,ROOM_REWARD_RETENTION_ENABLED:'1'},producer='combat:'+'a'.repeat(64),prepare=DB.prepare,wall=Date.now;
 let now=Date.UTC(2026,10,14,12),failed=0;Date.now=()=>now;
 const state=()=>DB.raw.prepare('SELECT * FROM room_reward_retention_job').get();
 const count=()=>DB.raw.prepare('SELECT COUNT(*) n FROM room_rewards').get().n;

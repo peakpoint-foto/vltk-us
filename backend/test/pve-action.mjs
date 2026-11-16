@@ -24,7 +24,7 @@ function disk() {
     },
   };
 }
-const env = {
+const env = {REALM_COMPAT:'1',
   DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", PVE_ACTOR_PREVIEW: "1",
   PVE_WORLDS: {idFromName: () => WORLD_ID, get: id => ({fetch: (input, init) => room(id).fetch(input instanceof Request ? input : new Request(input, init))})},
   PHONG: {idFromName: n => n, get: () => ({fetch: async () => new Response("{}")})},

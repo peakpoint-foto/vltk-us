@@ -14,7 +14,7 @@ const world = {
   nativeSource: REF, hpSource: CATALOG.hpSource,
 };
 let admitCalls = 0;
-const env = {
+const env = {REALM_COMPAT:'1',
   DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", PVE_ACTOR_PREVIEW: "1",
   PVE_WORLDS: {idFromName: (n) => n, get: () => ({fetch: async () => { admitCalls++; return Response.json({world}); }})},
   PHONG: {idFromName: (n) => n, get: () => ({fetch: async () => new Response("{}")})},

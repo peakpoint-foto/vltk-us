@@ -10,7 +10,7 @@ const { themMon, khoaMon } = await import("../src/tui.js");
 const doc = (rel) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8").replace(/^﻿/, ""));
 const DROPS = doc("../src/drops.json"), KTC = doc("../../assets/data/ky-tran-cac.json").items, MS = doc("../../assets/data/mobstats.json");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = { DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) }, ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const jar = {};
 async function goi(ai, ph, duong, body) {
   if(body?.uong?.length){const opened=await goi(ai,'POST','/api/drink-stream',{o:body.o});assert.equal(opened.status,200);body={...body,uong:body.uong.map(([u,n],i)=>[u,n,opened.j.drinks.stream,i+1,opened.j.drinks.cid])};}
