@@ -36,7 +36,7 @@ export async function choTroi(c) {
       const u = Number(body.u) | 0;
       const n = Math.max(1, Math.min(99, Number(body.n) || 1));
       if (!Number.isSafeInteger(n)) return loi(400, "Số lượng phải là số nguyên");
-      const gia = Math.max(1, Math.min(1000000000, Number(body.gia ?? body.g) || 0));
+      const gia = Math.max(1, Math.min(1000000000, Math.floor(Number(body.gia ?? body.g) || 0)));   // F6: giá nguyên, không nhận số lẻ
       if (!u || !gia) return loi(400, "Thiếu vật phẩm hoặc giá");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
