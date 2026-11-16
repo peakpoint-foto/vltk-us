@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hành trình tuần · Huyền Thiết Khai Phong</title>
+  <link rel="stylesheet" href="/portal/public/portal.css">
+  <script type="module" src="/src/weekly-page.js"></script>
+</head>
+<body><main class="page">
+  <a href="/tai-khoan/">← Tài khoản</a>
+  <section class="panel">
+    <p class="eyebrow">CHƠI THEO NHỊP CỦA BẠN</p>
+    <h1>Hành trình tuần</h1>
+    <p>Thu thập 12 dấu để ghi thành tích tuần. Ba nhân vật dùng chung tiến độ; mỗi nguồn tối đa 8 dấu. Không cần nạp xu hoặc có mặt đúng giờ sự kiện.</p>
+    <h2 id="weekly-progress">Đang tải…</h2>
+    <p id="weekly-detail"></p>
+    <label>Nhân vật nhận dấu<select id="weekly-character"></select></label>
+    <p>Mỗi 100 quái chung hoặc quái cảnh được máy chủ xác nhận: 2 dấu. Giao 5 thịt tươi tại Ba Lăng Huyện: 2 dấu. Thịt dùng chung sổ nhiệm vụ Sơ nhập; giao xong sẽ bị trừ.</p>
+    <p>Bãi quái chung: Dược Vương Cốc (quái cấp 5) và Lâm Du Quan (quái cấp 75). Quái thường đánh riêng không được tính cho mục tiêu này.</p>
+    <p>Hoàn thành và rời Vượt Ải bằng nhân vật đã chọn: 2 dấu mỗi lượt. Chỉ tính lượt hoàn thành trong tuần hiện tại; nhận lại không cộng thêm. Viêm Đế chưa được tính cho mục tiêu này.</p>
+    <p>Dấu chỉ ghi thành tích, không phát xu hoặc cộng chỉ số. Mục tiêu làm mới thứ Hai theo giờ Việt Nam.</p>
+    <div class="account-grid">
+      <button class="outline-button" data-action="claim-kills" disabled>Nhận dấu diệt quái</button>
+      <button class="outline-button" data-action="deliver" disabled>Giao 5 thịt tươi</button>
+      <button class="outline-button" data-action="claim-pve" disabled>Nhận dấu Vượt Ải</button>
+    </div>
+    <p id="weekly-status" role="status" aria-live="polite">Đang tải tiến độ…</p>
+    <p><a href="/dang-nhap/">Đăng nhập</a> · <a href="/play/">Quay lại game</a></p>
+  </section>
+</main></body>
+</html>
