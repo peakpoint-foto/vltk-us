@@ -12,6 +12,28 @@ const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": 
 // chữ của Tra cứu: thoát HTML rồi đổi 3 thẻ màu <y> vàng, <g> xanh, <c> cam
 const md = (t) => esc(t).replace(/&lt;(\/?)(y|g|c)&gt;/g, (_, d, k) => (d ? "</span>" : `<span class="hd-${k}">`));
 const boDau = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+// Activity key -> server quota key. Only sources the server can prove are shown;
+// anything else is explicitly "chưa rõ" instead of a fabricated 0/limit pair.
+export const HOM_NAY_KEY = { vuotAi: "va", sanNhim: "sn" };
+export function quotaInfo(id, L) {
+  const key = HOM_NAY_KEY[id], u = key && L && L.homNay ? L.homNay[key] : null;
+  if (u) {
+    if (u.known === true && Number.isFinite(u.used) && Number.isFinite(u.toiDa))
+      return { known: true, used: u.used, toiDa: u.toiDa, accountWide: !!u.accountWide, nguon: u.nguon || "" };
+    return { known: false, nguon: u.nguon || "chua-ro" };
+  }
+  const v = L && L.toi ? L.toi[id] : undefined;
+  if (v === undefined) return { known: false, nguon: "chua-ro" };
+  if (v === null) return { known: true, text: id === "minhChu" ? "Cấp 120" : "—", done: true };
+  if (typeof v === "boolean") return { known: true, text: v ? "Đã nhận" : "Chưa nhận", done: v };
+  if (Array.isArray(v) && v.length === 2) return { known: true, used: v[0], toiDa: v[1], text: `${v[0]}/${v[1]}${id === "uyThac" ? " giờ" : ""}`, done: v[0] >= v[1] };
+  return { known: false, nguon: "chua-ro" };
+}
+export function quotaText(id, L) {
+  const q = quotaInfo(id, L);
+  if (!q.known) return "chưa rõ";
+  return q.text != null ? q.text : `${q.used}/${q.toiDa}${q.accountWide ? " (tài khoản)" : ""}`;
+}
 const THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"], THU_NGAN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const VN = 7 * 3600e3, p2 = (n) => String(n).padStart(2, "0");
 const vnD = (t) => new Date(t + VN);
@@ -150,16 +172,14 @@ export class HuongDan {
   }
   soNgay(id) { const T = this.L && this.L.toi; return T ? T[id] : undefined; }
   chuNgay(id) {
-    const v = this.soNgay(id);
-    if (v === undefined) return ["…", ""];
-    if (v === null) return id === "minhChu" ? ["Cấp 120", "qua"] : ["—", "qua"];
-    if (typeof v === "boolean") return v ? ["Đã nhận", "du"] : ["Chưa nhận", "sap"];
-    const [n, m] = v, s = `${n}/${m}${id === "uyThac" ? " giờ" : ""}`;
-    return [s, n >= m ? "du" : ""];
+    if (!this.L) return ["…", ""];
+    const q = quotaInfo(id, this.L);
+    if (!q.known) return ["chưa rõ", "qua"];
+    return [quotaText(id, this.L), q.done ? "du" : ""];
   }
   tienDo() {
     let a = 0, b = 0;
-    for (const [id] of NGAY) { const v = this.soNgay(id); if (Array.isArray(v) && id !== "uyThac") { a += Math.min(v[0], v[1]); b += v[1]; } else if (typeof v === "boolean") { a += v ? 1 : 0; b += 1; } }
+    for (const [id] of NGAY) { const q = quotaInfo(id, this.L); if (!q.known) continue; if (Number.isFinite(q.used) && Number.isFinite(q.toiDa) && id !== "uyThac") { a += Math.min(q.used, q.toiDa); b += q.toiDa; } else if (q.text && (q.text === "Đã nhận" || q.text === "Chưa nhận")) { a += q.text === "Đã nhận" ? 1 : 0; b += 1; } }
     return [a, b];
   }
   sapToi() {
@@ -181,8 +201,10 @@ export class HuongDan {
       h += `<p><span class="hd-y">Lịch:</span> ${esc(lich)}${x.thu ? " · " + esc(x.thu.map((k) => THU[k]).join(", ")) : x.id === "phuQuy" ? "" : " · mọi ngày"}</p>`;
       h += `<p><span class="hd-y">Bây giờ:</span> <span class="hd-${x.dang ? "g" : "c"}">${esc(x.chu || t)}</span>${!x.dang && x.bat && x.toi ? ` — lần tới ${esc(this.gioToi(x, now))}` : ""}</p>`;
     } else if (d) {
-      const [s] = this.chuNgay(id); h += `<p><span class="hd-y">Hôm nay:</span> ${esc(s)}</p>`;
+      const q = quotaInfo(id, this.L), [s] = this.chuNgay(id);
+      h += `<p><span class="hd-y">Hôm nay:</span> ${esc(s)}${q.known ? "" : ` <span class="hd-mo">(nguồn quota chưa rõ — không áp dụng mốc 0/tối đa)</span>`}</p>`;
     }
+    if (x && x.mo === false) h += `<p class="hd-mo">Đang tạm dừng — không thể tham gia.</p>`;
     if (m && Array.isArray(m.ct)) h += m.ct.map(([k, v]) => `<p><span class="hd-y">${esc(k)}:</span> ${md(v)}</p>`).join("");
     else if (!this.TC) h += `<p class="hd-mo">${this.loiTc ? "Không tải được chi tiết: " + esc(this.loiTc) : "Đang tải chi tiết…"}</p>`;
     if (m) h += `<p class="hd-xem" data-muc="${esc(m.id)}">› Xem đầy đủ trong Tra cứu</p>`;
