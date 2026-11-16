@@ -17,6 +17,7 @@ export async function dsLich(env, now = Date.now()) {
       const [h, m] = s.split(":").map(Number);
       return Number.isFinite(h) ? h * 60 + (Number.isFinite(m) ? m : 0) : null;
     }).filter((x) => x != null).sort((a, b) => a - b);
+    const gio = moc.map((x) => p2(Math.floor(x / 60) % 24) + ":" + p2(x % 60));
     let toi = null, dang = false;
     if (r.bat && moc.length) {
       const ke = moc.find((x) => x >= phutNay);
@@ -24,7 +25,16 @@ export async function dsLich(env, now = Date.now()) {
       const p = ke != null ? ke : moc[0] + 1440;
       toi = now + (p - phutNay) * 60000;
     }
-    return { id: r.id, ten: r.ten, gio: r.gio, bat: !!r.bat, toi, dang };
+    return { id: r.id, ten: r.ten, gio, gioText: String(r.gio || ""), thu: r.thu ?? null, dai: r.dai ?? null,
+      bat: !!r.bat, mo: !!r.bat, toi, dang, ...(r.bat ? {} : { lyDo: 'tam-dung' }) };
   });
-  return { ds: dsOut, ngay, phutNay, luc: now };
+  // Version only changes when the schedule changes (not on the daily clock).
+  const tcv = fnv(dsOut.map((x) => [x.id, x.ten, x.gioText, x.bat, x.thu, x.dai].join(':')).join('|'));
+  return { ds: dsOut, ngay, phutNay, luc: now, t: now, tcv };
+}
+const p2 = (n) => String(n).padStart(2, '0');
+function fnv(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'v' + h.toString(16).padStart(8, '0');
 }
