@@ -59,7 +59,7 @@ const OK_VONG = [36, 2, 194]; // nút khóa ô kỹ năng (datOKhoa): vòng ngo�
 const KHOA_SVG = '<svg viewBox="0 0 20 20" width="20" height="20"><path class="k" d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/><path class="m" d="M13.5 9V4.5a3.5 3.5 0 0 0-7 0V6"/><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><rect class="lo" x="9" y="11.5" width="2" height="3.5" rx="1"/></svg>';
 // cỡ giao diện điện thoại (Trợ Thủ → Khác — nhớ ở máy): 1 = như cũ; CO_MD = mặc định khi chưa chọn (anh 30/10 chọn 80% — ảnh so
 // mau-dien-thoai/co-giao-dien.png)
-const CO = [1, 0.9, 0.85, 0.8], CO_MD = 0.8;
+const CO = [1.15, 1, 0.9, 0.85, 0.8], CO_MD = 0.8; // UI-2: 1.15 = giao diện LỚN hơn (chữ, nút to), vẫn khóa chụm 2 ngón (lỗi iPhone 01/11). 130% bỏ: ở 360 điểm trang chỉ còn 277, cụm ô + nút khóa chiếm 226 -> cần (85 vật lý) hết chỗ
 const KHUNG = [30, 60, 0], KHUNG_MD = 60; // khung hình / giây tối đa (Trợ Thủ → Khác — datKhung); 0 = không giới hạn (anh 31/10: "máy mạnh thì max luôn, mặc định 60")
 // khung hỏi, hội thoại NPC, chọn số lượng…: giữa màn hình, đè lên cảnh; cửa sổ khác vào bảng dưới
 const GIUA = new Set(["hoi", "info2", "msgsel", "describe", "soluong", "nhapchu", "datmk", "doimk", "banphim", "money", "trade", "thuong", "loginprize", "giupdohinh", "xephang", "btgkq",
@@ -309,14 +309,17 @@ export class DienThoai {
   _datCo(s) {
     this.coHien = s;
     document.documentElement.style.setProperty("--dt-co", String(s)); // game.css: cỡ chạm tối thiểu 44 px VẬT LÝ = 44 / cỡ điểm CSS (UI-1)
-    const c = `width=device-width, initial-scale=${s}, minimum-scale=${s}, maximum-scale=${s}, viewport-fit=cover`;
+    // UI-2: cỡ LỚN (> 1) không đi qua viewport — Safari / Chrome giữ bề ngang trang = device-width khi initial-scale > 1 nên trang tràn ngang; phóng
+    // bằng <html> zoom = cỡ (_zoomToan) ở tỉ lệ trang 1
+    const t = Math.min(s, 1);
+    const c = `width=device-width, initial-scale=${t}, minimum-scale=${t}, maximum-scale=${t}, viewport-fit=cover`;
     if (this.vp && this.vp.content !== c) this.vp.content = c;
     this._zoomToan();
   }
   // đang toàn màn hình: Chromium ép tỉ lệ trang = 1 (visualViewport.scale 1 — lúc thường = cỡ) -> html zoom = cỡ / tỉ lệ trang (datZoom) cho giao
   // diện giữ nguyên cỡ; trình duyệt nào vẫn giữ tỉ lệ thì ra 1 (không thu 2 lần). Thoát / giao diện máy tính: 1. Gọi lại khi tỉ lệ trang đổi (vv resize)
   _zoomToan() {
-    const vv = window.visualViewport, z = this.on && document.fullscreenElement && vv ? Math.min(1, Math.max(0.5, this.coHien / vv.scale)) : 1;
+    const vv = window.visualViewport, z = this.on && this.coHien > 1 ? this.coHien : this.on && document.fullscreenElement && vv ? Math.min(1, Math.max(0.5, this.coHien / vv.scale)) : 1;
     datZoom(Math.round(z * 1000) / 1000);
   }
   // vào game (main.js vaoGame): thu gọn — dọc: bảng Giang hồ, ngang: hàng icon (anh 30/10 "vào game mặc định thu gọn, người chơi cần thì mở")
@@ -623,7 +626,8 @@ export class DienThoai {
   _xepO(W) {
     // UI-1: ô chạm tối thiểu 44 px vật lý; cỡ giao diện co 0,8 thì 1 điểm CSS = 0,8 px vật lý nên cần ≥ 44 / cỡ điểm CSS (55 ở 0,8)
     const T = Math.ceil(44 / (this.coHien || 1));
-    const S = Math.max(W >= 440 ? 56 : W >= 400 ? 52 : 48, T), I = Math.max(W >= 400 ? 46 : 44, T), GS = 6, GI = 8, LE = 8, K = Math.max(34, T), DAY = 14, HO = 16;
+    const S = Math.max(W >= 440 ? 56 : W >= 400 ? 52 : W >= 340 ? 48 : 40, T), I = Math.max(W >= 400 ? 46 : W >= 340 ? 44 : 38, T), // W < 340: cỡ LỚN (115 / 130%) trang hẹp lại -> ô nhỏ bớt cho cần còn chỗ
+      GS = 6, GI = 8, LE = 8, K = Math.max(34, T), DAY = 14, HO = 16;
     for (const [sel, , cot, hang] of O_NHANH) {
       const o = this.H.bot.querySelector(sel); if (!o) continue;
       const s = hang ? S : I;
