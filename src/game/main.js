@@ -1050,7 +1050,7 @@ const townZone = () => P.maps.zones.find((z) => z.id === START_ZONE) || P.maps.z
 const AUTO_BACK = 5;
 // Hồi sinh theo máy chủ: đóng phiên game rồi nạp lại trang (máy chủ tự đặt nhân vật về điểm hồi sinh khi vào lại); web không phạt, không tự cộng máu
 async function svHoiSinh() {
-  try { await Net.hanh("hoisinh"); await new Promise((r) => setTimeout(r, 1200)); } catch (e) { /* bỏ qua */ } // op 116 NpcReviveCommand: server tự hồi sinh nhân vật trước khi thoát phiên
+  try { if (await Net.hanh("hoisinh")) await new Promise((r) => setTimeout(r, 1200)); } catch (e) { /* bỏ qua */ } // op 116 NpcReviveCommand: server tự hồi sinh nhân vật trước khi thoát phiên
   try { await fetch("api/thoat", { method: "POST", keepalive: true }); } catch (e) { /* bỏ qua */ }
   location.reload();
 }
