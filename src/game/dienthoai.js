@@ -47,7 +47,7 @@ const NHAT_R = 300; // nút Nhặt: vật trên đất trong tầm này (đo nh�
 const TIN_HIEN = 6000; // dòng tin trên cảnh (trên nút Chat) hiện chừng này ms kể từ tin mới nhất rồi mờ đi
 const LECH = 40; // món đang kéo nổi trên ngón tay chừng này điểm (ngón khỏi che món + ô sẽ thả)
 const NGANG_CAO = 500; // xoay ngang mà bề cao ≤ chừng này = điện thoại -> màn ngang; máy tính bảng / màn to: giao diện máy tính
-const MT_RONG = 800; // máy tính: cửa sổ dựng dọc hẹp hơn chừng này -> giao diện điện thoại (giao diện máy tính 1024 phải thu dưới ~78%)
+const MT_RONG = 600; // máy tính (chuột): cửa sổ dựng dọc hẹp hơn chừng này -> giao diện điện thoại. UI-4: trước 800 — màn 768 có chuột bị ép sang giao diện điện thoại; nay chọn theo CẢM ỨNG (laDienThoai), bề rộng chỉ còn lo cửa sổ rất hẹp
 const RAY = 72; // màn ngang: cột thẻ bên trái của trang chức năng
 // màn ngang — vòng kỹ năng góc phải dưới (tâm cách góc 62 điểm): [chọn ô, cỡ, vòng (0 giữa · 1 trong · 2 ngoài), góc (180 = bên trái tâm, 90 = trên)]
 const O_VONG = [['.jx-skill[data-skill="left"]', 70, 0, 0], ['.jx-skill[data-skill="right"]', 52, 1, 180], ['.jx-slot[data-slot="2"]', 46, 1, 135],
@@ -164,12 +164,31 @@ function datZoom(z) {
 
 // máy là điện thoại: trình duyệt di động (Android … Mobile, iPhone) hoặc màn cảm ứng có cạnh ngắn < 600 điểm; máy tính bảng lớn (cạnh ngắn ≥ 600)
 // giữ giao diện máy tính như trước (màn ngang thấp ≤ 500 vẫn theo _datMode)
+// UI-4: chọn theo CẢM ỨNG, không theo cạnh ngắn màn hình — máy tính bảng (iPad, Android tablet) cảm ứng cũng nhận giao diện điện thoại lúc dựng dọc
+// (nút to, cần điều khiển); lần đầu hỏi lại (hoiLanDau). Chuột (pointer: fine) vẫn giao diện máy tính.
 function laDienThoai() {
-  const ua = navigator.userAgent || "", nho = Math.min(screen.width, screen.height) < 600;
-  return nho && (/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Safari/i.test(ua) || (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches));
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Safari/i.test(ua) || (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+}
+// máy cảm ứng màn rộng (cạnh ngắn ≥ 600: iPad, tablet) chưa chọn giao diện bao giờ -> hỏi 1 lần "Điện thoại / Máy tính"; chọn xong nhớ ở máy (vl_dt, như ?dt=)
+function hoiLanDau() {
+  let da = true;
+  try { da = localStorage.getItem("vl_dtHoi") === "1" || localStorage.getItem("vl_dt") != null; } catch { return; }
+  if (da || Math.min(screen.width, screen.height) < 600 || !laDienThoai() || document.getElementById("dt-hoi")) return;
+  const chon = (v) => { try { localStorage.setItem("vl_dtHoi", "1"); localStorage.setItem("vl_dt", v); } catch {} if (v === "0") location.reload(); else el.remove(); };
+  const el = document.createElement("div"); el.id = "dt-hoi";
+  el.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;font:16px/1.5 sans-serif;color:#f4e9c8";
+  el.innerHTML = '<div style="max-width:360px;margin:16px;padding:20px;background:#1a1610;border:2px solid #6a5a35;text-align:center"><div style="font-size:18px;margin-bottom:6px">Chọn giao diện</div>'
+    + '<div style="opacity:.8;margin-bottom:16px">Máy cảm ứng màn rộng: nút to + cần điều khiển, hay giao diện máy tính (cần bàn phím, chuột). Đổi sau: thêm ?dt=1 hoặc ?dt=0 vào địa chỉ</div>'
+    + '<button data-v="1" style="display:block;width:100%;min-height:48px;margin-bottom:10px;font:inherit;color:inherit;background:#3a2f18;border:1px solid #c9a44c">Điện thoại (cảm ứng)</button>'
+    + '<button data-v="0" style="display:block;width:100%;min-height:48px;font:inherit;color:inherit;background:#2a2a2a;border:1px solid #777">Máy tính</button></div>';
+  el.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) chon(b.dataset.v); });
+  document.body.appendChild(el);
 }
 
 export class DienThoai {
+  // UI-4: người chơi đổi giao diện (Trợ Thủ → Khác): "1" điện thoại, "0" máy tính — nhớ ở máy rồi tải lại trang
+  static doiGiaoDien(v) { try { localStorage.setItem("vl_dtHoi", "1"); localStorage.setItem("vl_dt", v === "0" ? "0" : "1"); } catch {} location.reload(); }
   static datZoom(z) { datZoom(z); } // công cụ thử: giả lúc toàn màn hình (tỉ lệ trang 1 + zoom)
   static bat() {
     const q = new URLSearchParams(location.search).get("dt");
@@ -182,6 +201,7 @@ export class DienThoai {
   // "dt": điện thoại / link ?dt=1 (như trước); "mt": máy tính dùng chuột chưa tắt bằng ?dt=0 — chỉ bật khi cửa sổ dọc hẹp; "": không dựng (đã tắt,
   // máy tính bảng lớn giữ giao diện máy tính như trước)
   static cheDo() {
+    hoiLanDau();
     if (DienThoai.bat()) return "dt";
     let tat = false; try { tat = localStorage.getItem("vl_dt") === "0"; } catch { /* không đọc được: coi như chưa tắt */ }
     return !tat && matchMedia("(pointer: fine)").matches ? "mt" : "";

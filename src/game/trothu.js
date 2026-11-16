@@ -645,6 +645,13 @@ export class TroThu {
         };
         out.push(co(1.15, "115% (lớn)"), co(1, "100% (như cũ)"), co(0.9, "90%"), co(0.85, "85%"), co(0.8, "80%"));
       }
+      // UI-4: đổi giao diện điện thoại / máy tính (máy tính bảng, màn rộng cảm ứng) — nhớ ở máy, tải lại trang
+      out.push(this._h("Giao diện", "Điện thoại: nút to, cần điều khiển, dựng dọc. Máy tính: bàn phím + chuột. Đổi sẽ tải lại trang. Nhớ ở máy này"));
+      for (const [v, chu] of [["1", "Điện thoại"], ["0", "Máy tính"]]) {
+        const el = document.createElement("i"); el.className = "tt-o" + ((v === "1") === !D.mt ? " on" : ""); el.dataset.click = 1;
+        el.onclick = () => D.constructor.doiGiaoDien(v);
+        out.push(this._row(el, chu));
+      }
       // anh 30/10 lần 2: "black shark cũ thấy game trên web mobile khá hao pin và nóng máy"; 31/10: "máy mạnh thì không giới hạn, mặc định 60"
       // (dienthoai.js datKhung, main.js loop)
       out.push(this._h("Khung hình", "Số lần vẽ cảnh mỗi giây. 30: đỡ hao pin, đỡ nóng máy (trận đấu vẫn tính đủ). 60: mặc định. Không giới hạn: theo màn hình (90–144 Hz), máy mạnh mượt nhất. Nhớ ở máy này"));
