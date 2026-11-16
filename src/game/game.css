@@ -689,6 +689,8 @@ body.dt-bdlmo .mn { display: none !important; }
    Chat — nhiều dòng thì dài lên trên */
 #dt .dt-tin { left: 6px; top: auto; bottom: calc(100% - var(--dt-day) + 46px); width: calc(100% - var(--dt-cum, 258px) - 20px); pointer-events: none; transition: opacity .6s; }
 #dt .dt-tin.an { opacity: 0; } /* hết TIN_HIEN (dienthoai.js) kể từ tin mới nhất */
+/* UI-6: log tin trên cảnh không cao quá ~4 dòng (trước: 126 px vật lý ở 360×640, che nhãn NPC); tin cũ bị cắt ở trên, mờ dần */
+#dt .dt-tin { display: flex; flex-direction: column; justify-content: flex-end; max-height: 72px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px); mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
 #dt .dt-tin > div { margin-top: 2px; padding: 1px 6px; background: linear-gradient(90deg, #000b, #0000); white-space: normal; overflow-wrap: anywhere; text-shadow: 1px 1px 0 #000; }
 #dt .dt-tin .tin { color: rgb(255,249,148); }
 #dt .dt-tin .canh { color: rgb(255,96,96); }
