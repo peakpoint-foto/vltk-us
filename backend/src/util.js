@@ -9,6 +9,10 @@ import TC from "./thuong-cap.json";
 import { RUONG_MO_GIA, LUONG_MOT_XU } from "./kho.js";
 import { QC_ENABLED_ZONES } from './quai-chung-rules.js';
 import {realmPolicy} from './realm-policy.js';
+import KTC_GIA from './ktc-gia.json';
+import {coTheBan} from './vat-dung.js';
+// K1: món đang có giá ở Kỳ Trân Các (Xu) hoặc Phúc Duyên mà máy chủ chưa cài công dụng → client ẩn, thanh.js từ chối mua
+const KTC_AN=[...new Set([...Object.keys(KTC_GIA.xu||{}),...Object.keys(KTC_GIA.pd||{})])].filter(k=>!coTheBan(k)).sort();
 export const TEN_COOKIE = "phien";
 
 // Giá gốc vũ khí theo bậc (1…10) cho client (luat().vuKhi.gia[cl-1], dùng khi sửa đồ):
@@ -140,6 +144,7 @@ export function svInfo(env) {
       sua: { gia: 1, dong: 1 },
       vuKhi: { gia: GIA_VU_KHI },
       uyThac: {},
+      ktcAn: KTC_AN,   // K1: món Kỳ Trân Các / Phúc Duyên tạm ngừng bán (chưa có công dụng trên máy chủ)
       dangNhap: policy?{enabled:false,xu:[],phiTiep:0}:{xu: XU, phiTiep: PHI_TIEP },
       ruongChuy: 0,
       ruongXanh: {},
