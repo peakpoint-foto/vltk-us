@@ -898,7 +898,7 @@ export class World {
       // đấu); con cũng ở trong khu an toàn thì bỏ, báo
       if (p.an && this.map.an(m.x, m.y)) { p.target = null; p.path = null; this.setAct(p, "stand"); this.skMsg("Khu vực an toàn — không thể chiến đấu"); return; }
       const inRange = d <= reach + m.radius && !p.an;
-      if (inRange && (p.atkT > 0 || (plan && plan.wait))) { p.path = null; p.dir = dirOf(m.x - p.x, (m.y - p.y) * 2); this.setAct(p, "stand"); if (p.atkT > 0) p.atkT -= dt * K; return; }
+      if (inRange && (p.atkT > 0 || (plan && plan.wait))) { p.path = null; p.dir = dirOf(m.x - p.x, (m.y - p.y) * 2); this.setAct(p, "stand"); if (p.atkT > 0) p.atkT -= dt * K; if (this.time - (this._autoWaitT || -Infinity) > 20) { this._autoWaitT = this.time; this.skMsg("Chờ đòn kế tiếp"); } return; }
       if (inRange && plan) { p.path = null; this.castStart(plan.id, plan.lv, m, null); return; }
       if (inRange) { p.hideUntil = 0; p.path = null; p.blur = false; p.dir = dirOf(m.x - p.x, (m.y - p.y) * 2); this.setAct(p, "attack"); p.attack = p.attack === "Attack1" ? "Attack2" : "Attack1"; p.atkN = (p.atkN || 0) + 1; p.hitDone = false; this.P.audio.missile(1, 0, 0.5); return; }
       // tìm lại đường theo nhịp 0,4 s (quái di chuyển) hoặc ngay khi đã đi hết đường mà chưa tới tầm đánh
@@ -906,7 +906,7 @@ export class World {
       if (p.repath <= 0 || !p.path || !p.path.length) {
         p.repath = 0.4;
         const path = this.map.path(p.x, p.y, m.x, m.y, 6000);
-        if (path) p.path = path; else { p.path = []; if (!p.manual) { this.boMuc(m); p.target = null; } }
+        if (path) p.path = path; else { p.path = []; if (!p.manual) { this.boMuc(m); p.target = null; if (this.time - (this._autoNoPathT || -Infinity) > 8) { this._autoNoPathT = this.time; this.skMsg("Không đến được mục tiêu"); } } }
       }
     } else if (p.goal && !p.path) p.goal = null;
     const x0 = p.x, y0 = p.y;
@@ -1575,6 +1575,19 @@ export class World {
     p.theoDi = true;
     return true;
   }
+  // P8: explain why auto combat is idle. Reads state only; never calls atkPlan
+  // (that has side effects) and never infers hit/miss from the heartbeat.
+  autoStatus(p = this.player) {
+    if (!p) return "";
+    if (p.hp <= 0 || (p.deadT || 0) > 0 || (this.hero && this.hero.srv && this.hero.srv.chet)) return "Trọng thương — chờ hồi sinh";
+    if (p.act === "hurt" || (p.hurtT || 0) > 0) return "Đang choáng — chờ hồi";
+    if (p.sit || this.resting) return "Đang nghỉ — chờ hồi sức";
+    const extra = this.autoWhy ? this.autoWhy() : "";
+    if (extra) return extra;
+    if (p.atkT > 0 && !p.target) return "Chờ đòn kế tiếp";
+    if (this.auto && !p.manual && !p.target && !p.loot && typeof this.nearestMob === "function" && !this.nearestMob()) return "Hết mục tiêu — chờ quái";
+    return "";
+  }
   autoIdle(p) {
     if (this.hoatDong()) return; // hoạt động (Phong Hỏa / boss — anh 04/11 lượt 25): đứng chờ quái tới phạm vi, không về chỗ bật / tọa độ
     const A = this.hero.auto && this.hero.auto.danh, pt = this.diemTd(), th = this.theo ? this.theo() : null;
@@ -1586,6 +1599,8 @@ export class World {
       return;
     }
     if (A && A.kc > 0 && this.neo && ldist(p.x, p.y, this.neo[0], this.neo[1]) > 60) this.walkTo(this.neo[0], this.neo[1]);
+    const why = this.autoStatus(p);
+    if (why && this.time - (this._autoWhyT || -Infinity) > 8) { this._autoWhyT = this.time; this.skMsg(why); }
   }
   // đi tới (x, y) (ô vật cản -> ô đi được gần nhất), không phải bấm tay
   walkTo(x, y) {

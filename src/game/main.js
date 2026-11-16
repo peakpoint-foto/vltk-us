@@ -3673,6 +3673,12 @@ function xeTick() {
 }
 function treoTick() {
   const A = hero.auto, T = A.treo, w = world, p = w.player;
+  // P8 status: the world only reports; autoDrink/treoTick still own the decision.
+  w.autoWhy = () => thanh ? `Đang về thành (${thanh.why || thanh.buoc})`
+    : treoNghi.thuoc ? 'Thiếu thuốc — về thành'
+    : treoNghi.tui ? 'Túi đầy — về thành'
+    : treoNghi.nl ? 'Thiếu nội lực — về thành'
+    : treoNghi.sua ? 'Trang bị sắp hỏng — về thành' : '';
   if (diXe && w.auto) return xeTick();
   if (!w.auto || p.hp <= 0) return;
   if (treoNghi.phu && phuTrongTui()) treoNghi.phu = false;
