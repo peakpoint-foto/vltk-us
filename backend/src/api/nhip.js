@@ -32,6 +32,7 @@ import {heSoKinhNghiem,chieuBuff,matKhiChet} from '../vat-dung.js';
 import {hoiThemMoiGiay} from '../tui-hoi.js';
 import {chot as chotUyThac,ghiMau as ghiMauUyThac,danhDau as danhDauUyThac} from '../uy-thac.js';
 import {dangMo} from '../congtac.js';
+import {thuongChoNhip,tichLuyOnl,baoMocOnl} from '../thuong-cho.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
@@ -94,6 +95,7 @@ export async function nhip(c) {
     // để client cập nhật (main.js: Object.assign(hero, j.tui)).
     let tui = null;
     let nhipBo = null;
+    let onlBao = null;   // tin khi vừa đủ mốc giờ online của ngày (client in dòng tin — thuong-cho.js)
     let utKq = null;   // ủy thác: biên nhận chốt ở nhịp này (client baoUyThac)
     let chisoDmg = null;   // dmg trung bình chiso (gửi kèm nhịp cho phòng khi có đòn quái cảnh)   // số kill/món bị máy chủ bỏ trong nhịp (bãi khác, vượt ngân sách sát thương, nhặt láo)
     let datGui = null;   // món đang nằm trên đất ở bãi này (client vẽ; vào bãi thì gửi cả danh sách)
@@ -488,7 +490,9 @@ export async function nhip(c) {
         {   // thống kê + đồng hồ online (thongke.js): EXP nhận được tính cả phần đã đổi thành cấp
           let expNhan = exp - exp0;
           for (let l = lvl0; l < lvl; l++) expNhan += EXP_TABLE[Math.min(l - 1, EXP_TABLE.length - 1)] || 0;
+          const tl0 = tichLuyOnl(srv);
           ghiNhip(srv, { bay, giay, kill: kills.length, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
+          onlBao = baoMocOnl(hero, tl0, tichLuyOnl(srv));
         }
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
         if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
@@ -644,7 +648,8 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, buff: chieuBuff(current), gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(utKq ? { uyThac: utKq } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    const ntc = await thuongChoNhip(env, nd.id, current);   // số đỏ nút Nhận thưởng: mọi phần thưởng đang chờ nhận (thuong-cho.js)
+    return json({ ...j, ntc, ...(onlBao && onlBao.length ? { onlBao } : {}), buff: chieuBuff(current), gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(utKq ? { uyThac: utKq } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

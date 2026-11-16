@@ -28,7 +28,7 @@ export const CONG_TAC = {
 // Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true). Ủy thác bật ở staging để QA trước.
 export const MAC_DINH_TAT = new Set(["uy-thac"]);
 const batMacDinh = (ten) => !MAC_DINH_TAT.has(ten);
-const dangBat = (ct, ten) => (MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false);
+export const dangBat = (ct, ten) => (MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false);
 
 export async function docCongTac(env) {
   const ct = await docCauHinh(env, "cong_tac");
