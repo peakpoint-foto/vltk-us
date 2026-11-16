@@ -1954,11 +1954,7 @@ function bangVe(man, j, kq) {
   const Y = (t) => `<color=yellow>${t}<color>`;
   const goc = () => bangVe({}, j), mo = (m) => bangVe(m, j), ket = [["Kết thúc", null]];
   const b = j.bang, dau = (kq ? kq + "<br><br>" : "");
-  const sims = [["Xem tình trạng bang Sims", () => mo({ t: "sims" })]];
-  if (man.t === "sims") {
-    if (NPCD) NPCD.choose("msgsel", "InfoText", dau + (j.sims || "").replace(/\n/g, "<br>") + (b ? `<br>Bang người chơi: ${Y(b.ten)}.<br>Bang chủ: ${b.chu}.<br>Chức danh: ${b.chucDanh.join(", ")}` + (b.phe ? `<br>Phe: bang mình ${["", "Chánh", "Tà", "Trung"][b.phe]}` : "") : "<br>Bang người chơi: chưa thành lập."), [["Quay lại", goc], ...ket]);
-    return;
-  }
+  const sims = [];   // trang "Bang Sims 200 Sims" do web tự chế đã bỏ: người hướng dẫn bang hội theo đúng server1 (npc-bang-hoi.mjs)
   if (!b) {
     if (NPCD) NPCD.choose("msgsel", "InfoText", dau + "Toàn server chưa có bang hội người chơi. Người lập đầu tiên sẽ là bang chủ.", [
       ["Tạo bang hội miễn phí", () => GW.nhapChu({ tieuDe: "Tên bang hội (2-16 ký tự)", toiDa: 16 }).then((ten) => { if (ten) bangLam({ viec: "tao", ten }, {}); })],

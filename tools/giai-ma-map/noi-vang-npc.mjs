@@ -25,6 +25,6 @@ them.scripts["s1:npc_thang9"] = { entry: "main", nodes: { main: { t: "say", text
 them.scripts["s1:npc_thang10"] = { entry: "main", nodes: { main: { t: "say", text: ["Sự kiện Trung Thu (tháng 10)."], opts: [["Xem sự kiện", "npcSuKien|thang10"], ["Kết thúc", null]] } } };
 them.scripts["s1:npc_thang11"] = { entry: "main", nodes: { main: { t: "say", text: ["Sự kiện tháng 11 - Tôn vinh nhà giáo."], opts: [["Xem sự kiện", "npcSuKien|thang11"], ["Kết thúc", null]] } } };
 them.scripts["s1:npc_thang12"] = { entry: "main", nodes: { main: { t: "say", text: ["Sự kiện Giáng Sinh (tháng 12)."], opts: [["Xem sự kiện", "npcSuKien|thang12"], ["Kết thúc", null]] } } };
-them.scripts["s1:°ï»á½óòýèë"] = { entry: "main", nodes: { main: { t: "say", text: ["Bang hội — nơi quy tụ huynh đệ."], opts: [["Về bang hội", "npcBang"], ["Kết thúc", null]] } } };
+
 writeFileSync(F, JSON.stringify(them), "utf8");
 console.log("nối", Object.keys(NOI).length, "NPC vào hệ trang bị vàng");
