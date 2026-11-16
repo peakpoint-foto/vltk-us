@@ -7,7 +7,7 @@ import {vuotAi} from '../src/api/vuotai.js';
 import {viemDe} from '../src/api/viemde.js';
 import {nhip} from '../src/api/nhip.js';
 import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-intents.mjs';
-const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'staleactivity','fixture','fixture')");
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'staleactivity','fixture','fixture')");
 const call=(fn,body)=>chayCoThu({env,nd:{id:1,ten:'staleactivity'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},fn);
 const row=()=>DB.raw.prepare('SELECT data,ver FROM characters WHERE user_id=1 AND slot=0').get();
 for(const handler of [vuotAi,viemDe]){

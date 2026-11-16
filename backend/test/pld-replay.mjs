@@ -9,7 +9,7 @@ import {movementLanding} from '../src/movement-terrain.js';
 import {issueDrinkStream} from '../src/drink-stream.js';
 import {GH} from '../src/gioihan.js';
 import D from '../src/phong-lang-do.json';
-const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await damBaoBang(env);
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ferryreplay','fixture','fixture')");
 let cid,stream,failures=0;
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);

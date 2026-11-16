@@ -7,7 +7,7 @@ import {travel} from '../src/api/travel.js';
 import {issueDrinkStream} from '../src/drink-stream.js';
 import {movementLanding} from '../src/movement-terrain.js';
 import CATALOG from '../src/travel-catalog.json';
-const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await damBaoBang(env);
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'travel','fixture','fixture')");
 let cid,stream;
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1').get().data);

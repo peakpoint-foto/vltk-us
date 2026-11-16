@@ -18,7 +18,7 @@ async function fixture(realm = "ctc") {
   db.sqlite.prepare("INSERT INTO users(id,ten,muoi,bam,admin,tao_luc) VALUES(1,'fixture','fixture','fixture',1,'2000-01-01 00:00:00')").run();
   db.sqlite.prepare("INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,?)")
     .run(JSON.stringify({name: "FixtureActor", lvl: 60, exp: 0, gold: 1_000_000_000, xu: 100, bag: [], equip: {}, viTri: {z: 53}}));
-  const env = {REALM_ID: realm, DB: db, SESSION_KEY: "fixture-only", ASSETS: {fetch: async () => new Response("", {status: 404})}};
+  const env = {REALM_COMPAT:'1',REALM_ID: realm, DB: db, SESSION_KEY: "fixture-only", ASSETS: {fetch: async () => new Response("", {status: 404})}};
   const cookie = "phien=" + await ky(env, {u: 1, v: 0, t: Date.now() + 3_600_000});
   const call = async (path, body, method = "POST") => {
     const r = await worker.fetch(new Request("https://local.invalid/api/" + path, {method,

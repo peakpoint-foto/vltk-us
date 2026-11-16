@@ -10,7 +10,7 @@ import VD from '../src/viem-de.json';
 import VA from '../src/vuot-ai.json';
 import PH from '../src/phong-hoa.json';
 import TK from '../src/tong-kim.json';
-const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({})})}};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'reviveproof','fixture','fixture')");
 const hero={name:'ReviveProof',lvl:30,exp:1000,gold:1000,bag:[],equip:{},viTri:{z:53,x:7548,y:3966},srv:{vt:{z:53,x:7548,y:3966,t:Date.now(),credit:0},chet:{id:crypto.randomUUID(),luc:Date.now()},mau:{hp:0,mp:0,t:Date.now()}}};
 grantNpcLuck(hero);DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(hero));

@@ -13,7 +13,7 @@ let metadata;
 for(let i=0;i<20000;i++){const m=makeQcLoot({tpl:3,lvl:32,se:1,x:400,y:500},145,10,Math.imul(i,2654435761)>>>0);if(readQcLoot(m).items.some(it=>it.pcNative)){metadata=m;break;}}
 assert.ok(metadata);
 async function harness(){
- const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})},PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1,qcKq:{kn:999999,tin:['untrusted']}}))})}};let cookie='';
+ const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})},PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1,qcKq:{kn:999999,tin:['untrusted']}}))})}};let cookie='';
  async function call(path,body){const r=await worker.fetch(new Request('https://test/api/'+path,{method:'POST',headers:{'content-type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return{status:r.status,j:await r.json()};}
  await call('dang-ky',{ten:'qcloot_test',mk:'secret123'});
  await call('nv/0',{hero:{...taoHeroMoi(0,{name:'KiemThu',series:3,sex:'m'}).hero,skills:{},bag:[],gold:100,lvl:40,viTri:{z:145,x:400,y:500},srv:{vt:{z:145,x:400,y:500,t:Date.now()}}}});

@@ -8,7 +8,7 @@ import {movementLanding} from '../src/movement-terrain.js';
 import {GH} from '../src/gioihan.js';
 import {issueDrinkStream} from '../src/drink-stream.js';
 const D=(await import('../src/phong-lang-do.json',{with:{type:'json'}})).default;
-const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db};
+const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db};
 await damBaoBang(env);db.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ferry','fixture','fixture')");
 const point=(zone,at)=>{const p=movementLanding(zone,...at);assert.ok(p,'fixture landing '+zone);return p;};
 const hero=(zone,at)=>({name:'FerryActor',lvl:170,gold:10000,bag:[],viTri:point(zone,at),srv:{vt:{...point(zone,at),t:Date.now(),credit:400}}});

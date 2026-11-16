@@ -45,7 +45,7 @@ try{
  const backlog=async()=>(await db.prepare('SELECT COUNT(*) n FROM room_rewards WHERE claimed=1').first()).n;
  for(const profile of [{name:'steady-with-retained-prefix',arrivals:200,ticks:24,retained:650,outage:0},{name:'over-budget-with-late-claim',arrivals:600,ticks:24,retained:650,outage:0},{name:'acquisition-outage-recovery',arrivals:200,ticks:24,retained:0,outage:6}]){
   await db.exec('DELETE FROM room_reward_positions; DELETE FROM room_rewards; DELETE FROM room_reward_checkpoints; DELETE FROM room_reward_retention_job;');
-  const trace=traceDB(db),env={DB:trace.db,ROOM_REWARD_RETENTION_ENABLED:'1'},started=performance.now();let seq=0,awarded=0,errors=0;
+  const trace=traceDB(db),env={REALM_COMPAT:'1',DB:trace.db,ROOM_REWARD_RETENTION_ENABLED:'1'},started=performance.now();let seq=0,awarded=0,errors=0;
   const data={...profile,virtualDurationMs:profile.ticks*slotMs,series:[],drain:[]};
   const payload=JSON.stringify({kind:'qcKq',tin:Array.from({length:4},()=> 'x'.repeat(256))});
   async function seed(n,claimed,tick){

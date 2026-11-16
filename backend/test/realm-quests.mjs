@@ -17,7 +17,7 @@ test('daily and intro quest payouts scale EXP once without changing meat gold',a
       const start={name:'QuestFixture',lvl:60,exp:0,gold:118,bag:[],equip:{},srv:{vt:{z:53}},
         taskPc:{1000:40,1065:5,1066:5},nvDaily:{ngay:periodKeyVN(Date.now()).day,dem:99999,nhan:0}};
       db.sqlite.prepare('INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,?)').run(JSON.stringify(start));
-      const env={DB:db,REALM_ID:realm},nd={id:1,ten:'fixture'};
+      const env={REALM_COMPAT:'1',DB:db,REALM_ID:realm},nd={id:1,ten:'fixture'};
       const call=(handler,body,method='POST')=>{
         const request=new Request('https://local.invalid/api/nhiem-vu?o=0',{method,
           ...(method==='POST'?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});

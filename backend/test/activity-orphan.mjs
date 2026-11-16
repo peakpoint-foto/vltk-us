@@ -10,7 +10,7 @@ import VA from '../src/vuot-ai.json';
 import VD from '../src/viem-de.json';
 import {openDrinkStream} from '../src/api/drink-stream.js';
 import {nhip} from '../src/api/nhip.js';
-const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'orphanproof','fixture','fixture')");let cid,stream,failures=0;
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB};await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'orphanproof','fixture','fixture')");let cid,stream,failures=0;
 const row=()=>DB.raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').get(),read=()=>JSON.parse(row().data),write=h=>DB.raw.prepare('UPDATE characters SET data=?').run(JSON.stringify(h));
 function reset(activity,dead=false){DB.raw.exec('DELETE FROM characters');const z=activity==='va'?480:VD.bai,at=activity==='va'?VA.vao:VD.vao,h={name:'OrphanProof',lvl:100,gold:10000,exp:1234,bag:[],equip:{},viTri:{z,x:at[0],y:at[1]},[activity]:{luot:2,dang:null},srv:{vt:{z,x:at[0],y:at[1],t:Date.now(),credit:0},mau:{hp:dead?0:123,mp:4,t:Date.now()},...(dead?{chet:{id:crypto.randomUUID(),luc:Date.now()}}:{})}};grantNpcLuck(h);DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify(h));cid=row().id;stream=issueDrinkStream(h,cid).stream;write(h);}
 const call=async(body,handler=travel)=>{const r=await chayCoThu({env,nd:{id:1},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},handler);return {status:r.status,...await r.json()};};

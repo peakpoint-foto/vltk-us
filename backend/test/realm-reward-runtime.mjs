@@ -12,7 +12,7 @@ const runtime=new Miniflare(convertV4MiniflareOptions({name:'realm-reward-local'
   script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'ctc-reward-local',PHLT:'phlt-reward-local'},compatibilityDate:'2026-11-01'}));
 try {
   for(const realm of ['ctc','phlt']){
-    const DB=await runtime.getD1Database(realm.toUpperCase()),env={DB,REALM_ID:realm};
+    const DB=await runtime.getD1Database(realm.toUpperCase()),env={REALM_COMPAT:'1',DB,REALM_ID:realm};
     await DB.exec("CREATE TABLE users(id INTEGER PRIMARY KEY,ten TEXT UNIQUE); CREATE TABLE characters(id INTEGER PRIMARY KEY,user_id INTEGER,slot INTEGER,data TEXT,ver INTEGER DEFAULT 0,sua_luc TEXT,UNIQUE(user_id,slot)); CREATE TABLE chan_nt(x INTEGER NOT NULL); INSERT INTO users VALUES(1,'fixture');");
     const initial={lvl:60,exp:0,gold:118,bag:[]};
     await DB.prepare('INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,?)').bind(JSON.stringify(initial)).run();

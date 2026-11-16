@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {makeDB} from './d1shim.mjs';
 import {docJson} from '../../tools/chuan-hoa/lib.mjs';
 import worker from '../src/index.js';
-const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 async function call(path,body,method='POST'){const r=await worker.fetch(new Request('https://test'+path,{method,headers:{'content-type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {status:r.status,j:await r.json()};}
 await call('/api/dang-ky',{ten:'city_revival',mk:'secret123'});await call('/api/nv/0',{hero:{name:'CityRevival',series:0,sex:'m'}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('city_revival').first()).id;

@@ -8,7 +8,7 @@ console.log('OK giá bán native22món và sốtiềnUI từngmón');
 
 // Endpoint thật trên D1 riêng: mỗi request bán đúng1món, không nhân theo stack.
 const {makeDB}=await import('./d1shim.mjs');const {fileURLToPath}=await import('node:url');const {default:worker}=await import('../src/index.js');
-const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})}};let cookie='';
 async function call(url,body){const r=await worker.fetch(new Request('https://t'+url,{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);if(r.headers.get('Set-Cookie'))cookie=r.headers.get('Set-Cookie').split(';')[0];return {status:r.status,j:await r.json()};}
 assert.equal((await call('/api/dang-ky',{ten:'nativeprices',mk:'secret123'})).status,200);
 await call('/api/nv/0',{hero:{name:'NativePrice',series:0,sex:'m'}});

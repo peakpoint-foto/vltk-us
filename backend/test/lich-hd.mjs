@@ -15,7 +15,7 @@ db.raw.exec("CREATE TABLE IF NOT EXISTS portal_account_versions(user_id INTEGER 
 db.raw.exec("CREATE TABLE IF NOT EXISTS khoa_tk(user_id INTEGER PRIMARY KEY,den TEXT,ly_do TEXT,boi TEXT)");
 db.prepare("INSERT INTO users(id,ten,muoi,bam,admin) VALUES(1,'fixture','fixture','fixture',0)").run();
 db.prepare("INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,?)").bind(JSON.stringify({name: 'LichFixture', lvl: 60, viTri: {z: 53}})).run();
-const env = {DB: db, SESSION_KEY: 'fixture-only'};
+const env = {REALM_COMPAT:'1',DB: db, SESSION_KEY: 'fixture-only'};
 const cookie = "phien=" + await ky(env, {u: 1, v: 0, t: Date.now() + 3_600_000});
 const call = async (path, body, realm) => {
   const r = await worker.fetch(new Request("https://local.invalid/api/" + path, {method: 'POST',

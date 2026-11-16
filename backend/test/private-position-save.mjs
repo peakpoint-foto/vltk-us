@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeDB} from './d1shim.mjs';
 import worker from '../src/index.js';
-const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})},PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}))})}};let cookie='';
+const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db,SESSION_KEY:'k',SESSION_TTL:'604800',TEST_MODE:'1',ASSETS:{fetch:async()=>new Response('',{status:404})},PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>new Response(JSON.stringify({ai:[],tin:[],tinId:0,online:1}))})}};let cookie='';
 async function call(path,body,method='POST'){const r=await worker.fetch(new Request('https://test/api/'+path,{method,headers:{Cookie:cookie,'content-type':'application/json'},body:JSON.stringify(body)}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return{status:r.status,j:await r.json()};}
 await call('dang-ky',{ten:'position_save_test',mk:'secret123'});await call('nv/0',{hero:{v:1,name:'KiemThu',lvl:40,exp:0,series:0,sex:'m',start:{str:20,dex:20,vit:20,eng:20},attr:{},skills:{},bag:[],equip:{},viTri:{z:53,x:100,y:100},srv:{privateFarmV2:1,privateFarmBossV2:1,mau:{hp:100,mp:50,t:Date.now()},vt:{z:53,x:100,y:100,c:0,t:Date.now()}}}});
 const uid=(await db.prepare('SELECT id FROM users WHERE ten=?').bind('position_save_test').first()).id,read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=? AND slot=0').bind(uid).first()).data);

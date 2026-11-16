@@ -4,7 +4,7 @@ import test from 'node:test';
 test('room messages explicitly allow reviewed presence/shared/town/VA only',async()=>{
   const {roomMessageAllowed,roomActivityAllowed}=await import('../src/room-policy.js');
   for(const REALM_ID of ['ctc','phlt']) {
-    const env={REALM_ID};
+    const env={REALM_COMPAT:'1',REALM_ID};
     for(const type of ['vao','qcVao','qcSinh','qcBo','qcd','mcv','vaVao','vad','vah','vaAn'])assert.equal(roomMessageAllowed(env,type),true,type);
     for(const type of ['vdVao','vdQaWave','vdd','vdh','vdAn','tkVao','tkn','tkh','tkd','phVao','phd','phn','phAn','phh','bst','nst','vaQaWave','vaSpawn','unknown',null,['qcVao']])assert.equal(roomMessageAllowed(env,type),false,String(type));
     for(const activity of ['viem-de','tong-kim','phong-hoa','world-boss','san-nhim'])assert.equal(roomActivityAllowed(env,activity),false);

@@ -7,7 +7,7 @@ const owner={uid:1,slot:0,characterId:10,zone:145};
 let wall=200000,realNow=Date.now;Date.now=()=>wall;
 try{
  async function fixture(){
-  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB:db,PRIVATE_FARM_V2:'1'};
+  const db=makeDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB:db,PRIVATE_FARM_V2:'1'};
   await db.prepare('INSERT INTO users(id,ten,muoi,bam) VALUES(1,?,?,?)').bind('cast_fixture','salt','hash').run();
   const hero={lvl:100,start:{eng:1000},skills:{10:1,19:1,20:1,29:1,75:1},srv:{privateFarmV2:1,privateFarmBossV2:1,vt:{z:145,x:100,y:100,c:0,t:wall},mau:{hp:100,mp:1000,t:wall}},viTri:{z:145,x:100,y:100}};
   await db.prepare('INSERT INTO characters(id,user_id,slot,data) VALUES(10,1,0,?)').bind(JSON.stringify(hero)).run();
