@@ -4,7 +4,7 @@
 // Tái hiện đúng probe E09 (bãi 19 / quái 11 / cấp 30): 0 actor, 0 đòn, vẫn +195 EXP +118 ngân lượng.
 // Điều kiện đóng: (1) không đòn + không khai sát thương -> bỏ kill;
 //                  (2) có `hit` đủ máu                        -> nhận thưởng;
-//                  (3) client cũ khai `k[9]` đủ máu           -> nhận thưởng;
+//                  (3) client chỉ tự khai `k[9]` (candidate-2)  -> BỎ, không thưởng;
 //                  (4) đòn ở nhịp trước, kill ở nhịp sau      -> vẫn nhận, nhưng sổ bị trừ.
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
@@ -84,14 +84,47 @@ await kiem("Hợp lệ: 80 đòn vào quái 11 -> kill được nhận thưởng
   assert.ok((r.j.tui?.exp ?? 0) > 0, "EXP phải tăng khi có bằng chứng sát thương");
 });
 
-await kiem("Client cũ khai k[9] đủ máu -> vẫn nhận thưởng (không chặn hết)", async () => {
+await kiem("F1: chỉ tự khai k[9] đủ máu (không có hit) -> BỎ kill, không thưởng", async () => {
   await moi();
-  // k[8]=hpMax 420, k[9]=tổng sát thương 430 (trong biên máu + GH.pvp.lechBoDon)
+  // k[8]=hpMax 420, k[9]=tổng sát thương 430: trước candidate-2 vẫn mint thưởng
   const k = [19, 11, 30, 0, 0, 100, 100, 0, 420, 430, 0, 0];
   const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: [k] });
   assert.equal(r.status, 200);
-  assert.equal(r.j.nhipBo.mau, 0, "khai sát thương đủ máu phải được nhận");
-  assert.ok((r.j.tui?.gold ?? 0) > 0 || (r.j.tui?.exp ?? 0) > 0, "phải có thưởng");
+  assert.equal(r.j.nhipBo.mau, 1, "k[9] tự khai không phải bằng chứng");
+  assert.equal(r.j.tui?.exp ?? 0, 0);
+  assert.equal(r.j.tui?.gold ?? 0, 0);
+});
+
+await kiem("F1: bot gửi 30 nhịp dồn dập x10 kill k[9] tự khai -> 0 thưởng", async () => {
+  await moi();
+  const k = [19, 11, 30, 0, 0, 100, 100, 0, 420, 430, 0, 0];
+  for (let i = 0; i < 30; i++) await goi("POST", "/api/nhip", { o: 0, s: V, k: Array.from({ length: 10 }, () => k) });
+  const h = await doc();
+  assert.equal(h.exp || 0, 0); assert.equal(h.gold || 0, 0); assert.equal((h.dat || []).length, 0);
+});
+
+await kiem("F1: hit tự khai 300 đòn/nhịp x 30 nhịp dồn dập -> sổ sát thương bị kẹp theo thời gian", async () => {
+  await moi();
+  const hit = Array.from({ length: 300 }, () => [11, 1, 1]);
+  await goi("POST", "/api/nhip", { o: 0, s: V, hit });
+  const dmg1 = Number((await doc()).srv?.dmg?.["11"]) || 0;
+  for (let i = 0; i < 29; i++) await goi("POST", "/api/nhip", { o: 0, s: V, hit });
+  const h = await doc();
+  const dmg = Number(h.srv?.dmg?.["11"]) || 0;
+  assert.ok(dmg1 > 0, "nhịp đầu phải có sổ");
+  // 29 nhịp sau trong vài trăm ms chỉ nạp thêm vài đòn, không phải 29x
+  assert.ok(dmg <= dmg1 * 1.15, `sổ vượt trần: ${dmg} so với nhịp đầu ${dmg1}`);
+});
+
+await kiem("F1: kill hợp lệ có hit, 30 nhịp dồn dập -> tổng kill nhận bị kẹp bởi thùng kill", async () => {
+  await moi();
+  const hit = Array.from({ length: 150 }, () => [11, 0, 0]);
+  let nhan = 0;
+  for (let i = 0; i < 30; i++) {
+    const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: Array.from({ length: 10 }, () => KILL), hit });
+    nhan += 10 - ((r.j?.nhipBo?.mau || 0) + (r.j?.nhipBo?.bai || 0));
+  }
+  assert.ok(nhan <= 30 + 5 * 30 + 10, "kill nhận vượt thùng kill: " + nhan);
 });
 
 await kiem("Đòn ở nhịp trước, kill ở nhịp sau: vẫn nhận nhưng sổ sát thương bị trừ", async () => {
@@ -109,6 +142,6 @@ await kiem("Đòn ở nhịp trước, kill ở nhịp sau: vẫn nhận nhưng 
   assert.ok((Number(h2.srv?.dmg?.["11"]) || 0) < soTruoc, "sổ phải bị trừ sau kill");
 });
 
-const failed = 5 - ok;
+const failed = 8 - ok;
 console.log(`${ok} passed; ${failed} failed`);
 if (failed) process.exitCode = 1;

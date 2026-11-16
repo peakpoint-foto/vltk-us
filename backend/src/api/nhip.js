@@ -122,10 +122,16 @@ export async function nhip(c) {
         const privateFarmDropped=incoming-kills.length;
         const stBoss = bossDangLam(hero);   // G4: boss của nhiệm vụ Sát thủ (nếu có)
         const giay = srv.nk ? Math.min(G.giayToiDa, Math.max(0, (bay - srv.nk) / 1000)) : G.giayLanDau;
-        const choPhep = Math.min(200, Math.floor(G.killNen + G.killMoiGiay * giay));
+        // Candidate-2 (F1): "killNen" từng là phần cộng cố định MỖI nhịp nên nhịp gửi dồn dập
+        // lĩnh thêm 30 kill/nhịp. Nay là thùng token: khởi đầu killNen, nạp killMoiGiay/giây
+        // thật kể từ nhịp trước, trần 200; lượng đã nhận trừ vào thùng sau mỗi nhịp.
+        const kbNap = Number.isFinite(Number(srv.kb)) ? Math.max(0, Number(srv.kb)) : G.killNen;
+        const kbCo = Math.min(200, kbNap + G.killMoiGiay * giay);
+        const choPhep = Math.floor(kbCo);
         const dacBietToiDa = Math.floor(G.dacBietNen + G.tiLeDacBiet * choPhep);
         srv.nk = bay;
         const soGoc = kills.length;
+        srv.kb = Math.max(0, kbCo - Math.min(kills.length, choPhep));
         if (kills.length > choPhep) {
           canhBao(env, nd.ten, "nhip-kill", `${kills.length} kill > ${choPhep} (cách nhịp trước ${Math.round(giay)} s)`);
           kills = kills.slice(0, choPhep);
@@ -247,7 +253,14 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
-        const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
+        // Candidate-2 (F1): số đòn nhận được bị kẹp theo thùng token (donMoiGiay × (1+dungSai) đòn/giây,
+        // trần = giayNen giây) — trước đây 300 đòn/nhịp bất kể nhịp cách nhau bao lâu.
+        const hbRate = P.donMoiGiay * (1 + P.dungSai), hbCap = Math.floor(hbRate * P.giayNen);
+        const hbCo = Math.min(hbCap, (Number.isFinite(Number(srv.hb)) ? Math.max(0, Number(srv.hb)) : hbCap) + hbRate * giay);
+        const hitsThô = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
+        const hits = hitsThô.slice(0, Math.floor(hbCo));
+        srv.hb = Math.max(0, hbCo - hits.length);
+        if (hitsThô.length > hits.length) canhBao(env, nd.ten, "nhip-hit", `${hitsThô.length} đòn > ${hits.length} cho phép (cách nhịp trước ${Math.round(giay)} s)`);
         const coHit = hits.length > 0;
         if (coHit) {
           srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
@@ -331,8 +344,10 @@ export async function nhip(c) {
           // E09: không có `hit`, sổ sát thương trống, cũng không khai `k[9]` = xin thưởng mà
           // không đánh. Không có bằng chứng sát thương thì không có EXP/ngân lượng/đồ rơi.
           // Boss nhiệm vụ Sát thủ và bãi thuyền Phong Lăng Độ giữ luật riêng của chúng.
-          if (!coHit && coSo <= 0 && dmgKhai <= 0 && !laBossSt && !laThuyenBai) {
-            boQuaMau++; canhBao(env, nd.ten, "pve-khong-danh", `kill ${mobId} không có bằng chứng sát thương — bỏ`); continue;
+          // Candidate-2 (F1): `k[9]` do client tự khai KHÔNG phải bằng chứng — chỉ sổ sát thương
+          // máy chủ (`hit` đã cộng dồn trong srv.dmg) mới tính. Kẹp khoảng của k[9] ở trên vẫn giữ.
+          if (!coHit && coSo <= 0 && !laBossSt && !laThuyenBai) {
+            boQuaMau++; canhBao(env, nd.ten, "pve-khong-danh", `kill ${mobId} không có bằng chứng sát thương máy chủ (k[9]=${Math.round(dmgKhai)} tự khai không tính) — bỏ`); continue;
           }
           daTieu += mauQ;
           if (laBossSt && !hero.satThu.xong) { hero.satThu.xong = 1; hero.satThu.lucXong = Date.now(); }
