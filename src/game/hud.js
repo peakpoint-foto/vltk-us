@@ -670,6 +670,15 @@ export class Hud {
     const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
     return Math.min(bac, innerWidth / this.M.frame.w);
   }
+  layout() {
+    const s = this._hudCo();
+    this._topXep(s);
+    this.top.style.transform = `translateX(-50%) scale(${Math.min(1, s)})`;
+    this.bot.style.transform = `translateX(-50%) scale(${s})`;
+    this.mm.style.transform = this.chatBox.style.transform = this.stBar.style.transform = this.nvBang.style.transform = this.doiBang.style.transform = `scale(${s})`;
+    this._nvCao();
+  }
+
   // dải trên: khối nền nằm ở x 253..805 của ảnh 1024 (đầu trái 58 = "Cấp", 4 ô thanh × 110, đầu phải 54 = "Hạng"); s >= 1 -> bề rộng khối = 552 × s,
   // 2 đầu giữ 1×, mỗi ô thanh cắt 3 + giữa + 3 (giữa giãn); s < 1 (cửa sổ hẹp) -> thu cả dải như trước
   _topXep(s) {
@@ -691,14 +700,6 @@ export class Hud {
     }
     const lv = this.top.querySelector(".jx-lv"), rk = this.top.querySelector(".jx-rank");
     lv.style.left = x0 + (M.level.x - X0) + "px"; rk.style.left = x0 + wc - (805 - M.rank.x) + "px";
-  }
-  layout() {
-    const s = this._hudCo();
-    this._topXep(s);
-    this.top.style.transform = `translateX(-50%) scale(${Math.min(1, s)})`;
-    this.bot.style.transform = `translateX(-50%) scale(${s})`;
-    this.mm.style.transform = this.chatBox.style.transform = this.stBar.style.transform = this.nvBang.style.transform = this.doiBang.style.transform = `scale(${s})`;
-    this._nvCao();
   }
 
   update(s) {

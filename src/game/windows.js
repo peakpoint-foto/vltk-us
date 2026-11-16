@@ -39,6 +39,7 @@ import { itemTipHtml } from "./itemtip.js";
 import { richText, ganCuon } from "./npcdlg.js";
 import { shadow } from "./uiwin.js";
 import { ChoTroi } from "./chotroi.js";
+import { Net } from "./net.js";
 
 const tmCon = (h) => h.srv?.tmVinhVien === 1 || Number(h.tmHet) > Date.now();
 const SERIES = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
@@ -150,7 +151,29 @@ export class GameWindows {
         if (api.world().addPoint(k, n)) { api.P.audio.ui("click"); api.save(); this.refresh(true); }
       };
     }
-    w.on("SummitSign", () => api.msg("Ý kiến: " + SERVER_ONLY), A);
+    // Ý kiến (anh 16/11): ô SignInput gõ được (Enter hoặc nút Ý kiến để gửi); gửi qua /api/bao-loi (loại "khac", đầu nội dung "[Ý kiến]") — quản trị
+    // đọc cùng danh sách báo lỗi, chung hạn mức 5 lần / giờ do máy chủ quyết
+    const siEl = w.node("SignInput", A);
+    if (siEl) {
+      const inp = document.createElement("input");
+      inp.className = "jw-num"; inp.maxLength = 120; inp.spellcheck = false; inp.autocomplete = "off"; inp.name = "yk-" + Math.random().toString(36).slice(2);
+      inp.placeholder = "Nhập ý kiến rồi bấm Ý kiến / Enter";
+      inp.style.color = "rgb(254,255,160)"; siEl.style.pointerEvents = "auto"; siEl.appendChild(inp);
+      let dang = false;
+      const gui = async () => {
+        const nd = inp.value.trim();
+        if (!nd) return api.msg("Chưa nhập ý kiến");
+        if (!Net.me) return api.msg("Chưa đăng nhập máy chủ — không gửi được ý kiến");
+        if (dang) return; dang = true;
+        try {
+          await Net.baoLoi(api.hero().slot | 0, { loai: "khac", noiDung: "[Ý kiến] " + nd, thietBi: `${innerWidth}×${innerHeight}`, banDung: (Net.sv && Net.sv.phienBan) || "web" });
+          inp.value = ""; api.msg("Đã gửi ý kiến, cảm ơn bạn!");
+        } catch (e) { api.msg((e && (e.loi || e.message)) || "Gửi ý kiến lỗi — thử lại sau"); }
+        dang = false;
+      };
+      inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") gui(); };
+      w.on("SummitSign", () => { api.P.audio.ui("click"); gui(); }, A);
+    } else w.on("SummitSign", () => api.msg("Ý kiến: " + SERVER_ONLY), A);
     w.on("ViewAttrib", () => this.W.get("other").toggle(), A);
     w.on("PublicCheckBox", () => api.msg("Hiển thị ngoại quan mặt nạ — làm cùng đồ (M4)"), A);
     // trang bị: ô đồ (bấm chuột phải để tháo như client), nút khóa / gắn / gỡ gắn
