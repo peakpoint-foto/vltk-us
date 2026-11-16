@@ -11,7 +11,7 @@ OVERLAY="$BAO_CAO/tai-san-lon/overlay-media-80-100-162/assets"
 STAGING_URL="https://vltk-web-staging.khoa-vnd92.workers.dev"
 D1_NAME="vltk-web-staging"
 D1_ID="cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
-MIN_SHA="1c486c7"                       # candidate-2 must contain this commit (last audit fix: F4)
+MIN_SHA="c08efbf"                       # candidate-2 must contain this commit (audit fixes F1,F4,F6,F7,F9 + scripts)
 WRANGLER="npx --yes wrangler@4.162.0"
 OUT="${OUT:-$HOME/vltk-deploy-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$OUT"; exec > >(tee -a "$OUT/deploy.log") 2>&1

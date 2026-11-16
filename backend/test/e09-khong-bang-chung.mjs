@@ -117,15 +117,17 @@ await kiem("F1: hit tự khai 300 đòn/nhịp x 60 nhịp dồn dập -> sổ s
   assert.ok(dmg60 <= dmg30 * 1.05, `thùng đã cạn, 30 nhịp nữa gần như không thêm: ${dmg30} -> ${dmg60}`);
 });
 
-await kiem("F1: kill hợp lệ có hit, 30 nhịp dồn dập -> tổng kill nhận bị kẹp bởi thùng kill", async () => {
+await kiem("F1: kill hợp lệ có hit, 30 nhịp dồn dập -> tổng thưởng bị kẹp bởi thùng kill (≈killNen kill, không phải 300)", async () => {
   await moi();
   const hit = Array.from({ length: 150 }, () => [11, 0, 0]);
-  let nhan = 0;
-  for (let i = 0; i < 30; i++) {
-    const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: Array.from({ length: 10 }, () => KILL), hit });
-    nhan += 10 - ((r.j?.nhipBo?.mau || 0) + (r.j?.nhipBo?.bai || 0));
-  }
-  assert.ok(nhan <= 30 + 5 * 30 + 10, "kill nhận vượt thùng kill: " + nhan);
+  await goi("POST", "/api/nhip", { o: 0, s: V, k: [KILL], hit });
+  const e1 = (await doc()).exp || 0;                       // EXP của đúng 1 kill hợp lệ
+  assert.ok(e1 > 0, "kill tham chiếu phải có EXP");
+  await moi();
+  for (let i = 0; i < 30; i++) await goi("POST", "/api/nhip", { o: 0, s: V, k: Array.from({ length: 10 }, () => KILL), hit });
+  const h = await doc();
+  assert.equal(h.lvl, 30, "không được lên cấp bằng nhịp dồn dập");
+  assert.ok((h.exp || 0) <= e1 * 40, `EXP ${h.exp} vượt ~40 kill (${e1}/kill): thùng kill không có tác dụng`);
 });
 
 await kiem("Đòn ở nhịp trước, kill ở nhịp sau: vẫn nhận nhưng sổ sát thương bị trừ", async () => {

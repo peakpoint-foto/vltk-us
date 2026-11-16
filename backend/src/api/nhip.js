@@ -126,7 +126,7 @@ export async function nhip(c) {
         // lĩnh thêm 30 kill/nhịp. Nay là thùng token: khởi đầu killNen, nạp killMoiGiay/giây
         // thật kể từ nhịp trước, trần 200; lượng đã nhận trừ vào thùng sau mỗi nhịp.
         const kbNap = Number.isFinite(Number(srv.kb)) ? Math.max(0, Number(srv.kb)) : G.killNen;
-        const kbCo = Math.min(200, kbNap + G.killMoiGiay * giay);
+        const kbCo = Math.min(200, kbNap + G.killMoiGiay * (srv.nk ? giay : 0));   // nhịp đầu chưa có mốc thời gian thật: chỉ killNen, không coi như đã chờ giayLanDau
         const choPhep = Math.floor(kbCo);
         const dacBietToiDa = Math.floor(G.dacBietNen + G.tiLeDacBiet * choPhep);
         srv.nk = bay;
