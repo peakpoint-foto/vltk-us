@@ -60,9 +60,7 @@ const heal = (effect.hp[0] || 0) * (effect.hp[1] || 1);
 assert.ok(heal > 0);
 assert.ok(afterOne.srv.mau.hp > baseHp, `heal must raise HP (${baseHp} -> ${afterOne.srv.mau.hp})`);
 assert.ok(afterOne.srv.mau.hp <= one.j.nhipBo.hp.hpMax, "never above the server max");
-// P8 finding: when a pulse commits and is then retried after a post-commit error,
-// the retry re-clamps HP (2%/s) while the drink is already acked, so the ACK can
-// exceed the final committed HP. Tracked separately; the bag debit stays once.
+assert.equal(afterOne.srv.mau.hp, one.j.nhipBo.hp.hp, "ACK matches the committed health");
 
 // 3. The same sequence cannot heal or consume twice.
 const replay = await pulse({hp: 10, mp: 10, uong: [[101, 1, sid, 1, cid]]});
