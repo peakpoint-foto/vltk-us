@@ -85,6 +85,8 @@ export async function maQua(c) {
 
   const mon = docMon(ct).map((x) => ({ ...x, iid: idMon(x.k, x.iid), n: Math.max(1, Number(x.n) || 1) })).filter((x) => x.iid);
   const tien = Math.max(0, Number(m.tien) || 0), xu = Math.max(0, Number(m.xu) || 0);
+  // A realm mints Xu only through verified economic receipts, never a gift code.
+  if(env.REALM_ID&&xu>0)return loi(409,'Xu chỉ được cấp qua giao dịch kinh tế có chứng từ xác minh.','mint-forbidden');
   if (!themQua(hero, tien, xu, mon)) return loi(409, "Hành trang không đủ chỗ nhận quà");
   hero.last = Date.now();
   // Quota, redemption marker and character credit commit together. A stale

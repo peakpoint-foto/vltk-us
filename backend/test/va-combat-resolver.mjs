@@ -5,6 +5,8 @@ import {applyVaCast} from '../src/va-cast.js';
 import {heroDamage} from '../../src/game/rules.js';
 import {vaTargetStats} from '../src/va-combat-stats.js';
 const load=()=>import('../src/va-combat-resolver.js');
+// Deterministic fixtures: any internal random draw must not change shot timing.
+Math.random = () => 0.5;
 const NOW=1800000000000,hash='b'.repeat(64);
 const terrain={bounds:{width:3600,height:2400},walkable:{gw:300,gh:400,cw:12,ch:6,bits:Buffer.alloc(15000,255).toString('base64')}};
 function fixture(skill=0,ranged=false){
