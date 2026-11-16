@@ -42,3 +42,9 @@ node_modules
 .git
 .DS_Store
 .npmrc
+
+# Local Workerd persistence
+/.run/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
