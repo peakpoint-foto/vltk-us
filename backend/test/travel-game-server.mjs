@@ -17,7 +17,7 @@ const reviveFixture=process.env.AUDIT_REVIVE_FIXTURE,ph=JSON.parse(readFileSync(
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wasm':'application/wasm','.woff2':'font/woff2'};
 let mf,db,ready;const seeded=new Promise(done=>{ready=done;});
 const stop=async()=>{await mf.dispose();process.exit(0);};
-mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
+mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,workers:[{name:'travel-full-game',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'travel-full-game-local'},durableObjects:{PHONG:{className:'Phong',useSQLite:true}},bindings:{REALM_COMPAT:'1',...(process.env.UI_REALM?{REALM_ID:process.env.UI_REALM}:{}),SESSION_KEY:'isolated-full-game-travel-fixture'},serviceBindings:{ASSETS:async request=>{
   await seeded;const path=decodeURIComponent(new URL(request.url).pathname);
   if(path==='/src/audit-travel-state.js'){
     const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();
@@ -34,7 +34,7 @@ mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,cf:false,wor
   }
   if(path==='/src/audit-travel-stop.js'){setTimeout(stop,100);return new Response('stopping');}
   const relative=path==='/'||path==='/game'?'index.html':path.slice(1),file=resolve(root,relative);
-  if(!(file===resolve(root,'index.html')||['src','assets'].some(directory=>file.startsWith(resolve(root,directory)+sep))))return new Response('',{status:404});
+  if(!(file===resolve(root,'index.html')||['src','assets'].some(directory=>file.startsWith(resolve(root,directory)+sep))||/^[a-z0-9-]+\.html$/.test(relative)))return new Response('',{status:404});
   try{return new Response(await readFile(file),{headers:{'Content-Type':types[extname(file)]||'application/octet-stream'}});}catch(error){if(error.code!=='ENOENT')throw error;return new Response('',{status:404});}
 }}}]}));
 try{
