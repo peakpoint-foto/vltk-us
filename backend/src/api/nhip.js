@@ -28,7 +28,7 @@ import EXP_TABLE from "../exp-table.json";
 import DROPS from "../drops.json";
 import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
-import {heSoKinhNghiem,chieuBuff} from '../vat-dung.js';
+import {heSoKinhNghiem,chieuBuff,matKhiChet} from '../vat-dung.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
@@ -232,6 +232,7 @@ export async function nhip(c) {
             // including the first health observation when no clock exists.
             if (srv.mau.hp <= 0 && !srv.chet) {
               srv.chet = { id: crypto.randomUUID(), luc: now };
+              matKhiChet(hero); // Tiên Thảo Lộ thường mất tác dụng khi chết (item/xiancaolu.lua)
               const exempt=ZONE_RIENG.has(deathSourceZone)||VA_DATA.cap.some(entry=>entry.bai===deathSourceZone);
               const mat = exempt?0:Math.round(need(lvl) * GH.chet.matExp);
               exp = Math.max(0, exp - mat);

@@ -10,11 +10,13 @@
 //   trangThai   item/xiancaolu*.lua …: trạng thái có hạn; Tiên Thảo Lộ không dùng chồng, bản Đặc Biệt thay bản thường
 //   ngua, leBaoMon  item/market_pack.lua: nhận ngựa / món, hạn 43200 phút (30 ngày)
 //   leBao, leBaoNhieu, phucDuyen, hieuUng, huanCong (item/jungongpai.lua)
-// Loại chưa cài (bch, kimTe, ruongXanh, choHoangKim, phuQuy, leBaoVa, biBaoVd, ruongDaTau, tkDoi, tkHoi, phiPhong, nop…)
+// Loại chưa cài (bch, kimTe, choHoangKim, phuQuy, leBaoVa, biBaoVd, ruongDaTau, tkDoi, tkHoi, phiPhong, nop…)
 // trả lỗi như cũ và KHÔNG được bán (coTheBan) — xem docs/K1-KTC/README.md.
 import VD from "./vat-dung.json";
 import LIMIT from "./skill-gioi-han.json";
-import { nhanMon } from "./tui.js";
+import { nhanMon, themMonRieng } from "./tui.js";
+import { doXanhTheoCap } from "./trangbi.js";
+import { W as LUOI_W, H as LUOI_H, kichO } from "./luoi.js";
 import { congExp } from "./thuong.js";
 
 const NGAY = 86400e3;
@@ -51,6 +53,15 @@ export function chieuBuff(hero, now = Date.now()) {
   srv.buffHet = het;
   hero.buff = buffConLai(hero, now);
   return hero.buff;
+}
+// Tiên Thảo Lộ thường mất tác dụng khi chết (bản Đặc Biệt 8 giờ và các hoàn khác giữ). Trả true nếu đã xóa.
+export function matKhiChet(hero) {
+  const srv = hero && hero.srv;
+  if (!srv || !srv.buffHet || !(Number(srv.buffHet.x2) > 0)) return false;
+  if (srv.buffNguon && srv.buffNguon.x2 === "dacBiet") return false;
+  delete srv.buffHet.x2; if (srv.buffNguon) delete srv.buffNguon.x2;
+  hero.buff = buffConLai(hero);
+  return true;
 }
 export const coBuff = (hero, k, now = Date.now()) => Number(((hero.srv || {}).buffHet || {})[k]) > now;
 // hệ số kinh nghiệm đánh quái từ trạng thái vật phẩm (Tiên Thảo Lộ: buff.kinhNghiem)
@@ -164,6 +175,15 @@ const H = {
     hero.pd.diem = Math.max(0, Number(hero.pd.diem) || 0) + Math.max(0, Number(d.diem) || 0);
     return ok(`Tăng ${d.diem} điểm Phúc duyên (đang có ${hero.pd.diem}).`);
   },
+  ruongXanh(hero, d, b, body, now, rnd) { // luật game-moi: 6 ô trống, 1 món xanh theo cấp, 3/4/5/6 dòng = 70/22/7/1 %
+    const bag = Array.isArray(hero.bag) ? hero.bag : [];
+    const dung = bag.reduce((a, x) => { const [w, h] = kichO(x.k); return a + w * h; }, 0);
+    if (LUOI_W * LUOI_H - dung < 6) return tuChoi("Cần ít nhất 6 ô trống trong hành trang mới mở được rương.");
+    const mon = doXanhTheoCap(lvlOf(hero), rnd);
+    if (!mon) return tuChoi("Cấp của bạn chưa mở được rương này.");
+    themMonRieng(hero, mon.k, mon.d, mon.m);
+    return ok(`Mở rương nhận được 1 món trang bị xanh (${mon.d.length} dòng thuộc tính).`);
+  },
   hieuUng(hero, d) { return ok("", { them: { hieuUng: Number(d.chieu) } }); },
   huanCong(hero, d, b, body, now, rnd) { // jungongpai.lua: 30 % / 40 % / 30 %
     let r = rnd() * 100, kn = d.kn[d.kn.length - 1][0];
@@ -177,8 +197,10 @@ export const LOAI_DA_CAI = new Set(Object.keys(H));
 export const congDungCua = (k) => (VD.items[String(k)] || {}).dung || null;
 // Kỳ Trân Các / Phúc Duyên chỉ được bán món dùng được: món có công dụng chuột phải mà máy chủ chưa cài thì không bán.
 // Món "nop" (nộp cho NPC) và món không có công dụng chuột phải vẫn bán như cũ.
+const KHONG_BAN = new Set(["ruongXanh"]); // mở được nhưng không bán (chủ dự án chốt 17/11/2026)
 export function coTheBan(k) {
   const d = congDungCua(k);
+  if (d && KHONG_BAN.has(d.loai)) return false;
   return !d || d.loai === "nop" || d.loai === "tuMau" || d.loai === "soNhapThu" || LOAI_DA_CAI.has(d.loai);
 }
 
