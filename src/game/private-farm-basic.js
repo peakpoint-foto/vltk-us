@@ -7,7 +7,7 @@ export function attachPrivateBasic(client,{onError}){
  const handle=m=>{
   if(closed||blocked||!m?.privateActor||!m.alive||!w.mobs.includes(m)||w.hero!==client.view.hero||w.zone.id!==client.view.owner.zone)return Promise.resolve(false);
   return client.submit({hits:[{id:m.privateActor,skill:0}]}).then(()=>true,error=>{
-   if(!closed&&!blocked){blocked=true;w.auto=false;w.player.target=null;w.player.path=null;onError(error);}
+   if(!closed&&!blocked){const auto=w.auto;blocked=true;w.auto=false;w.player.target=null;w.player.path=null;onError(error,{auto});}
    return false;
   });
  };

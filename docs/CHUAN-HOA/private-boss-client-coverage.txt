@@ -1,0 +1,28 @@
+Private boss client: earned-only placement with boss priority, valid spots, boss-only lifecycle submission, source slot40, exact lost-birth retry, wounded travel, no banking/duplicate/immediate respawn passed
+✔ backend\test\private-farm-boss-client.mjs (371.3804ms)
+(node:32680) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+Private density: bounded placement, protected target/aggro/attack/elite/boss, wounded source identity and budget retention, real lifecycle/store/view movement and exact lost-ACK retry passed
+✔ backend\test\private-farm-density.mjs (375.3202ms)
+Opt-in private lifecycle: epoch handshake, server pool/refill, immutable snapshots, city isolation, same-hero cursor reuse and stale-World cancellation passed
+✔ backend\test\private-farm-lifecycle.mjs (107.6337ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 389.4207
+ℹ start of coverage report
+ℹ ----------------------------------------------------------------------------
+ℹ file                        | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------------------------
+ℹ src                         |        |          |         |
+ℹ  game                       |        |          |         |
+ℹ   private-farm-density.js   | 100.00 |    98.33 |  100.00 |
+ℹ   private-farm-lifecycle.js | 100.00 |    89.53 |  100.00 |
+ℹ ----------------------------------------------------------------------------
+ℹ all files                   | 100.00 |    93.15 |  100.00 |
+ℹ ----------------------------------------------------------------------------
+ℹ end of coverage report

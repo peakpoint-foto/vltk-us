@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {planPrivateDensity} from '../../src/game/private-farm-density.js';
+import {PrivateFarmLifecycle} from '../../src/game/private-farm-lifecycle.js';
+import {PrivateFarmStore} from '../src/private-farm-store.js';
+import BOSSES from '../src/private-boss-source.json';
+const uuid='11111111-1111-4111-8111-111111111111';
+function scene(hero={slot:0},zone=145){let step=0;const spots=[];for(let x=-550;x<=550;x+=110)for(let y=-550;y<=550;y+=110)if(Math.hypot(x,y)>=160&&Math.hypot(x,y)<=620)spots.push([x,y/2]);return{hero,zone:{id:zone},player:{x:1000,y:1000,hp:100,hpMax:100,mp:100,mpMax:100},auto:false,map:{w:4000,h:4000,walkable:()=>true,clear:()=>true},P:{mons:{3:{},4:{},9:{}}},mobs:[],spotNear(x,y){const s=spots[step++%spots.length];return[x+s[0],y+s[1]];},spawnMob(b,d,o){const m={id:o.id,x:o.at[0],y:o.at[1],alive:true,t:0};this.mobs.push(m);return m;},setAct(m,a){m.act=a;}};}
+const pure=scene();pure.spotNear=()=>[1500,1000];const empty={capacity:1,actors:[],bossCredit:250,bossEvery:250},saved=structuredClone(empty);
+assert.deepEqual(planPrivateDensity(pure,empty),{spawn:[],retire:[],boss:{x:1500,y:1000}},'earned boss reserves the only valid spot before ordinary refill');assert.deepEqual(empty,saved);
+for(const [credit,every]of [[249,250],[0,250],[250,0],[250,-1],[250,NaN],[NaN,250],[250.5,250],[250,250.5]])assert.equal(planPrivateDensity(pure,{...empty,bossCredit:credit,bossEvery:every}).boss,undefined);
+const normal={i:0,x:1000,y:1200,present:true,hp:100,spawn:{id:uuid,ta:0}},boss={i:1,x:1200,y:1200,present:true,hp:100,spawn:{id:uuid,boss:1,ta:0}};
+assert.equal(planPrivateDensity(pure,{...empty,actors:[normal,boss]}).boss,undefined,'a living boss cannot be requested again');
+for(const flag of ['walkable','clear']){const blocked=scene();blocked.map[flag]=()=>false;assert.equal(planPrivateDensity(blocked,empty).boss,undefined,'no valid spot cannot spend boss credit');}
+
+async function fixture(credit=249){
+ const owner={uid:1,slot:0,characterId:10,zone:145},hero={slot:0,name:'KiemThu',lvl:40,series:0,start:{str:1000,dex:20,vit:20,eng:100},equip:{},skills:{},srv:{mau:{hp:100}}},sent=[],errors=[];let current,draws=0,loseBirth=false,clock=Date.now();
+ const disk={rows:new Map(),async list({prefix}){return structuredClone(new Map([...this.rows].filter(([k])=>k.startsWith(prefix))));},async transaction(fn){const next=structuredClone(this.rows);await fn({put:async(k,v)=>next.set(k,structuredClone(v)),delete:async k=>next.delete(k),setAlarm:async()=>{},deleteAlarm:async()=>{}});this.rows=next;}};
+ const farm=new PrivateFarmStore(disk,owner,{random:()=>{draws++;return .5;},lootSeed:()=>123}),start=await farm.enter();await farm.command({stream:start.stream,seq:1,spawn:Array.from({length:40},(_,i)=>({i,x:960+i*2,y:1000}))});disk.rows.get('pve:v2:zone:145:meta').bossCredit=credit;
+ const net={_privatePosition:null,usePrivatePosition(p,o){this._privatePosition=p?{...p,slot:o}:null;},pulse:async()=>({tin:[]}),async call(method,path,body){if(path==='private-position')return{position:{v:1,cid:10,stream:uuid,seq:0,zone:145,epoch:1}};if(body.packet)sent.push(structuredClone(body.packet));const result=body.viec==='vao'?await farm.enter():await farm.command(body.packet,{owner,hero,now:clock+=1000});if(loseBirth&&body.packet?.boss){loseBirth=false;throw Object.assign(Error('birth-response-lost'),{net:true});}return{pve:{owner,...result}};}};
+ const life=new PrivateFarmLifecycle({net,eligible:w=>w.zone.id===145,isCurrent:w=>w===current,onError:e=>errors.push(e.message)}),world=zone=>scene(hero,zone);
+ return{life,world,farm,disk,sent,errors,draws:()=>draws,set:w=>current=w,lose:()=>loseBirth=true,row:i=>disk.rows.get('pve:v2:zone:145:actor:'+i)};
+}
+const f=await fixture(),w=f.world();f.set(w);assert.equal(await f.life.enter(w,{onPulse:()=>{}}),true);assert.equal(f.sent.filter(p=>p.boss).length,0);
+const victim=f.life.client.snapshot.actors[0];f.row(0).hp=1;await f.life.client.submit({hits:[{id:victim.spawn.id,skill:0}]});assert.equal(f.life.client.snapshot.bossCredit,250);assert.equal(f.life.client.snapshot.actors.some(a=>a.spawn.boss),false);
+f.lose();assert.equal(await f.life.tick(w,2000),false,'lost committed boss birth must remain pending');assert.deepEqual(f.errors,['birth-response-lost']);const afterCommit=await f.farm.read(),born=afterCommit.actors[40],draws=f.draws();assert.ok(born?.spawn.boss);assert.equal(afterCommit.meta.bossCredit,0);
+assert.equal(await f.life.retry(),true);assert.equal(f.draws(),draws);const births=f.sent.filter(p=>p.boss);assert.equal(births.length,2);assert.deepEqual(births[0],births[1],'birth retry retains exact stream/seq/coordinates');assert.equal(f.life.client.snapshot.actors.filter(a=>a.spawn.boss).length,1);
+assert.equal(born.spawn.tpl,BOSSES.maps[145].tpl);assert.equal(born.spawn.dropFile,BOSSES.maps[145].file);assert.equal(born.spawn.treasure,BOSSES.maps[145].rolls);assert.equal(born.spawn.actorSlot,40);
+await f.life.client.submit({hits:[{id:born.spawn.id,skill:0}]});const wounded=f.life.client.snapshot.actors.find(a=>a.spawn.boss);assert.ok(wounded.hp>0&&wounded.hp<born.hp);
+f.row(0).hp=1;await f.life.client.submit({hits:[{id:f.row(0).spawn.id,skill:0}]});assert.equal((await f.farm.read()).meta.bossCredit,0,'normal kills while boss lives cannot bank the next boss');await f.life.tick(w,4000);
+const beforeTravel=await f.farm.read(),beforeDraws=f.draws();f.life.leave(w);const city=f.world(53);f.set(city);assert.equal(await f.life.enter(city,{onPulse:()=>{}}),false);f.life.leave(city);const back=f.world();f.set(back);assert.equal(await f.life.enter(back,{onPulse:()=>{}}),true);
+const returned=f.life.client.snapshot.actors.find(a=>a.spawn.boss);assert.deepEqual(returned.spawn,wounded.spawn);assert.equal(returned.hp,wounded.hp);assert.equal(f.draws(),beforeDraws);assert.equal(f.sent.filter(p=>p.boss).length,2);assert.notEqual(f.life.client.snapshot.stream,beforeTravel.meta.stream.id);assert.equal(w.onPrivateAttack,undefined);
+f.row(40).hp=1;await f.life.client.submit({hits:[{id:returned.spawn.id,skill:0}]});assert.equal(f.life.client.snapshot.actors.some(a=>a.spawn.boss),false);await f.life.tick(back,6000);assert.equal(f.sent.filter(p=>p.boss).length,2,'dead boss requires new earned credit');assert.equal((await f.farm.read()).deaths.filter(g=>g.victim.boss).length,1);
+
+const blocked=await fixture(250),bw=blocked.world();bw.map.walkable=()=>false;blocked.set(bw);assert.equal(await blocked.life.enter(bw,{onPulse:()=>{}}),true);assert.equal(blocked.sent.filter(p=>p.boss).length,0);assert.equal((await blocked.farm.read()).meta.bossCredit,250);
+bw.map.walkable=()=>true;assert.equal(await blocked.life.tick(bw,2000),true);const only=blocked.sent.find(p=>p.boss);assert.ok(only);assert.deepEqual(only.spawn,[],'lifecycle must send a boss-only plan with a full ordinary pool');assert.equal(blocked.life.client.snapshot.actors.filter(a=>a.spawn.boss).length,1);await blocked.life.tick(bw,4000);assert.equal(blocked.sent.filter(p=>p.boss).length,1,'standing still cannot birth duplicate bosses');
+console.log('Private boss client: earned-only placement with boss priority, valid spots, boss-only lifecycle submission, source slot40, exact lost-birth retry, wounded travel, no banking/duplicate/immediate respawn passed');

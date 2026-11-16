@@ -69,7 +69,8 @@ export const ANIM = { 9: "Attack1", 10: "Attack2", 11: "Magic" };
 // = hình trạng thái 84 "武林大会光环4" — vocong.json st, cong-cu/dung-vo-cong.mjs); tên vàng kim: world.js QT_MAU
 const QT_VONG = 84; // CharAnimId -> động tác (bảng hình npc: 9 đánh 1, 10 đánh 2, 11 thi pháp)
 export const CAST_T = 18;                // AttackFrame / CastFrame của client (settings/npc/player/basevalue.ini): 18 vòng
-const HIT_AT = 0.55;                     // ra đòn ở 55 % động tác (như world.js)
+export const CAST_HIT_AT = 0.55;
+const HIT_AT = CAST_HIT_AT;                     // ra đòn ở 55 % động tác (như world.js)
 const TV_SLOW = 1.25;                    // Thiên Vương đánh nhiều đòn chậm lại 20 % (anh 26/10: "tốc độ đánh của Thiên Vương quá nhanh, giảm 20 %")
 const DASH_V = 31;                       // chạy tới đánh (Đoạn Hồn Thích): tốc độ chạy + 50, engine ServeMove chặn ở 31 đơn vị / vòng (dưới 1 ô)
 const GHOST_T = 0.3;                     // bóng mờ khi lướt sống 0,3 giây
@@ -404,11 +405,12 @@ export function installVoCong(World) {
     },
     skMsg(t) { if (this.onSkMsg && (this.time - (this._skMsgT || -9) > 3 || t !== this._skMsgL)) { this._skMsgT = this.time; this._skMsgL = t; this.onSkMsg(t); } },
     // bắt đầu ra chiêu id (đã đứng trong tầm): động tác đánh / thi pháp, hình vận công + tiếng hô; đạn ra ở HIT_AT của động tác (castFire)
-    castStart(id, lv, target, point) {
+    castStart(id, lv, target, point, privateCast) {
+      if(this.privateFarmView){if(!privateCast)return this.onPrivateCast?.({id,lv,target,point})??false;if(!this.isPrivateCastToken?.(privateCast,id))return false;}
       const p = this.player, s = this.skDef(id), k = this.P.vc.sk(id);
       p.hideUntil = 0; // ra chiêu là hiện hình
       const spd = s.phys ? p.atkSpeed || 0 : p.castSpeed || 0;
-      p.cast = { id, lv, target, point };
+      p.cast = { id, lv, target, point, ...(privateCast?{privateCast}:{}) };
       // động tác (anh báo 25/10: chiêu đánh khác động tác bùa — bản đầu theo đúng cột CharAnimId nên chiêu đao Thiếu Lâm, bổng Cái Bang,
       // phi đao Đường Môn… ghi 11 đều ra động tác thi pháp như bùa). Như engine: chiêu ngoại công (IsPhysical — đi nhánh đánh, tính theo
       // tốc độ đánh) ra bằng động tác đánh như đòn thường (đánh 1 / đánh 2 xen kẽ; cột ghi 9 / 10 thì theo cột); chiêu nội công + bùa:
@@ -430,8 +432,8 @@ export function installVoCong(World) {
       // (10 vòng = 310 đơn vị), tới nơi / vướng vật cản / hết vòng thì đánh ngay tại chỗ (động tác 0 khung, không vung — dashEnd). Không cần
       // mục tiêu: lướt về điểm nhắm; có bóng mờ (NeedShadow)
       if (s.style === 1 && k.form === 11 && ((target && target.alive) || point)) {
-        p.cast = null; this.castPay(id, lv);
-        p.dash = { id, lv, tgt: target && target.alive ? target : null, to: target ? [target.x, target.y] : point, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
+        p.cast = null; this.castPay(id, lv, privateCast);
+        p.dash = { id, lv, ...(privateCast?{privateCast}:{}), tgt: target && target.alive ? target : null, to: target ? [target.x, target.y] : point, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
         p.ghosts = []; p.atkT = 0; this.setAct(p, "run");
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
         return;
@@ -446,7 +448,7 @@ export function installVoCong(World) {
         if (dd > R) { const kk = R / dd; tx = p.x + (tx - p.x) * kk; ty = p.y + (ty - p.y) * kk; }
         for (let i = 0; i < 24 && !this.map.walkable(tx, ty); i++) { tx = p.x + (tx - p.x) * 0.9; ty = p.y + (ty - p.y) * 0.9; }
         if (!this.map.walkable(tx, ty) || ldist(p.x, p.y, tx, ty) < 8) return;
-        this.castPay(id, lv);
+        this.castPay(id, lv, privateCast);
         if (k.pre) this.vfxAt(k.pre, null, { x: p.x, y: p.y }, 0);
         p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
         p.x = tx; p.y = ty; p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
@@ -459,19 +461,21 @@ export function installVoCong(World) {
       if (snd) this.P.audio.play(snd, 0.6); else this.P.audio.missile(1, 0, 0.5);
     },
     // trừ nội lực / thể lực / sinh lực, đặt hồi chiêu TimePerCast / skill_mintimepercast_v
-    castPay(id, lv) {
+    castPay(id, lv, privateCast) {
       const p = this.player, s = this.skDef(id), k = this.P.vc.sk(id), A = lvAttrs(s, lv);
       const cost = this.skCost(id, lv), t = s.cost ? s.cost.type : 0;
-      if (t === 1) p.st = Math.max(0, p.st - cost); else if (t === 2) p.hp = Math.max(1, p.hp - cost); else p.mp = Math.max(0, p.mp - cost);
+      if(this.privateFarmView&&!this.isPrivateCastToken?.(privateCast,id))return false;
+      if(!this.privateFarmView){if (t === 1) p.st = Math.max(0, p.st - cost); else if (t === 2) p.hp = Math.max(1, p.hp - cost); else p.mp = Math.max(0, p.mp - cost); }
       const cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
       if (cdT && !(this.dev && this.dev.noCd)) { p.cd[id] = this.time + cdT * TICK; (p.cdLen = p.cdLen || {})[id] = cdT * TICK; } // cdLen: độ dài hồi chiêu (lớp hồi chiêu trên ô); công cụ thử: không hồi chiêu
       if (p.once === id) p.once = null;
+      return true;
     },
     // tới nhịp ra đòn: trừ nội lực, ra chiêu (xong động tác là ra chiêu kế ngay — không đứng chờ)
     castFire() {
       const p = this.player, c = p.cast; if (!c) return;
       const s = this.skDef(c.id), k = this.P.vc.sk(c.id);
-      this.castPay(c.id, c.lv);
+      if(this.castPay(c.id, c.lv,c.privateCast)===false)return;
       const kind = kindOf(s, this.P.skillDb);
       // bùa lợi dùng lên đồng đội (c.ally — Trợ Thủ "Bùa lợi cho đồng đội", world.js buaDoi): máy người đó cộng bùa, mình không
       // Võ Đang 120 Xuất Ứ Bất Nhiễm (716, chiêu phụ Start 738 — anh 08/11 "check xem có hiệu quả xóa trạng thái dị thường và miễn nhiễm chưa, như client"): dòng
@@ -480,7 +484,7 @@ export function installVoCong(World) {
       if (kind === "buff") { if (c.ally) { if (this.onBuaDoi) this.onBuaDoi(c.ally, c.id, c.lv); } else if (skMien && lvAttrs(skMien, c.lv).ignorenegativestate_p) this.buffOn(stMien, c.lv); else this.buffOn(c.id, c.lv); }
       p.castWait = 0; // WaitTime không phải thời gian đứng chờ sau chiêu (world.js ATK_WAIT)
       const pt = c.point || (c.target ? [c.target.x, c.target.y] : null);
-      this.fire(c.id, c.lv, { root: c.id, x: p.x, y: p.y, tgt: c.target, pt });
+      this.fire(c.id, c.lv, { privateCast:c.privateCast, root: c.id, x: p.x, y: p.y, tgt: c.target, pt });
       if (this.onChieu) this.onChieu(c.id, c.lv, p.x, p.y, pt || [p.x + 1, p.y]); // main.js: gửi người cùng bãi vẽ lại (chieuAo)
     },
     // chiêu của người khác cùng bãi (anh 31/10 "cho người khác thấy hiệu ứng của người chơi khác khi đánh boss"): phát lại ở máy mình chỉ để vẽ
@@ -505,6 +509,7 @@ export function installVoCong(World) {
     // ra chiêu id ở cấp lv (đệ quy chiêu con / sự kiện). o = { root, x, y (điểm phát), tgt (quái), pt [x, y] (điểm nhắm), depth }; quái có võ
     // công (bản mẫu): o.who = con quái ra chiêu (đạn nhắm người chơi — misHitHero), o.once = { done } chung cả chiêu (1 lần sát thương / chiêu)
     fire(id, lv, o) {
+      if(this.privateFarmView&&o.privateCast&&!this.isPrivateCastToken?.(o.privateCast,o.root))return;
       const k = this.P.vc.sk(id); if (!k || (o.depth || 0) > 6) return;
       // Tống Kim (anh 05/11 — src/game/tkbot.js): chiêu của mình trong trận mang tkA (phe + người ra đòn "") — trúng bot / người phe kia (vcDich, misHit)
       if (this.tk && !o.tkA && !o.ao && !o.who && !o.ptA) o = { ...o, tkA: { phe: this.tk.phe, ref: "" } };
@@ -547,12 +552,12 @@ export function installVoCong(World) {
     dashEnd(D) {
       const p = this.player, kk = this.P.vc.sk(D.id) || {}, kid = kk.kid, kl = kk.kidLv > 0 ? kk.kidLv : D.lv; if (!kid) return;
       const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {}, n = vungO(mi.dmgR);
-      for (const e of this.mobs) if (e.alive && inVung(p.x, p.y, e, n)) this.dashHit(D.id, D.lv, kid, kl, e);
+      for (const e of this.mobs) if (e.alive && inVung(p.x, p.y, e, n)) this.dashHit(D.id, D.lv, kid, kl, e,D.privateCast);
     },
     // lướt trúng quái: trúng bằng chiêu con (đạn giả để dùng chung misHit: sát thương, choáng, hút máu…) + hình trúng của vũ khí
-    dashHit(id, lv, kid, kl, e) {
+    dashHit(id, lv, kid, kl, e,privateCast) {
       const k = this.P.vc.sk(kid) || {}, d = (k.mis && this.P.vc.mi(k.mis)) || { a: [], b: [], snd: [] };
-      this.misHit({ src: { id: kid, lv: kl, root: id, k, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
+      this.misHit({ src: { id: kid, lv: kl, root: id, privateCast, k, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
       const p = this.player; if (p.atkFx) { this.spawnFx(p.atkFx, e); const snd = this.P.fx && this.P.fx.sound(p.atkFx); if (snd) this.P.audio.play(snd, 0.6); }
     },
     later(sec, fn) { (this.vcLater = this.vcLater || []).push({ at: this.time + sec, fn }); },
@@ -563,7 +568,7 @@ export function installVoCong(World) {
       const n = Math.max(1, (A.skill_misslenum_v && A.skill_misslenum_v[0]) || k.num || 1);
       const speed = ((A.missle_speed_v && A.missle_speed_v[0]) || d.speed || 0) * SCALE, life = (A.missle_lifetime_v && A.missle_lifetime_v[0]) || d.life || 1;
       const tx = o.pt ? o.pt[0] : o.x + 1, ty = o.pt ? o.pt[1] : o.y, a0 = Math.atan2((ty - o.y) * 2, tx - o.x) || 0;
-      const src = { id, lv, root: o.root, k, enemy: !!(s && s.target.enemy), depth: o.depth || 0, lap: o.lap || 1, who: o.who || null, once: o.once || null, ao: !!o.ao, goc: o.goc || null, ptA: o.ptA || null, tkA: o.tkA || null,
+      const src = { id, lv, root: o.root, ...(o.privateCast?{privateCast:o.privateCast}:{}), k, enemy: !!(s && s.target.enemy), depth: o.depth || 0, lap: o.lap || 1, who: o.who || null, once: o.once || null, ao: !!o.ao, goc: o.goc || null, ptA: o.ptA || null, tkA: o.tkA || null,
         fe: A.skill_flyevent || (k.ev && k.ev.fly ? [1, 10, k.ev.fly] : null) }; // fe: sự kiện bay (misStep — tính sẵn) // ptA: phân thân / bot ra chiêu (nhanvatmay.js — ptTrung; tkbot.js — tkTrung); tkA: đòn Tống Kim
       // chiêu cận chiến đánh nhiều đòn (Thiên Vương…): MỌI đạn của 1 nhát dùng chung sổ "đã trúng" -> mỗi con chỉ ăn 1 lần / nhát (anh 28/10
       // lần 3: Phá Thiên Trảm 1 nhát ra 3 đạn xếp hàng, cả 3 trúng 1 con thành 3 số sát thương — "vô địch quá"; Truy Phong Quyết 3 đạn xòe cũng vậy)
@@ -723,7 +728,7 @@ export function installVoCong(World) {
       if (moving && (m.x < 0 || m.y < 0 || m.x > this.map.w || m.y > this.map.h)) return this.misEnd(m, true);
       // sự kiện bay: mỗi p2 vòng gọi chiêu (skill_flyevent [bật, mỗi n vòng, mã])
       const fe = m.src.fe !== undefined ? m.src.fe : lvAttrs(this.skDef(m.src.id), m.src.lv).skill_flyevent || (m.src.k.ev && m.src.k.ev.fly ? [1, 10, m.src.k.ev.fly] : null);
-      if (fe && fe[0] && fe[2] && fe[1] > 0 && Math.floor(m.t / fe[1]) > Math.floor(t0 / fe[1])) this.fire(fe[2], this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x + Math.cos(m.a), m.y + Math.sin(m.a) / 2], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
+      if (fe && fe[0] && fe[2] && fe[1] > 0 && Math.floor(m.t / fe[1]) > Math.floor(t0 / fe[1])) this.fire(fe[2], this.evLv(m), { privateCast:m.src.privateCast, ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x + Math.cos(m.a), m.y + Math.sin(m.a) / 2], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
       if (high) { /* đang rơi trên cao */ } else if (m.src.enemy && (m.src.k.show || m.src.ao)) {
         // chiêu "(ảnh động)" (ClientSend 2 — Phong Quyển Tàn Tuyết, Thiên Tế Tấn Lôi): chỉ vẽ, sát thương ở đạn chính. Chạm quái thì hiện
         // hình trúng / tan như đạn thật. Bản đầu tính sát thương cả 16 đạn ảnh động (Phong Quyển ~45 000 ở cấp 10)
@@ -781,7 +786,7 @@ export function installVoCong(World) {
       const ce = this.evOf(m.src.id, m.src.lv, "collide");
       // đạn bay của chiêu va chạm không trúng lại con vừa va, hướng nối theo đạn cha (Thiên La Địa Võng tỏa 3 phi đao từ con trúng — bản
       // đầu 3 phi đao sinh ngay trên con đó, va luôn rồi tan, quái chết mới thấy bay ra — anh báo 26/10)
-      if (ce) this.fire(ce, this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: e.x, y: e.y, tgt: e, skip: e, pt: [e.x + Math.cos(m.a) * 10, e.y + Math.sin(m.a) * 5], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
+      if (ce) this.fire(ce, this.evLv(m), { privateCast:m.src.privateCast, ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: e.x, y: e.y, tgt: e, skip: e, pt: [e.x + Math.cos(m.a) * 10, e.y + Math.sin(m.a) * 5], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
     },
     misEnd(m, vanish) {
       if (m.done) return; m.done = true;
@@ -795,17 +800,19 @@ export function installVoCong(World) {
         if (m.d.b[2] && m.d.multi) this.vfxAt(m.d.b[2].spr, m.d.b[2], { x: m.x, y: m.y }, zNow(m));
         this.misSnd(m.d, 2, m);
         const ve = this.evOf(m.src.id, m.src.lv, "vanish");
-        if (ve) this.fire(ve, this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x, m.y], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
+        if (ve) this.fire(ve, this.evLv(m), { privateCast:m.src.privateCast, ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x, m.y], depth: m.src.depth + 1, who: m.src.who, once: m.src.once });
         // nổ lại tại chỗ cho đủ số lần (LAP_LAI) — 1 lần cho cả loạt đạn
         const lap = LAP_LAI[m.src.id];
-        if (lap && !m.src.lapDone && m.src.lap < lap(m.src.lv)) { m.src.lapDone = true; this.fire(m.src.id, m.src.lv, { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x, m.y], depth: m.src.depth, lap: m.src.lap + 1, who: m.src.who, once: m.src.once }); }
+        if (lap && !m.src.lapDone && m.src.lap < lap(m.src.lv)) { m.src.lapDone = true; this.fire(m.src.id, m.src.lv, { privateCast:m.src.privateCast, ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x, m.y], depth: m.src.depth, lap: m.src.lap + 1, who: m.src.who, once: m.src.once }); }
       }
     },
     // tiếng đạn: đạn của quái có võ công nhỏ hơn (nhiều con cùng ra chiêu)
     misSnd(d, i, m) { const f = this.P.vc.sound(d.snd[i]); if (f) this.P.audio.play(f, m && (m.src.who || m.src.ao || m.src.ptA) ? 0.22 : 0.5); }, // đạn của quái / người khác / phân thân: nhỏ hơn
     // ---------- sát thương / trạng thái lên quái ----------
     misHit(m, e) {
-      if(e.privateActor)return; // private cast/effect authority is a separate producer
+      if(e.privateActor){
+        const src=m.src;if(this.onPrivateSkillHit&&src.privateCast&&!src.ao&&!src.who&&!src.ptA&&!src.tkA&&!src.k?.show&&this.skDef(src.id)?.target?.enemy&&Object.keys(lvAttrs(this.skDef(src.id),src.lv)).some(k=>DMG.test(k)))this.onPrivateSkillHit(src.privateCast,e,src.root);return;
+      }
       if (m.src.tkA && this.tk) return this.tkTrung(m, e); // Tống Kim: đạn của mình / bot / chiêu phe kia phát lại (tkbot.js)
       if (e.tkn && this.tk) return this.tkTrungNguoi(m, e); // Tống Kim: vòng sáng / cú lướt của mình trúng người phe kia — gửi thẳng (tkbot.js)
       if (m.src.who) return this.misHitHero(m); // đạn của quái có võ công trúng người chơi

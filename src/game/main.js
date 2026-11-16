@@ -672,6 +672,7 @@ const coHanP = (p, ms, ten, L) => {
 };
 function gotoZone(zone, opt = {}) {
   if (zoneLoad) return zoneLoad;
+  Net.privateFarmLifecycle?.leave(world);
   const L = LOADING.start(zone.n);
   zoneToi = zone.id; chungToi = !!opt.chung && laQc(zone);
   zoneLoad = loadZone(zone, opt, L)
@@ -872,6 +873,7 @@ async function loadZone(zone, opt, L) {
     const refresh=()=>{if(world===w)pld({viec:'lich'});};
     if(zoneLoad)zoneLoad.then(refresh,()=>{});else queueMicrotask(refresh);
   }
+  await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true),preservePotion:()=>pending.uong.size>0});
   if (ptTheo) w.datPhanThan(ptTheo); // Ph�n Th�n (anh 05/11): ph�n th�n ��ang theo hi��n �� b�i train (nhanvatmay.js ��� ngo�i b�i train bỏ)
   datBossSat();
   // boss thế gi��i m�u chung (anh 31/10 ��� bosstg.js): sinh boss nếu ��ang �� b�i của n�; k�nh tức thời b�o b�i m��i
@@ -1325,6 +1327,7 @@ henGio(async () => {
   Net.wsGui({ t: "vt", tr: [moc] });
   if (pulsing || bay - nhipLuc < (document.hidden ? NHIP_CACH_AN : NHIP_CACH)) return;
   nhipLuc = bay; pulsing = true;
+  Net.privateFarmLifecycle?.tick(w);
   const pulseHero=hero,tr = trail.splice(0), bai = baiMoi, extra = takePending(bai);
   baiMoi = null;
   try {

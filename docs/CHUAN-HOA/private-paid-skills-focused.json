@@ -1,0 +1,16 @@
+{
+  "scope": "Focused paid-skill closeout only; full suite not rerun under user time limit",
+  "passed": [
+    "private-farm-skills",
+    "private-cast-resources",
+    "private-farm-client",
+    "private-farm-lifecycle",
+    "private-farm-basic",
+    "private-cast-envelope",
+    "private-farm-casts",
+    "private-cast-payment",
+    "private-skill-policy",
+    "private-mana-ui"
+  ],
+  "failed": []
+}
