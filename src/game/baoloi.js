@@ -37,7 +37,7 @@ export function moBaoLoi(api) {
     </div>
     <style>
       .bl-lop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
-      .bl-khung{width:min(520px,92vw);background:#1b1a16;color:#e6dcc0;border:1px solid #6b5a35;border-radius:8px;padding:14px;font:14px/1.4 sans-serif;box-shadow:0 10px 40px #000}
+      .bl-khung{width:min(520px,92vw);background:#1b1a16;color:#e6dcc0;border:1px solid #6b5a35;border-radius:8px;padding:14px;font:14px/1.4 var(--font,sans-serif);box-shadow:0 10px 40px #000}
       .bl-dau{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;margin-bottom:10px;color:#f0d27a}
       .bl-x{cursor:pointer;font-weight:400;opacity:.8}
       .bl-nhan{display:block;margin:6px 0}

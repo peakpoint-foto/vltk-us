@@ -73,8 +73,8 @@ export class Hud {
     // Load the local Latin and Vietnamese faces before drawing canvas labels.
     const sample = "Võ Lâm Truyền Kỳ — Đường Môn, Nguyễn Ánh, 100 ₫";
     await Promise.allSettled([
-      document.fonts.load("400 13px Inter", sample),
-      document.fonts.load("700 15px Inter", sample),
+      document.fonts.load("400 13px Handjet", sample),
+      document.fonts.load("700 15px Handjet", sample),
     ]);
     const hud = new Hud(meta);
     // biểu tượng ngũ hành cạnh tên quái (vẽ trên canvas nên nạp sẵn)
@@ -101,8 +101,11 @@ export class Hud {
     // ---- dải trên + bản đồ nhỏ ----
     const top = document.createElement("div");
     top.className = "jx-top";
-    top.style.cssText = css({ width: F.w, height: M.top.h, "background-image": `url(${BASE}${M.top.file})` });
+    // UI-8: nền dải trên cắt slice (không kéo dẹt chữ "Cấp" / "Hạng"): 2 đầu giữ nguyên điểm ảnh, chỉ 4 thanh giãn theo bề rộng (_topXep)
+    top.style.cssText = css({ width: F.w, height: M.top.h });
+    top.dataset.nen = BASE + M.top.file;
     top.innerHTML =
+      '<div class="jx-tn"></div>'.repeat(2 + 4 * 3) +
       at({ x: M.logo.x, y: M.logo.y, w: M.level.x - M.logo.x - 50, h: 13 }, "jx-logo", M.logo.text) +
       at(M.level, "jx-lv") +
       M.bars.map((b) => at(b, `jx-bar ${b.key}`, `<i style="${css({ background: grad(b.color) })}"></i><span></span>`)).join("") +
@@ -146,6 +149,7 @@ export class Hud {
           <strong>Tùy chọn hiển thị</strong>
           <label>Zoom cảnh <select data-display="zoom"></select></label>
           <label>Kích thước cảnh <select data-display="size"></select></label>
+          <label>Cỡ khung HUD <select data-display="hudco"><option value="auto">Tự động</option><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
           <label><input type="checkbox" data-display="low"> Đồ họa thấp (máy yếu)</label>
           <button type="button" data-display="baoloi">Báo lỗi…</button>
           <button type="button" data-display="fullscreen">Toàn màn hình</button>
@@ -336,6 +340,11 @@ export class Hud {
       for (const n of cb.display.zooms) zoom.add(new Option(Math.round(n * 100) + "%", n));
       for (const [value, label] of cb.display.sizes) size.add(new Option(label, value));
       zoom.onchange = () => cb.display.setZoom(Number(zoom.value));
+      // UI-3: cỡ khung HUD máy tính theo bậc 1× / 1,5× / 2× (Tự động theo cỡ cửa sổ — _hudCo), nhớ ở máy
+      const hudco = displayMenu.querySelector('[data-display="hudco"]');
+      try { hudco.value = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+      if (!hudco.value) hudco.value = "auto";
+      hudco.onchange = () => { try { localStorage.setItem("vl_hudCo", hudco.value); } catch {} this.layout(); };
       size.onchange = () => cb.display.setSize(size.value);
       const fullscreen = displayMenu.querySelector('[data-display="fullscreen"]');
       fullscreen.disabled = !document.fullscreenEnabled;
@@ -585,7 +594,7 @@ export class Hud {
   // Bảng kéo được: nhiệm vụ, đội ngũ, biểu tượng trạng thái, mộc nhân luyện công. bc = { khóa: [x, y, neo phải] } theo đơn vị khung 1024 (chia
   // tỉ lệ thu nhỏ s): x tính từ mép trái, hoặc từ mép phải khi bảng nằm nửa phải màn hình (đổi cỡ cửa sổ vẫn bám đúng mép); y từ mép trên.
   // Bảng không có trong bc xếp như cũ (_nvCao). Lưu theo nhân vật ở máy chủ: main.js boCuc -> hero.auto.boCuc
-  _tiLe() { return Math.min(1, innerWidth / this.M.frame.w); }
+  _tiLe() { return this._hudCo(); } // UI-3: cùng tỉ lệ với layout()
   _bangKeo() {
     return [["nv", "Nhiệm vụ", this.nvBang], ["doi", "Đội ngũ", this.doiBang], ["st", "Biểu tượng trạng thái", this.stBar], ["mn", "Mộc nhân luyện công", document.querySelector(".mn")]].filter((b) => b[2]);
   }
@@ -651,12 +660,46 @@ export class Hud {
     el.appendChild(v);
   }
   // cửa sổ hẹp hơn 1024 px: thu nhỏ cho vừa (2 dải căn giữa; bản đồ nhỏ dán góc phải trên, khung chat dán góc trái dưới)
+  // UI-3: màn lớn phóng khung HUD theo BẬC nguyên 1× / 1,5× / 2× (ô kỹ năng 38 px ở 2560x1440 quá nhỏ). Tự động: bậc lớn nhất mà cửa sổ còn
+  // ≥ 1280 x 640 điểm cho mỗi 1× (1920x1080 -> 1,5; 2560x1440 -> 2; 1366x768 -> 1); vl_hudCo = auto | 1 | 1.5 | 2 chọn tay. Cửa sổ hẹp hơn khung vẫn thu nhỏ
+  _hudCo() {
+    const fit = Math.min(1, innerWidth / this.M.frame.w);
+    if (fit < 1) return fit;
+    let c = "auto"; try { c = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+    const r = Math.min(innerWidth / 1280, innerHeight / 640), tu = r >= 2 ? 2 : r >= 1.5 ? 1.5 : 1;
+    const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
+    return Math.min(bac, innerWidth / this.M.frame.w);
+  }
   layout() {
-    const s = Math.min(1, innerWidth / this.M.frame.w);
-    this.top.style.transform = `translateX(-50%) scale(${s})`;
+    const s = this._hudCo();
+    this._topXep(s);
+    this.top.style.transform = `translateX(-50%) scale(${Math.min(1, s)})`;
     this.bot.style.transform = `translateX(-50%) scale(${s})`;
     this.mm.style.transform = this.chatBox.style.transform = this.stBar.style.transform = this.nvBang.style.transform = this.doiBang.style.transform = `scale(${s})`;
     this._nvCao();
+  }
+
+  // dải trên: khối nền nằm ở x 253..805 của ảnh 1024 (đầu trái 58 = "Cấp", 4 ô thanh × 110, đầu phải 54 = "Hạng"); s >= 1 -> bề rộng khối = 552 × s,
+  // 2 đầu giữ 1×, mỗi ô thanh cắt 3 + giữa + 3 (giữa giãn); s < 1 (cửa sổ hẹp) -> thu cả dải như trước
+  _topXep(s) {
+    const M = this.M, k = Math.max(1, s), W0 = 1024, X0 = 253, WC = 552, LC = 58, RC = 54, CE = 110, H = M.top.h;
+    const Wt = Math.round(W0 * k), x0 = Math.round(X0 * k), wc = Math.round(WC * k), bw = wc - LC - RC, ce = Math.floor(bw / 4), url = this.top.dataset.nen;
+    this.top.style.width = Wt + "px";
+    const segs = this.top.querySelectorAll(":scope > .jx-tn"), seg = (i, sx, sw, dx, dw) => {
+      const e = segs[i]; e.style.cssText = `left:${dx}px;top:0;width:${dw}px;height:${H}px;background:url(${url}) ${-sx * dw / sw}px 0/${W0 * dw / sw}px ${H}px no-repeat`;
+    };
+    seg(0, X0, LC, x0, LC);
+    seg(1, X0 + LC + 4 * CE, RC, x0 + wc - RC, RC);
+    const bars = this.top.querySelectorAll(".jx-bar");
+    for (let b = 0; b < 4; b++) {
+      const dx = x0 + LC + b * ce, dw = b === 3 ? bw - 3 * ce : ce, sx = X0 + LC + b * CE, E = 3;
+      seg(2 + b * 3, sx, E, dx, E);
+      seg(3 + b * 3, sx + E, CE - 2 * E, dx + E, dw - 2 * E);
+      seg(4 + b * 3, sx + CE - E, E, dx + dw - E, E);
+      Object.assign(bars[b].style, { left: dx + "px", width: dw - 4 + "px" });
+    }
+    const lv = this.top.querySelector(".jx-lv"), rk = this.top.querySelector(".jx-rank");
+    lv.style.left = x0 + (M.level.x - X0) + "px"; rk.style.left = x0 + wc - (805 - M.rank.x) + "px";
   }
 
   update(s) {
@@ -669,7 +712,7 @@ export class Hud {
     const vals = { stamina: [s.stamina, s.staminaMax], life: [s.life, s.lifeMax], mana: [s.mana, s.manaMax], exp: [s.exp, s.expMax] };
     this.top.querySelectorAll(".jx-bar").forEach((el, i) => {
       const k = M.bars[i].key, [v, mx] = vals[k], r = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
-      el.firstChild.style.width = Math.round(r * M.bars[i].w) + "px";
+      el.firstChild.style.width = (r * 100).toFixed(2) + "%";
       el.firstChild.style.setProperty("--pc-fill", (r * 100) + "%");
       el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(v)}/${mx}`;
     });

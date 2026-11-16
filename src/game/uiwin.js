@@ -87,6 +87,7 @@ export class UiWindow {
     const m = def.sec.Main;
     this.el = this._box(m, "jw");
     this.el.dataset.win = key;
+    this.el.setAttribute("role", "dialog"); this.el.setAttribute("aria-label", String(def.n || key)); // UI-5
     const pc = PC_WINDOWS[key];
     if (pc) {
       this.el.dataset.pcWindow = "";
