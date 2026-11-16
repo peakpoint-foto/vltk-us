@@ -72,7 +72,7 @@ c(){ curl -s -o /dev/null -w '%{http_code}' "$@"; }
 echo "GET /play/           -> $(c "$STAGING_URL/play/")   (expect 200)"
 echo "POST /api/nv/0 anon  -> $(c -X POST -H 'content-type: application/json' -d '{}' "$STAGING_URL/api/nv/0")   (expect 401)"
 echo "GET /ws plain        -> $(c "$STAGING_URL/ws")   (expect 426: not a WebSocket upgrade)"
-echo "GET /ws anon upgrade -> $(c -H 'Connection: Upgrade' -H 'Upgrade: websocket' "$STAGING_URL/ws")   (expect 401)"
+echo "GET /ws anon upgrade -> $(c --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$STAGING_URL/ws")   (expect 401; needs HTTP/1.1, over HTTP/2 the Upgrade header is dropped and you get 426)"
 echo "POST /api/dang-ky outsider -> $(c -X POST -H 'content-type: application/json' -d '{"ten":"khach_la_xyz","mk":"khong-vao-duoc"}' "$STAGING_URL/api/dang-ky")   (expect 403: public registration closed)"
 echo; echo "Done. Send the whole folder $OUT (deploy.log, deploy.txt, deployments-after.txt, d1-before.sha256) back to Claude."
 echo "Rollback guidance: do NOT roll back blindly and do NOT delete DO/receipts; if staging misbehaves run tools/deploy/staging-contain.sh (redeploys with an empty allowlist; PveWorld migration v2 blocks rolling back to the 14/11 version)."
