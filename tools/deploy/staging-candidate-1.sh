@@ -71,6 +71,7 @@ say "9. Edge checks (anonymous must be refused)"
 c(){ curl -s -o /dev/null -w '%{http_code}' "$@"; }
 echo "GET /play/           -> $(c "$STAGING_URL/play/")   (expect 200)"
 echo "POST /api/nv/0 anon  -> $(c -X POST -H 'content-type: application/json' -d '{}' "$STAGING_URL/api/nv/0")   (expect 401)"
-echo "GET /ws anon         -> $(c "$STAGING_URL/ws")   (expect 401)"
+echo "GET /ws plain        -> $(c "$STAGING_URL/ws")   (expect 426: not a WebSocket upgrade)"
+echo "GET /ws anon upgrade -> $(c -H 'Connection: Upgrade' -H 'Upgrade: websocket' "$STAGING_URL/ws")   (expect 401)"
 echo; echo "Done. Send the whole folder $OUT (deploy.log, deploy.txt, deployments-after.txt, d1-before.sha256) back to Claude."
 echo "Rollback guidance: do NOT roll back blindly and do NOT delete DO/receipts; use operations/rollback-closed.toml (containment) as documented."
