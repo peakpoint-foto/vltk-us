@@ -69,6 +69,7 @@ import { xemDo } from "./api/xemdo.js";
 import { thuongOnline } from "./api/thuongonline.js";
 import { thuongCap } from "./api/thuongcap.js";
 import { tanThu } from "./api/tan-thu.js";
+import { thanHanh } from "./api/than-hanh.js";
 import { phucDuyen } from "./api/phucduyen.js";
 import { lichSu } from "./api/lichsu.js";
 import { tomTatPhien, thongKe, nhacHoatDong } from "./api/tienich.js";
@@ -206,6 +207,7 @@ const RIENG = {
   "thuong-online:POST": thuongOnline,
   "thuong-cap:POST": thuongCap,
   "tan-thu:POST": tanThu,
+  "than-hanh:POST": thanHanh,
   "phuc-duyen:POST": phucDuyen,
   "lich-su:POST": lichSu,
   "tom-tat-phien:POST": tomTatPhien,

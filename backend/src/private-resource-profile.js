@@ -1,6 +1,7 @@
 // Basal owned equipment/passives/current own aura only. Timed/external effects,
 // sitting, steal and shields require their own authoritative event producers.
 import SKILLS from '../../assets/web/skill/skills.json';
+import {tuiHoiMoiGiay} from './tui-phu.js';
 import ITEMS from '../../assets/web/item/items.json';
 import BASE from '../../assets/data/do-goc.json';
 import GOLD from '../../assets/data/do-vang.json';
@@ -30,7 +31,7 @@ export function privateResourceProfile(hero){
  for(const item of Object.values(h.equip))if(item?.d&&(!Array.isArray(item.d)||item.d.some(r=>!Array.isArray(r)||typeof r[0]!=='string'||typeof r[1]!=='number'||!Number.isFinite(r[1]))))throw Error('private-mana-profile');
  const riding=!!h.looks?.horse&&!h.rideOff,eq=equipStats(h,riding,registry),aura=Number(h.oChieu?.phai)||0;
  const bonus=mergeB(eq,skillB(h,db,weaponKind(h,registry),new Map(),db[aura]?.aura?aura:null,[]));
- const stats=heroStats(h,CHAR,bonus),result={hpMax:stats.hpMax,mpMax:stats.mpMax,manaPerSecond:Math.max(0,stats.manaRegen*2)};
+ const stats=heroStats(h,CHAR,bonus),result={hpMax:stats.hpMax,mpMax:stats.mpMax,manaPerSecond:Math.max(0,stats.manaRegen*2)+tuiHoiMoiGiay(hero)};
  if(!finite(result.hpMax)||result.hpMax<1||!finite(result.mpMax)||result.mpMax<1||!finite(result.manaPerSecond))throw Error('private-mana-profile');
  return result;
 }

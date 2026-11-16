@@ -110,6 +110,7 @@ export const Net = {
   daTau(o, b) { return this.call("POST", "da-tau", { o, ...b }); }, // Dã Tẩu (may-chu/da-tau.js): { viec, … }
   thuongOnline(o, b) { return this.call("POST", "thuong-online", { o, ...b }); },
   thuongCap(o, b) { return this.call("POST", "thuong-cap", { o, ...b }); }, // Thưởng thăng cấp (may-chu/thuong-cap.js): { viec: "mo" | "xem" | "nhan" } // Online nhận thưởng (may-chu/online.js): { viec: "mo" | "xem" | "nhan" }
+  thanHanh(o, b) { return this.call("POST", "than-hanh", { o, ...b }); }, // Thần Hành Phù: đặt điểm hồi sinh (backend/src/api/than-hanh.js)
   tanThu(o, b) { return this.call("POST", "tan-thu", { o, ...b }); }, // Túi hỗ trợ tân thủ (backend/src/api/tan-thu.js): { viec: "mo" | "nhan", vk }
   // G0: Phân Thân đã gỡ khỏi client (không còn phương thức phanThan). // Phân Thân (may-chu/phan-than.js — anh 05/11): { viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg?, tui?, nv? }
   phucDuyen(o, b) { return this.call("POST", "phuc-duyen", { o, ...b }); }, // phúc duyên (may-chu/phuc-duyen.js): { viec: "mo" | "nhan" | "xem" | "about" | "shop" }

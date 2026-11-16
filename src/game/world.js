@@ -1474,6 +1474,7 @@ export class World {
   // Gọi sau mỗi lần đặt chỉ số (dựng World — this.player lấy thẳng heroStats, refreshStats)
   tanThuCong(p) {
     const TT = this.tanThu;
+    if ((this.hero.lvl || 1) < 60 && (this.hero.bag || []).some((b) => b && b.k === "ms:5131" && b.n > 0)) { p.lifeRegen = (p.lifeRegen || 0) + 15; p.manaRegen = (p.manaRegen || 0) + 15; } // Tân Thủ Đan: +30 sinh lực / nội lực mỗi giây khi mang trong túi, dưới cấp 60 (tanthudan.lua)
     if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0)) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
   }
   refreshStats(full) {

@@ -10,6 +10,7 @@ import {knownDead} from '../revive-state.js';
 import {clearNpcLuck} from '../npc-luck.js';
 import {staleTkPulse} from '../tongkim-revive.js';
 import {characterStateView} from '../character-state-view.js';
+import {tuiHoiMoiGiay} from '../tui-phu.js';
 import {activityKind,activityZone} from '../activity-exit.js';
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -205,7 +206,7 @@ export async function nhip(c) {
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
-              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt));
+              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt + tuiHoiMoiGiay(hero) * dt));
               const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
               let hpM = hpK, mpM = mpK, sua = false;
               if (hpK > Number(truoc.hp) + hoi) {
