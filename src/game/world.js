@@ -1475,10 +1475,12 @@ export class World {
   // Gọi sau mỗi lần đặt chỉ số (dựng World — this.player lấy thẳng heroStats, refreshStats)
   // Túi hồi (ms:5131, server1 item/tanthudan.lua — số hồi do chủ dự án chốt 17/11/2026): trong túi và dưới capDuoi cấp -> hồi sinh lực + nội lực mỗi giây, không tiêu hao
   tuiHoiBat() { const T = this.tuiHoi; return !!(T && T.khoa && (this.hero.lvl || 1) < (T.capDuoi | 0) && (this.hero.bag || []).some((b) => b && b.k === T.khoa)); }
+  // vòng sáng tân thủ có tác dụng mọi nơi trừ PK / chiến trường (luat.tanThu.khongO: bản đồ Battlefield + Phong Hỏa; đang trong trận Tống Kim)
+  khongVongTanThu() { const T = this.tanThu; return !!this.tk || !!(T && (T.khongO || []).includes(this.zone && this.zone.id)); }
   tanThuCong(p) {
     if (this.tuiHoiBat()) { const T = this.tuiHoi; p.lifeRegen = (p.lifeRegen || 0) + (T.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (T.hoiNoiLuc || 0) / 2; }
     const TT = this.tanThu;
-    if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0)) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
+    if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0) && !this.khongVongTanThu()) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
   }
   refreshStats(full) {
     this.wk = weaponKind(this.hero);

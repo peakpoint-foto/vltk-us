@@ -15,7 +15,7 @@ Tổng: 74 tham số — {"pc-co":8,"web-chon":64,"pc-khong-thay":2}.
 | `sua.gia` | 1 | pc-co | script\item\repairitem.lua | giá sửa đồ theo giá món (engine: settings/item) |
 | `sua.dong` | 1 | pc-co | script\item\repairitem.lua | số dòng xanh ảnh hưởng giá sửa |
 | `vuKhi.gia` | [10 phần tử] | web-chon | — | MÁY CHỦ GỬI: [10 bậc] lấy từ gia-mon.json + tb-index.json (sửa đồ theo giá PC) |
-| `uyThac` | {} | web-chon | — | CLIENT: uỷ thác (treo máy) client đọc; server web không quy định |
+| `uyThac` | {vangGiay,tiLe,gioNgay,gioMienPhi,gioMoiBch} | web-chon | — | 17/11/2026: máy chủ chốt ủy thác (uy-thac.js), công tắc `uy-thac` mặc định tắt — docs/UY-THAC |
 | `dangNhap.xu` | [42 phần tử] | pc-khong-thay | script\event\prize\ui.lua | chỉ có script protocol UI phía client; BẢNG 42 ngày nằm trong engine -> số vẫn là web chọn |
 | `dangNhap.phiTiep` | 5 | pc-khong-thay | script\event\prize\ui.lua | phí nhận lại từ đầu: engine, web chọn 5 xu |
 | `ruongChuy` | 0 | web-chon | — | CLIENT: rương chuyển đồ client vẽ; server web không quy định |
@@ -24,8 +24,8 @@ Tổng: 74 tham số — {"pc-co":8,"web-chon":64,"pc-khong-thay":2}.
 | `tienTrang` | {} | web-chon | — | CLIENT: tiền trang client đọc; server web không quy định |
 | `choTroi` | {} | web-chon | — | CLIENT: chợ trời client đọc; server web không quy định |
 | `thuongCap` | [0 phần tử] | web-chon | — | CLIENT: bảng thưởng theo cấp client đọc; server web không dùng |
-| `tanThu` | {} | web-chon | — | CLIENT: tân thủ (bảo vệ người mới) client đọc; server web không tính |
-| `tangIchDoi` | {} | web-chon | — | CLIENT: tăng ích đội client đọc; server web không tính |
+| `tanThu` | {capDuoi:100,hoiSinhLuc:50,hoiNoiLuc:50,tocChay:30,khongO:[…]} | tin 44 + chủ dự án | — | 17/11/2026: vòng sáng tân thủ, máy chủ nới trần hồi; trừ PK/chiến trường — docs/NHOM-A |
+| `tangIchDoi` | {toc:5,hoi:2,kn:5,moc:[2,4,6,8],toiDa:8} | tin 58–59, 85 | — | 17/11/2026: chỉ bản quái chung; máy chủ nhân EXP, nới trần hồi + tốc đánh — docs/NHOM-A |
 | `quaiChung` | {} | web-chon | — | CLIENT: bãi quái chung — web chưa bật |
 | `satThu` | {} | web-chon | — | CLIENT: cấu hình sát thủ client đọc; server web chưa có |
 | `mua` | 60 | web-chon | — | CLIENT: hằng số 'mua' client đọc; server web không dùng |

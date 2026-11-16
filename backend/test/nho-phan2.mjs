@@ -11,7 +11,7 @@ assert.equal(coTuiHoi({lvl:59,bag:[{k:'ms:5131',n:1}]}),true);assert.equal(coTui
 pass('Túi hồi: chỉ khi trong túi và dưới cấp 60');
 assert.equal(hoiThemMoiGiay({lvl:10,bag:[{k:'ms:5131',n:1}]}),30);assert.equal(hoiThemMoiGiay({lvl:10,bag:[]}),0);
 pass('máy chủ cho phép hồi thêm 30 SL/giây (không bị coi là hồi ảo) chỉ khi có túi');
-const nhip=readFileSync(new URL('../src/api/nhip.js',import.meta.url),'utf8');assert.match(nhip,/hpMax \* GH\.hp\.hoiToiDa \* dt \+ hoiThemMoiGiay\(hero\) \* dt/);
+const nhip=readFileSync(new URL('../src/api/nhip.js',import.meta.url),'utf8');assert.match(nhip,/hpMax \* GH\.hp\.hoiToiDa \* dt \+ hoiThemMoiGiay\(hero, \{ zone, tangIchHoi: tangIch\.hoi \}\) \* dt/);
 pass('nhip.js dùng hoiThemMoiGiay trong trần hồi');
 // Thần Hành Phù
 const ctx={tk:900001,ph:900002,hoatDong:z=>z===480};

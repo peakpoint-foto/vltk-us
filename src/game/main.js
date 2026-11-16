@@ -2967,7 +2967,7 @@ function trangThaiHud() {
   // client ghi ki��u b�� ����ng n�n ���������������表.ini kh�ng c�, game m�nh d�ng như b�a c� thời hạn): h�nh của ch�nh chi�u ���
   // v�ng s�ng t�n thủ (anh 02/11 ��� cau-hinh.json tanThu): h�nh trạng th�i "h��i sinh m��nh n��i lực" của client (987)
   const TT = luat().tanThu;
-  if (TT && (hero.lvl || 1) < TT.capDuoi && !world.laQt && T[987]) L.push({ img: T[987][2], t: null, n: "Vùng sóng tân thủ", d: `Dưới cấp ${TT.capDuoi}: hồi ${TT.hoiSinhLuc} sinh lực, ${TT.hoiNoiLuc} nội lực mỗi giây; tốc độ chạy +${TT.tocChay}%`, xau: 0 });
+  if (TT && (hero.lvl || 1) < TT.capDuoi && !world.laQt && !world.khongVongTanThu() && T[987]) L.push({ img: T[987][2], t: null, n: "Vùng sóng tân thủ", d: `Dưới cấp ${TT.capDuoi}: hồi ${TT.hoiSinhLuc} sinh lực, ${TT.hoiNoiLuc} nội lực mỗi giây; tốc độ chạy +${TT.tocChay}%`, xau: 0 });
   // t��ng �ch t�� ����i (anh 03/11 "cần th�m icon tr�n thanh trạng th�i ���� xem ��ược hi��u ứng c��ng th�m của t�� ����i theo t�nh trạng thực tế" ��� World.tangIchDoi):
   // h�nh n�t Đ��i ngũ của client (���伍������.spr khung ��ầu, thu 24 ��i��m ��� assets/ui/trang-thai/to-doi.png)
   const TD = world.tangIchDoi(), TI = luat().tangIchDoi;

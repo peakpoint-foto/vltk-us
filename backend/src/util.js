@@ -1,5 +1,7 @@
 // Tiện ích dùng chung: phiên (cookie HMAC), băm mật khẩu, JSON/lỗi, thông tin server.
 import { UT } from "./uy-thac-luat.js";
+import { TAN_THU } from "./tan-thu-vong.js";
+import { TANG_ICH } from "./tang-ich-doi.js";
 import { GIA_BAN_NGUON } from "./gia-ban-nguon.js";
 import { XU, PHI_TIEP } from "./dangnhap.js";
 import { GH } from "./gioihan.js";
@@ -154,9 +156,9 @@ export function svInfo(env) {
       tienTrang: policy?{enabled:!!policy.exchange,luongMotXu:policy.exchange?.goldPerXu??0,weeklyLimit:policy.exchange?.weeklyLimit??0}:{enabled:true,luongMotXu: LUONG_MOT_XU},
       choTroi: { thue: GH.choTroi.thue },
       thuongCap: TC.moc.map((m) => Number(m.cap) | 0),
-      tanThu: {},
+      tanThu: TAN_THU,   // vòng sáng tân thủ dưới cấp 100 (tan-thu-vong.js); client bỏ qua bản đồ trong khongO (PK / chiến trường)
       tuiHoi: TUI_HOI,   // Túi hồi tân thủ (ms:5131): hồi mỗi giây khi nằm trong túi, dưới capDuoi cấp
-      tangIchDoi: {},
+      tangIchDoi: TANG_ICH,   // tăng ích tổ đội chỉ ở bản quái chung (tang-ich-doi.js)
       // QUÁI CHUNG (11/11/2026): bãi chạy chế độ "quái dùng chung" như PC (mọi người thấy cùng một con,
       // máu do máy chủ giữ). Trước đây để {} nên client KHÔNG BAO GIỜ vào chế độ chung ⇒ phòng quái chung
       // (backend/src/phong/quai-chung.js) là mã chết. Thí điểm bãi 319 (Lâm Du Quan).
