@@ -349,7 +349,11 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, msg: "Bán thành công", hero: h });
       }
 
-      if (b.act === "xep" || b.act === "dung") {
+      if (b.act === "dung") {
+        // K1: trước đây trả ok mà không làm gì, nên thử ở offline trông như dùng được. Công dụng thật chỉ có ở Worker (backend/src/vat-dung.js).
+        return sendJson(res, 409, { loi: "Bản offline không giả lập công dụng vật phẩm — thử trên máy chủ thật (Worker)", ma: "offline-khong-ho-tro" });
+      }
+      if (b.act === "xep") {
         return sendJson(res, 200, { ok: true, hero: h });
       }
 
