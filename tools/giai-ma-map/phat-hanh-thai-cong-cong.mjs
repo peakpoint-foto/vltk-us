@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {isDeepStrictEqual} from "node:util";
 import path from 'node:path';
 import {docJson,bangPc,pcPath,WEB} from '../chuan-hoa/lib.mjs';
 import {GameMap} from '../../src/game/map.js';
@@ -26,6 +27,6 @@ const npcs=extra.maps[176]||[],index=npcs.findIndex(n=>n.script===npc.script);
 extra.maps[176]=index<0?[...npcs,npc]:npcs.map((n,i)=>i===index?npc:n);
 extra.scripts[npc.script]={entry:'main',nodes:{main:{t:'say',text:data.dialogs.find(d=>d.stage===0).lines,opts:[['Kết thúc',null]]}}};
 const file=path.join(WEB,'assets/data/npc-them.json'),expected=JSON.stringify(extra);
-if(process.argv.includes('--kiem')){if(fs.readFileSync(file,'utf8')!==expected)throw Error('Thái Công Công lệch');}
+if(process.argv.includes('--kiem')){if(!isDeepStrictEqual(JSON.parse(fs.readFileSync(file,'utf8')),extra))throw Error('Thái Công Công lệch');}
 else fs.writeFileSync(file,expected);
 console.log('Thái Công Công714 tại Lâm An176, script/vịtrí nguồn vàôđiđược đạt');

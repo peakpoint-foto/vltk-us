@@ -2,12 +2,20 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
-const require=createRequire('C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/_audit.cjs');
+import {resolve} from 'node:path';
+const modules = process.env.AUDIT_TOOL_MODULES;
+if (!modules) throw Error('Set AUDIT_TOOL_MODULES');
+const require = createRequire(resolve(modules, '_audit.cjs'));
 const WebSocket=require('ws');
 const base='https://vltk-web-staging.khoa-vnd92.workers.dev';
 const account='qa'+randomBytes(6).toString('hex');
 const password=randomBytes(24).toString('hex');
-const wrangler='C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/wrangler/bin/wrangler.js';
+const wrangler = require.resolve(resolve(modules, 'wrangler', 'bin', 'wrangler.js'));
+if (process.argv.includes('--check-tools')) {
+  assert.equal(typeof WebSocket, 'function');
+  console.log('PASS staging QA: ws and Wrangler resolved');
+  process.exit(0);
+}
 let cookie='',ws,created=false,failure;
 async function call(path,body,method='POST'){
   const r=await fetch(base+path,{method,signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json',Cookie:cookie},body:body===undefined?undefined:JSON.stringify(body)});

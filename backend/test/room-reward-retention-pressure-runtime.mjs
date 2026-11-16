@@ -37,24 +37,64 @@ const percentile=(values,fraction)=>values.length?[...values].sort((a,b)=>a-b)[M
 const report={kind:'synthetic-local-D1-retention-pressure',status:'running',runId:crypto.randomUUID(),startedAt:new Date().toISOString(),scope:{status:'Profile validation after initialization only; require process exit 0 for full setup/cleanup success. Never use an old report alone.',invocation:'Production runner invoked from Node through local Miniflare D1; not the scheduled entry.',slots:'Synthetic pre-aged eligible arrivals; no cron waiting or wall-clock advancement.',measurements:'Successful returned D1 metadata only; failed statement row/timing metadata is unknown. Fixture and verification queries excluded.',timing:'Node/local-D1 runner round trip, not Worker CPU, production billing, CCU or a multi-hour wall soak.'},policy:{...ROOM_REWARD_RETENTION_JOB,...ROOM_REWARD_RETENTION,virtualSlotMs:slotMs,maximumCandidatesPerVirtualDay:ROOM_REWARD_RETENTION_JOB.maxPages*ROOM_REWARD_RETENTION.maxPage*86400000/slotMs},fingerprints:{},profiles:[]};
 for(const name of ['backend/src/room-reward-retention-job.js','backend/src/room-reward-retention.js','backend/src/room-rewards.js','backend/schema.sql','backend/test/room-reward-retention-pressure-runtime.mjs'])report.fingerprints[name]=createHash('sha256').update(readFileSync(join(root,name))).digest('hex');
 const writeReport=()=>{if(process.env.AUDIT_RETENTION_REPORT)writeFileSync(resolve(process.env.AUDIT_RETENTION_REPORT),JSON.stringify(report,null,2)+'\n');};
+let cleanup;
+function disposeFixture() {
+ return cleanup ??= mf.dispose().then(() => {
+  const path = resolve(temp);
+  if (dirname(path) !== resolve(tmpdir()) || !basename(path).startsWith('vltk-retention-pressure-')) {
+   throw Error('unsafe pressure cleanup');
+  }
+  rmSync(path, {recursive:true,force:true});
+ });
+}
+// Bound setup, D1 work and teardown even when run outside the suite.
+let timedOut = false;
+let phase = 'initializing D1';
+const watchdog = setTimeout(() => {
+ timedOut = true;
+ const message = `retention pressure timed out during ${phase}`;
+ console.error(`Error: ${message}`);
+ report.status = 'failed';
+ report.finishedAt = new Date().toISOString();
+ report.failure = message;
+ process.exitCode = 1;
+ // Give workerd a chance to stop even when a D1 operation never returns.
+ setTimeout(() => process.exit(1), 5_000).unref();
+ disposeFixture()
+  .catch(error => console.error('Error: retention pressure cleanup failed', error));
+ try { writeReport(); } catch (error) { console.error(error); }
+}, 60_000);
 try{
  writeReport();
  const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
- try{schema.exec(readFileSync(join(root,'backend/schema.sql'),'utf8'));for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();}finally{schema.close();}
+ try{schema.exec(readFileSync(join(root,'backend/schema.sql'),'utf8'));const definitions = schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all();await db.batch(definitions.map(row => db.prepare(row.sql)));}finally{schema.close();}
  await db.prepare("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'pressure','fixture','fixture')").run();await db.prepare("INSERT INTO characters(id,user_id,slot,data) VALUES(1,1,0,'{\"lvl\":75,\"exp\":0}')").run();
  const backlog=async()=>(await db.prepare('SELECT COUNT(*) n FROM room_rewards WHERE claimed=1').first()).n;
  for(const profile of [{name:'steady-with-retained-prefix',arrivals:200,ticks:24,retained:650,outage:0},{name:'over-budget-with-late-claim',arrivals:600,ticks:24,retained:650,outage:0},{name:'acquisition-outage-recovery',arrivals:200,ticks:24,retained:0,outage:6}]){
+  phase = `resetting D1 for ${profile.name}`;
   await db.exec('DELETE FROM room_reward_positions; DELETE FROM room_rewards; DELETE FROM room_reward_checkpoints; DELETE FROM room_reward_retention_job;');
   const trace=traceDB(db),env={REALM_COMPAT:'1',DB:trace.db,ROOM_REWARD_RETENTION_ENABLED:'1'},started=performance.now();let seq=0,awarded=0,errors=0;
   const data={...profile,virtualDurationMs:profile.ticks*slotMs,series:[],drain:[]};
   const payload=JSON.stringify({kind:'qcKq',tin:Array.from({length:4},()=> 'x'.repeat(256))});
   async function seed(n,claimed,tick){
-   let statements=[];for(let i=0;i<n;i++){
-    const next=++seq,id='p'+String(next).padStart(8,'0');
-    statements.push(db.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,1,0,1,319,10,?,?)').bind(id,payload,claimed),db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,?)').bind(id,producer,next,base+tick*slotMs));
-    if(statements.length>=400){await db.batch(statements);statements=[];}
+   const statements = [];
+   // 20 positions use 80 parameters, below D1's 100-parameter limit.
+   for (let offset = 0; offset < n; offset += 20) {
+    const count = Math.min(20, n - offset);
+    const rewards = [], positions = [];
+    for (let i = 0; i < count; i++) {
+     const next = ++seq, id = 'p' + String(next).padStart(8, '0');
+     rewards.push(id, payload, claimed);
+     positions.push(id, producer, next, base + tick * slotMs);
+    }
+    const rewardRows = Array(count).fill('(?,1,0,1,319,10,?,?)').join(',');
+    const positionRows = Array(count).fill('(?,?,?,?)').join(',');
+    statements.push(
+     db.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES ' + rewardRows).bind(...rewards),
+     db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES ' + positionRows).bind(...positions)
+    );
    }
-   if(statements.length)await db.batch(statements);
+   if (statements.length) await db.batch(statements);
    await db.prepare('INSERT INTO room_reward_checkpoints(producer,sequence,updated_at) VALUES(?,?,?) ON CONFLICT(producer) DO UPDATE SET sequence=excluded.sequence').bind(producer,seq,Date.now()).run();
    awarded+=claimed?n*10:0;await db.prepare('UPDATE characters SET data=? WHERE id=1').bind(JSON.stringify({lvl:75,exp:awarded})).run();
   }
@@ -72,11 +112,13 @@ try{
   if(profile.retained)await seed(profile.retained,0,0);
   if(profile.outage)await db.prepare("CREATE TRIGGER pressure_outage BEFORE INSERT ON room_reward_retention_job BEGIN SELECT RAISE(ABORT,'pressure acquisition outage'); END").run();
   for(let tick=1;tick<=profile.ticks;tick++){
+   phase = `${profile.name}, slot ${tick}/${profile.ticks}`;
    await seed(profile.arrivals,1,tick);
    if(profile.outage&&tick===profile.outage+1)await db.prepare('DROP TRIGGER pressure_outage').run();
    data.series.push(await run(tick));
    if(profile.name==='over-budget-with-late-claim'&&tick===1){await db.prepare("UPDATE room_rewards SET claimed=1 WHERE id='p00000001'").run();awarded+=10;await db.prepare('UPDATE characters SET data=? WHERE id=1').bind(JSON.stringify({lvl:75,exp:awarded})).run();}
   }
+  phase = `draining and verifying ${profile.name}`;
   data.backlogBeforeDrain=await backlog();data.cyclesBeforeDrain=(await db.prepare('SELECT cycles FROM room_reward_retention_job').first())?.cycles||0;
   if(profile.name==='over-budget-with-late-claim'){
    assert.ok(data.backlogBeforeDrain>=profile.ticks*(profile.arrivals-500));assert.equal(data.cyclesBeforeDrain,0);assert.equal((await db.prepare("SELECT claimed FROM room_rewards WHERE id='p00000001'").first()).claimed,1);
@@ -89,13 +131,17 @@ try{
   if(profile.name==='over-budget-with-late-claim')assert.equal(await db.prepare("SELECT id FROM room_rewards WHERE id='p00000001'").first(),null);
   const samples=[...data.series,...data.drain],success=samples.filter(row=>row.status==='completed').map(row=>row.runnerRoundTripMs);
   data.summary={errors,recordedFailures:stored.failures,verifiedStateEachInvocation:true,backlogBeforeDrain:data.backlogBeforeDrain,drainInvocations:data.drain.length,cyclesBeforeDrain:data.cyclesBeforeDrain,runs:stored.runs,cycles:stored.cycles,totalScanned:stored.total_scanned,totalDeleted:stored.total_deleted,maxEligibleBacklog:Math.max(...samples.map(row=>row.eligibleBacklog)),maxCalls:Math.max(...samples.map(row=>row.calls)),rowsRead:samples.reduce((n,row)=>n+row.rowsRead,0),rowsWritten:samples.reduce((n,row)=>n+row.rowsWritten,0),sqlMs:samples.reduce((n,row)=>n+row.sqlMs,0),runnerRoundTripMs:{samples:success.length,p50:percentile(success,.5),p95:percentile(success,.95),max:Math.max(...success)},wallMsWithSeeding:performance.now()-started};
+  if (timedOut) throw Error('retention pressure deadline exceeded');
   report.profiles.push(data);writeReport();console.log('PASS',profile.name,JSON.stringify(data.summary));
  }
  report.status='profiles-passed';report.finishedAt=new Date().toISOString();writeReport();
 }catch(error){
+ if (timedOut) throw error;
  report.status='failed';report.finishedAt=new Date().toISOString();report.failure='pressure-runtime-failed';
  try{writeReport();}catch(reportError){throw new AggregateError([error,reportError],'pressure-runtime-and-report-failed');}
  throw error;
 }finally{
- await mf.dispose();const path=resolve(temp);if(dirname(path)!==resolve(tmpdir())||!basename(path).startsWith('vltk-retention-pressure-'))throw Error('unsafe pressure cleanup');rmSync(path,{recursive:true,force:true});
+ phase = 'disposing Miniflare';
+ await disposeFixture();
+ watchdog.unref();
 }

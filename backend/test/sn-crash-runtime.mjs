@@ -1,4 +1,4 @@
-// Abrupt Windows process-tree death at acknowledged combat/reward checkpoints.
+// Abrupt process-tree death at acknowledged combat/reward checkpoints.
 // Crashed children never dispose; verification and optional probe children do.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -10,7 +10,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
-if(process.platform!=='win32')throw Error('This harness validates Windows taskkill process-tree semantics');
+const windows = process.platform === 'win32';
 const root=fileURLToPath(new URL('../../',import.meta.url)),self=fileURLToPath(import.meta.url);
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
@@ -120,9 +120,25 @@ async function worker({phase,temp,bundle,kind,probeConflict,checkpoint={}}){
 }
 
 if(process.argv.includes('--child')){
- process.once('message',async input=>{
-  try{const checkpoint=await worker(input);process.send({type:'checkpoint',checkpoint});if(['verify','blocked'].includes(input.phase))process.disconnect();}
-  catch(error){console.error(error);process.exitCode=1;process.send({type:'failure',message:error.message});}
+ // A suite timeout can kill the parent while this POSIX process group is
+ // detached. Loss of IPC then terminates the fixture and its workerd.
+ let closing = false;
+ if (!windows) process.once('disconnect', () => {
+  if (!closing) process.kill(-process.pid, 'SIGKILL');
+ });
+ process.once('message', async input => {
+  try {
+   const checkpoint = await worker(input);
+   process.send({type:'checkpoint',checkpoint});
+   if (['verify', 'blocked'].includes(input.phase)) {
+    closing = true;
+    process.disconnect();
+   }
+  } catch (error) {
+   console.error(error);
+   process.exitCode = 1;
+   if (process.connected) process.send({type:'failure',message:error.message});
+  }
  });
 }else{
  const temp=mkdtempSync(join(tmpdir(),'vltk-combat-crash-')),bundle=join(temp,'worker.mjs');let active;
@@ -131,6 +147,12 @@ if(process.argv.includes('--child')){
   if(child.exitCode!==null||child.signalCode!==null)return;
   assert.ok(Number.isSafeInteger(child.pid)&&child.pid>0&&child.pid!==process.pid);
   const closed=new Promise(done=>child.once('close',done));
+  if (!windows) {
+   process.kill(-child.pid, 'SIGKILL');
+   await bounded(closed, 10000, 'terminated process group closure');
+   assert.equal(child.signalCode, 'SIGKILL');
+   return;
+  }
   const killer=spawn('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'pipe'});
   let status;
   try{status=await bounded(new Promise((done,fail)=>{killer.once('error',fail);killer.once('close',done);}),10000,'taskkill');}
@@ -138,7 +160,7 @@ if(process.argv.includes('--child')){
   assert.equal(status,0,'taskkill must acknowledge terminating the test tree');await bounded(closed,10000,'terminated child closure');
  }
  async function phase(name,checkpoint){
-  const child=active=spawn(process.execPath,[self,'--child'],{cwd:root,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});
+  const child=active=spawn(process.execPath,[self,'--child'],{cwd:root,env:process.env,detached:!windows,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});
   let output='';
   child.stdout.on('data',chunk=>{output+=chunk.toString();process.stdout.write(chunk);});child.stderr.on('data',chunk=>{output+=chunk.toString();process.stderr.write(chunk);});
   const closed=new Promise(done=>child.once('close',(code,signal)=>done({code,signal})));

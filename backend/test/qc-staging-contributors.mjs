@@ -2,11 +2,19 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
 
-const require = createRequire('C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/_audit.cjs');
+const modules = process.env.AUDIT_TOOL_MODULES;
+if (!modules) throw Error('Set AUDIT_TOOL_MODULES');
+const require = createRequire(resolve(modules, '_audit.cjs'));
 const WebSocket = require('ws');
 const origin = 'https://vltk-web-staging.khoa-vnd92.workers.dev';
-const wrangler = 'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/wrangler/bin/wrangler.js';
+const wrangler = require.resolve(resolve(modules, 'wrangler', 'bin', 'wrangler.js'));
+if (process.argv.includes('--check-tools')) {
+  assert.equal(typeof WebSocket, 'function');
+  console.log('PASS staging QA: ws and Wrangler resolved');
+  process.exit(0);
+}
 const players = [];
 
 async function verifyMovement(player) {

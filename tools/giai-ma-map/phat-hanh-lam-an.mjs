@@ -1,5 +1,6 @@
 // Phát hành staging đã giải mã; chỉ thêm map176 và các NPC đã nối chức năng.
 import fs from "node:fs";
+import {isDeepStrictEqual} from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bangPc, tcvn, docJson } from "../chuan-hoa/lib.mjs";
@@ -65,7 +66,15 @@ extra.maps[176] = [...(extra.maps[176] || []).filter((n) => !npcs.some((r) => r.
 const menu = (text, opts) => ({ entry: "main", nodes: { main: { t: "say", text: [text], opts: [...opts, ["Kết thúc", null]] } } });
 extra.scripts["s1:passerby_liunanyun"] = menu("Long Ngũ có nhờ ta chỉ dẫn cho người mới bước vào giang hồ.", [["Nhiệm vụ Sơ nhập", "soNhapGuide:liunanyun"]]);
 extra.scripts["s1:lam-an-bank"] = menu("Ta có thể chỉ dẫn những điều cần lưu ý khi hành tẩu giang hồ. Dịch vụ tiền trang thường đang được hoàn thiện.", [["Nhiệm vụ Sơ nhập", "soNhapBank"]]);
-extra.scripts["s1:lam-an-station"] = menu("Ngươi muốn đi đâu?", [["Đến thành thị", "StationFun"], ["Đến khu luyện công", "WayPointFun"]]);
+const stationKey = "s1:lam-an-station";
+const previousStation = extra.scripts[stationKey];
+const station = menu("Ngươi muốn đi đâu?", [["Đến thành thị", "StationFun"], ["Đến khu luyện công", "WayPointFun"]]);
+// bo-sung-xa-phu.mjs owns the return option and its action.
+const previousOptions = previousStation?.nodes?.main?.opts ?? [];
+const returnIndex = previousOptions.findIndex((option) => option[1] === "TownPortalFun");
+if (returnIndex >= 0) station.nodes.main.opts.splice(returnIndex, 0, previousOptions[returnIndex]);
+if (previousStation?.nodes?.TownPortalFun) station.nodes.TownPortalFun = previousStation.nodes.TownPortalFun;
+extra.scripts[stationKey] = station;
 const base='script/江南区/临安/临安/npc/';
 const smithText=nativeText(base+'职能_铁匠.lua','tiejiang_city','main',()=>{},(args,L)=>L.G.get('TIEJIANG_DIALOG')).replace(/<dec>|<npc>/g,'');
 extra.scripts['s1:lam-an-smith']=menu(smithText,[['Giao dịch','yes'],['Nhiệm vụ Sơ nhập','soNhapCitySmith'],['Sửa áo Sơ nhập','soNhapCitySmith']]);
@@ -82,7 +91,7 @@ if(!drugRow?.STRING)throw Error('Thiếu lời thoại dược điếm '+drugId)
 extra.scripts['s1:lam-an-pharmacy']=menu(tcvn(drugRow.STRING),[['Giao dịch','yes']]);
 extra.scripts['s1:lam-an-pharmacy'].nodes.yes={t:'act',acts:[['Sale',99,1]]};
 if (process.argv.includes("--kiem")) {
-  if (fs.readFileSync(indexFile, "utf8") !== JSON.stringify(index) || fs.readFileSync(npcFile, "utf8") !== JSON.stringify(extra)) throw new Error("Dữ liệu phát hành đã lệch; chạy lại công cụ");
+  if (!isDeepStrictEqual(JSON.parse(fs.readFileSync(indexFile, "utf8")), index) || !isDeepStrictEqual(JSON.parse(fs.readFileSync(npcFile, "utf8")), extra)) throw new Error("Dữ liệu phát hành đã lệch; chạy lại công cụ");
   for (const name of files) if (!fs.existsSync(path.join(target, name)) || !fs.readFileSync(path.join(target, name)).equals(fs.readFileSync(path.join(stage, name)))) throw new Error(`Tài sản phát hành lệch: ${name}`);
 } else {
   for (const name of files) { fs.mkdirSync(path.dirname(path.join(target, name)), { recursive: true }); fs.copyFileSync(path.join(stage, name), path.join(target, name)); }

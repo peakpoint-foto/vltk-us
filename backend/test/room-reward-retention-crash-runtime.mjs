@@ -1,4 +1,4 @@
-// Windows process-tree death at two paused scheduler commit boundaries.
+// Forced process-tree termination at two paused scheduler commit boundaries.
 // Recovery uses the unmodified production bundle and the real 120s lease clock.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -10,7 +10,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
-if(process.platform!=='win32')throw Error('Windows process-tree harness');
+const windows = process.platform === 'win32';
 const root=fileURLToPath(new URL('../../',import.meta.url)),self=fileURLToPath(import.meta.url);
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
@@ -57,7 +57,26 @@ async function childWork({point,phase,temp,production,instrumented,checkpoint}){
 }
 
 if(process.argv.includes('--child')){
- process.once('message',async input=>{try{const checkpoint=await childWork(input);process.send({type:'checkpoint',checkpoint});if(input.phase!=='crash')process.disconnect();}catch(error){console.error(error);process.exitCode=1;process.send({type:'failure',message:error.message});}});
+ // A suite timeout can kill the parent while this POSIX process group is
+ // detached. Loss of IPC then terminates the fixture and its workerd.
+ let closing = false;
+ if (!windows) process.once('disconnect', () => {
+  if (!closing) process.kill(-process.pid, 'SIGKILL');
+ });
+ process.once('message', async input => {
+  try {
+   const checkpoint = await childWork(input);
+   process.send({type:'checkpoint',checkpoint});
+   if (input.phase !== 'crash') {
+    closing = true;
+    process.disconnect();
+   }
+  } catch (error) {
+   console.error(error);
+   process.exitCode = 1;
+   if (process.connected) process.send({type:'failure',message:error.message});
+  }
+ });
 }else{
  const temp=mkdtempSync(join(tmpdir(),'vltk-retention-crash-')),production=join(temp,'production.mjs'),instrumented=join(temp,'instrumented.mjs'),active=new Map();
  const report={runId:crypto.randomUUID(),startedAt:new Date().toISOString(),status:'running',scope:'Paused after acknowledged statements, not during SQLite commit or power loss. Production bundle recovery uses real lease clock. Require process exit 0 and the current run ID.',fingerprints:{},cases:[]};let failure;
@@ -65,12 +84,18 @@ if(process.argv.includes('--child')){
  async function killTree(child,required=false){
   if(child.exitCode!==null||child.signalCode!==null){if(required)throw Error('Crash child exited before forced termination');return;}
   assert.ok(Number.isSafeInteger(child.pid)&&child.pid>0&&child.pid!==process.pid);const closed=new Promise(done=>child.once('close',done));
+  if (!windows) {
+   process.kill(-child.pid, 'SIGKILL');
+   await bounded(closed, 10000, 'terminated process group closure');
+   assert.equal(child.signalCode, 'SIGKILL');
+   return;
+  }
   const killer=spawn('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'pipe'});let status;
   try{status=await bounded(new Promise((done,fail)=>{killer.once('error',fail);killer.once('close',done);}),10000,'taskkill');}catch(error){killer.kill();throw error;}
   assert.equal(status,0);await bounded(closed,10000,'terminated tree closure');
  }
  async function phase(point,name,checkpoint){
-  const key=point+'/'+name,child=spawn(process.execPath,[self,'--child'],{cwd:root,env:process.env,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});active.set(key,child);
+  const key=point+'/'+name,child=spawn(process.execPath,[self,'--child'],{cwd:root,env:process.env,detached:!windows,windowsHide:true,stdio:['ignore','pipe','pipe','ipc']});active.set(key,child);
   child.stdout.on('data',chunk=>process.stdout.write(chunk));child.stderr.on('data',chunk=>process.stderr.write(chunk));const closed=new Promise(done=>child.once('close',code=>done(code)));
   try{
    const data=await new Promise((done,fail)=>{
