@@ -1018,7 +1018,7 @@ body.dt #btg .btg-top li b { flex: 1; min-width: 0; overflow: hidden; text-overf
 #snh em { font-style: normal; color: #9fd8ff; }
 #snh i { font-style: normal; color: #7dff8a; }
 #snh i.du { color: #ff8a80; }
-body.dt #snh { top: max(116px, var(--btg-day, 0px)); max-width: calc(var(--vw100, 100vw) - 200px); padding: 2px 6px; background: rgba(0,0,0,.78); font-size: 12px; }
+body.dt #snh { top: max(116px, var(--btg-day, 0px)); max-width: calc(var(--vw100, 100vw) - 200px); padding: 2px 6px; background: rgba(0,0,0,.78); font-size: 12px; line-height: 15px; white-space: normal; text-align: center; overflow: visible; text-overflow: clip; }
 body.dt.dt-ngang #snh { top: max(70px, var(--btg-day, 0px)); }
 body.dt #snh:not(.tai) { display: none !important; }
 /* ---------- Phong Hỏa Liên Thành (src/game/phonghoa.js ve — anh 04/11): trạng thái lúc ở trận (báo danh / giờ còn, điểm thủ thành, tướng quân, binh
