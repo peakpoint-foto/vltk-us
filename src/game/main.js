@@ -4548,7 +4548,7 @@ function loop(now) {
 // b�� ��o FPS g�c tr�i tr�n (anh mu��n 23/10): khung h�nh / gi�y, thời gian 1 khung, thời gian vẽ cảnh, s�� qu�i ��ang s��ng
 const fpsEl = document.createElement("div");
 fpsEl.id = "fps";
-document.body.appendChild(fpsEl);
+// UI-8 (anh 16/11): bỏ dòng đo FPS khỏi màn hình (fpsEl chỉ còn là nơi ghi số, không gắn vào trang)
 const fps = { n: 0, at: 0, draw: 0, logic: 0 };
 let fpsLast = 0;
 function fpsTick(now, drawMs) {
@@ -4571,7 +4571,7 @@ function fpsTick(now, drawMs) {
 // trả về ch�� cũ (s�� ����i l�m chữ d�i / ngắn kh�ng l�m b�� ��o nhảy qua lại). Bản trư��c ch�� ����i theo bề ngang < 1100 px (game.css)
 let fpsDuoi = false;
 function datFps() {
-  if (!hudMounted || !fpsEl.textContent) return;
+  if (!hudMounted || !fpsEl.textContent || !fpsEl.isConnected) return;
   const b = P.hud.top.getBoundingClientRect(), can = 4 + fpsEl.offsetWidth + 6 - b.left, duoi = can > 0 || (fpsDuoi && can > -30);
   if (duoi !== fpsDuoi) { fpsDuoi = duoi; P.hud.datLech(duoi ? FPS_CAO : 0); }
   fpsEl.style.top = duoi ? Math.ceil(b.bottom) + 1 + "px" : "";

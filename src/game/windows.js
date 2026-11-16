@@ -46,7 +46,7 @@ const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const SERVER_ONLY = "cần máy chủ chơi nội bộ — làm khi dựng máy chủ";
 const KBH_DAT = "Không thể đặt vào vật phẩm đã được khóa bảo hiểm!"; // client G_STR_NO_BINDITEM — món khóa bảo hiểm (anh 05/11) vào khung giao dịch / sạp
-const STATUS_TABS = { BtnAttribPage: "attr", BtnEquipPage: "equip", BtnJudgePage: "judge", BtnMeridianPage: "meridian" };
+const STATUS_TABS = { BtnAttribPage: "attr", BtnEquipPage: "equip" }; // 16/11 (anh): bỏ thẻ Đánh giá và Kinh mạch
 const EQUIP_SLOTS = ["Cap", "Weapon", "Necklace", "Mask", "Bangle", "Cloth", "Sash", "Ring1", "Ring2", "Pendant", "Shoes", "Horse", "Mantle", "Signet", "Shipin"];
 const UNIT = 28; // 1 ô túi đồ = 28 px (ItemBox 168×280 / HUnits 6 × VUnits 10)
 // cửa hàng bán bằng điểm (openShop(id, tiền)): pd — phúc duyên (Thần bí Thương Nhân Liễu Ất, Sale 93); tk — điểm Tống Kim (Quân Nhu quan Biện Kinh, anh 06/11 —
@@ -125,7 +125,7 @@ export class GameWindows {
     const w = this.W.get("status"), api = this.api;
     const tab = (p) => { w.page(p); for (const [b, pp] of Object.entries(STATUS_TABS)) w.check(b, pp === p); this.refresh(true); };
     for (const [b, p] of Object.entries(STATUS_TABS)) w.on(b, () => { api.P.audio.ui("click"); tab(p); });
-    tab(["attr", "equip", "judge"][w.def.sec.Init?.initPage ?? 0] || "attr");
+    tab(["attr", "equip"][w.def.sec.Init?.initPage ?? 0] || "attr");
     w.on("Item", () => this.W.get("items").toggle());
     // thuộc tính
     const A = "attr";
@@ -2098,18 +2098,13 @@ export class GameWindows {
     w.on("ExitGame", () => { this.closeAll(); api.leaveGame(); });
     w.on("GameHelp", () => { w.hide(); api.help(); });
     w.on("Options", () => { w.hide(); this.W.get("options").show(); });
-    // nút "Chức năng ủy thác" của client -> Tin cập nhật (anh 29/10: "thay đổi thành cái tab riêng thông báo cập nhật nội dung game gần đây";
-    // Trợ Thủ vẫn mở bằng phím K / nút cột icon phải): nền nút không chữ (cong-cu/dung-khung-cua-hang.mjs) + chữ "TIN CẬP NHẬT" như 4 nút
-    // kia; có tin chưa xem thì thêm chữ "Mới" đỏ (datTinMoi)
-    const o = w.node("OffLine");
-    if (o) { const t = document.createElement("span"); t.className = "jw-escchu"; t.innerHTML = "TIN CẬP NHẬT<b>Mới</b>"; o.appendChild(t); }
-    w.on("OffLine", () => { w.hide(); this.openTin(); });
+    // 16/11 (anh): bỏ nút "Tin cập nhật" khỏi bảng Esc (tin vẫn xem ở thẻ "Tin cập nhật" của Hướng dẫn hoạt động)
     w.on("ContiumeGame", () => w.hide());
   }
   // có tin cập nhật chưa xem: chữ "Mới" ở nút Tin cập nhật của bảng Esc + chấm đỏ ở nút Tùy chỉnh thanh dưới (nút mở bảng Esc)
   datTinMoi(on) {
-    const o = this.W.get("system").node("OffLine"); if (o) o.classList.toggle("co-moi", !!on);
-    const b = document.querySelector('#jxhud .jx-btn[data-k="Options"]'); if (b) b.classList.toggle("co-moi", !!on);
+    // 16/11: không còn nút Tin cập nhật ở bảng Esc nên không chấm đỏ nút Tùy chỉnh nữa
+    const b = document.querySelector('#jxhud .jx-btn[data-k="Options"]'); if (b) b.classList.remove("co-moi");
   }
 
   // ---------- Giúp đỡ (anh 29/10: "CÁI GIÚP đỡ bấm vào cũng đang khá rối, cần thiết kế lại cho thân thiện với người chơi" — bản trước in 4 dòng
