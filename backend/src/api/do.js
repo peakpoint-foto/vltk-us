@@ -5,6 +5,7 @@ import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
 import GIA from "../gia-mon.json";
+import { giaBanMon } from "../gia-ban-mon.js";
 import GIA_THUOC from "../gia-thuoc.json";
 import HANG_BAN from "../hang-ban.json";
 import { GH, canhBao } from "../gioihan.js";
@@ -26,12 +27,8 @@ import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../priva
 import {drinkSnapshot} from '../drink-stream.js';
 import {dungVatPham,chieuBuff} from '../vat-dung.js';
 
-// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có.
-export const giaBan = (k) => {
-  if (Object.hasOwn(GIA_BAN_NGUON, k)) return GIA_BAN_NGUON[k];
-  const pc = Number((GIA.gia || {})[String(k)]) || 0;
-  return pc > 0 ? Math.max(1, Math.round(pc * GH.ban.heSo)) : GH.ban.macDinh;
-};
+// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có (gia-ban-mon.js, dùng chung với ủy thác).
+export const giaBan = giaBanMon;
 
 // NÂNG CHIÊU (11/11/2026): máy chủ kiểm trần + quỹ điểm rồi tăng 1 cấp. Client gọi `act:"nang", k` khi
 // bấm nâng chiêu — từ nay cấp chiêu không đi qua `PUT /api/nv` nữa.

@@ -22,7 +22,13 @@ export const CONG_TAC = {
   "ban-be": "Bạn bè (F14)",
   "loi-nhan": "Lời nhắn ngoại tuyến (F15)",
   "diem-danh": "Điểm danh hằng ngày (F16)",
+  "uy-thac": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
 };
+
+// Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true). Ủy thác bật ở staging để QA trước.
+export const MAC_DINH_TAT = new Set(["uy-thac"]);
+const batMacDinh = (ten) => !MAC_DINH_TAT.has(ten);
+const dangBat = (ct, ten) => (MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false);
 
 export async function docCongTac(env) {
   const ct = await docCauHinh(env, "cong_tac");
@@ -31,13 +37,13 @@ export async function docCongTac(env) {
 
 // Tính năng `ten` đang mở? Không khai = mở. Giá trị lạ (chuỗi, số) cũng coi là mở trừ khi đúng `false`.
 export async function dangMo(env, ten) {
-  const ct = await docCongTac(env);
-  return ct[ten] !== false;
+  return dangBat(await docCongTac(env), ten);
 }
 
 export async function datCongTac(env, ten, bat) {
   const ct = { ...(await docCongTac(env)) };
-  if (bat) delete ct[ten]; else ct[ten] = false;   // bật = xoá khoá (gọn, mặc định là bật)
+  if (batMacDinh(ten)) { if (bat) delete ct[ten]; else ct[ten] = false; }   // bật = xoá khoá (gọn, mặc định là bật)
+  else if (bat) ct[ten] = true; else delete ct[ten];                       // mặc định tắt: bật = ghi true
   await datCauHinh(env, "cong_tac", ct);
 }
 
@@ -45,7 +51,7 @@ export async function datCongTac(env, ten, bat) {
 export async function dsCongTac(env) {
   const ct = await docCongTac(env);
   return {
-    ds: Object.entries(CONG_TAC).map(([ten, moTa]) => ({ ten, moTa, bat: ct[ten] !== false })),
-    tat: Object.keys(ct).filter((k) => ct[k] === false),
+    ds: Object.entries(CONG_TAC).map(([ten, moTa]) => ({ ten, moTa, bat: dangBat(ct, ten) })),
+    tat: Object.keys(CONG_TAC).filter((k) => !dangBat(ct, k)),
   };
 }

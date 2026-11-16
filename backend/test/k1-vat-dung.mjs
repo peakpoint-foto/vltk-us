@@ -12,7 +12,7 @@ let n = 0; const pass = (m) => { n++; console.log('PASS', m); };
 
 // ---- bán: chỉ món dùng được
 const all = [...new Set([...Object.keys(G.xu), ...Object.keys(G.pd)])], an = all.filter((k) => !coTheBan(k)).sort();
-assert.deepEqual(an, ['ms:1157', 'ms:15', 'ms:1884', 'qk:979']);
+assert.deepEqual(an, ['ms:15', 'ms:1884', 'qk:979']);   // ms:1157 Bạch Câu Hoàn đã mở bán lại cùng ủy thác (17/11/2026)
 assert.ok(coTheBan('ms:56') && coTheBan('ms:71') && coTheBan('qk:489') && coTheBan('ms:1427'));
 pass(`Kỳ Trân Các: ${all.length - an.length}/${all.length} món có giá được bán, ẩn ${an.join(', ')}`);
 
@@ -62,6 +62,6 @@ for (const [lvl, d] of [[80, 1], [81, 1], [82, 2], [85, 3], [87, 4], [88, 5], [1
 // ---- khác
 { const h = hero(); use(h, 'ms:122'); assert.equal(h.pd.diem, 10); pass('Phúc Duyên Lộ (Tiểu): +10 điểm'); }
 { const h = hero({lvl: 50}); const r = use(h, 'ms:1773', {}, () => 0.5); assert.equal(r.bot, 1); assert.ok(h.lvl > 50); pass('Huân công bài: cộng kinh nghiệm theo bảng 30/40/30'); }
-{ const h = hero(); assert.equal(dungVatPham(h, item('ms:1157'), {}, NOW), null); pass('Bạch Câu Hoàn chưa cài (chờ ủy thác)'); }
-assert.equal(LOAI_DA_CAI.size, 17);
+{ const h = hero(); const r = dungVatPham(h, item('ms:1157'), {}, NOW); assert.equal(r.bot, 1); assert.equal(h.bch, 8 * 3600); pass('Bạch Câu Hoàn: +8 giờ ủy thác (hero.bch)'); }
+assert.equal(LOAI_DA_CAI.size, 18);
 console.log(`${n} PASS`);

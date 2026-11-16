@@ -1,4 +1,5 @@
 // Tiện ích dùng chung: phiên (cookie HMAC), băm mật khẩu, JSON/lỗi, thông tin server.
+import { UT } from "./uy-thac-luat.js";
 import { GIA_BAN_NGUON } from "./gia-ban-nguon.js";
 import { XU, PHI_TIEP } from "./dangnhap.js";
 import { GH } from "./gioihan.js";
@@ -144,7 +145,7 @@ export function svInfo(env) {
     luat: {
       sua: { gia: 1, dong: 1 },
       vuKhi: { gia: GIA_VU_KHI },
-      uyThac: {},
+      uyThac: { vangGiay: UT.vangGiay, tiLe: UT.tiLe, gioNgay: UT.gioNgay, gioMienPhi: UT.gioMienPhi, gioMoiBch: UT.gioMoiBch },   // luật ủy thác (uy-thac.js); máy chủ chỉ chốt khi công tắc "uy-thac" bật
       ktcAn: KTC_AN,   // K1: món Kỳ Trân Các / Phúc Duyên tạm ngừng bán (chưa có công dụng trên máy chủ)
       dangNhap: policy?{enabled:false,xu:[],phiTiep:0}:{xu: XU, phiTiep: PHI_TIEP },
       ruongChuy: 0,

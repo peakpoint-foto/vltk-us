@@ -30,6 +30,8 @@ import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
 import {heSoKinhNghiem,chieuBuff,matKhiChet} from '../vat-dung.js';
 import {hoiThemMoiGiay} from '../tui-hoi.js';
+import {chot as chotUyThac,ghiMau as ghiMauUyThac,danhDau as danhDauUyThac} from '../uy-thac.js';
+import {dangMo} from '../congtac.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
@@ -92,6 +94,7 @@ export async function nhip(c) {
     // để client cập nhật (main.js: Object.assign(hero, j.tui)).
     let tui = null;
     let nhipBo = null;
+    let utKq = null;   // ủy thác: biên nhận chốt ở nhịp này (client baoUyThac)
     let chisoDmg = null;   // dmg trung bình chiso (gửi kèm nhịp cho phòng khi có đòn quái cảnh)   // số kill/món bị máy chủ bỏ trong nhịp (bãi khác, vượt ngân sách sát thương, nhặt láo)
     let datGui = null;   // món đang nằm trên đất ở bãi này (client vẽ; vào bãi thì gửi cả danh sách)
     let kills = Array.isArray(body.k) ? body.k.slice(0, 200).filter(k=>Array.isArray(k)&&k.length>=7) : [];
@@ -106,6 +109,8 @@ export async function nhip(c) {
       const row = rowNhip;
       if (row) {
         const hero = heroNhip;
+        const utBat = await dangMo(env, "uy-thac");
+        if (utBat) utKq = chotUyThac(hero);   // vắng quá 90 giây khi đang tự đánh ở bãi luyện công: máy chủ đã cày thay (uy-thac.js)
         const groundClaims = [];
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
@@ -552,6 +557,7 @@ export async function nhip(c) {
         hero.datSeq = datSeq;
         datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
         // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
+        if (utBat) { ghiMauUyThac(hero, { zone, giay, kills: Math.max(0, kills.length - boQuaBai - boQuaMau), auto: !!(body.s && body.s.auto) }); danhDauUyThac(hero, { bay, zone, auto: !!(body.s && body.s.auto) }); }
         await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
         if (groundClaims.length) {
           await groundDB(env);
@@ -638,7 +644,7 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, buff: chieuBuff(current), gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    return json({ ...j, buff: chieuBuff(current), gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(utKq ? { uyThac: utKq } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {

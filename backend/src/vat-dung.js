@@ -10,7 +10,7 @@
 //   trangThai   item/xiancaolu*.lua …: trạng thái có hạn; Tiên Thảo Lộ không dùng chồng, bản Đặc Biệt thay bản thường
 //   ngua, leBaoMon  item/market_pack.lua: nhận ngựa / món, hạn 43200 phút (30 ngày)
 //   leBao, leBaoNhieu, phucDuyen, hieuUng, huanCong (item/jungongpai.lua)
-// Loại chưa cài (bch, kimTe, choHoangKim, phuQuy, leBaoVa, biBaoVd, ruongDaTau, tkDoi, tkHoi, phiPhong, nop…)
+// Loại chưa cài (kimTe, choHoangKim, phuQuy, leBaoVa, biBaoVd, ruongDaTau, tkDoi, tkHoi, phiPhong, nop…)
 // trả lỗi như cũ và KHÔNG được bán (coTheBan) — xem docs/K1-KTC/README.md.
 import VD from "./vat-dung.json";
 import LIMIT from "./skill-gioi-han.json";
@@ -207,6 +207,12 @@ const H = {
       ["thanh", "Sử dụng thuật thần hành đưa đại hiệp đến thành thị / thôn trấn chỉ định"],
       ["luyen", "Đi đến bản đồ luyện công"],
       ["hoisinh", "Thiết đặt điểm hồi sinh (lần sau hồi sinh về nơi này)"]] } } };
+  },
+  bch(hero, d) { // Bạch Câu Hoàn Đặc Biệt: CHỈ cộng giờ ủy thác (+8 giờ/viên); dùng ủy thác ở uy-thac.js (4 giờ miễn phí/ngày, tối đa 12 giờ/ngày)
+    const giay = Math.max(0, Number(d.gio) || 0) * 3600;
+    hero.bch = Math.max(0, Number(hero.bch) || 0) + giay;
+    const g = Math.floor(hero.bch / 3600), p = Math.floor((hero.bch % 3600) / 60);
+    return ok(`Sử dụng Bạch Câu Hoàn Đặc Biệt: +${Number(d.gio) || 0} giờ ủy thác (còn ${g} giờ ${p} phút).`);
   },
   hieuUng(hero, d) { return ok("", { them: { hieuUng: Number(d.chieu) } }); },
   huanCong(hero, d, b, body, now, rnd) { // jungongpai.lua: 30 % / 40 % / 30 %

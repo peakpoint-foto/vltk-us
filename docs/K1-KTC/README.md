@@ -36,7 +36,7 @@ Nhánh `fix/k1-ktc-20261116`, gốc `codex/candidate-3-20261116` (`b8ac78d`). Ch
 Khác dữ liệu game-moi, theo server1: Thiết La Hán chặn trên cấp 130 và 150 triệu/ngày (game-moi: cấp 180, 10 lần/ngày); ngựa/lễ bao có hạn 30 ngày.
 
 ## Còn ẩn khỏi Kỳ Trân Các (máy chủ từ chối mua)
-- **Bạch Câu Hoàn Đặc Biệt** `ms:1157`: làm cùng ủy thác (4 giờ/ngày miễn phí, Bạch Câu Hoàn cộng tới 12 giờ).
+- ~~**Bạch Câu Hoàn Đặc Biệt** `ms:1157`~~: đã mở bán lại cùng ủy thác (17/11/2026, xem `docs/UY-THAC/README.md`).
 - **Kim Tê** `qk:979`: sửa độ bền đồ Hoàng Kim — máy chủ chưa có độ bền (`hao`).
 - **Phi Phong** `ms:15`: ngoại trang (`item/mantle.lua`) — chưa có hệ ngoại trang.
 - **Bảo rương đồ xanh** `ms:1884`: luật game-moi (phân bố 3–6 dòng) khác server1 (`vng_event/.../lambaoruong.lua`, hộp sự kiện) — cần chốt luật.

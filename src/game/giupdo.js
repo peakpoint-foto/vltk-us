@@ -68,8 +68,9 @@ export const MUC_GIUP = [
       "• Vào lại game: bảng tổng kết thời gian, số quái, kinh nghiệm, ngân lượng, đồ giữ lại / đã bán.",
       "## Luật",
       `• Tốc độ = ${Math.round((U.tiLe || 0.7) * 100)} % tốc độ giết quái thật của bạn ở bãi đó (máy chủ đo khi bạn chơi).`,
-      `• Tối đa *${U.gioNgay || 12} giờ / ngày* (0 giờ tính lại).`,
-      "• Cần giờ *Bạch Câu Hoàn*: mỗi viên Bạch Câu Hoàn Đặc Biệt (Kỳ Trân Các) +8 giờ. Rê chuột lên viên trong túi xem giờ còn.",
+      `• *${U.gioMienPhi || 4} giờ / ngày* miễn phí (0 giờ tính lại); thêm giờ bằng Bạch Câu Hoàn, tối đa *${U.gioNgay || 12} giờ / ngày*.`,
+      "• Bãi chưa đo tốc độ thì lấy bãi gần nhất đã đo; chưa đo bãi nào thì chưa ủy thác được — hãy tự đánh ở bãi một lúc trước.",
+      `• *Bạch Câu Hoàn Đặc Biệt* (Kỳ Trân Các): mỗi viên +${U.gioMoiBch || 8} giờ ủy thác (vẫn ${Math.round((U.tiLe || 0.7) * 100)} %). Giờ chưa dùng giữ qua ngày. Rê chuột lên viên trong túi xem giờ còn.`,
       "• Không tốn thuốc, không chết. Đồ nhặt theo thẻ *Nhặt đồ* của Trợ Thủ; túi đầy thì bán.",
       "• Ủy thác không tăng độ luyện kỹ năng.",
     ];

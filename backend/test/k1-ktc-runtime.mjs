@@ -13,7 +13,7 @@ const {Miniflare} = require('miniflare'), {build} = require('esbuild');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const VD = JSON.parse(readFileSync(join(root, 'backend/src/vat-dung.json'), 'utf8'));
 const G = JSON.parse(readFileSync(join(root, 'backend/src/ktc-gia.json'), 'utf8'));
-const AN = new Set(['ms:1157', 'ms:15', 'ms:1884', 'qk:979']);
+const AN = new Set(['ms:15', 'ms:1884', 'qk:979']);
 const bundle = await build({entryPoints: [join(root, 'backend/src/index.js')], bundle: true, write: false, format: 'esm', platform: 'browser', target: 'es2022', logLevel: 'silent'});
 const mf = new Miniflare({modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-01-01', d1Databases: {DB: 'k1-runtime'},
   durableObjects: {PHONG: {className: 'Phong', useSQLite: true}, PVE_WORLDS: {className: 'PveWorld', useSQLite: true}},

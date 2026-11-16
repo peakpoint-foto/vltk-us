@@ -2228,9 +2228,12 @@ const gioPhut = (s) => { const g = Math.floor(s / 3600), p = Math.floor((s % 360
 // Gọn trong 6 d�ng của � lời khung Say (377 �� 96, chữ 14 ��� ~53 k� tự / d�ng; anh 27/10 "giao di��n kết th�c ủy th�c hơi lỏ": bản ��ầu li��t k�
 // từng m�n, tr�n ��� n�t Đ�ng): ���� giữ lại g��p theo s�� d�ng; t�n từng m�n + s�� b�n / bỏ qua ��ưa xu��ng khung tin h�� th��ng.
 function baoUyThac(k) {
+  if (k.baiId != null && !k.bai) { const z = P.maps.zones.find((x) => x.id === k.baiId); k.bai = z ? z.n : "bãi " + k.baiId; } // máy chủ chỉ gửi mã bãi
+  if (k.giay) k.giu = k.giu || [];
   const Y = (t) => `<color=Yellow>${t}<color>`, L = [], tien = fmtMoney(k.tien + k.banTien);
   L.push(`Trợ Thủ ủy thác ${Y(gioPhut(k.giay))} ở ${Y(k.bai)}${k.vang - k.giay >= 60 ? ` (vắng ${gioPhut(k.vang)})` : ""}.`);
-  if (!k.giay) L.push(k.thieuBch ? "Không còn giờ Bạch Câu Hoàn — ủy thác cần Bạch Câu Hoàn (Kỳ Trân Các: Bạch Câu Hoàn Đặc Biệt, 8 giờ một viên)." : `Hôm nay đã dùng hết ${luat().uyThac ? luat().uyThac.gioNgay : 12} giờ ủy thác — 0 giờ ngày mai tính lại.`);
+  if (k.khongDo) L.push("Chưa đo được tốc độ giết ở bãi luyện công nào — hãy tự đánh ở bãi một lúc (Space) rồi mới ủy thác được.");
+  else if (!k.giay) L.push(k.thieuBch ? `Hôm nay đã hết ${(luat().uyThac || {}).gioMienPhi || 4} giờ ủy thác miễn phí — thêm giờ bằng Bạch Câu Hoàn Đặc Biệt (Kỳ Trân Các, +${(luat().uyThac || {}).gioMoiBch || 8} giờ một viên).` : `Hôm nay đã dùng hết ${luat().uyThac ? luat().uyThac.gioNgay : 12} giờ ủy thác — 0 giờ ngày mai tính lại.`);
   else {
     const dacBiet = [k.ta ? `${fmtN(k.ta)} tinh anh` : "", k.trum ? `${fmtN(k.trum)} thủ lĩnh` : ""].filter(Boolean).join(", ");
     L.push(`Giết ${Y(fmtN(k.quai))} quái${dacBiet ? ` (${dacBiet})` : ""} — ${fmtN(k.toc)}/giờ — ${Math.round(k.tiLe * 100)} %`);
@@ -2242,6 +2245,7 @@ function baoUyThac(k) {
   }
   L.push(`Hôm nay còn ${gioPhut(k.conGiay)} ủy thác — Bạch Câu Hoàn còn ${gioPhut(k.bch || 0)}${k.thieuBch && k.giay ? " (hết giữa chừng)" : ""}.`);
   P.hud.msg(`Ủy thác ${gioPhut(k.giay)} — ${k.bai}: +${fmtN(k.kn)} kinh nghiệm, +${tien}`);
+  if (k.tuBaiKhac) P.hud.msg("Ủy thác: bãi này chưa đo tốc độ — dùng tốc độ bãi gần nhất đã đo");
   const DB = Object.entries(k.dacBiet || {}); // ���� ch�, mật ����, Thủy Tinh ��� (m�y chủ nhặt lu�n)
   if (DB.length) P.hud.msg(`Ủy thác nhặt được: ${DB.map(([n, c]) => `${c} ${n}`).join(", ")}`);
   if (k.giuN) P.hud.msg(`Đồ ủy thác giữ lại: ${k.giu.map((x) => `${x.n}${x.d ? ` (${x.d} dùng)` : ""}`).join(", ")}${k.giuN > k.giu.length ? ` — (${k.giuN} món)` : ""}`);
