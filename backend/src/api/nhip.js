@@ -43,6 +43,7 @@ import { laHiem, phatRoiHiem } from "../roi-hiem.js";   // M7: thông báo toàn
 import { roiTrangBi, roiTrangBiNguon } from "../trangbi.js";
 import { normalDropRewards, eliteDropRewards, dropItemKey } from "../drop-weighted.js";
 import { pickTaskItem } from "../task-pickup.js";
+import { BA_LANG, laBaLang, heSoExpBaLang } from "../ba-lang.js";
 import { roiSuKien } from "../sukien-nam.js";   // cụm 4: nguyên liệu sự kiện tháng rơi từ quái thường
 import { bossDangLam } from "../satthu-luat.js";
 import VA_DATA from "../vuot-ai.json";
@@ -305,7 +306,8 @@ export async function nhip(c) {
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
           // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
           const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
-          const mobLvl = Math.min(lvThuong, lvl + G.vuotCapQuai);
+          const baLang = laBaLang(zone, mobId, loaiThuong);   // Ba Lăng: thưởng như quái cấp 10 (ba-lang.js)
+          const mobLvl = Math.min(baLang ? BA_LANG.capChuan : lvThuong, lvl + G.vuotCapQuai);
           const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
           if ((loaiThuong===0||loaiThuong===2)&&capHeQuaiHopLe(zone,mobId,lvThat,Number(k[4]))===false) {boQuaBai++;continue;}
           // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
@@ -371,20 +373,21 @@ export async function nhip(c) {
           const mult = kind === 1 ? 6 : kind === 2 ? 2 : kind === 3 ? 8 : 1;
           // mỗi quái = 1/killCanThiet(cấp quái) thanh EXP của cấp đó (gioihan.js GH.exp); trước đây cố định 2% = 50 quái/cấp
           if (kind === 0) congTienDo(hero, 1);   // nhiệm vụ ngày: đếm quái thường máy chủ đã nhận
-          exp += Math.max(1, Math.round((need(mobLvl) / killCanThiet(mobLvl)) * mult * heSoKn));
+          exp += Math.max(1, Math.round((need(mobLvl) / killCanThiet(mobLvl)) * mult * heSoKn * (baLang ? heSoExpBaLang(lvl) : 1)));
           while (lvl < EXP_TABLE.length && exp >= need(lvl)) { exp -= need(lvl); lvl += 1; }
           // Rơi đồ: bảng roi-dac-biet (settings/droprate) theo bãi + id quái — rơi XUỐNG ĐẤT tại chỗ quái chết
           const bai = DROPS[String(zone)];
           const kx = Number(k[5]) || 0, ky = Number(k[6]) || 0;
           const dropKind = Number(k[3]) || 0;
-          const weighted = dropKind === 0 ? normalDropRewards(zone, mobId, lvThat, k[4])
+          const dZone = baLang ? BA_LANG.nguon.zone : zone, dMob = baLang ? BA_LANG.nguon.mob : mobId, dLv = baLang ? BA_LANG.capChuan : lvThat;   // Ba Lăng: bảng rơi của quái cấp 10 Hoa Sơn
+          const weighted = dropKind === 0 ? normalDropRewards(dZone, dMob, dLv, k[4])
             : dropKind === 2 && kind === 2 ? eliteDropRewards(zone, mobId, lvThat, k[4]) : null;
           if (weighted !== null) {
             vang += weighted.money;
             for (const row of weighted.rows) {
               const [genre, detail, particular] = row;
               if (genre === 0) {
-                const tb = roiTrangBiNguon(zone, mobId, lvThat, row, dropKind === 2, dropLuck(hero, giay));
+                const tb = roiTrangBiNguon(dZone, dMob, dLv, row, dropKind === 2, dropLuck(hero, giay));
                 if (tb) themDat(tb.k, 1, tb.d, mobLvl, kx, ky, tb);
               } else {
                 const iid = dropItemKey(genre, detail, particular);

@@ -7,6 +7,7 @@ import {tinhChiso} from './chiso.js';
 import {dropLuck} from './npc-luck.js';
 import {canLenCap} from './thuong.js';
 import {GH,killCanThiet} from './gioihan.js';
+import {BA_LANG,laBaLang,heSoExpBaLang} from './ba-lang.js';
 import {makeQcLoot,readQcLoot} from './qc-loot.js';
 import {PRIVATE_COMBAT} from './private-combat-limits.js';
 export {PRIVATE_COMBAT} from './private-combat-limits.js';
@@ -70,7 +71,7 @@ export function checkPrivateDeathSource(spawn){
 }
 export function makePrivateDeath(owner,row,context,seed){
  checkPrivateDeathSource(row.spawn);
- const victim=privateVictim(row.spawn),lvl=Math.min(victim.lvl,context.hero.lvl+GH.nhip.vuotCapQuai),kn=Math.max(1,Math.round(canLenCap(lvl)/killCanThiet(lvl)*(victim.boss?6:victim.ta?2:1)));
+ const victim=privateVictim(row.spawn),bl=!victim.boss&&!victim.ta&&laBaLang(row.spawn.zone,row.spawn.tpl),lvl=Math.min(bl?BA_LANG.capChuan:victim.lvl,context.hero.lvl+GH.nhip.vuotCapQuai),kn=Math.max(1,Math.round(canLenCap(lvl)/killCanThiet(lvl)*(victim.boss?6:victim.ta?2:1)*(bl?heSoExpBaLang(context.hero.lvl):1)));
  const loot=makeQcLoot({...row.spawn,x:row.x,y:row.y},owner.zone,context.luck,seed);
  const grant={v:row.spawn.boss?2:1,id:crypto.randomUUID(),owner:{...owner},victim,at:context.now,kn,loot};
  if(!validPrivateDeath(grant))throw Error('private-death-invalid');

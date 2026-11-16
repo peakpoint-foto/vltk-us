@@ -9,6 +9,7 @@ export const CONG_TAC = {
   "thuong-dn": "Thưởng đăng nhập 42 ngày",
   "thuong-online": "Thưởng giờ online (F3)",
   "thuong-cap": "Thưởng thăng cấp (F4)",
+  "tan-thu": "Túi hỗ trợ tân thủ",
   "phuc-duyen": "Phúc duyên (F5)",
   "xem-do": "Xem đồ người khác (F2)",
   "lich-su": "Lịch sử giao dịch (F7)",

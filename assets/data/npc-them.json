@@ -753,7 +753,7 @@
         "name": "Người hướng dẫn bang hội",
         "x": 51008,
         "y": 102016,
-        "script": "s1:°ï»á½óòýèë",
+        "script": "s1:bang-hoi-tiep-dan",
         "kind": "talk",
         "nguon": "pc-lua"
       },
@@ -2903,21 +2903,197 @@
         }
       }
     },
-    "s1:°ï»á½óòýèë": {
+    "s1:bang-hoi-tiep-dan": {
       "entry": "main",
       "nodes": {
         "main": {
           "t": "say",
           "text": [
-            "Bang hội — nơi quy tụ huynh đệ."
+            "Vị thiếu hiệp này có muốn gia nhập Bang Hội không?"
           ],
           "opts": [
             [
-              "Về bang hội",
+              "Xem tin tức hỗ trợ Bang Hội",
+              "tb32"
+            ],
+            [
+              "Mở giao diện chiêu mộ Bang Hội",
               "npcBang"
             ],
             [
-              "Kết thúc",
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb32": {
+          "t": "say",
+          "text": [
+            "Đã trải qua biết bao nhiêu ân oán giang hồ, ngươi có phải là đã có một đám huynh đệ tỷ muội đồng cam cộng khổ? Ngươi có muốn lãnh đạo họ, cùng nhau tạo ra một môn võ công Vạn Thế Bất Diệt, cướp đoạt quyền sở hữu 7 thành trì, để họ có thể cùng nhau hưởng vinh hoa phú quý. Vậy thì hãy lập ra Bang Hội riêng cho mình, viết vào đó các ân oán tình thù, nhi nữ tình trường, cướp thuyền, đoạt thành, cướp BOSS."
+          ],
+          "opts": [
+            [
+              "Thành lập Bang Hội",
+              "tb33"
+            ],
+            [
+              "Khu vực Bang Hội",
+              "tb34"
+            ],
+            [
+              "Kết cấu tổ chức",
+              "tb35"
+            ],
+            [
+              "Quỹ của Bang Hội",
+              "tb36"
+            ],
+            [
+              "Lợi nhuận của Bang Hội",
+              "tb37"
+            ],
+            [
+              "Liên minh Bang Hội",
+              "tb38"
+            ],
+            [
+              "Mục tiêu Bang Hội hàng tuần",
+              "tb39"
+            ],
+            [
+              "Giải tán Bang Hội",
+              "tb40"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb33": {
+          "t": "say",
+          "text": [
+            "Sau khi hội đủ các điều kiện bên dưới, ngươi có thể đến Hoa Sơn (293.218) tìm Tống Kim chưởng môn nhân để thành lập Bang Hội.<enter>1. Nhân vật không thuộc Bang Hội, môn phái nào, hiện lên chữ đỏ.<enter>2. Đẳng cấp 150 trở lên.<enter>3. Điểm danh vọng 450 trở lên, Danh vọng có thể nhận được thông qua làm nhiệm vụ, bao gồm cả nhiệm vụ Tân thủ thôn.<enter>4. Tài lãnh đạo 30 trở lên.<enter>5. Chiến lợi phẩm Tống Kim đại thành: Nhạc Vương Kiếm (Điểm tích lũy Tống Kim có thể dùng để đổi Nhạc Vương Hỗn Thạch tại Quân Nhu Quan, 100 Nhạc Vương Hỗn Thạch có thể đổi được 1 Nhạc Vương Kiếm. Có thể mua trực tiếp Nhạc Vương Kiếm lễ bao tại Kỳ Trân Các mở ra để nhận).<enter>6. Tiền: 100 vạn lượng"
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb34": {
+          "t": "say",
+          "text": [
+            "Ngươi có thể tới chỗ tế rượu của thất đại thành thị sử dụng đạo cụ 'Thanh đồng đỉnh' để thiết lập một tấm bản đồ độc lập của Bang Hội, đối với 7 thành thị khác nhau thì bản đồ sẽ khác nhau."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb35": {
+          "t": "say",
+          "text": [
+            "Ngươi có thể ra lệnh cho nhiều nhất là 7 Trưởng Lão, nhiều nhất 56 Đội Trưởng, đối với các hệ phái khác nhau có thể đổi nhiều nhất 56 tên, mỗi tên dài nhất là 4 chữ hán."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb36": {
+          "t": "say",
+          "text": [
+            "Quỹ bang hội là một hệ thống chung, dùng để cất giữ tài sản chung của Bang Hội."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb37": {
+          "t": "say",
+          "text": [
+            "Ngươi có thể thông qua phương thức tiền thưởng để phân chia quỹ cho các thành viên Bang Hội, có thể thông qua giao diện tiền thưởng phân chia phát thưởng cho 3 cấp bậc khác nhau của Bang Hội là: Trưởng Lão, Đội Trưởng và Bang Chúng."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb38": {
+          "t": "say",
+          "text": [
+            "Ngươi cũng có thể liên kết với các Bang Hội khác lập thành Liên minh Bang Hội, trong mỗi Bang Hội liên minh cần phải có một Bang Hội Minh Chủ, có ít nhất một Bang Hội thành viên, và không vượt quá 7 Bang Hội thành viên."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb39": {
+          "t": "say",
+          "text": [
+            "Do hệ thống chọn ngẫu nhiên một trong các tính năng Tống Kim, Dã Tẩy, Vượt ?i...Chỉ có Bang Hội hoàn thành nhiệm vụ này. Các thành viên Bang Hội đều có thể nhận được những lợi ích phong phú, Bang chủ có thể nhận được lệnh bài BOSS"
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
+              null
+            ]
+          ]
+        },
+        "tb40": {
+          "t": "say",
+          "text": [
+            "Khi Bang Hội không đủ 16 người thì sẽ tiến hành vào kỳ khảo nghiệm, nếu như sau 3 ngày số thành viên không đủ 16 người thì Bang Hội sẽ giải tán. Hãy tạo tình đoàn kết giữa các anh em trong Bang."
+          ],
+          "opts": [
+            [
+              "Trở v\\210",
+              "tb32"
+            ],
+            [
+              "Kết thúc đối thoại",
               null
             ]
           ]
@@ -2933,6 +3109,10 @@
             "Ta phát thưởng thăng cấp cho tân thủ."
           ],
           "opts": [
+            [
+              "Nhận túi hỗ trợ tân thủ",
+              "tanThu"
+            ],
             [
               "Nhận thưởng thăng cấp",
               "thuongCap"

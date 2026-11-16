@@ -1954,11 +1954,7 @@ function bangVe(man, j, kq) {
   const Y = (t) => `<color=yellow>${t}<color>`;
   const goc = () => bangVe({}, j), mo = (m) => bangVe(m, j), ket = [["Kết thúc", null]];
   const b = j.bang, dau = (kq ? kq + "<br><br>" : "");
-  const sims = [["Xem tình trạng bang Sims", () => mo({ t: "sims" })]];
-  if (man.t === "sims") {
-    if (NPCD) NPCD.choose("msgsel", "InfoText", dau + (j.sims || "").replace(/\n/g, "<br>") + (b ? `<br>Bang người chơi: ${Y(b.ten)}.<br>Bang chủ: ${b.chu}.<br>Chức danh: ${b.chucDanh.join(", ")}` + (b.phe ? `<br>Phe: bang mình ${["", "Chánh", "Tà", "Trung"][b.phe]}` : "") : "<br>Bang người chơi: chưa thành lập."), [["Quay lại", goc], ...ket]);
-    return;
-  }
+  const sims = [];   // trang "Bang Sims 200 Sims" do web tự chế đã bỏ: người hướng dẫn bang hội theo đúng server1 (npc-bang-hoi.mjs)
   if (!b) {
     if (NPCD) NPCD.choose("msgsel", "InfoText", dau + "Toàn server chưa có bang hội người chơi. Người lập đầu tiên sẽ là bang chủ.", [
       ["Tạo bang hội miễn phí", () => GW.nhapChu({ tieuDe: "Tên bang hội (2-16 ký tự)", toiDa: 16 }).then((ten) => { if (ten) bangLam({ viec: "tao", ten }, {}); })],
@@ -2192,6 +2188,17 @@ function npcVangVe(npc, man, j) {
 }
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
+// Túi hỗ trợ tân thủ: máy chủ trả các loại vũ khí hợp môn phái -> người chơi chọn một -> nhận (một lần/nhân vật)
+function tanThuMo() {
+  if (!hero) return;
+  const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
+  Net.tanThu(hero.slot | 0, { viec: "mo" }).then((j) => {
+    if (j.da) return P.hud.msg("Đại hiệp đã nhận túi hỗ trợ tân thủ rồi");
+    if (!NPCD) return;
+    NPCD.choose("msgsel", "InfoText", "Chọn loại vũ khí cấp 1 (6 dòng xanh) cùng 4 Tiên Thảo Lộ:",
+      [...j.vuKhi.map((v) => [v.ten, () => Net.tanThu(hero.slot | 0, { viec: "nhan", vk: v.id }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)]), ["Để sau", null]]);
+  }).catch(loi);
+}
 function thuongCap(b) {  if (!hero) return;
   Net.thuongCap(hero.slot | 0, b).then((j) => {
     applyServer(j);
@@ -3524,6 +3531,7 @@ function chucNangFn(id) {
   }
   const L = luat();
   // NPC thêm từ script PC (đợt 12/11): dùng cơ chế có sẵn của web
+  if (id === "tanThu") { tanThuMo(); return { close: true }; } // Thần Tiên Tỷ Tỷ: túi hỗ trợ tân thủ (vũ khí hợp môn phái + Tiên Thảo Lộ)
   if (id === "thuongCap") { thuongCap({ viec: "mo" }); return { close: true }; } // Thần Tiên Tỷ Tỷ Ba Lăng (npchotrotanthu.lua) -> route thưởng thăng cấp
   if (id === "phucDuyenShop") { phucDuyen({ viec: "shop" }); return { close: true }; } // Nông Dân Đảo Đào Hoa (npcdoiphucduyen.lua) -> cửa hàng Phúc Duyên (shop 93)
   if (id === "no") return { close: true }; // lựa chọn "Không giao dịch" của script PC (npc-them cũ: Mã phu, Dược đạo)
@@ -4560,7 +4568,7 @@ function loop(now) {
 // b�� ��o FPS g�c tr�i tr�n (anh mu��n 23/10): khung h�nh / gi�y, thời gian 1 khung, thời gian vẽ cảnh, s�� qu�i ��ang s��ng
 const fpsEl = document.createElement("div");
 fpsEl.id = "fps";
-document.body.appendChild(fpsEl);
+// UI-8 (anh 16/11): bỏ dòng đo FPS khỏi màn hình (fpsEl chỉ còn là nơi ghi số, không gắn vào trang)
 const fps = { n: 0, at: 0, draw: 0, logic: 0 };
 let fpsLast = 0;
 function fpsTick(now, drawMs) {
@@ -4583,7 +4591,7 @@ function fpsTick(now, drawMs) {
 // trả về ch�� cũ (s�� ����i l�m chữ d�i / ngắn kh�ng l�m b�� ��o nhảy qua lại). Bản trư��c ch�� ����i theo bề ngang < 1100 px (game.css)
 let fpsDuoi = false;
 function datFps() {
-  if (!hudMounted || !fpsEl.textContent) return;
+  if (!hudMounted || !fpsEl.textContent || !fpsEl.isConnected) return;
   const b = P.hud.top.getBoundingClientRect(), can = 4 + fpsEl.offsetWidth + 6 - b.left, duoi = can > 0 || (fpsDuoi && can > -30);
   if (duoi !== fpsDuoi) { fpsDuoi = duoi; P.hud.datLech(duoi ? FPS_CAO : 0); }
   fpsEl.style.top = duoi ? Math.ceil(b.bottom) + 1 + "px" : "";

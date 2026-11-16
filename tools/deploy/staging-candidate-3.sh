@@ -22,7 +22,7 @@ die(){ printf 'STOP: %s\n' "$*" >&2; exit 1; }
 say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
-[ "$(git branch --show-current)" = "codex/candidate-3-20261116" ] || die "checkout codex/candidate-3-20261116 first"
+B="$(git branch --show-current)"; [ "$B" = "codex/candidate-3-20261116" ] || [ "$B" = "test/ui-tren-candidate-3-20261116" ] || die "checkout codex/candidate-3-20261116 (hoặc test/ui-tren-candidate-3-20261116) first"
 git merge-base --is-ancestor "$MIN_SHA" HEAD || die "HEAD does not contain $MIN_SHA (pull the branch)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
