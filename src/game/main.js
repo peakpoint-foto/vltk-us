@@ -3014,8 +3014,16 @@ function nhiemVuHud() {
 // hằng ng�y hơn" ��� bản trư��c c� cả d�ng "Gặp ��� nhận nhi��m vụ", "��� xong h�m nay"): [{ k ("dt" | "st" | "va" | "mc"), ten, phu, dong: [[[chữ, m�u?, kh�a
 // bấm?]���]���], icon (kh�a m�n l�m h�nh), hom: [��� xong h�m nay, t��i ��a], td: [c�, cần] (tiến ���� nhi��m vụ ��ang l�m) | null, trang: "lam" ��ang l�m | "tra" về
 // trả / chọn thư��ng }]
+// Nhiệm vụ "Diệt quái hôm nay" (backend/src/api/nhiemvu.js): CHỈ HIỂN THỊ tiến độ do máy chủ giữ, đọc GET /api/nhiem-vu (20 giây/lần). Không nhận thưởng ở HUD.
+let nvSv = null, nvSvAt = 0;
+function nvSvLam() {
+  if (!hero || performance.now() - nvSvAt < 20000) return;
+  nvSvAt = performance.now();
+  Net.call("GET", "nhiem-vu?o=" + (hero.slot | 0)).then((j) => { nvSv = j && j.nv && typeof j.nv.can === "number" ? j.nv : null; }).catch(() => { nvSv = null; });
+}
 function nhiemVuDs() {
   const ngay = [soNhapHud(hero)];
+  nvSvLam();
   // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
   const D = hero.dtc;
   if(D?.item)D.tienDo=[(hero.bag||[]).some(b=>b.k===D.item&&b.s===D.series&&b.n>=1)?1:0,1];
@@ -3053,6 +3061,10 @@ function nhiemVuDs() {
     const dong = [vt < 0 ? [["Chuẩn bị", CAM], [` — quái xuất hiện sau ${giayMs(-vt)}`]] : [[`Đợt ${VD.dot}/${VD.tong}`, CAM], [` — còn ${giayMs(VD.han - vt)}`]], [[`Hôm nay ${V.luot}/${V.toiDa}`, XAM]]];
     // (Vi�m Đế Bảo T�ng: kh��i ri�ng ngay dư��i)
     ngay.push({ k: "va", ten: "Vượt Ải", phu: VD.cap === 2 ? "cao cấp" : "sơ cấp", dong, icon: "ms:400:90", hom: [V.luot | 0, V.toiDa | 0], td: VD.tong ? [Math.max(0, VD.dot - 1), VD.tong] : null, trang: "lam" });
+  }
+  if (nvSv && !nvSv.daNhan) {
+    const du = nvSv.dem >= nvSv.can;
+    ngay.push({ k: "nvd", ten: nvSv.ten, phu: "", dong: [[["Tiến độ: "], [`${nvSv.dem}/${nvSv.can}`, du ? XANH : null], ...(du ? [["  — đủ quái, nhận thưởng ở Nhiệm vụ"]] : [])]], icon: "ms:206", hom: [nvSv.dem, nvSv.can], td: [nvSv.dem, nvSv.can], trang: du ? "tra" : "lam" });
   }
   ViemDe.nhiemVu(ngay, CAM, XAM, XANH);
   // V� L�m Minh Chủ (hero.mc ��� may-chu/minh-chu.js tomTat; l�c v�o game l� h.mc nguy�n): ch�� c�c nhi��m vụ ��ang nhận (s�t qu�i, giao thư, thu thập)
