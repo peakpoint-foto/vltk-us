@@ -146,6 +146,7 @@ export class Hud {
           <strong>Tùy chọn hiển thị</strong>
           <label>Zoom cảnh <select data-display="zoom"></select></label>
           <label>Kích thước cảnh <select data-display="size"></select></label>
+          <label>Cỡ khung HUD <select data-display="hudco"><option value="auto">Tự động</option><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
           <label><input type="checkbox" data-display="low"> Đồ họa thấp (máy yếu)</label>
           <button type="button" data-display="baoloi">Báo lỗi…</button>
           <button type="button" data-display="fullscreen">Toàn màn hình</button>
@@ -336,6 +337,11 @@ export class Hud {
       for (const n of cb.display.zooms) zoom.add(new Option(Math.round(n * 100) + "%", n));
       for (const [value, label] of cb.display.sizes) size.add(new Option(label, value));
       zoom.onchange = () => cb.display.setZoom(Number(zoom.value));
+      // UI-3: cỡ khung HUD máy tính theo bậc 1× / 1,5× / 2× (Tự động theo cỡ cửa sổ — _hudCo), nhớ ở máy
+      const hudco = displayMenu.querySelector('[data-display="hudco"]');
+      try { hudco.value = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+      if (!hudco.value) hudco.value = "auto";
+      hudco.onchange = () => { try { localStorage.setItem("vl_hudCo", hudco.value); } catch {} this.layout(); };
       size.onchange = () => cb.display.setSize(size.value);
       const fullscreen = displayMenu.querySelector('[data-display="fullscreen"]');
       fullscreen.disabled = !document.fullscreenEnabled;
@@ -585,7 +591,7 @@ export class Hud {
   // Bảng kéo được: nhiệm vụ, đội ngũ, biểu tượng trạng thái, mộc nhân luyện công. bc = { khóa: [x, y, neo phải] } theo đơn vị khung 1024 (chia
   // tỉ lệ thu nhỏ s): x tính từ mép trái, hoặc từ mép phải khi bảng nằm nửa phải màn hình (đổi cỡ cửa sổ vẫn bám đúng mép); y từ mép trên.
   // Bảng không có trong bc xếp như cũ (_nvCao). Lưu theo nhân vật ở máy chủ: main.js boCuc -> hero.auto.boCuc
-  _tiLe() { return Math.min(1, innerWidth / this.M.frame.w); }
+  _tiLe() { return this._hudCo(); } // UI-3: cùng tỉ lệ với layout()
   _bangKeo() {
     return [["nv", "Nhiệm vụ", this.nvBang], ["doi", "Đội ngũ", this.doiBang], ["st", "Biểu tượng trạng thái", this.stBar], ["mn", "Mộc nhân luyện công", document.querySelector(".mn")]].filter((b) => b[2]);
   }
@@ -651,8 +657,18 @@ export class Hud {
     el.appendChild(v);
   }
   // cửa sổ hẹp hơn 1024 px: thu nhỏ cho vừa (2 dải căn giữa; bản đồ nhỏ dán góc phải trên, khung chat dán góc trái dưới)
+  // UI-3: màn lớn phóng khung HUD theo BẬC nguyên 1× / 1,5× / 2× (ô kỹ năng 38 px ở 2560x1440 quá nhỏ). Tự động: bậc lớn nhất mà cửa sổ còn
+  // ≥ 1280 x 640 điểm cho mỗi 1× (1920x1080 -> 1,5; 2560x1440 -> 2; 1366x768 -> 1); vl_hudCo = auto | 1 | 1.5 | 2 chọn tay. Cửa sổ hẹp hơn khung vẫn thu nhỏ
+  _hudCo() {
+    const fit = Math.min(1, innerWidth / this.M.frame.w);
+    if (fit < 1) return fit;
+    let c = "auto"; try { c = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+    const r = Math.min(innerWidth / 1280, innerHeight / 640), tu = r >= 2 ? 2 : r >= 1.5 ? 1.5 : 1;
+    const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
+    return Math.min(bac, innerWidth / this.M.frame.w);
+  }
   layout() {
-    const s = Math.min(1, innerWidth / this.M.frame.w);
+    const s = this._hudCo();
     this.top.style.transform = `translateX(-50%) scale(${s})`;
     this.bot.style.transform = `translateX(-50%) scale(${s})`;
     this.mm.style.transform = this.chatBox.style.transform = this.stBar.style.transform = this.nvBang.style.transform = this.doiBang.style.transform = `scale(${s})`;
