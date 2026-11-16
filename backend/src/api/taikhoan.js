@@ -3,6 +3,7 @@ import { b64u, unb64u, json, loi, bamMatKhau, ky, docCookie, danhSachNv, svInfo,
 import { baoTriDangMo } from "../cauhinh.js";
 import { ghiIp, ipCua } from "../ip.js";
 import { stagingRegisterAccess } from "../staging-access.js";
+import { reviveDeadOnLogin } from "../death-relog.js";
 
 export async function dangNhap(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -43,7 +44,7 @@ export async function dangNhap(c) {
     }
     const cookie = await ky(env, { u: row.id, t: Date.now() + Number(env.SESSION_TTL || 604800) * 1000, v: row.phien_version });
     await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm (chỉ khi bật `luu_ip`)
-    return json({ ten: row.ten, admin: !!row.admin, nv: await danhSachNv(env, row.id), sv: svInfo(env) },
+    return json({ ten: row.ten, admin: !!row.admin, nv: (await reviveDeadOnLogin(env, row.id), await danhSachNv(env, row.id)), sv: svInfo(env) },
                 200, { "Set-Cookie": docCookie(cookie) });
 }
 
@@ -94,5 +95,5 @@ export async function dangXuat(c) {
 
 export async function toi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
-    return json({ ten: nd.ten, admin: !!nd.admin, nv: await danhSachNv(env, nd.id), sv: svInfo(env) });
+    return json({ ten: nd.ten, admin: !!nd.admin, nv: (await reviveDeadOnLogin(env, nd.id), await danhSachNv(env, nd.id)), sv: svInfo(env) });
 }
