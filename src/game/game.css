@@ -689,6 +689,8 @@ body.dt-bdlmo .mn { display: none !important; }
    Chat — nhiều dòng thì dài lên trên */
 #dt .dt-tin { left: 6px; top: auto; bottom: calc(100% - var(--dt-day) + 46px); width: calc(100% - var(--dt-cum, 258px) - 20px); pointer-events: none; transition: opacity .6s; }
 #dt .dt-tin.an { opacity: 0; } /* hết TIN_HIEN (dienthoai.js) kể từ tin mới nhất */
+/* UI-6: log tin trên cảnh không cao quá ~4 dòng (trước: 126 px vật lý ở 360×640, che nhãn NPC); tin cũ bị cắt ở trên, mờ dần */
+#dt .dt-tin { display: flex; flex-direction: column; justify-content: flex-end; max-height: 72px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px); mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
 #dt .dt-tin > div { margin-top: 2px; padding: 1px 6px; background: linear-gradient(90deg, #000b, #0000); white-space: normal; overflow-wrap: anywhere; text-shadow: 1px 1px 0 #000; }
 #dt .dt-tin .tin { color: rgb(255,249,148); }
 #dt .dt-tin .canh { color: rgb(255,96,96); }
@@ -1333,3 +1335,18 @@ body.dt #jxhud .jx-slot { touch-action: none; }
 
 /* kiểm phát hành 11/11/2026: ẩn nút Phân Thân (route /api/phan-than chưa cài) */
 .jx-ptbtn{display:none!important}
+
+/* ---------- UI-1: vùng chạm ≥ 44 px VẬT LÝ trên điện thoại dựng dọc (audit 16/11: ô nhanh 37, toàn màn hình / khóa 27, Tự đánh 19, Báo lỗi 18, Chat 22, Nói chuyện 35).
+   --dt-co = cỡ giao diện (dienthoai.js _datCo; 1 điểm CSS = --dt-co px vật lý) -> --dt-t = 44 px vật lý tính ra điểm CSS. Màn ngang (dt-ngang) giữ nguyên. ---------- */
+#dt { --dt-t: calc(44px / var(--dt-co, .8)); --dt-g: calc(8px / var(--dt-co, .8)); }
+body.dt:not(.dt-ngang) #dt .dt-nt { width: max(34px, var(--dt-t)); height: max(34px, var(--dt-t)); }
+body.dt:not(.dt-ngang) #dt .dt-okhoa { width: max(34px, var(--dt-t)); height: max(34px, var(--dt-t)); }
+body.dt:not(.dt-ngang) #dt .dt-tudanh { height: max(24px, var(--dt-t)); line-height: calc(max(24px, var(--dt-t)) - 2px); }
+body.dt:not(.dt-ngang) #dt .dt-baoloi { top: calc(172px + max(24px, var(--dt-t)) + var(--dt-g)); height: max(22px, var(--dt-t)); line-height: calc(max(22px, var(--dt-t)) - 2px); }
+/* Chat / Nói chuyện / Nhặt: đáy giữ nguyên chỗ cũ, nút lớn lên phía trên */
+body.dt:not(.dt-ngang) #dt .dt-nutt { height: max(28px, var(--dt-t)); top: calc(var(--dt-day) - 12px - max(28px, var(--dt-t))); }
+body.dt:not(.dt-ngang).dt-cando #dt .dt-nutt { top: calc(var(--dt-day) - 318px - max(28px, var(--dt-t))); }
+body.dt:not(.dt-ngang) #dt .dt-noi, body.dt:not(.dt-ngang) #dt .dt-nhat { height: max(44px, var(--dt-t)); top: calc(var(--dt-day) - 152px - max(44px, var(--dt-t))); }
+body.dt:not(.dt-ngang).dt-luoi #dt .dt-noi, body.dt:not(.dt-ngang).dt-thap #dt .dt-noi, body.dt:not(.dt-ngang).dt-luoi #dt .dt-nhat, body.dt:not(.dt-ngang).dt-thap #dt .dt-nhat { top: calc(var(--dt-day) - 68px - max(44px, var(--dt-t))); }
+body.dt:not(.dt-ngang).dt-noi-co #dt .dt-nhat { top: calc(var(--dt-day) - 204px - max(44px, var(--dt-t))); }
+body.dt:not(.dt-ngang).dt-noi-co.dt-luoi #dt .dt-nhat, body.dt:not(.dt-ngang).dt-noi-co.dt-thap #dt .dt-nhat { top: calc(var(--dt-day) - 120px - max(44px, var(--dt-t))); }

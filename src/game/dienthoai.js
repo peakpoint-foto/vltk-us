@@ -308,6 +308,7 @@ export class DienThoai {
   // đều; khóa phóng bằng tay (min = max)
   _datCo(s) {
     this.coHien = s;
+    document.documentElement.style.setProperty("--dt-co", String(s)); // game.css: cỡ chạm tối thiểu 44 px VẬT LÝ = 44 / cỡ điểm CSS (UI-1)
     const c = `width=device-width, initial-scale=${s}, minimum-scale=${s}, maximum-scale=${s}, viewport-fit=cover`;
     if (this.vp && this.vp.content !== c) this.vp.content = c;
     this._zoomToan();
@@ -620,7 +621,9 @@ export class DienThoai {
   // tách riêng (hở HO), nút khóa bên trái hàng vật phẩm; màn hẹp thì ô nhỏ lại cho cần còn chỗ. Mỗi ô: --dt-r (cách mép phải), --dt-y (đỉnh ô cách
   // đáy cảnh), --dt-s (cỡ); nút khóa: --dt-okr / --dt-okt; --dt-cum = bề rộng cụm tính từ mép phải (vùng cần dừng trước đó — game.css)
   _xepO(W) {
-    const S = W >= 440 ? 56 : W >= 400 ? 52 : 48, I = W >= 400 ? 46 : 44, GS = 6, GI = 8, LE = 8, K = 34, DAY = 14, HO = 16;
+    // UI-1: ô chạm tối thiểu 44 px vật lý; cỡ giao diện co 0,8 thì 1 điểm CSS = 0,8 px vật lý nên cần ≥ 44 / cỡ điểm CSS (55 ở 0,8)
+    const T = Math.ceil(44 / (this.coHien || 1));
+    const S = Math.max(W >= 440 ? 56 : W >= 400 ? 52 : 48, T), I = Math.max(W >= 400 ? 46 : 44, T), GS = 6, GI = 8, LE = 8, K = Math.max(34, T), DAY = 14, HO = 16;
     for (const [sel, , cot, hang] of O_NHANH) {
       const o = this.H.bot.querySelector(sel); if (!o) continue;
       const s = hang ? S : I;
