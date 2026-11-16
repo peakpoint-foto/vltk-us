@@ -103,17 +103,18 @@ await kiem("F1: bot gửi 30 nhịp dồn dập x10 kill k[9] tự khai -> 0 th�
   assert.equal(h.exp || 0, 0); assert.equal(h.gold || 0, 0); assert.equal((h.dat || []).length, 0);
 });
 
-await kiem("F1: hit tự khai 300 đòn/nhịp x 30 nhịp dồn dập -> sổ sát thương bị kẹp theo thời gian", async () => {
+await kiem("F1: hit tự khai 300 đòn/nhịp x 60 nhịp dồn dập -> sổ sát thương bị kẹp theo ngân sách thời gian thật", async () => {
   await moi();
   const hit = Array.from({ length: 300 }, () => [11, 1, 1]);
   await goi("POST", "/api/nhip", { o: 0, s: V, hit });
   const dmg1 = Number((await doc()).srv?.dmg?.["11"]) || 0;
   for (let i = 0; i < 29; i++) await goi("POST", "/api/nhip", { o: 0, s: V, hit });
-  const h = await doc();
-  const dmg = Number(h.srv?.dmg?.["11"]) || 0;
+  const dmg30 = Number((await doc()).srv?.dmg?.["11"]) || 0;
+  for (let i = 0; i < 30; i++) await goi("POST", "/api/nhip", { o: 0, s: V, hit });
+  const dmg60 = Number((await doc()).srv?.dmg?.["11"]) || 0;
   assert.ok(dmg1 > 0, "nhịp đầu phải có sổ");
-  // 29 nhịp sau trong vài trăm ms chỉ nạp thêm vài đòn, không phải 29x
-  assert.ok(dmg <= dmg1 * 1.15, `sổ vượt trần: ${dmg} so với nhịp đầu ${dmg1}`);
+  assert.ok(dmg30 <= dmg1 * 10, `30 nhịp dồn dập phải bị kẹp (không phải 30x): ${dmg30} so với nhịp đầu ${dmg1}`);
+  assert.ok(dmg60 <= dmg30 * 1.05, `thùng đã cạn, 30 nhịp nữa gần như không thêm: ${dmg30} -> ${dmg60}`);
 });
 
 await kiem("F1: kill hợp lệ có hit, 30 nhịp dồn dập -> tổng kill nhận bị kẹp bởi thùng kill", async () => {

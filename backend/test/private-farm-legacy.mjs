@@ -34,7 +34,8 @@ const current=await h.read();await h.call('nv/0',{hero:{...current,srv:{}}},'PUT
 // Boss-owned characters cannot fall back to native legacy boss claims after flag disable.
 for(const marker of [1,{v:999}]){const b=structuredClone(h.base);b.srv.privateFarmV2=1;b.srv.privateFarmBossV2=marker;await h.save(b);delete h.env.PRIVATE_FARM_V2;await h.call('nhip',h.pulse(19,568,95,2,1,false));assert.equal((await h.read()).exp,0);}
 // Town wildlife and nonpool source/quest bosses retain their legacy producer.
-delete h.env.PRIVATE_FARM_V2;const marked=structuredClone(h.base);marked.srv.privateFarmV2=1;await h.save(marked);await h.call('nhip',h.pulse(53,42,4,0,0,false));assert.ok((await h.read()).exp>0,'Ba Lang wildlife is outside private training pools');
+delete h.env.PRIVATE_FARM_V2;const marked=structuredClone(h.base);marked.srv.privateFarmV2=1;marked.srv.dmg={...marked.srv.dmg,42:5000000,568:5000000};   // candidate-2 F1: k[9] tự khai không còn là bằng chứng — đưa sổ sát thương máy chủ vào fixture
+await h.save(marked);await h.call('nhip',h.pulse(53,42,4,0,0,false));assert.ok((await h.read()).exp>0,'Ba Lang wildlife is outside private training pools');
 await h.save(marked);await h.call('nhip',h.pulse(19,568,95,2,1,false));assert.ok((await h.read()).exp>0,'nonpool native source boss remains functional');const nativeOnce=(await h.read()).exp;
 await h.save(marked);await h.call('nhip',h.pulse(19,568,199,2,3,false));assert.equal((await h.read()).exp,nativeOnce,'native boss role/level must not be overridden by a client SAT retag');
 const [satId,sat]=Object.entries(SAT.boss)[0];assert.ok(!SOURCE.maps[sat.bai].normal.some(([tpl])=>tpl===sat.tpl));await h.save({...marked,satThu:{nv:+satId,xong:0},srv:{...marked.srv,dmg:{[sat.tpl]:5000000}}});await h.call('nhip',h.pulse(sat.bai,sat.tpl,sat.lv,0,3));assert.equal((await h.read()).satThu.xong,1,'server task boss producer remains separate');

@@ -253,24 +253,29 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
-        // Candidate-2 (F1): số đòn nhận được bị kẹp theo thùng token (donMoiGiay × (1+dungSai) đòn/giây,
-        // trần = giayNen giây) — trước đây 300 đòn/nhịp bất kể nhịp cách nhau bao lâu.
-        const hbRate = P.donMoiGiay * (1 + P.dungSai), hbCap = Math.floor(hbRate * P.giayNen);
-        const hbCo = Math.min(hbCap, (Number.isFinite(Number(srv.hb)) ? Math.max(0, Number(srv.hb)) : hbCap) + hbRate * giay);
-        const hitsThô = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
-        const hits = hitsThô.slice(0, Math.floor(hbCo));
-        srv.hb = Math.max(0, hbCo - hits.length);
-        if (hitsThô.length > hits.length) canhBao(env, nd.ten, "nhip-hit", `${hitsThô.length} đòn > ${hits.length} cho phép (cách nhịp trước ${Math.round(giay)} s)`);
+        const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
         const coHit = hits.length > 0;
         if (coHit) {
           srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
           const per = (sk, crit) => Math.max(1, Math.round(dmgTb * (sk ? GH.pvp.heSoChieu : GH.pvp.heSoThuong) * (crit ? GH.pvp.crit : 1)));
+          // Candidate-2 (F1): sổ sát thương chỉ được cộng trong NGÂN SÁCH THEO THỜI GIAN THẬT — thùng token tính bằng
+          // sát thương (cùng công thức với nganSach: dmgTb × donMoiGiay × heSoChieu × (1+dungSai) mỗi giây, trần
+          // giayNen giây). Trước đây mỗi nhịp được tối đa 300 đòn bất kể nhịp cách nhau bao lâu, và nganSach lại
+          // có sàn giayNen NGAY CẢ khi nhịp dồn dập, nên bot gửi nhịp liên tục lĩnh 30 s ngân sách mỗi nhịp.
+          // Tính theo sát thương (không theo số đòn) để đánh diện rộng nhiều quái vẫn không bị oan.
+          const hdRate = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai), hdCap = hdRate * P.giayNen;
+          let hdCon = Math.min(hdCap, (Number.isFinite(Number(srv.hd)) ? Math.max(0, Number(srv.hd)) : hdCap) + hdRate * giay), hdBo = 0;
           for (const h of hits) {
             const id = String(Number(Array.isArray(h) ? h[0] : h) | 0);
             if (!id || id === "0") continue;
             const sk = Number(Array.isArray(h) ? h[1] : 0) | 0, crit = Array.isArray(h) ? Number(h[2]) : 0;
-            srv.dmg[id] = Math.min(5_000_000, (Number(srv.dmg[id]) || 0) + per(sk, crit));
+            const them = per(sk, crit);
+            if (them > hdCon) { hdBo++; continue; }
+            hdCon -= them;
+            srv.dmg[id] = Math.min(5_000_000, (Number(srv.dmg[id]) || 0) + them);
           }
+          srv.hd = hdCon;
+          if (hdBo) canhBao(env, nd.ten, "nhip-hit", `${hdBo}/${hits.length} đòn vượt ngân sách sát thương theo thời gian (cách nhịp trước ${Math.round(giay)} s)`);
         }
         // món rơi: khoá kho đồ client (ms:/qk:) — tui.js; drops.json sinh bởi tools/chuan-hoa/roi.mjs (tỉ lệ mỗi con theo bảng máy chủ PC)
         const hiem = [];   // M7: món hiếm rơi trong nhịp này -> phát thông báo toàn server (1 tin/10 giây, gộp)
