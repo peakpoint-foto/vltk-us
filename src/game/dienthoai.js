@@ -47,6 +47,14 @@ const NHAT_R = 300; // nút Nhặt: vật trên đất trong tầm này (đo nh�
 const TIN_HIEN = 6000; // dòng tin trên cảnh (trên nút Chat) hiện chừng này ms kể từ tin mới nhất rồi mờ đi
 const LECH = 40; // món đang kéo nổi trên ngón tay chừng này điểm (ngón khỏi che món + ô sẽ thả)
 const NGANG_CAO = 500; // xoay ngang mà bề cao ≤ chừng này = điện thoại -> màn ngang; máy tính bảng / màn to: giao diện máy tính
+// UI-5/landscape: điện thoại xoay ngang -> chặn, hiện nhắc xoay dọc (quyết định 16/11). Code màn ngang (dt-ngang, _vong, O_VONG …) GIỮ NGUYÊN sau cờ
+// này: đặt CHAN_NGANG = false (hoặc localStorage vl_dtNgang = "1" ở máy đó) để mở lại màn ngang
+const CHAN_NGANG = true;
+// quyết định thuần (test backend/test/ui-chan-xoay-ngang.mjs): ngang = điện thoại xoay ngang (bề cao thật ≤ NGANG_CAO); chan = ngang và đang chặn
+function chanNgang(w, h, mt, co, mo) {
+  const ngang = !mt && h <= w && h * co <= NGANG_CAO; // h <= w: không phải dọc (innerHeight > innerWidth là dọc)
+  return { ngang, chan: ngang && CHAN_NGANG && !mo };
+}
 const MT_RONG = 600; // máy tính (chuột): cửa sổ dựng dọc hẹp hơn chừng này -> giao diện điện thoại. UI-4: trước 800 — màn 768 có chuột bị ép sang giao diện điện thoại; nay chọn theo CẢM ỨNG (laDienThoai), bề rộng chỉ còn lo cửa sổ rất hẹp
 const RAY = 72; // màn ngang: cột thẻ bên trái của trang chức năng
 // màn ngang — vòng kỹ năng góc phải dưới (tâm cách góc 62 điểm): [chọn ô, cỡ, vòng (0 giữa · 1 trong · 2 ngoài), góc (180 = bên trái tâm, 90 = trên)]
@@ -589,7 +597,11 @@ export class DienThoai {
   }
   neoY() { return this.on && this.neo != null ? this.neo / innerHeight : 0.55; } // giao diện máy tính: 0.55 như cũ (main.js camTarget)
   tick() {
-    const doc = innerHeight > innerWidth, ngang = !this.mt && !doc && innerHeight * this.coHien <= NGANG_CAO; // bề cao thật (cỡ giao diện làm trang cao ra)
+    const doc = innerHeight > innerWidth;
+    let mo = false; try { mo = localStorage.getItem("vl_dtNgang") === "1"; } catch { /* không đọc được: giữ chặn */ }
+    const cn = chanNgang(innerWidth, innerHeight, this.mt, this.coHien, mo), ngang = cn.ngang && !cn.chan; // bề cao thật (cỡ giao diện làm trang cao ra)
+    this._nhacXoay(cn.chan);
+    if (cn.chan) { if (!this.on) this._apDung(true, false); return; } // xoay ngang: màn nhắc phủ lên, không xếp bố cục (chiều dọc cũ giữ nguyên)
     const bat = this.mt ? doc && innerWidth < MT_RONG : doc || ngang;
     if (bat) { if (!this.on || ngang !== this.ngang) this._apDung(true, ngang); } else if (this.on) this._apDung(false, false);
     if (!this.on) return;
@@ -657,6 +669,18 @@ export class DienThoai {
     const vat = 4 * I + 3 * GI, B = document.body.style;
     B.setProperty("--dt-okr", LE + vat + GI + "px"); B.setProperty("--dt-okt", DAY + (I + K) / 2 + "px");
     B.setProperty("--dt-cum", LE + Math.max(4 * S + 3 * GS, vat + GI + K) + "px");
+  }
+  // màn nhắc xoay dọc (CHAN_NGANG): phủ cả màn hình, chặn chạm xuống cảnh; hiện khi điện thoại xoay ngang, ẩn khi xoay dọc lại
+  _nhacXoay(hien) {
+    let el = document.getElementById("dt-xoay");
+    if (!hien) { if (el) el.style.display = "none"; return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "dt-xoay"; el.setAttribute("role", "alert");
+      el.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0b0906;color:#f4e9c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:16px/1.5 sans-serif;text-align:center;touch-action:none";
+      el.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#c9a44c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M12 42a16 16 0 0 0 24 0M36 38l1 5-5-1"/></svg><div>Xoay điện thoại về chiều dọc để chơi</div>';
+      document.body.appendChild(el);
+    }
+    el.style.display = "flex";
   }
   // màn ngang: chỗ các ô của vòng kỹ năng (--ng-r / --ng-b = cách mép phải / mép dưới, --ng-s = cỡ) quanh tâm cách góc phải dưới 62 điểm; vòng
   // ngoài co lại khi màn thấp (thanh trình duyệt) cho khỏi đè tên bãi dưới bản đồ nhỏ
