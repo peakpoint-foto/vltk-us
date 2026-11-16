@@ -10,6 +10,7 @@ import { RUONG_MO_GIA, LUONG_MOT_XU } from "./kho.js";
 import { QC_ENABLED_ZONES } from './quai-chung-rules.js';
 import {realmPolicy} from './realm-policy.js';
 import KTC_GIA from './ktc-gia.json';
+import { TUI_HOI } from './tui-hoi.js';
 import {coTheBan} from './vat-dung.js';
 // K1: món đang có giá ở Kỳ Trân Các (Xu) hoặc Phúc Duyên mà máy chủ chưa cài công dụng → client ẩn, thanh.js từ chối mua
 const KTC_AN=[...new Set([...Object.keys(KTC_GIA.xu||{}),...Object.keys(KTC_GIA.pd||{})])].filter(k=>!coTheBan(k)).sort();
@@ -153,6 +154,7 @@ export function svInfo(env) {
       choTroi: { thue: GH.choTroi.thue },
       thuongCap: TC.moc.map((m) => Number(m.cap) | 0),
       tanThu: {},
+      tuiHoi: TUI_HOI,   // Túi hồi tân thủ (ms:5131): hồi mỗi giây khi nằm trong túi, dưới capDuoi cấp
       tangIchDoi: {},
       // QUÁI CHUNG (11/11/2026): bãi chạy chế độ "quái dùng chung" như PC (mọi người thấy cùng một con,
       // máu do máy chủ giữ). Trước đây để {} nên client KHÔNG BAO GIỜ vào chế độ chung ⇒ phòng quái chung

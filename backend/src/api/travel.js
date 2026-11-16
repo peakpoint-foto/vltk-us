@@ -14,6 +14,10 @@ import {revive} from './revive.js';
 import {recoverActivity} from './activity-recover.js';
 import {vuotAi} from './vuotai.js';
 import {viemDe} from './viemde.js';
+import TK from '../tong-kim.json';
+import PH from '../phong-hoa.json';
+import {activityZone} from '../activity-exit.js';
+import {THAN_HANH} from '../than-hanh.js';
 
 const town=entry=>entry&&['thành','thôn'].includes(entry.kind);
 const farm=entry=>entry&&['chính','phụ'].includes(entry.kind);
@@ -35,9 +39,9 @@ export async function travel(c){
     return (body.activity==='va'?vuotAi:viemDe)(c,{...body,viec:'vao'});
   }
   const slot=body.o??0,kind=body.kind;
-  if(!Number.isInteger(slot)||slot<0||slot>=SO_O||!['farm','town','return','phu','signup'].includes(kind))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
-  if(['farm','town','phu'].includes(kind)&&(!Number.isSafeInteger(body.z)||body.z<=0))return loi(400,'Bãi đến không hợp lệ');
-  if(kind==='phu'&&(!Number.isSafeInteger(body.u)||body.u<=0))return loi(400,'Vật phẩm không hợp lệ');
+  if(!Number.isInteger(slot)||slot<0||slot>=SO_O||!['farm','town','return','phu','signup','thanhanh'].includes(kind))return loi(400,'Yêu cầu chuyển bãi không hợp lệ');
+  if(['farm','town','phu','thanhanh'].includes(kind)&&(!Number.isSafeInteger(body.z)||body.z<=0))return loi(400,'Bãi đến không hợp lệ');
+  if(['phu','thanhanh'].includes(kind)&&(!Number.isSafeInteger(body.u)||body.u<=0))return loi(400,'Vật phẩm không hợp lệ');
   if(kind==='signup'&&body.phe!==0&&body.phe!==1)return loi(400,'Phe không hợp lệ');
   if(body.c!==undefined&&body.c!==0&&body.c!==1)return loi(400,'Bản quái không hợp lệ');
   const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id = ? AND slot = ?').bind(c.nd.id,slot).first();
@@ -54,7 +58,15 @@ export async function travel(c){
   const hp=hero.srv?.mau?.hp;
   if(hero.srv?.chet||(hp!=null&&Number.isFinite(Number(hp))&&Number(hp)<=0))return deny(403,'Nhân vật trọng thương không thể chuyển bãi');
   let destination,shared=body.c===1;
-  if(kind==='phu'){
+  if(kind==='thanhanh'){
+    // Thần Hành Phù (server1 item/ib/shenxingfu.lua): không hết hạn, không trừ phù; đi thành/thôn hoặc bãi luyện công từ bất cứ đâu trừ khu cấm
+    if(!THAN_HANH.duocDung(origin.z,hero.lvl,{tk:TK.bai,ph:PH.bai,hoatDong:activityZone}))return deny(403,'Hiện tại ngươi không thể sử dụng thần hành phù!');
+    const entry=CATALOG.zones[body.z];
+    if(!entry||!(town(entry)||farm(entry))||body.z===CATALOG.signup.z||body.z===origin.z)return deny(403,'Thần Hành Phù không đưa tới được nơi này');
+    const item=hero.bag?.find(item=>item?.u===body.u&&Number.isSafeInteger(item.n)&&item.n>0&&item.k===THAN_HANH.khoa);
+    if(!item)return deny(403,'Không có Thần Hành Phù trong túi');
+    destination={z:body.z,at:entry.at};
+  }else if(kind==='phu'){
     if(!farm(CATALOG.zones[origin.z])||!town(CATALOG.zones[body.z])||body.z===CATALOG.signup.z)return deny(403,'Không thể dùng Thổ Địa Phù ở đây');
     if(!validQcSpawn(movementTerrain(origin.z),origin.x,origin.y))return deny(403,'Vị trí trở lại chưa hợp lệ — hãy vào lại nhân vật');
     const item=hero.bag?.find(item=>item?.u===body.u&&Number.isSafeInteger(item.n)&&item.n>0&&String(item.k).startsWith('townportal:'));

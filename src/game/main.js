@@ -775,7 +775,7 @@ async function loadZone(zone, opt, L) {
   const oVao = oDi(diemVao(zone)), atVao = opt.revive ? null : oVao;
   let atOpt = oDi(opt.at);
   if (atOpt && oVao && zone.bo && map.vung(atOpt[0], atOpt[1]) !== map.vung(oVao[0], oVao[1])) atOpt = null; // ch�� ��ứng cũ �� bờ kia s�ng: v�o ch�� của b�i
-  const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || chung,
+  const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, tuiHoi: luat().tuiHoi, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
   if(!Net.server){
     const saved=hero.srv?.mau;
@@ -2189,6 +2189,10 @@ function npcVangVe(npc, man, j) {
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
 // Túi hỗ trợ tân thủ: máy chủ trả các loại vũ khí hợp môn phái -> người chơi chọn một -> nhận (một lần/nhân vật)
+function tanThu2() {
+  if (!hero) return;
+  Net.tanThu(hero.slot | 0, { viec: "nhan2" }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+}
 function tanThuMo() {
   if (!hero) return;
   const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
@@ -2874,6 +2878,15 @@ async function xepTui(b) {
 // d�ng m�n Kỳ Tr�n C�c (chu��t phải trong t�i ��� m�y chủ may-chu/do.js dungVat, anh 27/10): s�ch / ��i��m -> lưu nh�n vật trư��c (m�y chủ ki��m
 // ��i��m kỹ n��ng tr�n bản m��i nhất); Đại Th�nh B� K�p: m�y chủ trả chon -> chọn chi�u �� khung Say như script client (CreateTaskSay); l�� bao H��i
 // Thi�n: trả hoiSo -> khung nhập s�� (AskClientForNumber "Xin mời nhập s�� cần r�t")
+// Thần Hành Phù (anh 17/11/2026 — server1 item/ib/shenxingfu.lua): máy chủ trả di = { loai, ds: [mã bãi] } -> chọn nơi đến (8 nơi / trang) -> /api/travel kind "thanhanh" (không trừ phù)
+function thanHanhChon(b, di, trang) {
+  if (!NPCD) return;
+  const ds = (di.ds || []).map((id) => P.maps.zones.find((z) => z.id === id)).filter(Boolean), N = 8, tr = Math.max(0, Math.min(trang, Math.floor((ds.length - 1) / N)));
+  const mo = ds.slice(tr * N, tr * N + N).map((z) => [z.n, () => travelAction({ kind: "thanhanh", z: z.id, u: b.u }).then((ok) => { if (ok) P.audio.ui("click"); }).catch((e) => fail(e))]);
+  if (tr > 0) mo.push(["Trang trước", () => thanHanhChon(b, di, tr - 1)]);
+  if ((tr + 1) * N < ds.length) mo.push(["Trang sau", () => thanHanhChon(b, di, tr + 1)]);
+  NPCD.choose("msgsel", "InfoText", richText(di.loai === "luyen" ? "Chọn bản đồ luyện công cần đến:" : "Chọn thành thị / thôn trấn cần đến:", hero.name), [...mo, ["Rời khỏi", null]]);
+}
 async function dungVat(b, them = {}) {
   if (!hero || !b) return; // m�n kh�ng c�n trong t�i (thử 06/11: gọi v��i m�n ��� d�ng hết -> l��i ��ọc b.k)
   const usingHero = hero;
@@ -2898,6 +2911,8 @@ async function dungVat(b, them = {}) {
     NPCD.choose("msgsel", "InfoText", richText(`Tài tử mẫu có thời hạn sử dụng là: <color=yellow>${d ? `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} ngày ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}` : j.tuMau ? "Đã hết hạn" : "Chưa khởi động"}<color>`, hero.name),
       [["Nạp 1 tuần", () => dungVat(b, { chon: 1 })], ["Hủy bỏ", null]]);
   }
+  if (j.menu && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.menu.tieuDe, hero.name), [...j.menu.muc.map(([id, t]) => [t, () => dungVat(b, { chon: id })]), ["Rời khỏi", null]]); // Thần Hành Phù
+  if (j.di) thanHanhChon(b, j.di, 0);
   if (j.chon && NPCD) NPCD.choose("msgsel", "InfoText", richText("Chọn kỹ năng cần nâng cấp:", hero.name), [...j.chon.map(([id, n, lv]) => [`Nâng cấp ${n} (đang cấp ${lv})`, () => dungVat(b, { chon: id })]), ["Kết thúc đối thoại", null]]);
   // Ph� qu� cẩm hạp (anh 03/11 ��� may-chu/phu-quy.js): m�y chủ ��� ki��m ��iều ki��n -> khung nhập s�� như g_AskClientNumberEx(10, 99, "Nhập s�� 10-99")
   // Ph�o Hoa / Hoa h��ng (anh 03/11): vẽ hi��u ứng quanh m�nh + gửi người c�ng b�i (k�nh tức thời "chieu" ��� vocong.js chieuAo nhận ra m� vật phẩm)
@@ -3531,6 +3546,7 @@ function chucNangFn(id) {
   }
   const L = luat();
   // NPC thêm từ script PC (đợt 12/11): dùng cơ chế có sẵn của web
+  if (id === "tanThu2") { tanThu2(); return { close: true }; } // Thần Tiên Tỷ Tỷ: Túi hồi + Thần Hành Phù (cờ nhận riêng, nhân vật cũ cũng nhận được)
   if (id === "tanThu") { tanThuMo(); return { close: true }; } // Thần Tiên Tỷ Tỷ: túi hỗ trợ tân thủ (vũ khí hợp môn phái + Tiên Thảo Lộ)
   if (id === "thuongCap") { thuongCap({ viec: "mo" }); return { close: true }; } // Thần Tiên Tỷ Tỷ Ba Lăng (npchotrotanthu.lua) -> route thưởng thăng cấp
   if (id === "phucDuyenShop") { phucDuyen({ viec: "shop" }); return { close: true }; } // Nông Dân Đảo Đào Hoa (npcdoiphucduyen.lua) -> cửa hàng Phúc Duyên (shop 93)

@@ -16,6 +16,11 @@ import VD from "./vat-dung.json";
 import LIMIT from "./skill-gioi-han.json";
 import { nhanMon, themMonRieng } from "./tui.js";
 import { doXanhTheoCap } from "./trangbi.js";
+import { THAN_HANH, diemHoiSinhGanNhat } from "./than-hanh.js";
+import { savedMovementPosition } from "./movement-anchor.js";
+import TK from "./tong-kim.json";
+import PH from "./phong-hoa.json";
+import { activityZone } from "./activity-exit.js";
 import { W as LUOI_W, H as LUOI_H, kichO } from "./luoi.js";
 import { congExp } from "./thuong.js";
 
@@ -183,6 +188,25 @@ const H = {
     if (!mon) return tuChoi("Cấp của bạn chưa mở được rương này.");
     themMonRieng(hero, mon.k, mon.d, mon.m);
     return ok(`Mở rương nhận được 1 món trang bị xanh (${mon.d.length} dòng thuộc tính).`);
+  },
+  tuiHoi() { return { bot: 0, msg: "Túi hồi tân thủ tự có tác dụng khi nằm trong hành trang (dưới cấp 60), không cần sử dụng." }; },
+  thanHanh(hero, d, b, body) { // shenxingfu.lua — menu; không bao giờ trừ phù (bot 0). Dịch chuyển đi qua /api/travel kind "thanhanh"
+    const pos = savedMovementPosition(hero), z = pos ? pos.z : null;
+    if ((Number(hero.lvl) || 1) < THAN_HANH.capToiThieu) return tuChoi(`Người chơi phải đạt cấp ${THAN_HANH.capToiThieu} trở lên mới có thể sử dụng Thần Hành Phù.`);
+    if (!THAN_HANH.duocDung(z, hero.lvl, { tk: TK.bai, ph: PH.bai, hoatDong: activityZone })) return tuChoi("Hiện tại ngươi không thể sử dụng Thần Hành Phù!");
+    const chon = body && body.chon;
+    if (chon === "thanh") return { bot: 0, msg: "", them: { di: { loai: "thanh", ds: THAN_HANH.dsThanh() } } };
+    if (chon === "luyen") return { bot: 0, msg: "", them: { di: { loai: "luyen", ds: THAN_HANH.dsLuyen() } } };
+    if (chon === "hoisinh") {
+      const dd = diemHoiSinhGanNhat(pos);
+      if (!dd) return tuChoi("Hãy về thành thị / thôn trấn (đứng gần rương chứa đồ) để thiết đặt điểm hồi sinh.");
+      hero.revival = dd;
+      return { bot: 0, msg: "Đã thiết đặt điểm hồi sinh tại đây — lần sau hồi sinh sẽ về nơi này." };
+    }
+    return { bot: 0, msg: "", them: { menu: { tieuDe: "Thần Hành Phù có thể đặt điểm hồi sinh, và cũng có thể đi đến nơi thành thị thôn trấn nào đó.", muc: [
+      ["thanh", "Sử dụng thuật thần hành đưa đại hiệp đến thành thị / thôn trấn chỉ định"],
+      ["luyen", "Đi đến bản đồ luyện công"],
+      ["hoisinh", "Thiết đặt điểm hồi sinh (lần sau hồi sinh về nơi này)"]] } } };
   },
   hieuUng(hero, d) { return ok("", { them: { hieuUng: Number(d.chieu) } }); },
   huanCong(hero, d, b, body, now, rnd) { // jungongpai.lua: 30 % / 40 % / 30 %

@@ -319,6 +319,7 @@ export class World {
     const mm = P.maps.maps[zone.map], cid = mm && mm.client ? mm.client.id : zone.jmo;
     this.mapInfo = (P.maplist && P.maplist.maps[cid]) || null;
     this.canBang = opt.canBang || null; // hệ số cân bằng theo bãi + luật trùm (spawnMob)
+    this.tuiHoi = opt.tuiHoi || null; // Túi hồi tân thủ (cau-hinh tuiHoi — tuiHoiBat): luôn bật khi nằm trong túi, dưới capDuoi cấp
     this.tanThu = opt.tanThu || null; // vòng sáng tân thủ (cau-hinh.json tanThu — tanThuCong, vocong.js vcStateList)
     this.tanThuCong(this.player);
     this.noiCong = +opt.noiCong || 0; // luật riêng S1 (anh 29/10): % sát thương chiêu nội công mỗi điểm Nội công (cau-hinh.json noiCong — vocong.js noiK)
@@ -1472,7 +1473,10 @@ export class World {
   // tính lại chỉ số từ nhân vật (giữ tỉ lệ máu hiện tại, full = hồi đầy)
   // vòng sáng tân thủ (anh 02/11): dưới capDuoi cấp hồi sinh lực / nội lực mỗi giây (lifeRegen / manaRegen cộng mỗi nửa giây -> / 2) + tốc độ chạy %.
   // Gọi sau mỗi lần đặt chỉ số (dựng World — this.player lấy thẳng heroStats, refreshStats)
+  // Túi hồi (ms:5131, server1 item/tanthudan.lua — số hồi do chủ dự án chốt 17/11/2026): trong túi và dưới capDuoi cấp -> hồi sinh lực + nội lực mỗi giây, không tiêu hao
+  tuiHoiBat() { const T = this.tuiHoi; return !!(T && T.khoa && (this.hero.lvl || 1) < (T.capDuoi | 0) && (this.hero.bag || []).some((b) => b && b.k === T.khoa)); }
   tanThuCong(p) {
+    if (this.tuiHoiBat()) { const T = this.tuiHoi; p.lifeRegen = (p.lifeRegen || 0) + (T.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (T.hoiNoiLuc || 0) / 2; }
     const TT = this.tanThu;
     if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0)) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
   }
@@ -1932,7 +1936,7 @@ export class World {
   bonus(buffs) {
     const eq = equipStats(this.hero, this.riding()), db = this.P.skillDb, au = this.hero.oChieu && this.hero.oChieu.phai;
     this.vongDoiDs = this.vongDoi(); const vm = this.vongMinh(), TD = this.tangIchDoi(); // vm: vòng của mình còn tác dụng (vừa đổi / xoay); TD: tăng ích tổ đội
-    this._vdKey = khoaVong([...this.vongDoiDs, ...vm]) + "|" + TD.toc + "/" + TD.hoi;
+    this._vdKey = khoaVong([...this.vongDoiDs, ...vm]) + "|" + TD.toc + "/" + TD.hoi + "|" + this.tuiHoiBat();
     const B = !db || !this.P.vc || !this.vcOpen ? eq : mergeB(eq, skillB(this.hero, db, this.wk, buffs, au && db[au] && db[au].aura ? au : null, [...this.vongDoiDs, ...vm]));
     // Tống Kim (anh 06/11 — đặc tả đợt 2): trạng thái vật phẩm Tống Kim (khóa tk… — hoàn 3 phút) chỉ có tác dụng trong trận (this.tk), ngoài trận bỏ qua
     const tk = !!this.tk, coTac = (k) => tk || !laBuffTk(k);
@@ -2028,7 +2032,7 @@ export class World {
   // đội đổi -> tính lại chỉ số; vòng người khác đang được hưởng (vongNguoiKhac)
   vongKiem() {
     const TD = this.tangIchDoi();
-    if (khoaVong([...this.vongDoi(), ...this.vongMinh()]) + "|" + TD.toc + "/" + TD.hoi !== (this._vdKey || "")) this.refreshStats(false);
+    if (khoaVong([...this.vongDoi(), ...this.vongMinh()]) + "|" + TD.toc + "/" + TD.hoi + "|" + this.tuiHoiBat() !== (this._vdKey || "")) this.refreshStats(false);
     if (this.others && this.others.size) this.vongNguoiKhac();
   }
   // vòng sáng người khác đang được hưởng (anh 03/11 "chưa thấy vòng sáng hiển thị cho đồng đội"): engine phát trạng thái chiêu con lên mọi người

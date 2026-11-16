@@ -29,6 +29,7 @@ import DROPS from "../drops.json";
 import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
 import {heSoKinhNghiem,chieuBuff,matKhiChet} from '../vat-dung.js';
+import {hoiThemMoiGiay} from '../tui-hoi.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
@@ -207,7 +208,7 @@ export async function nhip(c) {
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
-              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt));
+              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt + hoiThemMoiGiay(hero) * dt));
               const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
               let hpM = hpK, mpM = mpK, sua = false;
               if (hpK > Number(truoc.hp) + hoi) {
