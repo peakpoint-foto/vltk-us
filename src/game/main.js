@@ -2188,6 +2188,17 @@ function npcVangVe(npc, man, j) {
 }
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
+// Túi hỗ trợ tân thủ: máy chủ trả các loại vũ khí hợp môn phái -> người chơi chọn một -> nhận (một lần/nhân vật)
+function tanThuMo() {
+  if (!hero) return;
+  const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
+  Net.tanThu(hero.slot | 0, { viec: "mo" }).then((j) => {
+    if (j.da) return P.hud.msg("Đại hiệp đã nhận túi hỗ trợ tân thủ rồi");
+    if (!NPCD) return;
+    NPCD.choose("msgsel", "InfoText", "Chọn loại vũ khí cấp 1 (6 dòng xanh) cùng 4 Tiên Thảo Lộ:",
+      [...j.vuKhi.map((v) => [v.ten, () => Net.tanThu(hero.slot | 0, { viec: "nhan", vk: v.id }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)]), ["Để sau", null]]);
+  }).catch(loi);
+}
 function thuongCap(b) {  if (!hero) return;
   Net.thuongCap(hero.slot | 0, b).then((j) => {
     applyServer(j);
@@ -3520,6 +3531,7 @@ function chucNangFn(id) {
   }
   const L = luat();
   // NPC thêm từ script PC (đợt 12/11): dùng cơ chế có sẵn của web
+  if (id === "tanThu") { tanThuMo(); return { close: true }; } // Thần Tiên Tỷ Tỷ: túi hỗ trợ tân thủ (vũ khí hợp môn phái + Tiên Thảo Lộ)
   if (id === "thuongCap") { thuongCap({ viec: "mo" }); return { close: true }; } // Thần Tiên Tỷ Tỷ Ba Lăng (npchotrotanthu.lua) -> route thưởng thăng cấp
   if (id === "phucDuyenShop") { phucDuyen({ viec: "shop" }); return { close: true }; } // Nông Dân Đảo Đào Hoa (npcdoiphucduyen.lua) -> cửa hàng Phúc Duyên (shop 93)
   if (id === "no") return { close: true }; // lựa chọn "Không giao dịch" của script PC (npc-them cũ: Mã phu, Dược đạo)

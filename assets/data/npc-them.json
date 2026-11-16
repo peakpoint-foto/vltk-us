@@ -3110,6 +3110,10 @@
           ],
           "opts": [
             [
+              "Nhận túi hỗ trợ tân thủ",
+              "tanThu"
+            ],
+            [
               "Nhận thưởng thăng cấp",
               "thuongCap"
             ],

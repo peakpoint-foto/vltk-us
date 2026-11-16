@@ -1,0 +1,31 @@
+// /api/tan-thu: Thần Tiên Tỷ Tỷ phát túi hỗ trợ tân thủ một lần cho mỗi nhân vật.
+// { o, viec: "mo" } -> các loại vũ khí được chọn | { o, viec: "nhan", vk } -> nhận.
+import {SO_O,json,loi} from '../util.js';
+import {activityOwner,activityWrite} from '../activity-schema.js';
+import {chayNT} from '../nguyentu.js';
+import {nhanMon} from '../tui.js';
+import {TAN_THU_ZONE,TIEN_THAO_LO,VU_KHI,loaiChoPhai,taoVuKhiTanThu} from '../tan-thu.js';
+
+const phaiCua=h=>{const n=Number(h.lastFaction??h.fac);return Number.isInteger(n)?n:-1;};
+export async function tanThu(c){
+  const body=(await c.request.json().catch(()=>null))||{},slot=body.o??0;
+  if(!Number.isInteger(slot)||slot<0||slot>=SO_O)return loi(400,'Ô nhân vật không hợp lệ');
+  const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=?').bind(c.nd.id,slot).first();
+  if(!row||!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi');
+  const hero=JSON.parse(row.data),srv=hero.srv&&typeof hero.srv==='object'?hero.srv:(hero.srv={});
+  const zone=Number(hero.srv?.vt?.z??hero.viTri?.z);
+  if(zone!==TAN_THU_ZONE)return loi(409,'Hãy tới Ba Lăng huyện gặp Thần Tiên Tỷ Tỷ','sai-ban-do');
+  const loai=loaiChoPhai(phaiCua(hero)),viec=body.viec||'mo';
+  const view={da:!!srv.tanThu,vuKhi:loai.map(id=>({id,ten:VU_KHI[id][2]}))};
+  if(viec==='mo')return json(view);
+  if(viec!=='nhan')return loi(400,'Việc chưa hỗ trợ');
+  if(srv.tanThu)return loi(409,'Đại hiệp đã nhận túi hỗ trợ rồi','da-nhan');
+  if(typeof body.vk!=='string'||!loai.includes(body.vk))return loi(400,'Loại vũ khí không hợp lệ với môn phái','sai-vu-khi');
+  const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]);
+  const weapon=taoVuKhiTanThu(body.vk,Number(hero.series));
+  if(!weapon||!nhanMon(hero,weapon)||!nhanMon(hero,{...TIEN_THAO_LO})){hero.bag=bagCu;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
+  srv.tanThu=1;
+  try{await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));}
+  catch{return loi(409,'Dữ liệu nhân vật đã thay đổi — thử lại','xung-dot');}
+  return json({...view,da:true,nv:hero,msg:`Nhận túi hỗ trợ tân thủ: ${VU_KHI[body.vk][2]} cấp 1 và ${TIEN_THAO_LO.n} Tiên Thảo Lộ`});
+}

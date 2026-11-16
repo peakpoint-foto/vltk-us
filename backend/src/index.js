@@ -68,6 +68,7 @@ import { traCuu, xepHang } from "./api/tracuu.js";
 import { xemDo } from "./api/xemdo.js";
 import { thuongOnline } from "./api/thuongonline.js";
 import { thuongCap } from "./api/thuongcap.js";
+import { tanThu } from "./api/tan-thu.js";
 import { phucDuyen } from "./api/phucduyen.js";
 import { lichSu } from "./api/lichsu.js";
 import { tomTatPhien, thongKe, nhacHoatDong } from "./api/tienich.js";
@@ -102,6 +103,7 @@ const TINH_NANG = {
   "thuong-dn:POST": "thuong-dn",
   "thuong-online:POST": "thuong-online",
   "thuong-cap:POST": "thuong-cap",
+  "tan-thu:POST": "tan-thu",
   "phuc-duyen:POST": "phuc-duyen",
   "xem-do:POST": "xem-do",
   "lich-su:POST": "lich-su",
@@ -203,6 +205,7 @@ const RIENG = {
   "xem-do:POST": xemDo,
   "thuong-online:POST": thuongOnline,
   "thuong-cap:POST": thuongCap,
+  "tan-thu:POST": tanThu,
   "phuc-duyen:POST": phucDuyen,
   "lich-su:POST": lichSu,
   "tom-tat-phien:POST": tomTatPhien,
