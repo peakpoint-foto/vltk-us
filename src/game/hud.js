@@ -73,8 +73,8 @@ export class Hud {
     // Load the local Latin and Vietnamese faces before drawing canvas labels.
     const sample = "Võ Lâm Truyền Kỳ — Đường Môn, Nguyễn Ánh, 100 ₫";
     await Promise.allSettled([
-      document.fonts.load("400 13px Inter", sample),
-      document.fonts.load("700 15px Inter", sample),
+      document.fonts.load("400 13px Handjet", sample),
+      document.fonts.load("700 15px Handjet", sample),
     ]);
     const hud = new Hud(meta);
     // biểu tượng ngũ hành cạnh tên quái (vẽ trên canvas nên nạp sẵn)

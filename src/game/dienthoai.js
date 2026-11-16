@@ -187,7 +187,7 @@ function hoiLanDau() {
   if (da || Math.min(screen.width, screen.height) < 600 || !laDienThoai() || document.getElementById("dt-hoi")) return;
   const chon = (v) => { try { localStorage.setItem("vl_dtHoi", "1"); localStorage.setItem("vl_dt", v); } catch {} if (v === "0") location.reload(); else el.remove(); };
   const el = document.createElement("div"); el.id = "dt-hoi";
-  el.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;font:16px/1.5 sans-serif;color:#f4e9c8";
+  el.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;font:16px/1.5 var(--font,sans-serif);color:#f4e9c8";
   el.innerHTML = '<div style="max-width:360px;margin:16px;padding:20px;background:#1a1610;border:2px solid #6a5a35;text-align:center"><div style="font-size:18px;margin-bottom:6px">Chọn giao diện</div>'
     + '<div style="opacity:.8;margin-bottom:16px">Máy cảm ứng màn rộng: nút to + cần điều khiển, hay giao diện máy tính (cần bàn phím, chuột). Đổi sau: thêm ?dt=1 hoặc ?dt=0 vào địa chỉ</div>'
     + '<button data-v="1" style="display:block;width:100%;min-height:48px;margin-bottom:10px;font:inherit;color:inherit;background:#3a2f18;border:1px solid #c9a44c">Điện thoại (cảm ứng)</button>'
@@ -678,7 +678,7 @@ export class DienThoai {
     if (!hien) { if (el) el.style.display = "none"; return; }
     if (!el) {
       el = document.createElement("div"); el.id = "dt-xoay"; el.setAttribute("role", "alert");
-      el.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0b0906;color:#f4e9c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:16px/1.5 sans-serif;text-align:center;touch-action:none";
+      el.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0b0906;color:#f4e9c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:16px/1.5 var(--font,sans-serif);text-align:center;touch-action:none";
       el.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#c9a44c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M12 42a16 16 0 0 0 24 0M36 38l1 5-5-1"/></svg><div>Xoay điện thoại về chiều dọc để chơi</div>';
       document.body.appendChild(el);
     }
