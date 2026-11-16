@@ -37,6 +37,8 @@ import { fmtMoney } from "./money.js";
 import { ItemDB } from "./itemdb.js";
 import { BieuCam } from "./bieucam.js";
 import { kindOf } from "./vocong.js";
+import { batTruyCap } from "./truycap.js"; // UI-5: role / tabindex / aria-label + Enter, Space cho nút div
+batTruyCap();
 
 const A = "assets/";
 const TREN = 68, TAB = 58; // cao thanh trên / dải thẻ dưới

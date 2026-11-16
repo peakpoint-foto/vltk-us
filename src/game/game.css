@@ -1350,3 +1350,7 @@ body.dt:not(.dt-ngang) #dt .dt-noi, body.dt:not(.dt-ngang) #dt .dt-nhat { height
 body.dt:not(.dt-ngang).dt-luoi #dt .dt-noi, body.dt:not(.dt-ngang).dt-thap #dt .dt-noi, body.dt:not(.dt-ngang).dt-luoi #dt .dt-nhat, body.dt:not(.dt-ngang).dt-thap #dt .dt-nhat { top: calc(var(--dt-day) - 68px - max(44px, var(--dt-t))); }
 body.dt:not(.dt-ngang).dt-noi-co #dt .dt-nhat { top: calc(var(--dt-day) - 204px - max(44px, var(--dt-t))); }
 body.dt:not(.dt-ngang).dt-noi-co.dt-luoi #dt .dt-nhat, body.dt:not(.dt-ngang).dt-noi-co.dt-thap #dt .dt-nhat { top: calc(var(--dt-day) - 120px - max(44px, var(--dt-t))); }
+
+/* UI-5: khung focus nhìn thấy khi dùng bàn phím (:focus-visible — chuột / cảm ứng không hiện) */
+:where(button, a[href], summary, select, input, textarea, [role=button], [tabindex="0"]):focus-visible { outline: 2px solid #ffd84e; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(0,0,0,.6); }
+#dt [role=button]:focus-visible, #jxhud [role=button]:focus-visible { outline-offset: -2px; }
