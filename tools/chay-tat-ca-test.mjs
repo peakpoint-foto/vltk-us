@@ -176,7 +176,8 @@ else {
 }
 
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
-const MIN_PASS = Number(process.env.MIN_PASS || Math.max(BO.length, 245));
+const envMin = Number(process.env.MIN_PASS || 0);
+const MIN_PASS = Math.max(Number.isFinite(envMin) ? envMin : 0, BO.length, 245);
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
 const coFile = new Set(readdirSync(join(ROOT, "backend/test"))
