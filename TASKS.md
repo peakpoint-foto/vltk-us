@@ -28,7 +28,7 @@
 | T012 | Sửa devtool ủy thác báo 409 sai (`meta.changes=2` do trigger) | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
 | T013 | Bỏ cộng dồn hồi máu phía client (Túi hồi + vòng sáng) | Executor | Reviewer tăng cường | todo | `fix/t013-hoi-server-authority` | Q12 |
 | T014 | Chặn ủy thác bãi vượt cấp + chỉ dùng mẫu đúng bãi + chia lô/trần ngày | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T015 | Tăng ích tổ đội: bỏ tin `s.c` từ client, đếm đồng đội authoritative | Executor | Reviewer tăng cường | todo | `fix/t015-tang-ich-doi` | Q13 |
+| T015 | Tăng ích tổ đội: bỏ tin `s.c` từ client, đếm đồng đội authoritative | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
 | T016 | Nối nút "Nhận thưởng" nhiệm vụ ngày (server có nhánh `nhan`, client chỉ GET) | Executor | Reviewer tăng cường | todo | `feat/t016-nhiem-vu-nhan` | Q14 |
 | T017 | UI quản trị công tắc (`cong-tac`) để bật/tắt ủy thác và tính năng mới | Executor | Reviewer tăng cường | todo | `feat/t017-quan-tri-cong-tac` | Q14 |
 | T018 | Bù 58/64 icon Kỳ Trân Các + 492 icon trang bị thiếu | Executor | Reviewer routine | blocked | `assets/t018-icon` | Q15 (nguồn media) |
@@ -248,6 +248,10 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - T007 phần D1 (chạy hộ chủ dự án): đã xoá user id 22 `audit_ui_161111` + nhân vật; `users` 22 → 21; `SELECT COUNT(*) ... audit = 0`; `cau_hinh.khoa='cong_tac'` không có dòng → `uy-thac` TẮT.
 - Còn chờ: checklist A–G mục 1–13 cần phiên đăng nhập nhân vật (mật khẩu QA chỉ ở private file ngoài repo).
 - Lô 1 (Q&A 17/11, chủ dự án chốt): commit `780a3da` + `fd50d21` — `capQuaCao` chặn bãi vượt cấp (ngưỡng 20 như `nhip`), bỏ fallback tốc độ chéo bãi, chia lô 2.000 kill/lượt + trần 4.000 kill/ngày, kinh tế 30 %/2h/6h/BCH +4h, Thần Hành Phù mở 341/342, `minLevel` 341/342 = 75. Test mới `uy-thac-an-toan` (6 bất biến). Gate: **111 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**, exit 0.
+- Lô 1 sau review: `43f8770` giữ phần dư chia lô ở `ut.du` (nhịp không ghi đè), dư < 90 s không bỏ, `thieuBch` theo ngân sách giờ; `8880472` chốt xong thì hạ `ut.dang`. Deploy staging version `5a6e3a64`.
+- QA Lô 1 trên Worker thật (tài khoản QA, bật/tắt công tắc qua API): bãi vượt cấp `quaCap=1` không trừ giờ; bãi chưa đo `khongDo=1`; chia lô 1.999 + 1.999 kill qua hai nhịp; tắt công tắc OK.
+- T015 (audit reviewer-strong): `a9ae79a` — bản quái chung do máy chủ ghi `srv.chung` lúc vào bãi (bỏ tin `s.c` mỗi nhịp), cửa sổ online 3 phút → 60 giây; test `nhom-a` thêm case cờ giữa phiên bị bỏ qua.
+- T013 (hồi máu/nội lực): **chưa sửa**. Kiểm lại code: `nhip.js:226-233` đã kẹp mức tăng sinh lực mỗi nhịp (`hoi` gồm cả Túi hồi + vòng sáng + tăng ích), nên client không thể hồi vượt trần máy chủ; "cộng dồn" chỉ là hai sổ song song cùng tốc độ, không phải gấp đôi. Lỗ thật còn lại là **nội lực không được kẹp** (`mpK = pct(reportMp)`), nhưng thêm trần mp theo `dt` cho kết quả vô nghĩa khi `dt` lớn (trần > mpMax) — cần thiết kế riêng, không sửa vội. Đã thử và revert, không để lại code dở.
 - T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
 - Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403)., T003 |
 
