@@ -53,6 +53,7 @@ export async function dangKy(c) {
     const { ten, mk } = await request.json().catch(() => ({}));
     if (typeof ten !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(ten) || typeof mk !== 'string' || mk.length < 6 || mk.length > 64) return loi(400, "Tên cần 3–20 chữ/số/gạch dưới, mật khẩu cần 6–64 ký tự");
     { const sd = stagingRegisterAccess(env, ten); if (sd) return sd; }   // F4: staging đóng đăng ký công khai
+    if (env.PUBLIC_REGISTRATION === '0') return loi(403, "Đăng ký công khai đang đóng.", "registration-closed");
     { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
     const da = await env.DB.prepare("SELECT id FROM users WHERE ten = ?").bind(String(ten)).first();
     if (da) return loi(409, "Tên đã dùng");
