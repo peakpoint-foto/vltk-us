@@ -1,0 +1,34 @@
+name: test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Test mới phải được đăng ký trong BO
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'backend/test/*.mjs' || true)
+          [ -n "$changed" ] || { echo "không có test mới"; exit 0; }
+          for f in $changed; do
+            name=$(basename "$f" .mjs)
+            case "$name" in register|phong|smoke) continue ;; esac
+            [ -f "$f" ] || continue
+            grep -q "\"$name\"" tools/chay-tat-ca-test.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/chay-tat-ca-test.mjs"; exit 1; }
+          done
+      - name: Chạy test backend
+        env:
+          MIN_PASS: "106"
+          KNOWN_FAIL: "thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog"
+        run: npm test
