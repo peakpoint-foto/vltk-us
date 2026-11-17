@@ -74,6 +74,15 @@ Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai
 
 Kho media thật nằm trong payload deploy (`BAO CAO/tai-san-lon/payload-static-20461b7/assets`), không ở repo. Đã đối chiếu 495 đường dẫn trong `claude/icon-thieu-20261117.txt`: **492 có trong payload/overlay**, 3 đã có sẵn trong repo; đã copy 389 file còn thiếu vào `assets/web/icon/` (thư mục bị gitignore). `drop-catalog` nay PASS: `64 món khớp nguồn; kiểm icon đầy đủ`. Test chỉ kiểm icon khi máy có ≥500 file icon (clone sạch/CI bỏ qua, không fail oan).
 
+## T022 — mã hoá: đóng phần người chơi thấy (17/11, version `9ec3b6a4`, source `ab2b5ea`)
+
+- Phân loại 957 dòng có U+FFFD: **954 dòng comment (block/line)**, chỉ **2 chuỗi hiển thị** thật sự hỏng:
+  `ph�t` → `phút` (`gioPhut`, dòng 2227) và `d\xFDFng)` → `dòng)` (tên món trong `ten()`, dòng 2616); trước đó đã sửa `(b�n … m�n)` → `(bán … món)`.
+- Không còn U+FFFD trong string/code: test `backend/test/ma-hoa.mjs` quét theo trạng thái string/comment, **fail nếu U+FFFD nằm trong string hoặc code**; comment được đóng băng với trần 16.000.
+- Kết quả: `ma-hoa: 0 lỗi trong string/code; main.js còn 14.996 ký tự trong comment (nợ T022)`.
+- Deploy staging và kiểm file phục vụ thật: `served phút: true`, `served (N dòng): true`; FFFD còn lại 14.996 đều nằm trong comment.
+- Quyết định: **không viết lại 954 dòng comment** (ghi chú nội bộ, không ảnh hưởng người chơi; nguy cơ bịa sai nội dung quyết định cao hơn lợi ích). Danh sách để sửa khi có bản gốc: `claude/ma-hoa-main-20261117.txt`.
+
 ## T020 — bịt 2 minor của reviewer (17/11, version 3de85b2d, source a9a2d8e)
 
 - Nhịp mang `epoch` cũ (trước lần chuyển bãi gần nhất) bị từ chối **trước khi ghi**: staging trả `409 travel-stale`, cờ bản chung và zone giữ nguyên.
