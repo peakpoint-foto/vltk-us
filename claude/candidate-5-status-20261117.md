@@ -70,6 +70,14 @@ Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài 
 Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai lệnh của tôi chạy song song (UPDATE và `/api/toi`) nên đọc trước khi UPDATE commit. Kiểm tuần tự sau đó: `UPDATE users SET admin=0` → phiên cũ gọi `/api/toi` trả `admin:false`, `quan-tri/uy-thac` trả **403** ngay, không cần đăng nhập lại. Thu hồi quyền hoạt động đúng.
 
 
+## QA bypass bản quái chung (17/11, version `0e86bb09`, source `a059e57`)
+
+| Kịch bản | Kết quả |
+|---|---|
+| PUT `/api/nv/0` với `viTri.c=1` (legacy, không qua travel) | 200 nhưng response **không có `c`** (server giữ DB) |
+| Từ bãi 19 có `c=1`, gửi nhịp zone 53 | 200, nhưng `srv.vt.c = 0` — không mang cờ sang bãi khác |
+| `online.c` khi mode do máy chủ ghi | `1`; khi không có mode | `0` |
+
 ## QA Lô 2 trên Worker thật (17/11, version `ac7b76be`, source `840c3f5`)
 
 | Kiểm | Kết quả |
