@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const read = (p) => fs.readFileSync(root + p, "utf8");
+const exists = (p) => fs.existsSync(root + p);
+
+const css = read("src/game/ui-v5.css");
+const main = read("src/game/main.js");
+const game = read("game.html");
+const index = read("index.html");
+const registry = read("tools/chay-tat-ca-test.mjs");
+
+const rules = css.replace(/\/\*[\s\S]*?\*\//g, "").split("}");
+for (const rule of rules) {
+  const body = rule.trim();
+  if (!body || body.startsWith("@")) continue;
+  const i = body.indexOf("{");
+  if (i < 0) continue;
+  const sel = body.slice(0, i).trim();
+  if (/^(from|to|\d+%)$/.test(sel) || sel.startsWith("from") || sel.startsWith("to ")) continue;
+  const scoped = (x) => /^body\.(dt\.)?(dt-ngang\.)?ui-v5/.test(x);
+  if (scoped(sel)) continue;
+  for (const s of sel.split(",").map((x) => x.trim()).filter(Boolean)) {
+    assert.ok(scoped(s), "selector V5 chưa scope body.ui-v5: " + s);
+  }
+}
+
+assert.match(css, /--v5-font: "Andada Pro"/, "thiếu font token");
+assert.match(css, /\.v5-btn \{[\s\S]*?min-height: 48px/, "C01 phải 48px");
+assert.match(css, /\.v5-slot \{[\s\S]*?width: 48px; height: 48px/, "C02 phải 48px");
+assert.match(css, /\.v5-input \{[\s\S]*?min-height: 48px/, "C03 phải 48px");
+assert.match(css, /\.v5-tab \{[\s\S]*?min-height: 48px/, "C04 phải 48px");
+assert.match(css, /:is\(#s-login, #s-select, #s-server, #s-create\) \.entry-btn \{[\s\S]*?min-height: 48px/, "entry button phải 48px");
+assert.match(css, /body\.dt\.ui-v5 #dt \.dt-tudanh[\s\S]*?height: 44px/, "mobile action phải 44px");
+
+assert.match(main, /mode === "v5" \|\| \(mode == null && localStorage\.getItem\("vl_uiV5"\) === "1"\)/, "flag phải mặc định tắt");
+assert.match(main, /mode === "v4"[\s\S]*?classList\.remove\("ui-v5"\)/, "phải có đường tắt ?ui=v4");
+
+for (const [name, html] of [["game.html", game], ["index.html", index]]) {
+  const i5 = html.indexOf("ui-v5.css");
+  assert.ok(i5 > 0, name + " thiếu ui-v5.css");
+  assert.ok(i5 > html.indexOf("game.css") && i5 > html.indexOf("entry.css"), name + " phải nạp ui-v5.css sau CSS gốc");
+}
+
+for (const t of ["ui-v5-tokens", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile", "ui-v5-entry", "ui-v5-events"]) {
+  assert.ok(registry.includes(`"${t}"`), "chưa đăng ký test " + t);
+  assert.ok(exists(`backend/test/${t}.mjs`), "thiếu file test " + t);
+}
+assert.ok(exists("src/game/ui-v5.css"), "thiếu lớp ui-v5.css");
+assert.ok(exists("assets/ui/fonts/OFL-Andada-Pro.txt"), "thiếu license font");
+
+console.log("V5 QA: mọi selector scope body.ui-v5, hit 44/48px, flag mặc định tắt, load order và 7 test đã đăng ký");
