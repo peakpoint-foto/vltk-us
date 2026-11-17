@@ -2240,7 +2240,7 @@ function baoUyThac(k) {
     const dacBiet = [k.ta ? `${fmtN(k.ta)} tinh anh` : "", k.trum ? `${fmtN(k.trum)} thủ lĩnh` : ""].filter(Boolean).join(", ");
     L.push(`Giết ${Y(fmtN(k.quai))} quái${dacBiet ? ` (${dacBiet})` : ""} — ${fmtN(k.toc)}/giờ — ${Math.round(k.tiLe * 100)} %`);
     L.push(`Kinh nghiệm ${Y("+" + fmtN(k.kn))}${k.len ? ` — lên ${k.len} cấp` : ""}`);
-    L.push(`Ngân lượng ${Y("+" + tien)}${k.ban + k.day ? ` (b�n ${fmtN(k.ban + k.day)} m�n)` : ""}`);
+    L.push(`Ngân lượng ${Y("+" + tien)}${k.ban + k.day ? ` (bán ${fmtN(k.ban + k.day)} món)` : ""}`);
     const D = k.giuD || k.giu.reduce((o, x) => ((o[x.d] = (o[x.d] || 0) + 1), o), {});
     const nhom = Object.entries(D).sort((a, b) => b[0] - a[0]).map(([d, n]) => `${+d ? d + " dùng" : "trắng"}: ${n}`).join(" · ");
     L.push(k.giuN ? `Giữ lại ${Y(k.giuN + " món")} — ${nhom}` : "Không giữ lại món nào");
