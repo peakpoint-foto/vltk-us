@@ -28,6 +28,8 @@ const prodCode = prod.split("\n").filter((l) => !l.trim().startsWith("#")).join(
 assert.deepEqual(kiemConfig(prod), [], "guard thật phải chấp nhận config production");
 const hong = prod.replace('PUBLIC_REGISTRATION = "0"', 'PUBLIC_REGISTRATION = "1"');
 assert.ok(kiemConfig(hong).length > 0, "guard phải bắt đăng ký mở");
+assert.ok(kiemConfig(prod.replace('class_name = "PveWorld"', 'class_name = "Khac"')).length > 0, "guard phải bắt sai class PvE");
+assert.ok(kiemConfig(prod.replace('new_sqlite_classes = ["PveWorld"]', 'new_sqlite_classes = ["Khac"]')).length > 0, "guard phải bắt sai migration v2");
 
 for (const cam of ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID"]) {
   assert.ok(!prodCode.includes(cam), `prod config không được chứa ${cam}`);

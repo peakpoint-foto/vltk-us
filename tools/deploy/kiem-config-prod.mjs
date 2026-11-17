@@ -25,6 +25,8 @@ export function kiemConfig(text) {
   for (const muc of BAT_BUOC) if (!code.includes(muc)) loi.push(`thiếu ${muc}`);
   for (const muc of CAM) if (code.includes(muc)) loi.push(`cấm ${muc}`);
   if (text.startsWith("\uFEFF")) loi.push("còn BOM");
+  if (!/name = "PVE_WORLDS"\s*\nclass_name = "PveWorld"/.test(code)) loi.push('thiếu binding PVE_WORLDS -> PveWorld');
+  if (!/tag = "v2"\s*\nnew_sqlite_classes = \["PveWorld"\]/.test(code)) loi.push('thiếu migration v2 -> PveWorld');
   return loi;
 }
 

@@ -35,11 +35,17 @@ Secrets: `SESSION_KEY`, `STAGING_QA_ACCOUNT_1/2`, `STAGING_QA_PASSWORD_1/2`.
 
 ## D1 production
 
-- `users=8`, `characters=4`, `admins=1`.
+- `users=8`, `characters=4`, `admins=1` (admin: `quantri`).
 - `online.c` đã có.
 - `cau_hinh` tồn tại, **không có dòng `cong_tac`** → mọi công tắc mặc định BẬT trừ `uy-thac`.
 - `weekly_totals`, `supporter_entitlements`: **chưa có** (0014–0019 chưa áp).
-- `pve_visits`: đã có (0025 đã áp).
+- `pve_visits`: đã có (0025 đã áp), 0 dòng.
+- Ledger hiện có: `0001–0006`, `0014_cms_revisions.sql`, `0020–0027`; thiếu `0007`, `0009–0019` (đúng như handoff cảnh báo).
+
+## Code đang chạy
+
+`/src/game/main.js` prod (418.641 byte) có `Ủy thác`, `Kỳ Trân Các`, nhưng **không** có `Túi hồi`, `Thần Hành Phù`, `Công tắc`, `uy-thac` → gần với candidate-3 hơn candidate-5. Không phải bản 14/11.
+
 
 ## HTTP hiện tại
 
@@ -59,6 +65,7 @@ Secrets: `SESSION_KEY`, `STAGING_QA_ACCOUNT_1/2`, `STAGING_QA_PASSWORD_1/2`.
 5. `cau_hinh.cong_tac` chưa có → preset 16 OFF là thay đổi thật đầu tiên; snapshot sẽ là `{}`.
 6. `/ws` 404 hiện tại; thêm `/ws` vào `run_worker_first` sẽ mở alias.
 7. 5 secret QA staging trên prod: nợ bảo mật, không chặn deploy nhưng cần xử lý.
+8. **Trước deploy:** lưu metadata migration tag hiện hành + namespace ID (`wrangler versions view --json` nếu có, hoặc API); nếu tag lệch `v2`, dừng và hỏi, không ép deploy.
 
 ## Bằng chứng
 
