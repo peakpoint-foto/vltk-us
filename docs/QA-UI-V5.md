@@ -162,9 +162,12 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
 - `staging-landscape-1000x500-hud.png`, `staging-landscape-1000x500-nhiemvu.png` — màn ngang trên staging (bật `vl_dtNgang=1`): bảng Tống Kim dời xuống dưới dòng FPS/Mạng, không đè cụm ô kỹ năng; tràn 0, console error ngoài 404 = 0.
 
-**Chưa chụp được**
-- Cửa sổ kết quả boss thế giới (`btgkq`): cần mở boss + hạ boss trong trận thật; chưa chạy trong đợt này (mới có harness CSS `events-overlays.png`). Tống Kim đã có kết quả thật như trên.
-- Về Biện Kinh sau trận: client giữ nhân vật ở zone 380 (không tự chuyển trong phiên headless) — không ảnh hưởng bằng chứng trận/kết quả.
+**Chưa chụp được — boss thế giới (`btgkq`)**
+- Boss thế giới chỉ sinh ở bãi 225 (`Sa Mạc 1`, `backend/src/phong/boss.js`). `assets/web/map/full/index.json` trên **staging và production đều không có `c225`** (staging 17 map, production 14 map), không có thư mục `full/225/`.
+- Đã đặt nhân vật QA vào zone 225 để thử: client đứng ở “Đang vào game…” vì thiếu gói bản đồ, không vào được trận; ảnh `staging-boss-zone225-blocked.png`. Đã trả nhân vật về zone 37.
+- Muốn chụp cửa sổ kết quả boss thật cần: dựng `assets/web/map/full/225/` (ô ảnh + objects + mini) bằng `tools/build-client-map.mjs` từ file client gốc, upload lên staging, rồi mở boss + hạ boss.
+- Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
+- Về Biện Kinh sau trận Tống Kim: client giữ nhân vật ở zone 380 trong phiên headless (không tự chuyển) — không ảnh hưởng bằng chứng trận/kết quả; đã trả nhân vật về Biện Kinh bằng SQL.
 
 ## 5. Rollout
 
