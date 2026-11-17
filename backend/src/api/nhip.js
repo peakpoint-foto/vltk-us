@@ -86,7 +86,10 @@ export async function nhip(c) {
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
     if(position)mutation.persist=true;
     // bản quái chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin cờ client
-    const chungBan = Number((heroNhip.srv && heroNhip.srv.vt && heroNhip.srv.vt.c) ?? (heroNhip.viTri && heroNhip.viTri.c)) === 1;
+    const committedZone = zoneNhanVat(heroNhip);
+    const chungBan = zone === committedZone && Number((heroNhip.srv && heroNhip.srv.vt && heroNhip.srv.vt.c) ?? (heroNhip.viTri && heroNhip.viTri.c)) === 1;
+    // Rời bãi bằng nhịp (không qua travel) thì bỏ cờ bản quái, không mang sang bãi khác.
+    if (zone !== committedZone) { if (heroNhip.viTri) delete heroNhip.viTri.c; if (heroNhip.srv && heroNhip.srv.vt) heroNhip.srv.vt.c = 0; }
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);

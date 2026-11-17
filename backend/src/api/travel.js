@@ -92,7 +92,7 @@ export async function travel(c){
   if((Number(hero.lvl)||1)<CATALOG.zones[destination.z].minLevel)return deny(403,'Chưa đủ cấp vào bãi');
   if(shared&&!qcZoneEnabled(destination.z))return deny(403,'Bãi này không có bản quái chung');
   const di=serverTransfer(hero,destination.z,...destination.at);
-  if(shared){hero.viTri.c=1;hero.srv.vt.c=1;}else{delete hero.viTri.c;delete hero.srv.vt.c;}
+  if(shared){hero.viTri.c=1;hero.srv.vt.c=1;}else{delete hero.viTri.c;hero.srv.vt.c=0;}
   commitMovementIntent(hero,ticket,di);
   await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));
   return reply(hero,{...row,ver:row.ver+1},ticket,false);

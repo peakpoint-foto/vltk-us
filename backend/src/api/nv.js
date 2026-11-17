@@ -107,18 +107,9 @@ export function hopNhat(env, ten, hero, truoc) {
   // produce a warning write for every legitimate movement/save race.
   const doi = CHU_MAY.filter((k) => !["slot", "v", "id", "luc", "viTri"].includes(k) && JSON.stringify(hero[k] ?? null) !== JSON.stringify(truoc[k] ?? null));
   for (const k of CHU_MAY) { if (truoc[k] === undefined) delete moi[k]; else moi[k] = truoc[k]; }
-  // Only the shared-mode UI preference is editable for the current saved zone.
-  // Never replace coordinates, invent a missing position or apply stale-zone preferences.
+  // Vị trí và bản quái (viTri.c) chỉ do travel/máy chủ ghi — không nhận từ client, kể cả nhân vật legacy.
   const z0 = Number((truoc.viTri || {}).z);
-  {
-    const vt = hero.viTri, cu = truoc.viTri;
-    if (cu && typeof cu === "object" && !Array.isArray(cu) && vt && typeof vt === "object" && !Array.isArray(vt)
-      && Number.isInteger(cu.z) && vt.z === cu.z && (vt.c === undefined || vt.c === 0 || vt.c === 1)) {
-      moi.viTri = { ...cu };
-      if (vt.c === undefined) delete moi.viTri.c;
-      else moi.viTri.c = vt.c;
-    }
-  }
+  if (truoc.viTri === undefined) delete moi.viTri; else moi.viTri = JSON.parse(JSON.stringify(truoc.viTri));
   if (moi.zone != null && ZONE_RIENG.has(Number(moi.zone)) && Number(moi.zone) !== z0) moi.zone = truoc.zone ?? null;
   // Pulse/service writers own managed map position. A delayed preference save
   // must never restore the previous map while retaining the new srv.vt anchor.
