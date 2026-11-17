@@ -29,3 +29,23 @@ jobs:
           done
       - name: Chạy test backend
         run: npm test
+
+  runtime-optional:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Cài miniflare/esbuild cho test runtime (không chặn PR)
+        run: |
+          mkdir -p "$RUNNER_TEMP/audit"
+          npm install --prefix "$RUNNER_TEMP/audit" --no-save miniflare esbuild
+          echo "module.exports = {};" > "$RUNNER_TEMP/audit/_audit.cjs"
+      - name: Chạy 27 test cần AUDIT_TOOL_MODULES
+        env:
+          AUDIT_TOOL_MODULES: ${{ runner.temp }}/audit
+        run: node tools/chay-test-runtime.mjs
