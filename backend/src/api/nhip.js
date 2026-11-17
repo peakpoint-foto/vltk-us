@@ -118,7 +118,10 @@ export async function nhip(c) {
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
         // Tăng ích tổ đội (tang-ich-doi.js): chỉ bản quái chung của bãi luyện công; từ 2 người cùng đội cùng bãi
-        const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, !!(body.s && body.s.c)));
+        // Bản quái (chung/riêng) do máy chủ ghi lúc vào bãi, không tin cờ s.c gửi mỗi nhịp.
+        const srvTI = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+        if (body.bai != null && Number(srvTI.chungZ) !== zone) { srvTI.chung = body.s && body.s.c ? 1 : 0; srvTI.chungZ = zone; }
+        const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, !!srvTI.chung));
         const heSoKn = heSoKinhNghiem(hero) * (1 + tangIch.kn / 100);   // K1: Tiên Thảo Lộ (trạng thái vật phẩm do máy chủ giữ — vat-dung.js)
         const exp0 = exp, lvl0 = lvl;
         // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
