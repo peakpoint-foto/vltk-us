@@ -26,7 +26,7 @@ say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs; do
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 git fetch origin main --quiet
@@ -100,9 +100,7 @@ fi
 
 say "10. Edge checks (assert; no dang-ky: production registration is closed)"
 FAIL=0
-probe(){ curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@" || echo "ERR$?"; }
-check(){ ten="$1"; mong="$2"; shift 2; got=$(probe "$@"); echo "$ten -> $got (expect $mong)"; [ "$got" = "$mong" ] || { echo "FAIL: $ten"; FAIL=1; }; }
-check_not(){ ten="$1"; cam="$2"; shift 2; got=$(probe "$@"); echo "$ten -> $got (expect not $cam)"; { [ -n "$got" ] && [ "$got" != "000" ] && [ "$got" != "$cam" ]; } || { echo "FAIL: $ten"; FAIL=1; }; }
+. tools/deploy/http-check.sh
 check "GET /play/" 200 "$PROD_URL/play/"
 check "POST /api/nv/0 anon" 401 -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nv/0"
 check "GET /ws plain" 426 "$PROD_URL/ws"

@@ -7,6 +7,7 @@ export function chonVersion(doc) {
   const ds = Array.isArray(doc) ? doc : Array.isArray(doc?.deployments) ? doc.deployments : [];
   const hopLe = ds
     .filter((d) => d && Array.isArray(d.versions) && d.versions.length)
+    .filter((d) => Number.isFinite(Date.parse(d.created_on || d.createdOn || "")))
     .sort((a, b) => Date.parse(b.created_on || b.createdOn || 0) - Date.parse(a.created_on || a.createdOn || 0));
   if (!hopLe.length) throw new Error("không có deployment/version hợp lệ");
   const d = hopLe[0];
