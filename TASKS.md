@@ -25,6 +25,10 @@
 | T009 | Deploy staging candidate-4 + QA checklist A–G | Chủ dự án | Reviewer tăng cường | review (deploy xong, QA in-game chờ mật khẩu QA) | `codex/candidate-5-20261117` | Q4 |
 | T010 | Đóng sổ nhánh + chốt UI-2 + QA UI máy thật | Executor | Reviewer routine | in-progress | `refactor/t010-branch-closeout` | Q3, Q6 |
 | T011 | Port DDL 0025 sang `portal/migrations` | Executor | Reviewer tăng cường | review | `chore/t011-ddl-port` | Q11 (số thứ tự production) |
+| T012 | Sửa devtool ủy thác báo 409 sai (`meta.changes=2` do trigger) | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T013 | Bỏ cộng dồn hồi máu phía client (Túi hồi + vòng sáng) | Executor | Reviewer tăng cường | todo | `fix/t013-hoi-server-authority` | Q12 |
+| T014 | Chặn ủy thác bãi vượt cấp bằng mẫu tốc độ bãi khác | Executor | Reviewer tăng cường | todo | `fix/t014-uy-thac-bai` | Q13 |
+| T015 | Tăng ích tổ đội: bỏ tin `s.c` từ client, đếm đồng đội authoritative | Executor | Reviewer tăng cường | todo | `fix/t015-tang-ich-doi` | Q13 |
 
 ## 2. Chi tiết task
 
@@ -234,7 +238,9 @@ Worktree: `../vltk-us-c4` @ `origin/codex/candidate-4-20261117` (2ef9f5b).
 Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm trong candidate nào". `fix/tui-phu` là bản triển khai thay thế (C4 có `src/tui-hoi.js`, `src/than-hanh.js`, test `nho-phan2` PASS) → đề nghị archive, không cherry-pick.
 - T009 (deploy staging, chạy hộ chủ dự án): version mới `f3d096b0` (deployment 2026-11-17T01:07:35Z), source SHA `0c881ac`; media 25662 file có sẵn + 23 file mới; `d1-pending` = 0 migration; config dùng `STAGING_ALLOWED_ACCOUNTS="qa219220_n14,finalqa_20261114"`; edge checks 200/401/426/401/403 đúng; `/` `/play/` `/tin-tuc/` `/dang-nhap/` 200; `main.js` có đủ chuỗi tính năng mới. Báo cáo chi tiết: `claude/candidate-5-status-20261117.md`.
 - T007 phần D1 (chạy hộ chủ dự án): đã xoá user id 22 `audit_ui_161111` + nhân vật; `users` 22 → 21; `SELECT COUNT(*) ... audit = 0`; `cau_hinh.khoa='cong_tac'` không có dòng → `uy-thac` TẮT.
-- Còn chờ: checklist A–G mục 1–13 cần phiên đăng nhập nhân vật (mật khẩu QA chỉ ở private file ngoài repo)., T003 |
+- Còn chờ: checklist A–G mục 1–13 cần phiên đăng nhập nhân vật (mật khẩu QA chỉ ở private file ngoài repo).
+- T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
+- Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403)., T003 |
 
 ## 4. Thứ tự thi hành
 
