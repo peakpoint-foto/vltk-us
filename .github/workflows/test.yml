@@ -28,6 +28,4 @@ jobs:
             grep -q "\"$name\"" tools/chay-tat-ca-test.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/chay-tat-ca-test.mjs"; exit 1; }
           done
       - name: Chạy test backend
-        env:
-          KNOWN_FAIL: "drop-catalog"
         run: npm test

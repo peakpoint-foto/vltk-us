@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const KNOWN = "thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog";
+const KNOWN = "";
 const r = spawnSync(process.execPath, ["tools/chay-tat-ca-test.mjs"], {
   cwd: ROOT,
   stdio: "inherit",
