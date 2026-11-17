@@ -72,7 +72,7 @@ Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai
 
 ## Reviewer (17/11, v3)
 
- **APPROVE** cho  + : cả hai đường khai thác bị reject vòng trước đã bị chặn (PUT không ghi được  kể cả legacy; nhịp đổi zone xoá cờ). Còn 2 điểm minor không chặn: (a) pulse cũ tới sau travel có thể xoá cờ chung tới lần travel kế tiếp; (b)  trễ tới 60 giây khi đổi bãi. Regression đã thêm vào : PUT giả cờ legacy, rời bãi xoá cờ không tự khôi phục.
+reviewer-strong **APPROVE** cho `5ed80f9` + `a059e57`: cả hai đường khai thác bị reject vòng trước đã bị chặn (PUT không ghi được `viTri.c` kể cả legacy; nhịp đổi zone xoá cờ). Còn 2 điểm minor không chặn: (a) pulse cũ tới sau travel có thể xoá cờ chung tới lần travel kế tiếp; (b) `online.c` trễ tới 60 giây khi đổi bãi. Regression đã thêm vào `nhom-a`: PUT giả cờ legacy, rời bãi xoá cờ không tự khôi phục.
 
 ## QA bypass bản quái chung (17/11, version `0e86bb09`, source `a059e57`)
 
