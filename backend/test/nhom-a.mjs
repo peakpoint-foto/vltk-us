@@ -103,4 +103,30 @@ await kiem("cờ s.c từ client bị bỏ qua: chỉ bản quái máy chủ ghi
   xoaDemTangIch(); const that = await kn(true, false);
   assert.ok(that > nen, `bản chung do máy chủ ghi phải cộng EXP: ${that} vs ${nen}`);
 });
+await kiem("PUT giả viTri.c cho nhân vật legacy bị bỏ qua (chỉ travel ghi bản quái)", async () => {
+  await dat(30, { nk: Date.now() - 10000 });
+  const truoc = await doc();
+  const hero = JSON.parse(JSON.stringify(truoc));
+  hero.viTri = { z: 19, x: 100, y: 100, c: 1 };
+  const r = await goi("PUT", "/api/nv/0", { hero });
+  assert.equal(r.status, 200);
+  const sau = await doc();
+  assert.notEqual(Number(sau.viTri && sau.viTri.c) | 0, 1, "client không được đặt viTri.c");
+  assert.equal(sau.viTri.z, 19);
+});
+await kiem("rời bãi bằng nhịp: cờ bản chung bị xoá và không tự khôi phục", async () => {
+  await dat(30, { nk: Date.now() - 10000 });
+  const h = await doc();
+  h.viTri = { z: 19, x: 100, y: 100, c: 1 };
+  h.srv = h.srv || {}; h.srv.vt = { z: 19, x: 100, y: 100, c: 1 };
+  await luu(h);
+  const r1 = await goi("POST", "/api/nhip", { o: 0, bai: 53, s: { z: 53, x: 100, y: 100 } });
+  assert.equal(r1.status, 200);
+  const ho = await doc();
+  assert.equal(Number(ho.srv.vt && ho.srv.vt.c) | 0, 0, "sang bãi khác phải bỏ cờ chung");
+  const r2 = await goi("POST", "/api/nhip", { o: 0, bai: 53, s: { z: 53, x: 100, y: 100, c: 1 } });
+  assert.equal(r2.status, 200);
+  const h2 = await doc();
+  assert.equal(Number(h2.srv.vt && h2.srv.vt.c) | 0, 0, "client gửi c:1 không tự khôi phục");
+});
 console.log(`\n${n + ok} PASS (${n} đơn vị + ${ok} nhịp)`);
