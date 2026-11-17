@@ -2232,7 +2232,9 @@ function baoUyThac(k) {
   if (k.giay) k.giu = k.giu || [];
   const Y = (t) => `<color=Yellow>${t}<color>`, L = [], tien = fmtMoney(k.tien + k.banTien);
   L.push(`Trợ Thủ ủy thác ${Y(gioPhut(k.giay))} ở ${Y(k.bai)}${k.vang - k.giay >= 60 ? ` (vắng ${gioPhut(k.vang)})` : ""}.`);
-  if (k.khongDo) L.push("Chưa đo được tốc độ giết ở bãi luyện công nào — hãy tự đánh ở bãi một lúc (Space) rồi mới ủy thác được.");
+  if (k.quaCap) L.push("Quái bãi này cao hơn cấp nhân vật quá nhiều — hãy cày bãi phù hợp cấp trước.");
+  else if (k.hetKill) L.push("Hôm nay đã hết hạn mức quái ủy thác — 0 giờ ngày mai tính lại.");
+  else if (k.khongDo) L.push("Bãi này chưa đo tốc độ của bạn — hãy tự đánh ở bãi một lúc (Space) rồi mới ủy thác được.");
   else if (!k.giay) L.push(k.thieuBch ? `Hôm nay đã hết ${(luat().uyThac || {}).gioMienPhi || 2} giờ ủy thác miễn phí — thêm giờ bằng Bạch Câu Hoàn Đặc Biệt (Kỳ Trân Các, +${(luat().uyThac || {}).gioMoiBch || 4} giờ một viên).` : `Hôm nay đã dùng hết ${luat().uyThac ? luat().uyThac.gioNgay : 6} giờ ủy thác — 0 giờ ngày mai tính lại.`);
   else {
     const dacBiet = [k.ta ? `${fmtN(k.ta)} tinh anh` : "", k.trum ? `${fmtN(k.trum)} thủ lĩnh` : ""].filter(Boolean).join(", ");
@@ -2245,7 +2247,7 @@ function baoUyThac(k) {
   }
   L.push(`Hôm nay còn ${gioPhut(k.conGiay)} ủy thác — Bạch Câu Hoàn còn ${gioPhut(k.bch || 0)}${k.thieuBch && k.giay ? " (hết giữa chừng)" : ""}.`);
   P.hud.msg(`Ủy thác ${gioPhut(k.giay)} — ${k.bai}: +${fmtN(k.kn)} kinh nghiệm, +${tien}`);
-  if (k.tuBaiKhac) P.hud.msg("Ủy thác: bãi này chưa đo tốc độ — dùng tốc độ bãi gần nhất đã đo");
+  if (k.conTiep) P.hud.msg("Ủy thác còn phần dư — nhịp sau chốt tiếp.");
   const DB = Object.entries(k.dacBiet || {}); // ���� ch�, mật ����, Thủy Tinh ��� (m�y chủ nhặt lu�n)
   if (DB.length) P.hud.msg(`Ủy thác nhặt được: ${DB.map(([n, c]) => `${c} ${n}`).join(", ")}`);
   if (k.giuN) P.hud.msg(`Đồ ủy thác giữ lại: ${k.giu.map((x) => `${x.n}${x.d ? ` (${x.d} dùng)` : ""}`).join(", ")}${k.giuN > k.giu.length ? ` — (${k.giuN} món)` : ""}`);
