@@ -35,7 +35,7 @@
 | T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T020 | Chặn nhịp epoch cũ trước khi ghi + presence ghi ngay khi đổi bãi/bản quái | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T021 | Dọn runner: xoá 43 tên BO không có file, đăng ký 128 test pass (BO 240), ghi 50 test ngoài cờ | Executor | Reviewer routine | done | `codex/candidate-5-20261117` | — |
-| T022 | Sửa lỗi mã hoá chuỗi HUD (main.js còn ~15k ký tự U+FFFD) | Executor | Reviewer routine | todo | — | — |
+| T022 | Sửa lỗi mã hoá chuỗi HUD (main.js 15.005 U+FFFD / 957 dòng) | Executor | Reviewer routine | blocked | — | cần bản gốc trước chuyển mã |
 
 ## 2. Chi tiết task
 
@@ -260,6 +260,7 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - T020 (2 minor của reviewer): `a9a2d8e` — nhịp mang `travelEpoch` cũ bị từ chối 409 `travel-stale` trước mọi thay đổi; `ghiOnline` bỏ throttle khi zone/slot/bản quái đổi. QA staging (version `3de85b2d`): stale → 409, cờ và zone giữ nguyên; đổi bản quái → `online.c` 0→1 trong 3,5 giây. Test `nhom-a` 12 PASS.
 - T018 (icon) **done**: 492/495 đường dẫn có trong payload deploy; đã copy vào `assets/web/icon/` (gitignore). `drop-catalog` PASS, gate **112 đạt / 0 trượt**. Test bỏ kiểm icon khi kho media chưa checkout (CI). KNOWN_FAIL đã bỏ.
 - T021 (dọn runner): xoá 43 tên BO trỏ file không tồn tại; chạy thử 178 test chưa đăng ký, **đăng ký 128 test đang pass + 1 test ma-hoa** → BO **241**, ghost 0. Gate: **241 đạt / 0 trượt / 2 bỏ qua** (`phong`, `smoke` không có file). 50 test còn ngoài cờ ghi ở `claude/test-ngoai-cam-20261117.txt`: 27 cần `AUDIT_TOOL_MODULES` (miniflare), 5 lỗi path máy cá nhân, 18 cần dữ liệu ngoài repo.
+- T022 (mã hoá) **blocked, đã kiểm nguồn**: mọi bản main.js trên đĩa đều hỏng như nhau — repo (15.005), payload `BAO CAO/tai-san-lon/payload-static-20461b7/src/game/main.js` (15.013), `main.js.damaged` (19.239); bundle `BAO CAO/tai-san-lon/repo/web-version-all.bundle` có 46 revision của file, **tất cả ~15.048 U+FFFD** (kể cả branch `main` ea220a0, chỉ có trong bundle, GitHub không có main). U+FFFD = byte gốc đã mất, không thể khôi phục ngược. Đã tạo `tools/liet-ke-ma-hoa.mjs` + `claude/ma-hoa-main-20261117.txt` (957 dòng, 298 dòng code/string) để sửa khi có bản gốc; test `ma-hoa` chặn nợ tăng.
 - T004 (pilot): sửa chuỗi HUD ủy thác bị hỏng mã hoá (`b�n`/`m�n` → `bán`/`món`) tại `src/game/main.js:2243`. Còn ~15.007 ký tự U+FFFD trong main.js (659 dòng comment + 299 dòng code/string) → tách thành T022.
 - T015 v3 (theo review): `5ed80f9` chặn client ghi `viTri.c` qua PUT (giữ vị trí DB), xoá cờ bản quái khi rời bãi bằng nhịp; `a059e57` mọi autosave legacy đều qua `hopNhat`.
 - QA staging (version `0e86bb09`, SHA `a059e57`): PUT `viTri.c=1` từ client → response không có `c`; từ bãi 19 có cờ, nhịp sang zone 53 → `srv.vt.c=0`; `online.c=1` khi mode do máy chủ ghi. Gate: **111 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**. Chờ `reviewer-strong` duyệt v3 trước khi bật `uy-thac`.
