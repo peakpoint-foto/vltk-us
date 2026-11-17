@@ -427,7 +427,7 @@ export class GameWindows {
     // chỉ mua ở thành thị / thôn trang, ở bãi luyện công chỉ xem (anh 28/10 lần 3 — máy chủ cũng chặn: may-chu/do.js muaKtc)
     if (this.api.oThanh && !this.api.oThanh()) return this.bao("Bảo vật chỉ mua được ở <color=yellow>thành thị<color> hoặc <color=yellow>thôn trang<color> — ở bãi luyện công chỉ xem được.");
     const co = this.api.hero().xu | 0;
-    if (co < h.gia) return this.bao(`Không đủ Xu — <color=yellow>${x.n.trim()}<color> giá ${h.gia} Xu, trên người có ${co} Xu.<enter>Đổi ngân lượng lấy Xu ở Chủ tiền trang (Ba Lăng).`);
+    if (co < h.gia) return this.hoiV5("error", "Không đủ Xu", `${x.n.trim()} giá ${h.gia} Xu, trên người có ${co} Xu. Đổi ngân lượng lấy Xu ở Chủ tiền trang (Ba Lăng).`);
     this._tradeOpen("ktc", { k: h.k, gia: h.gia });
   }
   _cart() {
@@ -620,6 +620,9 @@ export class GameWindows {
     const held = this.hand && (this.hand.from === "bag" || this.hand.from === "giao" || this.hand.from === "gd") ? this.hand.it.u : 0;
     const giao = [...(this.giaoMo ? this._giaoDs.map((o) => o.u) : []), ...(this._gd ? this._gd.ds.map((o) => o.u) : [])]; // món đã đặt vào khung Giao / khung giao dịch
     const bag = (h.bag || []).filter((b) => !giao.includes(b.u)), sig = JSON.stringify([bag, held, h.lvl, h.attr, h.fac]);
+    // V5 S01: túi rỗng — không nhầm với đang tải / lỗi
+    if (!bag.length) w.trangThai("empty", "Túi trống", "Chưa có vật phẩm nào trong hành trang.");
+    else w.trangThai(null);
     if (sig === this._bagSig) return;
     this._bagSig = sig;
     const box = w.node("ItemBox"), B = w.def.sec.ItemBox.unitBorder ?? 1;
@@ -1616,7 +1619,8 @@ export class GameWindows {
   }
   // vẽ khung giao dịch (đổi gì mới vẽ lại — luon: vẽ ngay)
   _gdVe(luon) {
-    const g = this._gd, w = this.W.get("exchange"), h = this.api.hero(); if (!g || !w.visible || !h || !ItemDB.pack) return;
+    const g = this._gd, w = this.W.get("exchange"), h = this.api.hero();
+    if (!g || !w.visible || !h || !ItemDB.pack) { if (w) w.trangThai(null); return; }
     const p = g.p, S = w.def.sec, tay = this.hand && (this.hand.from === "bag" || this.hand.from === "gd") ? this.hand.it.u : 0;
     const sig = JSON.stringify([p, g.ds, g.tien, h.bag, h.gold, tay, h.lvl, h.attr]);
     if (!luon && sig === g.sig) return;
@@ -1631,6 +1635,13 @@ export class GameWindows {
     lab.style.textShadow = tin.k === "bo" ? "" : shadow(tin.k === "khoa" ? I.lockMsgBorderColor : I.waitTradeMsgBorderColor);
     w.check("OkBtn", !!p.khoa).check("TradeBtn", !!p.xn);
     w.node("TradeBtn").classList.toggle("gd-tat", !(p.khoa && p.doi.khoa));
+    // V5 S01: trạng thái giao dịch — chờ / khóa / xong (S01-4..6). Có món thì chỉ hiện dải mỏng trên lưới, không che vật phẩm.
+    const oBox = w.node("OtherItemsBox"), coMon = (p.doi.ds || []).length;
+    if (p.xn && p.doi.xn) w.trangThai("done", "Đã xác nhận", "", oBox, { strip: true });
+    else if (p.doi.xn) w.trangThai("pending", "Đối phương đã xác nhận", "Chờ bạn bấm Xác nhận.", oBox, { strip: true });
+    else if (p.doi.khoa) w.trangThai("locked", "Đối phương đã khóa", "", oBox, { strip: true });
+    else if (!coMon) w.trangThai("pending", "Chờ đối phương", "Đang chờ chọn món hoặc khóa giao dịch.", oBox);
+    else w.trangThai(null);
     if (document.activeElement !== this._gdInp) this._gdInp.value = String(g.tien);
     this._gdInp.readOnly = !!p.khoa;
     const ve = (box, list, B, xem) => {
