@@ -1,0 +1,8 @@
+{
+  "name": "vltk-us",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/chay-tat-ca-test.mjs"
+  }
+}
