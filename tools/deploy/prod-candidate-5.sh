@@ -93,17 +93,16 @@ sleep 5
 
 say "9. Deploy"
 if ! ( cd "$DEPLOY/backend" && $WRANGLER deploy --config wrangler.toml | tee "$OUT/deploy.txt" ); then
-  echo "Deploy lỗi: restore công tắc từ snapshot"
-  node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" \
-    --restore "$OUT/cong-tac-before.json" --apply --yes || echo "WARN: restore thất bại, chạy tay từ $OUT/cong-tac-before.json"
-  die "deploy thất bại"
+  ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml ) | tee "$OUT/deployments-after-failed.txt" || true
+  die "deploy lỗi: GIỮ NGUYÊN công tắc OFF. Kiểm $OUT/deployments-after-failed.txt rồi chủ dự án quyết định; snapshot: $OUT/cong-tac-before.json"
 fi
 ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml ) | tee "$OUT/deployments-after.txt"
 
 say "10. Edge checks (assert; no dang-ky: production registration is closed)"
 FAIL=0
-check(){ ten="$1"; mong="$2"; shift 2; got=$(code --max-time 20 "$@" || true); echo "$ten -> $got (expect $mong)"; [ "$got" = "$mong" ] || { echo "FAIL: $ten"; FAIL=1; }; }
-check_not(){ ten="$1"; cam="$2"; shift 2; got=$(code --max-time 20 "$@" || true); echo "$ten -> $got (expect not $cam)"; { [ -n "$got" ] && [ "$got" != "$cam" ]; } || { echo "FAIL: $ten"; FAIL=1; }; }
+probe(){ curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@" || echo "ERR$?"; }
+check(){ ten="$1"; mong="$2"; shift 2; got=$(probe "$@"); echo "$ten -> $got (expect $mong)"; [ "$got" = "$mong" ] || { echo "FAIL: $ten"; FAIL=1; }; }
+check_not(){ ten="$1"; cam="$2"; shift 2; got=$(probe "$@"); echo "$ten -> $got (expect not $cam)"; { [ -n "$got" ] && [ "$got" != "000" ] && [ "$got" != "$cam" ]; } || { echo "FAIL: $ten"; FAIL=1; }; }
 check "GET /play/" 200 "$PROD_URL/play/"
 check "POST /api/nv/0 anon" 401 -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nv/0"
 check "GET /ws plain" 426 "$PROD_URL/ws"
@@ -115,21 +114,27 @@ fi
 
 if [ -n "${QA_TEN:-}" ] && [ -n "${QA_MK:-}" ]; then
   say "11. QA session smoke (writes limited to the QA character)"
-  QA_LOGIN=$(printf '{"ten":"%s","mk":"%s"}' "$QA_TEN" "$QA_MK" | curl -s -o /dev/null -w '%{http_code}' --max-time 20 -c "$OUT/cookies.txt" -H 'content-type: application/json' --data-binary @- "$PROD_URL/api/dang-nhap" || true)
-  echo "login QA -> $QA_LOGIN (expect 200)"; [ "$QA_LOGIN" = 200 ] || { echo "FAIL: login QA"; FAIL=1; }
+  QA_BODY=$(QA_TEN="$QA_TEN" QA_MK="$QA_MK" node -e 'process.stdout.write(JSON.stringify({ten:process.env.QA_TEN,mk:process.env.QA_MK}))')
+  QA_LOGIN=$(printf '%s' "$QA_BODY" | probe -c "$OUT/cookies.txt" -H 'content-type: application/json' --data-binary @- "$PROD_URL/api/dang-nhap")
+  echo "login QA -> $QA_LOGIN (expect 200)"
   chmod 600 "$OUT/cookies.txt" 2>/dev/null || true
-  check "GET /api/toi" 200 -b "$OUT/cookies.txt" "$PROD_URL/api/toi"
-  NHIP=$(code --max-time 20 -b "$OUT/cookies.txt" -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nhip" || true)
-  echo "POST /api/nhip -> $NHIP (expect <500)"
-  case "$NHIP" in 5*|"") echo "FAIL: nhip"; FAIL=1;; esac
+  if [ "$QA_LOGIN" = "200" ]; then
+    check "GET /api/toi" 200 -b "$OUT/cookies.txt" "$PROD_URL/api/toi"
+    NHIP=$(probe -b "$OUT/cookies.txt" -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nhip")
+    echo "POST /api/nhip -> $NHIP (expect 200/400/409)"
+    case "$NHIP" in 200|400|409) ;; *) echo "FAIL: nhip"; FAIL=1;; esac
+  else
+    echo "FAIL: login QA không 200; bỏ qua các check phiên"
+    FAIL=1
+  fi
 else
   say "11. QA session smoke skipped (set QA_TEN/QA_MK to enable)"
 fi
 
 [ "$FAIL" = "0" ] || die "edge checks thất bại: rollback/contain ngay (log $OUT)"
 
-say "12. Xác nhận lại công tắc (read-back)"
-node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" | tee "$OUT/cong-tac-readback.txt"
+say "12. Xác nhận công tắc thật (verify-only)"
+node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" --verify-only | tee "$OUT/cong-tac-readback.txt"
 
 echo
 echo "Done. Log: $OUT"

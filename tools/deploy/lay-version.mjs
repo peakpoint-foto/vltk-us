@@ -1,3 +1,8 @@
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function chonVersion(doc) {
   const ds = Array.isArray(doc) ? doc : Array.isArray(doc?.deployments) ? doc.deployments : [];
   const hopLe = ds
@@ -5,14 +10,14 @@ export function chonVersion(doc) {
     .sort((a, b) => Date.parse(b.created_on || b.createdOn || 0) - Date.parse(a.created_on || a.createdOn || 0));
   if (!hopLe.length) throw new Error("không có deployment/version hợp lệ");
   const d = hopLe[0];
-  const v = [...d.versions].sort((a, b) => Number(b.percentage || 0) - Number(a.percentage || 0))[0];
-  const id = v.version_id || v.versionId || v.id;
-  if (!id) throw new Error("deployment mới nhất không có version_id");
+  const full = d.versions.filter((v) => Number(v.percentage) === 100);
+  if (full.length !== 1) throw new Error(`deployment mới nhất có ${full.length} version 100% traffic; cần đúng 1`);
+  const id = full[0].version_id || full[0].versionId || full[0].id;
+  if (!UUID.test(String(id || ""))) throw new Error(`version_id không hợp lệ: ${id}`);
   return { id: String(id), deployment: d.id || null, created: d.created_on || d.createdOn || null };
 }
 
-if (process.argv[1] && import.meta.url === (await import("node:url")).pathToFileURL(process.argv[1]).href) {
-  const { readFileSync } = await import("node:fs");
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2];
   if (!file) {
     console.error("dùng: node tools/deploy/lay-version.mjs <deployments.json>");

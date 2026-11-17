@@ -20,7 +20,8 @@
 2. Review `deployments-before.json` + `rollback-target.txt`.
 3. `P0_SHA=<sha-commit-P0> bash tools/deploy/prod-candidate-5.sh`, nhập `y` rồi `DEPLOY`.
 4. Script tự chạy preset công tắc **trước deploy**, ghi snapshot `cong-tac-before.json`, verify read-back, rồi mới deploy.
-   - Preset có thể tắt tính năng trên Worker cũ vài phút; nếu deploy lỗi, script tự restore snapshot.
+   - Preset có thể tắt tính năng trên Worker cũ vài phút. Nếu deploy lỗi, script **giữ nguyên OFF**, không tự restore; chủ dự án kiểm `deployments-after-failed.txt` rồi quyết định.
+   - Snapshot chỉ dùng để tham chiếu/restore tay khi đã xác nhận Worker cũ đang phục vụ.
    - Kiểm log `cong-tac.txt`.
 5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải rollback/contain.
 6. Ghi `claude/prod-deploy-20261121.md`: version id, SHA, giờ, người chạy, kết quả từng check.

@@ -21,6 +21,7 @@ const d1 = value("d1", "vltk-web");
 const apply = has("apply");
 const yes = has("yes");
 const contain = has("contain");
+const verifyOnly = has("verify-only");
 const restorePath = value("restore", "");
 const snapshotOut = value("snapshot-out", "");
 const desiredPath = value("desired", "tools/deploy/cong-tac-prod.json");
@@ -81,7 +82,12 @@ if (restorePath) {
     process.exit(0);
   }
   ghiJson(snap);
-  console.log("OK: đã restore nguyên trạng cau_hinh.cong_tac từ snapshot.");
+  const after = docHienTai();
+  if (JSON.stringify(trangThai(after)) !== JSON.stringify(trangThai(snap))) {
+    console.error("STOP: restore xong nhưng trạng thái không khớp snapshot.");
+    process.exit(1);
+  }
+  console.log("OK: đã restore nguyên trạng cau_hinh.cong_tac từ snapshot và verify.");
   process.exit(0);
 }
 
@@ -98,6 +104,15 @@ for (const ten of canKiem) {
 }
 
 const before = docHienTai();
+if (verifyOnly) {
+  const lech = canKiem.filter((ten) => trangThai(before)[ten] !== desired[ten]);
+  if (lech.length) {
+    console.error(`STOP: trạng thái thật lệch preset: ${lech.join(", ")}`);
+    process.exit(1);
+  }
+  console.log(`OK: ${canKiem.length} công tắc đúng trạng thái thật.`);
+  process.exit(0);
+}
 if (snapshotOut) {
   writeFileSync(resolve(ROOT, snapshotOut), JSON.stringify(before, null, 2));
   console.log(`Đã ghi snapshot: ${snapshotOut}`);
