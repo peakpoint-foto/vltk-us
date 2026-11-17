@@ -26,13 +26,13 @@
 | T010 | Đóng sổ nhánh + chốt UI-2 + QA UI máy thật | Executor | Reviewer routine | in-progress | `refactor/t010-branch-closeout` | Q3, Q6 |
 | T011 | Port DDL 0025 sang `portal/migrations` | Executor | Reviewer tăng cường | review | `chore/t011-ddl-port` | Q11 (số thứ tự production) |
 | T012 | Sửa devtool ủy thác báo 409 sai (`meta.changes=2` do trigger) | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T013 | Bỏ cộng dồn hồi máu phía client (Túi hồi + vòng sáng) | Executor | Reviewer tăng cường | todo | `fix/t013-hoi-server-authority` | Q12 |
+| T013 | Kẹp nội lực theo tốc độ (native mana); giữ hợp đồng legacy | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
 | T014 | Chặn ủy thác bãi vượt cấp + chỉ dùng mẫu đúng bãi + chia lô/trần ngày | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T015 | Tăng ích tổ đội: bỏ tin `s.c` từ client, đếm đồng đội authoritative | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T016 | Nối nút "Nhận thưởng" nhiệm vụ ngày (server có nhánh `nhan`, client chỉ GET) | Executor | Reviewer tăng cường | todo | `feat/t016-nhiem-vu-nhan` | Q14 |
-| T017 | UI quản trị công tắc (`cong-tac`) để bật/tắt ủy thác và tính năng mới | Executor | Reviewer tăng cường | todo | `feat/t017-quan-tri-cong-tac` | Q14 |
+| T015 | Bản quái chung theo vị trí máy chủ + online.c + cửa sổ 60s | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T016 | Nút "Nhận thưởng" nhiệm vụ ngày trong HUD | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T017 | Tab "Công tắc" trong bảng quản trị | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
 | T018 | Bù 58/64 icon Kỳ Trân Các + 492 icon trang bị thiếu | Executor | Reviewer routine | blocked | `assets/t018-icon` | Q15 (nguồn media) |
-| T019 | Rà 10 công tắc trong `TINH_NANG` nhưng không có trong `CONG_TAC` | Executor | Reviewer tăng cường | todo | `fix/t019-cong-tac-thieu` | Q14 |
+| T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
 
 ## 2. Chi tiết task
 
@@ -251,7 +251,10 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - Lô 1 sau review: `43f8770` giữ phần dư chia lô ở `ut.du` (nhịp không ghi đè), dư < 90 s không bỏ, `thieuBch` theo ngân sách giờ; `8880472` chốt xong thì hạ `ut.dang`. Deploy staging version `5a6e3a64`.
 - QA Lô 1 trên Worker thật (tài khoản QA, bật/tắt công tắc qua API): bãi vượt cấp `quaCap=1` không trừ giờ; bãi chưa đo `khongDo=1`; chia lô 1.999 + 1.999 kill qua hai nhịp; tắt công tắc OK.
 - T015 (audit reviewer-strong): `a9ae79a` — bản quái chung do máy chủ ghi `srv.chung` lúc vào bãi (bỏ tin `s.c` mỗi nhịp), cửa sổ online 3 phút → 60 giây; test `nhom-a` thêm case cờ giữa phiên bị bỏ qua.
-- T013 (hồi máu/nội lực): **chưa sửa**. Kiểm lại code: `nhip.js:226-233` đã kẹp mức tăng sinh lực mỗi nhịp (`hoi` gồm cả Túi hồi + vòng sáng + tăng ích), nên client không thể hồi vượt trần máy chủ; "cộng dồn" chỉ là hai sổ song song cùng tốc độ, không phải gấp đôi. Lỗ thật còn lại là **nội lực không được kẹp** (`mpK = pct(reportMp)`), nhưng thêm trần mp theo `dt` cho kết quả vô nghĩa khi `dt` lớn (trần > mpMax) — cần thiết kế riêng, không sửa vội. Đã thử và revert, không để lại code dở.
+- T013 (hồi máu/nội lực): **chưa sửa**, xem mục phân tích dưới.
+- Lô 2 (Q&A tiếp): `a9ae79a` bản quái chung ghi `srv.chung` (bị review reject); v2 `23ebb66`+`840c3f5` chuyển sang **committed state** `srv.vt.c/viTri.c` do `travel.js` ghi/xoá, thêm cột `online.c` (migration 0027), `tang-ich-doi` lọc `o.c=1`, cửa sổ 60 s. T013 kẹp nội lực **chỉ native mana** (legacy giữ hợp đồng `private-mana-api`). T016 nút nhận thưởng nhiệm vụ trong HUD + `api/nhiemvu.js` nhận `body.o`. T017 tab "Công tắc" trong `src/game/quantri.js`. T019 thêm 10 công tắc NPC/bang + sửa khoá route `quan-tri/thong-bao-hen`, `quan-tri/gian-lan`.
+- QA Lô 2 trên staging (version `ac7b76be`, SHA `840c3f5`): 27 công tắc (có `npc-vang`, `uy-thac`), bật/tắt 200; nhận thưởng nhiệm vụ 200, EXP 8.502.998 → 13.502.998; `online.c=1` khi `viTri.c=1` sau nhịp; UI deploy có "Công tắc" và "nv:nhan".
+- T018 (icon) vẫn **blocked**: 58 icon Kỳ Trân Các + 492 icon trang bị thiếu file, kho media ngoài git.
 - T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
 - Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403)., T003 |
 
