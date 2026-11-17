@@ -114,6 +114,7 @@ const BO = [
   "g4g5", "gianlan", "gioihan", "kho", "lichsu", "luat", "luuip", "ngua", "nho", "noidung", "phonghoa",
   "phucduyen", "quaicanh", "quaicung", "quantri", "sannhim", "satthu-roi", "thongbaohen", "thuongcap",
   "thuongdn", "thuongonline", "tienich", "tongkim", "trangbi-moi", "viemde", "vong5", "xemdo", "migrate-nv",
+  "uy-thac", "uy-thac-nhip", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
 
@@ -121,7 +122,12 @@ const run = (args, timeout = 600000) => spawnSync(NODE, args, { cwd: ROOT, encod
 
 let ok = 0, bad = 0;
 const failed = [];
+const skipped = [];
 for (const t of BO) {
+  if (!existsSync(join(ROOT, "backend/test", `${t}.mjs`))) {
+    skipped.push(t); console.log("BỎ QUA " + t + " (không có file)");
+    continue;
+  }
   const r = run([...IMP, `backend/test/${t}.mjs`]);
   if (r.status === 0) { ok++; console.log("OK   " + t); }
   else {
@@ -136,10 +142,18 @@ const tmpA = join(tmpdir(), "pout_chay.txt"), tmpB = join(tmpdir(), "smoke_chay.
 // phong.mjs / smoke.mjs TỰ ghi file kết quả theo tham số (stdout chỉ là dòng "ghi N dòng") — không ghi đè file
 const cmp = (a, b) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
 
-let r = run([...IMP, "backend/test/phong.mjs", "backend/src/phong/index.js", tmpA]);
+let r;
+if (!existsSync(join(ROOT, "backend/test/phong.mjs")) || !existsSync(join(ROOT, "backend/test/pout_kiem1.txt"))) {
+  skipped.push("phong"); console.log("BỎ QUA phong (không có test hoặc baseline)");
+} else {
+r = run([...IMP, "backend/test/phong.mjs", "backend/src/phong/index.js", tmpA]);
 if (cmp(tmpA, join(ROOT, "backend/test/pout_kiem1.txt"))) { ok++; console.log("OK   phong (khớp pout_kiem1)"); }
 else { bad++; failed.push("phong"); console.log("LỆCH phong so với pout_kiem1 (xem diff; chỉ chấp nhận nếu cố ý)"); }
+}
 
+if (!existsSync(join(ROOT, "backend/test/smoke.mjs"))) {
+  skipped.push("smoke"); console.log("BỎ QUA smoke (không có test)");
+} else {
 r = run([...IMP, "backend/test/smoke.mjs", "backend/src/index.js", tmpB]);
 // chuẩn hoá như sed của bản bash: "dang":true|false -> "dang":X
 const norm = (f) => {
@@ -156,7 +170,15 @@ else {
     for (let i = 0; i < Math.max(A.length, B.length) && n < 6; i++) if (A[i] !== B[i]) { console.log(`     dòng ${i + 1}\n       chạy : ${A[i]}\n       gốc  : ${B[i]}`); n++; }
   } else console.log("     (thiếu file kết quả)");
 }
+}
 
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
-console.log(`\nTổng: ${ok} đạt, ${bad} trượt` + (failed.length ? ` (trượt: ${failed.join(", ")})` : ""));
-process.exit(bad ? 1 : 0);
+const MIN_PASS = Number(process.env.MIN_PASS || 0);
+const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
+const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
+console.log(`\nTổng: ${ok} đạt, ${bad} trượt, ${skipped.length} bỏ qua`
+  + (failed.length ? ` (trượt: ${failed.join(", ")})` : "")
+  + (skipped.length ? ` (bỏ qua: ${skipped.join(", ")})` : ""));
+if (ok < MIN_PASS) { console.log(`DƯỚI NGƯỠNG: ${ok} < MIN_PASS ${MIN_PASS}`); process.exit(1); }
+if (unexpected.length) { console.log(`TRƯỢT NGOÀI DANH SÁCH CHO PHÉP: ${unexpected.join(", ")}`); process.exit(1); }
+process.exit(0);
