@@ -42,6 +42,34 @@ Checklist A–G trong `docs/FINAL-INTEGRATION-20261114/DEPLOY-STAGING-CANDIDATE-
 
 Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài khoản trong allowlist) qua biến môi trường, không ghi vào repo.
 
+## QA in-game bằng HTTP (17/11, tài khoản `audit_ui_161111`, nhân vật `KiemThuUI` ô 0)
+
+Đã tạo lại tài khoản (id 23) sau khi dọn theo handoff; allowlist staging tạm mở lại `audit_ui_161111` (commit `b784647`).
+
+| Mục checklist | Kết quả | Bằng chứng |
+|---|---|---|
+| A1 nhận Túi hồi + Thần Hành Phù | **PASS** | `POST /api/tan-thu {viec:"nhan2"}` → 200, bag `ms:5131` + `ms:1266`, `srv.tanThu2=1` |
+| A1 nhận lần 2 | **PASS** | gọi lại → 409 `{ma:"da-nhan"}` |
+| A3 Thần Hành Phù (cấp < 5) | **CHƯA KIỂM ĐƯỢC** | `travel kind=thanhanh` trả 409 `invalid-intent` vì thiếu mốc di chuyển (cần vào bãi qua WebSocket trước) |
+| E số đỏ Nhận thưởng | **MỘT PHẦN** | `GET /api/nhiem-vu` → 200 `{can:30,dem:0,daNhan:false}`; chưa kiểm UI/số đỏ hiển thị |
+| D10 ủy thác khi chưa đo bãi | **PASS** | `quan-tri/uy-thac {gio:1,bai:3}` → `khongDo:1`, `giay:0`, `conGiay` giữ 14400 (không trừ giờ) |
+| D8/D9/D11 ủy thác có đo tốc độ | **BUG** | xem dưới |
+
+### Bug phát hiện: `POST /api/quan-tri/uy-thac` trả 409 nhưng VẪN ghi nhân vật
+
+- Trước: `lvl=1, exp=0`, `srv.ut` chỉ có `{toc:{3:[60,60]}}` (đo tốc độ do QA nạp qua `quan-tri/nv`).
+- Gọi `{o:0,gio:1,bai:3,boCap:1}` → **409** `{ma:"nhan-vat-da-thay-doi"}` ở cả 2 lần thử.
+- Sau: D1 `characters id=18` có `lvl=35`, `exp=2256`, `srv.ut={"toc":{"3":[60,60]},"fr":3600,"bu":0,"ngay":20261117,"dang":0,"z":3,"t":1794874901190}`.
+- Nghĩa là: **thưởng đã chốt và đã ghi** (`fr=3600` = dùng 1 giờ miễn phí, `dang=0` = đã chốt biên nhận) nhưng API báo thất bại. Câu UPDATE tương đương chạy trực tiếp trên D1 trả `changes=1`, nên nghi vấn nằm ở `r.meta.changes` phía Worker (giá trị không phải 1) — agent `reviewer-strong` đang truy nguyên.
+- Hệ quả nguy hiểm: client thấy 409 sẽ thử lại; lần thử có `boCap` sẽ reset `fr/bu` → có thể lấy thêm giờ/thưởng. Đây là lỗi economy, phải sửa trước khi mở ủy thác cho người chơi thật.
+
+### Phát hiện quyền: hạ `admin` không có hiệu lực với phiên đang mở
+
+- `UPDATE users SET admin=0` trên D1 xong, phiên cũ vẫn `GET /api/toi` → `admin:true` và gọi được `quan-tri/*`.
+- Đăng nhập lại thì `admin:false`, `quan-tri/uy-thac` → 403.
+- Nghĩa là cờ admin nằm trong phiên/cookie, chỉ mất khi đăng nhập lại; thu hồi quyền tức thời hiện không có.
+
+
 ## Rollback
 
 Không rollback mù. Nếu staging lỗi: deploy lại version trước (`d7bd6966-f062-45ca-a3d8-95d0c29a7534`, 16/11 14:54Z) hoặc chạy `tools/deploy/staging-contain.sh`. Không xoá DO/receipts; `PveWorld` migration v2 chặn quay về bản 14/11.
