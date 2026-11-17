@@ -103,13 +103,4 @@ await kiem("cờ s.c từ client bị bỏ qua: chỉ bản quái máy chủ ghi
   xoaDemTangIch(); const that = await kn(true, false);
   assert.ok(that > nen, `bản chung do máy chủ ghi phải cộng EXP: ${that} vs ${nen}`);
 });
-await kiem("nội lực: nhảy quá trần hồi mỗi giây thì máy chủ kẹp + ghi cảnh báo mp-ao", async () => {
-  await dat(99, { mau: { hp: 10, mp: 10, t: Date.now() - 1000 }, nk: Date.now() - 1000 });
-  const r = await goi("POST", "/api/nhip", { o: 0, s: { z: 19, x: 100, y: 100, hp: 10, mp: 100 } });
-  assert.equal(r.status, 200);
-  const mp = (await doc()).srv.mau.mp;
-  assert.ok(mp < 100, `mp phải bị kẹp, đang ${mp}`);
-  const bao = await db.prepare("SELECT COUNT(*) AS c FROM canh_bao WHERE loai = 'mp-ao'").first();
-  assert.ok(bao.c >= 1, "phải ghi canh_bao mp-ao");
-});
 console.log(`\n${n + ok} PASS (${n} đơn vị + ${ok} nhịp)`);

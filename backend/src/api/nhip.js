@@ -229,7 +229,7 @@ export async function nhip(c) {
               } else if (hpK < Number(truoc.hp) - xuong) {
                 hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
               }
-              if (mpK > Number(truoc.mp || 0) + hoiMp) {
+              if (nativeMana && mpK > Number(truoc.mp || 0) + hoiMp) {
                 mpM = Math.min(mpMax, Number(truoc.mp || 0) + hoiMp); sua = true;
                 canhBao(env, nd.ten, "mp-ao", `nội lực ${Math.round(Number(truoc.mp) || 0)} -> ${mpK} trong ${dt.toFixed(1)} s (tối đa +${hoiMp})`);
               }
