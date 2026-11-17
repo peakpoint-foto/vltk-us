@@ -48,3 +48,7 @@ node_modules
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# file thiết kế: không phục vụ công khai
+uinew.pen
+uinew-assets/
