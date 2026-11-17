@@ -8,9 +8,16 @@ export const BAT_BUOC = [
   'PUBLIC_REGISTRATION = "0"',
   'ROOM_REWARD_RETENTION_ENABLED = "0"',
   "[triggers]",
+  "PVE_WORLDS",
+  'tag = "v2"',
+  'PORTAL_CMS_V2_ENABLED = "1"',
+  'PORTAL_HTML_CACHE_ENABLED = "1"',
+  'PORTAL_V2_ENABLED = "1"',
+  'PORTAL_WIKI_ENABLED = "1"',
+  'PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"',
 ];
 
-export const CAM = ["PVE_WORLDS", "PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", 'tag = "v2"'];
+export const CAM = ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID"];
 
 export function kiemConfig(text) {
   const code = String(text).split(/\r?\n/).filter((l) => !l.trim().startsWith("#")).join("\n");
