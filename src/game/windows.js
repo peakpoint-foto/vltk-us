@@ -1346,11 +1346,18 @@ export class GameWindows {
     w.on("FirstBtn", () => { this.api.P.audio.ui("click"); xong(true); }).on("SecondBtn", () => { this.api.P.audio.ui("click"); xong(false); });
     w.cb.hide = () => { if (this._hoiCb) { const r = this._hoiCb; this._hoiCb = null; removeEventListener("keydown", this._hoiKey, true); r(false); } };
   }
-  hoi(html, ok = "Xác nhận", huy = "Hủy bỏ") {
+  hoi(html, ok = "Xác nhận", huy = "Hủy bỏ") { return this._hoiShow(html, ok, huy, true); }
+  // WP5: hộp thoại trạng thái V5 (S02-1..12) — tiêu đề + thân + nút đổi nhãn.
+  hoiV5(kind, title, body, ok = "Đóng", huy = null) {
+    if (!document.body.classList.contains("ui-v5")) return this.hoi(`${title}<enter>${body}`, ok, huy);
+    const html = `<div class="v5-state ${esc(kind)}"><b class="v5-state-title">${esc(title)}</b><div class="v5-state-body">${esc(body)}</div></div>`;
+    return this._hoiShow(html, ok, huy, false);
+  }
+  _hoiShow(html, ok, huy, rich) {
     const w = this.W.get("hoi");
     if (!w) return Promise.resolve(false);
     if (this._hoiCb) { const r = this._hoiCb; this._hoiCb = null; r(false); } // đang hỏi câu khác: câu cũ coi như hủy
-    w.item("Info").lab.innerHTML = richText(html, (this.api.hero() || {}).name || "");
+    w.item("Info").lab.innerHTML = rich ? richText(html, (this.api.hero() || {}).name || "") : html;
     w.set("FirstBtn", ok).set("SecondBtn", huy ?? "").hideItem("SecondBtn", huy == null);
     // 1 nút (thông báo — anh 27/10 "căn chỉnh lại nút đóng"): nút nằm giữa khung; 2 nút: chỗ của ini
     const F = w.def.sec.FirstBtn; w.node("FirstBtn").style.left = (huy == null ? Math.round((w.def.sec.Main.w - F.w) / 2) : F.x) + "px";

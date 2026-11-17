@@ -189,3 +189,45 @@ body.ui-v5 #jxwin .nvx .nvx-ten { color: var(--v5-gold); }
 body.ui-v5 #jxwin .nvx-th i { background: #2a2a22; border-color: var(--v5-line); }
 body.ui-v5 #jxwin .nvx-th u { background: var(--v5-gold); }
 body.ui-v5 #jxwin .nvx .bam { color: #4de84d; }
+
+/* ---------- WP5: 12 trạng thái S02 + hộp thoại hệ thống ---------- */
+body.ui-v5 #jxwin :is(.jw[data-w5="hoi"], .jw[data-w5="info2"], .jw[data-w5="msgsel"], .jw[data-w5="describe"]) .jw-t {
+  font-family: var(--v5-font);
+}
+body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-i[data-n="Info"] .jw-t {
+  white-space: normal;
+  line-height: 16px;
+}
+body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-btn .jw-t {
+  font-family: var(--v5-font);
+  font-weight: 600;
+}
+body.ui-v5 #jxwin .v5-state { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+body.ui-v5 #jxwin .v5-state-title { font: 600 14px/18px var(--v5-font); color: var(--v5-text); }
+body.ui-v5 #jxwin .v5-state-body { font: 400 12px/16px var(--v5-font); color: var(--v5-muted); }
+body.ui-v5 #jxwin .v5-state.error .v5-state-title { color: #e88c7d; }
+body.ui-v5 #jxwin .v5-state.warning .v5-state-title { color: var(--v5-gold); }
+body.ui-v5 #jxwin .v5-state.pending .v5-state-title { color: #8fb8ff; }
+body.ui-v5 #jxwin .v5-state.empty .v5-state-title { color: var(--v5-muted); }
+body.ui-v5 #jxwin .v5-state.session .v5-state-title { color: var(--v5-gold); }
+body.ui-v5 #jxwin .v5-state.revive .v5-state-title { color: #7bc47b; }
+body.ui-v5 #jxwin .v5-state.loading .v5-state-title { color: var(--v5-muted); }
+body.ui-v5 #jxwin .v5-state.rejected .v5-state-title { color: #e88c7d; }
+
+body.ui-v5 #jxwin .jw[data-w5="tienDo"] {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+body.ui-v5 #jxwin .jw[data-w5="tienDo"] .jw-t {
+  font-family: var(--v5-font);
+  color: var(--v5-text);
+}
+body.ui-v5 .v5-empty,
+body.ui-v5 .v5-pending,
+body.ui-v5 .v5-error,
+body.ui-v5 .v5-loading {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: 12px; text-align: center;
+  color: var(--v5-muted); font: 400 12px/16px var(--v5-font);
+}
+body.ui-v5 .v5-error { color: #e88c7d; }
+body.ui-v5 .v5-pending, body.ui-v5 .v5-loading { color: #8fb8ff; }
