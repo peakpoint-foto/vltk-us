@@ -34,6 +34,8 @@
 | T018 | Bù icon thiếu từ payload deploy vào kho media cục bộ; test chỉ kiểm khi đủ media | Executor | Reviewer routine | done | `codex/candidate-5-20261117` | — |
 | T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T020 | Chặn nhịp epoch cũ trước khi ghi + presence ghi ngay khi đổi bãi/bản quái | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
+| T021 | Dọn runner: xoá 43 tên BO không có file, đăng ký 128 test pass (BO 240), ghi 50 test ngoài cờ | Executor | Reviewer routine | done | `codex/candidate-5-20261117` | — |
+| T022 | Sửa lỗi mã hoá chuỗi HUD (main.js còn ~15k ký tự U+FFFD) | Executor | Reviewer routine | todo | — | — |
 
 ## 2. Chi tiết task
 
@@ -257,10 +259,12 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - QA Lô 2 trên staging (version `ac7b76be`, SHA `840c3f5`): 27 công tắc (có `npc-vang`, `uy-thac`), bật/tắt 200; nhận thưởng nhiệm vụ 200, EXP 8.502.998 → 13.502.998; `online.c=1` khi `viTri.c=1` sau nhịp; UI deploy có "Công tắc" và "nv:nhan".
 - T020 (2 minor của reviewer): `a9a2d8e` — nhịp mang `travelEpoch` cũ bị từ chối 409 `travel-stale` trước mọi thay đổi; `ghiOnline` bỏ throttle khi zone/slot/bản quái đổi. QA staging (version `3de85b2d`): stale → 409, cờ và zone giữ nguyên; đổi bản quái → `online.c` 0→1 trong 3,5 giây. Test `nhom-a` 12 PASS.
 - T018 (icon) **done**: 492/495 đường dẫn có trong payload deploy; đã copy vào `assets/web/icon/` (gitignore). `drop-catalog` PASS, gate **112 đạt / 0 trượt**. Test bỏ kiểm icon khi kho media chưa checkout (CI). KNOWN_FAIL đã bỏ.
+- T021 (dọn runner): xoá 43 tên BO trỏ file không tồn tại; chạy thử 178 test chưa đăng ký, **đăng ký 128 test đang pass** → BO **240**, ghost 0. Gate: **240 đạt / 0 trượt / 2 bỏ qua** (`phong`, `smoke` không có file). 50 test còn ngoài cờ ghi ở `claude/test-ngoai-cam-20261117.txt`: 27 cần `AUDIT_TOOL_MODULES` (miniflare), 5 lỗi path máy cá nhân, 18 cần dữ liệu ngoài repo.
+- T004 (pilot): sửa chuỗi HUD ủy thác bị hỏng mã hoá (`b�n`/`m�n` → `bán`/`món`) tại `src/game/main.js:2243`. Còn ~15.007 ký tự U+FFFD trong main.js (659 dòng comment + 299 dòng code/string) → tách thành T022.
 - T015 v3 (theo review): `5ed80f9` chặn client ghi `viTri.c` qua PUT (giữ vị trí DB), xoá cờ bản quái khi rời bãi bằng nhịp; `a059e57` mọi autosave legacy đều qua `hopNhat`.
 - QA staging (version `0e86bb09`, SHA `a059e57`): PUT `viTri.c=1` từ client → response không có `c`; từ bãi 19 có cờ, nhịp sang zone 53 → `srv.vt.c=0`; `online.c=1` khi mode do máy chủ ghi. Gate: **111 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**. Chờ `reviewer-strong` duyệt v3 trước khi bật `uy-thac`.
 - T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
-- Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403)., T003 |
+- Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403).
 
 ## 4. Thứ tự thi hành
 
@@ -270,6 +274,54 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 4. T010 (đóng sổ nhánh, UI máy thật) → báo cáo Nhóm C (chỉ kiểm Tống Kim/Phong Hỏa/Viêm Đế/Vượt Ải/quái chung/bùa đồng đội/lịch GM + các tin WS) là task tiếp theo sau T010.
 5. T003 (CI) sau T008; T011 sau Q1; T004 chạy bất kỳ lúc nào.
 6. Idle (`idle/phase-0`) chỉ bắt đầu sau khi ủy thác được QA xác nhận trong T009.
+
+## 4b. Runbook production — D1 migrations 0020–0027
+
+> Chỉ chạy trên **production D1** khi chủ dự án duyệt. Thứ tự dưới đây suy ra từ phụ thuộc bảng; tất cả DDL đều `IF NOT EXISTS` trừ `0027` (ALTER).
+
+**0. Chốt trước khi chạy**
+
+- Nhánh đích: repo **không có `main`**; GitHub default là `codex/candidate-0-20261115`. Cần chủ dự án chốt nhánh merge (đề xuất: tạo `main` từ candidate-5 sau review, rồi PR từ candidate-5).
+- Sao lưu: `npx wrangler d1 export <DB_prod> --remote --config backend/wrangler.toml --output prod-before-0020.sql` + ghi sha256.
+- Preflight trùng dữ liệu (dừng nếu có kết quả > 0):
+  `SELECT user_id,slot,ngay,ma,COUNT(*) c FROM ruong_tb GROUP BY 1,2,3,4 HAVING c>1;`
+  `SELECT user_id,slot,COUNT(*) c FROM phu_quy GROUP BY 1,2 HAVING c>1;`
+  `SELECT user_id,slot,ngay,COUNT(*) c FROM phong_hoa GROUP BY 1,2,3 HAVING c>1;`
+- Kiểm migration hiện tại: `npx wrangler d1 migrations list <DB_prod> --remote --config backend/wrangler.toml`.
+
+**1. Thứ tự áp (bắt buộc)**
+
+| Bước | File | Ghi chú |
+|---|---|---|
+| 1 | `0020_ground_items.sql` | bảng `ground_items` + 2 index |
+| 2 | `0021_chest_atomic.sql` | `ruong_tb` + UNIQUE `chest_once` (cần preflight trùng) |
+| 3 | `0022_room_rewards.sql` | `room_rewards`, `room_reward_quarantine` |
+| 4 | `0023_activity_atomic.sql` | `phu_quy`, `viem_de` (UNIQUE `phu_quy_owner` cần preflight) |
+| 5 | `0024_phong_hoa_vuot_ai.sql` | `phong_hoa` (UNIQUE theo user/slot/ngay) |
+| 6 | `0025_pve_actor_state.sql` | `pve_visits` + **trigger trên `characters`** |
+| 7 | `0026_missing_tables.sql` | `lich_hd`, `minh_chu`, `nhat_chia_se`, `tk_score_writes`, `tu_lam` (FK `users`) |
+| 8 | `0027_online_mode.sql` | `ALTER TABLE online ADD COLUMN c` — chỉ chạy nếu `PRAGMA table_info(online)` chưa có `c` |
+
+Lệnh mẫu từng bước:
+`npx wrangler d1 execute <DB_prod> --remote --config backend/wrangler.toml --file portal/migrations/0020_ground_items.sql`
+
+**2. Kiểm sau khi áp**
+
+- `SELECT name FROM sqlite_master WHERE type IN ('table','trigger') AND name IN (...)` đủ 10 bảng + `pve_character_visit` + `characters_ver`.
+- `PRAGMA table_info(online)` có cột `c`.
+- `npx wrangler d1 migrations list` không còn pending.
+- Deploy Worker mới **sau** khi DDL xong (code đọc `online.c`).
+
+**3. Rollback**
+
+- DDL thuần thêm bảng/cột: rollback = deploy lại Worker cũ, **giữ** bảng mới (không mất dữ liệu), không cần drop.
+- Không rollback mù DO/receipts; `PveWorld` migration v2 chặn quay về bản 14/11.
+- Nếu `0021/0023/0024` fail vì dữ liệu trùng: **không xoá lịch sử**; đối soát thủ công rồi chạy lại.
+- `0027` đã có cột thì bỏ qua (ALTER sẽ lỗi `duplicate column`).
+
+**4. Khác biệt số thứ tự**
+
+- `backend/staging-migrations/` có lịch sử riêng (0020–0027) đánh số khác `portal/migrations/` (0001–0027). **Không** copy số từ staging sang portal; portal đã có 0001–0019 của production.
 
 ## 5. Mẫu task mới
 
