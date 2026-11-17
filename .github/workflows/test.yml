@@ -29,5 +29,5 @@ jobs:
           done
       - name: Chạy test backend
         env:
-          KNOWN_FAIL: "thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog"
+          KNOWN_FAIL: "drop-catalog"
         run: npm test
