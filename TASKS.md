@@ -17,7 +17,7 @@
 | T001 | `.DS_Store` vào `.gitignore` | Executor | Reviewer routine | done | `chore/team-workflow` | — |
 | T002 | `package.json` tối thiểu + script test | Executor | Reviewer routine | done | `chore/team-workflow` | — |
 | T003 | CI chạy test + kiểm coverage danh sách `BO` | Executor | Reviewer routine | review | `chore/t003-ci` | — |
-| T004 | Task pilot (1 bug nhỏ, calibrate model) | Executor | Reviewer routine | todo | `fix/t004-pilot` | — |
+| T004 | Task pilot (1 bug nhỏ, calibrate model) | Executor | Reviewer routine | done | `fix/t004-pilot` | — |
 | T005 | Chốt trạng thái staging thật (D1 + Worker + `/ws`) | Chủ dự án (agent chỉ đọc) | Reviewer routine | done | — (ops) | — |
 | T006 | Áp 0025 nếu thiếu + backup D1 | Chủ dự án (agent chỉ đọc) | Reviewer tăng cường | done (không cần) | — (ops) | — |
 | T007 | Trả allowlist + dọn tài khoản `audit_ui_161111` | Executor (code) + Chủ dự án (D1) | Reviewer tăng cường | review | `chore/t007-staging-allowlist` | Q2 (phần xoá D1) |
@@ -216,7 +216,8 @@ Worktree: `../vltk-us-c4` @ `origin/codex/candidate-4-20261117` (2ef9f5b).
 
 - T005: `d1_migrations` staging có `0025_missing_tables.sql`; 5 bảng `lich_hd, minh_chu, nhat_chia_se, tk_score_writes, tu_lam` đều tồn tại (`bang_co=5`); `users` = 22 tài khoản; `audit_ui_161111` = user id 22 vẫn còn; Worker mới nhất `33b41be6` (16/11 05:42Z, message "Candidate 854e429"); `/ws` trả `426` khi thiếu header Upgrade, `401` khi gửi đủ header (đúng hành vi).
 - T006: không cần chạy — 0025 đã áp.
-- T008: 7 test candidate-4 PASS (`uy-thac`, `uy-thac-nhip`, `ntc-onl`, `nhom-a`, `nho-phan2`, `k1-vat-dung`, `k1-phan2`). Runner cũ có 43 tên test không tồn tại + 2 so baseline `phong`/`smoke` trỏ file không tồn tại. Sau khi sửa: **106 đạt / 4 trượt / 45 bỏ qua**; 4 trượt là `thuoc-giai-doc, so-nhap-skill, nhapphai` (thiếu shim browser cho `src/game/net.js`) + `drop-catalog` (thiếu dữ liệu). Gate `MIN_PASS=106` + `KNOWN_FAIL=...` → exit 0; `MIN_PASS=200` → exit 1 (đã kiểm chứng).
+- T008: 7 test candidate-4 PASS (`uy-thac`, `uy-thac-nhip`, `ntc-onl`, `nhom-a`, `nho-phan2`, `k1-vat-dung`, `k1-phan2`). Runner cũ có 43 tên test không tồn tại + 2 so baseline `phong`/`smoke` trỏ file không tồn tại. Sau khi sửa (nhánh tổng `codex/candidate-5-20261117`): **109 đạt / 1 trượt / 45 bỏ qua**, exit 0 với `KNOWN_FAIL=drop-catalog`. 1 trượt còn lại (`drop-catalog`: "ms:12: thiếu icon") là thiếu media ngoài repo.
+- T004: pilot fix `src/game/net.js` — bọc `addEventListener("pagehide", ...)` bằng `typeof addEventListener === "function"`; 3 test `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` chuyển từ FAIL sang PASS. Không đổi hành vi browser.
 - T010: `is-ancestor` xác nhận `3535322` (ui/ui-fixes remote), `7813b25` (ui/ui-fixes local), `9b42a7c` (ui/sua-hud), `e8e9e38` (ui/phong-handjet), `7e62891` (fix/nho) **đều nằm trong candidate-4**. `b89a721` (fix/tui-phu) **không** nằm trong C4; C4 đã có `src/tui-hoi.js` + `src/than-hanh.js` và test `nho-phan2` PASS → tui-phu là bản triển khai thay thế.
 - T011: `portal/migrations` thiếu 7 file so với `backend/staging-migrations` (đã port sang 0020–0026); cả 7 chạy được và idempotent trên SQLite in-memory.
 - T010 (bảng bằng chứng `git merge-base --is-ancestor <sha> origin/codex/candidate-4-20261117`):
