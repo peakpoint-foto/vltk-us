@@ -267,6 +267,14 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
 - Đính chính: "hạ admin không hiệu lực" là do hai lệnh của agent chạy song song; kiểm tuần tự cho thấy thu hồi admin có hiệu lực ngay (`/api/toi` → false, `quan-tri/*` → 403).
 
+## 4a. Quyết định chốt 17/11 (Q&A)
+
+- T022: chưa chốt được nguồn sạch — client/payload/bundle đều hỏng byte gốc; chờ bản `main.js` trước chuyển mã hoặc cho phép viết lại theo ngữ cảnh.
+- Nhánh đích: tạo **`main`** từ candidate-5 @ `3fe550a`, đã push (GitHub trước đó không có `main`).
+- Production D1: chỉ được preflight read-only; kết quả ở `claude/prod-preflight-20261117.md`.
+- `uy-thac`: **đã bật trên staging** (`cau_hinh.cong_tac = {"uy-thac":true}`), giữ TẮT ở production đến khi chủ dự án bật.
+- 50 test ngoài cờ: thêm job CI `runtime-optional` (continue-on-error) chạy 27 test cần `AUDIT_TOOL_MODULES`.
+
 ## 4. Thứ tự thi hành
 
 1. T001, T002 (rẻ, mở đường CI) — song song với T005.
@@ -280,7 +288,9 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 
 > Chỉ chạy trên **production D1** khi chủ dự án duyệt. Thứ tự dưới đây suy ra từ phụ thuộc bảng; tất cả DDL đều `IF NOT EXISTS` trừ `0027` (ALTER).
 
-**0. Chốt trước khi chạy**
+**0. KẾT QUẢ PREFLIGHT 17/11 (đọc thật trên prod `vltk-web`): ledger lệch — xem `claude/prod-preflight-20261117.md`. Tóm tắt: 20 file bị coi là “chờ” (0007, 0009–0027); `d1_migrations` chứa tên lạ `0014_cms_revisions.sql`; thiếu 5 bảng + 1 trigger + 4 index; `online` chưa có cột `c`; `ruong_tb`/`phu_quy`/`phong_hoa` không có nhóm trùng. ⇒ KHÔNG chạy `d1 migrations apply`; áp từng file `--file` rồi `INSERT OR IGNORE` vào `d1_migrations`.**
+
+**0b. Chốt trước khi chạy**
 
 - Nhánh đích: repo **không có `main`**; GitHub default là `codex/candidate-0-20261115`. Cần chủ dự án chốt nhánh merge (đề xuất: tạo `main` từ candidate-5 sau review, rồi PR từ candidate-5).
 - Sao lưu: `npx wrangler d1 export <DB_prod> --remote --config backend/wrangler.toml --output prod-before-0020.sql` + ghi sha256.
