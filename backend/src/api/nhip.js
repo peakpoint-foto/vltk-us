@@ -117,11 +117,9 @@ export async function nhip(c) {
         const groundClaims = [];
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
-        // Tăng ích tổ đội (tang-ich-doi.js): chỉ bản quái chung của bãi luyện công; từ 2 người cùng đội cùng bãi
-        // Bản quái (chung/riêng) do máy chủ ghi lúc vào bãi, không tin cờ s.c gửi mỗi nhịp.
-        const srvTI = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
-        if (body.bai != null && Number(srvTI.chungZ) !== zone) { srvTI.chung = body.s && body.s.c ? 1 : 0; srvTI.chungZ = zone; }
-        const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, !!srvTI.chung));
+        // Tăng ích tổ đội (tang-ich-doi.js): chỉ bản quái chung của bãi luyện công; bản chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin client
+        const chungBan = Number((hero.srv && hero.srv.vt && hero.srv.vt.c) ?? (hero.viTri && hero.viTri.c)) === 1;
+        const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, chungBan));
         const heSoKn = heSoKinhNghiem(hero) * (1 + tangIch.kn / 100);   // K1: Tiên Thảo Lộ (trạng thái vật phẩm do máy chủ giữ — vat-dung.js)
         const exp0 = exp, lvl0 = lvl;
         // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
@@ -223,12 +221,17 @@ export async function nhip(c) {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
               const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt + hoiThemMoiGiay(hero, { zone, tangIchHoi: tangIch.hoi }) * dt));
               const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
+              const hoiMp = Math.max(1, Math.round(mpMax * GH.mp.hoiToiDa * dt + hoiThemMoiGiay(hero, { zone, tangIchHoi: tangIch.hoi }) * dt));
               let hpM = hpK, mpM = mpK, sua = false;
               if (hpK > Number(truoc.hp) + hoi) {
                 hpM = Math.min(hpMax, Number(truoc.hp) + hoi); sua = true;
                 canhBao(env, nd.ten, "hp-ao", `hồi ${Math.round(truoc.hp)} -> ${hpK} trong ${dt.toFixed(1)} s (tối đa +${hoi})`);
               } else if (hpK < Number(truoc.hp) - xuong) {
                 hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
+              }
+              if (mpK > Number(truoc.mp || 0) + hoiMp) {
+                mpM = Math.min(mpMax, Number(truoc.mp || 0) + hoiMp); sua = true;
+                canhBao(env, nd.ten, "mp-ao", `nội lực ${Math.round(Number(truoc.mp) || 0)} -> ${mpK} trong ${dt.toFixed(1)} s (tối đa +${hoiMp})`);
               }
               if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
               srv.mau = { hp: Math.round(hpM), mp: nativeMana?Math.min(mpMax,mpM):Math.round(Math.min(mpMax,mpM)), t: now };

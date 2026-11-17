@@ -23,6 +23,16 @@ export const CONG_TAC = {
   "loi-nhan": "Lời nhắn ngoại tuyến (F15)",
   "diem-danh": "Điểm danh hằng ngày (F16)",
   "uy-thac": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
+  "bao-loi": "Báo lỗi trong game",
+  "npc-hang": "Hàng NPC Tương Dương",
+  "npc-cong-trang": "Công Trạng Quan + Cột Cờ",
+  "npc-su-kien": "NPC sự kiện tháng",
+  "bang": "Bang hội người chơi",
+  "cong-thanh": "Công Thành Quan",
+  "npc-kim-hoang": "Thợ Kim Hoàng + phân tách",
+  "npc-tay-luyen": "Tẩy luyện đồ xanh",
+  "npc-huyen-tinh": "Ghép Huyền Tinh",
+  "npc-vang": "Trang bị vàng 3 bậc",
 };
 
 // Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true). Ủy thác bật ở staging để QA trước.

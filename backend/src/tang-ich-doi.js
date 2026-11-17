@@ -20,7 +20,7 @@ export async function soNguoiDoi(env, uid, zone, chung, now = Date.now()) {
   try {
     const r = await env.DB.prepare(
       "SELECT COUNT(*) AS c FROM doi_thanh_vien m JOIN online o ON o.user_id = m.user_id " +
-      "WHERE m.doi_id = (SELECT doi_id FROM doi_thanh_vien WHERE user_id = ?) AND o.zone = ? AND o.luc > datetime('now','-1 minute')").bind(uid, zone).first();
+      "WHERE m.doi_id = (SELECT doi_id FROM doi_thanh_vien WHERE user_id = ?) AND o.zone = ? AND o.c = 1 AND o.luc > datetime('now','-1 minute')").bind(uid, zone).first();
     n = Math.max(1, Math.min(TANG_ICH.toiDa, Number(r && r.c) || 1));
   } catch { n = 1; }
   if (dem.size > 5000) dem.clear();

@@ -92,7 +92,7 @@ export class QuanTri {
   build() {
     const el = (this.el = document.createElement("div"));
     el.className = "dv qt";
-    el.innerHTML = `<div class="dv-head"><b>Quản trị máy chủ</b>${[["nguoi", "Người chơi"], ["nk", "Nhật ký"], ["cb", "Cảnh báo"], ["gl", "Săn gian lận"], ["tb", "Thông báo"], ["ma", "Quà & mã"], ["bl", "Báo lỗi"], ["lich", "Lịch hoạt động"], ["bot", "Bot mẫu"]]
+    el.innerHTML = `<div class="dv-head"><b>Quản trị máy chủ</b>${[["nguoi", "Người chơi"], ["nk", "Nhật ký"], ["cb", "Cảnh báo"], ["gl", "Săn gian lận"], ["tb", "Thông báo"], ["ma", "Quà & mã"], ["bl", "Báo lỗi"], ["lich", "Lịch hoạt động"], ["bot", "Bot mẫu"], ["congtac", "Công tắc"]]
       .map(([k, n]) => `<button class="dv-tab" data-tab="${k}">${n}</button>`).join("")}<button data-act="dong" title="Đóng (F10)">✕</button></div>
       <div class="qt-may dv-note"></div><div class="qt-bao"></div><div class="dv-body"></div>`;
     // ngay trước lớp cửa sổ client (#jxwin, cùng z-index): bảng nằm trên HUD nhưng dưới khung hỏi xác nhận / cửa sổ client
@@ -138,6 +138,7 @@ export class QuanTri {
     else if (this.tab === "gl") { body.innerHTML = this.tabGl(); this.veGl(); this.taiGl(); }
     else if (this.tab === "bl") { body.innerHTML = this.tabBl(); this.taiBl(); }   // A: báo lỗi người chơi gửi
     else if (this.tab === "lich") { body.innerHTML = `<div class="dv-note">Đổi giờ áp dụng ngay, không cần khởi động lại máy chủ — khung Hướng dẫn hoạt động, chữ trong game và lệnh khởi động lại máy chủ đều theo lịch mới. Hoạt động đang diễn ra giữ giờ kết thúc cũ (lịch mới tính từ lần sau). Phú Quý: giờ quay / hạn nhận mới áp dụng từ ngày mai. Lịch lưu trên máy chủ (du-lieu/lich-hd.json) — gửi mã lên VPS không ghi đè.</div><div class="r"><button data-act="lhTai">Tải lại</button></div><div class="qt-lich">Đang tải…</div>`; this.taiLich(); }
+    else if (this.tab === "congtac") { body.innerHTML = this.tabCongTac(); this.taiCongTac(); }
     else if (this.tab === "bot") { body.innerHTML = `<div class="dv-note">Bot Tống Kim mặc đồ và đánh theo nhân vật mẫu. Thêm mẫu: thẻ Người chơi → chọn tài khoản → nút Làm mẫu bot ở nhân vật đó (chụp đồ, kỹ năng lúc bấm; bấm lại để cập nhật). Mỗi phái tối đa 3 mẫu, bot phái đó bốc ngẫu nhiên. Phái chưa có mẫu thì bot tự sinh như cũ. Áp dụng từ trận sau.</div><div class="qt-mau"></div>`; this.taiMau(); }
     else { body.innerHTML = this.tabTb(); this.xemTb(); }
     this.veMay();
@@ -392,6 +393,15 @@ export class QuanTri {
       </div>`).join("") : `<div class="dv-note">Chưa có báo lỗi nào${this.blLoc ? " ở mục này" : ""}.</div>`;
   }
 
+  tabCongTac() {
+    return `<div class="dv-note">Bật/tắt tính năng không cần deploy. Tắt thì máy chủ trả 503 "Tính năng đang tắt". Ủy thác mặc định TẮT — chỉ bật khi đã QA.</div><div class="r"><button data-act="ctacTai">Làm mới</button></div><div class="qt-ctac">Đang tải…</div>`;
+  }
+  async taiCongTac() { const j = await this.goi("cong-tac", {}, true); if (j && this.on && this.tab === "congtac") { this.ctac = j; this.veCongTac(); } }
+  veCongTac() {
+    const el = this.el && this.el.querySelector(".qt-ctac"); if (!el) return;
+    const ds = (this.ctac && this.ctac.ds) || [];
+    el.innerHTML = ds.length ? ds.map((x) => `<div class="r" style="align-items:center;gap:8px"><span style="flex:1">${x.moTa} <span class="dv-note">${x.ten}</span></span><button data-act="ctacDat" data-ten="${x.ten}" data-bat="${x.bat ? 0 : 1}" class="${x.bat ? "on" : ""}">${x.bat ? "Đang bật" : "Đang tắt"}</button></div>`).join("") : `<div class="dv-note">Không có công tắc.</div>`;
+  }
   tabGl() {    const n = this.glNgay || 3;
     return `<div class="dv-note">Gộp cảnh báo (<b>canh_bao</b>) và mẫu nhịp bất thường (<b>so_nhip</b>) trong ${n} ngày. Điểm nghi vấn = cảnh báo × 2 + mẫu bất thường + tốc độ giết/cắt kill; từ 10 điểm vào danh sách nghi vấn (ngưỡng ở <b>GH.gianLan</b>).</div>
       <div class="r">${[1, 3, 7, 30].map((d) => `<button data-act="glNgay" data-n="${d}"${d === n ? ' class="on"' : ""}>${d} ngày</button>`).join("")}
@@ -554,6 +564,8 @@ export class QuanTri {
       case "glTai": this.bao(""); return this.taiGl();
       case "glNgay": this.glNgay = Number(t.dataset.n) || 3; this.render(); return this.taiGl();
       case "blTai": this.bao(""); return this.taiBl();
+      case "ctacTai": this.bao(""); return this.taiCongTac();
+      case "ctacDat": { const j = await this.goi("cong-tac", { ten: t.dataset.ten, bat: t.dataset.bat === "1" }); if (j) { this.bao(j.msg || ""); this.ctac = j; this.veCongTac(); } return; }
       case "blLoc": this.blLoc = t.dataset.k || ""; this.blTrang = 1; this.render(); return this.taiBl();
       case "blDoc": {
         const j = await this.goi("bao-loi-doc", { id: Number(t.dataset.id) | 0 });

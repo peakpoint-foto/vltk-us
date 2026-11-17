@@ -3053,6 +3053,14 @@ function nhiemVuDs() {
   const ngay = [soNhapHud(hero)];
   nvSvLam();
   // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
+  if (nvSv) {
+    const dem = nvSv.dem | 0, can = nvSv.can | 0, du = dem >= can, roi = !!nvSv.daNhan;
+    const dong = [[["Diệt quái hôm nay: "], [dem + "/" + can, du && !roi ? XANH : null]]];
+    if (roi) dong.push([["Hôm nay đã nhận thưởng", XAM]]);
+    else if (du) dong.push([["Bấm để nhận ", XANH], ["+" + fmtN(nvSv.thuong) + " EXP", XANH, "nv:nhan"]]);
+    else dong.push([["Đánh đủ ", XANH], [String(can), XANH], [" quái để nhận thưởng"]]);
+    ngay.push({ k: "nv", ten: "Nhiệm vụ ngày", phu: "thưởng " + fmtN(nvSv.thuong) + " EXP", dong, icon: "ms:1884", hom: [dem, can], td: [dem, can], trang: roi ? "tra" : (du ? "tra" : "lam") });
+  }
   const D = hero.dtc;
   if(D?.item)D.tienDo=[(hero.bag||[]).some(b=>b.k===D.item&&b.s===D.series&&b.n>=1)?1:0,1];
   if (D && (D.buoc === 1 || D.buoc === 2)) {
@@ -3125,6 +3133,13 @@ function bamNhiemVu(k) {
     const p = world.player, L = world.npcs.filter((v) => v.mc && v.mc.loai === +a).sort((u, v) => Math.hypot(u.x - p.x, u.y - p.y) - Math.hypot(v.x - p.x, v.y - p.y));
     if (L.length) { world.clickNpc(L[0]); return P.hud.msg(`Tìm đường tới ${L[0].name}`); }
     return P.hud.msg(`Cày ở ${tenBaiNv(+X)} — tới đó rồi bấm lại`);
+  }
+  if (loai === "nv") {
+    return Net.call("POST", "nhiem-vu", { o: hero.slot | 0, viec: "nhan" }).then((j) => {
+      if (j && j.hero && hero) { hero.exp = j.hero.exp; hero.lvl = j.hero.lvl; }
+      nvSvAt = 0; nvSvLam();
+      P.hud.msg((j && j.msg) || "Đã nhận thưởng nhiệm vụ");
+    }).catch((e) => P.hud.msg((e && e.message) || "Không nhận được thưởng nhiệm vụ"));
   }
   if (loai === "vd") return ViemDe.bamRoi(); // Vi�m Đế Bảo T�ng: "Rời bảo tàng" (khung hỏi của game ��� ViemDe.bamRoi)
   if (loai === "npc") {
