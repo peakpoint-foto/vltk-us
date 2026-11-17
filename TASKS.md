@@ -29,6 +29,10 @@
 | T013 | Bỏ cộng dồn hồi máu phía client (Túi hồi + vòng sáng) | Executor | Reviewer tăng cường | todo | `fix/t013-hoi-server-authority` | Q12 |
 | T014 | Chặn ủy thác bãi vượt cấp bằng mẫu tốc độ bãi khác | Executor | Reviewer tăng cường | todo | `fix/t014-uy-thac-bai` | Q13 |
 | T015 | Tăng ích tổ đội: bỏ tin `s.c` từ client, đếm đồng đội authoritative | Executor | Reviewer tăng cường | todo | `fix/t015-tang-ich-doi` | Q13 |
+| T016 | Nối nút "Nhận thưởng" nhiệm vụ ngày (server có nhánh `nhan`, client chỉ GET) | Executor | Reviewer tăng cường | todo | `feat/t016-nhiem-vu-nhan` | Q14 |
+| T017 | UI quản trị công tắc (`cong-tac`) để bật/tắt ủy thác và tính năng mới | Executor | Reviewer tăng cường | todo | `feat/t017-quan-tri-cong-tac` | Q14 |
+| T018 | Bù 58/64 icon Kỳ Trân Các + 492 icon trang bị thiếu | Executor | Reviewer routine | blocked | `assets/t018-icon` | Q15 (nguồn media) |
+| T019 | Rà 10 công tắc trong `TINH_NANG` nhưng không có trong `CONG_TAC` | Executor | Reviewer tăng cường | todo | `fix/t019-cong-tac-thieu` | Q14 |
 
 ## 2. Chi tiết task
 
@@ -213,6 +217,10 @@
 | Q9 | Chọn kiểu áo Phi Phong từ danh sách ảnh (kho ảnh ngoài repo)? | backlog |
 | Q10 | Duyệt thiết kế PvE server-authoritative + CI GitHub Actions? | backlog, T003 |
 | Q11 | Production: 7 file DDL vừa port sang `portal/migrations` (0020–0026) có trùng với bảng đã tạo tay trên prod D1 không? Có cần chạy `d1 migrations list` trên prod trước khi merge? | T011, T009 |
+| Q12 | Hồi máu/nội lực: chốt server là nguồn duy nhất — có chấp nhận bỏ phần cộng ở client (cảm giác hồi chậm hơn) và client chỉ hiển thị số server gửi? | T013 |
+| Q13 | Ủy thác bãi vượt cấp + tăng ích tổ đội tin `s.c`: có chặn cứng theo bãi/cấp và theo trạng thái server (có thể giảm tốc độ cày của người chơi)? | T014, T015 |
+| Q14 | Nhiệm vụ ngày hiện đếm kill nhưng không có chỗ nhận thưởng, và bảng công tắc không có UI quản trị: mở cả hai trong lô này hay chỉ mở UI công tắc trước? | T016, T017, T019 |
+| Q15 | 492 icon trang bị + 58 icon Kỳ Trân Các thiếu file: lấy từ kho media ngoài git hay chấp nhận hiện icon trắng? | T018 |
 
 ## 3b. Nhật ký thực thi 2026-11-17 (agent, có bằng chứng)
 
