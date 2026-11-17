@@ -427,7 +427,12 @@ export class GameWindows {
     // chỉ mua ở thành thị / thôn trang, ở bãi luyện công chỉ xem (anh 28/10 lần 3 — máy chủ cũng chặn: may-chu/do.js muaKtc)
     if (this.api.oThanh && !this.api.oThanh()) return this.bao("Bảo vật chỉ mua được ở <color=yellow>thành thị<color> hoặc <color=yellow>thôn trang<color> — ở bãi luyện công chỉ xem được.");
     const co = this.api.hero().xu | 0;
-    if (co < h.gia) return this.hoiV5("error", "Không đủ Xu", `${x.n.trim()} giá ${h.gia} Xu, trên người có ${co} Xu. Đổi ngân lượng lấy Xu ở Chủ tiền trang (Ba Lăng).`);
+    if (co < h.gia) {
+      const loi = `${x.n.trim()} giá ${h.gia} Xu, trên người có ${co} Xu. Đổi ngân lượng lấy Xu ở Chủ tiền trang (Ba Lăng).`;
+      return document.body.classList.contains("ui-v5")
+        ? this.hoiV5("error", "Không đủ Xu", loi)
+        : this.bao(`Không đủ Xu — <color=yellow>${x.n.trim()}<color> giá ${h.gia} Xu, trên người có ${co} Xu.<enter>Đổi ngân lượng lấy Xu ở Chủ tiền trang (Ba Lăng).`);
+    }
     this._tradeOpen("ktc", { k: h.k, gia: h.gia });
   }
   _cart() {

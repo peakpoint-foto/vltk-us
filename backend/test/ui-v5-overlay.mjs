@@ -8,8 +8,11 @@ assert.equal(htmlTrangThai("done", "", ""), "");
 
 const vung = { style: { left: "9px", top: "53px" }, offsetWidth: 224, offsetHeight: 112 };
 const strip = viTriTrangThai(vung, { strip: true });
-assert.deepEqual([strip.left, strip.top, strip.width, strip.height], ["9px", "53px", "224px", "22px"], "dải trạng thái phải cao 22px trên đỉnh vùng");
+assert.deepEqual([strip.left, strip.top, strip.width, strip.height], ["8px", "32px", "", "18px"], "dải trạng thái phải nằm trên đỉnh cửa sổ");
 assert.equal(strip.flexDirection, "row", "dải phải nằm ngang");
+// lưới ô của khung giao dịch bắt đầu ở y=53: dải 32..50 không được giao với lưới
+const gridTop = 53, stripTop = parseInt(strip.top, 10), stripBottom = stripTop + parseInt(strip.height, 10);
+assert.ok(stripBottom <= gridTop, `dải (${stripTop}..${stripBottom}) chồng lưới (${gridTop})`);
 const full = viTriTrangThai(vung);
 assert.deepEqual([full.left, full.top, full.width, full.height], ["9px", "53px", "224px", "112px"], "trạng thái đầy đủ phủ đúng vùng");
 const def = viTriTrangThai(null);

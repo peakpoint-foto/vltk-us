@@ -21,10 +21,9 @@ for (const rule of rules) {
   const sel = body.slice(0, i).trim();
   if (/^(from|to|\d+%)$/.test(sel) || sel.startsWith("from") || sel.startsWith("to ")) continue;
   const scoped = (x) => /^body\.(dt\.)?(dt-ngang\.)?ui-v5/.test(x);
-  if (scoped(sel)) continue;
-  for (const s of sel.split(",").map((x) => x.trim()).filter(Boolean)) {
-    assert.ok(scoped(s), "selector V5 chưa scope body.ui-v5: " + s);
-  }
+  // tách selector ở cấp ngoài, bỏ qua dấu phẩy bên trong :is(...)
+  const splitSel = (t) => { const out = []; let d = 0, cur = ""; for (const ch of t) { if (ch === "(") d++; else if (ch === ")") d--; if (ch === "," && d === 0) { out.push(cur.trim()); cur = ""; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+  for (const s of splitSel(sel)) assert.ok(scoped(s), "selector V5 chưa scope body.ui-v5: " + s);
 }
 
 assert.match(css, /--v5-font: "Andada Pro"/, "thiếu font token");

@@ -33,7 +33,9 @@ assert.match(main, /if \(e\.ma !== "het-phien"\)/, "phải giữ xử lý hết 
 assert.match(main, /let dangTao = false;/, "thiếu cờ chặn gửi trùng");
 assert.match(main, /if \(dangTao \|\| \$\("#cc-ok"\)\.disabled\) return;/, "ok() phải chặn khi đang tạo");
 assert.match(main, /dangTao = true;/, "phải bật cờ khi gửi Net.create");
-assert.match(main, /dangTao = false; \$\("#cc-ok"\)\.disabled = false; \$\("#cc-ok"\)\.textContent = "Tạo nhân vật";/, "mở màn tạo phải reset nhãn/nút");
+assert.match(main, /\$\("#cc-ok"\)\.disabled = dangTao; \$\("#cc-ok"\)\.textContent = dangTao \? "Đang tạo…" : "Tạo nhân vật";/, "mở màn tạo phải phản ánh request đang chạy");
+assert.doesNotMatch(main, /dangTao = false; \$\("#cc-ok"\)\.disabled = false/, "không được mở khóa khi request cũ còn chạy");
+assert.match(main, /dangTao = false; \/\/ xong/, "phải nhả cờ sau khi tạo xong");
 assert.match(main, /catch \(e\) \{ tra\(\);/, "lỗi phải trả nút về trạng thái cũ trước khi xét hết phiên");
 assert.match(main, /document\.body\.classList\.contains\("ui-v5"\)/, "pending tạo phải theo flag V5");
 

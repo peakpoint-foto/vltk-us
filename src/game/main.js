@@ -438,7 +438,8 @@ function createScreen(server, slot) {
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
-  dangTao = false; $("#cc-ok").disabled = false; $("#cc-ok").textContent = "Tạo nhân vật";
+  // Request cũ còn chạy (Hủy rồi mở lại) -> giữ nút khóa tới khi nó xong, không cho gửi chồng
+  $("#cc-ok").disabled = dangTao; $("#cc-ok").textContent = dangTao ? "Đang tạo…" : "Tạo nhân vật";
   $("#cc-series").innerHTML = SERIES.map((n, i) => `<button type="button" class="entry-btn cc-se" data-se="${i}" aria-label="Hệ ${n}" aria-pressed="false">${n}</button>`).join("");
   const sync = () => {
     // ph�i bản nh�p (Hoa Sơn 27/10 ��� cong-cu/dung-hoa-son.mjs, f.nhap): chưa c� NPC tiếp dẫn -> chưa hi��n �� ���y, v�o bằng c�ng cụ thử
@@ -479,6 +480,7 @@ function createScreen(server, slot) {
     const tra = () => { dangTao = false; nutCC.disabled = false; nutCC.textContent = "Tạo nhân vật"; };
     try { await Net.create(slot, h); }
     catch (e) { tra(); if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-name").focus(); } return; }
+    dangTao = false; // xong: nhả cờ (màn tạo đóng, không gửi lại)
     hero = loadSlot(slot);
     P.audio.ui("levelup"); enterGame().catch(fail);
   };

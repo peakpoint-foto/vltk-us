@@ -162,6 +162,7 @@ export class TroThu {
     this._dongXo();
     TABS.forEach((_, i) => this.w.check("Tab" + i, i === this.tab));
     const top = this.box.scrollTop;
+    this._conKey = null;
     this.box.textContent = "";
     this.box.append(...[this._thuoc, this._chienDau, this._hauCan, this._quai, this._nhat, this._doi, this._pk][this.tab].call(this, h.auto, h));
     // khóa giữ chỗ cuộn phải theo thẻ con đang mở (Chiến Đấu/Hậu Cần lưu ở key riêng, không phải số thẻ)

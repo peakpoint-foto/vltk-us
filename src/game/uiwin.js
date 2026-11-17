@@ -100,7 +100,8 @@ export const htmlTrangThai = (kind, title, body) => (title ? `<b>${escTt(title)}
 export const viTriTrangThai = (vung, opts = {}) => {
   if (!vung) return { left: "6px", right: "6px", top: "36px", bottom: "44px", width: "", height: "", padding: "10px", borderRadius: "8px" };
   const left = (parseInt(vung.style.left, 10) || 0) + "px", top = (parseInt(vung.style.top, 10) || 0) + "px", width = (vung.offsetWidth || 0) + "px";
-  if (opts.strip) return { left, top, width, height: "22px", right: "", bottom: "", padding: "2px 6px", flexDirection: "row", gap: "6px", justifyContent: "center", borderRadius: "5px" };
+  // Dải trạng thái đặt trên đỉnh cửa sổ (dưới thanh tiêu đề, trên lưới ô: lưới bắt đầu ở y=53)
+  if (opts.strip) return { left: "8px", right: "8px", top: "32px", height: "18px", width: "", bottom: "", padding: "1px 6px", flexDirection: "row", gap: "6px", justifyContent: "center", borderRadius: "5px" };
   return { left, top, width, height: (vung.offsetHeight || 0) + "px", right: "", bottom: "", padding: "10px", borderRadius: "8px" };
 };
 
