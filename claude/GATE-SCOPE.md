@@ -19,8 +19,9 @@
 ## Điều kiện release
 
 1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **246/0/2**.
-2. Ghi SHA + kết quả vào `claude/prod-deploy-...md`.
-3. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 246”; chỉ được ghi “CI core 211”.
+2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt`; script deploy bắt buộc `RELEASE_GATE_SHA` + file này.
+3. Ghi SHA + kết quả vào `claude/prod-deploy-...md` ở bước 6 runbook (thủ công).
+4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 246”; chỉ được ghi “CI core 211”.
 
 ## Muốn CI chạy PC suite
 

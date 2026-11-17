@@ -38,7 +38,7 @@ assert.match(chayCheck("printf 404", "check_not x 200"), /FAIL=0/);
 assert.match(chayCheck("printf 200", "check x 200"), /FAIL=0/);
 assert.match(chayCheck("printf 503", "check x 200"), /FAIL=1/);
 
-for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh"]) {
+for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "RELEASE_GATE_SHA", "246/0/2", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh"]) {
   assert.ok(deploy.includes(guard), `prod-candidate-5.sh thiếu guard ${guard}`);
 }
 assert.ok(!/curl[^\n]*\/api\/dang-ky/.test(deploy), "script prod không được gọi dang-ky");

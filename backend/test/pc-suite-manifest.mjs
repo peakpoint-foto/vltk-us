@@ -9,7 +9,9 @@ assert.equal(new Set(PC_TESTS).size, 35, "PC suite không được trùng tên")
 
 for (const ten of PC_TESTS) {
   const file = new URL(`./${ten}.mjs`, import.meta.url);
-  const text = readFileSync(file, "utf8");
+  const text = readFileSync(file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
   assert.match(
     text,
     /chuan-hoa|docPc|bangPc|pcPath|sourceShops|sourceVanNhi|Lua/,

@@ -16,10 +16,13 @@
 
 ## Các bước
 
-1. `DRY=1 bash tools/deploy/prod-candidate-5.sh`
-   - Kiểm log: source SHA, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.
+0. Trên máy có `../server clone/server1`, sau khi P0 đã merge:
+   `SHA=$(git rev-parse HEAD); { echo "SHA=$SHA"; echo "246/0/2"; node tools/chay-tat-ca-test.mjs; } > "$HOME/vltk-release-gate.txt"`
+   - File phải có SHA, dòng `246/0/2`, và kết quả `246 đạt, 0 trượt`.
+1. `DRY=1 RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh`
+   - Kiểm log: source SHA, release gate, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.
 2. Review `deployments-before.json` + `rollback-target.txt`.
-3. `P0_SHA=<sha-commit-P0> bash tools/deploy/prod-candidate-5.sh`, nhập `y` rồi `DEPLOY`.
+3. `RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh`, nhập `y` rồi `DEPLOY`.
 4. Script tự chạy preset công tắc **trước deploy**, ghi snapshot `cong-tac-before.json`, verify read-back, rồi mới deploy.
    - Preset có thể tắt tính năng trên Worker cũ vài phút. Nếu deploy lỗi, script **giữ nguyên OFF**, không tự restore; chủ dự án kiểm `deployments-after-failed.txt` rồi quyết định.
    - Snapshot chỉ dùng để tham chiếu/restore tay khi đã xác nhận Worker cũ đang phục vụ.
