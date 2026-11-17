@@ -239,6 +239,7 @@ export class DienThoai {
 </div>
 <div class="dt-bd"><span></span><em></em></div>
 <div class="dt-mang"><b class="dt-fps"></b><b class="dt-ping"></b><b class="dt-onl"></b></div>
+<div class="dt-v5nv" data-a="v5nv" style="display:none"></div>
 <div class="dt-mm" data-a="mm"><canvas></canvas></div>
 <div class="dt-tudanh" data-a="tudanh"></div>
 <div class="dt-baoloi" data-a="baoloi">Báo lỗi</div>
@@ -276,6 +277,11 @@ export class DienThoai {
     dc.id = "dt-dich";
     document.body.appendChild(dc);
     this.mmCv = el.querySelector(".dt-mm canvas");
+    // WP2: thẻ nhiệm vụ gọn trên HUD mobile khi bật V5 (dùng chung dữ liệu hud.setNhiemVu) — chạm mở Giang hồ.
+    if (document.body.classList.contains("ui-v5") && !this._nvV5Goc) {
+      this._nvV5Goc = H.setNhiemVu.bind(H);
+      H.setNhiemVu = (nhom) => { this._nvV5Goc(nhom); this._nvV5(nhom); };
+    }
     el.addEventListener("click", (e) => this._bam(e));
     el.querySelector(".dt-cgo").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); this._gui(); } });
     if (!document.fullscreenEnabled) el.querySelector('[data-a="toan"]').style.display = "none"; // iPhone: trình duyệt không cho toàn màn hình
@@ -389,6 +395,7 @@ export class DienThoai {
     if (k === "bieucam") { const a = this.el.querySelector(".dt-cgo"); BieuCam.mo(this.el.querySelector(".dt-cbtn.bieucam"), (ma) => BieuCam.chen(a, ma)); return; }
     if (k === "hx") { P.audio.ui("click"); if (GW) GW._hideTip(); return; }
     if (k === "bo") { P.audio.ui("click"); if (GW) GW.drop(); return; }
+    if (k === "v5nv") { P.audio.ui("click"); this.gon = false; this.mode = this.mode === "chat" ? "luoi" : this.mode; if (this.chat) this.chat = false; return this.tick(); }
     if (k === "noi") return this._noi();
     if (k === "nhat") return this._nhat();
     if (k[0] === "v") return this._viec(k.slice(1));
@@ -723,6 +730,16 @@ export class DienThoai {
       if (!on) this._moBdl(false); // về giao diện máy tính: đóng bản đồ lớn (dọc <-> ngang: giữ, tự vẽ lại theo khung mới)
     }
     dispatchEvent(new Event("resize"));
+  }
+  // thẻ nhiệm vụ gọn (V5): tên nhiệm vụ + thanh tiến độ + số, ẩn khi không có.
+  _nvV5(nhom) {
+    const b = this.el && this.el.querySelector(".dt-v5nv"); if (!b) return;
+    const g = nhom && nhom[0], m = g && g.muc && g.muc[0];
+    if (!m) { b.style.display = "none"; return; }
+    const td = m.td && m.td[1] > 0 ? m.td : null;
+    const pct = td ? Math.max(0, Math.min(100, Math.round((td[0] / td[1]) * 100))) : 0;
+    b.innerHTML = `<b>${esc(m.ten)}</b>` + (td ? `<i><u style="width:${pct}%"></u></i><em>${td[0]}/${td[1]}</em>` : `<em>${esc(m.phu || "")}</em>`);
+    b.style.display = "";
   }
   _chu(sel, t) { const e = this.el.querySelector(sel); if (e && e.textContent !== t) e.textContent = t; }
   // cửa sổ trong bảng dưới: 2 cửa sổ trên cùng cạnh nhau theo thứ tự mở (mở trước bên trái — bấm vào cửa sổ đưa nó lên trên cùng mà không
