@@ -60,14 +60,14 @@ Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài 
 - Trước: `lvl=1, exp=0`, `srv.ut` chỉ có `{toc:{3:[60,60]}}` (đo tốc độ do QA nạp qua `quan-tri/nv`).
 - Gọi `{o:0,gio:1,bai:3,boCap:1}` → **409** `{ma:"nhan-vat-da-thay-doi"}` ở cả 2 lần thử.
 - Sau: D1 `characters id=18` có `lvl=35`, `exp=2256`, `srv.ut={"toc":{"3":[60,60]},"fr":3600,"bu":0,"ngay":20261117,"dang":0,"z":3,"t":1794874901190}`.
-- Nghĩa là: **thưởng đã chốt và đã ghi** (`fr=3600` = dùng 1 giờ miễn phí, `dang=0` = đã chốt biên nhận) nhưng API báo thất bại. Câu UPDATE tương đương chạy trực tiếp trên D1 trả `changes=1`, nên nghi vấn nằm ở `r.meta.changes` phía Worker (giá trị không phải 1) — agent `reviewer-strong` đang truy nguyên.
-- Hệ quả nguy hiểm: client thấy 409 sẽ thử lại; lần thử có `boCap` sẽ reset `fr/bu` → có thể lấy thêm giờ/thưởng. Đây là lỗi economy, phải sửa trước khi mở ủy thác cho người chơi thật.
+- **Gốc (log `wrangler tail`, script version c1ca3853):** `meta.changes = 2`. D1 đếm cả dòng do trigger ghi thêm (`characters_ver`, và trigger journal khi gold đổi), nên điều kiện `changes !== 1` báo xung đột giả trong khi UPDATE đã commit. `reviewer-strong` tái hiện độc lập bằng Miniflare/D1 native: UPDATE nhân vật có trigger trả `changes: 2`.
+- **Đã sửa (T012, commit `1529ed4`):** đổi sang `Number(r.meta.changes) < 1` + test `backend/test/uy-thac-dev.mjs` (mock `changes:2` → 200, `changes:0` → 409); thêm vào `BO`; gate **110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**.
+- **Đã deploy lại staging (SHA `1529ed4`) và kiểm chứng:** `{o:0,gio:1,bai:3,boCap:1}` → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400 → 10800. Gọi lần 2 (không `boCap`) → 200, `conGiay` 10800 → 7200: devtool **cố ý** giả lập một khoảng vắng mới mỗi lần gọi (tự set `ut.dang=1` + `ut.t`), nên không dùng nó để kiểm "không có biên nhận thứ hai"; mục D9 vẫn phải kiểm qua `/api/nhip` thật.
+- Hệ quả cũ đã hết: client không còn nhận 409 giả để retry.
 
-### Phát hiện quyền: hạ `admin` không có hiệu lực với phiên đang mở
+### Kiểm lại quyền admin: KHÔNG phải bug (đính chính)
 
-- `UPDATE users SET admin=0` trên D1 xong, phiên cũ vẫn `GET /api/toi` → `admin:true` và gọi được `quan-tri/*`.
-- Đăng nhập lại thì `admin:false`, `quan-tri/uy-thac` → 403.
-- Nghĩa là cờ admin nằm trong phiên/cookie, chỉ mất khi đăng nhập lại; thu hồi quyền tức thời hiện không có.
+Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai lệnh của tôi chạy song song (UPDATE và `/api/toi`) nên đọc trước khi UPDATE commit. Kiểm tuần tự sau đó: `UPDATE users SET admin=0` → phiên cũ gọi `/api/toi` trả `admin:false`, `quan-tri/uy-thac` trả **403** ngay, không cần đăng nhập lại. Thu hồi quyền hoạt động đúng.
 
 
 ## Rollback
