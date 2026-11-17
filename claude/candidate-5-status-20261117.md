@@ -72,7 +72,7 @@ Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai
 
 ## T018 — icon (đóng 17/11)
 
-Kho media thật nằm trong payload deploy (), không ở repo. Đã đối chiếu 495 đường dẫn trong : **492 có trong payload/overlay**, 3 đã có sẵn trong repo; đã copy 389 file còn thiếu vào  (thư mục bị gitignore).  nay PASS: . Test chỉ kiểm icon khi máy có ≥500 file icon (clone sạch/CI bỏ qua, không fail oan).
+Kho media thật nằm trong payload deploy (`BAO CAO/tai-san-lon/payload-static-20461b7/assets`), không ở repo. Đã đối chiếu 495 đường dẫn trong `claude/icon-thieu-20261117.txt`: **492 có trong payload/overlay**, 3 đã có sẵn trong repo; đã copy 389 file còn thiếu vào `assets/web/icon/` (thư mục bị gitignore). `drop-catalog` nay PASS: `64 món khớp nguồn; kiểm icon đầy đủ`. Test chỉ kiểm icon khi máy có ≥500 file icon (clone sạch/CI bỏ qua, không fail oan).
 
 ## T020 — bịt 2 minor của reviewer (17/11, version 3de85b2d, source a9a2d8e)
 
