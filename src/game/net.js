@@ -231,7 +231,7 @@ export const Net = {
 
 // B5: dong phien game phia may chu khi roi trang (doi trang / dong tab).
 // Khong co buoc nay may chu chi nha nhan vat sau khi het han ping (~73 s).
-addEventListener("pagehide", () => {
+if (typeof addEventListener === "function") addEventListener("pagehide", () => {
   try { navigator.sendBeacon("api/thoat"); } catch (e) { /* trinh duyet cu: bo qua */ }
 });
 
