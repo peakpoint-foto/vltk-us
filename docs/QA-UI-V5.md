@@ -162,10 +162,15 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
 - `staging-landscape-1000x500-hud.png`, `staging-landscape-1000x500-nhiemvu.png` — màn ngang trên staging (bật `vl_dtNgang=1`): bảng Tống Kim dời xuống dưới dòng FPS/Mạng, không đè cụm ô kỹ năng; tràn 0, console error ngoài 404 = 0.
 
-**Chưa chụp được — boss thế giới (`btgkq`)**
-- Boss thế giới chỉ sinh ở bãi 225 (`Sa Mạc 1`, `backend/src/phong/boss.js`). `assets/web/map/full/index.json` trên **staging và production đều không có `c225`** (staging 17 map, production 14 map), không có thư mục `full/225/`.
-- Đã đặt nhân vật QA vào zone 225 để thử: client đứng ở “Đang vào game…” vì thiếu gói bản đồ, không vào được trận; ảnh `staging-boss-zone225-blocked.png`. Đã trả nhân vật về zone 37.
-- Muốn chụp cửa sổ kết quả boss thật cần: dựng `assets/web/map/full/225/` (ô ảnh + objects + mini) bằng `tools/build-client-map.mjs` từ file client gốc, upload lên staging, rồi mở boss + hạ boss.
+**Boss thế giới (`btgkq`) — đã dựng bản đồ, chưa hạ được boss**
+- Đã dựng `assets/web/map/full/225/` từ client gốc `/Volumes/JXSERVER FULL/ALL JX/Client_VLTK` bằng `tools/giai-ma-map/dung-ban-do-tam.py 225 '西北北区\沙漠迷宫\沙漠山洞1'`: 11520×5760, 69 tile, 1349 vật thể, thêm vào `full/index.json` (`maps['225']`) và deploy staging.
+- Vào được bãi 225: boss sinh thật, thanh `#btg` hiện dữ liệu máy chủ (Đơn Tư Nam 200.000/200.000; các lần sau Tuyền Cơ Tử 1.800.000, Trương Tông Chính 20.000.000, Đường Bất Nhiễm 1.800.000) — ảnh `staging-boss-bar-zone225.png`.
+- **Chưa hạ được boss** để mở khung kết quả:
+  - Sửa `characters.data` (zone/viTri) để đưa nhân vật vào 225 bị máy chủ kéo về theo vị trí canonical (`canh_bao`: “client gửi đổi srv — giữ bản trong DB”), lần vào sau trả về zone 53.
+  - Gửi `bst` trực tiếp qua WS bị chặn bởi `quaNhanh(sock)` (đóng socket 1008 “qua nhieu tin”); gửi nhỏ lẻ thì không thấy trừ máu.
+  - Tự đánh trong headless không đánh tới boss (boss spawn xa, nhân vật QA không có trang bị/chiêu).
+  - Không có endpoint/admin “hạ boss” trong backend.
+- Cần một trong: endpoint QA `boss-kill` (hoặc hạ HP boss ở staging), hoặc chơi tay bằng client thật (Xa phu tới Sa Mạc 1, đánh boss) để chụp `btgkq`.
 - Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
 - Về Biện Kinh sau trận Tống Kim: client giữ nhân vật ở zone 380 trong phiên headless (không tự chuyển) — không ảnh hưởng bằng chứng trận/kết quả; đã trả nhân vật về Biện Kinh bằng SQL.
 
