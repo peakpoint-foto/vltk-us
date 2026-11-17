@@ -28,6 +28,21 @@ Bảng quản trị → Công tắc → `uy-thac` → Bật (hoặc `POST /api/q
 2. Cầm Túi hồi trong túi, cấp < 60: thanh SL/NL tự hồi ~30/giây, túi không bị trừ. Cấp ≥ 60: không hồi thêm.
 3. Thần Hành Phù: chuột phải → 3 mục (thành/thôn, bãi luyện công, đặt điểm hồi sinh). Đi thành, đi bãi, đặt hồi sinh (chỉ ở thành/thôn), phù không mất. Ở Tống Kim / Phong Hỏa / bản đồ cấm: báo không dùng được. Cấp < 5: báo cần cấp 5.
 4. Chết → thoát → vào lại: hồi sinh ở thành của rương đã mở.
+## Trạng thái QA (cập nhật 17/11)
+
+Checklist A–G dưới đây là **kịch bản cần chạy**, không phải bằng chứng đã đạt. Thực tế đã kiểm:
+
+| Nhóm | Đã kiểm | Cách kiểm |
+|---|---|---|
+| A (1, 2) | PASS | `POST /api/tan-thu {viec:"nhan2"}` → 200, túi có `ms:5131` + `ms:1266`; gọi lại → 409 `da-nhan` |
+| D (10) | PASS | bãi chưa đo → `khongDo=1`, `giay=0`, `conGiay` không đổi |
+| D (8, 9 chia lô) | PASS | vắng 3 giờ, bãi đã đo → 1.999 kill/lượt, `conTiep=1`, nhịp sau chốt tiếp 1.999 kill |
+| D (bãi vượt cấp) | PASS | lvl 60 ở bãi 341 → `quaCap=1`, không thưởng, không trừ giờ |
+| E | Một phần | `GET /api/nhiem-vu` trả `{can:30,dem:0,daNhan:false}`; chưa kiểm UI số đỏ |
+| B, C, F, G, A3–A4, D9 thật, D11–D12 | **CHƯA KIỂM** | cần nhân vật đăng nhập chạy trong game hoặc 2–8 tài khoản cho mục C |
+
+Bản candidate-5 áp luật mới: thưởng 30 %, 2 giờ miễn phí/ngày, trần 6 giờ/ngày, BCH `ms:1157` +4 giờ, trần 4.000 kill/ngày, mỗi lượt tối đa 2.000 kill, không fallback tốc độ bãi khác, Thần Hành Phù dùng được ở 341/342.
+
 **B. Vòng sáng tân thủ (cấp < 100)**
 5. Ở thành và bãi luyện công: thanh trạng thái có "Vùng sóng tân thủ", SL/NL hồi ~50/giây, chạy nhanh hơn ~30 %. Không báo "hồi ảo" trong nhật ký cảnh báo.
 6. Vào Tống Kim / Phong Hỏa: vòng biến mất (không hồi 50, không +30 % chạy). Cấp ≥ 100: không có.
@@ -36,8 +51,8 @@ Bảng quản trị → Công tắc → `uy-thac` → Bật (hoặc `POST /api/q
 **D. Ủy thác + Bạch Câu Hoàn** (bật công tắc)
 8. Tự đánh (Space) ở một bãi luyện công ≥ 2 phút liên tục rồi đóng tab/thoát. Chờ > 90 s (thử 2–3 phút; cần tối thiểu 30 kill / 60 s đã đo). Vào lại: bảng tổng kết (số quái, EXP, tiền, đồ giữ/bán), nhân vật được cộng thật. Giờ còn lại hiển thị.
 9. Quay lại ngay lần 2 mà chưa tự đánh: không có biên nhận thứ hai.
-10. Bãi chưa đo: lấy bãi gần nhất đã đo (có dòng báo); chưa đo bãi nào: báo lý do, không trừ giờ.
-11. Quá 4 giờ miễn phí: báo hết giờ + gợi ý Bạch Câu Hoàn. Mua Bạch Câu Hoàn Đặc Biệt ở Kỳ Trân Các (10 xu), dùng: +8 giờ; rê chuột thấy giờ còn; trần 12 giờ/ngày. (Dùng công cụ thử `quan-tri/uy-thac` để thử nhanh không phải chờ.)
+10. Bãi chưa đo đúng bãi đó: báo lý do, không trừ giờ (bản candidate-5: không còn lấy mẫu bãi khác). Bãi quái vượt cấp quá 20: báo quá cấp, không thưởng, không trừ giờ.
+11. Quá 2 giờ miễn phí: báo hết giờ + gợi ý Bạch Câu Hoàn. Mua Bạch Câu Hoàn Đặc Biệt ở Kỳ Trân Các (10 xu), dùng: +4 giờ; rê chuột thấy giờ còn; trần 6 giờ/ngày, trần 4.000 kill/ngày, mỗi lượt chốt tối đa 2.000 kill. (Dùng công cụ thử `quan-tri/uy-thac` để thử nhanh không phải chờ.)
 12. Tự đánh nhưng **không** thoát (còn online): không ủy thác. Đánh tay (Space tắt) rồi thoát: không ủy thác.
 **E. Nhận thưởng**
 13. Nút Nhận thưởng có số đỏ đúng số phần đang chờ (đăng nhập, mốc cấp, online, phúc duyên); nhận xong số giảm ở nhịp kế. Đủ mốc 1 giờ online (cấp ≥ 150): một dòng tin "Online nhận thưởng…".

@@ -70,6 +70,19 @@ Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài 
 Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai lệnh của tôi chạy song song (UPDATE và `/api/toi`) nên đọc trước khi UPDATE commit. Kiểm tuần tự sau đó: `UPDATE users SET admin=0` → phiên cũ gọi `/api/toi` trả `admin:false`, `quan-tri/uy-thac` trả **403** ngay, không cần đăng nhập lại. Thu hồi quyền hoạt động đúng.
 
 
+## QA Lô 1 trên Worker thật (17/11, version `5a6e3a64`, source `8880472`)
+
+| Kiểm | Kết quả |
+|---|---|
+| Bật công tắc `uy-thac` qua API | 200 |
+| Bãi vượt cấp (lvl 60 ở 341, quái 95) | `quaCap:1`, `giay:0`, `conGiay` giữ 7200 |
+| Bãi chưa đo đúng bãi (lvl 95, chỉ có mẫu bãi 19) | `khongDo:1`, `giay:0` (không lấy mẫu bãi khác) |
+| Chia lô: vắng 3 giờ, mẫu 4 kill/s | 1.999 kill / 3.333 s, `conTiep:1`, `conGiay` 3867 |
+| Nhịp tiếp | chốt tiếp 1.999 kill (phần dư `ut.du` không mất) |
+| Tắt công tắc | 200 |
+
+Trước đó (cùng ngày, version `f3d096b0`): A1/A1b PASS, D10 PASS, devtool 409 đã sửa và xác nhận 200.
+
 ## Rollback
 
 Không rollback mù. Nếu staging lỗi: deploy lại version trước (`d7bd6966-f062-45ca-a3d8-95d0c29a7534`, 16/11 14:54Z) hoặc chạy `tools/deploy/staging-contain.sh`. Không xoá DO/receipts; `PveWorld` migration v2 chặn quay về bản 14/11.
