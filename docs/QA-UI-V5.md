@@ -160,6 +160,7 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `staging-trade-390-locked.png` — đã bấm Đồng ý, S01 “Chờ xác nhận”.
 - `staging-tongkim-390-battle.png` — vào chiến trường Tống Kim thật (zone 380), bảng `#tktt` V5: Tống/Kim, nguyên soái, bot sống, phe bạn.
 - `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
+- `staging-landscape-1000x500-hud.png`, `staging-landscape-1000x500-nhiemvu.png` — màn ngang trên staging (bật `vl_dtNgang=1`): bảng Tống Kim dời xuống dưới dòng FPS/Mạng, không đè cụm ô kỹ năng; tràn 0, console error ngoài 404 = 0.
 
 **Chưa chụp được**
 - Cửa sổ kết quả boss thế giới (`btgkq`): cần mở boss + hạ boss trong trận thật; chưa chạy trong đợt này (mới có harness CSS `events-overlays.png`). Tống Kim đã có kết quả thật như trên.
