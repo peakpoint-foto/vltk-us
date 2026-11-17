@@ -1,0 +1,1 @@
+{"name": "Sa Mạc 1", "w": 11520, "h": 5760, "tiles": {"dir": "full/225/", "size": 768, "nx": 15, "ny": 8, "n": 69}, "objects": "full/225/objects.json", "client": {"id": 225, "path": "西北北区\\沙漠迷宫\\沙漠山洞1", "rect": [76, 95, 105, 109], "region": [76, 95]}, "mini": {"file": "full/225/mini.jpg", "w": 960, "h": 480}, "tam": true}
