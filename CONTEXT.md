@@ -6,7 +6,8 @@
 
 - Đường dẫn: `/Volumes/JXSERVER FULL/ALL JX/vltk-us`
 - Remote: `https://github.com/peakpoint-foto/vltk-us.git`
-- Branch hiện tại: `fix/tui-phu-20261117`
+- Branch hiện tại: `chore/team-workflow` (worktree chính); nhánh làm việc candidate-4 ở worktree `../vltk-us-c4`
+- Nhánh mặc định trên GitHub: `codex/candidate-0-20261115` (không có `main`/`master`)
 - Ngôn ngữ: JavaScript ES modules
 - Runtime: Cloudflare Workers + D1 + Durable Object `PHONG`
 - Frontend: HTML/JS tĩnh trong `src/`, `game.html`, `index.html`, v.v.
@@ -17,6 +18,34 @@
 - Node hiện tại: `v26.13.0`
 - `wrangler`: chưa cài trên máy này
 - `package.json`: chưa có ở root
+
+## 1b. Snapshot staging (đo 2026-11-17, agent chỉ đọc)
+
+| Hạng mục | Giá trị đo được | Cách đo |
+|---|---|---|
+| Migration D1 | `0025_missing_tables.sql` đã áp | `d1 execute ... "SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 5"` |
+| 5 bảng F5 | đủ `lich_hd, minh_chu, nhat_chia_se, tk_score_writes, tu_lam` | `SELECT ... FROM sqlite_master` |
+| Tài khoản | 22 user; `audit_ui_161111` = id 22 vẫn còn | `SELECT COUNT(*), ...  FROM users` |
+| Worker | version `33b41be6` (16/11 05:42Z), message "Candidate 854e429" | `wrangler deployments list` |
+| `/ws` | `426` khi thiếu header Upgrade; `401` khi gửi đủ `Connection/Upgrade/Sec-WebSocket-*` | `curl --http1.1` |
+| Nhánh mặc định GitHub | `codex/candidate-0-20261115` (không có `main`) | `git remote show origin` |
+
+Kết luận: **không cần chạy migration trước khi deploy candidate-4**; việc còn lại của staging là dọn tài khoản audit và trả allowlist.
+
+## 1c. Baseline test candidate-4 (đo 2026-11-17)
+
+- Lệnh: `node tools/chay-tat-ca-test.mjs` trong worktree candidate-4.
+- Kết quả: **106 đạt / 4 trượt / 45 bỏ qua**.
+- 4 trượt đã biết: `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` (test import `src/game/net.js` cần shim `addEventListener`), `drop-catalog` (cần dữ liệu ngoài repo).
+- 45 bỏ qua: 43 tên cũ không còn file test + `phong`/`smoke` (thiếu cả test và baseline `pout_kiem1.txt`/`out_v19.txt`).
+- Gate CI: `KNOWN_FAIL="thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog"` → exit 0; `MIN_PASS=200` → exit 1 (đã kiểm chứng). Nhánh tích hợp chưa có test candidate-4: 99 đạt / 4 trượt / 52 bỏ qua.
+- Preflight deploy (đọc, chưa deploy): secret `SESSION_KEY` + `IP_SALT` có mặt; payload `BAO CAO/tai-san-lon/payload-static-20461b7/assets` = 22994 file (ngưỡng script 22993); bản đồ 80/100/162 nằm trong overlay `overlay-media-80-100-162` (script rsync overlay trước payload nên `$DEPLOY/assets/web/map/full/{80,100,162}` sẽ có).
+
+## 1d. Lệch migration production vs staging
+
+`portal/migrations` (production) thiếu 7 file so với `backend/staging-migrations`: ground_items, chest_atomic, room_rewards, activity_atomic, phong_hoa_vuot_ai, pve_actor_state, missing_tables. Đã port sang `portal/migrations/0020–0026` (nhánh `chore/t011-ddl-port`), cả 7 idempotent trên SQLite. Cần chủ dự án xác nhận prod D1 chưa có các bảng này (Q11).
+
+
 
 ## 2. Quyết định đã chốt
 
@@ -68,22 +97,26 @@ Agent files (global):
 
 ## 3. Khoảng trống đã biết
 
-- Chưa có CI tự động (lint/typecheck/test).
-- Chưa có `package.json` / script chuẩn hóa.
-- Chưa cài `wrangler` trên máy local.
-- Nhiều file `.DS_Store` chưa được ignore trong `.gitignore`.
-- Test chạy thủ công bằng Node, chưa gắn vào pipeline.
+- CI: đã có workflow `.github/workflows/test.yml` trên nhánh `chore/t003-ci`, chưa merge vào nhánh tích hợp.
+- `package.json` + script `test` đã có (T002), `.DS_Store` đã ignore (T001).
+- `wrangler` chưa cài local nhưng chạy được qua `npx wrangler@4`.
+- Không có nhánh `main`; nhánh mặc định GitHub là `codex/candidate-0-20261115` → cần chốt nhánh đích cho PR.
+- 231 file test chưa nằm trong danh sách `BO` của runner (phần lớn là test runtime cần env) → backlog phân loại.
+- Test `phong`/`smoke` trong runner trỏ file không tồn tại ở mọi nhánh; nay được bỏ qua thay vì fail.
 
 ## 4. Việc tiếp theo đề xuất
 
-1. Thêm `.DS_Store` vào `.gitignore` và xoá khỏi working tree.
-2. Tạo `package.json` tối thiểu với script `test` và `lint` (nếu cần).
-3. Cài `wrangler` local để chạy dev/deploy.
-4. Thiết lập CI chạy `node tools/chay-tat-ca-test.mjs`.
-5. Chạy 1 task pilot để calibrate thời gian/chi phí model.
+Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện tại:
+
+1. Review + merge `test/t008-baseline-c4` (runner + gate) và `chore/t003-ci` (CI) vào nhánh tích hợp.
+2. Chủ dự án chạy `tools/deploy/don-tai-khoan-audit-20261117.sql` trên staging (sau khi review T007).
+3. Deploy candidate-4 lên staging + QA checklist A–G (T009, chờ Q4).
+4. Đóng sổ nhánh: archive `fix/tui-phu` sau khi chủ dự án duyệt (Q5); QA UI trên máy thật (T010).
+5. Review T011 trước khi bất kỳ lần deploy production nào.
+6. Task pilot T004 để calibrate model.
 
 ## 5. Câu hỏi mở
 
+- CI dùng GitHub Actions (đã chuẩn bị) — cần chốt nhánh đích vì repo không có `main`.
 - Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
-- CI dùng GitHub Actions hay dịch vụ khác?
-- Có môi trường staging riêng để test trước production không?
+- Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?

@@ -1,18 +1,247 @@
 # TASKS.md — Backlog & phân công
 
-> Trạng thái: `todo` → `in-progress` → `review` → `done`.
+> Trạng thái: `todo` → `in-progress` → `review` → `done` (+ `blocked` khi chờ câu hỏi).
 > Mỗi task chỉ có một owner tại một thời điểm. Cập nhật file này khi bắt đầu/kết thúc.
 
-## Bảng task
+## 0. Bối cảnh & gate
 
-| ID | Task | Owner | Reviewer | Trạng thái | Branch | Acceptance criteria |
+- Working tree hiện tại (`chore/team-workflow`) **không có** `package.json`, `.github/`, `tools/deploy/`; các test của candidate-4 (`uy-thac`, `ntc-onl`, `nhom-a`, `nho-phan2`, `k1-*`) chỉ tồn tại trên nhánh candidate. Mọi việc liên quan candidate-4 phải chạy trong worktree candidate-4.
+- Baseline test đã biết: **70 đạt / 78 trượt** (38 test cần dữ liệu server1/Client_VLTK). Không được giảm số đạt.
+- Gate trước khi deploy candidate-4: T005, T006, T007, T008 xong + `reviewer-strong` duyệt T009.
+- Gate trước production: E09 do máy chủ quyết định, CI (T003), DDL 0025 nằm trong `portal/migrations` (T011), kế hoạch rollback DO, QA staging đạt.
+
+## 1. Bảng task
+
+| ID | Task | Owner | Reviewer | Trạng thái | Branch | Blocked by |
 |---|---|---|---|---|---|---|
-| T001 | Thêm `.DS_Store` vào `.gitignore` | Executor | Reviewer routine | todo | `chore/t001-gitignore` | `.DS_Store` không còn xuất hiện trong `git status` |
-| T002 | Tạo `package.json` tối thiểu + script test | Planner → Executor | Reviewer routine | todo | `chore/t002-package` | `npm test` chạy `node tools/chay-tat-ca-test.mjs` |
-| T003 | Thiết lập CI chạy test | Planner → Executor | Reviewer routine | todo | `chore/t003-ci` | CI pass trên PR mẫu |
-| T004 | Task pilot (chọn 1 bug nhỏ) | Executor | Reviewer routine | todo | `fix/t004-pilot` | Test liên quan pass, reviewer approve |
+| T001 | `.DS_Store` vào `.gitignore` | Executor | Reviewer routine | done | `chore/team-workflow` | — |
+| T002 | `package.json` tối thiểu + script test | Executor | Reviewer routine | done | `chore/team-workflow` | — |
+| T003 | CI chạy test + kiểm coverage danh sách `BO` | Executor | Reviewer routine | review | `chore/t003-ci` | — |
+| T004 | Task pilot (1 bug nhỏ, calibrate model) | Executor | Reviewer routine | todo | `fix/t004-pilot` | — |
+| T005 | Chốt trạng thái staging thật (D1 + Worker + `/ws`) | Chủ dự án (agent chỉ đọc) | Reviewer routine | done | — (ops) | — |
+| T006 | Áp 0025 nếu thiếu + backup D1 | Chủ dự án (agent chỉ đọc) | Reviewer tăng cường | done (không cần) | — (ops) | — |
+| T007 | Trả allowlist + dọn tài khoản `audit_ui_161111` | Executor (code) + Chủ dự án (D1) | Reviewer tăng cường | review | `chore/t007-staging-allowlist` | Q2 (phần xoá D1) |
+| T008 | Baseline test candidate-4 + đăng ký test mới vào runner | Executor | Reviewer routine | done | `test/t008-baseline-c4` | — |
+| T009 | Deploy staging candidate-4 + QA checklist A–G | Chủ dự án | Reviewer tăng cường | blocked | `docs/t009-candidate-4-qa` | T007 D1, Q4 |
+| T010 | Đóng sổ nhánh + chốt UI-2 + QA UI máy thật | Executor | Reviewer routine | in-progress | `refactor/t010-branch-closeout` | Q3, Q6 |
+| T011 | Port DDL 0025 sang `portal/migrations` | Executor | Reviewer tăng cường | review | `chore/t011-ddl-port` | Q11 (số thứ tự production) |
 
-## Mẫu task mới
+## 2. Chi tiết task
+
+### T001 — `.DS_Store` vào `.gitignore`
+
+- **Mục tiêu**: `git status` sạch, không commit file rác macOS.
+- **Phạm vi file**: `.gitignore`.
+- **Không làm**: không xóa file chưa tracked ngoài `.DS_Store`.
+- **Lệnh/kiểm tra**: `git status --short`; `git ls-files | grep -c DS_Store` (mong `0`).
+- **Acceptance criteria**:
+  - [ ] `.DS_Store` không còn xuất hiện trong `git status`.
+  - [ ] Không xóa file nào khác.
+- **Dependency**: không.
+- **Rủi ro**: nếu `.DS_Store` đã tracked, cần `git rm --cached` trong cùng commit.
+
+### T002 — `package.json` tối thiểu + script test
+
+- **Mục tiêu**: chuẩn hóa lệnh test, mở đường cho CI.
+- **Phạm vi file**: `package.json` (mới).
+- **Không làm**: không thêm dependency runtime; không đổi `.mjs` hiện có.
+- Lệnh/kiểm tra:
+  - Nội dung tối thiểu `{"private":true,"type":"module","scripts":{"test":"node tools/chay-tat-ca-test.mjs","test:gate":"node tools/chay-test-ci.mjs"}}`.
+  - `npm test` chạy runner và in tổng kết; `npm run test:gate` chạy runner với `KNOWN_FAIL` (4 test cần env/dữ liệu) và trả exit 0 khi không có trượt mới.
+- **Acceptance criteria**:
+  - [x] `npm test` chạy `node tools/chay-tat-ca-test.mjs`.
+  - [x] Không phát sinh dependency mới (`package-lock.json` chỉ có root).
+  - [x] `npm run test:gate` exit 0 trên nhánh tích hợp (99 đạt / 4 trượt đã biết / 52 bỏ qua).
+- **Dependency**: không.
+- **Rủi ro**: `"type":"module"` đổi cách Node hiểu `.js` ở root → phải chạy lại test sau khi thêm.
+
+### T003 — CI chạy test + kiểm coverage danh sách `BO`
+
+- **Mục tiêu**: mỗi PR tự chạy test; test mới không bị bỏ sót.
+- **Phạm vi file**: `.github/workflows/test.yml` (mới), `tools/kiem-danh-sach-test.mjs` (mới).
+- **Không làm**: chưa bật ESLint; không chạy nhóm cần dữ liệu ngoài trên CI.
+- **Lệnh/kiểm tra**:
+  - Workflow: `checkout` → `setup-node` (Node 26) → `npm test`.
+  - Bước phụ: so `ls backend/test/*.mjs` với mảng `BO` trong `tools/chay-tat-ca-test.mjs`, fail nếu có file chưa đăng ký.
+  - Ngưỡng: fail nếu có test trượt ngoài `KNOWN_FAIL` (`thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog`), không dùng số đạt tuyệt đối vì mỗi nhánh có bộ test khác nhau.
+- **Acceptance criteria**:
+  - [ ] CI xanh trên PR mẫu.
+  - [ ] Cố tình làm hỏng 1 test → CI đỏ.
+  - [ ] Thêm 1 test mới không vào `BO` → CI đỏ.
+- **Dependency**: T002, T008.
+- **Rủi ro**: test phụ thuộc đường dẫn `/Volumes/...` sẽ fail trên runner Linux → phải rà trước khi bật required check.
+
+### T004 — Task pilot
+
+- **Mục tiêu**: calibrate thời gian/chi phí model trên một bug nhỏ thật.
+- **Phạm vi file**: tùy bug chọn, tối đa 3 file.
+- **Không làm**: không chọn bug thuộc economy/payment/permission.
+- **Acceptance criteria**:
+  - [ ] Test liên quan pass, reviewer routine approve.
+  - [ ] Ghi lại thời gian/thử lại vào `CONTEXT.md`.
+- **Dependency**: không.
+- **Rủi ro**: chọn bug quá mơ hồ sẽ làm sai lệch số đo.
+
+### T005 — Chốt trạng thái staging thật (chỉ đọc)
+
+- **Mục tiêu**: thay các con số trong doc bằng dữ liệu thật trước khi deploy.
+- **Phạm vi file**: không sửa code; ghi kết quả vào `CONTEXT.md`.
+- **Không làm**: không chạy migration, không deploy, không sửa D1.
+- **Lệnh/kiểm tra** (chưa cài wrangler → dùng `npx`):
+  - `npx wrangler d1 execute DB --remote --config backend/wrangler.staging.toml --command "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('lich_hd','minh_chu','nhat_chia_se','tk_score_writes','tu_lam')"`
+  - `npx wrangler d1 execute DB --remote --config backend/wrangler.staging.toml --command "SELECT COUNT(*) FROM users"`
+  - `npx wrangler deployments list --config backend/wrangler.staging.toml`
+  - `curl --http1.1 -i https://staging.vltk.us/ws` → mong `401`, không được `426`.
+- **Acceptance criteria**:
+  - [ ] Có bảng: 5 bảng có/không, số user, Worker version, mã HTTP `/ws`.
+  - [ ] Ghi vào `CONTEXT.md` mục "Snapshot staging".
+- **Dependency**: Q1.
+- **Rủi ro**: `d1 migrations list` có thể báo `0024` dù bảng đã có (0025 nằm ngoài `portal/migrations`) → phải tin `sqlite_master`, không tin migrations list.
+
+### T006 — Áp 0025 nếu thiếu + backup D1
+
+- **Mục tiêu**: candidate-4 có đủ 5 bảng (`lich_hd`, `minh_chu`, `nhat_chia_se`, `tk_score_writes`, `tu_lam`).
+- **Phạm vi file**: không sửa code; chỉ chạy DDL đã có.
+- **Không làm**: không sửa/xóa bảng hay dữ liệu cũ.
+- **Lệnh/kiểm tra**:
+  - `npx wrangler d1 export DB --remote --config backend/wrangler.staging.toml --output staging-backup-20261117.sql`
+  - `npx wrangler d1 execute DB --remote --config backend/wrangler.staging.toml --file backend/staging-migrations/0025_missing_tables.sql`
+  - Chạy lại câu `sqlite_master` của T005.
+- **Acceptance criteria**:
+  - [ ] Đủ 5 bảng, số user không đổi.
+  - [ ] Có file backup trước khi áp.
+  - [ ] Ghi người chạy + thời điểm vào `CONTEXT.md`.
+- **Dependency**: T005, Q1.
+- **Rủi ro**: `--file` chạy nhiều câu, lỗi giữa đường không tự rollback → khôi phục từ backup; script chỉ dùng `CREATE TABLE IF NOT EXISTS` nên chạy lại an toàn.
+
+### T007 — Trả allowlist + dọn tài khoản `audit_ui_161111`
+
+- **Mục tiêu**: deploy không ghi đè biến chỉnh tay; staging hết tài khoản audit.
+- **Phạm vi file**: `backend/wrangler.staging.toml` (dòng `STAGING_ALLOWED_ACCOUNTS`), script deploy (đảm bảo `--var`).
+- **Không làm**: không đụng `wrangler.toml` production.
+- **Lệnh/kiểm tra**:
+  - Bỏ `audit_ui_161111` khỏi `STAGING_ALLOWED_ACCOUNTS`; trả `STAGING_COMBAT_QA_ACCOUNT` về giá trị trước phiên audit.
+  - Kiểm script deploy truyền `--var STAGING_ALLOWED_ACCOUNTS:<giá trị cũ>`.
+  - D1: `SELECT id,user FROM users WHERE user='audit_ui_161111'` → `DELETE` tài khoản, nhân vật `KiemThuUI`, dữ liệu liên quan.
+- **Acceptance criteria**:
+  - [ ] Allowlist chỉ còn tài khoản chủ dự án xác nhận.
+  - [ ] Không còn row `audit_ui_161111` / `KiemThuUI`.
+  - [ ] Deploy lại không làm đổi giá trị allowlist.
+- **Dependency**: T005 (biết giá trị cũ), Q2.
+- **Rủi ro**: thao tác permission + xóa D1 không hoàn tác → `reviewer-strong`, luôn `SELECT` trước `DELETE`.
+
+### T008 — Baseline test candidate-4 + đăng ký test mới
+
+- **Mục tiêu**: chứng minh không thoái bộ so với baseline 70 đạt.
+- **Phạm vi file**: `tools/chay-tat-ca-test.mjs` (mảng `BO`), ghi chú nhóm cần env.
+- **Không làm**: không sửa logic test để "cho pass"; không xóa test đang fail.
+- **Lệnh/kiểm tra** (trong worktree candidate-4):
+  - `node tools/chay-tat-ca-test.mjs` → ghi "N đạt / M trượt" + danh sách trượt.
+  - `node --import ./backend/test/register.mjs backend/test/uy-thac.mjs` (lặp cho `uy-thac-nhip`, `ntc-onl`, `nhom-a`, `nho-phan2`, `k1-vat-dung`, `k1-phan2`).
+  - Đối chiếu `ls backend/test/*.mjs` với `BO`, thêm test candidate-4 còn thiếu.
+  - Tách nhóm cần env (`nho-phan2-runtime`, `travel-authority-runtime`, cần `AUDIT_TOOL_MODULES`) thành chú thích/danh sách riêng.
+- **Acceptance criteria**:
+  - [ ] Số đạt ≥ 70, không test nào trượt vì lý do mới.
+  - [ ] Test mới của candidate-4 có trong `BO`.
+  - [ ] Danh sách test cần env được ghi rõ.
+- **Dependency**: không.
+- **Rủi ro**: ~200 test chạy tuần tự khá lâu → chạy nền; `smoke`/`phong` lệch baseline chỉ chấp nhận khi cố ý.
+
+### T009 — Deploy staging candidate-4 + QA checklist A–G
+
+- **Mục tiêu**: candidate-4 lên staging và được xác nhận từng tính năng.
+- **Phạm vi file**: `claude/candidate-4-status-20261117.md` (mới, ghi QA).
+- **Không làm**: không deploy production; không tự ý bật công tắc `uy-thac` ngoài lúc QA.
+- **Lệnh/kiểm tra** (worktree candidate-4):
+  - `bash tools/deploy/staging-candidate-4.sh`
+  - Bật `uy-thac` trong quản trị → QA mục D → tắt lại.
+  - QA theo `docs/FINAL-INTEGRATION-20261114/DEPLOY-STAGING-CANDIDATE-4.md`.
+- **Acceptance criteria**:
+  - [ ] T005–T008 xong trước khi chạy.
+  - [ ] A–G có PASS/FAIL + log hoặc ảnh chứng cứ.
+  - [ ] `uy-thac` trở về TẮT sau QA.
+  - [ ] Kế hoạch rollback bằng văn bản (deploy lại commit candidate-2).
+- **Dependency**: T005, T006, T007, T008; reviewer-strong approve.
+- **Rủi ro**: ủy thác/BCH/ntc/tăng ích chạm economy + Durable Object `PHONG` → mọi lỗi phải ghi vào file ngay, không để trong chat.
+
+### T010 — Đóng sổ nhánh + chốt UI-2 + QA UI máy thật
+
+- **Mục tiêu**: hết nhánh lơ lửng, hết quyết định UI bỏ ngỏ.
+- **Phạm vi file**: `CONTEXT.md`, có thể `src/game/dienthoai.js`, `game.css` (chỉ khi chốt khác code hiện tại).
+- **Không làm**: không merge `fix/tui-phu` nguyên nhánh; không merge lại `ui/*` nếu đã nằm trong C4.
+- **Lệnh/kiểm tra**:
+  - `git merge-base --is-ancestor <sha> origin/codex/candidate-4-20261117` cho `3535322`, `7813b25`, `9b42a7c`, `e8e9e38` (local và remote đang lệch SHA).
+  - `git diff --stat codex/candidate-4-20261117...fix/tui-phu-20261117`
+  - `git log --oneline codex/candidate-4-20261117..fix/tui-phu-20261117`
+  - QA thiết bị: iPhone Safari + Android Chrome, kéo cần, pinch, double-tap, HUD 1,5×/2×, viewport 375/390/412/768.
+- **Acceptance criteria**:
+  - [ ] Có bảng "nhánh → SHA thực tế trong C4 / chưa" trong `CONTEXT.md`.
+  - [ ] UI-2 chốt bằng văn bản (giữ khóa chụm, tối đa 115%).
+  - [ ] Delta của `tui-phu` (nếu có) nằm trong commit riêng từ C4; không còn delta thì `archive/fix-tui-phu-20261117`.
+  - [ ] `idle/phase-0` giữ riêng; 8 `archive/*` không merge.
+- **Dependency**: T009, Q3 (UI-2), Q6 (xoay ngang).
+- **Rủi ro**: bỏ nhầm fix chỉ có ở `tui-phu`.
+
+### T011 — Port DDL 0025 sang `portal/migrations`
+
+- **Mục tiêu**: production tự áp được 5 bảng, không phụ thuộc script thủ công.
+- **Phạm vi file**: `portal/migrations/0025_*.sql` (mới).
+- **Không làm**: không sửa nội dung DDL ngoài việc thêm file vào đúng thư mục; không đổi `wrangler.toml` production.
+- **Lệnh/kiểm tra**: so nội dung với `backend/staging-migrations/0025_missing_tables.sql`; `npx wrangler d1 migrations list --remote` trên staging thấy `0025`.
+- **Acceptance criteria**:
+  - [ ] File mới giữ nguyên `CREATE TABLE IF NOT EXISTS` + index.
+  - [ ] `d1 migrations list` báo `0025` đã áp trên staging.
+- **Dependency**: Q1 (xác nhận staging đã áp).
+- **Rủi ro**: nếu staging đã áp bằng `--file`, migrations list coi như chưa áp → cần chủ dự án chốt cách đánh dấu để tránh áp trùng.
+
+## 3. Câu hỏi mở (blocker)
+
+| ID | Câu hỏi | Chặn task |
+|---|---|---|
+| ~~Q1~~ | ~~Staging đã áp 0025 chưa?~~ **Đã trả lời 17/11 bằng dữ liệu thật**: `d1_migrations` có `0025_missing_tables.sql`, đủ 5 bảng. | — |
+| Q2 | Allowlist cuối cùng giữ `qa219220_n14` + `finalqa_20261114` (đã bỏ `audit_ui_161111` trong code)? Đồng ý xoá user id 22 + nhân vật `KiemThuUI` khỏi D1 staging? | T007 (phần D1), T009 |
+| Q3 | UI-2: chốt giữ khóa chụm 2 ngón, tối đa 115%? | T010 |
+| Q4 | `uy-thac`: giữ TẮT sau QA hay bật production? Ai duyệt? | T009 |
+| Q5 | `fix/tui-phu` đồng ý lưu trữ (đã xác minh C4 có cả 2 tính năng + test pass)? | T010 |
+| Q6 | Điện thoại nằm ngang: chặn vĩnh viễn hay mở lại? | T010 |
+| Q7 | Chấp nhận tên "Túi hồi tân thủ" + icon Thần Hành Phù tạm? | T009 |
+| Q8 | Soát bảng vũ khí theo phái `backend/src/tan-thu.js` (`THEO_PHAI`)? | backlog |
+| Q9 | Chọn kiểu áo Phi Phong từ danh sách ảnh (kho ảnh ngoài repo)? | backlog |
+| Q10 | Duyệt thiết kế PvE server-authoritative + CI GitHub Actions? | backlog, T003 |
+| Q11 | Production: 7 file DDL vừa port sang `portal/migrations` (0020–0026) có trùng với bảng đã tạo tay trên prod D1 không? Có cần chạy `d1 migrations list` trên prod trước khi merge? | T011, T009 |
+
+## 3b. Nhật ký thực thi 2026-11-17 (agent, có bằng chứng)
+
+Worktree: `../vltk-us-c4` @ `origin/codex/candidate-4-20261117` (2ef9f5b).
+
+- T005: `d1_migrations` staging có `0025_missing_tables.sql`; 5 bảng `lich_hd, minh_chu, nhat_chia_se, tk_score_writes, tu_lam` đều tồn tại (`bang_co=5`); `users` = 22 tài khoản; `audit_ui_161111` = user id 22 vẫn còn; Worker mới nhất `33b41be6` (16/11 05:42Z, message "Candidate 854e429"); `/ws` trả `426` khi thiếu header Upgrade, `401` khi gửi đủ header (đúng hành vi).
+- T006: không cần chạy — 0025 đã áp.
+- T008: 7 test candidate-4 PASS (`uy-thac`, `uy-thac-nhip`, `ntc-onl`, `nhom-a`, `nho-phan2`, `k1-vat-dung`, `k1-phan2`). Runner cũ có 43 tên test không tồn tại + 2 so baseline `phong`/`smoke` trỏ file không tồn tại. Sau khi sửa: **106 đạt / 4 trượt / 45 bỏ qua**; 4 trượt là `thuoc-giai-doc, so-nhap-skill, nhapphai` (thiếu shim browser cho `src/game/net.js`) + `drop-catalog` (thiếu dữ liệu). Gate `MIN_PASS=106` + `KNOWN_FAIL=...` → exit 0; `MIN_PASS=200` → exit 1 (đã kiểm chứng).
+- T010: `is-ancestor` xác nhận `3535322` (ui/ui-fixes remote), `7813b25` (ui/ui-fixes local), `9b42a7c` (ui/sua-hud), `e8e9e38` (ui/phong-handjet), `7e62891` (fix/nho) **đều nằm trong candidate-4**. `b89a721` (fix/tui-phu) **không** nằm trong C4; C4 đã có `src/tui-hoi.js` + `src/than-hanh.js` và test `nho-phan2` PASS → tui-phu là bản triển khai thay thế.
+- T011: `portal/migrations` thiếu 7 file so với `backend/staging-migrations` (đã port sang 0020–0026); cả 7 chạy được và idempotent trên SQLite in-memory.
+- T010 (bảng bằng chứng `git merge-base --is-ancestor <sha> origin/codex/candidate-4-20261117`):
+
+| Nhánh | SHA | Trong candidate-4 |
+|---|---|---|
+| `ui/ui-fixes-20261116` (remote) | `3535322` | có |
+| `ui/ui-fixes-20261116` (local) | `7813b25` | có |
+| `ui/sua-hud-20261116` | `9b42a7c` | có |
+| `ui/phong-handjet-20261116` | `e8e9e38` | có |
+| `fix/nho-20261116` | `7e62891` | có |
+| `fix/tui-phu-20261117` | `b89a721` | **không** |
+
+Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm trong candidate nào". `fix/tui-phu` là bản triển khai thay thế (C4 có `src/tui-hoi.js`, `src/than-hanh.js`, test `nho-phan2` PASS) → đề nghị archive, không cherry-pick., T003 |
+
+## 4. Thứ tự thi hành
+
+1. T001, T002 (rẻ, mở đường CI) — song song với T005.
+2. T005 → T006 → T007 → T008.
+3. Reviewer tăng cường duyệt T009 → chủ dự án deploy + QA.
+4. T010 (đóng sổ nhánh, UI máy thật) → báo cáo Nhóm C (chỉ kiểm Tống Kim/Phong Hỏa/Viêm Đế/Vượt Ải/quái chung/bùa đồng đội/lịch GM + các tin WS) là task tiếp theo sau T010.
+5. T003 (CI) sau T008; T011 sau Q1; T004 chạy bất kỳ lúc nào.
+6. Idle (`idle/phase-0`) chỉ bắt đầu sau khi ủy thác được QA xác nhận trong T009.
+
+## 5. Mẫu task mới
 
 ```md
 ### Txxx — <tên task>
@@ -20,18 +249,20 @@
 - **Mục tiêu**:
 - **Phạm vi file**:
 - **Không làm**:
+- **Lệnh/kiểm tra**:
 - **Acceptance criteria**:
   - [ ]
-  - [ ]
+- **Dependency**:
 - **Rủi ro**:
 - **Owner**:
 - **Reviewer**:
 - **Branch**:
 ```
 
-## Quy tắc cập nhật
+## 6. Quy tắc cập nhật
 
 - Bắt đầu task: đổi trạng thái `todo` → `in-progress`, ghi branch.
+- Chờ câu hỏi/Q&A: đổi sang `blocked`, ghi mã Q.
 - Gửi review: đổi `in-progress` → `review`.
-- Merge xong: đổi `review` → `done`, ghi commit/PR.
+- Merge xong: `review` → `done`, ghi commit/PR.
 - Task nhạy cảm (economy/payment/permission/auth/Durable Object): ghi rõ reviewer tăng cường.

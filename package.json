@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tools/chay-tat-ca-test.mjs"
+    "test": "node tools/chay-tat-ca-test.mjs",
+    "test:gate": "node tools/chay-test-ci.mjs"
   }
 }
