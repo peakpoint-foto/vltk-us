@@ -70,6 +70,16 @@ Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài 
 Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai lệnh của tôi chạy song song (UPDATE và `/api/toi`) nên đọc trước khi UPDATE commit. Kiểm tuần tự sau đó: `UPDATE users SET admin=0` → phiên cũ gọi `/api/toi` trả `admin:false`, `quan-tri/uy-thac` trả **403** ngay, không cần đăng nhập lại. Thu hồi quyền hoạt động đúng.
 
 
+## QA Lô 2 trên Worker thật (17/11, version `ac7b76be`, source `840c3f5`)
+
+| Kiểm | Kết quả |
+|---|---|
+| Danh sách công tắc | 27 mục, có `npc-vang` và `uy-thac` |
+| Bật/tắt `npc-vang` | 200 → `bat:false` → 200 bật lại |
+| Nhận thưởng nhiệm vụ ngày | 200, `+5.000.000 EXP`, exp 8.502.998 → 13.502.998 |
+| `online.c` theo bản quái máy chủ | `viTri.c=1` → sau nhịp `online.c=1` (trước đó 0) |
+| UI deploy | `quantri.js` có "Công tắc", `main.js` có "nv:nhan" |
+
 ## QA Lô 1 trên Worker thật (17/11, version `5a6e3a64`, source `8880472`)
 
 | Kiểm | Kết quả |
