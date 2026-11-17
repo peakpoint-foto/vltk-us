@@ -114,7 +114,7 @@ const BO = [
   "g4g5", "gianlan", "gioihan", "kho", "lichsu", "luat", "luuip", "ngua", "nho", "noidung", "phonghoa",
   "phucduyen", "quaicanh", "quaicung", "quantri", "sannhim", "satthu-roi", "thongbaohen", "thuongcap",
   "thuongdn", "thuongonline", "tienich", "tongkim", "trangbi-moi", "viemde", "vong5", "xemdo", "migrate-nv",
-  "uy-thac", "uy-thac-nhip", "uy-thac-dev", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
+  "uy-thac", "uy-thac-nhip", "uy-thac-dev", "uy-thac-an-toan", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
 

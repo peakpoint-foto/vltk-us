@@ -62,6 +62,6 @@ for (const [lvl, d] of [[80, 1], [81, 1], [82, 2], [85, 3], [87, 4], [88, 5], [1
 // ---- khác
 { const h = hero(); use(h, 'ms:122'); assert.equal(h.pd.diem, 10); pass('Phúc Duyên Lộ (Tiểu): +10 điểm'); }
 { const h = hero({lvl: 50}); const r = use(h, 'ms:1773', {}, () => 0.5); assert.equal(r.bot, 1); assert.ok(h.lvl > 50); pass('Huân công bài: cộng kinh nghiệm theo bảng 30/40/30'); }
-{ const h = hero(); const r = dungVatPham(h, item('ms:1157'), {}, NOW); assert.equal(r.bot, 1); assert.equal(h.bch, 8 * 3600); pass('Bạch Câu Hoàn: +8 giờ ủy thác (hero.bch)'); }
+{ const h = hero(); const r = dungVatPham(h, item('ms:1157'), {}, NOW); assert.equal(r.bot, 1); assert.equal(h.bch, 4 * 3600); pass('Bạch Câu Hoàn: +4 giờ ủy thác (hero.bch)'); }
 assert.equal(LOAI_DA_CAI.size, 18);
 console.log(`${n} PASS`);

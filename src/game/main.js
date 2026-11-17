@@ -2233,7 +2233,7 @@ function baoUyThac(k) {
   const Y = (t) => `<color=Yellow>${t}<color>`, L = [], tien = fmtMoney(k.tien + k.banTien);
   L.push(`Trợ Thủ ủy thác ${Y(gioPhut(k.giay))} ở ${Y(k.bai)}${k.vang - k.giay >= 60 ? ` (vắng ${gioPhut(k.vang)})` : ""}.`);
   if (k.khongDo) L.push("Chưa đo được tốc độ giết ở bãi luyện công nào — hãy tự đánh ở bãi một lúc (Space) rồi mới ủy thác được.");
-  else if (!k.giay) L.push(k.thieuBch ? `Hôm nay đã hết ${(luat().uyThac || {}).gioMienPhi || 4} giờ ủy thác miễn phí — thêm giờ bằng Bạch Câu Hoàn Đặc Biệt (Kỳ Trân Các, +${(luat().uyThac || {}).gioMoiBch || 8} giờ một viên).` : `Hôm nay đã dùng hết ${luat().uyThac ? luat().uyThac.gioNgay : 12} giờ ủy thác — 0 giờ ngày mai tính lại.`);
+  else if (!k.giay) L.push(k.thieuBch ? `Hôm nay đã hết ${(luat().uyThac || {}).gioMienPhi || 2} giờ ủy thác miễn phí — thêm giờ bằng Bạch Câu Hoàn Đặc Biệt (Kỳ Trân Các, +${(luat().uyThac || {}).gioMoiBch || 4} giờ một viên).` : `Hôm nay đã dùng hết ${luat().uyThac ? luat().uyThac.gioNgay : 6} giờ ủy thác — 0 giờ ngày mai tính lại.`);
   else {
     const dacBiet = [k.ta ? `${fmtN(k.ta)} tinh anh` : "", k.trum ? `${fmtN(k.trum)} thủ lĩnh` : ""].filter(Boolean).join(", ");
     L.push(`Giết ${Y(fmtN(k.quai))} quái${dacBiet ? ` (${dacBiet})` : ""} — ${fmtN(k.toc)}/giờ — ${Math.round(k.tiLe * 100)} %`);

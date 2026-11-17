@@ -12,9 +12,9 @@ const hero=(o={})=>({lvl:30,exp:0,gold:0,bag:[],srv:{},auto:{nhat:{kieu:'tu',on:
 // bãi luyện công = 38 bãi chính/phụ của travel-catalog
 assert.equal(BAI_UY_THAC.size,38);assert.ok(laBaiUyThac(2)&&laBaiUyThac('341'));assert.ok(!laBaiUyThac(53)&&!laBaiUyThac(1)&&!laBaiUyThac(337));
 pass('38 bãi luyện công; thành, Ba Lăng, thuyền không tính');
-assert.deepEqual({v:UT.vangGiay,t:UT.tiLe,g:UT.gioNgay,f:UT.gioMienPhi,b:UT.gioMoiBch},{v:90,t:0.7,g:12,f:4,b:8});
-const lu=svInfo({}).luat.uyThac;assert.equal(lu.vangGiay,90);assert.equal(lu.tiLe,0.7);assert.equal(lu.gioNgay,12);
-pass('luật gửi client: vắng 90 s, 70 %, 12 giờ/ngày');
+assert.deepEqual({v:UT.vangGiay,t:UT.tiLe,g:UT.gioNgay,f:UT.gioMienPhi,b:UT.gioMoiBch,k:UT.killMoiLuot,n:UT.killNgay},{v:90,t:0.3,g:6,f:2,b:4,k:2000,n:4000});
+const lu=svInfo({}).luat.uyThac;assert.equal(lu.vangGiay,90);assert.equal(lu.tiLe,0.3);assert.equal(lu.gioNgay,6);
+pass('luật gửi client: vắng 90 s, 30 %, 6 giờ/ngày, 2 000 kill/lượt, 4 000 kill/ngày');
 
 // ĐO tốc độ: chỉ khi tự đánh, ở bãi luyện công, nhịp liên tục, không tăng ích
 {const h=hero();
@@ -24,14 +24,14 @@ pass('luật gửi client: vắng 90 s, 70 %, 12 giờ/ngày');
  assert.deepEqual(h.srv.ut.toc['2'],[80,100]);
  assert.equal(tocBai(h,2).toc,0.8);
  pass('đo: bỏ nhịp không tự đánh / ngoài bãi / có tăng ích / nghỉ giữa chừng');}
-// Chưa đo đủ → bãi gần nhất theo cấp; chưa đo bãi nào → null
+// Chưa đo đúng bãi → null (không lấy bãi khác thay thế)
 {const h=hero();assert.equal(tocBai(h,2),null);
  for(let i=0;i<10;i++)ghiMau(h,{zone:2,giay:10,kills:8,auto:true});    // bãi 2 (cấp thấp)
  for(let i=0;i<10;i++)ghiMau(h,{zone:341,giay:10,kills:12,auto:true}); // bãi 341 (cấp cao)
- const t3=tocBai(h,3),t340=tocBai(h,340);
- assert.ok(t3&&t340);assert.notEqual(t3.bai,t340.bai);assert.equal(t3.tuBaiKhac,true);assert.equal(tocBai(h,2).tuBaiKhac,false);
- ghiMau(h,{zone:7,giay:10,kills:1,auto:true});assert.equal(tocBai(h,7).tuBaiKhac,true,'mẫu quá ít chưa tính là đã đo');
- pass('chưa đo bãi này → lấy bãi gần nhất đã đo; chưa đo gì → null');}
+ assert.equal(tocBai(h,3),null,'chưa đo bãi 3 thì không lấy mẫu bãi khác');
+ assert.equal(tocBai(h,2).toc,0.8);assert.equal(tocBai(h,341).toc,1.2);
+ ghiMau(h,{zone:7,giay:10,kills:1,auto:true});assert.equal(tocBai(h,7),null,'mẫu quá ít chưa tính là đã đo');
+ pass('tốc độ chỉ dùng mẫu đúng bãi; chưa đo bãi đó → null');}
 // Trần tốc độ đo
 {const h=hero();for(let i=0;i<10;i++)ghiMau(h,{zone:2,giay:10,kills:900,auto:true});assert.equal(tocBai(h,2).toc,UT.tocToiDa);pass('trần tốc độ đo');}
 
@@ -44,26 +44,26 @@ const dung=(zone=2,kills=8)=>{const h=hero();for(let i=0;i<10;i++)ghiMau(h,{zone
  const h2=dung();danhDau(h2,{bay:T0,zone:2,auto:false});assert.equal(chot(h2,{now:T0+3600e3}),null);
  const h3=dung();danhDau(h3,{bay:T0,zone:53,auto:true});assert.equal(chot(h3,{now:T0+3600e3}),null);
  pass('chốt: vắng ≥ 90 s + đang tự đánh ở bãi luyện công; chỉ một biên nhận');}
-// Giờ: 4 giờ miễn phí, vắng 10 giờ không BCH chỉ được 4 giờ
+// Giờ: 2 giờ miễn phí, vắng 10 giờ không BCH chỉ được 2 giờ
 {const h=dung();danhDau(h,{bay:T0,zone:2,auto:true});
  const r=chot(h,{now:T0+10*3600e3,rnd:mkRnd()});
- assert.equal(r.giay,4*3600);assert.equal(r.thieuBch,1);assert.equal(r.bch,0);assert.equal(r.conGiay,0);
- assert.equal(r.quai,Math.floor(0.8*4*3600*UT.tiLe));
- assert.ok(r.kn>0&&r.tien>=0);assert.equal(h.srv.ut.fr,4*3600);
+ assert.equal(r.giay,2*3600);assert.equal(r.thieuBch,1);assert.equal(r.bch,0);assert.equal(r.conGiay,0);
+ assert.equal(r.quai,Math.floor(0.8*2*3600*UT.tiLe));
+ assert.ok(r.kn>0&&r.tien>=0);assert.equal(h.srv.ut.fr,2*3600);
  // cùng ngày vắng tiếp: hết giờ, không BCH
  danhDau(h,{bay:T0+11*3600e3,zone:2,auto:true});const r2=chot(h,{now:T0+11*3600e3+1800e3});assert.equal(r2.giay,0);assert.equal(r2.thieuBch,1);
- // sang ngày mới (0 giờ VN): lại 4 giờ
+ // sang ngày mới (0 giờ VN): lại 2 giờ
  danhDau(h,{bay:T0+13*3600e3,zone:2,auto:true});const r3=chot(h,{now:T0+14*3600e3,rnd:mkRnd()});assert.equal(r3.giay,3600);
- pass('4 giờ miễn phí/ngày; hết giờ báo thiếu Bạch Câu Hoàn; 0 giờ VN tính lại');}
-// BCH chỉ cộng giờ, tối đa 12 giờ/ngày, giờ dư giữ qua ngày
-{const h=dung();h.bag=[{u:1,k:'ms:1157',n:3}];
- const v=dungVatPham(h,{u:1,k:'ms:1157',n:3},{},T0);assert.equal(v.bot,1);assert.equal(h.bch,8*3600);dungVatPham(h,{u:1,k:'ms:1157',n:2},{},T0);assert.equal(h.bch,16*3600);
+ pass('2 giờ miễn phí/ngày; hết giờ báo thiếu Bạch Câu Hoàn; 0 giờ VN tính lại');}
+// BCH chỉ cộng giờ, tối đa 6 giờ/ngày, giờ dư giữ qua ngày
+{const h=dung(2,3);h.bag=[{u:1,k:'ms:1157',n:3}];
+ const v=dungVatPham(h,{u:1,k:'ms:1157',n:3},{},T0);assert.equal(v.bot,1);assert.equal(h.bch,4*3600);dungVatPham(h,{u:1,k:'ms:1157',n:2},{},T0);assert.equal(h.bch,8*3600);
  danhDau(h,{bay:T0,zone:2,auto:true});
  const r=chot(h,{now:T0+20*3600e3,rnd:mkRnd()});
- assert.equal(r.giay,12*3600,'tối đa 12 giờ/ngày');assert.equal(h.bch,(16-8)*3600,'4 giờ miễn phí dùng trước, BCH trừ 8 giờ');assert.equal(r.bch,8*3600);
- assert.equal(r.quai,Math.floor(0.8*12*3600*UT.tiLe),'BCH không đổi 70 %');
+ assert.equal(r.giay,6*3600,'tối đa 6 giờ/ngày');assert.equal(h.bch,(8-4)*3600,'2 giờ miễn phí dùng trước, BCH trừ 4 giờ');assert.equal(r.bch,4*3600);
+ assert.equal(r.quai,Math.floor(0.3*21600*UT.tiLe),'BCH không đổi tỉ lệ');
  assert.equal(coTheBan('ms:1157'),true);
- pass('Bạch Câu Hoàn: +8 giờ/viên, dùng sau 4 giờ miễn phí, trần 12 giờ/ngày, giờ dư giữ lại; mở bán lại');}
+ pass('Bạch Câu Hoàn: +4 giờ/viên, dùng sau 2 giờ miễn phí, trần 6 giờ/ngày, giờ dư giữ lại; mở bán lại');}
 // Không đo được → báo lý do, không trừ giờ
 {const h=hero();danhDau(h,{bay:T0,zone:2,auto:true});const r=chot(h,{now:T0+3600e3});assert.equal(r.khongDo,1);assert.equal(r.giay,0);assert.equal(gioConLai(h,T0).fr,0);pass('chưa đo bãi nào → không ủy thác, báo lý do, không trừ giờ');}
 // Thưởng: exp lên cấp, tiền, đồ theo thẻ Nhặt đồ

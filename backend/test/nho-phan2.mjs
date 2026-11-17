@@ -16,8 +16,8 @@ pass('nhip.js dùng hoiThemMoiGiay trong trần hồi');
 // Thần Hành Phù
 const ctx={tk:900001,ph:900002,hoatDong:z=>z===480};
 assert.equal(THAN_HANH.duocDung(37,5,ctx),true);assert.equal(THAN_HANH.duocDung(37,4,ctx),false);
-for(const z of [375,386,416,511,44,175,197,208,213,223,336,339,341,342,387,395])assert.ok(khuCam(z),String(z));
-for(const z of [37,53,319,340,374,512])assert.ok(!khuCam(z),String(z));
+for(const z of [375,386,416,511,44,175,197,208,213,223,336,339,387,395])assert.ok(khuCam(z),String(z));
+for(const z of [37,53,319,340,341,342,374,512])assert.ok(!khuCam(z),String(z));
 assert.equal(THAN_HANH.duocDung(900001,50,ctx),false);assert.equal(THAN_HANH.duocDung(900002,50,ctx),false);assert.equal(THAN_HANH.duocDung(480,50,ctx),false);assert.equal(THAN_HANH.duocDung(null,50,ctx),false);
 pass('Thần Hành Phù: cấp ≥ 5, chặn khu cấm của shenxingfu.lua và bãi hoạt động');
 assert.equal(THAN_HANH.dsLuyen().length,38);assert.ok(THAN_HANH.dsThanh().length>=9);

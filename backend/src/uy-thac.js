@@ -52,13 +52,20 @@ export function danhDau(hero, { bay, zone, auto }) {
   ut.t = bay; ut.z = Number(zone) | 0; ut.dang = auto && laBaiUyThac(zone) ? 1 : 0;
 }
 const daDo = (m) => Array.isArray(m) && m[0] >= UT.doToiThieuKill && m[1] >= UT.doToiThieuGiay;
-// tốc độ kill/giây của bãi `zone`: chính bãi đó nếu đã đo, không thì bãi đã đo có cấp gần nhất; null = chưa đo bãi nào
+// tốc độ kill/giây của bãi `zone`: chỉ dùng mẫu đo đúng bãi đó; chưa đo bãi này thì null (không lấy bãi khác)
 export function tocBai(hero, zone) {
   const toc = (hero.srv && hero.srv.ut && hero.srv.ut.toc) || {};
-  const chon = daDo(toc[zone]) ? String(zone) : Object.keys(toc).filter((z) => daDo(toc[z]))
-    .sort((a, b) => Math.abs(capBai(a) - capBai(zone)) - Math.abs(capBai(b) - capBai(zone)) || Number(a) - Number(b))[0];
-  if (!chon) return null;
-  return { bai: Number(chon), toc: Math.min(UT.tocToiDa, toc[chon][0] / toc[chon][1]), tuBaiKhac: String(chon) !== String(zone) };
+  if (!daDo(toc[zone])) return null;
+  const m = toc[zone];
+  return { bai: Number(zone), toc: Math.min(UT.tocToiDa, m[0] / m[1]), tuBaiKhac: false };
+}
+
+// Bãi có quái vượt cấp nhân vật quá ngưỡng của /api/nhip thì không ủy thác (chặn cày bãi cao).
+export function capQuaCao(hero, zone) {
+  const cap = BAI_CAP[String(zone)];
+  if (!cap) return false;
+  const lvl = Math.max(1, Number(hero && hero.lvl) || 1);
+  return Math.max(Number(cap[0]) || 0, Number(cap[1]) || 0) > lvl + GH.nhip.chenhCapBai;
 }
 
 // ---- GIỜ -----------------------------------------------------------------------------------------------------------------------
@@ -136,20 +143,29 @@ export function chot(hero, { now = Date.now(), rnd = Math.random } = {}) {
   if (!ut || !ut.dang || !ut.t) return null;
   const vang = Math.max(0, (now - Number(ut.t)) / 1000);
   if (vang < UT.vangGiay) return null;
-  ut.dang = 0;   // biên nhận một lần
   const zone = Number(ut.z) | 0, g = gioConLai(hero, now);
   ut.ngay = g.hom; ut.fr = g.fr; ut.bu = g.bu;
+  if (ut.knNgay !== g.hom) { ut.knNgay = g.hom; ut.knDa = 0; }
   const baseRep = { baiId: zone, vang: Math.round(vang), tiLe: UT.tiLe, gioNgay: UT.gioNgay, giay: 0, quai: 0, ta: 0, trum: 0, toc: 0, kn: 0, len: 0, tien: 0, banTien: 0, ban: 0, day: 0, bo: 0, giu: [], giuN: 0, giuD: {}, dacBiet: {} };
+  if (capQuaCao(hero, zone)) { ut.dang = 0; return { ...baseRep, quaCap: 1, conGiay: g.duoc, bch: g.bch }; }
   const t = tocBai(hero, zone);
-  if (!t) return { ...baseRep, khongDo: 1, conGiay: g.duoc, bch: g.bch };
-  const dung = Math.floor(Math.min(vang, g.duoc));
-  if (dung <= 0) return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch };
+  if (!t) { ut.dang = 0; return { ...baseRep, khongDo: 1, conGiay: g.duoc, bch: g.bch }; }
+  const dungVang = Math.floor(Math.min(vang, g.duoc));
+  if (dungVang <= 0) { ut.dang = 0; return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
+  const conKillNgay = Math.max(0, UT.killNgay - (Number(ut.knDa) || 0));
+  if (conKillNgay <= 0) { ut.dang = 0; return { ...baseRep, hetKill: 1, conGiay: g.duoc, bch: g.bch }; }
+  const giayTheoKill = Math.min(UT.killMoiLuot, conKillNgay) / (t.toc * UT.tiLe);
+  const dung = Math.floor(Math.min(dungVang, giayTheoKill));
+  if (dung <= 0) { ut.dang = 0; return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
   const tuMienPhi = Math.min(dung, g.conMienPhi), tuBch = dung - tuMienPhi;
   hero.bch = Math.max(0, g.bch - tuBch);
   ut.fr = g.fr + tuMienPhi; ut.bu = g.bu + tuBch;
   const n = Math.floor(t.toc * dung * UT.tiLe);
   const R = chayMo(hero, zone, n, dung, rnd);
+  ut.knDa = (Number(ut.knDa) || 0) + R.quai;
+  const conVang = vang - dung;
+  if (conVang >= UT.vangGiay) { ut.dang = 1; ut.t = now - conVang * 1000; } else ut.dang = 0;
   const con = gioConLai(hero, now);
-  return { ...baseRep, ...R, giay: dung, toc: Math.round(t.toc * 3600), tuBaiKhac: t.tuBaiKhac ? t.bai : 0,
-    thieuBch: dung < Math.min(vang, g.conNgay) ? 1 : 0, conGiay: con.duoc, bch: con.bch };
+  return { ...baseRep, ...R, giay: dung, toc: Math.round(t.toc * 3600), tuBaiKhac: 0,
+    thieuBch: dung < Math.min(vang, g.conNgay) ? 1 : 0, conGiay: con.duoc, bch: con.bch, conTiep: ut.dang ? 1 : 0 };
 }
