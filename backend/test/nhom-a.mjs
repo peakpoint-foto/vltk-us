@@ -129,4 +129,37 @@ await kiem("rời bãi bằng nhịp: cờ bản chung bị xoá và không tự
   const h2 = await doc();
   assert.equal(Number(h2.srv.vt && h2.srv.vt.c) | 0, 0, "client gửi c:1 không tự khôi phục");
 });
+await kiem("nhịp mang epoch cũ bị từ chối trước khi ghi (không xoá cờ bản chung)", async () => {
+  await dat(30, { nk: Date.now() - 10000 });
+  const h = await doc();
+  h.lvl = 30;
+  h.viTri = { z: 53, x: 100, y: 100, c: 1 };
+  h.srv = h.srv || {}; h.srv.travelEpoch = 5; h.srv.vt = { z: 53, x: 100, y: 100, c: 1 };
+  await luu(h);
+  const r = await goi("POST", "/api/nhip", { o: 0, epoch: 4, s: { z: 19, x: 100, y: 100 } });
+  assert.equal(r.status, 409, "phải trả 409");
+  assert.equal(r.j && r.j.ma, "travel-stale");
+  const sau = await doc();
+  assert.equal(sau.viTri.z, 53);
+  assert.equal(Number(sau.srv.vt.c) | 0, 1, "cờ bản chung phải còn");
+  const ok = await goi("POST", "/api/nhip", { o: 0, epoch: 5, s: { z: 53, x: 100, y: 100 } });
+  assert.equal(ok.status, 200);
+});
+await kiem("presence ghi ngay khi bản quái đổi (không chờ 60 giây)", async () => {
+  await dat(30, { nk: Date.now() - 10000 });
+  const h = await doc();
+  h.viTri = { z: 19, x: 100, y: 100 };
+  h.srv = h.srv || {}; delete h.srv.vt;
+  await luu(h);
+  await goi("POST", "/api/nhip", { o: 0, bai: 19, s: { z: 19, x: 100, y: 100 } });
+  let onl = await db.prepare("SELECT c FROM online WHERE user_id = ?").bind(uid).first();
+  assert.equal(Number(onl && onl.c) | 0, 0);
+  const h2 = await doc();
+  h2.viTri = { z: 19, x: 100, y: 100, c: 1 };
+  h2.srv = h2.srv || {}; h2.srv.vt = { z: 19, x: 100, y: 100, c: 1 };
+  await luu(h2);
+  await goi("POST", "/api/nhip", { o: 0, bai: 19, s: { z: 19, x: 100, y: 100 } });
+  onl = await db.prepare("SELECT c FROM online WHERE user_id = ?").bind(uid).first();
+  assert.equal(Number(onl && onl.c) | 0, 1, "đổi bản quái phải ghi presence ngay");
+});
 console.log(`\n${n + ok} PASS (${n} đơn vị + ${ok} nhịp)`);

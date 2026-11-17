@@ -49,8 +49,10 @@ export async function ghiOnline(env, { uid, ten, zone, slot, c = 0 },context) {
   const now = Date.now();
   const db=typeof env.DB.raw?.batch==='function'?env.DB.raw:env.DB;
   let written=daGhiOnline.get(db);if(!written){written=new Map();daGhiOnline.set(db,written);}
-  const previous=written.get(uid);if(!uid||(previous&&now-previous.at<ONLINE_MS))return;
-  const reservation={at:now};written.set(uid,reservation);
+  const previous=written.get(uid);
+  const cNgay=c?1:0, doi=(zone|0)!==(previous?.zone)||(slot|0)!==(previous?.slot)||cNgay!==(previous?.c);
+  if(!uid||(previous&&!doi&&now-previous.at<ONLINE_MS))return;
+  const reservation={at:now,zone:zone|0,slot:slot|0,c:cNgay};written.set(uid,reservation);
   if(written.size>5000)for(const [key,value] of written)if(now-value.at>ONLINE_MS)written.delete(key);
   try {
     const stamp=new Date(now).toISOString().replace('T',' ').slice(0,-1);

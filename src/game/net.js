@@ -82,7 +82,7 @@ export const Net = {
   usePrivatePosition(ticket,slot){this._privatePosition=ticket?new PositionCursor(ticket,slot):null;return this._privatePosition;},
   async pulse(o, s, extra, opt={}) {
     const cursor=this._privatePosition,position=cursor?.next(o);
-    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra,...(position?{position}:{}) },opt);
+    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, epoch: this.me?.nv?.[o]?.srv?.travelEpoch ?? 0, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra,...(position?{position}:{}) },opt);
     if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))throw Object.assign(Error("private-position-stale-response"),{status:409,ma:"private-position"});
     if ('gd' in j) this.rememberTrade(o,j.gd);
     this.ping = performance.now() - t0; this.tinId = j.tinId; this.online = j.online;
@@ -92,7 +92,7 @@ export const Net = {
   leave(o, keepalive, extra) {
     if(!this.me)return Promise.resolve(null);
     const cursor=this._privatePosition,position=cursor?.next(o);
-    return this.call("POST","nhip",{o,s:null,tin:this.tinId,...extra,...(position?{position}:{})},{keepalive}).then(j=>{
+    return this.call("POST","nhip",{o,s:null,epoch:this.me?.nv?.[o]?.srv?.travelEpoch??0,tin:this.tinId,...extra,...(position?{position}:{})},{keepalive}).then(j=>{
       if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))return null;
       return j;
     }).catch(()=>null);

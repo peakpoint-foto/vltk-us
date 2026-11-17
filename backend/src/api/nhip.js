@@ -74,6 +74,8 @@ export async function nhip(c) {
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
+    // Nhịp mang epoch cũ (trước lần chuyển bãi gần nhất) bị từ chối trước khi ghi bất cứ gì.
+    if (body.epoch != null && Number(body.epoch) !== Number(heroNhip.srv && heroNhip.srv.travelEpoch || 0)) return loi(409, "Nhịp cũ của lượt chuyển bãi trước — hãy đồng bộ lại vị trí", "travel-stale");
     // VA/VD transfers with a running record now have signed exit/revive paths.
     // Reject an old world's pulse before health, rewards, cursor or presence.
     // Legacy orphan recovery and the remaining public/TK gates stay separate.
