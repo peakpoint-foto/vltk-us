@@ -12,12 +12,14 @@
 const BASE = "assets/ui/win/";
 // Outer bounds in the 1600 × 900 Client_VLTK viewport.
 const PC_WINDOWS = {
-  status: { x: 33, y: 231, w: 300, h: 447, anchor: "left" },
-  items: { x: 1205, y: 213, w: 220, h: 419, anchor: "right" },
-  skills: { x: 613, y: 262, w: 221, h: 353 },
+  status: { x: 33, y: 231, w: 318, h: 438, anchor: "left" },
+  items: { x: 1205, y: 213, w: 214, h: 474, anchor: "right" },
+  skills: { x: 613, y: 262, w: 205, h: 376 },
+  task: { x: 583, y: 230, w: 433, h: 440 },
+  system: { x: 700, y: 331, w: 213, h: 180 },
+  options: { x: 697, y: 324, w: 205, h: 252 },
   team: { x: 601, y: 320, w: 401, h: 252 },
   faction: { x: 543, y: 218, w: 516, h: 476 },
-  system: { x: 700, y: 331, w: 211, h: 197 },
   market: { x: 511, y: 188, w: 560, h: 476 },
   worldmap: { x: 423, y: 161, w: 752, h: 576 },
   cavemap: { x: 423, y: 161, w: 752, h: 576 },
@@ -87,6 +89,7 @@ export class UiWindow {
     const m = def.sec.Main;
     this.el = this._box(m, "jw");
     this.el.dataset.win = key;
+    this.el.dataset.w5 = key;
     this.el.setAttribute("role", "dialog"); this.el.setAttribute("aria-label", String(def.n || key)); // UI-5
     const pc = PC_WINDOWS[key];
     if (pc) {

@@ -137,3 +137,55 @@ body.ui-v5 #s-select .entry-title,
 body.ui-v5 #s-server .entry-title,
 body.ui-v5 #s-create .entry-title,
 body.ui-v5 .entry-title { font-family: var(--v5-font); }
+
+/* ---------- WP3: shell + 6 cửa sổ lõi (asset client từ win.json) ---------- */
+body.ui-v5 #jxwin .jw {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+}
+body.ui-v5 #jxwin .jw[data-w5="status"] {
+  background-image: url("../../assets/ui/win/img/x_45394681.png") !important;
+  background-size: 318px 438px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin .jw[data-w5="status"]::before {
+  content: "Nhân vật";
+  position: absolute; left: 0; right: 0; top: 0; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--v5-ink); font: 600 14px/1 var(--v5-font);
+  text-shadow: none; pointer-events: none;
+}
+body.ui-v5 #jxwin .jw[data-w5="items"] {
+  background-image: url("../../assets/ui/win/img/daojumianban_e0caefad.png") !important;
+  background-size: 214px 474px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin .jw[data-w5="skills"] {
+  background-image: url("../../assets/ui/win/img/x_a8bd269d.png") !important;
+  background-size: 205px 376px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin .jw[data-w5="task"] {
+  background-image: url("../../assets/ui/win/img/x_e8a421d2.png") !important;
+  background-size: 433px 440px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin .jw[data-w5="system"] {
+  height: 180px !important;
+  background-color: var(--v5-bg);
+  background-image: url("../../assets/ui/win/img/x_c4ae5b32.png") !important;
+  background-size: 213px 180px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin .jw[data-w5="options"] {
+  background-image: url("../../assets/ui/win/img/x_184d5eab.png") !important;
+  background-size: 205px 252px !important;
+  background-position: 0 0 !important;
+}
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"], .jw[data-w5="skills"], .jw[data-w5="task"], .jw[data-w5="system"], .jw[data-w5="options"]) .jw-t {
+  font-family: var(--v5-font);
+}
+body.ui-v5 #jxwin .nvx { color: var(--v5-muted); font: 13px/17px var(--v5-font); text-shadow: 1px 1px 0 #000; }
+body.ui-v5 #jxwin .nvx .nvx-ten { color: var(--v5-gold); }
+body.ui-v5 #jxwin .nvx-th i { background: #2a2a22; border-color: var(--v5-line); }
+body.ui-v5 #jxwin .nvx-th u { background: var(--v5-gold); }
+body.ui-v5 #jxwin .nvx .bam { color: #4de84d; }
