@@ -12,6 +12,7 @@
 ## Cửa sổ
 
 21/11/2026, 02:00–05:00 giờ VN. Không bảo trì toàn game.
+**Đóng băng thao tác công tắc** từ lúc preset đến khi verify xong; không bật/tắt qua tab Công tắc trong cửa sổ này.
 
 ## Các bước
 
