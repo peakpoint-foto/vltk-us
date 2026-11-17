@@ -334,6 +334,25 @@ Lệnh mẫu từng bước:
 
 - `backend/staging-migrations/` có lịch sử riêng (0020–0027) đánh số khác `portal/migrations/` (0001–0027). **Không** copy số từ staging sang portal; portal đã có 0001–0019 của production.
 
+### T023 — UI V5 theo `uinew.pen`
+
+- **Mục tiêu**: áp thiết kế V5 vào web client, UI-only, có feature flag và rollback.
+- **Phạm vi file**: `src/game/ui-v5.css`, `uiwin.js`, `windows.js`, `hud.js`, `dienthoai.js`, `trothu.js`, `main.js`, `fonts.css`, `index.html`, `game.html`, `backend/test/ui-v5-*.mjs`, `tools/chay-tat-ca-test.mjs`.
+- **Không làm**: backend, economy, handler/API, `wrangler.toml`, Durable Object.
+- **Lệnh/kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `?ui=v5` + `?ui=v4` trên 1366×900, 1280×800, 390×844; ảnh `docs/qa/ui-v5/`.
+- **Acceptance criteria**:
+  - [x] Flag mặc định tắt; `?ui=v4` giữ nguyên bảng cửa sổ và CSS cũ.
+  - [x] 42/42 cửa sổ có `data-w5` + `PC_WINDOWS_V5`; S01/S02 cho túi/giao dịch.
+  - [x] Auto 7 tab, key `hero.auto` giữ nguyên.
+  - [x] Entry E01–E07 restyle, giữ `Net.login`/`Net.create`, chặn gửi trùng.
+  - [x] Test `ui-v5-*` (10 file) pass; reviewer routine + reviewer-strong approve.
+  - [ ] Bật mặc định production + runtime matrix trên server thật (ngoài đợt này).
+- **Dependency**: không.
+- **Rủi ro**: font serif ở nhãn nhỏ; asset quyền (đã xác minh); mobile thật chưa chụp runtime.
+- **Owner**: executor.
+- **Reviewer**: reviewer routine + reviewer-strong (entry/trade) — đã APPROVE tại `7d138fd`.
+- **Branch**: `feat/ui-v5`.
+
 ## 5. Mẫu task mới
 
 ```md

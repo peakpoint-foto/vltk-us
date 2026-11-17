@@ -91,6 +91,8 @@ Test V5 đã đăng ký trong `tools/chay-tat-ca-test.mjs`:
 - `giupdohinh` không có `Main.img` (dùng `keyboardImage`/`wuxingImage` do JS vẽ) — runtime mở đủ 42 cửa sổ, chỉ cửa sổ này không có background tĩnh, đúng thiết kế.
 - CI: runner mặc định trả exit 1 vì 4 test nền (`thuoc-giai-doc`, `so-nhap-skill`, `nhapphai`, `drop-catalog`). Chạy với `KNOWN_FAIL=thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog` để exit 0; nhánh không sửa `src/game/net.js`.
 - V4: `_ktcMua` giữ nguyên câu `bao` có `<color=yellow>` khi flag tắt; chỉ V5 mới dùng `hoiV5`.
+- `Net.create` không có timeout (hành vi cũ): nếu máy chủ không trả lời, nút giữ “Đang tạo…” tới khi có phản hồi — nên thêm timeout client ở task riêng.
+- Ảnh sự kiện: `docs/qa/ui-v5/events-overlays.png` (Tống Kim `#tktt/#tkls`, chiến báo `#tkcb`, xếp hạng `#tkkq`, Phong Hỏa `#phkq`) dựng từ đúng class/markup của `tongkim.js`/`windows.js` + CSS V5.
 
 ## 5. Rollout
 

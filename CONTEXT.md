@@ -120,3 +120,12 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - CI dùng GitHub Actions (đã chuẩn bị) — cần chốt nhánh đích vì repo không có `main`.
 - Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
 - Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?
+
+## 13. UI V5 (`uinew.pen`) — trạng thái 2026-11-17
+
+- Nhánh: `feat/ui-v5`. Flag: `?ui=v5` / `?ui=v4` / `localStorage.vl_uiV5`; **mặc định tắt**.
+- Quyết định: font Andada Pro self-host (OFL); giữ luồng entry hiện tại; mobile làm luôn V4-flat; asset client đã xác minh; nền “Nhân vật” thay bằng `x_45394681.png` + tiêu đề phủ.
+- Đã xong WP0–WP8: token/component, HUD PC (top frame + C11), 42 cửa sổ (`PC_WINDOWS_V5` + `pcCua` gate, V4 giữ bảng cũ), S01/S02, Auto 7 tab, HUD mobile + V4-flat, entry E01–E07, skin sự kiện, QA gate.
+- Test: 10 file `ui-v5-*` trong `tools/chay-tat-ca-test.mjs`; full suite 109 đạt / 4 trượt nền (KNOWN_FAIL) / 52 bỏ qua.
+- Review: reviewer routine APPROVE (`7d138fd`); reviewer-strong APPROVE phần entry/auth + trade/inventory (`7d138fd`).
+- Còn trước production: bật flag mặc định (đổi điều kiện trong `main.js`), chụp runtime matrix trên server thật cho mobile chat/map/settings/task/trade, và thêm timeout client cho `Net.create` nếu muốn.
