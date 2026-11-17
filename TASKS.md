@@ -26,13 +26,13 @@
 | T010 | Đóng sổ nhánh + chốt UI-2 + QA UI máy thật | Executor | Reviewer routine | in-progress | `refactor/t010-branch-closeout` | Q3, Q6 |
 | T011 | Port DDL 0025 sang `portal/migrations` | Executor | Reviewer tăng cường | review | `chore/t011-ddl-port` | Q11 (số thứ tự production) |
 | T012 | Sửa devtool ủy thác báo 409 sai (`meta.changes=2` do trigger) | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T013 | Kẹp nội lực theo tốc độ (native mana); giữ hợp đồng legacy | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T013 | Kẹp nội lực theo tốc độ (native mana); giữ hợp đồng legacy | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T014 | Chặn ủy thác bãi vượt cấp + chỉ dùng mẫu đúng bãi + chia lô/trần ngày | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T015 | Bản quái chung theo vị trí máy chủ + online.c + cửa sổ 60s | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T016 | Nút "Nhận thưởng" nhiệm vụ ngày trong HUD | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
-| T017 | Tab "Công tắc" trong bảng quản trị | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T015 | Bản quái chung theo vị trí máy chủ + online.c + cửa sổ 60s | Executor | Reviewer tăng cường | done (APPROVE v3) | `codex/candidate-5-20261117` | — |
+| T016 | Nút "Nhận thưởng" nhiệm vụ ngày trong HUD | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
+| T017 | Tab "Công tắc" trong bảng quản trị | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T018 | Bù 58/64 icon Kỳ Trân Các + 492 icon trang bị thiếu | Executor | Reviewer routine | blocked | `assets/t018-icon` | Q15 (nguồn media) |
-| T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | review | `codex/candidate-5-20261117` | — |
+| T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 
 ## 2. Chi tiết task
 
