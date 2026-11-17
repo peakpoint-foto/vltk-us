@@ -964,7 +964,7 @@ function setSkill(side, id) {
 // d�ng ��ược (tấn c�ng, b�a hại, b�a lợi, v�ng s�ng ��� v�ng s�ng �� � phải l� v�ng s�ng ��ang bật). Gắn ph�m Q W E��� bản ��ầu ��� bỏ (anh 25/10:
 // kh�ng ��n) ��� chi�u hay d�ng k�o v�o thanh d�ng nhanh 1���9.
 function skillPick(side, anchor) {
-  // ��i��n thoại, � kỹ n��ng ��ang kh�a (dienthoai.js datOKhoa ��� ch�� d�ng): chạm � T / P = ra chi�u tay ��� (handUse); m�� kh�a m��i m�� bảng chọn chi�u
+  // ��i��n thoại, � kỹ n��ng ��ang kh�a (dienthoai.js datOKhoa ��� ch�� dòng): chạm � T / P = ra chi�u tay ��� (handUse); m�� kh�a m��i m�� bảng chọn chi�u
   if (DT && DT.on && DT.oKhoa) return handUse(side);
   const old = document.querySelector(".jx-skpick"); if (old) { old.remove(); if (old.dataset.side === side) return; }
   if (!hero) return;
@@ -2224,7 +2224,7 @@ function thuongOnline(b) {
   }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
 }
 // Ủy th�c (27/10 ��� may-chu/do.js): m�y chủ vừa c�y thay l�c vắng mặt -> bảng t��ng kết trong khung h��i thoại của client (khung Say)
-const gioPhut = (s) => { const g = Math.floor(s / 3600), p = Math.floor((s % 3600) / 60); return g ? `${g} giờ${p ? ` ${p} ph�t` : ""}` : `${p} phút`; };
+const gioPhut = (s) => { const g = Math.floor(s / 3600), p = Math.floor((s % 3600) / 60); return g ? `${g} giờ${p ? ` ${p} phút` : ""}` : `${p} phút`; };
 // Gọn trong 6 d�ng của � lời khung Say (377 �� 96, chữ 14 ��� ~53 k� tự / d�ng; anh 27/10 "giao di��n kết th�c ủy th�c hơi lỏ": bản ��ầu li��t k�
 // từng m�n, tr�n ��� n�t Đ�ng): ���� giữ lại g��p theo s�� d�ng; t�n từng m�n + s�� b�n / bỏ qua ��ưa xu��ng khung tin h�� th��ng.
 function baoUyThac(k) {
@@ -2613,7 +2613,7 @@ function themLeQuan(D) {
 // "Thao t�c th�nh c�ng, ki��m tra lại!"
 function huyVatPham() {
   if (!hero || !GW) return;
-  const ten = (o) => { const x = ItemDB.item(o.k) || {}, d = (o.d || []).length; return `${o.n > 1 ? o.n + " " : ""}${String(x.n || o.k).trim()}${d ? ` (${d} d�ng)` : ""}`; };
+  const ten = (o) => { const x = ItemDB.item(o.k) || {}, d = (o.d || []).length; return `${o.n > 1 ? o.n + " " : ""}${String(x.n || o.k).trim()}${d ? ` (${d} dòng)` : ""}`; };
   GW.giaoDo({ tieuDe: "Hủy vật phẩm", loi: "Đại hiệp hãy cẩn trọng trong việc hủy vật phẩm, vật phẩm đã hủy không thể lấy lại được!" }).then((ds) => {
     if (!ds || !ds.length || !hero) return;
     // khung hỏi ~50 chữ / d�ng, ngắt cả giữa từ -> 3 d�ng ngắn: t�n mọi m�n nếu vừa 1 d�ng, kh�ng th� ��� ~36 chữ + "v� N m�n kh�c"
@@ -3155,7 +3155,7 @@ function bamNhiemVu(k) {
   }
 }
 // Vứt m�n ��ang cầm tr�n tay (lấy từ t�i) xu��ng ��ất cạnh nh�n vật (anh mu��n 25/10): nhặt lại ��ược trong ~133 gi�y như vật rơi. M�n qu� (từ
-// 4 d�ng) hỏi lại ��� c�u client G_STR_FORBIT_THROWITEM. M�n ��ang mặc phải th�o v�o t�i trư��c. hoiLuon: n�t Vứt của ��i��n thoại (dienthoai.js
+// 4 dòng) hỏi lại ��� c�u client G_STR_FORBIT_THROWITEM. M�n ��ang mặc phải th�o v�o t�i trư��c. hoiLuon: n�t Vứt của ��i��n thoại (dienthoai.js
 // _lam ��� anh 31/10 lần 3) ��� lu�n hỏi, Hủy bỏ th� m�n về ch�� cũ. -> Promise<��� vứt?>
 function throwHeld(hoiLuon) {
   const H = GW.hand; if (!H || !world) return Promise.resolve(false);
@@ -3309,7 +3309,7 @@ function dragBegin(e, pay) {
 }
 function quickDown(i, e) {
   const q = quick()[i]; if (!q || (GW && GW.holding)) return;
-  // ��i��n thoại: � kỹ n��ng kh�a (dienthoai.js datOKhoa ��� ch�� d�ng) th� kh�ng k�o ����i ch�� / gỡ (k�o � c� chi�u ���nh / b�a hại / di h�nh = ngắm chi�u ���
+  // ��i��n thoại: � kỹ n��ng kh�a (dienthoai.js datOKhoa ��� ch�� dòng) th� kh�ng k�o ����i ch�� / gỡ (k�o � c� chi�u ���nh / b�a hại / di h�nh = ngắm chi�u ���
   // dienthoai.js _ngam); m�� kh�a: k�o ����i ch�� / gỡ như m�y t�nh
   if (DT && DT.on && e.pointerType === "touch" && DT.oKhoa) return;
   const x = q.k && ItemDB.item(q.k);
@@ -3429,7 +3429,7 @@ function autoDrink() {
 // ��� n b�nh / trang b�� sắp hỏng (���� bền ��� n %) -> về th�nh (anh 28/10 lần 4: bản trư��c ch�� khi bật "Treo ��" ��� anh tư��ng chưa c�; nay ch�� cần
 // ��ang tự đánhh). �� th�nh cất tiền v�o rương, giữ lại treo.cat.giu lượng (anh 28/10 lần 4). �� th�nh (cả khi trọng thương về): ��i t��i NPC c� cửa h�ng thu��c (Dược
 // ��iếm) -> m�y chủ b�n ���� trong t�i theo mức Tự b�n + sửa ���� + mua thu��c ��ủ s�� (act "thanh" ��� may-chu/do.js) -> c�n m�n mức Tự b�n giữ lại
-// (��ủ d�ng) th� chạy t��i Rương chứa ���� cất v�o (treo.catDo ��� act "catDo", anh 31/10) -> ng��i dưỡng sức -> quay lại b�i treo m�y (onRested). Về th�nh v� t�i /
+// (��ủ dòng) th� chạy t��i Rương chứa ���� cất v�o (treo.catDo ��� act "catDo", anh 31/10) -> ng��i dưỡng sức -> quay lại b�i treo m�y (onRested). Về th�nh v� t�i /
 // thu��c m� ra th�nh vẫn kh�ng ��ỡ (mức Tự b�n kh�ng b�n ��ược g�, hết tiền) th� kh�ng về v� l� do ��� nữa t��i khi t�i / thu��c kh� l�n.
 let thanh = null;                     // { buoc: "di" | "mua" | "ruong" | "cat" | "nghi", t0 / t1: l�c bắt ��ầu ��i (ms), why, truoc: t�i / thu��c l�c t��i }
 const treoNghi = { tui: false, thuoc: false, nl: false, phu: false, sua: false };
@@ -3785,7 +3785,7 @@ function treoTick() {
       if(hero!==owner||world!==w||thanh!==prep)return;
       for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k); // thu��c vừa mua v�o � ph�m tắt
       if (!thanh) return;
-      // anh 31/10: b�n xong c�n m�n mức Tự b�n giữ lại (��ủ d�ng) -> chạy t��i Rương chứa ���� cất v�o (act catDo); th�nh kh�ng c� rương th� th�i
+      // anh 31/10: b�n xong c�n m�n mức Tự b�n giữ lại (��ủ dòng) -> chạy t��i Rương chứa ���� cất v�o (act catDo); th�nh kh�ng c� rương th� th�i
       if(T.phu?.on&&tapHoaNpc(w)){thanh.buoc='tapHoa';thanh.t1=performance.now();thanh.giu=giu;return;}
       xongMuaThanh(T,giu);
     });
@@ -4036,7 +4036,7 @@ function doiApply(d) {
   if (hero) P.hud.moiDoi(cho, !!(doiTt && doiTt.tv.length > 1));
   if (GW && GW.teamFill) GW.teamFill(doiTt);
 }
-// trả lời lời mời (hud.js moiChon ��� chữ bấm trong d�ng): v "nhan" Đ��ng � | "tuChoi" Cự tuy��t (người mời nghe c�u client); m null: ch�� tiếng bấm
+// trả lời lời mời (hud.js moiChon ��� chữ bấm trong dòng): v "nhan" Đ��ng � | "tuChoi" Cự tuy��t (người mời nghe c�u client); m null: ch�� tiếng bấm
 // (bấm bi��u tượng, Xem nhẹ ��� bỏ �� m�y n�y, kh�ng gửi). Anh 06/11 chiều "l�m ��ơn giản chứ ��ừng m�� hẳn 1 pop up ��� nếu anh mu��n ����i pt th� anh sẽ bấm
 // v�o v� ����ng �, c�n kh�ng th� th�i": bỏ khung hỏi Say (moiHoi cũ) ��� ��ang �� ����i ��� 2 người m� Đ��ng � th� rời ����i ��ang ��, v�o ����i m��i lu�n (m�y chủ ki��m
 // hết ��iều ki��n ����i m��i trư��c, kh�ng ��ủ th� giữ ����i cũ ��� to-doi.js nhan). Lời mời ��� trả lời / hết hạn -> kh�ng gửi lại
@@ -4564,7 +4564,7 @@ function simulate(now) {
 let looping = false, veLuc = 0;
 // cửa s�� kh�ng ��ang d�ng (anh 03/11 "treo c� 1 con tụt fps ��� ph�ng to l�n con kh�c cũng tụt" ��� ��o: 1 khung ch�� ~2,5 ms �� 1887 �� 994, 75 qu�i;
 // tụt v� nhiều cửa s�� game tr�n 1 m�y c�ng vẽ hết t��c ����, Edge / Windows h�m cửa s�� treo): mất focus th� vẽ t��i ��a khungNen khung / gi�y
-// (Trợ Thủ ��� Kh�c, nh�� �� m�y n�y; 0 = như cửa s�� ��ang d�ng) ��� trận ��ấu vẫn theo thời gian thật (simulate b�), ch�� b��t vẽ ���� nhường m�y
+// (Trợ Thủ ��� Kh�c, nh�� �� m�y n�y; 0 = như cửa s�� ��ang dòng) ��� trận ��ấu vẫn theo thời gian thật (simulate b�), ch�� b��t vẽ ���� nhường m�y
 const KHUNG_NEN = [20, 10, 0];
 let khungNen = 20, coFocus = document.hasFocus();
 try { const v = localStorage.getItem("vl_khungNen"); if (v != null && KHUNG_NEN.includes(+v)) khungNen = +v; } catch {}
