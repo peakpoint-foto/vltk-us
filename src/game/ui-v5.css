@@ -1,0 +1,139 @@
+/* V5 UI layer — bật bằng body.ui-v5 (main.js: ?ui=v5 hoặc localStorage.vl_uiV5=1).
+   Không đổi rule cũ; mọi selector đều scope body.ui-v5. */
+
+body.ui-v5 {
+  --v5-bg: #101712;
+  --v5-panel: #14201a;
+  --v5-text: #eeeadd;
+  --v5-muted: #d5d8c9;
+  --v5-gold: #c49b58;
+  --v5-ink: #17160f;
+  --v5-line: #24352c;
+  --v5-danger: #8e3a32;
+  --v5-r: 10px;
+  --v5-gap: 8px;
+  --v5-font: "Andada Pro", var(--font);
+}
+
+body.ui-v5 .v5-font { font-family: var(--v5-font); }
+
+/* ---------- C01–C06: component dùng chung ---------- */
+body.ui-v5 .v5-card {
+  background: var(--v5-bg);
+  border: 1px solid var(--v5-line);
+  border-radius: var(--v5-r);
+  color: var(--v5-text);
+  font-family: var(--v5-font);
+}
+body.ui-v5 .v5-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 18px; border-radius: 8px;
+  border: 1px solid var(--v5-gold); background: transparent;
+  color: var(--v5-gold); font: 600 14px/1.2 var(--v5-font);
+  cursor: pointer;
+}
+body.ui-v5 .v5-btn--primary {
+  background: var(--v5-gold); border-color: var(--v5-gold); color: var(--v5-ink);
+}
+body.ui-v5 .v5-btn:disabled { opacity: .45; cursor: default; }
+body.ui-v5 .v5-btn:focus-visible { outline: 2px solid var(--v5-text); outline-offset: 2px; }
+
+body.ui-v5 .v5-slot {
+  width: 48px; height: 48px; border: 1px solid var(--v5-line);
+  border-radius: 6px; background: var(--v5-panel); box-sizing: border-box;
+}
+body.ui-v5 .v5-slot--gold { border-color: var(--v5-gold); }
+
+body.ui-v5 .v5-input {
+  min-height: 48px; padding: 0 12px; border-radius: 6px;
+  border: 1px solid var(--v5-line); background: #0c1410;
+  color: var(--v5-text); font: 400 14px/1.3 var(--v5-font);
+}
+body.ui-v5 .v5-input:focus { border-color: var(--v5-gold); outline: none; }
+
+body.ui-v5 .v5-tab {
+  min-height: 48px; padding: 0 14px; border: 0; background: none;
+  color: var(--v5-muted); font: 400 14px/1.2 var(--v5-font); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+body.ui-v5 .v5-tab.on { color: var(--v5-gold); border-bottom-color: var(--v5-gold); font-weight: 600; }
+
+body.ui-v5 .v5-toggle {
+  width: 44px; height: 24px; border-radius: 12px; background: #2a3a30;
+  position: relative; border: 0; cursor: pointer; flex: none;
+}
+body.ui-v5 .v5-toggle::after {
+  content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--v5-muted); transition: left .12s;
+}
+body.ui-v5 .v5-toggle.on { background: var(--v5-gold); }
+body.ui-v5 .v5-toggle.on::after { left: 22px; background: var(--v5-ink); }
+
+body.ui-v5 .v5-progress { display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--v5-font); color: var(--v5-muted); }
+body.ui-v5 .v5-progress > i { flex: 1 1 auto; height: 6px; background: #2a2a22; border-radius: 3px; overflow: hidden; }
+body.ui-v5 .v5-progress > i > u { display: block; height: 100%; background: var(--v5-gold); }
+body.ui-v5 .v5-progress > b { color: var(--v5-text); font-weight: 600; }
+
+body.ui-v5 .v5-chip {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px;
+  border: 1px solid currentColor; font: 400 11px/16px var(--v5-font);
+}
+
+/* ---------- HUD PC: C11 nhiệm vụ + panel tối ---------- */
+body.ui-v5 #jxhud .jx-nvbang {
+  width: 236px;
+  background: rgba(10, 16, 12, .72);
+  border: 1px solid var(--v5-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+body.ui-v5 #jxhud .jx-nv-dau {
+  height: 30px;
+  background: transparent;
+  border-bottom: 1px solid var(--v5-line);
+  color: var(--v5-gold);
+  font: 600 12px/30px var(--v5-font);
+}
+body.ui-v5 #jxhud .jx-nv-than {
+  background: transparent;
+  padding: 10px;
+  color: var(--v5-muted);
+  font: 400 12px/16px var(--v5-font);
+  text-shadow: none;
+}
+body.ui-v5 #jxhud .jx-nv-nhom { display: none; }
+body.ui-v5 #jxhud .jx-nv-muc { margin: 0 0 10px; }
+body.ui-v5 #jxhud .jx-nv-ten { display: none; }
+body.ui-v5 #jxhud .jx-nv-dong { display: none; }
+
+body.ui-v5 #jxhud .v5-nv { display: flex; flex-direction: column; gap: 6px; }
+body.ui-v5 #jxhud .v5-nv + .v5-nv { margin-top: 10px; }
+body.ui-v5 #jxhud .v5-nv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+body.ui-v5 #jxhud .v5-nv-top > b { color: var(--v5-text); font: 600 14px/18px var(--v5-font); }
+body.ui-v5 #jxhud .v5-nv-top > em {
+  font: 400 11px/16px var(--v5-font); font-style: normal; white-space: nowrap;
+  padding: 0 5px; border: 1px solid currentColor; border-radius: 3px;
+}
+body.ui-v5 #jxhud .v5-nv-top > em.lam { color: #7bc47b; }
+body.ui-v5 #jxhud .v5-nv-top > em.tra { color: var(--v5-gold); }
+body.ui-v5 #jxhud .v5-nv-sub { color: var(--v5-muted); font: 400 11px/15px var(--v5-font); }
+body.ui-v5 #jxhud .v5-nv-lines { display: flex; flex-direction: column; gap: 2px; color: var(--v5-muted); }
+body.ui-v5 #jxhud .v5-nv-lines .bam { color: #4de84d; text-decoration: underline; text-underline-offset: 2px; }
+body.ui-v5 #jxhud .v5-nv-empty { color: var(--v5-muted); padding: 2px 0; }
+
+body.ui-v5 #jxhud .jx-chat,
+body.ui-v5 #jxhud .jx-sys {
+  background: rgba(10, 16, 12, .78);
+  border: 1px solid var(--v5-line);
+  border-radius: 6px;
+  text-shadow: 1px 1px 0 #000;
+}
+body.ui-v5 #jxhud .jx-tab { font-size: 12px; }
+body.ui-v5 #jxhud .jx-tab.on { color: var(--v5-gold) !important; border-bottom: 2px solid var(--v5-gold); }
+
+/* ---------- Entry: dùng Andada Pro cho chữ V5 ---------- */
+body.ui-v5 #s-login .entry-title,
+body.ui-v5 #s-select .entry-title,
+body.ui-v5 #s-server .entry-title,
+body.ui-v5 #s-create .entry-title,
+body.ui-v5 .entry-title { font-family: var(--v5-font); }
