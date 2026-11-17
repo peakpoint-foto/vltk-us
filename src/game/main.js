@@ -471,9 +471,11 @@ function createScreen(server, slot) {
     // attr = ��i��m tiềm n��ng ��� c��ng, pts / skPts = ��i��m tiềm n��ng / kỹ n��ng chưa d�ng (M2). Máy chủ ki��m t�n (kh�ng tr�ng cả m�y chủ)
     // r��i ��ặt �, server, cấp 1, ng�y tạo.
     const h = { v: 1, slot, name, server: 0, sex: st.sex, fac: null, facKey: null, series: st.s, lvl: 1, exp: 0, gold: 0, start, looks: {}, attr: { str: 0, dex: 0, vit: 0, eng: 0 }, pts: 0, skPts: 0, zone: null };
-    $("#cc-ok").disabled = true; $("#cc-err").textContent = "";
+    const nutCC = $("#cc-ok"), nhanCC = nutCC.textContent, v5 = document.body.classList.contains("ui-v5");
+    nutCC.disabled = true; $("#cc-err").textContent = ""; if (v5) nutCC.textContent = "Đang tạo…";
+    const tra = () => { nutCC.disabled = false; if (v5) nutCC.textContent = nhanCC; };
     try { await Net.create(slot, h); }
-    catch (e) { if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-ok").disabled = false; $("#cc-name").focus(); } return; }
+    catch (e) { if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; tra(); $("#cc-name").focus(); } return; }
     hero = loadSlot(slot);
     P.audio.ui("levelup"); enterGame().catch(fail);
   };

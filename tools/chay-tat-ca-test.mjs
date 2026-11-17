@@ -115,7 +115,7 @@ const BO = [
   "phucduyen", "quaicanh", "quaicung", "quantri", "sannhim", "satthu-roi", "thongbaohen", "thuongcap",
   "thuongdn", "thuongonline", "tienich", "tongkim", "trangbi-moi", "viemde", "vong5", "xemdo", "migrate-nv",
   "uy-thac", "uy-thac-nhip", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
-  "ui-v5-tokens", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile",
+  "ui-v5-tokens", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile", "ui-v5-entry",
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
 
