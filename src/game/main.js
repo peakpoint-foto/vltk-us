@@ -3135,7 +3135,7 @@ function bamNhiemVu(k) {
     return P.hud.msg(`Cày ở ${tenBaiNv(+X)} — tới đó rồi bấm lại`);
   }
   if (loai === "nv") {
-    return Net.call("POST", "nhiem-vu", { o: hero.slot | 0, viec: "nhan" }).then((j) => {
+    return Net.call("POST", "nhiem-vu?o=" + (hero.slot | 0), { o: hero.slot | 0, viec: "nhan" }).then((j) => {
       if (j && j.hero && hero) { hero.exp = j.hero.exp; hero.lvl = j.hero.lvl; }
       nvSvAt = 0; nvSvLam();
       P.hud.msg((j && j.msg) || "Đã nhận thưởng nhiệm vụ");
