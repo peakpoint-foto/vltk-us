@@ -1,0 +1,961 @@
+# main.js — dòng có ký tự hỏng mã hoá (U+FFFD)
+# Sinh bởi tools/liet-ke-ma-hoa.mjs. Cần bản gốc trước khi chuyển mã để khôi phục đúng chữ.
+# Tổng: 15005 ký tự trên 957 dòng
+
+    1 comment  17 | // Kh��i ����ng game: tải kho web -> ����ng nhập m�y chủ chung -> m�n chọn nh�n vật (3 �, như bản 2) -> [� tr��ng: chọn server -> tạo
+    3 comment  11 | // nh�n vật] -> v�o b�i train; v�ng lặp vẽ / cập nhật; HUD. Nhân vật lưu tr�n m�y chủ (src/game/net.js ��� anh ch��t 24/10: 10 người
+    4 comment   4 | // chơi chung 1 m�y chủ; M5 l�m c�y khi tắt m�y).
+   43 code      9 | import { HuongDan } from "./huongdan.js"; // Hư��ng dẫn hoạt ����ng: l��ch, giờ, y�u cầu, tra cứu (anh 05/11)
+   44 code      2 | import { NhomZalo } from "./nhomzalo.js"; // khung m� QR nh�m Zalo (anh 09/11)
+   45 comment  11 | // G0: Phân Thân đã gỡ khỏi client (tính năng chưa mở trên bản web) — không import phanthan.js nữa. // Ph�n Th�n: thu� ph�n th�n của người chơi kh�c (anh 05/11 ��� khung Ki��u 2)
+   57 code      5 | import { ViemDe, VdDoi, laVd } from "./viemde.js"; // Vi�m Đế Bảo T�ng (anh 04/11 ��� may-chu/viem-de.js)
+   61 code     24 | import { TongKim, laZoneTk } from "./tongkim.js"; // T��ng Kim b�i thử ��� bot + PK (anh 05/11 ��� ��ợt 1, ch�� quản tr�� m��); ��ợt 2 (06/11): trận thật �� chiến trường 380 Xung phong ��� anh 06/11 c
+   65 code      6 | const SLOT_N = 3, SLOT_PTR = "vlidle.slot"; // � ��ang chọn: nh�� theo m�y
+   66 comment   6 | // c�i ��ặt của m�y (kh�ng theo nh�n vật)
+   67 comment  14 | // bright / music / sound: thanh trượt 0..100 của cửa s�� T�y chọn (50 = ���� s�ng g��c; nhạc 45, tiếng 70 = mặc ����nh của audio.js)
+   68 comment   9 | // showName / showLife: ph�m F7 / F8 của client (hi��n t�n / thanh m�u tr�n ��ầu nh�n vật)
+   70 comment  14 | // g�i 1 server (assets/server.json ��� tools/build-server-packs.mjs) ch�� hi��n ���ng server ��� (P.only)
+   77 code      4 | const SERIES_COL = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"]; // m�u t�n theo h�� (bản 2 js/core.js)
+   78 code      3 | const ACTS = ["NormalStand1", "FightStand", "NormalRun", "FightRun", "Attack1", "Attack2", "Magic", "Wound", "Die", "SitDown"]; // Magic: thi ph�p (v� c�ng CharAnimId 11)
+   80 code      3 | const P = {}; // kho ��� tải
+   93 code      9 | dangKySW(); // service worker: giữ file assets/ ��� tải trong tr�nh duy��t (src/sw.js ��� anh 28/10)
+   96 comment  21 | // tải kho h�nh: c�ng m�n chờ v��i ����i bản ���� (anh 27/10 "Đồng bộ") ��� thanh tải theo s�� kho ��� tải xong
+  103 code      9 | j("assets/data/mobstats.json"), // ch�� s�� qu�i theo cấp ��� chạy script cấp qu�i của client (tools/build-mob-stats.mjs)
+  104 code      6 | FxPack.load(), // hi��u ứng tr�ng ���n (tools/build-fx-pack.mjs)
+  105 code      6 | j("assets/data/revive.json"), // ��i��m h��i sinh của client (tools/build-revive.mjs)
+  106 code     10 | j("assets/data/maplist.json"), // thiết lập bản ���� của client: h�� qu�i��� (tools/build-maplist.mjs)
+  107 code     11 | j("assets/web/map/full/index.json").catch(() => null), // bản ���� dựng nguy�n từ client (tools/build-client-map.mjs) ��� c� th�� chưa dựng
+  108 code      6 | j("assets/data/npcdialog.json"), // h��i thoại NPC tiếp dẫn 10 ph�i ��� chạy script client (tools/build-npc-dialogs.mjs)
+  109 code      2 | j("assets/web/icon/skill-icons.json"), // icon v� c�ng của client (tools/build-client-icons.mjs)
+  110 code     13 | j("assets/data/mapnpcs.json").catch(() => null), // NPC ��ặt tr�n bản ���� ��� dữ li��u m�y chủ (tools/build-map-npcs.mjs)
+  111 code      2 | j("assets/web/skill/tip.json").catch(() => null), // � xem chi�u như client (tools/build-skill-tip.mjs)
+  112 code      7 | j("assets/server.json").catch(() => null), // g�i 1 server (tools/build-server-packs.mjs): { server } ��� game-moi kh�ng c� file n�y
+  113 code     24 | ItemDB.load(), // kho ���� + ch�� s�� g��c + bảng d�ng xanh: ch�� s�� nh�n vật t�nh theo ���� ��ang mặc ngay khi v�o game
+  114 code      7 | RoiPack.load().catch(() => null), // ���� + tiền rơi tr�n ��ất (cong-cu/dung-vat-roi.mjs)
+  115 code     11 | VoCongPack.load().catch(() => null), // v� c�ng trong trận (cong-cu/dung-vo-cong.mjs) ��� chưa dựng th� ch�� ���n thường
+  116 code     12 | j("assets/data/vat-ban-do.json").catch(() => null), // vật ��ặt tr�n bản ���� th�nh: rương chứa ���� (cong-cu/dung-vat-ban-do.js)
+  117 code      4 | j("assets/ui/trang-thai.json").catch(() => null), // h�ng bi��u tượng trạng th�i như client (cong-cu/dung-trang-thai.mjs)
+  118 code      4 | j("assets/data/npc-them.json").catch(() => null), // NPC game th�m: M� phu, Tiền trang Ba L��ng (anh 27/10)
+  119 code      7 | j("assets/data/phong-lang-do.json").catch(() => null), // Phong L��ng Đ��: ch�� Xa phu thả, cập bờ Bắc, tr�n thuyền (cong-cu/dung-phong-lang-do.mjs)
+  120 code     10 | j("assets/data/sat-thu.json").catch(() => null), // Boss S�t thủ: 160 boss ��� b�i, ch�� ��ứng, mẫu qu�i (cong-cu/dung-sat-thu.mjs)
+  121 code     14 | j("assets/data/vuot-ai.json").catch(() => null), // Vượt Ải: 28 ���m qu�i m��i bậc, ����i h�nh, ch�� v�o / về (cong-cu/dung-vuot-ai.mjs)
+  122 code      3 | j("assets/data/tay-tuy.json").catch(() => null), // Đảo Tẩy Tủy: ch�� v�o / về, cọc thử (cong-cu/dung-tay-tuy.mjs)
+  123 code     14 | j("assets/data/luyen-ky-nang.json").catch(() => null), // ���� luy��n cần m��i cấp của chi�u luy��n 90 / 120 (cong-cu/dung-luyen-ky-nang.mjs ��� anh 29/10)
+  124 code      6 | j("assets/data/tin-cap-nhat.json").catch(() => null), // tin cập nhật cho người chơi (Esc ��� Tin cập nhật ��� anh 29/10; viết tay)
+  125 code      5 | j("assets/ui/bieu-cam.json").catch(() => null), // bi��u cảm chat như client (cong-cu/dung-bieu-cam.mjs ��� anh 31/10)
+  126 code      8 | j("assets/data/boss-tg.json").catch(() => null), // boss thế gi��i: danh s�ch Boss Ho�ng Kim (cong-cu/dung-boss-tg.mjs ��� thẻ Boss TG của c�ng cụ thử)
+  127 code     12 | j("assets/data/phong-hoa.json").catch(() => null), // Phong Hỏa Li�n Th�nh: 3 ��ường, ch�� sinh qu�n, ��ại doanh (cong-cu/dung-phong-hoa.mjs ��� anh 04/11)
+  136 code      6 | if (skillTip) setTextColors(skillTip.colors); // t�n m�u <color=���> của chữ client = bảng m�u engine
+  154 code     10 | datLuyen(P.skillDb, P.factions); // chi�u luy��n (s�ch 90 / 120 c� cờ luy��n) ��� rules.js LUYEN
+  156 comment   9 | // con trỏ chu��t của client (assets/ui/hud/cursor) cho cả trang; tr�n qu�i ����i sang con trỏ tấn c�ng
+  163 comment  10 | // tải sẵn ảnh m�n chọn m�y chủ / chọn nh�n vật / tạo nh�n vật ���� hi��n ngay
+  166 comment  13 | // boss thế gi��i (bosstg.js ��� anh 31/10): trạng th�i qua k�nh tức thời; c�u b�o thư��ng như tin kinh nghi��m / tiền + khung kết quả (windows.js ketQuaBoss)
+  168 code      8 | Net.wsNghe("rtb", (m) => ruongNhan(m.ds)); // Rương Thần B� (may-chu/ruong-tb.js ��� anh 03/11): rương ��ang c�, mọi b�i
+  169 code     17 | Net.wsNghe("snh", (m) => SanNhim.capNhat(m.s)); // S��n Nh�m B�o Ph� (sannhim.js ��� anh 03/11): nh�m, m�u chung, s�� con m�nh ��� bắt h�m nay
+  170 code     12 | Net.wsNghe("mcv", (m) => QuaiCanh.capNhat(m.s)); // qu�i canh c�y nhi��m vụ V� L�m Minh Chủ (quaicanh.js ��� anh 03/11): m�u chung, chết / s��ng lại
+  171 comment  15 | // chi�u của người kh�c c�ng b�i (anh 31/10): vẽ lại �� m�y m�nh nếu bật Trợ Thủ ��� Kh�c "Hiệu ứng chiêu của người khác" (m�y yếu tắt ��i), người
+  172 comment   6 | // ��� ��ứng trong 1200 quanh m�nh
+  175 code     11 | const e = m.pt != null ? [...w.ptKhac.values()].find((c) => c.chu === m.ten && c.so === m.pt) : w.others.get(m.ten); // pt: chi�u của ph�n th�n người ��� (Ph�n Th�n ��� anh 05/11)
+  181 comment  14 | // Trợ Thủ tự l�m nhi��m vụ ng�y (tulam.js ��� anh 03/11): ��i lại / vi��c �� th�nh / Xa phu của Trợ Thủ
+  183 code      9 | boKet: () => { if (thanh && performance.now() - thanh.t0 > 20000) { thanh = null; if (world) { world.holdMove = false; world.resting = false; } } }, // bấm Bắt ��ầu (tulam.js nut): gỡ vi��c �� th�nh �
+  190 comment  22 | // Vượt Ải t�� ����i + qu�i chung (anh 31/10 ��� vadoi.js, may-chu/vuot-ai.js ph�ng): trạng th�i ph�ng, chủ b�i b�o v�� tr� / mục ti�u, cho�ng / chậm người kh�c g�y
+  191 code      8 | Net.wsNghe("vt", (m) => { if (world) world.themMoc(m.ten, m.tr); }); // m��c v�� tr� người c�ng b�i qua k�nh tức thời (world.js themMoc)
+  195 code      2 | Net.wsNghe("vd", (m) => VdDoi.capNhat(m.p)); Net.wsNghe("vdh", (m) => VdDoi.viTri(m.q)); Net.wsNghe("vdt", (m) => VdDoi.trangThai(m.st)); Net.wsNghe("vdc", (m) => ViemDe.chieu(m)); // Vi�m Đế Bảo T�ng
+  196 comment  16 | // qu�i chung �� b�i train (anh 02/11 ��� src/game/quaichung.js, may-chu/quai-chung.js): trạng th�i / v�� tr� chủ b�i b�o / cho�ng chậm người kh�c g�y
+  198 code      4 | Net.wsNghe("qch", (m) => QuaiChung.viTri(m.q, m.ts, m.d)); // d: tin b�o ���n
+  200 comment  14 | // Phong Hỏa Li�n Th�nh (anh 04/11 ��� src/game/phonghoa.js, may-chu/phong-hoa.js): trạng th�i trận / v�� tr� chủ b�i b�o / cho�ng chậm người kh�c g�y
+  205 comment  25 | // T��ng Kim b�i thử (anh 05/11 ��� src/game/tongkim.js, may-chu/tong-kim.js): ph�ng m�� / ���ng, trạng th�i, v�� tr� bot, chi�u, ���n ���nh thẳng, cho�ng / chậm l�n bot, hạ
+  208 code      4 | Net.wsNghe("tkh", (m) => TongKim.viTri(m.q, m.ts, m.d)); // d: tin b�o ���n
+  213 code     12 | Net.wsNghe("tkhn", (m) => TongKim.hoiTu(m)); // bot c�ng phe h��i m�u m�nh (Nga My��� ��� chủ trận gửi qua m�y chủ)
+  214 code     13 | Net.wsNghe("tkBuff", (m) => TongKim.nhanBuff(m)); // trận thật: người c�ng phe d�ng Chiến c�� / L��nh B�i (��ứng gần th� nhận buff ��� tongkim.js)
+  215 code     20 | Net.wsNghe("lichHd", () => { if (HD) HD.taiLich(); }); // GM ����i l��ch hoạt ����ng �� F10 (may-chu/lich-hd.js) ��� Tra cứu tự tải lại khi phi�n bản ����i
+  217 comment  37 | // ���y kh��i bản ���� nhỏ (bản ����, tọa ����, n�t Tự ���nh��� ��� ph�ng to th� d�i ra): khung trạng th�i m�y t�nh ��ặt ngay dư��i
+  224 code     10 | qt: () => !!(Net.me && Net.me.admin), // b�i thử: ch�� quản tr�� v�o, trừ khi quản tr�� m�� cho mọi người
+  225 code      6 | taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, // ph�ng thử ���ng: tải lại b�i cho qu�i thường về
+  226 code      5 | veBienKinh: (cau) => tkVeBienKinh(cau) }; // trận thật: hết trận / kh�ng c� t�n trong trận / rời chiến trường -> Bi��n Kinh
+  227 comment  32 | // b�a lợi ����ng ����i d�ng l�n m�nh (anh 02/11 ��� Trợ Thủ "B�a lợi cho ����ng ����i", may-chu/to-doi.js "buaDoi"): như tự d�ng b�a ��� �� cấp người d�ng
+  230 comment  19 | // Vi�m Đế Bảo T�ng (anh 04/11): qu�i �� ch�� m�y chủ chọn, ch�� s�� theo qu�i b�i cấp 95 của S1 (m�y chủ t�nh ��� s[9..12])
+  234 code     10 | startScreen().finally(() => L.end()); // m�n ����ng nhập / chọn nh�n vật ��� dựng sau m�n chờ
+  239 code     20 | const b = $("#load-lai"); if (b) { b.style.display = ""; b.onclick = () => location.reload(); } // anh 09/11: m�n l��i c� ��ường tho�t (người chơi m��i kẹt �� m�n ��en, ��i��n thoại kh�ng c� F5)
+  242 comment   5 | // ---------- ����ng nhập m�y chủ chung ----------
+  243 comment   6 | // cookie phi�n c�n hạn th� v�o thẳng m�n chọn nh�n vật
+  252 comment  22 | // m�y chủ ��ang bảo tr� (anh 31/10 khuya ��� may-chu/bao-tri.js): b�o giờ m�� ngay tr�n m�n ����ng nhập (t�i khoản quản tr�� vẫn v�o ��ược)
+  271 comment  15 | // mất phi�n (t�i khoản vừa ����ng nhập �� nơi kh�c): dừng game, kh�ng lưu nữa, về m�n ����ng nhập
+  278 comment  15 | // ---------- chọn nh�n vật (theo bản 2 js/csel.js: 3 �, � ��ang chọn s�ng + b�� v�ng, bảng th�ng tin + n�t �� dư��i) ----------
+  281 comment   4 | // nh�n vật chưa nhập m�n (fac = null) -> Vô Môn Phái của h��
+  285 comment  29 | // � mật khẩu ����ng nhập (tr�nh duy��t c� th�� tự ��iền sẵn khi v�o thẳng bằng phi�n cũ): x�a khi rời m�n ����ng nhập ��� khỏi b�� Chrome gắn v��i �
+  286 comment   4 | // nhập s�� trong game r��i hỏi "Cập nhật mật khẩu?" (anh 27/10)
+  375 comment  16 | // csVao: ��ang v�o game ��� ��i��n thoại chạm nh�n vật ��ang chọn = v�o (anh 01/11), chạm 2 lần nhanh kh�ng v�o 2 lần
+  412 comment   1 | // ---------- tạo nh�n vật (theo bản 2 js/ui.js pickFaction) ----------
+  413 comment  16 | // Chọn gi��i (bấm h�nh nam / nữ) + h�� ngũ h�nh (5 n�t giữa) + ngoại hi��u. Nhân vật m��i l� Vô Môn Phái, nhập m�n ph�i �� cấp
+  414 comment  15 | // NOVICE_LV như bản 2 / V� L�m 1. H�� kh�ng c� ph�i n�o nhận gi��i ��ang chọn th� kh�a n�t OK.
+  416 comment   7 | // Ch�nh / T� / Trung lập theo client settings/faction/���派设��.ini (Camp)
+  419 comment  18 | // C�u tả h��: lấy nguy�n của bản 2 (FAC_DETAIL), phần danh s�ch m�n ph�i sinh từ dữ li��u (10 ph�i ��� anh ch��t 24/10 bỏ Hoa Sơn, V� H��n,
+  420 comment   9 | // Ti�u Dao: nam h�� Thủy kh�ng c� ph�i nhận -> kh�a n�t OK, b�o như bản 2)
+  436 comment  15 | // ph�i bản nh�p (Hoa Sơn 27/10 ��� cong-cu/dung-hoa-son.mjs, f.nhap): chưa c� NPC tiếp dẫn -> chưa hi��n �� ���y, v�o bằng c�ng cụ thử
+  449 comment  13 | // t�n như bản 2: bỏ chữ "ph�i" �� cu��i (Thiếu L�m ph�i -> Thiếu L�m), "m�n" viết hoa (Th�y Y�n M�n)
+  465 comment  26 | // attr = ��i��m tiềm n��ng ��� c��ng, pts / skPts = ��i��m tiềm n��ng / kỹ n��ng chưa d�ng (M2). Máy chủ ki��m t�n (kh�ng tr�ng cả m�y chủ)
+  466 comment   6 | // r��i ��ặt �, server, cấp 1, ng�y tạo.
+  482 comment   1 | // ---------- v�o game ----------
+  483 code      8 | const mainZones = () => P.maps.zones.filter((z) => z.kind === "chính" && !z.chiThuyen).sort((a, b) => a.lo - b.lo); // bờ Bắc Phong L��ng Đ��: ch�� t��i bằng thuyền
+  484 comment  17 | // b�i train m�� theo cấp (anh 25/10: ��ủ cấp m��i l�n b�i sau): cấp ��� cấp thấp nhất của b�i ��� thieuCap (cau-hinh.json vaoBai, m�y chủ gửi
+  485 comment  19 | // trong luat; m�y chủ cũng kh�ng t�nh qu�i giết �� b�i chưa ��ủ cấp ��� may-chu/do.js capVao). Th�nh / th�n v�o l�c n�o cũng ��ược.
+  487 code     14 | const moBai = (z) => Net.server ? true : (hero.lvl || 1) >= capVao(z); // chế ���� server: c��ng cấp ch�� c�n vai tr� hi��n th��
+  489 comment  27 | // v�o game ��ứng �� b�i + ch�� l�c tho�t (anh 26/10 ��� bỏ "lu�n ��ứng �� Ba L��ng" của 24/10: về th�nh nay phải c� Th�� Đ��a Ph�), tắt tự đánhh;
+  490 comment  22 | // chưa lưu ch�� / b�i kh�ng c�n / chưa ��ủ cấp th� Ba L��ng huy��n (START_ZONE ��� cũng l� th�nh ���� về, c� Xa phu)
+  493 comment  19 | // m�n chờ (ảnh + thanh tải) phủ từ l�c bấm v�o game t��i khi giao di��n dựng xong ��� tải b�i ��ầu ti�n d�ng tiếp m�n ��� (LOADING.giu).
+  494 comment  20 | // Lần ��ầu v�o game (hoặc g�i t�i nguy�n vừa ����i): tải trư��c giao di��n / icon / v� c�ng của ph�i tr�n c�ng m�n chờ (src/game/tai-truoc.js)
+  556 code      1 | }; // bấm qu�i -> POST /api/danh
+  584 code     14 | ptTheo = null;   // G0: Phân Thân đã gỡ khỏi client // Ph�n Th�n của nh�n vật trư��c: bỏ (nh��p ��ầu của nh�n vật n�y tải lại ��� phanthan.js nhip)
+  586 code     11 | thuongCho = []; thuongDau = true; thuongVe = -1; P.hud.datThuong(0); // phần thư��ng ��ang chờ nhận: nh��p ��ầu của nh�n vật n�y b�o lại (capNhatThuong)
+  587 code      8 | ItemDB.vuKhi = luat().vuKhi || null; // ���� bền + gi� g��c vũ kh� (cau-hinh.json doBen.vuKhi)
+  588 code      9 | if (hero.oChieu) delete hero.oChieu.phim; // gắn ph�m Q W E��� bản ��ầu (��� bỏ) treoNghi.tui = treoNghi.thuoc = false; // Trợ Thủ (src/game/auto.js)
+  590 comment  20 | // tho�t �� chiến trường T��ng Kim (��ặc tả ��ợt 2): trận c�n v� m�nh c� t�n trong trận -> v�o lại hậu doanh (kh�ng thu ph�), kh�ng -> Bi��n Kinh
+  593 code      5 | await gotoZone(zone, tkDi ? (tkDi.at ? { at: tkDi.at } : {}) : { ...(cu && Number.isFinite(v.x) && Number.isFinite(v.y) ? { at: [v.x, v.y] } : {}), ...(cu && v.c ? { chung: true } : {}) }); // tho�t �
+  595 comment  21 | // v�o game ��ứng y�n (anh 29/10): bỏ ��ường ��i / mục ti�u c� ��ược trong l�c m�n chờ c�n tải (World tạo ra ��� tắt tự đánhh ��� world.js)
+  597 comment   9 | // tho�t l�c ��ang tự đánhh (hero.tuDanh ��� save) mở vào lại để bãi luyện công: tự đánhh tiếp (anh 29/10 lần 2 "out game v�o lại auto n�n lưu"), bật
+  598 comment  11 | // sau khi ��� tải xong; v�o �� th�nh th� vẫn ��ứng y�n
+  602 code     12 | if (DT) DT.vaoGame(); // ��i��n thoại: v�o game l� thu gọn (anh 30/10 ��� người chơi cần th� m��)
+  603 code     16 | P.hud.datBoCuc(hero.auto.boCuc); // b�� cục m�n h�nh ��� lưu của nh�n vật n�y (Trợ Thủ ��� Kh�c ��� boCuc)
+  605 comment  20 | // � T / P: lần v�o game ��ầu loadZone chạy trư��c mountHud n�n chưa vẽ (anh 30/10 lần 2 "v�o game th� kh�ng thấy kĩ n��ng ��� gắn v�o � T P" ���
+  606 comment  14 | // phải ����i b�i / ����i chi�u m��i hi��n)
+  609 code      6 | P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff); // n�t L�n xu��ng ngựa theo nh�n vật vừa v�o
+  614 comment  16 | // tin cập nhật chưa xem (anh 29/10): 1 d�ng nhắc + chữ "M��i" �� n�t Tin cập nhật của bảng Esc / chấm ��ỏ �� n�t T�y ch��nh thanh dư��i
+  616 comment  19 | // ��� ����ng k� x�a mật m� rương (L�� quan ��� moPassRuong): nhắc ng�y x�c nhận như client (ResetBox:AnnounceResetBoxDate l�c v�o game)
+  627 comment   8 | // Về m�n chọn nh�n vật: lưu (gửi l�n m�y chủ ngay), b�o rời game (người kh�c th�i thấy), dừng b�i, tắt nhạc
+  640 code     10 | Net.wsDong(); BossTG.thoat(); SanNhim.thoat(); QuaiCanh.thoat(); VaDoi.thoat(); VdDoi.thoat(); // k�nh tức thời + bảng boss thế gi��i + ph�ng Vượt Ải t�� ����i
+  641 code      9 | if (HD) { HD.dong(); HD.L = null; HD.api.chamDo(false); } // Hư��ng dẫn hoạt ����ng: l��ch của nh�n vật cũ
+  642 code     15 | if (mocNhan) mocNhan.update(null); // bảng m��c nh�n Ba L��ng: kh�ng c�n �� lại m�n ����ng nhập / chọn nh�n vật
+  643 code     14 | P.hud.keoBang(false); // ��ang k�o thả bảng m� tho�t: bỏ phần chưa lưu (v�o lại lấy b�� cục ��� lưu ��� vaoGame)
+  644 code      5 | document.querySelector(".qt-loa")?.classList.remove("on"); // d�ng th�ng b�o của quản tr��
+  651 comment  19 | // Đ��i bản ����: m�n chờ + thanh tải (src/game/loading.js ��� anh mu��n 26/10: qua Internet chờ hơn 10 gi�y m� kh�ng thấy g�). Đang chuy��n m�
+  652 comment  12 | // bấm chuy��n nữa (hoặc Trợ Thủ tự ����i b�i) th� bỏ qua, trả lời hẹn của lần ��ang ��i.
+  654 code     11 | const MAP_EST = 2.5e6, ACT_EST = 60e3, TILE_EST = 1.5e6; // ư��c lượng byte (ảnh bản ���� ~1���3,3 MB; thanh tải thay bằng s�� thật khi biết)
+  655 comment  13 | // Anh 28/10 "thanh loading ki��m tra kĩ, tr�nh l��i dẫn ��ến kh�ng Đồng bộ game" (ảnh: kẹt "Đang v�o Th�ch thức thời gian (Cao cấp)��� 100%"):
+  656 comment  14 | //   - mọi phần tải c� hạn (map.js, npc-pack.js, jx-char.js, sw.js): mạng / ��ường hầm khựng 1 t��p kh�ng l�m m�n chờ treo m�i; phần kh�ng cần ����
+  657 comment  25 | //     v�o b�i (h�nh qu�i / NPC, h�nh nh�n vật, � ảnh quanh ch�� ��ứng) qu� TAI_PHAN th� v�o lu�n, vẽ t��i ���u tải tiếp t��i ���;
+  658 comment  22 | //   - l��i l�c tải bản ���� (trư��c khi ����i world) th� thử lại 1 lần, kh�ng ��ứng �� m�n l��i;
+  659 comment  24 | //   - zoneToi: trong l�c tải, nh��p b�o m�y chủ b�i ĐANG T��I ��� bản ��ầu b�o b�i cũ, tải qu� 20 gi�y (qua ��ường hầm) th� m�y chủ coi như ��� rời
+  660 comment   2 | //     ải / thuyền v� hủy (mất ph� Vượt Ải).
+  661 code      7 | let zoneLoad = null, zoneToi = null, chungToi = false; // chungToi: b�i ��ang t��i l� bản qu�i chung
+  663 code      9 | const DUNG_YEN = 10000; // thanh tải ��ứng y�n chừng n�y (ms) th� th�i chờ phần ���
+  664 comment  27 | // p xong / l��i, hoặc qu� ms, hoặc thanh tải ��ứng y�n DUNG_YEN (m��i giai ��oạn ��ếm từ l�c bắt ��ầu) ��� c�i n�o t��i trư��c; ch�� b�o console khi phải
+  665 comment   8 | // bỏ chờ thật (bản thử ��ầu b�o cả l�c ��� xong từ l�u)
+  753 comment  20 | // opt.revive: v�o th�nh sau khi trọng thương ��� ��ứng �� ��i��m h��i sinh của client, sinh lực / n��i lực REVIVE_HP, dưỡng sức r��i quay lại b�i.
+  754 comment  13 | // opt.chung: v�o bản qu�i chung của b�i (anh 03/11 ��� b�i c� trong luat().quaiChung.bai; kh�ng c� th� bản qu�i ri�ng)
+  757 comment  26 | // bỏ h�nh qu�i của b�i cũ (giữ loại của b�i m��i) ���� b�� nh�� kh�ng c��ng d��n qua c�c b�i; tải sẵn h�nh qu�i b�i m��i
+  758 comment  30 | // (c�ng l�c v��i ảnh bản ����) ���� v�o b�i l� thấy qu�i ngay, kh�ng ch�� thấy t�n. NPC (anh 02/11 ��� Bi��n Kinh dựng nguy�n 68 NPC: tải hết mọi ����ng
+  759 comment  26 | // t�c l�c v�o l� ~20 MB): kh�ng tải trư��c �� ���y ��� ch�� h�nh ��ứng (stand1, World.drawNpc) của NPC trong khung nh�n l�c v�o (cu��i h�m), NPC xa tải
+  760 comment  10 | // khi ��i t��i gần (World ch�� vẽ trong khung nh�n ��� npc-pack draw tự tải)
+  761 code      3 | if (laTk(zone)) await coHanP(TongKim.napDuLieu(), 5000, "dữ liệu Tống Kim"); // chiến trường T��ng Kim: NPC hậu doanh (Qu�n y, rương) theo tong-kim.json
+  764 code      7 | const types = mobTypes.concat(npcs.map((n) => n.type).filter(Boolean)); // vật bản ����: kh�ng c� h�nh kho NPC
+  767 comment  24 | // phần vi��c của thanh tải ��ặt ��ủ từ ��ầu (thanh kh�ng tụt l�i): ảnh bản ����, h�nh qu�i / NPC từng tấm, h�nh nh�n vật, � ảnh bản ���� th�nh
+  770 comment  30 | // ����i bản ���� giữ sinh lực / n��i lực ��ang c� (như client ��� kh�ng h��i ��ầy khi qua bản ����); h��i sinh �� th�nh: REVIVE_HP
+  772 comment  27 | // ch�� ��ứng rơi v�o � vật cản (ch�� Xa phu thả / Thuyền phu ��ưa về �� bến Phong L��ng Đ�� nằm tr�n cầu t�u): � ��i ��ược gần nhất trong 12 � ���
+  773 comment  12 | // engine client cũng ��ẩy ra; kh�ng c� th� như cũ (ngẫu nhi�n / ��i��m h��i sinh)
+  777 code     11 | if (atOpt && oVao && zone.bo && map.vung(atOpt[0], atOpt[1]) !== map.vung(oVao[0], oVao[1])) atOpt = null; // ch�� ��ứng cũ �� bờ kia s�ng: v�o ch�� của b�i
+  785 code      9 | w.chung = chung; // bản qu�i chung: ch�� thấy người c�ng bản (nh��p s.c ��� may-chu/the-gioi.js)
+  786 code      8 | w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; // qu�i bản chung mạnh hơn (anh 03/11 ��� quaichung.js: s�t thương, tần suất ���nh)
+  787 code      8 | w.satDat = (luat().satThu || {}).dat || null; // Boss S�t thủ chung bậc từ doKho.tuCap: s�t thương / ch�nh x�c / n� tr�nh ��ặt sẵn (quaichung.js)
+  788 code     17 | w.baiTrain = FARM_KINDS.has(zone.kind); w.tangIch = luat().tangIchDoi || null; // t��ng �ch t�� ����i ch�� �� b�i train (World.tangIchDoi ��� anh 03/11)
+  789 comment  30 | // b�a ����ng ����i d�ng l�n m�nh (World.buaTuDoi ���nh dấu tuDoi) kh�ng theo sang bản ri�ng / b�i chưa c� bản chung (anh 06/11 "buff ch�� c� th�� c��ng �� b�i qu�i
+  790 comment   8 | // chung" ��� so�t 06/11: carryBuffs mang theo mọi b�a ��ang c�)
+  793 code      9 | datMocNhan(w, zone, P); // Ba L��ng huy��n: 5 m��c nh�n 5 h�� luyện công (mocnhan.js)
+  794 code      6 | if (laDao(zone)) datCocDao(w, zone, P); // Đảo Tẩy Tủy: Cọc g�� / Bao c�t / M��c nh�n của client (mocnhan.js)
+  795 code     21 | if (world) { w.auto = world.auto; w.dev = world.dev; w.doiTen = world.doiTen; w.luyenDem = world.luyenDem; } // giữ tự đánhh + cờ c�ng cụ thử + ����ng ����i (v�ng s�ng) + ���n luy��n chưa gửi khi ����
+  796 code      6 | if (world && !opt.revive) { w.player.potHp = world.player.potHp; w.player.potMp = world.player.potMp; } // thu��c ��ang h��i
+  800 comment   9 | // vừa qua m��c thư��ng th��ng cấp (may-chu/thuong-cap.js ��� anh 02/11)
+  804 comment  16 | // qua c��ng th�n / th�nh (khu an to�n ��� World map.an, anh 02/11): b�o trạng th�i như client ����i khi qua trap c��ng
+  805 comment  29 | // T��ng Kim trận thật: kh�ng b�o �� ���y ��� ����i pha b�o danh / xong l�m cả bản ���� "an to�n"; v�o / ra hậu doanh ��� b�o l�c qua bẫy (tongkim.js dichChuyen)
+  807 comment  18 | // Rương chứa ���� (vật bản ���� ��� script client OpenBox()): m�� khung rương + cửa s�� Đ�� d�ng
+  810 code      6 | if (n.tkHau) return tkQuanY(n); // T��ng Kim trận thật: Qu�n y hậu doanh (b�n thu��c, rời chiến trường)
+  811 comment  20 | // Đi��m b�o danh T��ng Kim 325 (anh 09/11 "map v�o t��ng kim, xa phu ��i v�o, c� t��ng v� kim như client"): M�� binh quan / Qu�n Nhu quan m��i phe (script client song_ / jin_ signup, shop)
+  813 code      8 | if (n.tk) return tongKimNpc({ viec: n.tk === "qn" ? "qn" : "mo" }, n); // Bi��n Kinh: M�� binh quan (tk "mb") / Qu�n Nhu quan (tk "qn") ��� may-chu/tong-kim.js lam
+  814 code      5 | if (n.ph) return phNpc(n); // Phong Hỏa Li�n Th�nh: Qu�n Nhu quan / Xa phu của ��ại doanh (anh 04/11)
+  815 code      4 | if (n.name === "Vệ binh Thành môn" && zone.id === PH_THANH) return phongHoaVe(n); // Bi��n Kinh: "Tham gia chiến dịch thủ thành" l�c trận nhận b�o danh
+  816 code      5 | if (n.sap) return GW && GW.cho.xemSap(n.sap); // NPC tr�ng sạp chợ trời (chủ vắng mặt ��� sapTick): khung RAO B�N
+  817 code      4 | if (n.script && /seasonnpc\.lua$/i.test(n.script)) return daTau({ viec: "mo" }); // D� Tẩu (anh 27/10 ��� may-chu/da-tau.js)
+  829 code      7 | if (n.pld) return pld({ viec: "mo", bo: n.pld.bo, ben: n.pld.ben }); // Thuyền phu Phong L��ng Đ�� (anh 27/10 ��� may-chu/phong-lang-do.js)
+  830 code      8 | if (n.sat) return satThu({ viec: "mo" }); // Nhiếp Th� Trần ��� Boss S�t thủ (anh 27/10 ��� may-chu/sat-thu.js)
+  831 code     11 | if (n.pq) return phuQuy({ viec: "mo" }); // Thần T�i Bi��n Kinh ��� Ph� Qu� Cẩm Hạp (anh 03/11 ��� may-chu/phu-quy.js)
+  832 code     11 | if (n.vd) return ViemDe.goi({ viec: "mo" }); // B�nh B�nh c� nương ��� Vi�m Đế Bảo T�ng (anh 04/11 ��� may-chu/viem-de.js)
+  833 code      4 | if (n.rtb) return moRuongTb(n.rtb); // Rương Thần B� (anh 03/11 ��� may-chu/ruong-tb.js)
+  834 code      4 | if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhi��m vụ V� L�m Minh Chủ (anh 03/11)
+  835 code      9 | if (n.tay) return tayTuy({ viec: "mo" }); // Th�ch Minh ��� ��ảo Tẩy Tủy (anh 28/10 ��� may-chu/tay-tuy.js)
+  837 code      4 | }; // TẠM c�u b�o (script chưa giải ��ược)
+  838 comment  16 | // giết qu�i / trọng thương: gom lại, nh��p sau gửi m�y chủ t�nh (kinh nghi��m, ng�n lượng, rơi ����, phạt ��� applyServer b�o kết quả)
+  839 comment  20 | // r[7] = 1: ph�n th�n ra ���n kết li��u (World.hit ptGiet ��� anh 05/11): m�y chủ cho ��ủ kinh nghi��m, kh�ng tiền / ���� (may-chu/do.js)
+  841 code     12 | w.onDeath = () => { if (!laAi(zone) && !laVd(zone) && !laPh(zone) && !laTk(zone) && !TongKim.laTo()) pending.deaths++; }; // Vượt Ải: tử vong trong ải kh�ng mất kinh nghi��m (ải tắt phạt ��� player_de
+  842 code     10 | w.onTkChet = () => TongKim.chet(); // T��ng Kim: b�o người kết li��u, 8 gi�y sau ��ứng dậy �� doanh (tongkim.js)
+  843 code      8 | w.onPick = (d) => pending.nhat.push(d.g); // nhặt vật tr�n ��ất: b�o m�y chủ k�m nh��p
+  844 code     16 | w.onSkMsg = (t) => P.hud.canh(t); // v� c�ng: thiếu n��i lực, chưa h��i chi�u, sai vũ kh�, ��ang cưỡi ngựa��� -> � tin dư��i khung chat
+  845 code      7 | w.potFull = () => potTotal() >= (luat().mang || 60); // mang ��ủ 60 b�nh thu��c: tự nhặt bỏ qua thu��c
+  846 code     12 | w.laQt = !!(Net.me && Net.me.admin); // t�i khoản quản tr��: t�n v�ng kim + v�ng s�ng Qu�n qu�n li�n ��ấu (world.js QT_MAU / QT_VONG)
+  847 comment  30 | // t�� ����i: người ��ang theo / ch�� ����i trư��ng ��ang ���nh (World.theoSau, nearestMob); Trợ Thủ ��ang tự l�m nhi��m vụ ng�y / ��ang về b�i treo (tulam.js chiem): bỏ
+  848 comment   4 | // qua theo sau (anh 03/11 lượt 18), về t��i b�i th� theo tiếp
+  850 code     11 | w.onBuaDoi = (ten, id, lv) => Net.wsGui({ t: "buaDoi", ten, id, lv }); // Trợ Thủ d�ng b�a lợi l�n ����ng ����i (World.buaDoi -> may-chu/to-doi.js)
+  851 code      9 | w.onSkills = () => { skillHud(); save(); }; // Trợ Thủ ����i v�ng s�ng �� � tay phải
+  852 code     12 | w.onSkillHud = () => skillHud(); // Trợ Thủ xoay v�ng s�ng Nga My (World.xoayVong ��� m��i 0,5 gi�y: ch�� vẽ lại �, kh�ng lưu)
+  853 code     14 | baiMoi = zone.id; // v�o b�i: hỏi m�y chủ vật c�n nằm tr�n ��ất �� b�i n�y (rơi l�c trư��c, chưa nhặt)
+  854 comment  13 | // trọng thương -> về th�nh dưỡng sức (anh ch��t 23/10, như client); chưa c� th�nh n�o th� ��ứng dậy tại ch�� như trư��c
+  857 comment  17 | // dưỡng sức xong: ��ang tự đánhh th� quay lại b�i train cũ (treo m�y: b�i treo m�y); ���nh tay th� b�o ���� tự chọn b�i
+  859 comment  18 | // Phong Hỏa Li�n Th�nh: h��i sinh �� ��ại doanh xong ��� ��ứng lại (Trợ Thủ "�� lại trận": tự đánhh tiếp); kh�ng bật th� Trợ Thủ về b�i treo như thường
+  861 code      6 | if (thanh && thanh.buoc !== "nghi") return; // Trợ Thủ c�n ��ang ��i b�n / mua
+  863 comment  25 | // anh 03/11: boss Ho�ng Kim c�n s��ng m� Trợ Thủ ��ang ��ưa ��i / vừa ���nh (boss.quay, boss.tuDi) -> ��i t��i boss; tự l�m nhi��m vụ ng�y c�n vi��c (tulam.js)
+  864 comment   7 | // -> n� lo bư��c tiếp (gặp NPC, Xa phu t��i b�i / boss S�t thủ)
+  868 comment  28 | // t��i b�i luyện công: vi��c �� th�nh / ��i Xa phu của Trợ Thủ ��� xong hoặc b�� bỏ d�� (tắt tự đánhh giữa chừng, tự ��i Xa phu���) ��� x�a, kh�ng th�
+  869 comment  13 | // treoTick coi như c�n ��ang �� th�nh v� kh�ng bao giờ x�t tự về th�nh nữa (anh 31/10 khuya "��ầy kho cũng kh�ng về")
+  877 code     16 | if (ptTheo) w.datPhanThan(ptTheo); // Ph�n Th�n (anh 05/11): ph�n th�n ��ang theo hi��n �� b�i train (nhanvatmay.js ��� ngo�i b�i train bỏ)
+  879 comment  17 | // boss thế gi��i m�u chung (anh 31/10 ��� bosstg.js): sinh boss nếu ��ang �� b�i của n�; k�nh tức thời b�o b�i m��i
+  881 code     17 | w.onNhim = (m, v) => SanNhim.trung(m, v); // S��n Nh�m B�o Ph� (sannhim.js ��� anh 03/11): nh�m �� Ba L��ng huy��n / Bi��n Kinh
+  882 comment  16 | // Vượt Ải t�� ����i (vadoi.js): s�t thương gửi l�n m�u chung, cho�ng / chậm m�nh g�y chuy��n cho m�y kh�c
+  883 code      6 | w.onVaDoi = (m, v, pt, sk) => (m.ph ? PhongHoa.trung(m, v) : m.qc ? QuaiChung.trung(m, v, pt) : m.vd ? VdDoi.trung(m, v, sk) : VaDoi.trung(m, v, sk)); // m.qc: qu�i chung b�i train; m.ph: qu�n Phong H
+  885 code     14 | w.onNgoai = (m, dt) => (m.ph ? PhongHoa.ngoai(m, dt) : QuaiChung.ngoai(m, dt)); // qu�i chung �� m�y kh�ng l�m chủ b�i: con kh�ng ��u��i m�nh vẽ theo chủ b�i (World.updateMob m.ngoai)
+  886 code     10 | w.onDanhNpc = (m, p) => PhongHoa.danhNpc(m, p); // Phong Hỏa: l�nh <-> v�� binh / tư��ng qu�n (m�y chủ b�i t�nh s�t thương)
+  887 comment   7 | // hi��u ứng chi�u cho người c�ng b�i xem (vocong.js castFire -> onChieu; ws.js chuy��n; nhận: Net.wsNghe("chieu") -> chieuAo)
+  888 code      3 | w.onChieu = (id, lv, x, y, pt, so) => TongKim.laTo() && w.tk ? w.tk.guiChieu("", id, lv, x, y, pt[0], pt[1], "") : Net.wsGui({ t: "chieu", id, lv, x: Math.round(x), y: Math.round(y), px: Math.round(pt
+  891 code      4 | ruongDat(); // Rương Thần B� của b�i m��i
+  892 code      6 | w.onMcv = (m, v) => { if (window.__mcv) window.__mcv.world++; QuaiCanh.trung(m, v); }; // qu�i canh c�y V� L�m Minh Chủ (quaicanh.js): s�t thương gửi m�y chủ
+  894 code      4 | Net.wsMo({ t: "vao", o: hero.slot | 0, zone: zone.id, chung: chung ? 1 : 0, ten: hero.name }); // ten: máy chủ biết ai (phòng Tống Kim/Viêm Đế) // lu�n gửi chung: m�y chủ biết trang m��i (may-chu/quai
+  899 code     14 | TongKim.ganWorld(w); // T��ng Kim b�i thử: ph�ng ��ang m�� �� b�i n�y th� v�o trận
+  901 code     12 | if (w.auto) w.neo = [w.player.x, w.player.y]; // Trợ Thủ "quanh chỗ bật tự đánh": v�o b�i m��i th� lấy ch�� ��ứng ��ầu ti�n
+  902 comment  28 | // v�o th�nh / th�n l�c tự đánhh ��ang bật (Th�� Đ��a Ph�, trọng thương, Trợ Thủ về l�m vi��c���): tạm dừng tự đánhh ��� kh�ng lao v�o ���nh m��c nh�n
+  903 comment  18 | // (anh 31/10 khuya); ra b�i th� World m��i tự đánhh tiếp, bấm bật lại (Space 2 lần) th� ���nh m��c nh�n như thường. Trợ Thủ ��ang về l�m vi��c ��
+  904 comment  27 | // th�nh / ��i Xa phu th� kh�ng b�o. Boss thế gi��i ��ang �� th�n / th�nh n�y (anh 02/11 ��� ngo�i c��ng): b�o ch��, t��i gần boss l� tự đánhh boss
+  913 code     11 | await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L); // ��� ����i world: kh�ng n�m l��i
+  917 comment  20 | // h�nh ��ứng của NPC trong khung nh�n l�c v�o (khung như World.draw): tải xong m��i m�� m�n ��� v�o l� thấy NPC ��ứng sẵn, NPC xa tải khi t��i gần
+  923 comment   8 | // ---------- v� c�ng: � kỹ n��ng T / P, bảng chọn chi�u, ph�m gắn chi�u (src/game/vocong.js) ----------
+  924 comment  17 | // Ph�i m�� v� c�ng (cau-hinh.json voCong.moPhai ��� m�y chủ gửi trong luat; anh duy��t 25/10: l�m b�� m�y + 2 ph�i mẫu Thiếu L�m, Nga My
+  925 comment  20 | // trư��c, anh xem xong m��i m�� 8 ph�i c�n lại). Ph�i chưa m��: chi�u học ��ược, ���nh vẫn ���n thường.
+  932 comment  16 | // b�a ��ang c� giữ qua bản ���� (����ng h�� của World m��i chạy lại từ 0)
+  938 comment  10 | // ���n thường theo vũ kh� ��ang cầm như client settings/clientweaponskill.txt (anh 29/10 lần 2 ��� icon: cong-cu/dung-icon-don-thuong.mjs): tay kh�ng /
+  939 comment  12 | // kiếm / ��ao / song kiếm / song ch�y: chi�u 53 "C�ng k�ch vật l�", trường c�n (2) / trường thương (3): chi�u 1, �m kh�: chi�u 2
+  948 code      7 | P.hud.setSkills({ left: one(O.trai) || donO(), right: one(O.phai) }); // � T tr��ng: ���n thường của vũ kh�
+  951 comment   6 | // chi�u ��� học d�ng trong trận (bảng chọn chi�u, Trợ Thủ): [{ id, n, lv, kind }]
+  960 code     13 | if (world) { world.player.once = null; world.refreshStats(false); } // v�ng s�ng �� � tay phải ����i ch�� s��
+  963 comment  18 | // Bảng chọn chi�u (bấm � T / P như client). Tr�i: ���n thường + chi�u tấn c�ng / b�a hại ��ặt ��ược tay tr�i (LRSkill ��� 2); phải: mọi chi�u
+  964 comment  30 | // d�ng ��ược (tấn c�ng, b�a hại, b�a lợi, v�ng s�ng ��� v�ng s�ng �� � phải l� v�ng s�ng ��ang bật). Gắn ph�m Q W E��� bản ��ầu ��� bỏ (anh 25/10:
+  965 comment  14 | // kh�ng ��n) ��� chi�u hay d�ng k�o v�o thanh d�ng nhanh 1���9.
+  967 comment  29 | // ��i��n thoại, � kỹ n��ng ��ang kh�a (dienthoai.js datOKhoa ��� ch�� d�ng): chạm � T / P = ra chi�u tay ��� (handUse); m�� kh�a m��i m�� bảng chọn chi�u
+  976 code      6 | const ic = x.id ? P.skillIcon[x.id] : side === "left" && P.skillIcon[donThuong()]; // � 0 tay tr�i: icon ���n thường của vũ kh�
+  980 comment  18 | // r� chu��t l�n chi�u trong bảng chọn: � xem chi�u của game như bảng V� c�ng; ��i��n thoại: chạm 1 lần l� chọn, chạm giữ (contextmenu) ���� xem
+  981 comment  21 | // (anh 30/10 "bấm v�o th� n� ra th�ng tin kĩ n��ng, rất kh� ���� chọn" ��� dienthoai.js kh�ng bắt chạm ��ầu ch�� xem �� .jx-skpick)
+  987 comment  28 | // chọn chi�u / vật phẩm cho � d�ng nhanh i (anh 30/10: "c�c � bấm nhanh chưa c� cơ chế ���� ���� hay ���� kĩ n��ng v�o, ��� v�o th� n� ra bảng c�i
+  988 comment  35 | // ��ặt"): bảng như bảng chọn chi�u � T / P ��� chi�u chủ ����ng ��� học + thu��c / Th�� Đ��a Ph� ��ang c� trong t�i (s�� b�nh), � ��ang c� th� th�m "Gỡ
+  989 comment  27 | // khỏi �". Bấm 1 lần l� ��ặt (chi�u / m�n ��� �� � kh�c th� dời sang); xem: r� chu��t / chạm giữ. M��: bấm � tr��ng, chạm giữ � (��i��n thoại)
+ 1022 comment  26 | // r� chu��t l�n � kỹ n��ng T / P: � xem chi�u của game (c�ng khung v��i bảng V� c�ng / � d�ng nhanh); � tr��ng (���n thường) th� kh�ng hi��n
+ 1029 comment  16 | // ---------- bản ���� dựng nguy�n từ client (th�n / th�nh ��� anh mu��n 23/10, thử Ba L��ng huy��n) ----------
+ 1030 comment  17 | // g��p assets/web/map/full/index.json v�o kho bản ����: ảnh �, lư��i vật cản, b�i (kind th�n / th�nh), ảnh bản ���� nhỏ của client
+ 1034 code      1 | if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; // t�nh từ assets/ui/hud/
+ 1041 comment   1 | // ---------- trọng thương: về th�nh dưỡng sức ----------
+ 1043 code     20 | const REVIVE_HP = 0.1; // TẠM: sinh lực / n��i lực l�c h��i sinh �� th�nh (client kh�ng ghi s�� ��� engine); ng��i dưỡng sức t��i khi ��ầy
+ 1044 comment  33 | // th�nh ���� về (trọng thương, Th�� Đ��a Ph�): client h��i sinh �� ��i��m ��� lưu (nh�n vật m��i: Giang T�n Th�n, bản ���� 20 ��� newplayerini
+ 1045 comment  28 | // irevivalid). Game: Ba L��ng huy��n ��� v�o game cũng ��ứng �� ���y, c� Xa phu / Dược ��iếm / Tạp h�a (bản trư��c về Bi��n Kinh: bản ���� kh�ng NPC,
+ 1046 comment   5 | // từ 26/10 ch�� ��i bằng Xa phu th� kẹt)
+ 1048 comment  10 | // bảng trọng thương của client (ui\ui3\提示2.ini ��� khung 1 n�t; chữ G_MSG_RENASCENCE "Bạn ��� b�� trọng thương!", n�t G_MSG_BACK_TO_TOWN
+ 1049 comment  10 | // "Về th�nh dưỡng sức" của stringtable_client). Bấm n�t -> về th�nh. Đang tự đánhh th� tự bấm sau AUTO_BACK gi�y (TẠM ��� b�n c�ng auto).
+ 1058 code      9 | if (TongKim.laTo()) return; // T��ng Kim: tongkim.js tự cho ��ứng dậy �� doanh sau 8 gi�y (kh�ng về th�nh)
+ 1059 code     12 | if (NPCD) NPCD.close(); // ��ang n�i chuy��n v��i NPC th� ���ng (khung info2 d�ng chung)
+ 1063 comment  15 | // Vi�m Đế Bảo T�ng (player_death.lua): c� H�nh nh�n -> n�t H��i sinh �� nơi xuất ph�t, kh�ng c� -> về Bi��n Kinh
+ 1075 comment  21 | // Trợ Thủ (��ang tự đánhh ��� như tự về th�nh, kh�ng cần bật "Treo ��"; anh 31/10 khuya): về th�nh c� Dược ��iếm, b�n / mua thu��c + Th�� Đ��a Ph�
+ 1092 comment  21 | // ��i��m h��i sinh của th�nh (assets/data/revive.json = settings\revivepos.ini): tọa ���� logic client -> bản ���� web như bản ���� nhỏ. Đi��m rơi
+ 1093 comment  43 | // ngo�i phần bản ���� ��� cắt (Bi��n Kinh: cả 4 ��i��m, gần nhất ��� ��i��m 23 ��� l��ch 48 ��i��m khỏi m�p tr�i) th� k�o v�o c�ch m�p 150 ��i��m (��ứng
+ 1094 comment  30 | // s�t m�p th� khung nh�n kh�ng ��i t��i, h�nh b�� khuất) r��i lấy � ��i ��ược gần nhất; l��ch xa hơn 300 ��i��m th� bỏ. Kh�ng c� th� ngẫu nhi�n.
+ 1098 comment  34 | // ---------- NPC của th�n / th�nh (anh ch��t 23/10: NPC tiếp dẫn c�c ph�i �� Ba L��ng ��� 24/10 bỏ Hoa Sơn / V� H��n / Ti�u Dao, c�n 10; n�i chuy��n, nghe gi��i thi��u m�n ph�i, ����ng � l� v�o
+ 1099 comment  11 | // ph�i, nh�n vật vẫn �� bản ���� ���) ----------
+ 1100 comment  21 | // Ch�� ��ứng = dữ li��u M�Y CHỦ (assets/data/mapnpcs.json ��� tools/build-map-npcs.mjs ��ọc �� ��ĩa m�y ảo anh gửi): tọa ���� logic client -> bản
+ 1101 comment  21 | // ���� web như ��i��m h��i sinh. NPC ph�i (dlg = kh�a ph�i) m�� h��i thoại script client (assets/data/npcdialog.json); NPC kh�c chưa c� h��i
+ 1102 comment  27 | // thoại (TẠM b�o); cọc g�� / m��c nh�n / bao c�t (b�i v� sư) ch�� ��ứng ���. Hư��ng ��ứng: dữ li��u m�y chủ kh�ng c� -> hư��ng 0 (TẠM).
+ 1103 comment  22 | // Nhân vật lưu trư��c khi ����i dữ li��u (anh ch��t 24/10 bỏ Hoa Sơn / V� H��n / Ti�u Dao + kỹ n��ng 180): ph�i kh�ng c�n trong g�i v� c�ng
+ 1104 comment  30 | // -> ��� về Vô Môn Phái l�c nạp (fixLooks), �� ���y b�o 1 lần; chi�u kh�ng c�n -> ��� bỏ, trả ��i��m. M�n kh�ng c�n trong kho ���� + ki��u d�ng
+ 1105 comment   6 | // theo ���� mặc: m�y chủ sửa l�c nạp (may-chu/do.js chuan, 25/10).
+ 1111 comment  17 | // chi�u cao hơn mức cấp nh�n vật cho (anh 29/10 ��� c��ng ��i��m như client, rules.js capChieu: nh�n vật c��ng trư��c 29/10, c�ng cụ thử hạ cấp) ->
+ 1112 comment  10 | // hạ về ���ng mức, trả lại ��i��m thừa, b�o 1 lần; m�y chủ cũng hạ l�c lưu (may-chu/api.js luuNv)
+ 1124 comment  23 | // Vật ��ặt tr�n bản ���� th�nh (26/10 ��� assets/data/vat-ban-do.json, dữ li��u m�y chủ: Rương chứa ���� Ba L��ng) v�o c�ng danh s�ch: { obj
+ 1125 comment   7 | // (DataID ��� h�nh kho vật), viec ("ruong"), name } ��� bấm như NPC
+ 1128 comment  22 | // bản ���� chưa c� NPC m�y chủ (ải Vượt Ải ��� bản ���� client 464) vẫn c� NPC game th�m (Phụng Phụng ��� nhi��m vụ V� L�m Minh Chủ, anh 03/11)
+ 1129 code     13 | if (laPh(zone)) return phNpcs(); // Phong Hỏa Li�n Th�nh: NPC ��ại doanh (k��ch bản th�m l�c m�� trận ��� mission.lua)
+ 1130 code      9 | if (laTk(zone)) return tkNpcs(); // chiến trường T��ng Kim: Qu�n y + Rương chứa ���� �� 2 hậu doanh (tong-kim.json)
+ 1134 code      1 | const vat = (P.vatBanDo && P.vatBanDo.maps[c.id]) || [], them = (P.npcThem && P.npcThem.maps[c.id]) || []; // NPC game th�m (assets/data/npc-them.json)
+ 1135 comment  16 | // tk: M�� binh quan ("mb") / Qu�n Nhu quan ("qn") T��ng Kim �� Bi��n Kinh (anh 06/11 ��� ��ặc tả ��ợt 2)
+ 1139 comment   7 | // vi��c của script khi nhập ph�i (SetFaction / SetCamp / SetRank���, src/game/npcdlg.js) -> nh�n vật
+ 1168 code      8 | anOpt: (id) => id === "BanDoSatThu" && !satNv(), // Xa phu "Đưa ta đến bản đồ nhiệm vụ sát thủ": ch�� hi��n khi ��ang nhận nhi��m vụ (anh 03/11)
+ 1170 comment  18 | // lựa chọn ��i bản ���� kh�c của script (NewWorld): game chưa c� bản ���� ��� -> b�o (TẠM c�u b�o)
+ 1175 comment  31 | // Bản ���� nhỏ: ảnh + ����i tọa ���� bản ���� web <-> tọa ���� hi��n tr�n client (X = x logic / 256, Y = y logic / 512 ��� như � tọa ����
+ 1176 comment  20 | // của client; x logic = v�ng �� 512 + x m�n h�nh, y logic = v�ng �� 1024 + 2 �� y m�n h�nh; bản ���� web = m�n h�nh client �� 0.75)
+ 1181 code      4 | world.fromClient = fromClient; // Trợ Thủ tự đánhh theo tọa ����
+ 1184 comment   6 | // ---------- giao di��n client (n�t, menu T�y ch��nh, chat) ----------
+ 1186 comment  24 | // t�nh n��ng nhiều người: anh sẽ m�� m�y chủ chơi n��i b�� (23/10) -> l�m ��ầy ��ủ khi dựng m�y chủ (T�� ����i, Hảo hữu, Bang ph�i, Ph�ng:
+ 1187 comment  17 | // c� khung cửa s�� client ��� src/game/windows.js; PK: n�t bật tắt của client). Giao d��ch (anh 30/10): n�t Exchange = m�� / ���ng giao d��ch (gdLam)
+ 1195 code     16 | if (GW.toggle(k)) return; // Nhân vật, Đ�� d�ng, T�i h�nh trang, V� c�ng, Nhi��m vụ, T�y ch��nh (bảng h�� th��ng)
+ 1198 code      8 | if (on && world.riding()) { P.hud.setToggle("Sit", false); return P.hud.canh("Lúc cỡi ngựa không thể thiền tọa!"); } // G_CORESHELL_1 ��� chữ ��ỏ � tin như c�u cảnh b�o client
+ 1204 code     19 | if (k === "HuongDan") return HD && HD.toggle(); // Hư��ng dẫn hoạt ����ng (anh 05/11 ��� � 3 c��t icon / � Hoạt ����ng bảng Giang h��)
+ 1205 code     13 | if (k === "PhanThan") return;   // G0: Phân Thân đã gỡ khỏi client (nút không làm gì) // Ph�n Th�n (anh 05/11 ��� � 4 c��t icon / � Ph�n th�n bảng Giang h��)
+ 1206 code     11 | if (k === "NhomZalo") return NZ && NZ.toggle(); // Nh�m Zalo (anh 09/11 ��� � 5 c��t icon / � Nh�m Zalo bảng Giang h��)
+ 1210 comment   8 | // bi��u cảm như client (bieucam.js): bảng chọn tr�n n�t, bấm mặt -> m� v�o � g� chat
+ 1213 code     18 | if (k === "ChoTroi") return GW.cho.moBang(); // n�t Chợ Trời (anh 02/11 ��� ch�� n�t Chạy b�� cũ của thanh dư��i, cong-cu/dung-nut-cho-troi.mjs): bảng Chợ Trời �� ���u cũng m��
+ 1229 code     13 | onMoi: moiTraLoi, // lời mời t�� ����i: chữ trong � tin h�� th��ng / bi��u tượng (hud.js moiDoi)
+ 1230 code      5 | onGoto: diToaDo, onNhiemVu: bamNhiemVu, onDoi: () => { P.audio.ui("click"); P.win.get("team").show(); }, // bảng ����i ngũ -> khung Lập nh�m
+ 1233 code     10 | onBoCuc: (k) => { P.audio.ui("click"); boCuc(k); }, // thanh Lưu b�� cục � Mặc ����nh � Hủy l�c k�o thả bảng
+ 1236 comment  15 | // oThanh: Kỳ Tr�n C�c ch�� mua �� th�nh / th�n; doi: t�� ����i (khung Lập nh�m)
+ 1239 code      3 | tin: () => P.tin || [], tinXem: () => (hero && hero.auto && hero.auto.tinXem) | 0, daXemTin, quanTri: () => !!(Net.me && Net.me.admin), qtBang: () => qt, // Tin cập nhật, Gi�p ��ỡ (anh 29/10)
+ 1240 code      5 | gd: (b) => gdLam(b), // khung giao d��ch (anh 30/10 ��� windows.js _giaoDich)
+ 1241 code      3 | cho: (b) => choLam(b), moSap: (on) => moSap(on), // chợ trời (anh 02/11 ��� src/game/chotroi.js)
+ 1245 comment  12 | // � chữ g�c tr�i dải tr�n: t�n m�y chủ của nh�n vật, s�� người trực tuyến, ping t��i m�y chủ game
+ 1250 comment  24 | // anh 03/11: thẻ con Boss Ho�ng Kim (trạng th�i boss), Về th�nh (th�nh c� bản ����), Ti��n �ch ��� Nhi��m vụ ng�y (tulam.js ��� m�� kh�a bằng Xu)
+ 1252 comment  20 | // Ti��n �ch ��� Tra cứu (anh 05/11): dữ li��u Tra cứu của khung Hư��ng dẫn hoạt ����ng, m�� bảng l��n �� 1 mục
+ 1254 code     11 | lichHd: () => (HD ? HD.L : null), // l��ch s��ng (giờ Boss Ho�ng Kim GM ����i �� F10)
+ 1259 comment  16 | // Ph�n Th�n (anh 05/11): khung thu�; ph�n th�n ��ang theo ����i -> dựng / bỏ nh�n vật m�y �� b�i (phanThanTheo)
+ 1263 comment  23 | // ��i��n thoại (anh 29/10 ��� mẫu 1 C�� phong; anh 31/10: ��i��n thoại tự bật, ?dt=0 tắt ��� src/game/dienthoai.js); m�y t�nh d�ng chu��t: giao di��n
+ 1264 comment  10 | // ��i��n thoại khi k�o cửa s�� dọc hẹp (anh 02/11 ��� mt)
+ 1268 code     15 | chamGiu(() => GW, () => !!(DT && DT.on), P.win); // m�y t�nh bảng: ��� giữ m�n / chi�u ���� xem + n�t vi��c l�m (anh 09/11)
+ 1270 code      4 | let GW = null; // cửa s�� của c�c n�t (src/game/windows.js)
+ 1271 code     15 | let DT = null; // chế ���� ��i��n thoại dựng dọc (src/game/dienthoai.js) ��� null: giao di��n m�y t�nh
+ 1272 code      8 | let hangCap = null; // thứ tự cấp trong m�y chủ (nh��p ��� may-chu/xep-hang.js), � Hạng dải tr�n
+ 1273 code     11 | let buffLuc = 0; // l�c nhận hero.buff (trạng th�i vật phẩm) từ m�y chủ ��� ��ếm l�i giữa 2 nh��p
+ 1274 comment  22 | // c�c trạng th�i vật phẩm ��ang c��ng ch�� s�� (B�ch Quả L�� ��� World.bonus): bật / hết hạn th� t�nh lại ch�� s��
+ 1275 code      1 | const buffChiSo = (b) => Object.keys(b || {}).filter((k) => { const T = b[k] > 0 && ItemDB.buffDef(k); return !!(T && (T.khang || T.attrs)); }).sort().join(); // + b�a Phong Hỏa (ItemDB.buffDef)
+ 1277 code      9 | let HD = null; // khung Hư��ng dẫn hoạt ����ng (src/game/huongdan.js ��� anh 05/11)
+ 1278 comment   5 | // G0: Phân Thân đã gỡ (không còn khung PT). // khung Ph�n Th�n (src/game/phanthan.js ��� anh 05/11)
+ 1279 code      4 | let NZ = null; // khung Nh�m Zalo (src/game/nhomzalo.js ��� anh 09/11)
+ 1280 comment  17 | // Ph�n Th�n ��ang theo (phanthan.js doiTheo ��� trạng th�i ��ầy ��ủ { ra, ds: [{ id, ten, snap }] }): World dựng / bỏ nh�n vật m�y �� b�i train
+ 1283 comment  21 | // Chat: k�nh c� m�y chủ (may-chu/the-gioi.js) gửi cho mọi người ��� thế gi��i: cả m�y chủ, phụ cận / th�nh th��: c�ng bản ����, ����i ngũ (anh 28/10
+ 1284 comment  27 | // lần 5): người c�ng ����i. Tin của m�nh hi��n ngay khi m�y chủ nhận. K�nh kh�c (m�n ph�i, bang���) chưa c�: ch�� hi��n �� m�y m�nh như trư��c.
+ 1291 comment  12 | // Hẹn giờ chạy cả khi tab ẩn (anh 01/11: ẩn tab / thu nhỏ / cửa s�� kh�c che th� nh�n vật tự chết): nh��p từ lu��ng phụ src/game/dong-ho-nen.js ���
+ 1292 comment  26 | // b�� hẹn giờ của trang b�� tr�nh duy��t h�m t��i 1 lần / ph�t khi ẩn l�u, game b� cả ph�t ���nh nhau m��t l�c. Kh�ng tạo ��ược lu��ng phụ th� setInterval
+ 1294 code      5 | try { const w = new Worker(new URL("./dong-ho-nen.js", import.meta.url)); let chay = false; w.onmessage = () => { chay = true; fn(); }; w.onerror = () => { if (!chay) { chay = true; setInterval(fn, ms
+ 1297 comment  36 | // Thấy nhau tr�n bản ���� (anh mu��n 25/10): ghi m��c v�� tr� / ����ng t�c 4 lần m��i gi�y, gửi l�n m�y chủ t��i ��a 2 lần m��i gi�y ��� c�c nh��p c�ch nhau
+ 1298 comment  23 | // ��� NHIP_CACH ms (anh 01/11: bản trư��c tab ẩn gửi m��i lần lấy m��c, trang c� tiếng th� tr�nh duy��t kh�ng h�m -> 4 nh��p / gi�y, m�y chủ b�o nghi t��ng
+ 1299 comment  24 | // t��c; nd = 1: trang giữ nh��p như vậy ��� may-chu/chong-hack.js) k�m ���� ��ang mặc; nhận người kh�c c�ng bản ���� (World.setOthers) + tin chat m��i; ��o
+ 1300 comment  34 | // ping + s�� người trực tuyến lu�n �� ���y. M��c: [����ng h�� m�y (ms), x, y, hư��ng, ����ng t�c, atkN, ���n 1|2|3 (3 = thi ph�p), thế ���nh 0|1] ��� may-chu/the-gioi.js.
+ 1301 comment  14 | // Anh 02/11 (qu�i chung: "giữa 2 acc vẫn c�n khoảng lag v� delay, kh�ng mượt như game g��c"): ghi m��c 10 lần / gi�y (bản trư��c 4) ��� người xem vẽ
+ 1302 comment  16 | // tr�� ��� khoảng c�ch 2 m��c + ���� chậm mạng l�c nhanh l�c chậm (world.js updateOther): 0,48 gi�y -> khoảng 0,25 gi�y
+ 1308 code     19 | const ptTrail = new Map(); // Ph�n Th�n (anh 05/11): m��c của từng ph�n th�n ��ang theo (m� -> m��c) ��� gửi k�m nh��p s.pt, người c�ng b�i thấy (may-chu/the-gioi.js)
+ 1314 code     13 | if (bay - bossLuc >= BOSS_MS) { bossLuc = bay; BossTG.tick(); SanNhim.tick(); QuaiCanh.tick(); } // boss thế gi��i: gửi s�t thương qua k�nh tức thời, m�u ��o�n trư��c, bảng tr�n giữa m�n (4 lần / gi�y
+ 1316 comment  30 | // ch�� + m� con ��ang nhắm (qu�i chung / Vượt Ải: m� chung cả b�i ��� m.vaDoi): ����i vi�n bật "���nh c�ng mục ti�u" ���nh ���ng con ��� (theoCua)
+ 1325 comment  14 | // gửi ngay m��c vừa ghi qua k�nh tức thời (anh 01/11 khuya "mọi người thao t�c b�� khựng" ��� người c�ng b�i nhận liền, kh�ng chờ 2 nh��p;
+ 1326 comment  11 | // may-chu/the-gioi.js "vt"); k�nh chưa m�� th� th�i, nh��p vẫn gửi ��ủ m��c
+ 1334 code     14 | const daNhan = Net.tinId != null; // lần nh��p ��ầu nhận lại c�c tin gần nhất: th�ng b�o cũ của quản tr�� kh�ng hi��n lại giữa m�n h�nh
+ 1335 comment  36 | // auto: ủy th�c (may-chu/do.js); hp / mp %: bảng ����i ngũ của ����ng ����i; vs: v�ng s�ng h�� trợ ��ang bật ��� ����ng ����i ��ứng gần ��ược hư��ng (anh 29/10)
+ 1336 comment  14 | // dv: bản danh s�ch m�n người chơi vứt ra (chung cả b�i ��� anh 30/10) World n�y ��ang c�; kh�c bản m�y chủ th� m�y chủ gửi dc
+ 1338 comment  13 | // chv: bản danh s�ch sạp chợ trời của b�i World n�y ��ang c� (kh�c bản m�y chủ th� m�y chủ gửi cho ��� sapNhan)
+ 1344 code     15 | ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.n
+ 1352 comment  24 | // qu�i ��� giết / s�� lần trọng thương / thu��c ��� u��ng (m� m�n -> s�� b�nh) chưa gửi (gửi k�m nh��p; rời game th� gửi k�m lần b�o rời).
+ 1353 comment  19 | // at = ch�� từng con chết [x, y, b�i] (kh�ng gửi ��i ��� m�y chủ trả m�n / tiền rơi theo thứ tự con trong k, vẽ rơi ���ng ch�� ���)
+ 1354 comment  17 | // nhat = m� vật tr�n ��ất vừa nhặt; bai = vừa v�o b�i ��� (m�y chủ trả vật c�n nằm tr�n ��ất �� b�i)
+ 1358 code     10 | if (world === w) { w.svSync ? w.svSync(j) : w.setOthers(j.ai); w.phe = j.cp ?? null; } if (world === w && Net.server && j.tt && j.tt.src === "db" && j.tt.hpMax > 0) { p.hpMax = j.tt.hpMax; p.hp = Math
+ 1369 code      4 | if (j.gh) ghimNhan(j.gh); // ghim của quản tr�� �� khung chat (anh 03/11)
+ 1376 code      6 | if (hudMounted) for (const m of j.tin) { P.hud.chat(m.ch, m.name, m.text); if (m.qt && daNhan) loaThongBao(m.text); } // qt: th�ng b�o của quản tr�� (bảng quản tr��)
+ 1382 comment  10 | // danh s�ch m�n người chơi vứt ra (chung cả b�i): World + b�i + bản m�y chủ ��� vẽ (nh��p gửi dv)
+ 1384 comment   9 | // danh s�ch sạp chợ trời của b�i (may-chu/cho-troi.js nhip): World + b�i + bản m�y chủ ��� gửi (nh��p gửi chv)
+ 1386 comment  29 | // hao = s�� lần [ra ���n, b�� ���nh tr�ng, sang v�ng bản ���� kh�c] của World từ nh��p trư��c (m�y chủ trừ ���� bền ��� may-chu/do.js hao)
+ 1389 comment  23 | // luyen = s�� lần tr�ng qu�i của từng chi�u luy��n từ nh��p trư��c (vocong.js misHit ��� m�y chủ c��ng ���� luy��n, anh 29/10)
+ 1399 code      9 | Object.defineProperty(r, "at", { value: pending.at.splice(0, r.k.length) }); // kh�ng ��ếm ��ược -> kh�ng v�o JSON gửi ��i
+ 1402 comment  25 | // m�u tin trong khung chat (anh 27/10 "nhặt tiền m�u g�, exp m�u g�, ���� hi��n th�� thế n�o ��� kh� quan trọng"): t�n ���� theo m�u t�n vật của client
+ 1403 comment  33 | // (settings\obj\ObjNameColor.ini ��� như t�n ���� nằm tr�n ��ất: trắng / xanh lam c� d�ng / v�ng cam ���� ��ặc bi��t: ���� ch�, mật ����, vật phẩm Kỳ Tr�n C�c);
+ 1404 comment  19 | // kinh nghi��m xanh l� của client (ObjNameColor 0,255,0), tiền xanh ngọc (anh chọn 27/10 ��� kh�c hẳn v�ng của tin thường / t�n ����); c�u cảnh b�o ��ỏ ��
+ 1405 comment  26 | // � tin dư��i khung chat (hud.canh); tin mảnh Sơn H� X� Tắc / ����a ���� ch� v� "h�nh trang ��� ��ầy" ��ỏ như c�u cảnh b�o (anh 27/10). D�ng nhận kinh
+ 1406 comment  21 | // nghi��m khi ���nh qu�i (ri�ng, chia ����i, qu�i chung, Vượt Ải) v� nhặt tiền gửi hud.msg(���, true): ch�� �� thẻ Kh�c (anh 02/11)
+ 1408 comment  19 | // ghim của quản tr�� (may-chu/quan-tri.js ghim ��� anh 03/11 chọn ki��u 1): d�ng [Ghim] ��ầu khung chat (hud.js ghim; ��i��n thoại: ��ầu khung chat ���
+ 1409 comment  21 | // dienthoai.js). Ghim m��i t��i l�c ��ang chơi (kh�ng phải nh��p ��ầu sau khi v�o trang) th� th�m 1 d�ng tin cho người chơi ���� �
+ 1415 comment  26 | // phần thư��ng ��ang chờ nhận (anh 03/11 ��� "nh�n vật ��ủ ��iều ki��n nhận thư��ng nhưng họ qu�n th� l�m sao nhắc", chọn ki��u 1 "chấm ��ỏ c� s��"):
+ 1416 comment  32 | // m�y chủ gửi m��i nh��p ntc = loại thư��ng của n�t Nhận thư��ng c�n nhận ��ược (api.js). S�� ��ỏ tr�n n�t (m�y t�nh: c��t icon dư��i bản ���� nhỏ ��� hud.js
+ 1417 comment  23 | // datThuong; ��i��n thoại: n�t Nhận thư��ng + thẻ Giang h�� + � ��ầu Vi��c cần l�m ��� dienthoai.js _dau), mục c�n qu� trong khung chọn ghi "(c� th��
+ 1418 comment  18 | // nhận)" (nhanThuong). D�ng tin: nh��p ��ầu sau khi v�o game (c�n mấy loại) + loại m��i c� trong l�c chơi (sang ng�y, l�n m��c cấp, ��ủ giờ ph�c
+ 1419 comment  18 | // duy�n ��� Online nhận thư��ng ��� c� c�u b�o ri�ng l�c ��ủ m��c: may-chu/online.js)
+ 1421 code      6 | let thuongCho = [], thuongDau = true, thuongVe = -1; // thuongVe: s�� ��ang vẽ tr�n n�t (-1: chưa vẽ)
+ 1423 code     17 | if (!hudMounted) { thuongCho = ds; return; } // nh��p t��i l�c thanh giao di��n chưa dựng (lần v�o game ��ầu ��� gotoZone trư��c mountHud): chờ nh��p sau
+ 1432 comment  14 | // Kết quả m�y chủ t�nh (may-chu/do.js, 25/10): cấp / kinh nghi��m / ng�n lượng, t�i + ���� mặc, ���� vừa nhặt, phạt khi trọng thương.
+ 1433 comment  15 | // Bản �� m�y (Net.me.nv) cập nhật lu�n ��� kh�ng gọi save(): m�y chủ kh�ng nhận c�c trường n�y từ tr�nh duy��t.
+ 1434 comment  25 | // at = ch�� c�c con qu�i của lần b�o giết n�y: m�n + tiền rơi xu��ng ��ất �� ch�� con ��� (c�n �� b�i ���); nhặt =
+ 1435 comment   6 | // kết quả nhặt vật tr�n ��ất; vut = m�n vừa vứt ra ��ất
+ 1453 comment  16 | // boss thế gi��i (bosstg.js ��� anh 31/10): trạng th�i k�m nh��p (k�nh tức thời chưa m�� / dự ph�ng) + thư��ng theo % s�t thương
+ 1455 code     12 | if (j.ntc) capNhatThuong(j.ntc); // phần thư��ng ��ang chờ nhận (s�� ��ỏ tr�n n�t Nhận thư��ng)
+ 1456 code      8 | if (j.rtb) ruongNhan(j.rtb); // Rương Thần B� ��ang c� (k�nh tức thời chưa m�� / dự ph�ng)
+ 1458 comment  19 | // S��n Nh�m B�o Ph� (sannhim.js ��� anh 03/11): trạng th�i k�m nh��p + thư��ng người ra ���n kết li��u
+ 1460 code      4 | if ("mcv" in j) QuaiCanh.capNhat(j.mcv); // qu�i canh c�y V� L�m Minh Chủ
+ 1462 comment  26 | // Vượt Ải t�� ����i (may-chu/vuot-ai.js ph�ng): trạng th�i ph�ng (k�nh tức thời chưa m��), thư��ng ���m / xong ải + ���� rơi của qu�i chung (nằm ��ất ��
+ 1463 comment  19 | // ch�� con chết ��� ri�ng m�nh), ����i trư��ng vừa b�o danh cả ����i -> v�o ải
+ 1472 comment   9 | // Vi�m Đế Bảo T�ng (may-chu/viem-de.js ph�ng): như Vượt Ải t�� ����i
+ 1476 comment  13 | // qu�i chung �� b�i train (may-chu/quai-chung.js nhanThuong): kinh nghi��m (người ���nh nhiều nhất nhận trọn, người ���nh phụ theo phần s�t thương) +
+ 1477 comment   6 | // m�n / tiền rơi �� ch�� con chết (ri�ng người nhận trọn)
+ 1485 comment   9 | // Phong Hỏa Li�n Th�nh (may-chu/phong-hoa.js nhanThuong): kinh nghi��m giết qu�i + thư��ng thắng trận (c�u ri�ng)
+ 1490 code      5 | if (world) for (const m of r.nhan || []) if (world.zone.id === m.z) world.drop(m.x, m.y, { g: m.g, item: m }); // rơi th�m (anh 04/11): nằm ��ất ch�� con chết
+ 1492 comment  25 | // luy��n kỹ n��ng (anh 29/10 ��� may-chu/do.js luyen*): ���� luy��n + cấp c�c chi�u luy��n (m�y chủ quyết); vừa l�n cấp: b�o + t�nh lại ch�� s��
+ 1501 code     14 | if (j.tui) { Object.assign(hero, j.tui); bagMinus(pending.uong); syncRanged(hero); if (world) world.applyLooks(); skillHud(); } // ����i vũ kh�: icon ���n thường � T // thu��c u��ng m� chưa gửi: trừ l
+ 1518 code      6 | if (kq && kq.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kq.kn)} điểm kinh nghiệm.`, MAU_TIN.kn, true); // c�u client MSG_GET_EXP (g��p c�c con của 1 nh��p)
+ 1519 comment  18 | // t�� ����i (may-chu/do.js chiaDoi): phần ����ng ����i giết chia cho + l�n cấp th��ng so�i
+ 1522 code     16 | for (const t of j.mcTin || []) P.hud.msg(t); // nhi��m vụ V� L�m Minh Chủ: con qu�i nhi��m vụ ����ng ����i hạ gi�p
+ 1523 code      6 | if (kq && kq.tin) for (const t of kq.tin) P.hud.msg(t); // Boss S�t thủ: xong nhi��m vụ, nhận S�t Thủ l��nh
+ 1532 code      3 | if (world) for (const m of n.nhan) if (m.hoi) world.hoiNgay(m.hoi); // b�a Phong Hỏa h��i ngay (may-chu/do.js nhatBua)
+ 1540 code      1 | if (n.tien) P.hud.msg(`Bạn nhận được ${fmtSo(n.tien)} lượng bạc!`, MAU_TIN.tien, true); // c�u client MSG_EARN_MONEY
+ 1542 code      8 | if (j.vut && world) world.drop(j.vut.x, j.vut.y, { g: j.vut.g, chung: 1, item: j.vut }); // m�n vứt ra: chung cả b�i (người kh�c nhặt th� nh��p bỏ ��i)
+ 1543 comment  21 | // ���� bền: c�u client ��� về 0: G_STR_ITEM_ABRADETOZERO (bản VNG: m�n t��n hại, kh�ng d�ng ��ược t��i khi sửa); c�n ��� 5: MSG_ITEM_NEARLY_DAMAGED
+ 1551 comment  22 | // s�ch / ��i��m từ vật phẩm Kỳ Tr�n C�c (m�y chủ giữ): n�ng chi�u t��i cấp t��i thi��u, t�nh lại ��i��m chưa d�ng
+ 1557 code     11 | if (j.buff) { const cu = buffChiSo(hero.buff); hero.buff = j.buff; buffLuc = performance.now(); if (world && buffChiSo(j.buff) !== cu) world.refreshStats(false); } // trạng th�i vật phẩm c�n bao nhi�u
+ 1558 comment  14 | // chợ trời (may-chu/cho-troi.js): sạp của m�nh (vừa ����nh gi� / thu h��i / m�� / c� người mua) + c�u b�o người b�n
+ 1559 code      4 | if (j.sap && !(hero.sap && (hero.sap.v | 0) > (j.sap.v | 0))) hero.sap = j.sap; // bản cũ về mu��n (2 vi��c liền nhau): bỏ
+ 1562 comment  19 | // qu� quản tr�� gửi (bảng quản tr�� ��� may-chu/quan-tri.js): t�i / tiền ��� cập nhật �� tr�n; b�o �� khung tin + khung b�o của client
+ 1567 comment  21 | // quản tr�� vừa ����i nh�n vật (may-chu/quan-tri.js ��� anh 04/11): c�u b�o (cấp m��i ��� nhận �� j.nv); giải kẹt: về Ba L��ng ngay
+ 1570 code      6 | for (const t of j.onlBao || []) P.hud.msg(t, MAU_TIN.tien); // Online nhận thư��ng: vừa ��ủ m��c giờ (may-chu/online.js)
+ 1571 comment  12 | // Bảo rương ���� xanh chờ nhận vừa v�o t�i / t�i ��ầy (may-chu/do.js nhanRuongCho ��� anh 04/11)
+ 1573 code      8 | if (j.pqBao) P.hud.msg(j.pqBao, MAU_TIN.tien); // Ph� Qu� Cẩm Hạp: ��ợt vừa quay c� s�� tr�ng chưa nhận (may-chu/phu-quy.js bao)
+ 1574 comment  20 | // Ph�n Th�n (may-chu/phan-than.js ��� anh 05/11): giờ c�n lại / ph�n th�n ��ang theo (kh�c phi�n bản th� tải ��ầy ��ủ), c�u b�o (hết giờ, tiền c�ng)
+ 1577 comment  20 | // T��ng Kim trận thật (anh 06/11 ��� may-chu/tong-kim.js ketThuc ghi h.tkTin, nh��p gửi như qu� quản tr��): thư��ng cu��i trận ��� c�u b�o + khung b�o của client
+ 1578 comment  27 | // c�n �� chiến trường (bảng kết quả Chiến b�o ��ang m�� ��� tkchienbao.js): ch�� in d�ng tin, kh�ng m�� khung b�o ��� l�n bảng (thử 06/11: khung b�o m�� c�ng l�c
+ 1579 comment  19 | // bảng kết quả, che mất m��t phần). D�ng thư��ng ch�� in �� ���y (Chiến b�o kh�ng in thư��ng ��� khỏi lặp 2 lần)
+ 1589 comment  25 | // Nhận thư��ng (n�t c��t icon phải / bảng Giang h�� ��i��n thoại ��� anh 30/10 "gom c�c loại thư��ng v�o ���y"): khung Say chọn Đ��ng nhập nhận thư��ng
+ 1590 comment  20 | // hoặc Online nhận thư��ng (anh 31/10 khuya ��� t�ch lũy online m��c 1 / 2 / 3 giờ). Khung Đ��ng nhập ��ang m�� th� bấm lại = ���ng như trư��c
+ 1594 code      2 | const co = (k) => TEN_THUONG[k] + (thuongCho.includes(k) ? " <color=green>(có thể nhận)<color>" : ""); // mục c�n qu� chờ nhận (capNhatThuong)
+ 1598 comment  10 | // Ph�c duy�n (anh 31/10 khuya lần 2 ��� may-chu/phuc-duyen.js, lời V� L�m Minh Truyền Nh�n của client): say / talk / tin như Online nhận thư��ng;
+ 1599 comment  17 | // shop: 93 = m�� cửa h�ng Thần b� Thương Nh�n Li��u Ất (gi� ��i��m ph�c duy�n ��� windows.js openShop(93, "pd"))
+ 1611 comment  16 | // Ph� Qu� Cẩm Hạp ��� Thần T�i Bi��n Kinh (anh 03/11 ��� may-chu/phu-quy.js, c�u theo script m�y chủ fuguijinhe.lua): say { text, opts: [[nh�n, vi��c,
+ 1612 comment   9 | // s�� h��p mua]] } / talk (xong quay lại khung) / tin ��� như Ph�c duy�n
+ 1623 comment  12 | // Nhi��m vụ V� L�m Minh Chủ hằng ng�y (anh 03/11 ��� may-chu/minh-chu.js, c�u theo script m�y chủ activitysys\config\32): Hắc Bạch Sứ Giả (Bi��n Kinh,
+ 1624 comment  18 | // Ba L��ng ��� NPC cờ mc "su") / người nhận thư (Ti��u Chi�u, Phụng Phụng ��� mc "thu": b.ai = t�n): say / talk / tin như Ph� Qu�; n�i hết c�u v��i sứ
+ 1625 comment   3 | // giả th� quay lại khung ��ầu
+ 1637 comment  15 | // H�i c�y (nhi��m vụ thu thập ��� gatherobj.lua): hỏi m�y chủ h�i ��ược kh�ng -> thanh "Đang thu thập" (khung client progressbar.ini ��� windows.js
+ 1638 comment  16 | // tienDo) haiGiay gi�y; ��i / ���nh / b�� ���nh / chết l� hỏng (progressconfig.txt d�ng 1: EVENT_MOVE, EVENT_ATTACK, EVENT_ATTACKED, EVENT_DEATH���);
+ 1639 comment  10 | // ��ủ giờ -> m�y chủ ph�t 1 c�y; c�y vừa h�i ẩn cd gi�y (m�y chủ cũng chặn h�i lại)
+ 1645 code      7 | const p0 = world.player; p0.target = null; if (p0.act === "attack") world.setAct(p0, "stand"); // h�i: th�i ���nh mục ti�u cũ (vừa hạ qu�i canh)
+ 1665 comment  10 | // c�y vừa h�i: bỏ khỏi b�i giay gi�y r��i trả lại (như gatherobj.lua KillNpcWithIdx ��� c�y mọc lại)
+ 1671 comment  15 | // Thư��ng th��ng cấp (anh 02/11 ��� may-chu/thuong-cap.js): như Online nhận thư��ng ��� say / talk (c�c trang m��c, xong quay lại khung) / tin
+ 2215 comment   9 | // Online nhận thư��ng: m�y chủ trả say { text, opts: [[nh�n, vi��c]] } | talk [c�u] (xong quay lại khung), tin = c�u b�o khung tin
+ 2226 comment  11 | // Ủy th�c (27/10 ��� may-chu/do.js): m�y chủ vừa c�y thay l�c vắng mặt -> bảng t��ng kết trong khung h��i thoại của client (khung Say)
+ 2227 code      1 | const gioPhut = (s) => { const g = Math.floor(s / 3600), p = Math.floor((s % 3600) / 60); return g ? `${g} giờ${p ? ` ${p} ph�t` : ""}` : `${p} phút`; };
+ 2228 comment  18 | // Gọn trong 6 d�ng của � lời khung Say (377 �� 96, chữ 14 ��� ~53 k� tự / d�ng; anh 27/10 "giao di��n kết th�c ủy th�c hơi lỏ": bản ��ầu li��t k�
+ 2229 comment  29 | // từng m�n, tr�n ��� n�t Đ�ng): ���� giữ lại g��p theo s�� d�ng; t�n từng m�n + s�� b�n / bỏ qua ��ưa xu��ng khung tin h�� th��ng.
+ 2251 code     14 | const DB = Object.entries(k.dacBiet || {}); // ���� ch�, mật ����, Thủy Tinh ��� (m�y chủ nhặt lu�n)
+ 2257 comment   9 | // ---------- D� Tẩu (anh 27/10: "l�m d� tẩu, tham khảo client") ��� luật �� m�y chủ (may-chu/da-tau.js, theo script client seasonnpc.lua) ----------
+ 2258 comment  10 | // ---------- Phong L��ng Đ�� (anh 27/10 ��� may-chu/phong-lang-do.js, assets/data/phong-lang-do.json ��� cong-cu/dung-phong-lang-do.mjs) ----------
+ 2259 comment  17 | // Bản ���� 336 dựng nguy�n 2 bờ (s�ng chặn giữa ��� lư��i vật cản client): bờ Nam = b�i 336 (Xa phu thả �� ch�� waypoint của client), bờ Bắc = b�i
+ 2260 comment  12 | // 3360 (chiThuyen ��� ch�� t��i bằng thuyền, kinh nghi��m +20 % m�y chủ t�nh). Thuyền phu bờ Nam (script south_boatman*.lua): b�o danh giờ chẵn
+ 2261 comment  19 | // 10 ph�t, v� qua khung Giao vật phẩm -> thuyền 337���339 (b�i "thuyền"). Tr�n thuyền m��i người ���nh qu�i của m�nh: ��ếm giờ theo l��ch m�y chủ
+ 2262 comment  12 | // (pldTick) ��� ph�t baoDanh thuyền chạy, sinh thuyTac Thủy tặc; c�c ph�t dauLinh m��i lần 1 Thủy tặc ��ầu lĩnh; ph�t capBo hỏi m�y chủ cập bờ ->
+ 2263 comment  11 | // bờ Bắc. C�u b�o của fld_smalltimer.lua / mission.lua. Thuyền + bờ Bắc kh�ng d�ng Th�� Đ��a Ph�; Thuyền phu bờ Bắc ��ưa về bờ Nam (200 lượng).
+ 2265 code      4 | const laAi = (z) => !!z && z.kind === "ải"; // Vượt Ải (b�i 464 sơ cấp / 480 cao cấp ��� cong-cu/dung-vuot-ai.mjs)
+ 2266 code      7 | const laDao = (z) => !!z && z.kind === "đảo"; // Đảo Tẩy Tủy (bản ���� 242 ��� cong-cu/dung-tay-tuy.mjs)
+ 2267 code     12 | const laTk = (z) => laZoneTk(z); // chiến trường T��ng Kim 380 (kind "tongkim" ��� ch�� v�o qua M�� binh quan Bi��n Kinh; tongkim.js)
+ 2269 code      5 | const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || la
+ 2270 comment  20 | // ch�� v�o b�i khi kh�ng c� ch�� ��ứng sẵn: bờ Nam = ch�� Xa phu thả; bờ Bắc = ch�� cập bờ của bến; thuyền = 1 ��i��m ngẫu nhi�n tr�n thuyền
+ 2280 comment  24 | // ��i��m ��ặt qu�i của b�i tr�n bản ���� dựng nguy�n (assets/data/mapnpcs.json maps[m� client].mobs ��� qu�i của b�i), px bản ���� web
+ 2310 code      8 | let pldLich = null; // l��ch chuyến m�y chủ gửi: { chuyen, t, gio, baoDanh, dauLinh, capBo, thuyTac } + lech (giờ m�y chủ ��� giờ m�y)
+ 2325 comment   7 | // phản h��i Phong L��ng Đ�� (Thuyền phu hoặc c�ng cụ thử)
+ 2343 comment  32 | // m�y chủ bảo ��i (��� thu v� / ph�): ��ang tải d�� bản ���� kh�c th� chờ tải xong r��i ��i ��� gotoZone l�c ��ang tải bỏ qua l��nh m��i (thử Vượt Ải 28/10:
+ 2344 comment   5 | // vừa về Ba L��ng bấm v�o ải ngay -> mất ph�, kh�ng sang ải)
+ 2347 comment  19 | // tr�nh duy��t c�n bản danh s�ch b�i cũ (chưa c� b�i m�y chủ vừa th�m ��� vd ��ảo Tẩy Tủy): b�o, kh�ng ��ứng im (anh 28/10)
+ 2350 code      6 | const at = Array.isArray(di.at) ? di.at : null, di1 = () => gotoZone(z, di.hoiSinh ? { revive: true, at } : { ...(at ? { at } : {}), ...(di.chung ? { chung: true } : {}) }).catch(fail); // chung: bản 
+ 2353 comment  20 | // tr�n thuyền: b�o giờ, sinh Thủy tặc / ��ầu lĩnh, t��i giờ th� cập bờ (m��i khung h�nh ��� ch�� l�m khi t��i m��c)
+ 2358 code     17 | if (performance.now() - (S.hoi || (S.hoi = performance.now())) > 30000) { S.hoi = performance.now(); pld({ viec: "lich" }); } // hỏi lại l��ch (l��ch ����ng h��, m�y chủ kh��i ����ng lại)
+ 2360 comment  17 | // d�ng ��ếm giờ giữa tr�n m�n h�nh (anh 27/10 "hi��n th�� thời gian c�n lại của thuyền v��i thời gian ��ầu lĩnh xuất hi��n")
+ 2365 code      4 | if (t < L.baoDanh) { if (phut > 0 && phut % 3 === 0) bao("r" + phut, `còn ${L.baoDanh - phut} phút rời bến`); return; } // b�o danh: chưa ���nh nhau
+ 2367 comment  18 | // Thủy tặc theo ��ợt (cau-hinh.json phongLangDo.dotThuyTac ��� client 1 ��ợt 30 con l�c thuyền chạy): m��i ��ợt thuyTac con, s��ng t��i ��a songToiDa
+ 2379 code      5 | if (t >= L.capBo && performance.now() - S.cap > 5000) { S.cap = performance.now(); pld({ viec: "cap" }); } // m�y chủ chưa t��i giờ th� 5 gi�y hỏi lại
+ 2381 comment   8 | // ---------- Phong Hỏa Li�n Th�nh (anh 04/11 ��� src/game/phonghoa.js, may-chu/phong-hoa.js, assets/data/phong-hoa.json ��� cong-cu/dung-phong-hoa.mjs) ----------
+ 2382 comment  24 | // V�� binh th�nh m�n Bi��n Kinh (script\global\map_helper.lua) m�� l��i l�c trận nhận b�o danh (19:00 ��� cau-hinh phongHoa.gio); bản S1 bỏ bản ���� b�o danh 518: lời Tư��ng qu�n thủ th�nh
+ 2383 comment  20 | // (cd_signnpc.lua) ngay sau ���, n��p ph� l� v�o ��ại doanh. Trong trận: Qu�n Nhu quan b�n thu��c, Rương chứa ����, Xa phu về Bi��n Kinh (cd_transer.lua).
+ 2384 comment  21 | // Trợ Thủ kh�ng tự ��i (anh 04/11 "người chơi tự ��i"); t�y chọn "�� lại trận" (hero.auto.ph.o): h��i sinh �� ��ại doanh tự ra ���nh tiếp, sắp hết thu��c mua ��
+ 2385 comment  14 | // Qu�n Nhu quan, kh�ng về b�i treo; hết trận về Bi��n Kinh th� Trợ Thủ vi��c �� th�nh r��i về b�i treo như thường
+ 2386 code     11 | const laPh = (z) => !!z && z.kind === "chiến" && !laTk(z); // kh�ng bao giờ l� chiến trường T��ng Kim (kind "tongkim" ��� ��ặc tả ��ợt 2)
+ 2387 code     10 | const PH_THANH = 37; // Bi��n Kinh ��� th�nh phe Kim của k��ch bản g��c
+ 2396 comment  17 | // về Bi��n Kinh (Xa phu ��ại doanh, hết trận, chưa b�o danh): ��ang tự đánhh th� Trợ Thủ vi��c �� th�nh r��i về b�i treo (như về th�nh dưỡng sức)
+ 2441 comment   9 | // ---------- T��ng Kim trận thật (anh 06/11 ��� ��ặc tả ��ợt 2: src/game/tongkim.js, may-chu/tong-kim.js lam, assets/data/tong-kim.json) ----------
+ 2442 comment  25 | // Bi��n Kinh: M�� binh quan (npc-them.json tk "mb" ��� b�o danh, chọn phe, n��p ph�, v�o lại trận) / Qu�n Nhu quan (tk "qn" ��� shop ��i��m T��ng Kim, ���c Nhạc Vương
+ 2443 comment  10 | // Kiếm): m�y chủ trả say { text, opts: [[nh�n, vi��c, x?]] } / talk { text } / vao { zone, at } / shop { hang: [[k, gi�]], diem } / tin ��� khung h��i thoại của client
+ 2454 comment  13 | // cửa h�ng Qu�n Nhu quan: h�ng + gi� ��i��m T��ng Kim (windows.js openShop tiền "tk" ��� mua qua act muaTk)
+ 2465 comment  21 | // v�o chiến trường (m�y chủ ��� nhận b�o danh / cho v�o lại): ��ang tải d�� bản ���� kh�c th� tải xong r��i ��i (như diPld)
+ 2474 comment  24 | // về Bi��n Kinh (hết trận / kh�ng c� t�n trong trận / rời chiến trường �� Qu�n y): ch�� về của g�i bản ���� (tong-kim.json bienKinh.ra), kh�ng c� th� ��i��m h��i
+ 2475 comment  13 | // sinh của th�nh; ��ang tự đánhh th� Trợ Thủ l�m vi��c �� th�nh r��i về b�i treo (như rời Phong Hỏa)
+ 2485 comment  26 | // v�o game m� ch�� lưu �� chiến trường: hỏi m�y chủ v�o lại (viec "vao" ��� kh�ng thu ph�; c� t�n trong trận ��ang b�o danh / ���nh th� trả ch�� �� hậu doanh) -> { zone,
+ 2486 comment  21 | // at } ��� kh�ng ��ược th� Bi��n Kinh (ch�� về của g�i bản ����). Chờ t��i ��a 6 gi�y
+ 2496 comment  13 | // NPC 2 hậu doanh (tong-kim.json phe[i].hau): Qu�n y (mẫu client 55 T��ng / 49 Kim ��� b�n thu��c, rời chiến trường) + Rương chứa ����
+ 2507 comment  17 | // Qu�n y hậu doanh (client marshal/doctor.lua: "Hậu doanh do ta phụ tr�ch!���" + Sale thu��c): mua thu��c (cửa h�ng thu��c 39 ��� lượng), rời chiến trường về Bi��n
+ 2508 comment  11 | // Kinh (v�o lại �� M�� binh quan: giữ phe, ��i��m, chức, kh�ng thu ph� lần nữa)
+ 2517 comment  11 | // Trợ Thủ "�� lại trận": sắp hết thu��c (mức Treo m�y) -> chạy về Qu�n Nhu quan gần nhất mua theo danh s�ch mua của Treo m�y (kh�ng b�n / cất); 60 gi�y
+ 2518 comment   2 | // m��i thử lại 1 lần
+ 2536 comment  21 | // kh�ng mua th�m ��ược b�nh n�o (thiếu tiền / t�i ��ầy): 5 ph�t sau m��i thử lại ��� kh�ng chạy ��i chạy lại bỏ ���nh
+ 2542 comment   7 | // ---------- Boss S�t thủ (anh 27/10 ��� may-chu/sat-thu.js, assets/data/sat-thu.json ��� cong-cu/dung-sat-thu.mjs) ----------
+ 2543 comment  14 | // Nhiếp Th� Trần (Ba L��ng): nhận nhi��m vụ theo bậc cấp, chọn 1 trong 20 boss, hợp th�nh S�t thủ giản. C� nhi��m vụ th� v�o b�i của boss l� boss
+ 2544 comment  16 | // ��ứng �� ch�� của n� (boss ri�ng từng người như qu�i b�i luyện công), t�n cam "BOSS S�t thủ - t�n"; hạ xong m�y chủ trả thư��ng (do.js loại 3).
+ 2560 comment  30 | // boss của nhi��m vụ ��ang nhận �� b�i ��ang ��ứng: chưa c� th� dựng �� ch�� của n� (mẫu, cấp, h�� m�y chủ b��c); ����i / bỏ nhi��m vụ th� bỏ boss cũ
+ 2564 code      7 | const cu = w.mobs.find((m) => m.sat && m.alive && !m.vaDoi); // boss ri�ng (boss chung �� bản qu�i chung: quaichung.js ��� m.vaDoi)
+ 2566 comment  13 | // b�i c� bản qu�i chung (anh 03/11 "��ưa boss s�t thủ l�n b�i chung hết"): boss ch�� ra �� bản chung, m�y chủ sinh (may-chu/quai-chung.js satBai)
+ 2569 comment  25 | // m�u �� h�� s�� bậc (cau-hinh.json satThu.mau ��� ��o t��c ���� hạ 27/10; ngo�i h�� s�� b�i canBang như qu�i thường)
+ 2572 comment  18 | // bậc từ doKho.tuCap (anh 28/10: "boss s�t thủ tr�n cấp 90 thấp nhất 3 tri��u m�u", phải c� ���� kh�): m�u, s�t thương, ch�nh x�c, n� tr�nh m�y chủ
+ 2573 comment   9 | // ��ặt theo qu�i thường c�ng cấp (do.js SAT_DAT ��� mẫu boss client mượn cho bậc S1 th�m kh�ng theo cấp)
+ 2577 comment   6 | // ---------- Đảo Tẩy Tủy (anh 28/10 ��� may-chu/tay-tuy.js, assets/data/tay-tuy.json ��� cong-cu/dung-tay-tuy.mjs) ----------
+ 2578 comment  12 | // Xa phu Ba L��ng th�m lựa chọn "Đi ��ảo Tẩy Tủy" (client: script\global\station.lua GotoClearSkillMap ��� Xa phu 7 th�nh l��n; Xa phu th�n Ba
+ 2579 comment  26 | // L��ng kh�ng c�) ngay tr�n "Kh�ng cần ���u"; tr�n ��ảo n�i chuy��n Th�ch Minh. Máy chủ trả lời (say / talk / tin), ��i bản ���� (di), ��i��m sau khi
+ 2580 comment  21 | // tẩy (tay: { skills } | { attr } ��� ghi ��� ��i��m của tr�nh duy��t, t�nh lại ��i��m c�n tr��ng)
+ 2581 comment  10 | // + "Khu vực luyện công" ��ầu danh s�ch (anh 29/10: b�i chia theo cấp, b�i c�ng cấp chung 1 � ��� xaPhuFn KhuLuyenCong)
+ 2588 code      3 | if (o && !o.some((x) => x[1] === "TkBaoDanh")) o.unshift(["Điểm báo danh Tống Kim", "TkBaoDanh"]); // anh 09/11 ��� xaPhuFn
+ 2589 code      9 | if (o && !o.some((x) => x[1] === "BanDoSatThu")) o.unshift(["Đưa ta đến bản đồ nhiệm vụ sát thủ", "BanDoSatThu"]); // anh 03/11 ��� ch�� hi��n khi ��ang nhận (NPCD anOpt)
+ 2592 comment  18 | // L�� quan (script client 路人_礼��.lua ��� Ba L��ng): th�m "Nhập m� k�ch hoạt" ��ầu danh s�ch (anh 29/10 ��� chucNangFn NhapMaKichHoat).
+ 2593 comment  16 | // Anh 29/10 lần 3 ("giao di��n L�� quan hơi tr��ng, bấm Đ�m Huy Ho�ng nhảy ra khung kh�c kh�ng ����ng nhất"): script m�� menu bằng DailogClass:Show
+ 2594 comment  26 | // (CreateNewSayEx ��� lời mặc ����nh "<npc>Ch�o mừng bạn ��ến v��i V� L�m Truyền Kỳ���", c�ng cụ dựng dữ li��u kh�ng lấy ��ược lời n�n khung Say tr��ng)
+ 2595 comment  16 | // -> menu ch�nh cũng l� khung Describe c� ch�n dung + t�n như c�c trang Đ�m Huy Ho�ng; th�m "Kết th�c ����i thoại" cu��i như DailogClass;
+ 2596 comment   5 | // "M�� Pass Rương" (ResetBox) chạy thật ��� moPassRuong
+ 2604 comment   8 | // anh 05/11: th�m "Hủy vật phẩm" (huyVatPham) trư��c "Kết th�c ����i thoại"
+ 2609 comment  22 | // L�� quan ��� Hủy vật phẩm (anh 05/11: "th�m v�o l�� quan 1 chức n��ng ��� l� hủy vật phẩm, c� th�� hủy tất cả c�c loại vật phẩm bao g��m kh�a bảo
+ 2610 comment   8 | // hi��m") ��� như script client gm_tool\dispose_item.lua DisposeItem: khung Giao vật phẩm (GiveItemUI "Hủy vật phẩm" + c�u dặn của script) -> ��ặt
+ 2611 comment  17 | // m�n của h�nh trang (mọi loại, cả m�n kh�a bảo hi��m) -> X�c nhận. S1 hỏi lại 1 lần �� khung hỏi của game (k�� t�n m�n sẽ hủy) v� hủy r��i kh�ng
+ 2612 comment  10 | // lấy lại ��ược; m�y chủ may-chu/do.js act huy (nhật k� quản tr�� "huy"). Xong: c�u client Msg2Player "Thao t�c hủy vật phẩm th�nh c�ng" + Talk
+ 2613 comment   5 | // "Thao t�c th�nh c�ng, ki��m tra lại!"
+ 2616 code      1 | const ten = (o) => { const x = ItemDB.item(o.k) || {}, d = (o.d || []).length; return `${o.n > 1 ? o.n + " " : ""}${String(x.n || o.k).trim()}${d ? ` (${d} d�ng)` : ""}`; };
+ 2619 comment  13 | // khung hỏi ~50 chữ / d�ng, ngắt cả giữa từ -> 3 d�ng ngắn: t�n mọi m�n nếu vừa 1 d�ng, kh�ng th� ��� ~36 chữ + "v� N m�n kh�c"
+ 2621 comment  39 | // m�n + s�� lượng ���ng như khung hỏi hi��n (m�y chủ từ ch��i nếu ch��ng ��� ����i trong l�c khung hỏi ��ang m�� ��� kh�ng hủy nhiều hơn s�� ��� ����ng �)
+ 2636 comment  13 | // L�� quan ��� M�� Pass Rương (anh 29/10 lần 3 ��� client script\vng_feature\resetbox.lua ResetBox; m�y chủ may-chu/do.js act xoaMk): qu�n mật m�
+ 2637 comment  31 | // rương th� ����ng k� x�a, ���ng ng�y thứ 7 sau ng�y ����ng k� quay lại x�c nhận; qu� ng�y ��� th� ����ng k� b�� hủy. Lời / lựa chọn như script client,
+ 2638 comment  10 | // hi��n �� khung Describe c� ch�n dung như c�c lời kh�c của L�� quan. id: "MoPassRuong" (menu) | "MoPassRuong:dangKy" | ":xacNhan" | ":huy" |
+ 2657 comment  12 | // khung nhập chữ của client -> m�y chủ ki��m m� (may-chu/ma-qua.js) -> t�i m��i + khung b�o qu� như qu� của quản tr��
+ 2689 comment   6 | // ---------- Vượt Ải (anh 28/10 ��� may-chu/vuot-ai.js, assets/data/vuot-ai.json ��� cong-cu/dung-vuot-ai.mjs) ----------
+ 2690 comment  20 | // Nhiếp Th� Trần ��� Thử luy��n s�t thủ ��� Tham gia khi�u chiến: n��p S�t Thủ Giản + ng�n lượng (lần thứ 1���4 trong ng�y: 1 / 2 / 4 / 8 giản) -> b�i
+ 2691 comment  36 | // ải (bản ���� ������������� của client). 28 ���m qu�i lần lượt: m�y chủ ��ếm từng con (do.js loại 4), hạ hết ���m th� m�y chủ thư��ng + chuy��n ���m,
+ 2692 comment  20 | // tr�nh duy��t thấy hero.va.dang.dot ����i th� sinh ���m m��i (vaTick). 30 ph�t; xong / hết giờ / tử vong -> về Ba L��ng. C�u b�o theo k��ch bản client.
+ 2708 comment  34 | // sinh phần c�n thiếu của ���m D.dot (s�� con của nh�m ��� s�� m�y chủ ��� nhận): ����i h�nh lineup<n> của client / ��i��m c�� ����nh. Ti��u boss mang t�n +
+ 2709 comment  34 | // h�� người chơi �� lần ��ầu, sau ��� t�n dự ph�ng + h�� ngẫu nhi�n (func_npc_getname / getseries ��� qu�i thường c�ng ���m theo h�� ���); ���m cu��i m��i
+ 2710 comment  20 | // con 1 t�n (func_npc_get_eachname). M�u �� hero.va.mau[bậc] (cau-hinh.json vuotAi.mau ��� ải client l�m cho ����i 8 người). Qu�i ��ứng ����i h�nh,
+ 2711 comment  21 | // ch�� lao v�o khi người chơi t��i gần va.nhin ��i��m / b�� ���nh, k�o theo con ��ứng trong va.keo quanh n� (World.keoNhom ��� anh 28/10)
+ 2715 comment  25 | // m�u ��ặt sẵn (cau-hinh.json vuotAi.mauDat ��� anh 28/10: sơ cấp qu�i 60���100 ngh�n, boss 1���2 tri��u; cao cấp gấp ���i): qu�i t��ng dần theo ���m,
+ 2716 comment  19 | // ti��u boss t��ng dần theo ���m, Nhiếp Th� Trần mức cao, 8 s�t thủ ���m cu��i mức thấp. Kh�ng khai th� m�u client �� hero.va.mau[bậc] như cũ
+ 2726 code      2 | let tb = B.dot.slice(0, D.dot - 1).reduce((a, x) => a + x.ds.filter((g) => g.tenNguoi).length, 0), n = 0; // ti��u boss thứ mấy trong ải
+ 2743 comment  13 | // 1 con qu�i ải (bản 1 người sinhDot + t�� ����i vadoi.js): o = { id, lv, he, ten, boss, hp (m�u ��ặt sẵn | 0), at }. Tầm nh�n / k�o nh�m theo
+ 2744 comment  16 | // hero.va (anh 28/10), boss t�n cam (Trợ Thủ ưu ti�n). Nh�m qu�i bảng client kh�ng c� s�t thương thường (client ���nh bằng v� c�ng qu�i ��� chưa
+ 2745 comment  19 | // c�; trư��c ���y m��i ���n ch�� 1 m�u): lấy s�t thương của ti��u boss c�ng ải, c�ng cấp (anh 28/10)
+ 2751 code      9 | if (V.nhin > 0) m.vision = V.nhin; // 0: tầm nh�n VisionRadius của client (rules.js mobStats ��� qu�i ải 375, boss 900 ��i��m; anh 31/10)
+ 2759 comment  26 | // trong ải (m��i khung h�nh): d�ng giữa tr�n (���m / c�n bao nhi�u con / c�n bao l�u), sinh ���m khi m�y chủ chuy��n ���m, m��i ph�t c�u b�o của
+ 2760 comment  14 | // timer_board.lua; xong -> 10 gi�y sau về Ba L��ng; hết giờ / m�y chủ ��� bỏ ải -> hỏi m�y chủ "ra". Anh 28/10: v�o ải chờ chuẩn b�� (m�y chủ ��ặt
+ 2761 comment  25 | // dang.bd = l�c ra qu�i ��� cau-hinh.json vuotAi.chuanBi) r��i m��i ra qu�i; hết m��i ���m ngh�� VA_NGHI gi�y r��i m��i ra ���m sau
+ 2763 comment  15 | // b�i c� bản qu�i chung (anh 02/11 ��� cau-hinh.json quaiChung.bai, m�y chủ gửi trong luat; anh 03/11: b�i ch�nh m��i d�y cấp c� 2 bản, qu�i ri�ng +
+ 2764 comment   5 | // qu�i chung): �� bản chung World kh�ng tự sinh qu�i, QuaiChung lo (src/game/quaichung.js). phần thưởng theo công sát thương
+ 2772 code      6 | if (S.vaObj !== V) { S.vaObj = V; S.lech = V ? V.gio - Date.now() : 0; } // giờ m�y chủ ��� giờ m�y (l�c nhận)
+ 2784 code      2 | if (now < D.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((D.bd - now) / 1000)}`); // chưa t�nh 30 ph�t
+ 2786 code     21 | if (S.dot !== D.dot) { // ���m m��i (m�y chủ ��� chuy��n): lần ��ầu / v�o lại giữa chừng ra ngay, hết ���m th� ngh�� VA_NGHI gi�y
+ 2790 code     11 | for (const m of w.mobs) if (m.va && m.alive) { m.alive = false; if (w.player.target === m) w.player.target = null; } // qu�i ���m cũ c�n s��ng (c�ng cụ thử nhảy ���m)
+ 2811 comment  21 | // Vượt Ải t�� ����i (anh 31/10 ��� vadoi.js, may-chu/vuot-ai.js ph�ng): qu�i theo m�y chủ (VaDoi.tick ��� sinh / m�u / mục ti�u / v�� tr�), d�ng giữa
+ 2812 comment   9 | // tr�n như bản 1 người + s�� người c�n trong ải; xong -> 10 gi�y sau về Ba L��ng; hết giờ / ph�ng mất -> hỏi m�y chủ "ra"
+ 2819 code     13 | if (D.ket || VaDoi.het) { P.hud.setThuyen("Thách thức thời gian — kết thúc"); return hoiRa(); } // het: m�y chủ b�o ph�ng kh�ng c�n (tắt m�y chủ / ��� b�� ��ưa ra)
+ 2833 code      2 | if (now < p.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((p.bd - now) / 1000)}`); // chưa t�nh 30 ph�t
+ 2840 comment   8 | // Máy chủ trả: say { text, opts: [[nh�n, vi��c, tham s��]] } (khung Say của client) | talk [c�u] (khung Talk, xong quay lại hỏi chuy��n) | giao
+ 2841 comment  13 | // { tieuDe, loi } (khung Giao vật phẩm ��� ��ặt m�n r��i X�c nhận) | thuong { text, ds } (khung chọn phần thư��ng); tin = c�u b�o khung tin
+ 2847 comment   4 | // phản h��i D� Tẩu (NPC hoặc c�ng cụ thử) -> khung client
+ 2864 comment  20 | // mặc / th�o / ��ặt / b�n / b�� lọc tự b�n: hỏi m�y chủ (cửa s�� Đ�� d�ng, trang Trang b�� ��� src/game/windows.js). Trả true nếu ��ược.
+ 2871 comment  27 | // Sắp xếp h�nh trang (anh 06/11 ��� m�y chủ may-chu/do.js act xep d��n ch��ng thu��c: ch��ng b�� d��n mất m� u). Thu��c ��� u��ng m� chưa b�o (pending.uong
+ 2872 comment  24 | // theo u) gửi k�m, m�y chủ trừ trư��c khi d��n; chờ nh��p ��ang bay xong r��i giữ nh��p + kh�ng cho u��ng (xepBay) t��i l�c c� trả lời -> kh�ng lượt u��ng
+ 2873 comment  21 | // n�o nhắc t��i m� ch��ng ��� d��n mất (mất b�nh / u��ng kh�ng trừ). L��i: trả lượt u��ng về pending như nh��p mất mạng
+ 2884 comment  22 | // d�ng m�n Kỳ Tr�n C�c (chu��t phải trong t�i ��� m�y chủ may-chu/do.js dungVat, anh 27/10): s�ch / ��i��m -> lưu nh�n vật trư��c (m�y chủ ki��m
+ 2885 comment  20 | // ��i��m kỹ n��ng tr�n bản m��i nhất); Đại Th�nh B� K�p: m�y chủ trả chon -> chọn chi�u �� khung Say như script client (CreateTaskSay); l�� bao H��i
+ 2886 comment   6 | // Thi�n: trả hoiSo -> khung nhập s�� (AskClientForNumber "Xin mời nhập s�� cần r�t")
+ 2897 code     15 | if (!hero || !b) return; // m�n kh�ng c�n trong t�i (thử 06/11: gọi v��i m�n ��� d�ng hết -> l��i ��ọc b.k)
+ 2906 comment  19 | // Bảo rương ���� xanh (anh 04/11): t�n m�n m�� ra t� m�u ���� xanh như c�u nhặt ����
+ 2910 comment  26 | // T��ng Kim trận thật (��ặc tả ��ợt 2 ��� m�y chủ do.js dungVat): Chiến c�� / L��nh B�i -> buff m�nh + người c�ng phe ��ứng gần; C�n Kh�n Tạo H�a Đan -> h��i theo nh��p
+ 2913 comment   8 | // Tử Mẫu L��nh (script client ib\zimudai.lua): khung Say "T�i tử mẫu c� thời hạn sử dụng l� ���" -> Nạp 1 tuần / Hủy bỏ
+ 2914 code      5 | if (j.vdBao && !them.chon && NPCD) ViemDe.moBao(j.vdBao, b); // Vi�m Đế B� Bảo: hỏi d�ng ch�a n�o (item\yandimibao.lua)
+ 2923 comment  19 | // Ph� qu� cẩm hạp (anh 03/11 ��� may-chu/phu-quy.js): m�y chủ ��� ki��m ��iều ki��n -> khung nhập s�� như g_AskClientNumberEx(10, 99, "Nhập s�� 10-99")
+ 2924 comment  13 | // Ph�o Hoa / Hoa h��ng (anh 03/11): vẽ hi��u ứng quanh m�nh + gửi người c�ng b�i (k�nh tức thời "chieu" ��� vocong.js chieuAo nhận ra m� vật phẩm)
+ 2929 comment  11 | // Đ��ng nhập nhận thư��ng (khung loginprize ��� windows.js; m�y chủ may-chu/do.js thuongDN): b = {} xem | { nhan: ng�y, chon? }. Qu� 42 ng�y
+ 2930 comment   4 | // m�y chủ trả hoi -> khung Say của client v��i c�u + lựa chọn của script client (eventprizelang.lua). Trả { tt: { n, da } } | null
+ 2945 comment  34 | // h�ng bi��u tượng trạng th�i g�c tr�i tr�n (client ���������������表.ini ��� assets/ui/trang-thai.json, m� = v� c�ng g�y trạng th�i): b�a ��ang c�
+ 2946 comment  16 | // (c�n bao l�u) + v�ng s�ng ��ang bật (client hi��n trạng th�i chi�u con của v�ng s�ng: Lưu Thủy -> 206; Bế Nguy��t Phất Trần -> mục c�ng t�n
+ 2947 comment  12 | // 718, k�m c�c v�ng gh�p) ��� v�ng s�ng kh�ng hết giờ n�n kh�ng ghi thời gian
+ 2965 code     10 | for (const id of world.vongHan ? world.vongHan.keys() : []) them(iconVong(id), null); // v�ng vừa ����i / xoay (Nga My) c�n t�c dụng ��� World.vongCapNhat
+ 2966 comment  17 | // v�ng s�ng của ����ng ����i ��ứng gần (World.vongDoi ��� anh 29/10): t�n k�m người bật
+ 2968 comment  19 | // b�a kh�ng c� trong danh s�ch trạng th�i của client (anh 01/11 "c�c buff kh�c của C�n L�n kh�ng hi��n": Nhất Kh� Tam Thanh, Thi�n Thanh Đ��a Trọc ���
+ 2969 comment  36 | // client ghi ki��u b�� ����ng n�n ���������������表.ini kh�ng c�, game m�nh d�ng như b�a c� thời hạn): h�nh của ch�nh chi�u ���
+ 2970 comment  14 | // v�ng s�ng t�n thủ (anh 02/11 ��� cau-hinh.json tanThu): h�nh trạng th�i "h��i sinh m��nh n��i lực" của client (987)
+ 2973 comment  33 | // t��ng �ch t�� ����i (anh 03/11 "cần th�m icon tr�n thanh trạng th�i ���� xem ��ược hi��u ứng c��ng th�m của t�� ����i theo t�nh trạng thực tế" ��� World.tangIchDoi):
+ 2974 comment  22 | // h�nh n�t Đ��i ngũ của client (���伍������.spr khung ��ầu, thu 24 ��i��m ��� assets/ui/trang-thai/to-doi.png)
+ 2978 code      6 | + `Kinh nghiệm +${TD.kn}%\nChỉ có ở bản quái chung` }); // World.tangIchDoi: bản ri�ng kh�ng c� t��ng �ch (anh 06/11)
+ 2984 comment  20 | // trạng th�i từ vật phẩm Kỳ Tr�n C�c (m�y chủ ��ếm ��� ch�� tr�i l�c ��ang chơi): Ti�n Thảo L�� = trạng th�i 440 của client; may mắn (Thi�n Sơn
+ 2985 comment  12 | // Bảo L�� / Quế Hoa Tửu ��� danh s�ch trạng th�i client kh�ng c�) d�ng h�nh m�n
+ 2992 comment  14 | // T��ng Kim: Chiến c�� / L��nh B�i của m�nh / người c�ng phe (tongkim.js giữ ��� hết l�c theo giờ m�y)
+ 2997 comment  15 | // trạng th�i xấu do qu�i c� v� c�ng (bản mẫu ��� vocong.js heroCham / heroChoang / heroDoc): h�nh trạng th�i của client (H�n B��ng Chi N��,
+ 2998 comment  11 | // L�i K�ch Thuật, B�ch M��c Chi N��), s�� gi�y c�n lại
+ 3008 comment  27 | // bảng ����i ngũ g�c tr�i (anh 29/10 ��� hud.setDoi): mọi người trong ����i theo thứ tự m�y chủ (����i trư��ng trư��c); c�ng bản ����: thanh sinh lực /
+ 3009 comment  28 | // n��i lực (của m�nh: s�� ��ang c�; người kh�c: nh��p gần nhất ��� ai, kh�ng th� tv của t�� ����i); kh�c bản ���� / rời mạng: chữ x�m
+ 3014 code      3 | const toi = x.ten === hero.name, e = !toi && world.others.get(x.ten), cung = toi || (!!x.on && x.zone === world.zone.id && !x.c === !world.chung); // kh�c bản (ri�ng / qu�i chung): xa
+ 3021 comment  22 | // chạy t��i tọa ���� client X/Y của b�i ��ang ��ứng (� tọa ���� bản ���� nhỏ, bảng nhi��m vụ)
+ 3027 comment   7 | // ---------- bảng nhi��m vụ g�c tr�i (anh 28/10 ��� hud.js setNhiemVu) ----------
+ 3028 comment  15 | // Nh�m Ch�nh tuyến / Phụ tuyến: game chưa c� c��t truy��n -> chưa hi��n; Hằng ng�y: D� Tẩu (m�y chủ gửi hero.dtc ��� may-chu/da-tau.js chiTiet),
+ 3029 comment  31 | // Boss S�t thủ (hero.satThu). Đoạn xanh l� bấm ��ược: t�n NPC -> ��i t��i n�i chuy��n (��ang �� th�nh), tọa ���� boss -> chạy t��i (��ang �� b�i ���)
+ 3038 code     10 | if (GW && GW.taskVe) GW.taskVe(); // khung Nhi��m vụ ��ang m��: vẽ lại khi ����i
+ 3040 comment  23 | // nhi��m vụ hằng ng�y Đ�� NHẬN ��� bảng g�c tr�i (hud.setNhiemVu: ten, phu, dong) v� khung Nhi��m vụ (windows.js _task ��� anh 03/11 "nhi��m vụ tr�n mobile ch�� hi��n
+ 3041 comment  32 | // th�� như n�y kh� xấu ��� n��i dung th� hơi ch�n"; lượt 18: "nhi��m vụ ch�� hi��n th�� khi em nhận nv th�i, chứ k phải em qu��ng hết v�o, v� c�i n�y gi��ng hoạt ����ng
+ 3042 comment  19 | // hằng ng�y hơn" ��� bản trư��c c� cả d�ng "Gặp ��� nhận nhi��m vụ", "��� xong h�m nay"): [{ k ("dt" | "st" | "va" | "mc"), ten, phu, dong: [[[chữ, m�u?, kh�a
+ 3043 comment  31 | // bấm?]���]���], icon (kh�a m�n l�m h�nh), hom: [��� xong h�m nay, t��i ��a], td: [c�, cần] (tiến ���� nhi��m vụ ��ang l�m) | null, trang: "lam" ��ang l�m | "tra" về
+ 3044 comment   2 | // trả / chọn thư��ng }]
+ 3055 comment  29 | // D� Tẩu: ��ang l�m (bư��c 1) / xong chờ chọn thư��ng (bư��c 2) ��� chưa nhận, ��� thư��ng chờ nhận tiếp: kh�ng hi��n (hoạt ����ng hằng ng�y ��� anh 03/11 lượt 18)
+ 3078 code      7 | if (TuLam.dang && TuLam.loai === "dt") dong.push([[`Trợ Thủ: ${TuLam.dang}`, CAM]]); // tự l�m nhi��m vụ ng�y (tulam.js ��� anh 03/11)
+ 3083 comment   3 | // Boss S�t thủ: ��ang nhận boss
+ 3091 comment  26 | // Vượt Ải (hero.va ��� may-chu/vuot-ai.js tomTat): ��ang trong ải -> ���m / giờ (t�� ����i: theo ph�ng ��� VaDoi.p, m�y chủ gửi qua k�nh tức thời; hero.va ch�� ����i
+ 3092 comment   4 | // theo nh��p c� nh�n vật)
+ 3096 code      8 | const vt = (Date.now() + (VP ? VaDoi.lech : (world._va && world._va.lech) || 0) - VD.bd) / 1000; // gi�y từ l�c ra qu�i (�m: ��ang chuẩn b��)
+ 3098 comment   7 | // (Vi�m Đế Bảo T�ng: kh��i ri�ng ngay dư��i)
+ 3106 comment  18 | // V� L�m Minh Chủ (hero.mc ��� may-chu/minh-chu.js tomTat; l�c v�o game l� h.mc nguy�n): ch�� c�c nhi��m vụ ��ang nhận (s�t qu�i, giao thư, thu thập)
+ 3115 code      2 | if (co < hi.can) dong.push([[`hạ 2 ${(QuaiCanh.s && QuaiCanh.s.ten) || "quái"} canh giữ rồi mới hồi`, XAM]]); // qu�i canh c�y (quaicanh.js)
+ 3126 comment  28 | // V� L�m Minh Chủ: Hắc Bạch Sứ Giả (Bi��n Kinh / Ba L��ng) -> ��i t��i n�i chuy��n; t�n c�y -> ��i t��i c�y gần nhất c�ng loại (��ang �� th�nh c� c�y)
+ 3144 code      5 | if (loai === "vd") return ViemDe.bamRoi(); // Vi�m Đế Bảo T�ng: "Rời bảo tàng" (khung hỏi của game ��� ViemDe.bamRoi)
+ 3157 comment  17 | // Vứt m�n ��ang cầm tr�n tay (lấy từ t�i) xu��ng ��ất cạnh nh�n vật (anh mu��n 25/10): nhặt lại ��ược trong ~133 gi�y như vật rơi. M�n qu� (từ
+ 3158 comment  18 | // 4 d�ng) hỏi lại ��� c�u client G_STR_FORBIT_THROWITEM. M�n ��ang mặc phải th�o v�o t�i trư��c. hoiLuon: n�t Vứt của ��i��n thoại (dienthoai.js
+ 3159 comment  14 | // _lam ��� anh 31/10 lần 3) ��� lu�n hỏi, Hủy bỏ th� m�n về ch�� cũ. -> Promise<��� vứt?>
+ 3162 code      6 | if (H.from !== "bag" && H.from !== "giao") { P.hud.msg("Tháo món này vào túi trước rồi mới vứt ra đất được"); return Promise.resolve(false); } // giao: m�n từ lư��i khung Giao (vẫn �� t�i)
+ 3163 comment  17 | // kh�a bảo hi��m (anh 05/11 ��� thư��ng th��ng cấp / online): kh�ng vứt ��ược như engine ServerThrowAwayItem (m�y chủ cũng chặn ��� do.js CAU_KBH)
+ 3175 code     12 | const quy = n >= 4 && hero.auto && hero.auto.baoVe; // Trợ Thủ ��� Kh�c ��� Bảo v�� trang b�� tắt: vứt lu�n
+ 3177 comment   8 | // khung hỏi 2 n�t của game (提示.ini ��� windows.js hoi); c�u ��ầu l� chữ client G_STR_FORBIT_THROWITEM
+ 3182 comment  20 | // s�� b�nh m��i ch��ng / m��i lần mua, gi� b�n lại cho NPC: m�y chủ gửi l�c ����ng nhập (cau-hinh.json ��� may-chu/api.js SV.luat)
+ 3184 comment  14 | // trừ b�nh �� t�i trong m�y (m: m� m�n -> s�� b�nh); ch��ng hết b�nh th� bỏ
+ 3191 comment  17 | // ---------- thu��c (25/10): u��ng �� m�y (World.drink h��i sinh lực / n��i lực), b�o m�y chủ trừ b�nh k�m nh��p ----------
+ 3192 comment  10 | // it = ch��ng thu��c trong t�i. Trả true nếu ��� u��ng.
+ 3196 code      7 | if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false; // ��ang sắp xếp h�nh trang (xepTui): chờ m�y chủ trả t�i m��i
+ 3210 comment  20 | // 9 � ���� của thanh dư��i (ph�m 1���9 như client ShortcutUseItem): hero.nhanh[i] = { k: thu��c } ��� lưu theo nh�n vật (tr�nh duy��t gửi, như
+ 3211 comment  32 | // ��i��m tiềm n��ng). �� ch�� nh�� LOẠI thu��c: u��ng ch��ng �t b�nh nhất của loại ��� trong t�i (d�ng hết ch��ng lẻ trư��c). Cầm thu��c tr�n tay
+ 3212 comment  32 | // (bấm thu��c trong t�i) r��i bấm � ���� ��ặt; mua loại m��i th� tự v�o � tr��ng ��ầu ti�n (hết � tr��ng: � c� thu��c c�ng loại sinh lực / n��i lực
+ 3213 comment  17 | // ��� hết b�nh). Tự u��ng: theo 3 d�ng "SL / NL < x % u��ng <loại thu��c>" của Trợ Thủ (hero.auto.thuoc ��� src/game/auto.js; anh 29/10: trư��c l�
+ 3214 comment  29 | // "d�ng � n"), u��ng khi t�c dụng thu��c c�ng loại ��� hết (u��ng ch��ng l�n th� mất phần ��ang h��i), kh�ng u��ng khi ��ang ng��i / dưỡng sức. G�c
+ 3215 comment  33 | // � hi��n ngưỡng của d�ng tự u��ng ���ng loại thu��c trong �. Th�� Đ��a Ph� (anh 29/10 "cho th�� ����a ph� c� th�� ��ặt v�o � thao t�c nhanh"): �
+ 3216 comment  14 | // { k: ph� } ��� bấm / ph�m = d�ng như chu��t phải trong t�i (về th�nh), tự u��ng kh�ng d�ng.
+ 3217 comment  18 | // V� c�ng (anh 25/10): � c�n chứa chi�u ��� hero.nhanh[i] = { s: m� chi�u }: k�o chi�u từ bảng V� c�ng (F5) v�o �; bấm / ph�m = d�ng
+ 3218 comment  30 | // (b�a lợi: l�n m�nh, v�ng s�ng: bật / tắt �� � tay phải, chi�u ���nh: bấm ph�m ��� theo con trỏ chu��t, bấm � ��� con ��ang nhắm hoặc gần nhất). Gắn / gỡ t�y �: k�o � sang � kh�c
+ 3219 comment  18 | // = ����i ch��, k�o ra ngo�i thanh hoặc chu��t phải = gỡ khỏi � (� tr��ng: chu��t phải m�� Trợ Thủ).
+ 3221 code      8 | const potTotal = () => (hero.bag || []).reduce((t, b) => t + (isPotion(b) ? b.n || 0 : 0), 0); // t��ng b�nh thu��c (mang ��� luat().mang)
+ 3224 code      5 | const laPhu = (k) => !!(ItemDB.item(k) || {}).phu; // Th�� Đ��a Ph�
+ 3225 code      4 | const chongIt = (k) => (hero.bag || []).filter((b) => b.k === k && b.n > 0).sort((a, b) => a.n - b.n)[0]; // ch��ng �t b�nh nhất của loại k
+ 3226 code     13 | const thuocHoi = (k, hp) => { const x = ItemDB.item(k); return !!(x && x.thuoc && (hp ? x.hp : x.mp)); }; // thu��c c� h��i sinh lực / n��i lực (k�� cả thu��c h��i cả hai)
+ 3227 code     12 | const caHai = (k) => { const x = ItemDB.item(k); return x && x.hp && x.mp ? 1 : 0; }; // thu��c h��i cả sinh lực lẫn n��i lực (Ngũ Hoa, H��i Thi�n���)
+ 3242 comment  29 | // vừa mua thu��c k: loại chưa c� � th� ��ặt v�o � tr��ng ��ầu ti�n; hết � tr��ng th� � c� thu��c c�ng loại (sinh lực / n��i lực) ��� hết b�nh
+ 3244 code     20 | if (!isPotion({ k })) return; // ch�� thu��c tự v�o � d�ng nhanh (ngựa / ���� mua �� M� phu, Tạp h�a th� kh�ng ��� 27/10)
+ 3252 comment  24 | // d�ng chi�u �� � d�ng nhanh: b�a lợi l�n m�nh, v�ng s�ng bật / tắt (� tay phải), chi�u ���nh / b�a hại theo CON TR�� CHU��T (anh 26/10 ��� bản
+ 3253 comment  24 | // ��ầu chạy t��i con ��ang nhắm / gần nhất): qu�i dư��i chu��t th� ���nh con ���, kh�ng th� ra ngay v�o khoảng kh�ng ch�� trỏ (World.castAt).
+ 3254 comment  13 | // Bấm � bằng chu��t (con trỏ ��ang tr�n thanh dư��i) / chu��t chưa từng r� l�n cảnh th� như cũ
+ 3264 comment  24 | // ��i��n thoại: con gần trong tầm (mucGan) ��� kh�ng c� th� chi�u ���nh ra thẳng trư��c mặt, b�a hại b�o; kh�ng chạy ��i t�m con �� xa (handUse)
+ 3273 code      5 | if (k === "move") return world.castAt(id, m, m.x, m.y); // di h�nh: t��i con ��ang nhắm / gần nhất
+ 3277 comment  21 | // ��i��n thoại, � kỹ n��ng ��ang kh�a (dienthoai.js datOKhoa ��� anh 31/10 lần 2): chạm � T / P = ra chi�u tay ��� v�o con ��ang nhắm / gần nhất như chạm
+ 3278 comment  21 | // � d�ng nhanh c� chi�u (tay tr�i tr��ng: ���nh thường; tay phải b�a lợi: l�n m�nh, v�ng s�ng: b�o ��ang bật ��� World.useLeft / useRight)
+ 3290 comment  19 | // ��i��n thoại ��� chạm � chi�u (kh�ng k�o): con ��ang nhắm hoặc con gần m�nh nhất trong tầm chi�u + MUC_GAN (anh 31/10 lần 3: "bấm kĩ n��ng th� n� tự
+ 3291 comment  26 | // chạy ��i ���u ấy, n� tự kiếm mục ti�u �?" ��� trư��c d�ng nearestMob của tự đánhh: t�m quanh ch�� Trợ Thủ ��ang t��i, ưu ti�n boss thế gi��i �� xa ->
+ 3292 comment   7 | // nh�n vật chạy ��i xa); null: kh�ng con n�o ��ủ gần
+ 3301 comment  24 | // ch�� trư��c mặt nh�n vật c�ch R (hư��ng ��ang nh�n ��� src/dir.js: 0 xu��ng, 2 tr�i, 4 l�n, 6 phải; trục dọc bản ���� = nửa trục m�n h�nh như World)
+ 3303 comment  33 | // k�o thả (chi�u từ bảng V� c�ng, � d�ng nhanh): bấm giữ + k�o qu� 6 ��i��m m��i t�nh l� k�o; thả l�n � 1���9 = ��ặt / ����i ch��, l�n � T P (chi�u)
+ 3304 comment  10 | // = chọn chi�u tay ���, ch�� kh�c = gỡ (khi k�o từ � d�ng nhanh)
+ 3312 comment  36 | // ��i��n thoại: � kỹ n��ng kh�a (dienthoai.js datOKhoa ��� ch�� d�ng) th� kh�ng k�o ����i ch�� / gỡ (k�o � c� chi�u ���nh / b�a hại / di h�nh = ngắm chi�u ���
+ 3313 comment  12 | // dienthoai.js _ngam); m�� kh�a: k�o ����i ch�� / gỡ như m�y t�nh
+ 3354 comment  27 | // bấm �: ��ang cầm thu��c / Th�� Đ��a Ph� -> ��ặt v�o � (loại ��� �� � kh�c th� dời sang); tay tr��ng -> d�ng (vừa k�o xong th� bỏ qua lần bấm)
+ 3358 comment  21 | // ��i��n thoại (dienthoai.js datOKhoa ��� anh 31/10 lần 2 "����i trạng th�i gắn skill v� d�ng skill / vật phẩm, nếu kh�ng sẽ b�� r��i thao t�c"): � kỹ
+ 3359 comment  19 | // n��ng kh�a = ch�� d�ng (� tr��ng: nhắc c�ch gắn), m�� kh�a = chạm � m�� bảng chọn chi�u / thu��c
+ 3364 code      6 | if (!it && !quick()[i]) return quickPick(i, e && e.target && e.target.closest(".jx-slot")); // � tr��ng: bảng chọn chi�u / thu��c
+ 3372 comment  22 | // chu��t phải �: gỡ khỏi � (anh 25/10: chu��t phải trư��c l� u��ng, kh�ng gỡ ��ược); � tr��ng: m�� Trợ Thủ. Đi��n thoại (chạm giữ): bảng chọn chi�u /
+ 3373 comment  30 | // thu��c cho �, c� "Gỡ khỏi �" (anh 30/10 ��� trư��c chạm giữ � tr��ng m�� bảng c�i ��ặt Trợ Thủ) ��� ch�� l�c m�� kh�a � kỹ n��ng (dienthoai.js datOKhoa)
+ 3380 comment  14 | // ngưỡng tự u��ng của � i (d�ng Trợ Thủ ��ang bật u��ng ���ng loại thu��c trong �)
+ 3398 comment  24 | // l��p h��i chi�u tr�n � T / P v� � d�ng nhanh c� v� c�ng (World p.cd = l�c hết h��i, p.cdLen = ���� d�i h��i chi�u)
+ 3407 comment  13 | // Trợ Thủ thẻ PK (anh 06/11 ��� trong trận T��ng Kim, ��ang tự đánhh): u��ng theo mức "SL < / NL <" của thẻ PK thay mức từng d�ng thẻ Thu��c (d�ng tắt cũng
+ 3408 comment   7 | // u��ng), loại thu��c vẫn theo d�ng thẻ Thu��c
+ 3412 comment   8 | // thẻ PK: mức SL / NL của thẻ; ��ang lui về doanh (World.pkLuiDang) th� u��ng t��i mức ra trận lại = max(K.ra, K.vePct + 1) như World.pkLuiTick (so�t
+ 3413 comment  10 | // 06/11 ��� kh�ng th� ��ứng �� doanh m�i)
+ 3418 comment  28 | // chọn "bất kỳ" / hết loại ��� chọn: u��ng thu��c kh�c trong t�i c� h��i loại ��� ��� cả thu��c h��i cả hai (anh 03/11 "bất k� loại thu��c sinh / n��i n�o cũng
+ 3419 comment  30 | // t�c dụng v��i c�c loại h��i cả 2 như h��i thi�n hay ngũ hoa"; bản trư��c d�ng n��i lực bỏ qua thu��c h��i cả hai): thu��c m��t loại trư��c, r��i thu��c h��i cả
+ 3420 comment  16 | // hai (��ắt ��� Vượt Ải / Kỳ Tr�n C�c), m��i nh�m ch��ng �t b�nh nhất trư��c
+ 3427 comment   4 | // ---------- Trợ Thủ: treo m�y (hero.auto.treo ��� src/game/auto.js) ----------
+ 3428 comment  21 | // Đang tự đánhh �� b�i train: SL dư��i ngưỡng "về th�nh" -> rời b�i về th�nh dưỡng sức; t�i c�n ��� n � tr��ng / thu��c sinh lực / n��i lực c�n
+ 3429 comment  28 | // ��� n b�nh / trang b�� sắp hỏng (���� bền ��� n %) -> về th�nh (anh 28/10 lần 4: bản trư��c ch�� khi bật "Treo ��" ��� anh tư��ng chưa c�; nay ch�� cần
+ 3430 comment  17 | // ��ang tự đánhh). �� th�nh cất tiền v�o rương, giữ lại treo.cat.giu lượng (anh 28/10 lần 4). �� th�nh (cả khi trọng thương về): ��i t��i NPC c� cửa h�ng thu��c (Dược
+ 3431 comment  26 | // ��iếm) -> m�y chủ b�n ���� trong t�i theo mức Tự b�n + sửa ���� + mua thu��c ��ủ s�� (act "thanh" ��� may-chu/do.js) -> c�n m�n mức Tự b�n giữ lại
+ 3432 comment  21 | // (��ủ d�ng) th� chạy t��i Rương chứa ���� cất v�o (treo.catDo ��� act "catDo", anh 31/10) -> ng��i dưỡng sức -> quay lại b�i treo m�y (onRested). Về th�nh v� t�i /
+ 3433 comment  27 | // thu��c m� ra th�nh vẫn kh�ng ��ỡ (mức Tự b�n kh�ng b�n ��ược g�, hết tiền) th� kh�ng về v� l� do ��� nữa t��i khi t�i / thu��c kh� l�n.
+ 3434 code     11 | let thanh = null;                     // { buoc: "di" | "mua" | "ruong" | "cat" | "nghi", t0 / t1: l�c bắt ��ầu ��i (ms), why, truoc: t�i / thu��c l�c t��i }
+ 3436 comment  34 | // trang b�� ��ang mặc c� ���� bền c�n ��� pct % ���� bền t��i ��a (�t nhất 1 ��i��m) ��� Trợ Thủ về th�nh sửa (anh 26/10 "sửa ����")
+ 3438 comment  13 | // Kim T� trong t�i (Kỳ Tr�n C�c ��� sửa ���� tại ch��, may-chu/do.js dungVat kimTe)
+ 3442 code      7 | const mpPotions = () => (hero.bag || []).reduce((t, b) => { const x = ItemDB.item(b.k); return t + (x && x.thuoc && x.mp ? b.n || 0 : 0); }, 0); // thu��c c� h��i n��i lực
+ 3444 comment  47 | // h�nh trang c�n ch�� cho 1 m�n to (Trợ Thủ ��� Về th�nh ��� anh 08/11 "��ếm � t��ng, �� ���y em ����i th�nh nếu k ��ủ 6 � th� l� 1 m�n 6 �, k ��ủ 8 � th� l� m�n 8 �"): 6 � = 2 �� 3, 8 � = 2 �� 4
+ 3446 comment  25 | // Về th�nh ch�� bằng Th�� Đ��a Ph� (anh 26/10): hết ph� th� b�o 1 lần v� �� lại b�i (treoNghi.phu) t��i khi trong t�i c� ph�. tz: m� th�nh mu��n về (tự l�m
+ 3447 comment  21 | // nhi��m vụ ��� tulam.js: S�t thủ về Ba L��ng huy��n); kh�ng c� th� th�nh Trợ Thủ về (shopTown). -> ��� d�ng ph� ��i?
+ 3459 comment  18 | // Th�� Đ��a Ph� (anh 26/10): d�ng để bãi luyện công -> về th�nh (th�nh Trợ Thủ về ��� shopTown: Ba L��ng huy��n / Bi��n Kinh, anh 03/11; opt.thanh: th�nh
+ 3460 comment  32 | // kh�c ��� tự l�m nhi��m vụ), nh�� ch�� d�ng: Xa phu "Tr�� lại ����a ��i��m cũ" ��ưa về ���ng ch�� ��� (client ReturnFromPortal). Máy chủ trừ 1 tấm (act "phu")
+ 3463 code      4 | if (camPhu()) { P.hud.canh("Không thể sử dụng Thổ Địa Phù ở đây"); return Promise.resolve(false); } // thuyền / bờ Bắc Phong L��ng Đ�� (client G_ItemList_0)
+ 3475 comment  15 | // ---------- Xa phu (anh 26/10: bỏ ��i bản ���� bằng chọn tr�n bản ���� nhỏ, ch�� ��i bằng Xa phu) ----------
+ 3476 comment  16 | // H�m của client script\global\station.lua: "Những nơi ��� ��i qua" (WayPointFun) ��� client: 3 nơi luyện công vừa ��i qua; bản ���� game kh�ng
+ 3477 comment  27 | // n��i nhau n�n l� mọi b�i luyện công ��ủ cấp, b�i cao trư��c; mi��n ph� như script (PrePay ��� tắt). "Những th�nh th�� ��� ��i qua" (StationFun) ���
+ 3478 comment  14 | // client: th�nh c� ��ường xe từ th�nh n�y (settings\stationprice.txt: Ba L��ng ch�� n��i Tương Dương, Giang T�n Th�n, Nam Nhạc trấn); game (anh
+ 3479 comment  35 | // 02/11 ��� Bi��n Kinh dựng nguy�n): mọi th�n / th�nh ��� c� bản ����, trừ ch�� ��ang ��ứng, mi��n ph� như Những nơi ��� ��i qua; chưa c� th� c�u "chưa ��i
+ 3480 comment  30 | // ���u cả" của client. "Tr�� lại ����a ��i��m cũ" (TownPortalFun) ��� ch�� ��� d�ng Th�� Đ��a Ph�, mi��n ph� như script
+ 3482 comment   7 | // Boss S�t thủ ��ang nhận (hero.satThu ��� may-chu/sat-thu.js tomTat): { b (assets/data/sat-thu.json), z (b�i) } | null
+ 3484 comment  25 | // Xa phu "Đưa ta ��ến bản ���� nhi��m vụ s�t thủ" (anh 03/11 "khi nhận nv s�t thủ xong, �� xa phu th�m 1 n�t l� ��ưa ta ��ến bản ���� l�m nv s�t thủ"):
+ 3485 comment  20 | // bản qu�i chung của b�i c� boss (boss ch�� ra �� bản chung ��� may-chu/quai-chung.js satBai), ��ứng �� ch�� v�o b�i như ��i Xa phu thường
+ 3494 comment  20 | // Đi��m b�o danh T��ng Kim (client NewWorld(325, x, y) ��� item\battles\rescript.lua, song_transport.lua): phe V�ng (T��ng) 1541, 3178; phe T�m (Kim) 1570, 3085 -> tọa ���� bản ���� web
+ 3519 comment  15 | // b�i c� 2 bản (anh 03/11 ��� luat().quaiChung.bai): qu�i ri�ng như mọi b�i / qu�i chung c�ng người kh�c, th�m % kinh nghi��m + ng�n lượng
+ 3523 comment  14 | // khung lời client ngắt d�ng giữa chữ (bản ��ầu "người chơi kh� / c") -> tự xu��ng d�ng, m��i d�ng ��� ~50 k� tự
+ 3527 comment  26 | // "Khu vực luyện công" (anh 29/10 ��� game th�m, client kh�ng c�): � = 1 m��c cấp (b�i c�ng cấp v�o, như bản ���� chia 1���10, 10���20 ���), chọn �
+ 3528 comment  25 | // th� ra c�c b�i của m��c ���. Ch�� b�i ��ủ cấp v�o; bờ Bắc Phong L��ng Đ�� ch�� t��i bằng thuyền n�n kh�ng c�
+ 3541 code      6 | const zs = P.maps.zones.filter((z) => TOWN_KINDS.has(z.kind) && !z.tkBd && (!world || z.id !== world.zone.id)); // tkBd: Đi��m b�o danh T��ng Kim chọn phe ri�ng (TkBaoDanh)
+ 3545 code      2 | if (id === "GotoClearSkillMap") { tayTuy({ viec: "xaPhu" }); return { close: true }; } // ��ảo Tẩy Tủy (may-chu/tay-tuy.js)
+ 3549 code      5 | xeToi(z, [d.x, d.y], !!d.c); // c: d�ng ph� �� bản qu�i chung
+ 3554 comment  17 | // H�m script do game l�m (anh 27/10): Thẩm Cửu Ba L��ng (script client 巴������_路人10���人对话.lua buy_addibox / box_help ��� client b�n 1 rương
+ 3555 comment  22 | // m�� r��ng 20 tiền ����ng; bản m�nh 3 rương 50 / 100 / 200 Xu ��� luat().ruong) v� Tiền trang (NPC th�m ��� assets/data/npc-them.json: ����i ng�n
+ 3556 comment   2 | // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu m��i Xu). Trả { text, opts } như xaPhuFn
+ 3588 code      2 | if (id === "HuyVatPham") { huyVatPham(); return { close: true }; } // L�� quan: hủy vật phẩm (anh 05/11)
+ 3589 code      4 | if (/^MoPassRuong(:|$)/.test(id)) return moPassRuong(id); // L�� quan: x�a mật m� rương (anh 29/10 lần 3)
+ 3600 comment   7 | // Chủ Chợ Trời (NPC game th�m ��� assets/data/npc-them.json, anh 02/11 chợ trời): bảng Chợ Trời + c�ch b�y b�n
+ 3603 comment  19 | // c�ch b�y b�n: từng trang ngắn trong khung lời NPC (anh 02/11 ��� bản ��ầu d��n cả ��oạn v�o khung b�o n�n tr�n chữ); kh�ng viết hoa chữ c� dấu (ph�ng
+ 3604 comment   7 | // khung lời của client thiếu chữ hoa c� dấu ��� "RAO B�N" hi��n "RAO BeN")
+ 3624 comment  42 | // l�n xe t��i b�i z (at = ch�� ��ứng: "Tr�� lại ����a ��i��m cũ"; chung = bản qu�i chung). Đ��i vi�n m� ����i trư��ng ��ang �� b�i z: v�o c�ng bản v��i ����i
+ 3625 comment  13 | // trư��ng (anh 03/11 ��� bản kh�c th� kh�ng thấy nhau, kh�ng theo sau / chia kinh nghi��m ��ược)
+ 3692 code      1 | P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`); // c�u client (SelStation)
+ 3698 comment  25 | // mục b�i z �� Xa phu: b�i c� bản qu�i chung -> hỏi bản (BanBai), trừ khi ����i trư��ng ��ang �� b�i ��� (v�o c�ng bản ��� xeToi)
+ 3700 comment  27 | // m�nh l� ����i vi�n, ����i trư��ng ��ang �� b�i z -> bản của ����i trư��ng (true: qu�i chung); kh�ng th� null
+ 3706 comment  31 | // l�n xe t��i th�n / th�nh z ("Những th�nh th�� ��� ��i qua"): ��ứng �� ��i��m h��i sinh của client như v�o th�nh (loadZone); kh�ng ����i b�i luyện công
+ 3713 comment  29 | // Trợ Thủ ��i Xa phu: �� th�nh th� chạy t��i Xa phu gần nhất r��i l�n xe (qu� 30 gi�y chưa t��i ��� kẹt ��� th� l�n xe lu�n; Bi��n Kinh c� 4 Xa phu ��
+ 3714 comment  32 | // 2 trạm xe); c�n �� b�i (��ang d�ng Th�� Đ��a Ph�) th� chờ. Về ���ng b�i ��� d�ng ph�: "Tr�� lại ����a ��i��m cũ"
+ 3715 code     26 | let diXe = null; // { z: m� b�i, t0, c: bản qu�i chung, thanh: z l� th�n / th�nh (Những th�nh th�� ��� ��i qua), sat: t��i bản ���� nhi��m vụ s�t thủ ��� anh 03/11 }
+ 3723 comment  24 | // tự đánhh ch�� chạy (như giữ chu��t ��� World.holdMove): kh�ng lao v�o ���nh m��c nh�n �� Ba L��ng tr�n ��ường t��i Xa phu
+ 3728 comment  18 | // tự l�m nhi��m vụ ng�y (tulam.js) / Boss Ho�ng Kim (bossTick): sang th�n / th�nh kh�c, t��i bản ���� nhi��m vụ s�t thủ (bản qu�i chung)
+ 3746 code     19 | if (T.boss && w.bossGan(false)) return; // anh 31/10: ��ang ���nh boss thế gi��i (��ứng gần n�) ��� kh�ng tự về th�nh, vẫn tự u��ng thu��c
+ 3748 comment  32 | // kieu (thẻ Nhặt ���� ��� anh 08/11): Nhặt r�c / Train lọc ���� lu�n về khi ��ầy t�i; Train lọc ���� "cắm map l� ch�nh" ��� ch�� về khi ��ầy t�i, hết thu��c sinh lực, sinh lực thấp
+ 3754 comment  17 | // Kim T� trong t�i (anh 31/10 "c� kim t� trong t�i th� kh�ng cần t��i thợ r�n sửa"): sửa tại ch��, kh�ng về th�nh (m��i 10 gi�y thử 1 lần)
+ 3763 comment  24 | // su��t l�c l�m vi��c �� th�nh (chạy t��i NPC, chờ m�y chủ b�n / mua, cất ����, dưỡng sức) tự đánhh ch�� chạy, kh�ng nhắm qu�i (World.holdMove) ���
+ 3764 comment  23 | // anh 31/10 khuya "về th�nh n� chạy thẳng ra m��c nh�n Ba L��ng huy��n": bản trư��c t��i NPC l� thả ra n�n l�c chờ m�y chủ / ng��i ngh�� n� lao v�o
+ 3765 comment  25 | // ���nh m��c nh�n, thiếu m�u th� ���nh m�i kh�ng ng��i ngh�� ��ược, kh�ng bao giờ quay lại b�i. Xong vi��c: onRested (��i Xa phu: xeTick giữ tiếp)
+ 3768 comment  17 | // anh 08/11 ("nhiều khi ph� về th�nh xong l� n� kh�ng tiếp tục nữa"): bư��c dưỡng sức m� cờ ngh�� b�� tắt -> bật lại (kh�ng th� onRested kh�ng chạy, Trợ Thủ ��ứng
+ 3769 comment  22 | // m�i); vi��c �� th�nh qu� 3 ph�t (kẹt �� bư��c n�o ���) -> bỏ d��, ��i tiếp như xong vi��c
+ 3772 comment  24 | // chạy t��i NPC / Rương chứa ����; qu� 30 gi�y chưa t��i th� vẫn l�m vi��c �� ��� -> c�n ��ang ��i: true
+ 3782 code      8 | const giu = A.nhat.kieu === "rac" ? giuRac(A.nhat) : null; // Nhặt r�c (anh 08/11): m�y chủ b�n mọi trang b�� trừ c�c m�n n�y
+ 3786 code      5 | for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k); // thu��c vừa mua v�o � ph�m tắt
+ 3788 comment  19 | // anh 31/10: b�n xong c�n m�n mức Tự b�n giữ lại (��ủ d�ng) -> chạy t��i Rương chứa ���� cất v�o (act catDo); th�nh kh�ng c� rương th� th�i
+ 3804 comment  15 | // dưỡng sức xong �� th�nh (World.onRested), tự l�m nhi��m vụ ng�y xong vi��c (tulam.js), boss chết (bossTick): ��ang tự đánhh th� ��i Xa phu về b�i treo
+ 3805 comment  37 | // m�y (kh�ng bật: b�i vừa ���nh); ���nh tay th� b�o ���� tự ��i. treo: Trợ Thủ ��ang l�m vi��c �� th�nh ��� b�i chưa m�� / kh�ng c� ph� th� tắt tự đánhh, �� lại
+ 3807 comment  31 | // Trợ Thủ xong vi��c m� �� lại th�nh (b�i chưa m�� / kh�ng c� ph�): tắt tự đánhh ��� ���� bật th� n� lao v�o ���nh m��c nh�n �� th�nh
+ 3810 code      1 | const bc = !!back && laQc(back) && (theoT ? !!T.chung : !!hero.farmChung), tenB = back ? back.n + (bc ? " (quái chung)" : "") : ""; // bc: về bản qu�i chung
+ 3812 comment  25 | // anh 31/10 khuya ("l�n map m� kh�ng mang theo th�� ����a ph�"): bật mua Th�� Đ��a Ph� m� trong t�i vẫn kh�ng c� (t�i ��ầy / thiếu tiền) th� ��
+ 3813 comment  11 | // lại th�nh ��� ra b�i r��i kh�ng tự về th�nh ��ược
+ 3818 comment  30 | // b�i ���nh qu�i của tự l�m nhi��m vụ (tulam.js ��� D� Tẩu kinh nghi��m / Sơn H� X� Tắc): b�i treo m�y, kh�ng bật th� b�i vừa ���nh, chưa c� th� b�i v�o ��ược
+ 3838 comment  23 | // vi��c �� th�nh xong: ra th�nh m� kh�ng ��ỡ ��ược -> th�i về v� l� do ���; ng��i dưỡng sức (��ầy sinh lực sẵn th� onRested chạy ngay)
+ 3844 code      3 | if (T.sua.on && doSap(T.sua.pct)) treoNghi.sua = true; // kh�ng ��ủ tiền sửa
+ 3847 comment  16 | // m�n mức Tự b�n giữ lại (như may-chu/do.js giuTuBan): kh�ng xếp ch��ng (kh�ng c� n), kh�ng phải m�n Kỳ Tr�n C�c / c� hạn / m�n D� Tẩu của sạp H��
+ 3848 comment   5 | // th��ng, ��ủ hero.locDo d�ng
+ 3850 comment  43 | // Nhặt r�c (Trợ Thủ thẻ Nhặt ���� ��� anh 08/11): m� c�c m�n trong t�i giữ lại ��� ���ng d�ng ��� t�ch �� Lọc d�ng; chưa t�ch d�ng n�o th� ���� xanh ��ủ s�� d�ng t��i thi��u
+ 3852 comment  12 | // Rương chứa ���� của th�nh (vật bản ���� ��� assets/data/vat-ban-do.json, viec "ruong")
+ 3854 comment  15 | // NPC c� cửa h�ng (script NPC c� Sale(n) m� game c� h�ng của cửa h�ng n) trong danh s�ch NPC; th�nh / th�n c� NPC ���. Th�nh Trợ Thủ về: treo.thanh (anh
+ 3855 comment  14 | // 03/11 "ch�� về th�nh cho chọn nơi lưu rương (ba l��ng - bi��n kinh)"), kh�ng c� th� Ba L��ng (START_ZONE) như trư��c
+ 3857 comment  33 | // NPC b�n thu��c (Dược ��iếm ��� Ba L��ng Ng� thần y, Bi��n Kinh Chủ dược ��iếm): Trợ Thủ chạy t��i ��� l�m vi��c �� th�nh; kh�ng c� th� NPC cửa h�ng ��ầu ti�n
+ 3865 comment  29 | // Trợ Thủ ��� Ti��n �ch ��� Nhi��m vụ ng�y: m�� kh�a tự l�m D� Tẩu ("dt") / tự s��n Boss S�t thủ ("st") h�m nay ��� hỏi lại �� khung của game r��i m�y chủ trừ Xu
+ 3877 comment  29 | // ---------- Boss Ho�ng Kim (Trợ Thủ thẻ Đ�nh qu�i ��� Boss Ho�ng Kim ��� anh 03/11 "���nh qu�i chia ra th�m 1 tab d�ng ���� ���nh boss ho�ng kim, ��ang ���nh
+ 3878 comment   9 | // hết m�u xong n� về mua r��i l�n lại b�i, rất l� bất ti��n") ----------
+ 3879 comment  20 | // bossTheo: m� boss (BossTG.b.u) ��ang ���nh l�c tự đánhh (��ứng gần boss c�n s��ng) ��� trọng thương / về th�nh, dưỡng sức xong: boss.quay -> ��i lại t��i boss
+ 3880 comment  22 | // thay v� về b�i treo m�y (bossSauThanh). boss.tuDi: boss m��i xuất hi��n, ��ang tự đánhh để bãi luyện công, ��ủ cấp -> Th�� Đ��a Ph� về th�nh (vi��c �� th�nh như
+ 3881 comment  27 | // thường) r��i ��i t��i boss. bossDi: ��ang ��i t��i boss { u, den (l�c t��i b�i của boss), xe (��� gọi Xa phu sang th�nh của boss) }; bossVe: Trợ Thủ ��� ��ưa ��i
+ 3882 comment  12 | // ���nh boss -> boss chết / hết giờ (boss.veBai): vi��c �� th�nh r��i về b�i treo m�y (onRested -> veBai)
+ 3897 code     16 | if (!b) { // boss chết / hết giờ: Trợ Thủ ��� ��ưa ��i -> vi��c �� th�nh r��i về b�i treo m�y
+ 3903 comment   9 | // boss m��i xuất hi��n (m��i boss 1 lần): tự ��i từ b�i luyện công
+ 3911 comment  15 | // t��i gần: tự đánhh nhắm boss (World.nearestMob ��� cả khi tạm dừng �� th�nh). Hoạt ����ng (anh 04/11 lượt 25): tự đánhh ch�� trong phạm vi quanh m�nh
+ 3912 comment  26 | // (World.hdR) -> ��i t��i c�ch boss 3/4 phạm vi m��i th�i; boss ��� thấy (BTG_GAN) th� ��i thẳng t��i n� (boss ��u��i người kh�c ra xa ch�� xuất hi��n)
+ 3924 comment   8 | // n�t "Bắt ��ầu treo m�y": bật tự đánhh, t��i b�i treo m�y
+ 3926 code      3 | const T = hero.auto.treo, z = P.maps.zones.find((x) => x.id === T.bai), tc = !!z && laQc(z) && !!T.chung; // tc: treo �� bản qu�i chung (anh 03/11)
+ 3932 comment  26 | // ��i bằng Xa phu (anh 26/10): �� th�nh th� t��i Xa phu; �� b�i kh�c (cả bản kia của b�i ��ang ��ứng) th� Th�� Đ��a Ph� về th�nh trư��c
+ 3933 comment  36 | // �� th�nh (anh 31/10 khuya "l�n map m� kh�ng mang theo th�� ����a ph�, kh�ng tự chạy b�n ����"): l�m vi��c �� th�nh trư��c như l�c tự về ��� b�n ����,
+ 3934 comment  18 | // sửa, mua thu��c + Th�� Đ��a Ph�, cất tiền / ���� ��� dưỡng sức xong m��i ��i Xa phu (onRested)
+ 3938 code     10 | thanh = { buoc: "di", t0: performance.now(), why: "đổi bãi treo máy" }; // về th�nh cũng b�n / mua lại ph� như tr�n r��i m��i ��i Xa phu
+ 3942 comment  25 | // c�ng cụ thử ����i cấp / kinh nghi��m / tiền / t�i / ���� mặc �� m�y -> ghi l�n m�y chủ (ch�� t�i khoản quản tr�� nhận; t�i khoản kh�c th�
+ 3943 comment   7 | // m�y chủ trả lại s�� cũ �� lần nh��p sau)
+ 3950 comment  16 | // lưu ����nh kỳ (kinh nghi��m giữa 2 lần l�n cấp); ẩn / ���ng trang th� gửi ngay, ���ng trang th� b�o rời game
+ 3963 comment  22 | // L�n / xu��ng ngựa (n�t bật / tắt của client): ch�� khi ��ang mặc ngựa. C�ch lần ����i trư��c �t nhất 3 gi�y (World.doiNgua ��� anh 28/10): chưa ��ủ
+ 3964 comment  10 | // th� b�o c�u client MSG_CANT_SWITCH_HORSE, chữ ��ỏ �� � tin dư��i khung chat như client
+ 3967 comment   9 | // như client: ��ang ng��i th� kh�ng l�n ngựa ��ược (stringtable_core MSG_CANT_SWITCH_HORSE_WHEN_SIT)
+ 3973 comment  31 | // Trợ Thủ ��i lại trong th�nh (t��i NPC b�n / mua / sửa, t��i Rương chứa ����, t��i Xa phu ��� anh 28/10: "auto sửa ���� �� thợ r�n xong n� xu��ng ngựa chạy b��"): c� ngựa m�
+ 3974 comment  25 | // ��ang ��i b�� (vừa xu��ng ngựa ng��i dưỡng sức) th� tự l�n ngựa khi bắt ��ầu chạy (��ủ 3 gi�y từ lần l�n / xu��ng trư��c ��� World.doiNgua)
+ 3980 comment  26 | // ---------- Trợ Thủ tự d�ng (thẻ Thu��c ��� anh 28/10 lần 4 "tự d�ng ti�n thảo l��, b�ch quả l��, thi�n sơn bảo l��" + "tự m�� l�� bao h��i thi�n t�i tạo ��ơn") ----------
+ 3981 comment  23 | // Đang tự đánhh: trạng th�i của m�n hết (hero.buff ��� m�y chủ ��ếm) m� trong t�i c�n th� d�ng 1 b�nh; hết H��i Thi�n T�i Tạo Đơn m� c� H��i thi�n
+ 3982 comment  26 | // t�i tạo l�� bao th� r�t dung.leBao.n vi�n (m�y chủ do.js dungVat leBao ��� mang t��i ��a 60 b�nh thu��c). M��i lần 1 m�n; m�y chủ kh�ng cho (��� c�
+ 3983 comment  16 | // hi��u quả, ��ủ 60 b�nh���) th� m�n ��� 5 ph�t sau m��i thử lại
+ 3997 comment  23 | // m�n ��� chọn �� Trợ Thủ thẻ Thu��c (A.ds ��� l��, ho�n; anh 31/10 lần 3 thanh x�� xu��ng): hết hi��u quả th� d�ng 1 m�n
+ 4000 code     13 | if (laVatTk(r.k) && !TongKim.laTo()) continue; // ho�n T��ng Kim: ch�� d�ng trong chiến trường (ngo�i trận m�y chủ kh�ng cho ��� khỏi chờ 5 ph�t)
+ 4008 comment  12 | // ---------- T�� ����i (anh 28/10 lần 4 ��� may-chu/to-doi.js; khung Lập nh�m: windows.js _team; Trợ Thủ thẻ Đ�nh qu�i: hero.auto.doi) ----------
+ 4009 comment  11 | // Máy chủ gửi k�m m��i nh��p: { truong, tv: [{ ten, lvl, fac, zone, on }], moi: [{ id, tu, het }], bao: [c�u] } | null. Được mời: Trợ Thủ "Tự v�o ����i"
+ 4010 comment  23 | // (kh�ng bật "Lu�n l�m ����i trư��ng") l�c ��ang tự đánhh th� v�o lu�n, kh�ng th� như client (anh 06/11): d�ng "<t�n> mời bạn gia nhập nh�m của họ  Đ��ng �
+ 4011 comment  41 | // Cự tuy��t  Xem nhẹ" �� � tin h�� th��ng + bi��u tượng t�� ����i nhấp nh�y �� g�c phải dư��i (��ang �� ����i ��� 2 người: ch�� bi��u tượng ��� cả lời mời của Trợ Thủ
+ 4012 comment  15 | // tự mời, anh 06/11 chiều) ��� hud.js moiDoi; bấm bi��u tượng: c�c d�ng lời mời hi��n ngay b�n tr�i bi��u tượng, bấm chữ trả lời lu�n (kh�ng khung hỏi).
+ 4013 comment  19 | // Đi��n thoại: c�u mời �� d�ng tin tr�n cảnh (chưa c� ����i), n�t bi��u tượng -> bảng d�ng + 3 n�t (dienthoai.js). Trợ Thủ "Tự mời" (��ang tự đánhh):
+ 4014 comment  30 | // m��i 3 gi�y mời 1 người chơi c�ng b�i trong DOI_GAN chưa c� trong ����i (m��i người 60 gi�y 1 lần) ��� m�nh chưa c� ����i th� th�nh ����i trư��ng.
+ 4020 code     15 | if (world) world.coDoi = !!(doiTt && doiTt.mo && doiTt.truong === hero.name); // cờ ����i trư��ng tr�n ��ầu m�nh (����i c�n nhận người)
+ 4021 code     10 | if (world) world.doiTen = doiTt ? new Set(doiTt.tv.map((x) => x.ten).filter((n) => n !== hero.name)) : null; // v�ng s�ng của ����ng ����i (World.vongDoi)
+ 4022 code      1 | for (const t of (d && d.bao) || []) P.hud.msg(t); // c�u client MSG_TEAM_* (may-chu/to-doi.js)
+ 4029 comment  26 | // Trợ Thủ "Tự v�o ����i" ch�� l�c ��ang tự đánhh (anh 31/10 lần 3: "người kh�c pt c�i l� v�o lu�n m� kh�ng c� th�ng b�o hay h��p thoại hay icon ��� l�m
+ 4030 comment  13 | // theo client, ���� người chơi bấm v�o hoặc c� h��i thoại ���� họ chọn"); tự chơi: lu�n hỏi
+ 4031 code      8 | if (D.tuVao && !D.truong && world && world.auto && !(world.pk && world.pk()) && (!doiTt || doiTt.tv.length < 2)) { moiTuVao.add(m.id); doiLam({ viec: "nhan", id: m.id }); continue; } // thẻ PK (trận T
+ 4032 code     23 | if (document.body.classList.contains("dt") && !(doiTt && doiTt.tv.length > 1)) P.hud.msg(`${m.tu} mời bạn gia nhập nhóm của họ`); // ��i��n thoại: kh�ng c� � tin h�� th��ng; ��ang �� ����i: ch�� bi��u
+ 4039 comment  12 | // trả lời lời mời (hud.js moiChon ��� chữ bấm trong d�ng): v "nhan" Đ��ng � | "tuChoi" Cự tuy��t (người mời nghe c�u client); m null: ch�� tiếng bấm
+ 4040 comment  27 | // (bấm bi��u tượng, Xem nhẹ ��� bỏ �� m�y n�y, kh�ng gửi). Anh 06/11 chiều "l�m ��ơn giản chứ ��ừng m�� hẳn 1 pop up ��� nếu anh mu��n ����i pt th� anh sẽ bấm
+ 4041 comment  49 | // v�o v� ����ng �, c�n kh�ng th� th�i": bỏ khung hỏi Say (moiHoi cũ) ��� ��ang �� ����i ��� 2 người m� Đ��ng � th� rời ����i ��ang ��, v�o ����i m��i lu�n (m�y chủ ki��m
+ 4042 comment  27 | // hết ��iều ki��n ����i m��i trư��c, kh�ng ��ủ th� giữ ����i cũ ��� to-doi.js nhan). Lời mời ��� trả lời / hết hạn -> kh�ng gửi lại
+ 4045 comment  21 | // im: Trợ Thủ tự mời ��� kh�ng b�o l��i (người ��� ��� c� ����i���)
+ 4051 comment  17 | // ---------- giao d��ch (anh 30/10 "l�m cơ chế giao d��ch, tham khảo client" ��� may-chu/giao-dich.js, khung ���家���交���.ini: windows.js _giaoDich) ----------
+ 4052 comment  18 | // g = { mo, xin: [{ id, tu }], p: phi�n, bao: [c�u] } | null (m��i nh��p + m��i lần bấm). mo -> n�t Đ�ng m�� giao d��ch thanh dư��i + cờ nguy�n bảo tr�n
+ 4053 comment  15 | // ��ầu m�nh (World.gdCo: 1 m�� / 2 ��ang giao d��ch); lời xin của người kh�c: khung hỏi 2 n�t, c�u client G_SysMsgCentre_3; phi�n -> khung giao d��ch
+ 4072 comment  19 | // menu người chơi (client Mouse_Menu ��� Ctrl + chu��t phải v�o người chơi; ��i��n thoại: chạm giữ người chơi): t�n + cấp, Giao d��ch (G_UIGAME_2), T�� ����i
+ 4073 comment  21 | // (G_UIGAME_4 ��� mời v�o nh�m), Xem trang b�� (anh 03/11 ��� xemTrangBi). Người kia phải ��ang m�� giao d��ch (m�y chủ ki��m tra, b�o c�u nếu chưa)
+ 4078 code      8 | const sap = sapCuaTen(o.name); // ��ang b�y b�n �� b�i n�y: Xem sạp (chợ trời)
+ 4083 code      3 | if (o.tkb) return menuBot(o, d.dataset.v); // bot T��ng Kim (anh 06/11): xem như người chơi kh�c
+ 4090 comment  11 | // menu người chơi tr�n bot T��ng Kim (anh 06/11 "cho xem th�ng tin của bot nữa, như xem người chơi kh�c"): Xem trang b�� = khung Trang b�� ch�� xem (soiDo)
+ 4091 comment  24 | // từ nh�n vật bot dựng �� m�y m�nh (tkbot.js heroBot ��� mọi m�y c�ng 1 con); Giao d��ch / T�� ����i trả lời như người chơi chưa m�� giao d��ch / cự tuy��t mời
+ 4092 comment   9 | // (c�u client ��� bot kh�ng ���nh dấu l� bot, anh 05/11 C4)
+ 4100 comment  20 | // xem trang b�� người chơi �� gần (anh 03/11 "th�m t�nh n��ng xem trang b�� người �� gần" ��� may-chu/api.js xemDo: c�ng b�i + c�ng bản): khung Trang b��
+ 4101 comment  21 | // ch�� xem như Soi ���� của quản tr�� (windows.js soiDo ��� trỏ / chạm � ���� xem chi tiết t�nh theo ch�nh người ���)
+ 4106 comment   6 | // ---------- chợ trời (anh 02/11 ��� may-chu/cho-troi.js, src/game/chotroi.js: sạp Rao b�n ki��u client + bảng Chợ Trời) ----------
+ 4107 comment  35 | // Sạp ��ang m�� �� b�i (nh��p gửi khi ����i ��� choV): chủ sạp ng��i ���ng ch�� sạp (��� SAP_GAN) -> bảng hi��u tr�n ��ầu chủ (World.bangHieu); chủ vắng (��i luy��n
+ 4108 comment  29 | // c�ng, tho�t game, ��ứng dậy ��i ch�� kh�c) -> NPC tr�ng sạp �� ch�� ���, bảng hi��u tr�n ��ầu NPC ��� kh�ng bao giờ 2 người gi��ng nhau. H�nh NPC: 1 trong 3
+ 4109 comment  18 | // h�nh b�n h�ng của client (anh: "1-2-3 random, kh�ng nhất thiết gi��ng nhau" ��� m�y chủ b��c s.hinh l�c m�� sạp, mọi m�y c�ng 1 h�nh)
+ 4110 code      7 | const SAP_HINH = ["passerby063_3", "passerby072_2", "passerby074_4"]; // thảm h�ng � b�n h�ng � ng��i chiếu
+ 4111 comment  22 | // c�u b�o người b�n (l�c vắng mặt, m�y chủ giữ trong nh�n vật ��� nh��p ��ầu ti�n sau khi v�o game c� th�� t��i trư��c khi khung chat dựng xong): chờ khung chat
+ 4124 comment  33 | // n�t Rao b�n (� ���nh dấu của H�nh trang): m�� sạp �� ch�� ��ang ��ứng r��i ng��i xu��ng / ���ng sạp. Như client: ��ang cưỡi ngựa kh�ng b�y b�n ��ược
+ 4131 code      6 | if (j) { choV.v = 0; sapLuc = 0; } // danh s�ch sạp của b�i: hỏi lại �� nh��p kế tiếp
+ 4135 comment   1 | // danh s�ch sạp vừa nhận
+ 4137 comment  12 | // sạp ��ang m�� của người t�n ten �� b�i ��ang ��ứng | null
+ 4139 comment  16 | // Rương Thần B� (anh 03/11 ��� may-chu/ruong-tb.js): m�y chủ gửi rương ��ang c� [[m�, b�i, x, y]] (k�nh tức thời "rtb" + nh��p); rương của b�i ��ang
+ 4140 comment  17 | // ��ứng th�nh NPC "Rương Thần B�" (h�nh RUONG_HINH ��� Bảo rương ���ng nắp của client, spr\obj\box\box002.spr) như NPC tr�ng sạp: bấm (��i��n thoại: n�t
+ 4141 comment  15 | // "M�� rương" ��� dienthoai.js) -> ��i t��i -> moRuongTb; ����i b�i th� loadZone dựng lại (ruongDat)
+ 4179 comment  17 | // chủ sạp ��ang ng��i ���ng ch�� sạp: bảng hi��u tr�n ��ầu chủ, kh�ng c� NPC tr�ng sạp
+ 4198 code      3 | if (!w || !w.auto || !D.tuMoi || t - doiLuc < 3000 || (w.pk && w.pk())) return; // thẻ PK (trận T��ng Kim): kh�ng tự mời (anh 06/11)
+ 4200 code     17 | if (doiTt && (doiTt.truong !== hero.name || doiTt.tv.length >= (doiTt.toiDa || 8))) return; // ����i vi�n kh�ng mời ��ược; ����i ��ủ người theo sức th��ng so�i
+ 4201 comment  17 | // th�n / th�nh (anh 02/11 "kh�ng tự mời pt người trong th�nh / th�n"): m�nh ��ứng trong khu an to�n (bản ���� chưa c� khu an to�n: cả th�n / th�nh)
+ 4202 comment  19 | // th� kh�ng tự mời; �� ngo�i c��ng (vd ���nh boss thế gi��i) ch�� mời người cũng ��ứng ngo�i. Mời bằng tay (menu người chơi) vẫn ��ược
+ 4209 code     20 | doiLam({ viec: "moi", ten: o.name, tu: 1 }, true); // tu: Trợ Thủ tự mời ��� t��i cả người ��� c� ����i, m�y họ ch�� hi��n bi��u tượng (anh 06/11 chiều: "vẫn sẽ hiện chứ không phải chặn")
+ 4211 comment  21 | // Trợ Thủ theo sau / ���nh c�ng mục ti�u (��ang tự đánhh): người ��ang theo (doi.theo.ten, "" = ����i trư��ng) c�ng b�i -> { theo: 1, x, y }; ����i
+ 4212 comment  38 | // trư��ng ��ang ���nh -> + tx, ty (ch�� con ����i trư��ng ��ang nhắm ��� m��c nh��p của người ���) + uid (m� con ��� �� b�i qu�i chung / Vượt Ải ��� anh 02/11:
+ 4213 comment  20 | // World ���nh ���ng con ���); b�i qu�i ri�ng: World ���nh con gần ch�� ��� nhất
+ 4216 code      5 | if (!D || !w.auto || !(D.theo.on || D.cungMuc) || (w.pk && w.pk())) return null; // thẻ PK: kh�ng theo ����i (anh 06/11)
+ 4223 comment   8 | // ���� s�ng (thanh trượt T�y chọn): 50 = g��c
+ 4225 comment  21 | // c�ng cụ thử (src/game/devtool.js) ��� m�y chạy m�y chủ (localhost) hoặc t�i khoản quản tr�� ����ng nhập �� m�y n�o cũng ��ược (anh mu��n 26/10:
+ 4226 comment  17 | // v�o bằng m�y kh�c qua Internet vẫn thử ��ược). Ghi cấp / tiền / ���� l�n m�y chủ: m�y chủ ch�� nhận từ t�i khoản quản tr�� (/api/quan-tri/nv)
+ 4231 comment  23 | // ����i ph�i thử v� c�ng: danh s�ch chi�u ��ang hi��n + l�m m��i / m�� bảng V� c�ng (cửa s�� dựng khi v�o game)
+ 4233 comment   9 | // ủy th�c (thẻ Ủy th�c): b = { gio, bai, boCap } -> m�y chủ c�y thay ngay (bảng t��ng kết như l�c v�o lại game); { xem: 1 } = trạng th�i
+ 4236 comment  15 | // thẻ Phong L��ng Đ�� / D� Tẩu (anh 27/10): hd "pld" | "dt" -> m�y chủ (t�i khoản quản tr��) r��i xử l� như h��i thoại NPC; trả trạng th�i (dev)
+ 4240 comment  24 | // thẻ Boss TG (boss thế gi��i m�u chung ��� anh 31/10): gọi / hủy (t�i khoản quản tr��), ch�� m�nh ��ứng (b�i + tọa ���� bản ���� nhỏ), danh s�ch boss
+ 4244 comment  23 | // S��n Nh�m B�o Ph� (anh 03/11 ��� may-chu/san-nhim.js): m�� / hủy ��ợt (t�i khoản quản tr��); nhimQuanh(n) = n ch�� ��i ��ược quanh m�nh [[b�i, x, y]]
+ 4246 comment  13 | // Phong Hỏa Li�n Th�nh (anh 04/11 ��� may-chu/phong-hoa.js): m�� / kết th�c / hủy trận (t�i khoản quản tr��); l��ch trận
+ 4247 comment  32 | // T��ng Kim b�i thử (anh 05/11): m�� ph�ng �� b�i ��ang ��ứng ��� doanh T��ng / Kim c�ch ch�� m�nh 700 ��i��m sang tr�i / phải (� ��i ��ược gần nhất)
+ 4249 code     11 | tkVao: () => tongKimNpc({ viec: "mo" }, { name: "Mộ binh quan" }), // trận thật: h��i thoại M�� binh quan �� bất kỳ ���u (thử b�o danh / v�o lại)
+ 4252 code     13 | const trai = TongKim.chonDoanh(w); // 2 b�n ch�� m�nh ��ứng, trong bản ����, c�ch nhau ��ủ xa (tongkim.js)
+ 4259 comment  20 | // bảng quản tr�� (src/game/quantri.js ��� anh 28/10): t�i khoản quản tr��, ph�m F10 ��� người chơi, kh�a / ���, gửi qu�, th�ng b�o, nhật k�
+ 4266 comment  27 | // nhật k�: trỏ t�n m�n -> � xem m�n (quantri.js monChu) như m�n trong t�i của nh�n vật kh�ng mặc g� ��� kh�ng hi��n � so v��i ���� quản tr�� ��ang mặc
+ 4269 comment   1 | // ---------- ph�m tắt: bảng của client (ui\autoexec.lua -> hud.json hotkeys; src/game/hotkeys.js) ----------
+ 4270 comment  10 | // Game th�m (client kh�ng c�): Space tự đánhh, Ctrl+M tắt tiếng; m�y dev: ` c�ng cụ thử (client gắn ` cho Chiến b�o ��� game chưa c�).
+ 4298 comment  17 | // F1 / Esc ��� Gi�p ��ỡ (anh 29/10 "bấm v�o kh� r��i, thiết kế lại cho th�n thi��n"): khung H�� TRỢ của client (windows.js openGiupDo, n��i dung
+ 4299 comment   8 | // src/game/giupdo.js) ��� bản trư��c in 4 d�ng ph�m tắt v�o khung chat
+ 4301 comment  15 | // tin cập nhật (assets/data/tin-cap-nhat.json ��� Esc ��� Tin cập nhật, anh 29/10): id tin m��i nhất ��� xem lưu theo nh�n vật (hero.auto.tinXem ��� save)
+ 4312 code     17 | if (n === "map") return P.hud._mmButton("SwitchBtn"); // client: bản ���� l��n ��� game c� bản ���� nhỏ ph�ng ��2
+ 4318 code      3 | if (SWITCH_BTN[n]) return $(`#jxhud [data-k="${SWITCH_BTN[n]}"]`).click(); // như bấm n�t thanh dư��i
+ 4329 code     14 | skill() {}, // ShortcutSkill (Q W E���): anh bỏ 25/10 ��� chi�u ��ặt v�o thanh d�ng nhanh 1���9
+ 4332 comment  19 | // s�� kh�a: ��i 1 ��oạn theo hư��ng (client MoveTo: 8 hư��ng, 0 = xu��ng, theo chiều kim ����ng h�� như src/dir.js)
+ 4337 comment  12 | // client chụp cả m�n h�nh; game lưu cảnh (canvas) ��� giao di��n l� l��p trang web ri�ng, kh�ng nằm trong ảnh
+ 4345 comment  20 | // tắt / bật tiếng ��� nh�� �� m�y (P.settings.muted ��� anh 30/10 lần 2 "nh�� kĩ c�i ��ặt game như tắt tiếng, lần sau v�o phải giữ nguy�n"; bản trư��c
+ 4346 comment   3 | // v�o lại l� c� tiếng)
+ 4349 code     15 | if (LOADING.on) { e.preventDefault(); return; } // ��ang chuy��n bản ����: chặn ph�m (m�n chờ ��� chặn chu��t)
+ 4355 code      2 | if (e.code === "F10" && plain && Net.me && Net.me.admin) { e.preventDefault(); return qt.toggle(); } // bảng quản tr�� (F9 = PK như client)
+ 4356 code     11 | if (e.code === "KeyK" && plain && TT) { e.preventDefault(); return TT.toggle(); } // Trợ Thủ (game th�m ��� ph�m K client ���� tr��ng)
+ 4357 code     14 | if (e.code === "Escape" && plain && GW) { e.preventDefault(); return GW.esc(); } // client Open([[system]]): ���ng cửa s�� tr�n c�ng, kh�ng c�n th� bảng h�� th��ng
+ 4363 comment   1 | // ---------- khung nh�n ----------
+ 4365 comment  25 | // t�� l�� vẽ rs (anh 06/11 T��ng Kim "20 bot, 40 bot fps vẫn tụt" ��� m�y Intel UHD 770: game ch�� t��n ~10 ms / khung m� m��i khung 30���60 ms, tr�nh duy��t ch�� cho
+ 4366 comment  28 | // 23 lần / gi�y -> card ���� họa t� kh�ng k��p ~1,7 tri��u ��i��m ảnh ��ầy nh� trại, bot, hi��u ứng): �� trận T��ng Kim, FPS < RS_THAP su��t 2 gi�y m� logic + vẽ
+ 4367 comment  12 | // chưa t��i nửa thời gian khung th� canvas vẽ nhỏ lại từng nấc RS_NAC (t��i RS_MIN ��� CSS ph�ng ra ��ủ m�n, hơi mờ); ra khỏi trận về 1 (rsTick trong fpsTick)
+ 4368 comment  30 | // Anh 06/11 lần 2 ("dao ����ng 20���80, kh�ng ��n ����nh, hay b�� nh�y ��en m�n h�nh"): ����i cỡ canvas x�a trắng n� ngay sau khung vừa vẽ -> 1 khung ��en; n�ng lại
+ 4369 comment  22 | // n�t khi FPS l�n r��i tụt lại -> l�n xu��ng li�n tục. Nay: ����i cỡ ��ầu khung kế, ngay trư��c l�c vẽ (rsCho); trong trận ch�� HẠ n�t (FPS < RS_THAP su��t
+ 4370 comment   8 | // 3 gi�y), kh�ng tự n�ng lại giữa trận ��� ra khỏi trận m��i về 1
+ 4371 comment  23 | // Anh 06/11 lần 3 ("vẫn b�� giảm v� h�nh ảnh b�� mờ nữa"): hạ n�t kh�ng cứu ��ược FPS (game ch�� t��n ~9 ms / khung, tr�nh duy��t vẫn ch�� cho 18 lần / gi�y ��� chậm
+ 4372 comment   8 | // ngo�i game) m� lại mờ -> TẮT (RS_MIN = 1: kh�ng bao giờ hạ); giữ m� ���� bật lại nếu cần
+ 4392 code      9 | const tk = !!(world && TongKim.laTo()), han = khungNenNay() || (DT && DT.on && DT.khung && DT.khung <= RS_THAP); // game tự h�m khung (cửa s�� nền / ��i��n thoại): kh�ng t�nh
+ 4397 code     17 | if (moi !== rs) rsCho = moi; // ����i ��ầu khung kế (loop ��� ngay trư��c l�c vẽ, kh�ng l�� khung ��en)
+ 4400 comment  19 | // khung nh�n theo px bản ����: ph�ng cảnh (ph�m + / -) th� khung nhỏ lại. Kh�a theo nh�n vật như client, t�nh từ v�� tr� ��� l�m tr�n
+ 4401 comment  31 | // v� l�m tr�n t��i ��i��m ảnh (người / qu�i / � nền cũng vẽ �� ��i��m tr�n) ��� trư��c l� camera ��u��i dần (10 % m��i khung): dừng lại th� bản
+ 4402 comment  15 | // ���� c�n tr�i ~1 s v� nh�ch từng ��i��m thưa dần (anh thấy kh� ch��u 23/10)
+ 4406 code      5 | const cy = m.h <= H ? (m.h - H) / 2 : Math.max(0, Math.min(m.h - H, py - H * (DT ? DT.neoY() : 0.55))); // ��i��n thoại dọc: giữa phần cảnh c�n thấy
+ 4411 comment  21 | // chu��t tr�n cảnh theo bảng client: LButton Mouse_Action (��i / ���nh), RButton + Shift+L/R Mouse_Force (���nh qu�i dư��i chu��t ��� v� c�ng
+ 4412 comment  22 | // tay phải / tr�i l�m �� M3); Ctrl + chu��t phải Mouse_Menu = menu người chơi (giao d��ch, t�� ����i ��� anh 30/10); Ctrl + chu��t tr�i / Alt + chu��t (mật
+ 4413 comment  12 | // ���m, ����ng h�nh, bi��u cảm) -> b�o chưa c�
+ 4417 comment  26 | // ��i��n thoại: chạm v�o người chơi kh�c ��� giữ CHAM_GIU m� kh�ng x� d��ch = menu người chơi; nhả s��m = chạm thường (chạy t��i ch�� ���), k�o ��i = giữ chạy
+ 4418 comment   3 | // theo ng�n như chạm ��ất
+ 4425 comment  27 | // ��ang cầm m�n tr�n tay, bấm ra ngo�i cửa s�� = vứt xu��ng ��ất (��i��n thoại dọc / ��ang giao d��ch: m�n về ch�� cũ ��� chạm nhầm cảnh kh�ng mất m�n)
+ 4427 comment  27 | // ��i��n thoại dọc: chạm NPC = chạm ��ất ��� n�i chuy��n bằng n�t N�i chuy��n (dienthoai.js ��� anh 30/10 "bỏ chạm l� ����i thoại tr�n mobile, d�� loạn");
+ 4428 comment  23 | // chạm vật tr�n ��ất cũng = chạm ��ất ��� nhặt bằng n�t Nhặt (anh 30/10 "��ang bấm v�o l� n� nhặt, nhặt nhầm"). Ch�� v��i ng�n tay: chu��t (m�y t�nh
+ 4429 comment  16 | // k�o cửa s�� hẹp ��� giao di��n ��i��n thoại) bấm NPC / vật như giao di��n m�y t�nh
+ 4432 comment   9 | // chạm giữ người chơi / bot T��ng Kim -> menu người chơi (anh 06/11: bot xem ��ược như người); bot phe kia l� "qu�i" (m): chạm nhanh vẫn ���nh (chamNguoiXong)
+ 4434 code      7 | const o = tay ? (!m ? world.otherAt(x, y) || world.botAt(x, y) : m.tkb && !m.tkq ? m : null) : null; // qu�n NPC T��ng Kim (tkq): chạm = ���nh như qu�i
+ 4437 comment  22 | // bot phe kia (qu�i ��� m): ���nh ngay l�c chạm như chạm qu�i (so�t 06/11: trư��c chờ nhả tay m��i ���nh, chậm 1 nh��p l�c PK); giữ vẫn ra menu, k�o = chạy theo ng�n
+ 4438 comment  12 | // (x�t o chứ kh�ng ch�� m: botAt bắt cả phần tr�n người / tr�n ngựa cao hơn � qu�i mobAt ��� so�t lần 2 06/11)
+ 4444 comment  25 | // chợ trời: bấm người ��ang ng��i b�y b�n (bảng hi��u tr�n ��ầu ��� sapTick) = xem sạp như client (con trỏ �����������)
+ 4448 code     16 | else if (/^Mouse_Force1/.test(cmd)) { if (!world.useRight(m, x, y) && m) world.clickMob(m); } // chi�u tay phải (b�a: l�n m�nh; ���nh: qu�i dư��i chu��t / ��i��m)
+ 4449 code     14 | else if (/^Mouse_Force0/.test(cmd)) world.useLeft(m, x, y); // Shift + chu��t tr�i: chi�u tay tr�i v�o qu�i dư��i chu��t / khoảng kh�ng ch�� trỏ
+ 4454 comment  14 | // chạm người chơi: nhả trư��c CHAM_GIU = chạm ��ất ch�� ���; k�o ng�n ��i = giữ chạy theo ng�n
+ 4460 code     24 | if (c.danh && !keo) return true; // ��� ���nh l�c chạm (bot ��� chết trư��c l�c nhả tay th� th�i, kh�ng chạy t��i ch�� chạm ��� so�t lần 2 06/11)
+ 4461 code      4 | if (c.o.tkb && c.o.alive && world.mobs.includes(c.o) && !keo) { world.clickMob(c.o); return true; } // bot phe kia: chạm nhanh = ���nh như qu�i
+ 4467 comment  17 | // GIỮ chu��t tr�i tr�n ��ất (anh 26/10, duy��t 27/10): nh�n vật cứ chạy theo con trỏ, kh�ng phải bấm từng lần; con trỏ ��ứng y�n �� m�p m�n
+ 4468 comment  25 | // h�nh th� cảnh tr�i theo người n�n vẫn chạy tiếp hư��ng ���. M��i HOLD_T gi�y ��ặt lại ��i��m ��ến theo ch�� con trỏ. Đang tự đánhh: l�c giữ ch��
+ 4469 comment  20 | // chạy, kh�ng nhắm qu�i / nhặt ���� / d�ng b�a (World.holdMove); thả chu��t l� ��ứng lại ���nh tiếp quanh ch�� m��i (neo tự đánhh dời theo).
+ 4470 comment  19 | // Đang giữ vẫn bấm ��ược chu��t phải (anh 26/10 ��� vd giữ chạy r��i bấm Đoạn H��n Th�ch): tr�nh duy��t kh�ng b�o pointerdown cho n�t bấm th�m
+ 4471 comment  20 | // khi n�t kh�c ��ang giữ m� b�o pointermove c� button 2 -> mouseAct như bấm thường; trong l�c chi�u ��� chạy t��i / ra ���n / lư��t th� tạm
+ 4472 comment  20 | // kh�ng ��ặt lại ��i��m ��ến (bản ��ầu 0,15 gi�y sau ��� ��� mất mục ti�u), xong chi�u lại chạy theo con trỏ
+ 4490 code      2 | if (!hold || now - hold.at < HOLD_T * 1000 || hold.thang) return; // thang: cần ��ang chạy thẳng (joyMove)
+ 4491 code      8 | hold.at = now; world.holdMove = true; // (����i b�i giữa l�c giữ: World m��i)
+ 4494 code      3 | if (ldist(p.x, p.y, x, y) < HOLD_MIN) return; // con trỏ ngay tr�n người: ��ứng
+ 4498 comment  27 | // cần ��iều khi��n của giao di��n ��i��n thoại dọc (dienthoai.js ��� anh 29/10 "joystick ���� di chuy��n bằng c�ch k�o"): giữ cần như giữ chu��t tr�i tr�n ��ất,
+ 4499 comment  22 | // ch�� ��ến c�ch nh�n vật JOY_R ��i��m m�n h�nh theo hư��ng cần (d = [x, y] d�i 1; dienthoai.js gọi m��i khung l�c ��ang giữ); null = nhả như nhả chu��t,
+ 4500 comment  13 | // ��ứng lại ngay (kh�ng chạy n��t t��i ch�� ��ến cu��i)
+ 4501 comment  25 | // Mượt (anh 31/10 "ch��nh thao t�c cho mượt"): m��i khung, ��oạn thẳng JOY_DI trư��c mặt theo hư��ng cần ��i ��ược th� chạy thẳng t��i ��� (kh�ng t�m ��ường
+ 4502 comment  26 | // theo � ��� khỏi gấp kh�c, ����i hư��ng tức th�); vư��ng th� thử l��ch �30� / �60� (trượt dọc tường); b� cả th� holdTick t�m ��ường như cũ.
+ 4503 comment  23 | // Anh 01/11 ("joystick k�o ��i rất khựng, di chuy��n v� linh hoạt rất k�m"): �� b�i nhiều c�y / ��� ��oạn 150 thẳng hay vư��ng -> rơi xu��ng t�m ��ường
+ 4504 comment  26 | // theo � m��i 0,15 gi�y (giật, ��ường v�ng). Nay thử th�m g�c l��ch �15� ��� �90� v� ��oạn ngắn hơn (JOY_DOAN) trư��c khi t�m ��ường
+ 4512 comment  26 | // cần ��ược ưu ti�n hơn chi�u (anh 31/10 lần 2 "��ang k�o chi�u m� k�o thanh di chuy��n th� nh�n vật ưu ti�n di chuy��n"): bỏ ���n ��ang chờ ��� chi�u
+ 4513 comment  18 | // nhắm 1 con (once: chạy t��i con ��� r��i ra), chi�u v�o khoảng kh�ng chờ vung xong (queueAt); ��ang vung / ra chi�u d�� th� xong m��i chạy
+ 4515 comment  29 | // anh 04/11 lượt 25 ("���nh boss, k�o joystick n� k ��i, phải bấm v� ��� ra ch�� kh�c th� nh�n vật m��i di chuy��n"): bỏ mục ti�u / ���� / NPC ��ang t��i cả
+ 4516 comment  30 | // l�c ��ang vung / ra chi�u d�� (như chạm ��ất ��� World.clickGround; chi�u d�� vẫn ra v�o con ��� nhắm ��� p.cast.target). Trư��c ch�� bỏ khi ��i thẳng ��ược, m�
+ 4517 comment  11 | // ��ang ra chi�u th� tho�t s��m -> tự đánhh ra chi�u kế liền v�o boss (p.target c�n), cần kh�ng bao giờ chạy
+ 4521 code     23 | if (f < 1 && Math.abs(a) > 1.06) continue; // ��oạn ngắn: ch�� l��ch t��i 60� (l��ch 75���90� ch�� khi ��oạn d�i ��� trượt dọc tường)
+ 4530 comment  28 | // con trỏ: tr�n NPC -> n�i chuy��n (CursorList 2), tr�n qu�i -> tấn c�ng (1), tr�n ���� / tiền nằm ��ất -> nhặt ���� (3 ���������), c�n lại thường (0)
+ 4531 code     21 | let curMob = null, mouseC = null; // mouseC: ch�� con trỏ tr�n cảnh lần cu��i (tọa ���� m�n h�nh) ��� ph�m � d�ng nhanh ra chi�u theo ���
+ 4538 code      9 | if (e.button === 2 && e.buttons & 2) mouseAct(e); // bấm th�m chu��t phải l�c ��ang giữ chu��t tr�i
+ 4539 code     12 | if (!(e.buttons & 1)) holdEnd(); // nhả chu��t tr�i m� chu��t phải c�n giữ: pointerup ch�� t��i khi nhả hết n�t
+ 4541 code      7 | const [x, y] = mouseAt(e), nn = world.npcAt(x, y), on = nn ? (nn.obj ? 8 : 2) : world.mobAt(x, y) ? 1 : world.dropAt(x, y) ? 3 : 0; // vật bản ����: con trỏ ���obj
+ 4545 comment   1 | // ---------- v�ng lặp ----------
+ 4546 comment  17 | // Logic chạy theo thời gian THẬT, chia bư��c STEP gi�y ��� kh�ng phụ thu��c t��c ���� vẽ. Trang hi��n: requestAnimationFrame vừa chạy
+ 4547 comment  13 | // logic vừa vẽ. Trang ẩn / thu nhỏ: tr�nh duy��t ngừng requestAnimationFrame -> ����ng h�� dự ph�ng chạy logic (tr�nh duy��t cho
+ 4548 comment  22 | // ~1 lần / gi�y, ẩn l�u > 5 ph�t th� ~1 lần / ph�t), m��i lần b� ��ủ thời gian ��� tr�i, t��i ��a CATCHUP gi�y. Tr�nh duy��t cho trang
+ 4549 comment  27 | // ngủ hẳn (tiết ki��m pin / b�� nh��, m�y ngủ���) qu� vangGiay (90 gi�y ��� m�y chủ kh�ng nhận nh��p): m�y chủ ��� ủy th�c thay khoảng ���
+ 4550 comment  12 | // (may-chu/do.js) n�n kh�ng tua lại nữa ��� bản trư��c tua th�m t��i 120 gi�y, t�nh 2 lần (27/10).
+ 4556 code      7 | let el = (gap > vang ? 0 : Math.min(CATCHUP, gap)) * P.dev.speed; // t��c ���� game: c�ng cụ thử
+ 4559 comment  26 | // b� qu�ng d�i (tab ngủ, ��i��n thoại tắt m�n h�nh ��� anh 01/11 "nh�n vật tự chết"): tự u��ng thu��c giữa chừng m��i 0,25 gi�y như l�c ��ang chơi ���
+ 4560 comment  11 | // trư��c ch�� u��ng 1 lần sau khi ��� b� xong cả qu�ng
+ 4565 comment  25 | // cửa s�� kh�ng ��ang d�ng (anh 03/11 "treo c� 1 con tụt fps ��� ph�ng to l�n con kh�c cũng tụt" ��� ��o: 1 khung ch�� ~2,5 ms �� 1887 �� 994, 75 qu�i;
+ 4566 comment  21 | // tụt v� nhiều cửa s�� game tr�n 1 m�y c�ng vẽ hết t��c ����, Edge / Windows h�m cửa s�� treo): mất focus th� vẽ t��i ��a khungNen khung / gi�y
+ 4567 comment  30 | // (Trợ Thủ ��� Kh�c, nh�� �� m�y n�y; 0 = như cửa s�� ��ang d�ng) ��� trận ��ấu vẫn theo thời gian thật (simulate b�), ch�� b��t vẽ ���� nhường m�y
+ 4574 comment  21 | // gi��i hạn l�c n�y (0 = kh�ng): ��i��n thoại thật (DT kh�ng phải cửa s�� m�y t�nh hẹp) ch�� 1 trang ��� kh�ng h�m theo focus
+ 4576 comment  34 | // s�� lần tr�nh duy��t gọi vẽ m��i gi�y, ��ếm trư��c khi gi��i hạn khung (anh 31/10: "bật 144 Hz m� game ch�� 60���61" ��� Trợ Thủ ��� Kh�c hi��n "m�y cho t��i ��a":
+ 4577 comment  16 | // ~60 l� tr�nh duy��t / m�y giữ, kh�ng phải game); trang ẩn l�u r��i hi��n lại th� ��ếm lại từ ��ầu
+ 4583 comment  23 | // ��i��n thoại: vẽ t��i ��a DT.khung khung / gi�y (anh 30/10 lần 2: "black shark hao pin, n�ng m�y" ��� m�n 90���144 Hz th� tr�nh duy��t gọi vẽ bấy nhi�u
+ 4584 comment  24 | // lần m��i gi�y; mặc ����nh 60, Trợ Thủ ��� Kh�c chọn 30 / kh�ng gi��i hạn ��� DT.khung 0). Trận ��ấu vẫn theo thời gian thật (simulate b� phần ��� tr�i)
+ 4585 code      4 | const kDt = DT && DT.on && DT.khung ? DT.khung : 0, kNen = khungNenNay(), kh = kNen && (!kDt || kNen < kDt) ? kNen : kDt; // + cửa s�� kh�ng d�ng
+ 4592 code     15 | fps.logic += performance.now() - tL; // logic (n�o bot, qu�n, ��ạn���) ��� d�ng FPS (anh 06/11 T��ng Kim "giật 3–9 fps": cần biết chậm �� logic hay vẽ)
+ 4594 code     13 | if (rsCho != null) { rs = rsCho; rsCho = null; resize(); } // t�� l�� vẽ m��i (rsTick): ����i cỡ canvas r��i vẽ ngay trong c�ng khung
+ 4601 code      3 | P.hud.drawMinimap({ player: p, mobs: world.mobs, others: world.others.values(), path: p.path, dong: world.dongMinh, tk: TongKim.laTo() && TongKim.st ? { phe: TongKim.st.phe, pheNguoi: TongKim.pheNguoi
+ 4605 comment  18 | // b�� ��o FPS g�c tr�i tr�n (anh mu��n 23/10): khung h�nh / gi�y, thời gian 1 khung, thời gian vẽ cảnh, s�� qu�i ��ang s��ng
+ 4616 code      8 | fpsLast = Math.round(f); // ��i��n thoại: d�ng FPS + mạng dư��i thanh nh�n vật (dienthoai.js _mang)
+ 4617 comment  17 | // + v� sao �t khung (anh 03/11): cửa s�� kh�ng d�ng (khungNen) / tr�nh duy��t ch�� gọi vẽ �t lần (rafHz ��� Edge / Windows h�m, kh�ng phải game)
+ 4626 comment  27 | // dải tr�n r��ng 1024 nằm giữa m�n h�nh: cửa s�� kh�ng ph�ng to (anh 29/10 ��� r��ng chừng 1100���1600 px) th� ��ầu dải lấn v�o ch�� b�� ��o, chữ
+ 4627 comment  27 | // ��� chữ � logo -> b�� ��o xu��ng ngay dư��i dải, h�ng bi��u tượng trạng th�i + bảng b�n tr�i l�i xu��ng 1 d�ng (hud.datLech). Đủ ch�� th�m 30 px m��i
+ 4628 comment  24 | // trả về ch�� cũ (s�� ����i l�m chữ d�i / ngắn kh�ng l�m b�� ��o nhảy qua lại). Bản trư��c ch�� ����i theo bề ngang < 1100 px (game.css)
+ 4646 code      9 | if (!hudMounted) return; // v�o game: b�i ��� chạy (world c�) m� thanh giao di��n chưa dựng xong
+ 4649 comment  18 | // n�t Ng��i theo trạng th�i nh�n vật (��i / ���nh / b�� ���nh th� tự ��ứng dậy)
+ 4651 code      6 | const riding = world.riding(); // tự dưỡng sức �� th�nh th� tự xu��ng ngựa (World.updateHero)
+ 4654 code     13 | world.phTuDanh = laPh(world.zone) && phO(); // Trợ Thủ "ở lại trận": World.nearestMob ��� hoạt ����ng, ch�� ���nh quanh nh�n vật (anh 04/11 lượt 25)
+ 4656 code     10 | TongKim.tick(); // T��ng Kim b�i thử: gửi tin, v�� tr� bot (chủ trận), dựng bot, bảng ��i��m
+ 4657 comment  21 | // khung rương ch�� m�� khi ��ứng cạnh Rương chứa ����: ��i xa (hoặc sang bản ���� kh�c) th� ���ng
+ 4659 code     16 | (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible)); // bảng m��c nh�n: hi��n khi ��ứng gần (ẩn khi m�� cửa h�ng ��� c�ng g�c tr�i)
+ 4665 comment  16 | // c�i ��ặt: theo m�y (localStorage); nh�n vật: tr�n m�y chủ (Net.me.nv ��� bản m��i nhất �� m�y, Net.save gửi l�n sau)
+ 4669 comment  29 | // b�� cục m�n h�nh (anh 29/10 lần 3 ��� Trợ Thủ ��� Kh�c: "k�o thả c�c tab tr�n m�n h�nh ��� chọn lưu, lần sau v�o lại acc ��� lấy b�� cục ���"): k�o
+ 4670 comment  18 | // thả �� hud.js keoBang, lưu theo nh�n vật tr�n m�y chủ (hero.auto.boCuc ��� save). viec: "bat" � "tat" (� ���nh dấu thẻ Kh�c: c�n ch�� k�o chưa
+ 4671 comment  22 | // lưu th� hỏi bằng khung của game) � "luu" � "huy" (về b�� cục ��� lưu) � "macDinh" (��ang k�o: c�c bảng về ch�� mặc ����nh, bấm Lưu m��i giữ; kh�ng
+ 4672 comment   7 | // k�o: về mặc ����nh v� lưu lu�n)
+ 4683 comment  20 | // lưu k�m ch�� ��ứng (v�o game lại ��ứng ���ng b�i + ch�� ��� ��� enterGame)
+ 4687 code      2 | if (world && !zoneLoad) hero.tuDanh = world.auto ? 1 : 0; // v�o lại để bãi luyện công th� tự đánhh tiếp (vaoGame)
+ 4688 code      1 | if (world && world.player && !zoneLoad) hero.viTri = { z: world.zone.id, x: Math.round(world.player.x), y: Math.round(world.player.y), ...(world.chung ? { c: 1 } : {}) }; // c: bản qu�i chung
+ 4692 comment  15 | // looks = ki��u d�ng c�c m�n ĐANG MẶC (tr��ng = kh�ng mang ����, xem NONE trong src/char/jx-char.js). Bản trư��c 23/10 tạo nh�n vật
+ 4693 comment  18 | // v��i mũ / �o / vũ kh� #1 (= ���� Thiếu L�m Sa Di) -> ����i về kh�ng mang ����.
+ 4695 comment  19 | // ph�i kh�ng c�n trong g�i v� c�ng (anh ch��t 24/10 bỏ Hoa Sơn / V� H��n / Ti�u Dao) -> về Vô Môn Phái, trả ��i��m kỹ n��ng (saveCleanup b�o);
+ 4696 comment  33 | // chi�u kh�ng c�n trong ph�i (kỹ n��ng 180) -> bỏ, trả ��i��m (rules.fixPoints t�nh lại ��i��m c�n = (cấp ��� 1) ��� t��ng ��i��m ��� c��ng)
+ 4709 comment  15 | // trang ki��m / tr�nh duy��t ��iều khi��n ��ọc trạng th�i khi chạy �� m�y dev
+ 4710 code      2 | if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.VL = { P, get world() { return world; }, get hero() { return hero; }, get cam() { return cam; }, get zoom() { return zoom; }, g
