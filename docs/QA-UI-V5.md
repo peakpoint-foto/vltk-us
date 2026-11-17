@@ -131,6 +131,40 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - **Tống Kim / boss thật**: offline không có `/api/tong-kim`, boss thế giới hay quản trị trận; “Hoạt động” chỉ mở Hướng dẫn hoạt động với dữ liệu “chưa rõ” (`mobile-390-hoatdong.png`). Cần backend/D1 thật để chụp “dữ liệu thật hiển thị đúng”.
 - **Asset bản đồ/nhân vật**: checkout này thiếu `assets/web/jxchar`, `assets/web/map`, một phần `npc/icon` → cảnh và bản đồ đen; không ảnh hưởng lớp UI V5.
 
+## 4.3. QA trên staging thật (`staging.vltk.us`, 2026-11-17)
+
+**Triển khai**
+- Nhánh `feat/ui-v5` deploy lên Worker `vltk-web-staging` (`npx wrangler deploy --config backend/wrangler.staging.toml`), version `7e01a48f-5495-4012-9905-eb7d821a1d9c`; `/src/game/ui-v5.css` trả 200, `main.js` có flag `vl_uiV5`.
+- `.assetsignore` chặn `uinew.pen`/`uinew-assets/` khỏi asset công khai.
+
+**Tài khoản QA (staging allowlist)**
+- `qa219220_n14` — nhân vật `QA Combat N14` (cấp 100, Biện Kinh), tạm bật `admin=1` để mở/kết thúc trận Tống Kim, **đã trả `admin=0`**.
+- `finalqa_20261114` — nhân vật `FinalQA`, dùng làm đối tác giao dịch.
+- Mật khẩu 2 tài khoản QA được đặt lại cho đợt kiểm này (PBKDF2-SHA256 100k vòng, salt mới); chủ dự án nên đổi lại nếu cần.
+
+**Kết quả đo**
+
+| Hạng mục | 390×844 | 1000×500 (landscape, `vl_dtNgang=1`) |
+|---|---|---|
+| Tràn ngang | 0 (`487 = 487`) | 0 (`1250 = 1250`) |
+| Phần tử ra ngoài màn | 0 (`over = []`) | 0 (`over = []`) |
+| Console error ngoài 404 | **0** | **0** |
+| JS exception | **0** | **0** |
+
+404 trên staging là asset thiếu sẵn (map/npc/icon), không có `ui-v5.css`/Andada Pro.
+
+**Ảnh runtime staging** (`docs/qa/ui-v5/runtime/`)
+- `staging-mobile-390-hud.png` — vào game thật: header, thẻ nhiệm vụ “Săn Kim Bảo Phái … 0/3”, minimap, Tự đánh, joystick, ô dùng nhanh.
+- `staging-mobile-390-chat.png`, `staging-mobile-390-map.png`, `staging-mobile-390-giangho.png`, `staging-mobile-390-nhiemvu.png` (nhiệm vụ “Sơ nhập” + chip “Về trả”), `staging-mobile-390-settings.png`.
+- `staging-trade-390-pending.png` — giao dịch thật với `finalqa_20261114`, S01 “Chờ đối phương”.
+- `staging-trade-390-locked.png` — đã bấm Đồng ý, S01 “Chờ xác nhận”.
+- `staging-tongkim-390-battle.png` — vào chiến trường Tống Kim thật (zone 380), bảng `#tktt` V5: Tống/Kim, nguyên soái, bot sống, phe bạn.
+- `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
+
+**Chưa chụp được**
+- Cửa sổ kết quả boss thế giới (`btgkq`): cần mở boss + hạ boss trong trận thật; chưa chạy trong đợt này (mới có harness CSS `events-overlays.png`). Tống Kim đã có kết quả thật như trên.
+- Về Biện Kinh sau trận: client giữ nhân vật ở zone 380 (không tự chuyển trong phiên headless) — không ảnh hưởng bằng chứng trận/kết quả.
+
 ## 5. Rollout
 
 1. QA: mở `index.html?ui=v5` và `game.html?ui=v5`, chạy matrix trên.

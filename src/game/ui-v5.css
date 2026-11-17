@@ -618,3 +618,7 @@ body.ui-v5 #jxhud .jx-sys-list { font-family: var(--v5-font); }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] { white-space: nowrap; overflow: hidden; }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] > b,
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* WP7: landscape (QA flag) — bảng Tống Kim không đè cụm ô kỹ năng bên phải */
+body.dt.dt-ngang.ui-v5 #tktt { top: 56px; right: auto; left: 8px; width: 172px; }
+body.dt.dt-ngang.ui-v5 #tkls { right: auto; left: 188px; top: 56px; }
