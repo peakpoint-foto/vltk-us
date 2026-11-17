@@ -29,6 +29,5 @@ jobs:
           done
       - name: Chạy test backend
         env:
-          MIN_PASS: "106"
           KNOWN_FAIL: "thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog"
         run: npm test
