@@ -119,6 +119,16 @@ const BO = [
   "prod-config", "prod-cong-tac", "registration-gate", "prod-deploy-hygiene"
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
+const PC_TESTS = new Set([
+  "private-spawn-source", "qc-native-elites", "native-boss-spawns", "city-storage", "horse-vendors",
+  "legacy-city-services", "city-service-sprites", "three-city-services", "lam-an-services", "chu-tien-services",
+  "tieu-ky-nhi", "van-nhi", "van-nhi-api", "cua-hang-thanh", "duoc-diem-nhiem-vu", "cua-hang-mua",
+  "cua-hang-nguon", "so-nhap-skill", "so-nhap-sua-ao", "npc-luck", "so-nhap-thu", "long-khi",
+  "long-khi-dai-ly", "dai-ly", "duong-chau", "long-khi-quai", "quai-sinh-nguon", "quai-chung-he",
+  "quai-chung-cap", "map-cap-nguon", "nhapphai", "so-nhap-thanh", "drop-cap-do", "trang-bi-native",
+  "drop-catalog",
+]);
+const CO_PC = existsSync(join(ROOT, "..", "server clone", "server1"));
 
 const run = (args, timeout = 600000) => spawnSync(NODE, args, { cwd: ROOT, encoding: "utf8", timeout, maxBuffer: 64 << 20 });
 
@@ -126,6 +136,10 @@ let ok = 0, bad = 0;
 const failed = [];
 const skipped = [];
 for (const t of BO) {
+  if (PC_TESTS.has(t) && !CO_PC) {
+    skipped.push(t); console.log("BỎ QUA " + t + " (thiếu server clone/server1)");
+    continue;
+  }
   if (!existsSync(join(ROOT, "backend/test", `${t}.mjs`))) {
     console.log("FAIL " + t + " (BO có tên nhưng thiếu file)");
     bad++; failed.push(t);
@@ -177,7 +191,11 @@ else {
 
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
 const envMin = Number(process.env.MIN_PASS || 0);
-const MIN_PASS = Math.max(Number.isFinite(envMin) ? envMin : 0, BO.length, 245);
+const MIN_PASS = Math.max(
+  Number.isFinite(envMin) ? envMin : 0,
+  BO.length - (CO_PC ? 0 : PC_TESTS.size),
+  CO_PC ? 245 : 245 - PC_TESTS.size,
+);
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
 const coFile = new Set(readdirSync(join(ROOT, "backend/test"))

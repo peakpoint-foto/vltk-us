@@ -27,3 +27,8 @@ BỎ QUA smoke (không có test)
 
 Tổng: 245 đạt, 0 trượt, 2 bỏ qua (bỏ qua: phong, smoke)
 GHI CHÚ: 50 test có file nhưng chưa đăng ký BO (không chặn).
+
+## Ghi chú phạm vi (18/11)
+- Local worktree (có `../server clone/server1`): 245 đạt / 0 trượt / 2 bỏ qua.
+- Clean clone (không có `server clone`): 210 đạt / 0 trượt / 37 bỏ qua (35 test cần dữ liệu PC + phong/smoke).
+- Runner chỉ hạ floor khi thiếu `server clone`, không cho hạ dưới 210/245.
