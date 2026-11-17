@@ -29,7 +29,7 @@ Phương án B (cân bằng chi phí):
 | Planner / Architect | `claude-agent/sonnet` | `high` |
 | Executor | `opencode-go/deepseek-v4.1-flash` | `high` / `low` |
 | Reviewer routine | `opencode-go/claude-haiku-5-5` | `low` |
-| Reviewer tăng cường | `openai/gpt-6.1-sol` | `high` |
+| Reviewer tăng cường | `openai/gpt-6.1-sol` | `medium` |
 
 Lý do:
 
@@ -43,6 +43,28 @@ Lý do:
 - `main` protected, làm việc trên branch `feat/`, `fix/`, `refactor/`.
 - PR + review chéo trước merge, squash merge.
 - Chi tiết trong `AGENTS.md`.
+
+### D003 — Tự động điều phối (2026-11-17)
+
+- Root session `opencode-go/deepseek-v4.1-flash#high` là orchestrator.
+- Tự gọi subagent theo bảng trong `AGENTS.md` mục 2.1, không hỏi lại từng lần.
+- Task nhỏ (1–3 file) root làm luôn, không spawn subagent.
+- Reviewer luôn khác executor; task nhạy cảm bắt buộc `reviewer-strong` (`openai/gpt-6.1-sol#medium`).
+
+Agent files (global):
+
+| Agent | File | Model |
+|---|---|---|
+| `planner` | `~/.config/opencode/agent/planner.md` | `claude-agent/sonnet#high` |
+| `reviewer` | `~/.config/opencode/agent/reviewer.md` | `opencode-go/claude-haiku-5-5#low` |
+| `reviewer-strong` | `~/.config/opencode/agent/reviewer-strong.md` | `openai/gpt-6.1-sol#medium` |
+
+Đã verify ngày 2026-11-17:
+
+- `opencode run --agent planner` → `planner · sonnet`
+- `opencode run --agent reviewer` → `reviewer · claude-haiku-5-5`
+- `opencode run --agent reviewer-strong` → `reviewer-strong · gpt-6.1-sol`
+- `opencode stats --models` ghi nhận đủ 4 model với đúng variant.
 
 ## 3. Khoảng trống đã biết
 

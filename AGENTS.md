@@ -15,7 +15,7 @@
 | Planner / Architect | `claude-agent/sonnet` (Sonnet 5.5) | `high` |
 | Executor (chính) | `opencode-go/deepseek-v4.1-flash` | `high` cho task khó, `low` cho boilerplate |
 | Reviewer routine | `opencode-go/claude-haiku-5-5` | `low` |
-| Reviewer tăng cường | `openai/gpt-6.1-sol` (GPT-6.1 Sol) | `high` |
+| Reviewer tăng cường | `openai/gpt-6.1-sol` (GPT-6.1 Sol) | `medium` |
 
 Quy tắc gọi model:
 
@@ -24,6 +24,27 @@ Quy tắc gọi model:
 - Mọi task phải qua **Reviewer routine**. Reviewer không được là chính Executor.
 - Task chạm economy / payment / permission / auth / Durable Object state: bắt buộc **Reviewer tăng cường**.
 - Không dùng model mạnh cho boilerplate, JSON data, rename, format.
+
+### 2.1 Tự động điều phối (bắt buộc từ 2026-11-17)
+
+Root session (`opencode-go/deepseek-v4.1-flash#high`) là orchestrator. Tự gọi subagent khi cần, không hỏi lại từng lần:
+
+| Tình huống | Agent | Model |
+|---|---|---|
+| Task mới 4–10 file, cần spec/kiến trúc | `planner` | `claude-agent/sonnet#high` |
+| Cần explore repo nhanh, nhiều nhánh | `explore` | `opencode-go/deepseek-v4.1-flash#high` |
+| Code task bình thường | root tự làm | `opencode-go/deepseek-v4.1-flash#high` |
+| Task dài, tách được phần độc lập | `shenron` | `opencode-go/deepseek-v4.1-flash#high` |
+| Review diff thường | `reviewer` | `opencode-go/claude-haiku-5-5#low` |
+| Economy/payment/permission/auth/Durable Object | `reviewer-strong` | `openai/gpt-6.1-sol#medium` |
+| Cần phản biện plan trước khi làm | `vegeta` | `opencode-go/deepseek-v4.1-flash#high` |
+
+Quy tắc:
+
+- Task nhỏ, rõ ràng (1–3 file): không spawn subagent, root làm luôn.
+- Reviewer luôn khác executor.
+- Task nhạy cảm bắt buộc `reviewer-strong`, không dùng `reviewer` thường.
+- Khi spawn, ghi rõ agent + model đang dùng trong cập nhật tiến độ.
 
 ## 3. Quy trình một task
 
