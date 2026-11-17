@@ -208,7 +208,7 @@ const H = {
       ["luyen", "Đi đến bản đồ luyện công"],
       ["hoisinh", "Thiết đặt điểm hồi sinh (lần sau hồi sinh về nơi này)"]] } } };
   },
-  bch(hero, d) { // Bạch Câu Hoàn Đặc Biệt: CHỈ cộng giờ ủy thác (+8 giờ/viên); dùng ủy thác ở uy-thac.js (4 giờ miễn phí/ngày, tối đa 12 giờ/ngày)
+  bch(hero, d) { // Bạch Câu Hoàn Đặc Biệt: CHỈ cộng giờ ủy thác (+4 giờ/viên); dùng ủy thác ở uy-thac.js (2 giờ miễn phí/ngày, tối đa 6 giờ/ngày)
     const giay = Math.max(0, Number(d.gio) || 0) * 3600;
     hero.bch = Math.max(0, Number(hero.bch) || 0) + giay;
     const g = Math.floor(hero.bch / 3600), p = Math.floor((hero.bch % 3600) / 60);

@@ -1,7 +1,7 @@
 // THẦN HÀNH PHÙ (ms:1266) — server1 script/item/ib/shenxingfu.lua, quyết định chủ dự án 17/11/2026:
 // không hết hạn, không bị trừ; menu 3 mục: đi thành thị/thôn trấn chỉ định · đi bãi luyện công · đặt điểm hồi sinh.
 // (Hai mục "Tìm Boss Đại/Tiểu Hoàng Kim" ẩn: web chưa có hệ boss Hoàng Kim chạy thật.)
-// Điều kiện lấy từ shenxingfu.lua: cấp ≥ 5; không dùng ở bản đồ 375–386, 416–511, 44, 175, 197, 208–223, 336–339, 341–342,
+// Điều kiện lấy từ shenxingfu.lua: cấp ≥ 5; không dùng ở bản đồ 375–386, 416–511, 44, 175, 197, 208–223, 336–339,
 // 387–395 và các hoạt động có sổ riêng (Tống Kim, Phong Hỏa, ải, Viêm Đế...).
 import CATALOG from './travel-catalog.json';
 import SITES from './city-storage.json';

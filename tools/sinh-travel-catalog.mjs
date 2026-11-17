@@ -18,6 +18,7 @@ P.npcDlg={...json(paths[5]),scripts};
 const zoneNpcs=Function('P','zone','laPh','laTk','filterFunctionalNpcs',contracts[0]+';return zoneNpcs(zone);');
 const revivePoints=(P,zone,map)=>selectRevivalPoints(zone,map,P,null);
 const signup=Function(contracts[2]+';return TK_BD;')();
+const MIN_LEVEL_FIX={341:75,342:75};
 const offered=[...base.zones,...full.zones.filter(z=>!base.zones.some(b=>b.map===z.map))].filter(z=>['thành','thôn','chính','phụ'].includes(z.kind)&&!z.chiThuyen),zones={};
 for(const zone of offered){
   const image=maps.maps[zone.map],map=new GameMap(zone.map,image,grids[image.jmo],null,base),town=['thành','thôn'].includes(zone.kind);
@@ -31,7 +32,7 @@ for(const zone of offered){
     return services.length?[{script:n.script,x:n.x,y:n.y,services}]:[];
   }):[];
   if(town&&!providers.length)throw Error(`travel-provider:${zone.id}`);
-  zones[zone.id]={kind:zone.kind,minLevel:town?1:Math.max(1,zone.lo|0),at:[landing.x,landing.y],providers};
+  zones[zone.id]={kind:zone.kind,minLevel:town?1:Math.max(1,MIN_LEVEL_FIX[zone.id]||0,zone.lo|0),at:[landing.x,landing.y],providers};
 }
 for(const at of signup.at)if(!validQcSpawn(movementTerrain(signup.z),...at))throw Error('travel-signup-landing');
 const sources=Object.fromEntries(paths.map(p=>[p,createHash('sha256').update(read(p)).digest('hex')]));

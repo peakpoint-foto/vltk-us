@@ -96,4 +96,17 @@ await kiem("route quan-tri/uy-thac (công cụ thử): xem giờ + thử ủy th
   assert.equal(r.j.uyThac.giay, 3600); assert.equal(r.j.trangThai.dung, 3600); assert.equal(r.j.tui.gold, (await doc()).gold);
   r = await goi("POST", "/api/quan-tri/uy-thac", { o: 0, gio: 1, bai: 53 }); assert.equal(r.status, 400);
 });
+await kiem("chia lô qua /api/nhip: nhịp sau chốt tiếp phần dư, không mất", async () => {
+  await moi({ ut: { dang: 1, z: 19, t: Date.now() - 3 * 3600e3, toc: { 19: [400, 100] } } });
+  const r1 = await goi("POST", "/api/nhip", { o: 0, s: V });
+  const u1 = r1.j.uyThac;
+  assert.ok(u1 && u1.quai > 0 && u1.conTiep === 1, JSON.stringify(u1));
+  const h1 = await doc();
+  assert.ok(h1.srv.ut.du > 0, "phải giữ phần dư sau nhịp đầu");
+  const du1 = h1.srv.ut.du;
+  const r2 = await goi("POST", "/api/nhip", { o: 0, s: V });
+  const u2 = r2.j.uyThac;
+  assert.ok(u2 && u2.quai > 0, JSON.stringify(r2.j).slice(0, 300));
+  assert.ok((await doc()).srv.ut.du < du1, "nhịp sau phải tiêu bớt phần dư");
+});
 console.log(`${ok} passed`);

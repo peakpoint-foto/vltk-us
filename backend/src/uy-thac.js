@@ -2,10 +2,10 @@
 // Luật chốt (Q&A 16–17/11, docs claude/ke-hoach-chot-20261117.md mục 3):
 //   • Bãi: 38 bãi luyện công (travel-catalog kind chính/phụ). Bãi chung tính như bãi riêng (không +10 %); không phó bản, thuyền, thành.
 //   • Tốc độ: ĐO từ kill máy chủ đã chấp nhận (nhip.js) khi đang tự đánh ở bãi đó, một mình (bỏ nhịp có tăng ích). Chưa đo bãi này
-//     → lấy bãi gần nhất (theo cấp bãi) đã đo của chính nhân vật; chưa đo bãi nào → không ủy thác, báo lý do. Thưởng = tiLe (70 %).
+//     → không ủy thác, báo lý do. Bãi quái vượt cấp nhân vật quá GH.nhip.chenhCapBai → chặn. Thưởng = tiLe (30 %).
 //   • Thưởng: kinh nghiệm + tiền + đồ (nhặt theo thẻ Nhặt đồ của Trợ Thủ; túi đầy thì bán). Không tốn thuốc, không chết, không độ luyện.
-//   • Giờ: 4 giờ/ngày miễn phí; Bạch Câu Hoàn Đặc Biệt (ms:1157) chỉ CỘNG GIỜ (+8 giờ/viên, vẫn 70 %); tổng tối đa 12 giờ/ngày (0 giờ VN
-//     tính lại); giờ Bạch Câu Hoàn chưa dùng giữ qua ngày. Mỗi lần vắng chốt MỘT biên nhận (ut.dang về 0).
+//   • Giờ: 2 giờ/ngày miễn phí; Bạch Câu Hoàn Đặc Biệt (ms:1157) chỉ CỘNG GIỜ (+4 giờ/viên, vẫn 30 %); tổng tối đa 6 giờ/ngày (0 giờ VN
+//     tính lại); giờ Bạch Câu Hoàn chưa dùng giữ qua ngày. Mỗi lần vắng chốt MỘT biên nhận, chia lô 2.000 kill/lượt (phần dư giữ ở ut.du), trần 4.000 kill/ngày.
 // Quái/rơi dùng đúng các hàm của /api/nhip (bảng native-spawns, mob-hp, drop-weighted, trangbi) — không có bảng thưởng riêng.
 import { ymdVN } from "./gio.js";
 import { GH, killCanThiet } from "./gioihan.js";
@@ -140,32 +140,36 @@ export function chayMo(hero, zone, n, giay, rnd = Math.random) {
 // Gọi ở ĐẦU nhịp đã nạp hero. Trả về biên nhận (client: j.uyThac → baoUyThac) hoặc null nếu không phải trường hợp ủy thác.
 export function chot(hero, { now = Date.now(), rnd = Math.random } = {}) {
   const ut = hero.srv && hero.srv.ut;
-  if (!ut || !ut.dang || !ut.t) return null;
-  const vang = Math.max(0, (now - Number(ut.t)) / 1000);
-  if (vang < UT.vangGiay) return null;
+  if (!ut) return null;
+  const du = Math.max(0, Number(ut.du) || 0);
+  if (!du && (!ut.dang || !ut.t)) return null;
+  const vangMoi = ut.dang && ut.t ? Math.max(0, (now - Number(ut.t)) / 1000) : 0;
+  if (!du && vangMoi < UT.vangGiay) return null;
+  const vang = du + vangMoi;
   const zone = Number(ut.z) | 0, g = gioConLai(hero, now);
   ut.ngay = g.hom; ut.fr = g.fr; ut.bu = g.bu;
   if (ut.knNgay !== g.hom) { ut.knNgay = g.hom; ut.knDa = 0; }
   const baseRep = { baiId: zone, vang: Math.round(vang), tiLe: UT.tiLe, gioNgay: UT.gioNgay, giay: 0, quai: 0, ta: 0, trum: 0, toc: 0, kn: 0, len: 0, tien: 0, banTien: 0, ban: 0, day: 0, bo: 0, giu: [], giuN: 0, giuD: {}, dacBiet: {} };
-  if (capQuaCao(hero, zone)) { ut.dang = 0; return { ...baseRep, quaCap: 1, conGiay: g.duoc, bch: g.bch }; }
+  const bo = () => { ut.du = 0; ut.dang = 0; };
+  if (capQuaCao(hero, zone)) { bo(); return { ...baseRep, quaCap: 1, conGiay: g.duoc, bch: g.bch }; }
   const t = tocBai(hero, zone);
-  if (!t) { ut.dang = 0; return { ...baseRep, khongDo: 1, conGiay: g.duoc, bch: g.bch }; }
+  if (!t) { bo(); return { ...baseRep, khongDo: 1, conGiay: g.duoc, bch: g.bch }; }
   const dungVang = Math.floor(Math.min(vang, g.duoc));
-  if (dungVang <= 0) { ut.dang = 0; return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
+  if (dungVang <= 0) { bo(); return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
   const conKillNgay = Math.max(0, UT.killNgay - (Number(ut.knDa) || 0));
-  if (conKillNgay <= 0) { ut.dang = 0; return { ...baseRep, hetKill: 1, conGiay: g.duoc, bch: g.bch }; }
+  if (conKillNgay <= 0) { bo(); return { ...baseRep, hetKill: 1, conGiay: g.duoc, bch: g.bch }; }
   const giayTheoKill = Math.min(UT.killMoiLuot, conKillNgay) / (t.toc * UT.tiLe);
   const dung = Math.floor(Math.min(dungVang, giayTheoKill));
-  if (dung <= 0) { ut.dang = 0; return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
+  if (dung <= 0) { bo(); return { ...baseRep, thieuBch: g.conNgay > 0 ? 1 : 0, conGiay: g.duoc, bch: g.bch }; }
   const tuMienPhi = Math.min(dung, g.conMienPhi), tuBch = dung - tuMienPhi;
   hero.bch = Math.max(0, g.bch - tuBch);
   ut.fr = g.fr + tuMienPhi; ut.bu = g.bu + tuBch;
   const n = Math.floor(t.toc * dung * UT.tiLe);
   const R = chayMo(hero, zone, n, dung, rnd);
   ut.knDa = (Number(ut.knDa) || 0) + R.quai;
-  const conVang = vang - dung;
-  if (conVang >= UT.vangGiay) { ut.dang = 1; ut.t = now - conVang * 1000; } else ut.dang = 0;
+  ut.du = Math.max(0, Math.floor(vang - dung));
+  if (ut.du) ut.t = now;
   const con = gioConLai(hero, now);
   return { ...baseRep, ...R, giay: dung, toc: Math.round(t.toc * 3600), tuBaiKhac: 0,
-    thieuBch: dung < Math.min(vang, g.conNgay) ? 1 : 0, conGiay: con.duoc, bch: con.bch, conTiep: ut.dang ? 1 : 0 };
+    thieuBch: dungVang < Math.min(vang, g.conNgay) ? 1 : 0, conGiay: con.duoc, bch: con.bch, conTiep: ut.du > 0 ? 1 : 0 };
 }
