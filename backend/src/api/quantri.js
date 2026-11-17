@@ -616,7 +616,8 @@ export async function quanTri(c) {
       const uyThac = chotUyThac(hero, { now });
       const r = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND id = ? AND ver = ?")
         .bind(JSON.stringify(hero), nd.id, slot, row.id, row.ver).run();
-      if (!r.meta || r.meta.changes !== 1) return loi(409, "Nhân vật vừa thay đổi — thử lại", "nhan-vat-da-thay-doi");
+      // D1 đếm cả dòng do trigger characters_ver sinh ra -> changes có thể là 2; chỉ 0 mới là không ghi được.
+      if (!r.meta || Number(r.meta.changes) < 1) return loi(409, "Nhân vật vừa thay đổi — thử lại", "nhan-vat-da-thay-doi");
       await ghiNk("uy-thac", `thử ${gio} giờ ở bãi ${bai} (${nd.ten} ô ${slot})`);
       return json({ ok: true, uyThac, trangThai: trangThai(), tui: { exp: hero.exp, lvl: hero.lvl, gold: hero.gold, bag: hero.bag } });
     }
