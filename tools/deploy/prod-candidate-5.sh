@@ -26,7 +26,7 @@ say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh; do
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 git fetch origin main --quiet
@@ -35,13 +35,9 @@ if [ "${ALLOW_NON_MAIN:-0}" != "1" ]; then
 fi
 if [ -n "${P0_SHA:-}" ]; then git merge-base --is-ancestor "$P0_SHA" HEAD || die "HEAD does not contain P0_SHA=$P0_SHA"; fi
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
-GATE_SHA="${RELEASE_GATE_SHA:-}"
-[ -n "$GATE_SHA" ] || die "thiếu RELEASE_GATE_SHA (chạy release gate 246/0/2 trên máy có server clone)"
-git merge-base --is-ancestor "$GATE_SHA" HEAD || die "RELEASE_GATE_SHA=$GATE_SHA không nằm trong HEAD"
 GATE_FILE="${RELEASE_GATE_FILE:-$HOME/vltk-release-gate.txt}"
-[ -f "$GATE_FILE" ] || die "thiếu $GATE_FILE (SHA, 246/0/2)"
-grep -q "$GATE_SHA" "$GATE_FILE" || die "$GATE_FILE không khớp RELEASE_GATE_SHA=$GATE_SHA"
-grep -q "246/0/2" "$GATE_FILE" || die "$GATE_FILE không ghi 246/0/2"
+. tools/deploy/release-gate.sh
+kiemReleaseGate || die "release gate không hợp lệ"
 echo "release gate: $GATE_FILE"
 node -v; case "$(node -v)" in v2[2-9]*|v[3-9]*) ;; *) die "Node >= 22 required";; esac
 [ -d "$PAYLOAD" ] || die "pinned media payload not found: $PAYLOAD"
