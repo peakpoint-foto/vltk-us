@@ -257,7 +257,8 @@ const worker = {
     }
     if (p === '/play') return Response.redirect(url.origin + '/play/', 308);    if (p === '/play/') {
       const response = await env.ASSETS.fetch(new Request(url.origin + '/game', request));
-      const html = (await response.text()).replace('<head>', '<head><base href="/">').replaceAll('Võ Lâm Idle', 'Huyền Thiết Khai Phong').replace('Chưa có tài khoản? Nhờ quản trị máy chủ tạo cho.', 'Chưa có tài khoản? <a href="/dang-ky/">Đăng ký tại đây</a>.');
+      let html = (await response.text()).replace('<head>', '<head><base href="/">').replaceAll('Võ Lâm Idle', 'Huyền Thiết Khai Phong');
+      if (env.PUBLIC_REGISTRATION !== '0') html = html.replace('Chưa có tài khoản? Nhờ quản trị máy chủ tạo cho.', 'Chưa có tài khoản? <a href="/dang-ky/">Đăng ký tại đây</a>.');
       return baoMat(new Response(request.method === 'HEAD' ? null : html, {status:response.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}));
     }
 

@@ -2,7 +2,7 @@
 // vì WSL `bash` trên máy này hỏng: /bin/bash: No such file or directory).
 // Dùng: node tools/chay-tat-ca-test.mjs        (SMOKE_BASE=out_v18.txt để đổi baseline)
 import { spawnSync } from "node:child_process";
-import { readFileSync, existsSync, writeFileSync, unlinkSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -115,7 +115,8 @@ const BO = [
   "quaicanh", "quaicung", "sannhim", 
   "viemde", 
   "uy-thac", "uy-thac-nhip", "uy-thac-dev", "uy-thac-an-toan", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
-  "activity-atomic", "activity-client", "activity-fixture-intents", "activity-orphan", "activity-schema-declared", "activity-stale-pulse", "activity-travel", "actor-queue-entry", "actor-snapshot", "async-admission", "auth-snapshot", "ba-lang", "c4-pages", "character-view", "character-write-batch", "character-write-cancel-entry", "character-write-deadline", "character-write-entry", "cho-gia-nguyen", "d1shim", "death-relog", "drink-canonical-snapshot", "durable-ground", "e09-khong-bang-chung", "economy-runtime", "economy-test-db", "gear-power", "ground-cleanup", "ground-read-cohort", "ground-read-deadline", "ground-read-entry", "ground-read-helper", "lich-hd-client", "lich-hd", "loader", "mcv-storage", "migration-0025-missing-tables", "missing-terrain-pulse", "movement-bootstrap", "movement-budget", "movement-entry", "movement-geometry", "movement-intent", "movement-startup-retry", "movement-terrain", "native-cpu-profile", "online-write-deadline", "online-write-entry", "p8-auto-contract", "p8-auto-status", "p9-interop", "p9-spoils", "phonghoa-load-entry", "phonghoa-load", "phucduyen-identity", "pld-client-contract", "pld-replay", "pld-transfer", "presence-commit", "presence-profile-entry", "profile-db-check", "profile-db", "pulse-trace-build", "pulse-trace", "pve-action", "pve-admit", "pve-claim", "pve-source", "pve-wiring", "qc-alarm", "qc-enabled-entry", "qc-enabled-zones", "qc-removal", "qc-spawn-cells", "qc-storage", "realm-gateway", "realm-mint-core", "realm-mint-routes", "realm-policy", "realm-quests", "realm-rewards", "realm-room-gates", "realm-routes", "retention-crash-entry", "revive-api", "revive-authority", "revive-client", "revive-state", "room-reward-atomic", "room-reward-budget", "room-reward-checkpoint", "room-reward-retention-job", "room-reward-retention", "room-reward-sequence", "server-geometry", "server-transfer", "shared-combat-budget", "sn-admission", "sn-banner-mobile-css", "sn-quota-query", "sn-quota", "sn-status-contract", "sn-storage", "socket-combat-snapshot", "sonhap-hud", "staging-legacy-guard", "strict-db", "supporter-runtime", "tan-thu-chain", "tan-thu", "taytuy-atomic", "travel-authority", "travel-carriage-client", "travel-client", "travel-main-contract", "travel-queue", "va-combat-catalog", "va-combat-resolver", "va-combat-stats", "va-hit-geometry", "vd-fixture-clock", "vd-fixture-packets", "vuotai", "wallet-journal", "weekly-progress-runtime", "weekly-proof", "weekly-pve", "zone-authority", "ma-hoa"
+  "activity-atomic", "activity-client", "activity-fixture-intents", "activity-orphan", "activity-schema-declared", "activity-stale-pulse", "activity-travel", "actor-queue-entry", "actor-snapshot", "async-admission", "auth-snapshot", "ba-lang", "c4-pages", "character-view", "character-write-batch", "character-write-cancel-entry", "character-write-deadline", "character-write-entry", "cho-gia-nguyen", "d1shim", "death-relog", "drink-canonical-snapshot", "durable-ground", "e09-khong-bang-chung", "economy-runtime", "economy-test-db", "gear-power", "ground-cleanup", "ground-read-cohort", "ground-read-deadline", "ground-read-entry", "ground-read-helper", "lich-hd-client", "lich-hd", "loader", "mcv-storage", "migration-0025-missing-tables", "missing-terrain-pulse", "movement-bootstrap", "movement-budget", "movement-entry", "movement-geometry", "movement-intent", "movement-startup-retry", "movement-terrain", "native-cpu-profile", "online-write-deadline", "online-write-entry", "p8-auto-contract", "p8-auto-status", "p9-interop", "p9-spoils", "phonghoa-load-entry", "phonghoa-load", "phucduyen-identity", "pld-client-contract", "pld-replay", "pld-transfer", "presence-commit", "presence-profile-entry", "profile-db-check", "profile-db", "pulse-trace-build", "pulse-trace", "pve-action", "pve-admit", "pve-claim", "pve-source", "pve-wiring", "qc-alarm", "qc-enabled-entry", "qc-enabled-zones", "qc-removal", "qc-spawn-cells", "qc-storage", "realm-gateway", "realm-mint-core", "realm-mint-routes", "realm-policy", "realm-quests", "realm-rewards", "realm-room-gates", "realm-routes", "retention-crash-entry", "revive-api", "revive-authority", "revive-client", "revive-state", "room-reward-atomic", "room-reward-budget", "room-reward-checkpoint", "room-reward-retention-job", "room-reward-retention", "room-reward-sequence", "server-geometry", "server-transfer", "shared-combat-budget", "sn-admission", "sn-banner-mobile-css", "sn-quota-query", "sn-quota", "sn-status-contract", "sn-storage", "socket-combat-snapshot", "sonhap-hud", "staging-legacy-guard", "strict-db", "supporter-runtime", "tan-thu-chain", "tan-thu", "taytuy-atomic", "travel-authority", "travel-carriage-client", "travel-client", "travel-main-contract", "travel-queue", "va-combat-catalog", "va-combat-resolver", "va-combat-stats", "va-hit-geometry", "vd-fixture-clock", "vd-fixture-packets", "vuotai", "wallet-journal", "weekly-progress-runtime", "weekly-proof", "weekly-pve", "zone-authority", "ma-hoa",
+  "prod-config", "prod-cong-tac", "registration-gate", "prod-deploy-hygiene"
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
 
@@ -126,7 +127,8 @@ const failed = [];
 const skipped = [];
 for (const t of BO) {
   if (!existsSync(join(ROOT, "backend/test", `${t}.mjs`))) {
-    skipped.push(t); console.log("BỎ QUA " + t + " (không có file)");
+    console.log("FAIL " + t + " (BO có tên nhưng thiếu file)");
+    bad++; failed.push(t);
     continue;
   }
   const r = run([...IMP, `backend/test/${t}.mjs`]);
@@ -174,12 +176,17 @@ else {
 }
 
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
-const MIN_PASS = Number(process.env.MIN_PASS || 0);
+const MIN_PASS = Number(process.env.MIN_PASS || Math.max(BO.length, 245));
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
+const coFile = new Set(readdirSync(join(ROOT, "backend/test"))
+  .filter((f) => f.endsWith(".mjs") && !["register.mjs", "loader.mjs"].includes(f))
+  .map((f) => f.slice(0, -4)));
+const ngoaiBo = [...coFile].filter((t) => !BO.includes(t) && !["phong", "smoke"].includes(t));
 console.log(`\nTổng: ${ok} đạt, ${bad} trượt, ${skipped.length} bỏ qua`
   + (failed.length ? ` (trượt: ${failed.join(", ")})` : "")
   + (skipped.length ? ` (bỏ qua: ${skipped.join(", ")})` : ""));
+if (ngoaiBo.length) console.log(`GHI CHÚ: ${ngoaiBo.length} test có file nhưng chưa đăng ký BO (không chặn).`);
 if (ok < MIN_PASS) { console.log(`DƯỚI NGƯỠNG: ${ok} < MIN_PASS ${MIN_PASS}`); process.exit(1); }
 if (unexpected.length) { console.log(`TRƯỢT NGOÀI DANH SÁCH CHO PHÉP: ${unexpected.join(", ")}`); process.exit(1); }
 process.exit(0);

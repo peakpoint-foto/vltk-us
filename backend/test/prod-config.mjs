@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+
+const prod = doc("../../backend/wrangler.toml");
+const assets = doc("../../.assetsignore");
+
+assert.ok(!prod.startsWith("\uFEFF"), "backend/wrangler.toml còn BOM");
+assert.ok(!assets.startsWith("\uFEFF"), ".assetsignore còn BOM");
+
+assert.match(prod, /name = "vltk-web"/);
+assert.match(prod, /run_worker_first = \[[^\]]*"\/ws"/);
+assert.match(prod, /REALM_COMPAT = "1"/);
+assert.match(prod, /PUBLIC_REGISTRATION = "0"/);
+assert.match(prod, /ROOM_REWARD_RETENTION_ENABLED = "0"/);
+assert.match(prod, /\[triggers\]/);
+assert.match(prod, /database_id = "ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"/);
+assert.match(prod, /bucket_name = "vltk-media"/);
+
+const prodCode = prod.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+
+for (const cam of ["PVE_WORLDS", "PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", 'tag = "v2"']) {
+  assert.ok(!prodCode.includes(cam), `prod config không được chứa ${cam}`);
+}
+
+for (const dong of ["backend/", "docs/", "claude/", ".github/", "tools/"]) {
+  assert.ok(assets.split("\n").includes(dong), `.assetsignore thiếu ${dong}`);
+}
+
+console.log("prod-config: PASS");
