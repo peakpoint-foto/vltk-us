@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { kiemConfig } from "../../tools/deploy/kiem-config-prod.mjs";
 
 const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -19,6 +20,10 @@ assert.match(prod, /database_id = "ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"/);
 assert.match(prod, /bucket_name = "vltk-media"/);
 
 const prodCode = prod.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+
+assert.deepEqual(kiemConfig(prod), [], "guard thật phải chấp nhận config production");
+const hong = prod.replace('PUBLIC_REGISTRATION = "0"', 'PUBLIC_REGISTRATION = "1"');
+assert.ok(kiemConfig(hong).length > 0, "guard phải bắt đăng ký mở");
 
 for (const cam of ["PVE_WORLDS", "PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", 'tag = "v2"']) {
   assert.ok(!prodCode.includes(cam), `prod config không được chứa ${cam}`);

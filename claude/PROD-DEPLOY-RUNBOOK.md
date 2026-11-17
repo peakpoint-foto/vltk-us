@@ -18,11 +18,11 @@
 1. `DRY=1 bash tools/deploy/prod-candidate-5.sh`
    - Kiểm log: source SHA, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.
 2. Review `deployments-before.json` + `rollback-target.txt`.
-3. `bash tools/deploy/prod-candidate-5.sh`, nhập `y` rồi `DEPLOY`.
-4. Ngay sau deploy (<5 phút):
-   `node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 vltk-web --apply --yes`
-   - Xác nhận 16 khoá OFF + `uy-thac` OFF.
-5. Chạy edge checks trong script; kiểm tay thêm `/play/`, login QA.
+3. `P0_SHA=<sha-commit-P0> bash tools/deploy/prod-candidate-5.sh`, nhập `y` rồi `DEPLOY`.
+4. Script tự chạy preset công tắc **trước deploy**, ghi snapshot `cong-tac-before.json`, verify read-back, rồi mới deploy.
+   - Preset có thể tắt tính năng trên Worker cũ vài phút; nếu deploy lỗi, script tự restore snapshot.
+   - Kiểm log `cong-tac.txt`.
+5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải rollback/contain.
 6. Ghi `claude/prod-deploy-20261121.md`: version id, SHA, giờ, người chạy, kết quả từng check.
 7. Bắt đầu quan sát 24h (`wrangler tail` 2h đầu, kiểm 6h/24h).
 
@@ -35,14 +35,18 @@ Rollback trong **30 phút** nếu:
 - `/claude/ma-hoa-main-20261117.txt` trả 200.
 - users/characters **giảm** hoặc dữ liệu hỏng (không dùng mốc cứng 8/4).
 
-Lệnh:
+Lệnh (dùng đúng `$OUT` của lần deploy, không dùng glob):
 
 ```bash
-cd ~/vltk-deploy-prod-*/deploy-src/backend
-npx --yes wrangler@4.162.0 rollback "$(cat ../rollback-target.txt)" --config wrangler.toml
+OUT="$HOME/vltk-deploy-prod-YYYYMMDD-HHMMSS"   # thay bằng thư mục thật trong log
+cat "$OUT/rollback-target.txt"
+cd "$OUT/deploy-src/backend"
+npx --yes wrangler@4.162.0 rollback "$(cat "$OUT/rollback-target.txt")" --config wrangler.toml
 ```
 
-Sau 30 phút: **không rollback mù**; chạy `bash tools/deploy/prod-contain.sh` (tắt 16 khoá + `uy-thac`), rồi hotfix từ `origin/main`. Chỉ đóng game khi có dấu hiệu mất dữ liệu.
+`wrangler rollback` chỉ đổi code, **không hoàn tác** D1/DO writes. Sau khi rollback, kiểm users/characters và journal/receipts trước khi mở lại.
+
+Sau 30 phút: **không rollback mù**; chạy `bash tools/deploy/prod-contain.sh` (tắt 16 khoá gồm `uy-thac`), rồi hotfix từ `origin/main`. Chỉ đóng game khi có dấu hiệu mất dữ liệu.
 
 ## Sau deploy
 

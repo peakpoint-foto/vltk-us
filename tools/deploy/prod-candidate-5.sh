@@ -5,6 +5,7 @@
 #   bash tools/deploy/prod-candidate-5.sh           # asks before deploying
 # Requires: wrangler login, payload/overlay media, >=6GB free.
 set -euo pipefail
+umask 077
 
 BAO_CAO="${BAO_CAO:-/Volumes/JXSERVER FULL/ALL JX/BAO CAO}"
 PAYLOAD="$BAO_CAO/tai-san-lon/payload-static-20461b7/assets"
@@ -19,31 +20,30 @@ say(){ printf '\n== %s\n' "$*"; }
 die(){ printf 'STOP: %s\n' "$*" >&2; exit 1; }
 code(){ curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
-[ "${KEEP_OLD:-0}" = "1" ] || { ls -dt "$HOME"/vltk-deploy-prod-* 2>/dev/null | tail -n +3 | while read -r d; do rm -rf "$d"; done || true; }
 mkdir -p "$OUT"; exec > >(tee -a "$OUT/deploy.log") 2>&1
 
 say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-git ls-files --error-unmatch tools/deploy/prod-candidate-5.sh >/dev/null || die "prod deploy script is not tracked (git add -f)"
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs; do
+  git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
+done
 git fetch origin main --quiet
 if [ "${ALLOW_NON_MAIN:-0}" != "1" ]; then
-  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "HEAD != origin/main; merge the P0 PR first (or ALLOW_NON_MAIN=1 for a rehearsal)"
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "HEAD != origin/main; merge the P0 PR first (hoặc ALLOW_NON_MAIN=1 cho rehearsal)"
 fi
 if [ -n "${P0_SHA:-}" ]; then git merge-base --is-ancestor "$P0_SHA" HEAD || die "HEAD does not contain P0_SHA=$P0_SHA"; fi
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
 node -v; case "$(node -v)" in v2[2-9]*|v[3-9]*) ;; *) die "Node >= 22 required";; esac
 [ -d "$PAYLOAD" ] || die "pinned media payload not found: $PAYLOAD"
 [ -d "$OVERLAY" ] || die "overlay 80/100/162 not found: $OVERLAY"
-grep -q 'name = "vltk-web"' backend/wrangler.toml || die "wrong wrangler config (name)"
+node tools/deploy/kiem-config-prod.mjs backend/wrangler.toml || die "config production không hợp lệ"
 grep -q "$D1_ID" backend/wrangler.toml || die "wrong D1 id in config"
-grep -q 'REALM_COMPAT = "1"' backend/wrangler.toml || die "missing REALM_COMPAT=1"
-grep -q 'PUBLIC_REGISTRATION = "0"' backend/wrangler.toml || die "public registration must stay closed"
-grep -q '"/ws"' backend/wrangler.toml || die "missing /ws in run_worker_first"
-! grep -Eq 'PVE_WORLDS|PVE_ACTOR_PREVIEW|STAGING_|TEST_MODE|REALM_ID|tag = "v2"' backend/wrangler.toml || die "prod config contains a forbidden flag"
 FREE_KB=$(df -k "$HOME" | tail -1 | awk '{print $4}')
 [ "${FREE_KB:-0}" -ge $((6*1024*1024)) ] || die "less than 6GB free in HOME"
+
+[ "${KEEP_OLD:-0}" = "1" ] || { ls -dt "$HOME"/vltk-deploy-prod-* 2>/dev/null | tail -n +3 | while read -r d; do rm -rf "$d"; done || true; }
 
 say "2. Cloudflare login"
 $WRANGLER whoami | tee "$OUT/whoami.txt"
@@ -58,7 +58,7 @@ for z in 80 100 162; do [ -d "$DEPLOY/assets/web/map/full/$z" ] || die "map $z m
 N=$(find "$DEPLOY/assets" -type f | wc -l | tr -d ' '); echo "asset files in deploy dir: $N"
 [ "$N" -ge 22993 ] || die "fewer assets than the pinned payload (22993)"
 [ ! -e "$DEPLOY/.env" ] && [ ! -e "$DEPLOY/.dev.vars" ] || die ".env/.dev.vars leaked into deploy dir"
-if find "$DEPLOY" -maxdepth 3 \( -name '.env*' -o -name '.dev.vars*' \) -print | grep -q .; then die "secret file in deploy dir"; fi
+if [ -n "$(find "$DEPLOY" -maxdepth 3 \( -name '.env*' -o -name '.dev.vars*' \) -print -quit)" ]; then die "secret file in deploy dir"; fi
 if [ -f claude/icon-thieu-20261117.txt ]; then
   head -5 claude/icon-thieu-20261117.txt | while read -r p; do
     [ -f "$DEPLOY/assets/web/icon/$p" ] || die "icon sample missing: $p"
@@ -68,12 +68,13 @@ cp backend/wrangler.toml "$OUT/wrangler.toml.used"
 
 say "4. Backup production D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.toml --output "$OUT/d1-before.sql" )
+chmod 600 "$OUT/d1-before.sql"
 shasum -a 256 "$OUT/d1-before.sql" | tee "$OUT/d1-before.sha256"
 
 say "5. Record current version (rollback target)"
 ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml --json ) | tee "$OUT/deployments-before.json"
-grep -o '"version_id"[[:space:]]*:[[:space:]]*"[^"]*"' "$OUT/deployments-before.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/' > "$OUT/rollback-target.txt" || true
-[ -s "$OUT/rollback-target.txt" ] || echo "WARN: không đọc được version id; ghi tay từ deployments-before.json" | tee "$OUT/rollback-target.txt"
+node tools/deploy/lay-version.mjs "$OUT/deployments-before.json" > "$OUT/rollback-target.txt" || die "không xác định được version đang phục vụ; không deploy"
+grep -Eq '^[0-9a-f-]{20,}$' "$OUT/rollback-target.txt" || die "rollback-target không hợp lệ: $(cat "$OUT/rollback-target.txt")"
 
 say "6. Secrets (names only)"
 ( cd "$DEPLOY/backend" && $WRANGLER secret list --config wrangler.toml ) | tee "$OUT/secrets.txt"
@@ -85,38 +86,50 @@ say "7. Dry run"
 if [ "${DRY:-0}" = "1" ]; then echo; echo "DRY=1: dừng trước deploy. Log: $OUT"; exit 0; fi
 echo; echo "Type DEPLOY to publish $SRC_SHA to PRODUCTION ($PROD_URL):"; read -r a; [ "$a" = DEPLOY ] || die "not deployed"
 
-say "8. Deploy"
-( cd "$DEPLOY/backend" && $WRANGLER deploy --config wrangler.toml ) | tee "$OUT/deploy.txt"
+say "8. Preset công tắc TRƯỚC deploy (snapshot + verify)"
+node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" \
+  --snapshot-out "$OUT/cong-tac-before.json" --apply --yes | tee "$OUT/cong-tac.txt"
+sleep 5
+
+say "9. Deploy"
+if ! ( cd "$DEPLOY/backend" && $WRANGLER deploy --config wrangler.toml | tee "$OUT/deploy.txt" ); then
+  echo "Deploy lỗi: restore công tắc từ snapshot"
+  node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" \
+    --restore "$OUT/cong-tac-before.json" --apply --yes || echo "WARN: restore thất bại, chạy tay từ $OUT/cong-tac-before.json"
+  die "deploy thất bại"
+fi
 ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml ) | tee "$OUT/deployments-after.txt"
 
-say "9. Edge checks (no dang-ky: production registration is closed)"
-echo "GET /play/                 -> $(code "$PROD_URL/play/")   (expect 200)"
-echo "POST /api/nv/0 anon        -> $(code -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nv/0")   (expect 401)"
-echo "GET /ws plain              -> $(code "$PROD_URL/ws")   (expect 426)"
-echo "GET /ws anon upgrade       -> $(code --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$PROD_URL/ws")   (expect 401)"
-echo "GET /claude/ma-hoa...txt   -> $(code "$PROD_URL/claude/ma-hoa-main-20261117.txt")   (expect not 200)"
+say "10. Edge checks (assert; no dang-ky: production registration is closed)"
+FAIL=0
+check(){ ten="$1"; mong="$2"; shift 2; got=$(code --max-time 20 "$@" || true); echo "$ten -> $got (expect $mong)"; [ "$got" = "$mong" ] || { echo "FAIL: $ten"; FAIL=1; }; }
+check_not(){ ten="$1"; cam="$2"; shift 2; got=$(code --max-time 20 "$@" || true); echo "$ten -> $got (expect not $cam)"; { [ -n "$got" ] && [ "$got" != "$cam" ]; } || { echo "FAIL: $ten"; FAIL=1; }; }
+check "GET /play/" 200 "$PROD_URL/play/"
+check "POST /api/nv/0 anon" 401 -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nv/0"
+check "GET /ws plain" 426 "$PROD_URL/ws"
+check "GET /ws anon upgrade" 401 --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$PROD_URL/ws"
+check_not "GET /claude/ma-hoa...txt" 200 "$PROD_URL/claude/ma-hoa-main-20261117.txt"
 if [ -f claude/icon-thieu-20261117.txt ]; then
-  head -5 claude/icon-thieu-20261117.txt | while read -r p; do
-    echo "icon /assets/web/icon/$p -> $(code "$PROD_URL/assets/web/icon/$p")   (expect 200)"
-  done
+  while read -r p; do check "icon $p" 200 "$PROD_URL/assets/web/icon/$p"; done < <(head -5 claude/icon-thieu-20261117.txt)
 fi
 
 if [ -n "${QA_TEN:-}" ] && [ -n "${QA_MK:-}" ]; then
-  say "10. QA session smoke (writes limited to the QA character)"
-  echo "login -> $(code -c "$OUT/cookies.txt" -H 'content-type: application/json' -d "{\"ten\":\"$QA_TEN\",\"mk\":\"$QA_MK\"}" "$PROD_URL/api/dang-nhap")   (expect 200)"
-  echo "GET /api/toi -> $(code -b "$OUT/cookies.txt" "$PROD_URL/api/toi")   (expect 200)"
-  echo "POST /api/nhip -> $(code -b "$OUT/cookies.txt" -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nhip")   (expect <500)"
+  say "11. QA session smoke (writes limited to the QA character)"
+  QA_LOGIN=$(printf '{"ten":"%s","mk":"%s"}' "$QA_TEN" "$QA_MK" | curl -s -o /dev/null -w '%{http_code}' --max-time 20 -c "$OUT/cookies.txt" -H 'content-type: application/json' --data-binary @- "$PROD_URL/api/dang-nhap" || true)
+  echo "login QA -> $QA_LOGIN (expect 200)"; [ "$QA_LOGIN" = 200 ] || { echo "FAIL: login QA"; FAIL=1; }
+  chmod 600 "$OUT/cookies.txt" 2>/dev/null || true
+  check "GET /api/toi" 200 -b "$OUT/cookies.txt" "$PROD_URL/api/toi"
+  NHIP=$(code --max-time 20 -b "$OUT/cookies.txt" -X POST -H 'content-type: application/json' -d '{}' "$PROD_URL/api/nhip" || true)
+  echo "POST /api/nhip -> $NHIP (expect <500)"
+  case "$NHIP" in 5*|"") echo "FAIL: nhip"; FAIL=1;; esac
 else
-  say "10. QA session smoke skipped (set QA_TEN/QA_MK to enable)"
+  say "11. QA session smoke skipped (set QA_TEN/QA_MK to enable)"
 fi
 
-say "11. Switches (run immediately, <5 minutes)"
-if [ "${SET_SWITCHES:-0}" = "1" ]; then
-  node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" --apply --yes | tee "$OUT/cong-tac.txt"
-else
-  echo "Chạy ngay: node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 $D1_NAME --apply --yes"
-  echo "Sau đó xác nhận 16 khoá OFF + uy-thac OFF trước khi mở cửa cho người chơi."
-fi
+[ "$FAIL" = "0" ] || die "edge checks thất bại: rollback/contain ngay (log $OUT)"
+
+say "12. Xác nhận lại công tắc (read-back)"
+node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" | tee "$OUT/cong-tac-readback.txt"
 
 echo
 echo "Done. Log: $OUT"

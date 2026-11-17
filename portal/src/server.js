@@ -120,7 +120,8 @@ export async function portal(request, env, ctx) {
     const [settings, homeFeed] = await Promise.all([settingsPromise, homePromise]);
     const render = (title, body, status=200, description='', meta={}) => shell({title,body,status,description,settings,user,path,origin:url.origin,...meta});
     if (path === '/') return withCache(render(BRAND, home(settings, homeFeed.results), 200, '', { jsonld: siteLd(settings, url.origin) }));
-    if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky')),200,'',{noindex:true});
+    if (path === '/dang-ky/' && env.PUBLIC_REGISTRATION === '0') return redirect('/dang-nhap/');
+    if (path === '/dang-nhap/' || path === '/dang-ky/') return user ? redirect('/tai-khoan/') : render(path.includes('dang-ky')?'Đăng ký':'Đăng nhập',authPage(path.includes('dang-ky'), {registrationClosed: env.PUBLIC_REGISTRATION === '0'}),200,'',{noindex:true});
     if (path === '/tai-khoan/') return user ? render('Tài khoản',accountPage(user),200,'',{noindex:true}) : redirect('/dang-nhap/');
     if (path === '/admin/') {
       if (!user) return redirect('/dang-nhap/');

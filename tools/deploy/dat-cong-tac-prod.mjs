@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONG_TAC, CONTAIN, mergeCongTac, trangThai } from "./cong-tac-lib.mjs";
 
@@ -20,22 +21,13 @@ const d1 = value("d1", "vltk-web");
 const apply = has("apply");
 const yes = has("yes");
 const contain = has("contain");
+const restorePath = value("restore", "");
+const snapshotOut = value("snapshot-out", "");
 const desiredPath = value("desired", "tools/deploy/cong-tac-prod.json");
 
 if (apply && !yes) {
   console.error("STOP: --apply cần --yes để tránh ghi nhầm.");
   process.exit(2);
-}
-
-const desired = contain
-  ? Object.fromEntries(CONG_TAC.map((ten) => [ten, !CONTAIN.includes(ten)]))
-  : JSON.parse(readFileSync(join(ROOT, desiredPath), "utf8"));
-
-for (const ten of CONG_TAC) {
-  if (typeof desired[ten] !== "boolean") {
-    console.error(`STOP: thiếu trạng thái cho công tắc ${ten}`);
-    process.exit(2);
-  }
 }
 
 function wrangler(extra) {
@@ -45,36 +37,82 @@ function wrangler(extra) {
     console.error(r.stderr || "");
     throw new Error(`wrangler exit ${r.status}`);
   }
-  return (r.stdout || "") + (r.stderr || "");
+  return { out: r.stdout || "", err: r.stderr || "" };
 }
 
 function docHienTai() {
-  const out = wrangler([
+  const { out } = wrangler([
     "d1", "execute", d1, "--remote", "--config", config, "--json",
     "--command", "SELECT gia FROM cau_hinh WHERE khoa='cong_tac'",
   ]);
-  const start = out.indexOf("[");
-  if (start < 0) return null;
-  const parsed = JSON.parse(out.slice(start));
+  let parsed;
+  try {
+    const lines = out.split(/\r?\n/);
+    const start = lines.findIndex((l) => l.trimStart().startsWith("["));
+    if (start < 0) throw new Error("không thấy JSON");
+    parsed = JSON.parse(lines.slice(start).join("\n"));
+  } catch {
+    throw new Error("không parse được JSON từ wrangler d1 execute (fail-closed)");
+  }
   const row = parsed.find((x) => Array.isArray(x?.results))?.results?.[0];
-  if (!row?.gia) return null;
-  return JSON.parse(row.gia);
+  if (!row?.gia) return {};
+  const value = JSON.parse(row.gia);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("cau_hinh.cong_tac không phải JSON object");
+  return value;
 }
 
-function sqlLiteral(text) {
-  return `'${String(text).replaceAll("'", "''")}'`;
+function ghiJson(json) {
+  const text = JSON.stringify(json);
+  const sql = `INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', '${text.replaceAll("'", "''")}') ON CONFLICT(khoa) DO UPDATE SET gia=excluded.gia`;
+  wrangler(["d1", "execute", d1, "--remote", "--config", config, "--command", sql]);
+}
+
+function ghiPatch(patch) {
+  const text = JSON.stringify(patch);
+  const sql = `INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', json_patch('{}', '${text.replaceAll("'", "''")}')) ON CONFLICT(khoa) DO UPDATE SET gia=json_patch(cau_hinh.gia, excluded.gia)`;
+  wrangler(["d1", "execute", d1, "--remote", "--config", config, "--command", sql]);
+}
+
+if (restorePath) {
+  const snap = JSON.parse(readFileSync(resolve(ROOT, restorePath), "utf8"));
+  if (!snap || typeof snap !== "object" || Array.isArray(snap)) throw new Error("snapshot restore không hợp lệ");
+  if (!apply) {
+    console.log("Dry-run restore:", JSON.stringify(trangThai(snap), null, 2));
+    process.exit(0);
+  }
+  ghiJson(snap);
+  console.log("OK: đã restore nguyên trạng cau_hinh.cong_tac từ snapshot.");
+  process.exit(0);
+}
+
+const desired = contain
+  ? Object.fromEntries(CONTAIN.map((ten) => [ten, false]))
+  : JSON.parse(readFileSync(join(ROOT, desiredPath), "utf8"));
+
+const canKiem = contain ? CONTAIN : CONG_TAC;
+for (const ten of canKiem) {
+  if (typeof desired[ten] !== "boolean") {
+    console.error(`STOP: thiếu trạng thái cho công tắc ${ten}`);
+    process.exit(2);
+  }
 }
 
 const before = docHienTai();
+if (snapshotOut) {
+  writeFileSync(resolve(ROOT, snapshotOut), JSON.stringify(before, null, 2));
+  console.log(`Đã ghi snapshot: ${snapshotOut}`);
+}
+
 const merged = mergeCongTac(before, desired);
-const sql = `INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', ${sqlLiteral(JSON.stringify(merged))}) ON CONFLICT(khoa) DO UPDATE SET gia=excluded.gia`;
+const patch = Object.fromEntries(Object.entries(desired).filter(([ten]) => CONG_TAC.includes(ten)));
+const sql = `INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', json_patch('{}', '${JSON.stringify(patch).replaceAll("'", "''")}')) ON CONFLICT(khoa) DO UPDATE SET gia=json_patch(cau_hinh.gia, excluded.gia)`;
 
 console.log("== Trạng thái hiện tại");
 console.log(JSON.stringify(trangThai(before), null, 2));
 console.log("== Trạng thái sau merge");
 console.log(JSON.stringify(trangThai(merged), null, 2));
 
-const sai = CONG_TAC.filter((ten) => trangThai(merged)[ten] !== desired[ten]);
+const sai = canKiem.filter((ten) => trangThai(merged)[ten] !== desired[ten]);
 if (sai.length) {
   console.error(`STOP: merge sai trạng thái: ${sai.join(", ")}`);
   process.exit(2);
@@ -87,16 +125,20 @@ if (!apply) {
   process.exit(0);
 }
 
-console.log("== Ghi cau_hinh.cong_tac");
-wrangler([
-  "d1", "execute", d1, "--remote", "--config", config,
-  "--command", sql,
-]);
+console.log("== Ghi cau_hinh.cong_tac (json_patch, giữ khoá lạ)");
+ghiPatch(patch);
 
 const after = docHienTai();
-const lech = CONG_TAC.filter((ten) => trangThai(after)[ten] !== desired[ten]);
+const lech = canKiem.filter((ten) => trangThai(after)[ten] !== desired[ten]);
 if (lech.length) {
   console.error(`STOP: sau khi ghi vẫn lệch: ${lech.join(", ")}`);
   process.exit(1);
 }
-console.log("OK: đủ 27 công tắc đúng trạng thái.");
+if (contain) {
+  const biDoi = Object.keys(before).filter((k) => !CONTAIN.includes(k) && JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+  if (biDoi.length) {
+    console.error(`STOP: contain làm đổi khoá ngoài danh sách: ${biDoi.join(", ")}`);
+    process.exit(1);
+  }
+}
+console.log(`OK: ${canKiem.length} công tắc đúng trạng thái; khoá lạ được giữ.`);

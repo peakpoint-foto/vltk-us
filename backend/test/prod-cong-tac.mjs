@@ -20,9 +20,13 @@ assert.equal(giu["khoa-khac"], false, "merge không được xoá khoá lạ");
 assert.equal(giu["npc-vang"], false, "khoá OFF phải được ghi false");
 assert.equal(giu["uy-thac"], undefined, "uy-thac OFF = không có khoá true");
 
-const contain = Object.fromEntries(CONG_TAC.map((ten) => [ten, !CONTAIN.includes(ten)]));
-const sauContain = trangThai(mergeCongTac({}, contain));
+const contain = Object.fromEntries(CONTAIN.map((ten) => [ten, false]));
+const truoc = { "khoa-khac": false, "ban-be": false };
+const mergedContain = mergeCongTac(truoc, contain);
+const sauContain = trangThai(mergedContain);
 for (const ten of CONTAIN) assert.equal(sauContain[ten], false, `${ten} phải OFF khi contain`);
-for (const ten of CONG_TAC.filter((k) => !CONTAIN.includes(k))) assert.equal(sauContain[ten], true, `${ten} phải ON khi contain`);
+assert.equal(mergedContain["khoa-khac"], false, "contain không được mở lại khoá lạ");
+assert.equal(mergedContain["ban-be"], false, "contain không được mở lại tính năng admin đã tắt");
+assert.equal(mergedContain["uy-thac"], undefined, "uy-thac OFF = không có khoá true");
 
 console.log("prod-cong-tac: PASS");
