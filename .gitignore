@@ -1,3 +1,7 @@
+# macOS junk
+.DS_Store
+**/.DS_Store
+
 # Credentials and local services
 .env*
 .dev.vars*
