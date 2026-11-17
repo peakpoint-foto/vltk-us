@@ -44,11 +44,11 @@ for (const [name, html] of [["game.html", game], ["index.html", index]]) {
   assert.ok(i5 > html.indexOf("game.css") && i5 > html.indexOf("entry.css"), name + " phải nạp ui-v5.css sau CSS gốc");
 }
 
-for (const t of ["ui-v5-tokens", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile", "ui-v5-entry", "ui-v5-events"]) {
+for (const t of ["ui-v5-tokens", "ui-v5-hud", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile", "ui-v5-entry", "ui-v5-events", "ui-v5-overlay", "ui-v5-qa"]) {
   assert.ok(registry.includes(`"${t}"`), "chưa đăng ký test " + t);
   assert.ok(exists(`backend/test/${t}.mjs`), "thiếu file test " + t);
 }
 assert.ok(exists("src/game/ui-v5.css"), "thiếu lớp ui-v5.css");
 assert.ok(exists("assets/ui/fonts/OFL-Andada-Pro.txt"), "thiếu license font");
 
-console.log("V5 QA: mọi selector scope body.ui-v5, hit 44/48px, flag mặc định tắt, load order và 7 test đã đăng ký");
+console.log("V5 QA: mọi selector scope body.ui-v5, hit 44/48px, flag mặc định tắt, load order và 10 test đã đăng ký");

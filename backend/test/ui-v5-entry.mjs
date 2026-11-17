@@ -28,8 +28,13 @@ assert.match(main, /Net\.login\(ten, mk\)/, "entry phải giữ Net.login");
 assert.match(main, /Net\.create\(slot, h\)/, "entry phải giữ Net.create");
 assert.match(main, /Đang đăng nhập…/, "thiếu pending đăng nhập");
 assert.match(main, /Đang tạo…/, "thiếu pending tạo nhân vật");
-assert.match(main, /const tra = \(\) => \{ nutCC\.disabled = false;/, "pending tạo phải trả nút về trạng thái cũ");
+assert.match(main, /const tra = \(\) => \{ dangTao = false; nutCC\.disabled = false;/, "pending tạo phải trả nút về trạng thái cũ");
 assert.match(main, /if \(e\.ma !== "het-phien"\)/, "phải giữ xử lý hết phiên");
+assert.match(main, /let dangTao = false;/, "thiếu cờ chặn gửi trùng");
+assert.match(main, /if \(dangTao \|\| \$\("#cc-ok"\)\.disabled\) return;/, "ok() phải chặn khi đang tạo");
+assert.match(main, /dangTao = true;/, "phải bật cờ khi gửi Net.create");
+assert.match(main, /dangTao = false; \$\("#cc-ok"\)\.disabled = false; \$\("#cc-ok"\)\.textContent = "Tạo nhân vật";/, "mở màn tạo phải reset nhãn/nút");
+assert.match(main, /catch \(e\) \{ tra\(\);/, "lỗi phải trả nút về trạng thái cũ trước khi xét hết phiên");
 assert.match(main, /document\.body\.classList\.contains\("ui-v5"\)/, "pending tạo phải theo flag V5");
 
 console.log("V5 entry: E01–E07 restyle, pending đăng nhập/tạo nhân vật, giữ Net.login/Net.create và ID form");

@@ -161,14 +161,17 @@ export class TroThu {
     const h = this.api.hero(); if (!h || !h.auto) return;
     this._dongXo();
     TABS.forEach((_, i) => this.w.check("Tab" + i, i === this.tab));
-    const top = this.box.scrollTop, khoa = this.tab + ":" + (this.con[this.tab] | 0), cu = khoa === this._tabVe;
+    const top = this.box.scrollTop;
     this.box.textContent = "";
     this.box.append(...[this._thuoc, this._chienDau, this._hauCan, this._quai, this._nhat, this._doi, this._pk][this.tab].call(this, h.auto, h));
+    // khóa giữ chỗ cuộn phải theo thẻ con đang mở (Chiến Đấu/Hậu Cần lưu ở key riêng, không phải số thẻ)
+    const khoa = this.tab + ":" + (this.con[this._conKey ?? this.tab] | 0), cu = khoa === this._tabVe;
     this.box.scrollTop = cu ? top : 0; // vẽ lại cùng thẻ (bấm Xóa, Thêm…): giữ chỗ đang cuộn
     this._tabVe = khoa;
   }
   // thanh thẻ con trong 1 thẻ (anh 03/11: Đánh quái chia Quái thường / Boss Hoàng Kim; Tiện ích chia Ngũ hành / Nhiệm vụ ngày) -> [thanh, chỉ số đang mở]
   _con(ds, key = this.tab) {
+    this._conKey = key;
     const i = Math.min(ds.length - 1, this.con[key] | 0), d = document.createElement("div");
     d.className = "tt-con";
     ds.forEach((t, j) => {
@@ -308,11 +311,6 @@ export class TroThu {
   _hauCan(A, h) {
     const [con, i] = this._con(["Về thành", "Tiện ích", "Khác"], "hauCan");
     return [con, ...(i === 0 ? this._ve(A, h) : i === 1 ? this._tienIch(A, h) : this._khac(A))];
-  }
-  // giữ hàm cũ cho nơi khác (nếu có) — không còn dùng trong render
-  _danh(A, h) {
-    const [con, i] = this._con(["Quái thường", "Boss Hoàng Kim", "Phong Hỏa"]);
-    return [con, ...(i === 2 ? this._ph(A, h) : i ? this._boss(A, h) : this._quai(A, h))];
   }
   // Phong Hỏa Liên Thành (anh 04/11 — "có thể cho 1 tùy chọn để auto train k bị ảnh hưởng đến quá trình phong hỏa liên thành"; Trợ Thủ không tự đi,
   // người chơi tự vào ở Vệ binh thành môn Biện Kinh): ở lại trận (ph.o — main.js onRested / phMuaTick)

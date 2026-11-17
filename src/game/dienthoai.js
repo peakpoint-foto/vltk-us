@@ -278,9 +278,9 @@ export class DienThoai {
     document.body.appendChild(dc);
     this.mmCv = el.querySelector(".dt-mm canvas");
     // WP2: thẻ nhiệm vụ gọn trên HUD mobile khi bật V5 (dùng chung dữ liệu hud.setNhiemVu) — chạm mở Giang hồ.
-    if (document.body.classList.contains("ui-v5") && !this._nvV5Goc) {
-      this._nvV5Goc = H.setNhiemVu.bind(H);
-      H.setNhiemVu = (nhom) => { this._nvV5Goc(nhom); this._nvV5(nhom); };
+    if (document.body.classList.contains("ui-v5") && !H._nvV5Goc) {
+      H._nvV5Goc = H.setNhiemVu.bind(H);
+      H.setNhiemVu = (nhom) => { H._nvV5Goc(nhom); this._nvV5(nhom); };
     }
     el.addEventListener("click", (e) => this._bam(e));
     el.querySelector(".dt-cgo").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); this._gui(); } });

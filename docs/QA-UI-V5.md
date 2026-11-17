@@ -8,7 +8,7 @@ Nhánh: `feat/ui-v5`. Mặc định **tắt**; bật bằng `?ui=v5` hoặc `loc
 |---|---|---|
 | WP0 | Andada Pro self-host, token/component C01–C06, flag, test token | `578430c` |
 | WP1 | HUD PC: thẻ nhiệm vụ C11, panel chat tối | `578430c` |
-| WP3 | Shell 43 cửa sổ (`data-w5`), 6 cửa sổ lõi theo `win.json`, sửa nền “Nhân vật” | `faa8955` |
+| WP3 | Shell 42 cửa sổ (`data-w5` + `PC_WINDOWS` đủ nhóm 1–5), S01/S02, sửa nền “Nhân vật” | `faa8955` + WP3b |
 | WP4 | Auto 7 tab A01–A07, giữ key `hero.auto` | `2b3d298` |
 | WP5 | 12 trạng thái S02 (`hoiV5`), info2/msgsel/describe/tienDo | `b55928a` |
 | WP2 | HUD mobile + V4-flat: header/tab/action 44px, thẻ nhiệm vụ gọn, chat/map/settings/task/trade/landscape | `000bd4b` |
@@ -33,7 +33,9 @@ Test V5 đã đăng ký trong `tools/chay-tat-ca-test.mjs`:
 | `ui-v5-mobile` | skin mobile, action 44px, thẻ nhiệm vụ, TREN/TAB/CO_MD, landscape |
 | `ui-v5-entry` | theme E01–E07, pending, giữ `Net.login`/`Net.create` + ID form |
 | `ui-v5-events` | skin Tống Kim/chiến báo/Phong Hỏa/kết quả boss, dữ liệu Vượt Ải/Dã Tẩu giữ nguyên |
-| `ui-v5-qa` | mọi selector scope `body.ui-v5`, hit 44/48px, flag mặc định tắt, 8 test đã đăng ký |
+| `ui-v5-hud` | top frame client, 7 tab chat, dải minimap, Tự đánh bật/tắt, ô dùng nhanh + hồi chiêu |
+| `ui-v5-overlay` | chạy thật `htmlTrangThai` (escape), `viTriTrangThai` (dải 22px/đầy đủ/mặc định), `pcCua` (V4 300×447 vs V5 318×438) |
+| `ui-v5-qa` | mọi selector scope `body.ui-v5`, hit 44/48px, flag mặc định tắt, 10 test đã đăng ký |
 
 4 test trượt ngoài danh sách cho phép là lỗi môi trường có sẵn, không do V5:
 
@@ -57,6 +59,22 @@ Test V5 đã đăng ký trong `tools/chay-tat-ca-test.mjs`:
 | `w-system.png` | 1366×900 | Hệ thống 213×180 |
 | `w-options.png` | 1366×900 | Tùy chọn 205×252 |
 | `s02-state.png` | 1366×900 | S02-1 “Không đủ Xu”: tiêu đề đỏ, thân muted, 2 nút |
+| `w-exchange.png` | 1366×900 | Giao dịch 428×376 (nhóm 3) |
+| `w-shop.png` | 1366×900 | Cửa hàng 211×430 (nhóm 4) |
+| `w-market.png` | 1366×900 | Kỳ Trân Các 560×476 (nhóm 3) |
+| `w-portrait.png` | 1366×900 | Chọn chân dung 428×376 (nhóm 2) |
+| `w-banphim.png` | 1366×900 | Bàn phím 217×248 (nhóm 4) |
+| `w-chotroi.png` | 1366×900 | Chợ Trời 579×524 (nhóm 5) |
+| `s01-items-empty.png` | 1366×900 | S01 “Túi trống” phủ lưới ô đồ |
+| `s01-trade-locked.png` | 1366×900 | S01 “Đối phương đã khóa”: dải 22px trên lưới, **không che vật phẩm** |
+| `v4-status-unchanged.png` | 1366×900 | `?ui=v4`: Nhân vật 300×447 + nền cũ — chứng minh flag tắt không đổi |
+
+## 3.1. Review
+
+| Loại | Kết quả | Đã sửa |
+|---|---|---|
+| Routine reviewer | REQUEST CHANGES | Gate `PC_WINDOWS` theo flag (`pcCua`, bảng V4 riêng); commit; thêm test chạy thật `ui-v5-overlay`; sửa khóa cuộn `trothu`; bỏ `_danh` dead code; guard `H._nvV5Goc` |
+| Reviewer-strong (entry/trade) | REQUEST CHANGES | Dải trạng thái 22px thay vì phủ lưới (không che vật phẩm); phân biệt “chờ bạn xác nhận” vs “đã xác nhận”; reset nhãn “Đang tạo…” + cờ `dangTao` chặn gửi trùng |
 
 ## 4. Kiểm tra tương tác (D7)
 
