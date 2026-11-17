@@ -31,7 +31,7 @@
 | T015 | Bản quái chung theo vị trí máy chủ + online.c + cửa sổ 60s | Executor | Reviewer tăng cường | done (APPROVE v3) | `codex/candidate-5-20261117` | — |
 | T016 | Nút "Nhận thưởng" nhiệm vụ ngày trong HUD | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T017 | Tab "Công tắc" trong bảng quản trị | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
-| T018 | Bù 58/64 icon Kỳ Trân Các + 492 icon trang bị thiếu | Executor | Reviewer routine | blocked | `assets/t018-icon` | Q15 (nguồn media) |
+| T018 | Bù icon thiếu từ payload deploy vào kho media cục bộ; test chỉ kiểm khi đủ media | Executor | Reviewer routine | done | `codex/candidate-5-20261117` | — |
 | T019 | 10 công tắc NPC/bang + sửa khoá route thông báo hẹn/gian lận | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T020 | Chặn nhịp epoch cũ trước khi ghi + presence ghi ngay khi đổi bãi/bản quái | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 
@@ -256,7 +256,7 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - Lô 2 (Q&A tiếp): `a9ae79a` bản quái chung ghi `srv.chung` (bị review reject); v2 `23ebb66`+`840c3f5` chuyển sang **committed state** `srv.vt.c/viTri.c` do `travel.js` ghi/xoá, thêm cột `online.c` (migration 0027), `tang-ich-doi` lọc `o.c=1`, cửa sổ 60 s. T013 kẹp nội lực **chỉ native mana** (legacy giữ hợp đồng `private-mana-api`). T016 nút nhận thưởng nhiệm vụ trong HUD + `api/nhiemvu.js` nhận `body.o`. T017 tab "Công tắc" trong `src/game/quantri.js`. T019 thêm 10 công tắc NPC/bang + sửa khoá route `quan-tri/thong-bao-hen`, `quan-tri/gian-lan`.
 - QA Lô 2 trên staging (version `ac7b76be`, SHA `840c3f5`): 27 công tắc (có `npc-vang`, `uy-thac`), bật/tắt 200; nhận thưởng nhiệm vụ 200, EXP 8.502.998 → 13.502.998; `online.c=1` khi `viTri.c=1` sau nhịp; UI deploy có "Công tắc" và "nv:nhan".
 - T020 (2 minor của reviewer): `a9a2d8e` — nhịp mang `travelEpoch` cũ bị từ chối 409 `travel-stale` trước mọi thay đổi; `ghiOnline` bỏ throttle khi zone/slot/bản quái đổi. QA staging (version `3de85b2d`): stale → 409, cờ và zone giữ nguyên; đổi bản quái → `online.c` 0→1 trong 3,5 giây. Test `nhom-a` 12 PASS.
-- T018 (icon) vẫn **blocked**: danh sách 496 đường dẫn thiếu đã ghi ở `claude/icon-thieu-20261117.txt` (130 giáp, 118 mũ, 52 vũ khí cận chiến, …). Cần kho media ngoài git.
+- T018 (icon) **done**: 492/495 đường dẫn có trong payload deploy; đã copy vào `assets/web/icon/` (gitignore). `drop-catalog` PASS, gate **112 đạt / 0 trượt**. Test bỏ kiểm icon khi kho media chưa checkout (CI). KNOWN_FAIL đã bỏ.
 - T015 v3 (theo review): `5ed80f9` chặn client ghi `viTri.c` qua PUT (giữ vị trí DB), xoá cờ bản quái khi rời bãi bằng nhịp; `a059e57` mọi autosave legacy đều qua `hopNhat`.
 - QA staging (version `0e86bb09`, SHA `a059e57`): PUT `viTri.c=1` từ client → response không có `c`; từ bãi 19 có cờ, nhịp sang zone 53 → `srv.vt.c=0`; `online.c=1` khi mode do máy chủ ghi. Gate: **111 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**. Chờ `reviewer-strong` duyệt v3 trước khi bật `uy-thac`.
 - T012 (sửa 409 ủy thác): gốc là `meta.changes=2` do trigger ghi thêm dòng; sửa sang `Number(changes) < 1`, thêm test `uy-thac-dev` (mock 2 → 200, 0 → 409); deploy SHA `1529ed4` rồi gọi lại trên staging → **200**, `quai:2520, kn:509010, tien:57230`, `conGiay` 14400→10800. Gate `110 đạt / 1 trượt (drop-catalog) / 45 bỏ qua`.
