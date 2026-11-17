@@ -1,5 +1,17 @@
 # Preflight production D1 `vltk-web` — 17/11/2026 (chỉ đọc)
 
+> **Cập nhật cuối ngày: ĐÃ ÁP DDL theo uỷ quyền của chủ dự án — xem mục 5.**
+
+## 5. Đã áp production (17/11, uỷ quyền trực tiếp)
+
+- Backup: `/Users/mac/prod-backup-20261117.sql`, 372.867 byte, sha256 `54c36c4011b722399987a3c74dc17c877a1bf97fe186d224298ddcdc4c76de09`.
+- Áp lần lượt bằng `--file` (không dùng `migrations apply`): `0020_ground_items`, `0021_chest_atomic`, `0022_room_rewards`, `0023_activity_atomic`, `0024_phong_hoa_vuot_ai`, `0025_pve_actor_state`, `0026_missing_tables`, `0027_online_mode` — **8/8 `success: true`**.
+- Kiểm sau áp: `co_mat = 10` (5 bảng `ground_items/room_rewards/room_reward_quarantine/pve_visits/tk_score_writes` + trigger `pve_character_visit` + 4 index `ground_items_zone_expiry/chest_once/phu_quy_owner/nhat_chia_se_luc`); `online` có cột `c`.
+- Ledger: `INSERT OR IGNORE` 8 tên vào `d1_migrations` → `changes: 8`, đếm lại `n: 8`.
+- Smoke sau áp (Worker prod hiện là bản 14/11): `/play/` 200, `/api/nv/0` anon 401, `GET /ws` 404 (bản Worker cũ chưa có route `/ws` — không do DDL).
+- Dữ liệu không đổi bởi DDL: `users 8`, `characters 4`, `ground_items 0`.
+
+
 Lệnh dùng: `npx wrangler@4 ... --remote --config backend/wrangler.toml` (binding `DB`, database `vltk-web`).
 
 ## 1. Migration ledger lệch với `portal/migrations`
