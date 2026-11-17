@@ -168,7 +168,7 @@ export function chot(hero, { now = Date.now(), rnd = Math.random } = {}) {
   const R = chayMo(hero, zone, n, dung, rnd);
   ut.knDa = (Number(ut.knDa) || 0) + R.quai;
   ut.du = Math.max(0, Math.floor(vang - dung));
-  if (ut.du) ut.t = now;
+  if (ut.du) ut.t = now; else ut.dang = 0;
   const con = gioConLai(hero, now);
   return { ...baseRep, ...R, giay: dung, toc: Math.round(t.toc * 3600), tuBaiKhac: 0,
     thieuBch: dungVang < Math.min(vang, g.conNgay) ? 1 : 0, conGiay: con.duoc, bch: con.bch, conTiep: ut.du > 0 ? 1 : 0 };
