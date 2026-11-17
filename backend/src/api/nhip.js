@@ -85,11 +85,13 @@ export async function nhip(c) {
     if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
     if(position)mutation.persist=true;
+    // bản quái chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin cờ client
+    const chungBan = Number((heroNhip.srv && heroNhip.srv.vt && heroNhip.srv.vt.c) ?? (heroNhip.viTri && heroNhip.viTri.c)) === 1;
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);
     if (khoa) return loi(403, "Tài khoản đang bị khoá" + (khoa.den ? " tới " + khoa.den : " vĩnh viễn") + (khoa.lyDo ? ": " + khoa.lyDo : ""), "bi-khoa");
-    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip },c.ctx);
+    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip, c: chungBan ? 1 : 0 },c.ctx);
 
     // Quái đã giết (client gửi k: [[zone, mobId, lvl, kind, series, x, y], …]):
     // bản gốc để máy chủ tính EXP/rơi đồ; bản Cloudflare tính tại đây và trả `tui`
@@ -118,7 +120,6 @@ export async function nhip(c) {
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
         // Tăng ích tổ đội (tang-ich-doi.js): chỉ bản quái chung của bãi luyện công; bản chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin client
-        const chungBan = Number((hero.srv && hero.srv.vt && hero.srv.vt.c) ?? (hero.viTri && hero.viTri.c)) === 1;
         const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, chungBan));
         const heSoKn = heSoKinhNghiem(hero) * (1 + tangIch.kn / 100);   // K1: Tiên Thảo Lộ (trạng thái vật phẩm do máy chủ giữ — vat-dung.js)
         const exp0 = exp, lvl0 = lvl;
