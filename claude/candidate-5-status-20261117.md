@@ -70,6 +70,12 @@ Muốn chạy tiếp: cung cấp mật khẩu `qa219220_n14` (hoặc một tài 
 Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai lệnh của tôi chạy song song (UPDATE và `/api/toi`) nên đọc trước khi UPDATE commit. Kiểm tuần tự sau đó: `UPDATE users SET admin=0` → phiên cũ gọi `/api/toi` trả `admin:false`, `quan-tri/uy-thac` trả **403** ngay, không cần đăng nhập lại. Thu hồi quyền hoạt động đúng.
 
 
+## T020 — bịt 2 minor của reviewer (17/11, version 3de85b2d, source a9a2d8e)
+
+- Nhịp mang  cũ (trước lần chuyển bãi gần nhất) bị từ chối **trước khi ghi**: staging trả , cờ bản chung và zone giữ nguyên.
+-  ghi ngay khi zone/slot/bản quái đổi, không chờ 60 giây: hai nhịp cách nhau 3,5 giây đổi  0 → 1.
+- Client  gửi  trong /When do you have to leave? .
+
 ## Reviewer (17/11, v3)
 
 reviewer-strong **APPROVE** cho `5ed80f9` + `a059e57`: cả hai đường khai thác bị reject vòng trước đã bị chặn (PUT không ghi được `viTri.c` kể cả legacy; nhịp đổi zone xoá cờ). Còn 2 điểm minor không chặn: (a) pulse cũ tới sau travel có thể xoá cờ chung tới lần travel kế tiếp; (b) `online.c` trễ tới 60 giây khi đổi bãi. Regression đã thêm vào `nhom-a`: PUT giả cờ legacy, rời bãi xoá cờ không tự khôi phục.
