@@ -165,9 +165,10 @@ export async function nhanVat(c) {
       // retain server-owned private ledgers even for an administrator account.
       // Admin tools write directly; ordinary autosaves must still merge server-owned
       // fields and the live PvE run. Only the test fixture may replace a character.
+      // Mọi autosave của người chơi đều phải qua hopNhat (giữ vị trí/bản quái máy chủ), kể cả nhân vật legacy.
       const cu = !nd.admin ? saved : env.REALM_ID
         ? (env.TEST_MODE==='1' ? null : saved)
-        : ((!savedHero||!serverPositionOwned(savedHero)) ? null : saved);
+        : saved;
       let ghi = hero;
       if (cu) {
         const truoc=savedHero;
