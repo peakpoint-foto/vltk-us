@@ -72,9 +72,9 @@ Ghi nhận trước đó ("hạ admin nhưng phiên cũ vẫn admin") là do hai
 
 ## T020 — bịt 2 minor của reviewer (17/11, version 3de85b2d, source a9a2d8e)
 
-- Nhịp mang  cũ (trước lần chuyển bãi gần nhất) bị từ chối **trước khi ghi**: staging trả , cờ bản chung và zone giữ nguyên.
--  ghi ngay khi zone/slot/bản quái đổi, không chờ 60 giây: hai nhịp cách nhau 3,5 giây đổi  0 → 1.
-- Client  gửi  trong /When do you have to leave? .
+- Nhịp mang `epoch` cũ (trước lần chuyển bãi gần nhất) bị từ chối **trước khi ghi**: staging trả `409 travel-stale`, cờ bản chung và zone giữ nguyên.
+- `ghiOnline` ghi ngay khi zone/slot/bản quái đổi, không chờ 60 giây: hai nhịp cách nhau 3,5 giây đổi `online.c` 0 → 1.
+- Client `net.js` gửi `epoch` trong `pulse`/`leave`.
 
 ## Reviewer (17/11, v3)
 
