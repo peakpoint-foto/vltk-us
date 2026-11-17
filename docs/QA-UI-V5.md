@@ -94,6 +94,43 @@ Test V5 đã đăng ký trong `tools/chay-tat-ca-test.mjs`:
 - `Net.create` không có timeout (hành vi cũ): nếu máy chủ không trả lời, nút giữ “Đang tạo…” tới khi có phản hồi — nên thêm timeout client ở task riêng.
 - Ảnh sự kiện: `docs/qa/ui-v5/events-overlays.png` (Tống Kim `#tktt/#tkls`, chiến báo `#tkcb`, xếp hạng `#tkkq`, Phong Hỏa `#phkq`) dựng từ đúng class/markup của `tongkim.js`/`windows.js` + CSS V5.
 
+## 4.2. Runtime QA trên server cục bộ (2026-11-17)
+
+**Môi trường**
+- Server: `node server-offline.mjs` (cổng 3000). Đã bổ sung cho QA: `POST /api/drink-stream` trả hợp đồng hiện tại (`drinks.v=2` + `character {cid,ver,epoch}` + `travel`), stub WebSocket `/api/ws` (bắt tay 101), header `Service-Worker-Allowed: /` cho `src/sw.js`.
+- Tài khoản mặc định của server offline; nhân vật QA `QA V5` (Vô Môn Phái, cấp 1) lưu trong `save.json` (không commit).
+- URL: `index.html?ui=v5&dt=1`. Điện thoại dọc 390×844 (CSS layout 487×1054 do cỡ giao diện 0,8); ngang 1000×500 (CSS 1250×625).
+
+**Kết quả đo (automation Brave headless, `puppeteer-core`)**
+
+| Hạng mục | 390×844 | 1000×500 |
+|---|---|---|
+| Tràn ngang | 0 (`scrollWidth = 487 = innerWidth`) | 0 (`1250 = 1250`) |
+| Phần tử ra ngoài màn | 0 (`over = []`) | 0 (`over = []`) |
+| Console error không phải 404 | **0** | **0** |
+| JS exception | **0** | **0** |
+| 404 | 201 đường dẫn asset (jxchar 64, map 64, npc 33, icon 13, tao_nv 11, fx 4, fonts Inter 3…) | cùng bộ |
+
+Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — font Andada Pro tải thành công.
+
+**Ảnh runtime** (`docs/qa/ui-v5/runtime/`)
+- `mobile-390-hud.png` — vào game thật: header (chân dung, tên, hệ, HP/MP, EXP, Xu), thẻ nhiệm vụ C11 “Sơ nhập … 3/3”, minimap, Tự đánh: Tắt, Báo lỗi, joystick, ô dùng nhanh, 5 thẻ.
+- `mobile-390-chat.png` — chat toàn màn, 7 tab (Tất cả/Mật/Đội ngũ/Phòng/Bang hội/Môn phái/Khác), ô gõ + gửi.
+- `mobile-390-map.png` — bản đồ lớn trong khung V5 (canvas đen vì asset bản đồ thiếu trong bản checkout này).
+- `mobile-390-giangho.png` — Giang hồ: lưới 12 chức năng + “Việc cần làm”.
+- `mobile-390-nhiemvu.png` — cửa sổ Nhiệm vụ client, chip “Về trả”, link NPC màu vàng.
+- `mobile-390-settings.png` — Hệ thống: THOÁT / GIÚP ĐỠ / TÙY CHỌN.
+- `mobile-390-taskcard.png` — chạm thẻ nhiệm vụ mở Giang hồ.
+- `landscape-1000x500-hud.png` — màn ngang (bật `localStorage.vl_dtNgang=1`): header gọn, minimap, cụm ô bên phải, joystick/chat trái.
+- `landscape-1000x500-nhiemvu.png` — Nhiệm vụ giữa màn, cột thẻ trái.
+- `landscape-1000x500-blocked.png` — mặc định sản phẩm (16/11) **chặn xoay ngang**: “Xoay điện thoại về chiều dọc để chơi”.
+- `v4-390-giangho.png`, `v4-390-chat.png` — đối chiếu V4: Giang hồ cũng phủ hàng ô dùng nhanh và có dòng “Nội 0/10…” đè — **lỗi có sẵn, không do V5**.
+
+**Chặn / chưa chụp được (cần backend thật)**
+- **Giao dịch**: bấm “Giao dịch” trong Giang hồ không mở khung vì server offline không có đối tác/phiên giao dịch; ảnh `mobile-390-giaodich.png` ghi lại trạng thái này. Trạng thái S01 đã kiểm bằng harness (`s01-items-empty.png`, `s01-trade-locked-items.png`).
+- **Tống Kim / boss thật**: offline không có `/api/tong-kim`, boss thế giới hay quản trị trận; “Hoạt động” chỉ mở Hướng dẫn hoạt động với dữ liệu “chưa rõ” (`mobile-390-hoatdong.png`). Cần backend/D1 thật để chụp “dữ liệu thật hiển thị đúng”.
+- **Asset bản đồ/nhân vật**: checkout này thiếu `assets/web/jxchar`, `assets/web/map`, một phần `npc/icon` → cảnh và bản đồ đen; không ảnh hưởng lớp UI V5.
+
 ## 5. Rollout
 
 1. QA: mở `index.html?ui=v5` và `game.html?ui=v5`, chạy matrix trên.

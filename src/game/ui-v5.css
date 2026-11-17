@@ -336,7 +336,7 @@ body.dt.ui-v5 #dt .dt-v5nv > i { flex: 1 1 auto; height: 5px; min-width: 34px; b
 body.dt.ui-v5 #dt .dt-v5nv > i > u { display: block; height: 100%; background: var(--v5-gold); }
 body.dt.ui-v5 #dt .dt-v5nv > em { font: 400 11px/16px var(--v5-font); font-style: normal; color: var(--v5-muted); white-space: nowrap; }
 body.dt.ui-v5 #dt .dt-v5nv:active { filter: brightness(1.25); }
-body.dt.dt-ngang.ui-v5 #dt .dt-v5nv { top: 6px; left: 80px; max-width: 240px; }
+body.dt.dt-ngang.ui-v5 #dt .dt-v5nv { display: none; } /* màn ngang: HUD đã chật, nhiệm vụ xem trong Giang hồ */
 
 /* ---------- WP6: Entry E01–E07 (giữ nguyên luồng + ID/handler) ---------- */
 body.ui-v5 #s-login, body.ui-v5 #s-select, body.ui-v5 #s-server, body.ui-v5 #s-create {
