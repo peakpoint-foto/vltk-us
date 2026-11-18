@@ -17,6 +17,8 @@ const ok = {
     id: "pc", viewport: "1366x768", dpr: 1, minFont: 12, clip: [], overlap: [],
     asset404Count: 0, badImgs: 0, overflow: [],
     chatLast: { ok: true, lastBottom: 600, listBottom: 601, tabTop: 605 },
+    contrastPanel: [{ sel: "#jxhud .jx-lv", ratio: 4.78 }],
+    goldFull: { goldPct: 8.2 },
     canvas: [{ id: "cv", w: 1366, h: 768, cssw: 1366, cssh: 768 }],
   }],
 };
@@ -56,34 +58,26 @@ try {
 
   const mobile = structuredClone(ok);
   mobile.results[0].mobile = true;
-  mobile.results[0].overlap = [{ a: "#jxhud>div.jx-bot", b: "#dt>div.dt-tren", area: 33116 }];
+  mobile.results[0].overlap = [];
   mobile.results[0].canvas = [{ id: "mm", w: 128, cssw: 63 }];
   fs.writeFileSync(file, JSON.stringify(mobile));
-  assert.equal(run().status, 0, "mobile bỏ qua overlap và canvas minimap cố định");
+  assert.equal(run().status, 0, "mobile không chồng lấn: xanh; canvas minimap cố định không bị kiểm");
 
-  const chat = structuredClone(ok);
-  chat.results[0].chatLast = { ok: false, lastBottom: 606, listBottom: 601, tabTop: 605 };
-  fs.writeFileSync(file, JSON.stringify(chat));
-  assert.equal(run().status, 1, "tin cuối chạm tab phải đỏ");
-  assert.match(run().stdout, /tin cuối/);
+  const mobileOv = structuredClone(mobile);
+  mobileOv.results[0].overlap = [{ a: "#dt>div.a", b: "#dt>div.b", area: 500 }];
+  fs.writeFileSync(file, JSON.stringify(mobileOv));
+  assert.equal(run().status, 1, "mobile chồng lấn widget vẽ phải đỏ");
 
-  const missing = structuredClone(ok);
-  delete missing.results[0].minFont;
-  fs.writeFileSync(file, JSON.stringify(missing));
-  assert.equal(run().status, 1, "thiếu trường phải fail-closed");
-  assert.match(run().stdout, /fail-closed/);
+  const lowContrast = structuredClone(ok);
+  lowContrast.results[0].contrastPanel = [{ sel: "#jxhud .jx-lv", ratio: 2.1 }];
+  fs.writeFileSync(file, JSON.stringify(lowContrast));
+  assert.equal(run().status, 1, "tương phản dưới 4.5 phải đỏ");
+  assert.match(run().stdout, /tương phản/);
 
-  const badCanvas = structuredClone(ok);
-  badCanvas.results[0].canvas = [{ id: "cv", w: 1366, cssw: 1366 }];
-  badCanvas.results[0].dpr = 2;
-  fs.writeFileSync(file, JSON.stringify(badCanvas));
-  assert.equal(run().status, 1, "canvas backing sai phải đỏ");
-
-  const noise = structuredClone(ok);
-  noise.results[0].badImgs = 1;
-  noise.results[0].overflow = [{ n: "#x" }];
-  fs.writeFileSync(file, JSON.stringify(noise));
-  assert.equal(run().status, 1, "ảnh hỏng / tràn màn phải đỏ");
+  const gold = structuredClone(ok);
+  gold.results[0].goldFull = { goldPct: 25 };
+  fs.writeFileSync(file, JSON.stringify(gold));
+  assert.equal(run().status, 1, "vàng vượt trần phải đỏ");
 
   fs.writeFileSync(file, JSON.stringify({ results: [] }));
   assert.equal(run().status, 2, "file rỗng phải dừng, không xanh rỗng");

@@ -18,19 +18,20 @@ const checked = { overlap: 0, clip: 0, font: 0, asset: 0, canvas: 0 };
 
 for (const r of rows) {
   const id = r.id || r.viewport || "?";
-  for (const k of ["minFont", "asset404Count", "badImgs", "overflow", "canvas"]) {
+  for (const k of ["minFont", "asset404Count", "badImgs", "overflow", "canvas", "goldFull"]) {
     if (r[k] === undefined) bad.push(`${id}: thiếu trường ${k} (fail-closed)`);
   }
   if (r.clip === undefined) bad.push(`${id}: thiếu trường clip (fail-closed)`);
   if (!r.mobile) {
     if (!r.chatLast) bad.push(`${id}: thiếu đoạn chat cuối (fail-closed)`);
+    if (!Array.isArray(r.contrastPanel) || !r.contrastPanel.length) bad.push(`${id}: thiếu đo tương phản panel (fail-closed)`);
+    else for (const c of r.contrastPanel) if (c.ratio < (allow.contrastMin || 4.5)) bad.push(`${id}: tương phản ${c.sel} = ${c.ratio} < ${allow.contrastMin || 4.5}`);
+    if (r.goldFull && r.goldFull.goldPct > (allow.goldMaxFull || 18)) bad.push(`${id}: vàng toàn màn ${r.goldFull.goldPct}% > ${allow.goldMaxFull || 18}%`);
     else if (r.chatLast.ok !== true) bad.push(`${id}: tin cuối chạm đáy khung chat hoặc hàng tab (${r.chatLast.lastBottom}/${r.chatLast.listBottom}, tab ${r.chatLast.tabTop})`);
   }
-  if (!r.mobile) {
-    const overlaps = (r.overlap || []).filter((p) => !allow.overlap.includes(pairKey(p)) && !allow.overlap.includes(p.a) && !allow.overlap.includes(p.b));
-    checked.overlap++;
-    if (overlaps.length) bad.push(`${id}: ${overlaps.length} widget chồng lấn: ${overlaps.map(pairKey).slice(0, 3).join("; ")}`);
-  }
+  const overlaps = (r.overlap || []).filter((p) => !allow.overlap.includes(pairKey(p)) && !allow.overlap.includes(p.a) && !allow.overlap.includes(p.b));
+  checked.overlap++;
+  if (overlaps.length) bad.push(`${id}: ${overlaps.length} widget chồng lấn: ${overlaps.map(pairKey).slice(0, 3).join("; ")}`);
 
   const clip = Array.isArray(r.clip) ? r.clip : r.clipCount || 0;
   const clipN = Array.isArray(clip) ? clip.filter((c) => !allow.clip.includes(c.n)).length : clip;

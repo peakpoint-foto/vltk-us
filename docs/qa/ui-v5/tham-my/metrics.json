@@ -1,7 +1,8 @@
 {
-  "when": "2026-11-18T13:37:11.766Z",
+  "when": "2026-11-18T14:02:21.657Z",
   "base": "http://localhost:3101",
   "hero": "QA Tham My",
+  "repoSha": "59e44f5",
   "results": [
     {
       "id": "pc1366",
@@ -13,7 +14,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/pc1366-v5-1366x768-dpr1.png",
-      "fps": 60.2,
+      "fps": 60.4,
       "worstFrameMs": 16.8,
       "vw": 1366,
       "vh": 768,
@@ -76,14 +77,8 @@
       "serifTotal": 2,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-chatbox",
-          "area": 24552
-        }
-      ],
-      "overlapCount": 1,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -110,7 +105,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 20915790,
+      "bytes": 20906968,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -321,6 +316,12 @@
         }
       ],
       "hudPct": 33.3,
+      "contrastPanel": [
+        {
+          "sel": "#jxhud .jx-lv",
+          "ratio": 9.28
+        }
+      ],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -412,12 +413,12 @@
       "goldFull": {
         "n": 1049088,
         "meanL": 0.111,
-        "blackPct": 4.1,
-        "goldPct": 8.16,
+        "blackPct": 4.3,
+        "goldPct": 8.23,
         "bg": [
-          28,
-          28,
-          20
+          4,
+          4,
+          4
         ],
         "bgShare": 2.2
       },
@@ -436,14 +437,14 @@
       "goldBottom": {
         "n": 188508,
         "meanL": 0.095,
-        "blackPct": 5.4,
+        "blackPct": 5.5,
         "goldPct": 10.07,
         "bg": [
           28,
           28,
           20
         ],
-        "bgShare": 5.7
+        "bgShare": 5.6
       },
       "minimap": {
         "n": 15876,
@@ -468,7 +469,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/pc1920-v5-1920x1080-dpr1.png",
-      "fps": 60.3,
+      "fps": 60.4,
       "worstFrameMs": 16.8,
       "vw": 1920,
       "vh": 1080,
@@ -531,14 +532,8 @@
       "serifTotal": 2,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-chatbox",
-          "area": 52561
-        }
-      ],
-      "overlapCount": 1,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -565,7 +560,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21140716,
+      "bytes": 21075632,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -776,6 +771,12 @@
         }
       ],
       "hudPct": 33.5,
+      "contrastPanel": [
+        {
+          "sel": "#jxhud .jx-lv",
+          "ratio": 9.28
+        }
+      ],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -868,7 +869,7 @@
         "n": 2073600,
         "meanL": 0.099,
         "blackPct": 3.4,
-        "goldPct": 10.71,
+        "goldPct": 10.72,
         "bg": [
           28,
           28,
@@ -923,7 +924,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/pc2560-v5-2560x1440-dpr1.png",
-      "fps": 60.4,
+      "fps": 60.6,
       "worstFrameMs": 16.8,
       "vw": 2560,
       "vh": 1440,
@@ -986,14 +987,8 @@
       "serifTotal": 2,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-chatbox",
-          "area": 93401
-        }
-      ],
-      "overlapCount": 1,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -1020,7 +1015,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21031314,
+      "bytes": 21104540,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -1231,6 +1226,12 @@
         }
       ],
       "hudPct": 33.2,
+      "contrastPanel": [
+        {
+          "sel": "#jxhud .jx-lv",
+          "ratio": 9.28
+        }
+      ],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -1264,7 +1265,7 @@
               252,
               4
             ],
-            "bgShare": 16.9
+            "bgShare": 17
           },
           {
             "n": "div.jx-bar.stamina>span",
@@ -1321,9 +1322,9 @@
       },
       "goldFull": {
         "n": 3686400,
-        "meanL": 0.095,
+        "meanL": 0.096,
         "blackPct": 3.2,
-        "goldPct": 13.63,
+        "goldPct": 13.62,
         "bg": [
           20,
           28,
@@ -1333,9 +1334,9 @@
       },
       "goldTop": {
         "n": 204800,
-        "meanL": 0.106,
-        "blackPct": 6.9,
-        "goldPct": 21.76,
+        "meanL": 0.105,
+        "blackPct": 6.8,
+        "goldPct": 21.78,
         "bg": [
           4,
           4,
@@ -1345,9 +1346,9 @@
       },
       "goldBottom": {
         "n": 663040,
-        "meanL": 0.079,
-        "blackPct": 4,
-        "goldPct": 13.99,
+        "meanL": 0.08,
+        "blackPct": 4.1,
+        "goldPct": 13.94,
         "bg": [
           28,
           28,
@@ -1441,14 +1442,8 @@
       "serifTotal": 2,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-chatbox",
-          "area": 24552
-        }
-      ],
-      "overlapCount": 1,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -1475,7 +1470,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 20911013,
+      "bytes": 21027446,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -1686,6 +1681,12 @@
         }
       ],
       "hudPct": 33.3,
+      "contrastPanel": [
+        {
+          "sel": "#jxhud .jx-lv",
+          "ratio": 9.28
+        }
+      ],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -1777,8 +1778,8 @@
       "goldFull": {
         "n": 9441792,
         "meanL": 0.106,
-        "blackPct": 3.9,
-        "goldPct": 8.4,
+        "blackPct": 4.1,
+        "goldPct": 8.44,
         "bg": [
           28,
           28,
@@ -1801,14 +1802,14 @@
       "goldBottom": {
         "n": 1700670,
         "meanL": 0.093,
-        "blackPct": 4.5,
+        "blackPct": 4.6,
         "goldPct": 10.47,
         "bg": [
           28,
           28,
           20
         ],
-        "bgShare": 6.6
+        "bgShare": 6.5
       },
       "minimap": {
         "n": 15876,
@@ -1833,7 +1834,7 @@
       "mobile": true,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/mb390-v5-390x844-dpr2.png",
-      "fps": 60.4,
+      "fps": 60.2,
       "worstFrameMs": 16.8,
       "vw": 487,
       "vh": 1054,
@@ -1904,49 +1905,8 @@
       "serifTotal": 0,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-stbar",
-          "area": 17280
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-tren",
-          "area": 33116
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-bd",
-          "area": 4175
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-mang",
-          "area": 3325
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-v5nv",
-          "area": 4150
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-mm",
-          "area": 8464
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-tudanh.tat",
-          "area": 4224
-        },
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#dt>div.dt-baoloi",
-          "area": 5060
-        }
-      ],
-      "overlapCount": 15,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -1973,7 +1933,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21042582,
+      "bytes": 20965544,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -2184,6 +2144,7 @@
         }
       ],
       "hudPct": 100.4,
+      "contrastPanel": [],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -2220,18 +2181,6 @@
             "bgShare": 4
           },
           {
-            "n": "#dt>div.dt-nutt",
-            "t": "Chat",
-            "fs": 13,
-            "ratio": 3.82,
-            "bg": [
-              124,
-              116,
-              108
-            ],
-            "bgShare": 3.7
-          },
-          {
             "n": "span>em",
             "t": "Nhiếp Thí Trần",
             "fs": 13,
@@ -2266,17 +2215,29 @@
               108
             ],
             "bgShare": 4.6
+          },
+          {
+            "n": "div.dt-tic>b.dt-so",
+            "t": "95",
+            "fs": 13,
+            "ratio": 5.16,
+            "bg": [
+              116,
+              108,
+              100
+            ],
+            "bgShare": 29.9
           }
         ],
-        "under45": 5,
+        "under45": 4,
         "under3": 0,
         "tested": 18
       },
       "goldFull": {
         "n": 1316640,
-        "meanL": 0.113,
-        "blackPct": 3.2,
-        "goldPct": 5.82,
+        "meanL": 0.114,
+        "blackPct": 3.5,
+        "goldPct": 6.08,
         "bg": [
           20,
           20,
@@ -2331,7 +2292,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/tab768-v5-768x1024-dpr2.png",
-      "fps": 60.5,
+      "fps": 60.6,
       "worstFrameMs": 16.8,
       "vw": 768,
       "vh": 1024,
@@ -2394,14 +2355,8 @@
       "serifTotal": 2,
       "clip": [],
       "overflow": [],
-      "overlap": [
-        {
-          "a": "#jxhud>div.jx-bot",
-          "b": "#jxhud>div.jx-chatbox",
-          "area": 8400
-        }
-      ],
-      "overlapCount": 1,
+      "overlap": [],
+      "overlapCount": 0,
       "fffd": {
         "count": 0,
         "samples": []
@@ -2428,7 +2383,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21044764,
+      "bytes": 21052566,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -2639,6 +2594,12 @@
         }
       ],
       "hudPct": 15.1,
+      "contrastPanel": [
+        {
+          "sel": "#jxhud .jx-lv",
+          "ratio": 4.81
+        }
+      ],
       "asset404": [],
       "asset404Count": 0,
       "consoleErrors": [
@@ -2729,9 +2690,9 @@
       },
       "goldFull": {
         "n": 3145728,
-        "meanL": 0.109,
-        "blackPct": 3.4,
-        "goldPct": 8.51,
+        "meanL": 0.11,
+        "blackPct": 3.5,
+        "goldPct": 8.55,
         "bg": [
           116,
           108,
