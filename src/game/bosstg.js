@@ -14,6 +14,37 @@ const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const so = (n) => Math.max(0, Math.round(n)).toLocaleString("vi-VN");
 const BO_CHO = 1500; // phần đã gửi mà sau 1,5 giây máy chủ vẫn chưa nhận (mất trên đường) coi như bị bỏ
 
+// B5: bản ghi boss thiếu/sai số (mau, mauMax, het) không được sinh NaN/undefined trên bảng.
+// Trả số đã kiểm + chuỗi hiển thị an toàn; `ve()` chỉ dùng các giá trị này.
+export function soBoss(b, now = Date.now()) {
+  const num = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  const mauMax = num(b && b.mauMax), mauGoc = num(b && b.mau), het = num(b && b.het), cua = num(b && b.cua);
+  const coMau = mauMax !== null && mauMax > 0 && mauGoc !== null;
+  const con = het === null ? null : Math.max(0, Math.round((het - now) / 1000));
+  const soNguoi = num(b && b.so) !== null && num(b && b.so) >= 0 ? Math.floor(num(b && b.so)) : 0;
+  return {
+    coMau, mauMax: coMau ? mauMax : null, mauGoc: coMau ? mauGoc : null,
+    cua: cua === null || cua < 0 ? 0 : cua,
+    con,
+    gio: con === null ? "không rõ" : `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}`,
+    soNguoi,
+  };
+}
+
+export function nhanBoss(b, phanDoan = 0, now = Date.now()) {
+  const S = soBoss(b, now);
+  const doan = Number.isFinite(Number(phanDoan)) && Number(phanDoan) > 0 ? Number(phanDoan) : 0;
+  const mau = b && b.ket === "chet" ? 0 : S.coMau ? Math.max(0, S.mauGoc - doan) : null;
+  const pct = S.coMau ? (mau * 100) / S.mauMax : 0;
+  const minhPct = S.coMau ? Math.max(0, ((S.cua + doan) * 100) / S.mauMax) : 0;
+  const fmt = (n) => Math.max(0, Math.round(n)).toLocaleString("vi-VN");
+  return {
+    ...S, mau, pct, minhPct,
+    mauText: S.coMau ? `${fmt(mau)} / ${fmt(S.mauMax)} (${pct.toFixed(1).replace(".", ",")}%)` : "—",
+    cuaText: `Bạn: ${minhPct.toFixed(1).replace(".", ",")}% · ${S.soNguoi} người đánh`,
+  };
+}
+
 export const BossTG = {
   b: null, w: null, mob: null, cho: 0, gui: 0, luc: 0, el: null, uCu: 0,
   api: null, // { msg(chữ, màu), bao(html), ketQua(ds), tenMon(k), fmt(số) } — main.js
@@ -109,22 +140,23 @@ export const BossTG = {
     // điện thoại: chạm bảng = hiện / ẩn 5 người đánh nhiều nhất (game.css .mo)
     if (!this.el) { this.el = document.createElement("div"); this.el.id = "btg"; this.el.onclick = () => { this.el.classList.toggle("mo"); this._day(); }; document.body.appendChild(this.el); }
     const tai = this.w && this.w.zone.id === b.bai;
-    const mau = b.ket === "chet" ? 0 : Math.max(0, b.mau - (tai ? this.doan() : 0)), pct = b.mauMax ? (mau * 100) / b.mauMax : 0;
-    const con = Math.max(0, Math.round((b.het - Date.now()) / 1000)), gio = `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}`;
-    const ket = b.ket === "chet" ? "Đã bị tiêu diệt" : b.ket === "roi" ? "Đã rời đi" : `còn ${gio}`;
+    // B5: mọi số lấy qua nhanBoss — bản ghi thiếu mau/mauMax/het không sinh NaN/undefined.
+    const N = nhanBoss(b, tai ? this.doan() : 0);
+    const pct = N.pct;
+    const ket = b.ket === "chet" ? "Đã bị tiêu diệt" : b.ket === "roi" ? "Đã rời đi" : `còn ${N.gio}`;
     const sig = [b.u, b.v, tai, Math.round(pct * 10), ket, this.cho > 0].join("|");
     if (this.el.dataset.sig === sig) return;
     this.el.dataset.sig = sig;
     this.el.classList.toggle("gon", !tai);
     this.el.style.display = "";
-    const minh = tai && b.mauMax ? ((b.cua + this.doan()) * 100) / b.mauMax : 0;
+    const minh = tai ? N.minhPct : 0;
     // dòng đầu: tên + bãi (x/y) (cắt bớt khi chật; điện thoại dọc bỏ tên bãi — đã có ở ô tên bãi ngay trên) · giờ còn (luôn đủ). b.noi: chỗ
     // ở thôn / thành (anh 02/11 — "ngoài Cổng Nam", may-chu/boss-tg.js cho)
     const noi = b.noi ? ` ${esc(b.noi)}` : "";
     this.el.innerHTML = tai
       ? `<div class="btg-ten"><span>${esc(b.ten)} <em><span class="btg-bai">${esc(b.tenBai)}${noi} </span>(${b.X}/${b.Y})</em></span><em class="btg-gio">· ${ket}</em></div>`
-        + `<div class="btg-mau"><i style="width:${pct.toFixed(1)}%"></i><span>${so(mau)} / ${so(b.mauMax)} (${pct.toFixed(1).replace(".", ",")}%)</span></div>`
-        + `<div class="btg-cua">Bạn: ${minh.toFixed(1).replace(".", ",")}% · ${b.so || 0} người đánh</div>`
+        + `<div class="btg-mau"><i style="width:${pct.toFixed(1)}%"></i><span>${N.mauText}</span></div>`
+        + `<div class="btg-cua">${N.cuaText}</div>`
         + (b.top && b.top.length ? `<ol class="btg-top">${b.top.map(([t, p]) => `<li><b>${esc(t)}</b> <span>${String(p).replace(".", ",")}%</span></li>`).join("")}</ol>` : "")
       : `<div class="btg-ten">Boss thế giới: ${esc(b.ten)} <em>${esc(b.tenBai)}${noi} (${b.X}/${b.Y}) · ${ket}</em></div>`;
     this._day();

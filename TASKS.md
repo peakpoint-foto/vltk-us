@@ -260,7 +260,7 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - T020 (2 minor của reviewer): `a9a2d8e` — nhịp mang `travelEpoch` cũ bị từ chối 409 `travel-stale` trước mọi thay đổi; `ghiOnline` bỏ throttle khi zone/slot/bản quái đổi. QA staging (version `3de85b2d`): stale → 409, cờ và zone giữ nguyên; đổi bản quái → `online.c` 0→1 trong 3,5 giây. Test `nhom-a` 12 PASS.
 - T018 (icon) **done**: 492/495 đường dẫn có trong payload deploy; đã copy vào `assets/web/icon/` (gitignore). `drop-catalog` PASS, gate **112 đạt / 0 trượt**. Test bỏ kiểm icon khi kho media chưa checkout (CI). KNOWN_FAIL đã bỏ.
 - T021 (dọn runner): xoá 43 tên BO trỏ file không tồn tại; chạy thử 178 test chưa đăng ký, **đăng ký 128 test đang pass + 1 test ma-hoa** → BO **241**, ghost 0. Gate: **241 đạt / 0 trượt / 2 bỏ qua** (`phong`, `smoke` không có file). 50 test còn ngoài cờ ghi ở `claude/test-ngoai-cam-20261117.txt`: 27 cần `AUDIT_TOOL_MODULES` (miniflare), 5 lỗi path máy cá nhân, 18 cần dữ liệu ngoài repo.
-- T022 (mã hoá) **blocked, đã kiểm nguồn**: mọi bản main.js trên đĩa đều hỏng như nhau — repo (15.005), payload `BAO CAO/tai-san-lon/payload-static-20461b7/src/game/main.js` (15.013), `main.js.damaged` (19.239); bundle `BAO CAO/tai-san-lon/repo/web-version-all.bundle` có 46 revision của file, **tất cả ~15.048 U+FFFD** (kể cả branch `main` ea220a0, chỉ có trong bundle, GitHub không có main). U+FFFD = byte gốc đã mất, không thể khôi phục ngược. Đã tạo `tools/liet-ke-ma-hoa.mjs` + `claude/ma-hoa-main-20261117.txt` (957 dòng, 298 dòng code/string) để sửa khi có bản gốc; test `ma-hoa` chặn nợ tăng.
+- T022 (mã hoá) **đã sửa trên nhánh `fix/t022-ma-hoa` @ `e4dfcb8` (PR #27), chờ merge — chưa đóng trên `main`**: mọi bản `main.js` trong git đều hỏng (~15.000 U+FFFD, byte gốc đã mất — `main.js.damaged` 19.239 U+FFFD/354.493 byte, đã xoá ở GO-A9, khôi phục bằng `git show <sha>:src/game/main.js.damaged`). Cách đóng: bỏ/cắt **comment** chứa U+FFFD (660 dòng bỏ, 295 dòng cắt đuôi), giữ nguyên code (đối chiếu từng dòng sau khi bỏ comment: 9.636/9.636 dòng khớp `origin/main`). Test `ma-hoa` trên nhánh đó yêu cầu **0 U+FFFD**; trên `main` hiện vẫn cho phép comment hỏng (<= 16000) nên suite `main` vẫn xanh.
 - T004 (pilot): sửa chuỗi HUD ủy thác bị hỏng mã hoá (`b�n`/`m�n` → `bán`/`món`) tại `src/game/main.js:2243`. Còn ~15.007 ký tự U+FFFD trong main.js (659 dòng comment + 299 dòng code/string) → tách thành T022.
 - T015 v3 (theo review): `5ed80f9` chặn client ghi `viTri.c` qua PUT (giữ vị trí DB), xoá cờ bản quái khi rời bãi bằng nhịp; `a059e57` mọi autosave legacy đều qua `hopNhat`.
 - QA staging (version `0e86bb09`, SHA `a059e57`): PUT `viTri.c=1` từ client → response không có `c`; từ bãi 19 có cờ, nhịp sang zone 53 → `srv.vt.c=0`; `online.c=1` khi mode do máy chủ ghi. Gate: **111 đạt / 1 trượt (drop-catalog) / 45 bỏ qua**. Chờ `reviewer-strong` duyệt v3 trước khi bật `uy-thac`.
@@ -359,3 +359,53 @@ Lệnh mẫu từng bước:
 - Gửi review: đổi `in-progress` → `review`.
 - Merge xong: `review` → `done`, ghi commit/PR.
 - Task nhạy cảm (economy/payment/permission/auth/Durable Object): ghi rõ reviewer tăng cường.
+
+
+---
+
+# TASKS — chiến dịch GO 18/11/2026
+
+Nhật ký tiến độ đầy đủ: `claude/GO-TIEN-DO-20261118.md` (nhánh `go/base-20261118`).
+Kế hoạch: `claude/ke-hoach-go-20261118.md`. Báo cáo review: `claude/bao-cao-review-code-20261118.md`.
+
+## Nhóm A — vá lỗi đã xác nhận
+
+| ID | Việc | Nhánh |
+|---|---|---|
+| GO-A1 | R1 Tống Kim: quyền kết trận, điểm từ `tk_tran`, thưởng một lần theo uid/slot, hàng chờ nhận | `fix/r1-tongkim-ket-tran` |
+| GO-A2 | R2 `/api/nhip` chỉ nhận loại quái máy chủ biết | `fix/r2-nhip-loai-quai` |
+| GO-A3 | R3 chợ/giao dịch/vứt đất chặn món cấm chuyển nhượng (`het`/`kbh`) | `fix/r3-cho-mon-cam` |
+| GO-A4 | R4 thưởng boss thế giới theo uid+slot (cherry-pick `4e570f6`) | `fix/r4-boss-thuong-uid` |
+| GO-A5 | R5 realm: chỉ hồi sinh ở bãi thành, chặn giả zone/đổi bãi khi chết | `fix/r5-realm-hoi-sinh` |
+| GO-A6 | R7 script deploy giữ `d1-before.sql`, chỉ dọn `deploy-src` | `fix/r7-deploy-giu-backup` |
+| GO-A7 | R8 portal suite vào CI/gate, sửa test HUD base | `ci/r8-portal-suite` |
+| GO-A8 | R9 `datCongTac` ghi có CAS, khoá hỏng từ chối ghi | `fix/r9-congtac-cas` |
+| GO-A9 | R10/R11/R12 dọn repo + tài liệu, chép kế hoạch/báo cáo | `chore/r10-r11-r12-don-dep` |
+| GO-A10 | B5 thanh boss thế giới chặn NaN/undefined | `fix/b5-boss-tg-guard` |
+| GO-A11 | T022 mã hoá `main.js` | `fix/t022-ma-hoa` |
+
+## Nhóm B
+
+| ID | Việc | Nhánh |
+|---|---|---|
+| GO-B1 | R6 baseline lược đồ D1 + test D1 trống → migrate → smoke | `chore/r6-schema-baseline` |
+| GO-B2 | Lưới an toàn: công tắc từ xa UI V5, `tat-nhanh.sh`, `canary.mjs` | `chore/luoi-an-toan` |
+
+## Nhóm C
+
+GO-C1 (mới): DO Tống Kim — đánh NPC Nguyên Soái không kiểm phe/tầm đánh/replay (`backend/src/phong/tongkim.js:217-283`), mức major.
+
+## Nhóm D
+
+| ID | Việc | Nhánh |
+|---|---|---|
+| GO-D-b | Tân Thủ Đan / Thần Hành Phù | `feat/tan-thu-dan-than-hanh-phu` |
+| GO-D-c | UI V5 mặc định + matrix trình duyệt | `feat/ui-v5-main` |
+
+## Nhóm E — lưu trữ nhánh (tag `archive/*`, không xoá)
+
+`feat/economy-port-20261118`, `integrate/portal-c5`, `feat/prod-readiness-20261118`, `fix/prod-live-parity-20261118`, `hotfix/prod-do-shim-20261118`.
+
+## Nhóm F
+
+GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi-soat-prod-20261118.md`.
