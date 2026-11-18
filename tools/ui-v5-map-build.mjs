@@ -5,7 +5,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
 const root = process.cwd(), RA = "_giai-ma-map/ra", OUT = "assets/web/map/full";
 const MAPS = {
   225: { p: "西北北区\\沙漠迷宫\\沙漠山洞1", n: "Sa Mạc 1", k: "225" },
@@ -14,16 +13,12 @@ const MAPS = {
   380: { p: "特殊用地\\冲锋战场", n: "Tống Kim", k: "c380" },
 };
 const ids = process.argv.slice(2).map(Number).filter((n) => MAPS[n]);
+try { execFileSync("python3", ["-c", "import PIL"]); } catch { console.error("Cần Pillow để chuyển webp"); process.exit(2); }
 for (const id of ids) {
   const m = MAPS[id];
   console.log("build", id, m.n);
   execFileSync("python3", ["tools/giai-ma-map/dung-ban-do-tam.py", String(id), m.p, m.n, RA], { stdio: "inherit", env: { ...process.env, JX_CLIENT_DATA: process.env.JX_CLIENT_DATA || "" } });
 }
-const { default: sharp } = { default: null };
-const require = createRequire(import.meta.url);
-let PIL = false;
-try { require("child_process").execFileSync("python3", ["-c", "import PIL"]); PIL = true; } catch {}
-if (!PIL) { console.error("Cần Pillow để chuyển webp"); process.exit(2); }
 const idxp = path.join(OUT, "index.json"), idx = JSON.parse(fs.readFileSync(idxp, "utf8"));
 for (const id of ids) {
   const m = MAPS[id], src = path.join(RA, String(id)), dst = path.join(OUT, String(id));

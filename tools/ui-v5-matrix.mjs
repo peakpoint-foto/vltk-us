@@ -9,7 +9,8 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (
 const BASE = args.base || "https://staging.vltk.us";
 const USER = args.user || "qa219220_n14";
 const PASS = args.pass || process.env.QA_PASS;
-if (!PASS) { console.error("Thiếu mật khẩu QA: --pass hoặc QA_PASS"); process.exit(2); }
+const COOKIE = args["cookie-file"];
+
 const OUT = path.resolve("docs/qa/ui-v5/runtime");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -38,11 +39,18 @@ for (const view of VIEWS) {
   page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.setViewport({ width: view.w, height: view.h, isMobile: view.mobile, hasTouch: view.mobile });
-  await page.goto(BASE + "/dang-nhap", { waitUntil: "load", timeout: 60000 });
-  await page.type('input[name="ten"]', USER).catch(() => {});
-  await page.type('input[name="mk"]', PASS).catch(() => {});
-  await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 60000 }).catch(() => {}), page.evaluate(() => document.querySelector("form")?.requestSubmit())]);
-  if (view.mobile) await page.evaluate((ls) => { localStorage.setItem("vl_dt", "1"); if (ls) localStorage.setItem("vl_dtNgang", "1"); }, !!view.landscape);
+  if (COOKIE) {
+    const jar = fs.readFileSync(COOKIE, "utf8").split("\n").map((l) => (l.startsWith("#HttpOnly_") ? l.slice(10) : l)).filter((l) => l && !l.startsWith("#") && l.includes("\t"));
+    const cs = jar.map((l) => { const p = l.split("\t"); return { name: p[5], value: p[6], domain: p[0], path: p[2] || "/", secure: true, httpOnly: false }; }).filter((c) => c.name);
+    await page.setCookie(...cs);
+  } else {
+    if (!PASS) { console.error("Thiếu --pass/QA_PASS hoặc --cookie-file"); process.exit(2); }
+    await page.goto(BASE + "/dang-nhap", { waitUntil: "load", timeout: 60000 });
+    await page.type('input[name="ten"]', USER).catch(() => {});
+    await page.type('input[name="mk"]', PASS).catch(() => {});
+    await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 60000 }).catch(() => {}), page.evaluate(() => document.querySelector("form")?.requestSubmit())]);
+  }
+  if (view.mobile) await page.evaluate((ls) => { try { localStorage.setItem("vl_dt", "1"); if (ls) localStorage.setItem("vl_dtNgang", "1"); } catch {} }, !!view.landscape).catch(() => {});
   await page.goto(BASE + "/play/?ui=v5" + (view.mobile ? "&dt=1" : ""), { waitUntil: "load", timeout: 90000 });
   await page.waitForSelector("#s-select.on, #s-login.on", { timeout: 120000 }).catch(() => {});
   if (await page.$("#s-login.on")) {
