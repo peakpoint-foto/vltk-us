@@ -6,8 +6,10 @@
 //   phantach rã 1 món Hoàng Kim (hk:) lấy Mảnh Trang Bị Hoàng Kim hoặc Tiền Đồng: 10 nếu tên chứa tiền tố HKMP/Vô Danh/Càn Khôn/Vô Song…, 1 nếu đồ khác, cấm Thiên Hoàng / Kim Phong
 // Bản web ghi chú: NPC rã đồ PC (npctachdo.lua) không có trong danh sách NPC Tương Dương nên gắn vào Thợ Kim Hoàng; Tiền Đồng = hero.xu.
 import { SO_O, json, loi } from "../util.js";
-import { themMon } from "../tui.js";
-import { conCho } from "../luoi.js";
+import { nhanMon } from "../tui.js";
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
+import { itemData } from "../item-data.js";
 import { coMon, truMon } from "./npchang.js";
 import { capMonVang } from "./npcvang.js";
 import V from "../do-vang.json";
@@ -16,9 +18,7 @@ const TS = V.trangSuc, BAN_DO = 78;
 const tenMon = (k) => (V.items[k] && V.items[k].n) || (V.vat[k] && V.vat[k].n) || String(k);
 const idCua = (k) => { const m = /^hk:(\d+)$/.exec(String(k || "")); return m ? Number(m[1]) : 0; };
 const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
+const validUID = value => Number.isSafeInteger(Number(value)) && Number(value) > 0;
 
 // id trang sức -> { loai, bac: "vd"|"ck"|"vs", cap: 0..10 }
 export function thongTinTS(id) {
@@ -39,11 +39,14 @@ export function thuongPhanTach(ten, id) {
 export async function npcKimHoang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o ?? 0);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại giao dịch");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const z = Number((hero.srv && hero.srv.vt && hero.srv.vt.z) || (hero.viTri && hero.viTri.z) || 0) | 0;
   if (z !== BAN_DO) return loi(409, `Phải tới Tương Dương (bản đồ ${BAN_DO}) mới giao dịch được`, "sai-ban-do");
 
@@ -54,6 +57,13 @@ export async function npcKimHoang(c) {
   const hoan = () => { hero.bag = JSON.parse(bak); hero.xu = bakXu; };
   const trangSucTrongTui = () => bag().filter((b) => b && thongTinTS(idCua(b.k))).map((b) => ({ u: b.u, id: idCua(b.k), ten: tenMon(b.k), ...thongTinTS(idCua(b.k)) }));
   const nl = (bac) => TS.nl[bac];
+  // Local UID may be reused by the output. Pin the selected input, including
+  // attributes, so a retry cannot silently consume its replacement.
+  const pin = items => {
+    const key = `kim-hoang:${nd.id}:${slot}`, intent = JSON.stringify(items.map(item=>item?{u:item.u,n:item.n,data:itemData(item)}:null)), memo = c.requestMemo;
+    if (memo?.has(key) && memo.get(key) !== intent) return false;
+    memo?.set(key, intent);return true;
+  };
 
   if (viec === "ds") {
     const dem = {};
@@ -66,8 +76,10 @@ export async function npcKimHoang(c) {
   }
 
   if (viec === "nang") {
-    const u = Number(body.u) | 0;
+    if (!validUID(body.u)) return loi(400, "Mã vật phẩm không hợp lệ");
+    const u = Number(body.u);
     const b = bag().find((x) => x && Number(x.u) === u);
+    if (!pin([b])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
     const tt = b ? thongTinTS(idCua(b.k)) : null;
     if (!tt || tt.bac === "vs") return loi(409, "Cần 1 trang sức Vô Danh hoặc Càn Khôn trong hành trang", "thieu-nguyen-lieu");
     if (tt.cap >= 10) return loi(409, `${tenMon(b.k)} đã đạt cấp tối đa, không nâng tiếp được.`);
@@ -79,7 +91,7 @@ export async function npcKimHoang(c) {
     bag().splice(bag().indexOf(b), 1);
     truMon(hero, k1, a); if (c2 > 0) truMon(hero, k2, c2);
     if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-    await luu(env, nd, slot, hero);
+    await luu();
     return tra(`Nâng cấp thành công ${tenMon("hk:" + dich)}!`, { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
   }
 
@@ -87,21 +99,24 @@ export async function npcKimHoang(c) {
     const dich = String(body.dich || ""), loaiK = String(body.loai || "");   // dich: "ck" | "vs"
     const t = TS.loai.find((x) => x.loai === loaiK);
     if (!t || (dich !== "ck" && dich !== "vs") || (dich === "ck" && !t.ck) || (dich === "vs" && !t.vs)) return loi(400, "Công thức không có");
-    const lay = (u) => bag().find((x) => x && Number(x.u) === (Number(u) | 0));
+    if (!validUID(body.u1) || (dich === "ck" && !validUID(body.u2))) return loi(400, "Mã vật phẩm không hợp lệ");
+    const lay = (u) => bag().find((x) => x && Number(x.u) === Number(u));
     if (dich === "ck") {
       // Càn Khôn Giới Chỉ: Chỉ Hoàn c10 + Giới Chỉ c10; còn lại: 2 món Vô Danh cùng loại c10
       const can = loaiK === "gioichi" ? [idTS("chihoan", "vd", 10), idTS("gioichi", "vd", 10)] : [idTS(loaiK, "vd", 10), idTS(loaiK, "vd", 10)];
       const m1 = lay(body.u1), m2 = lay(body.u2);
+      if (!pin([m1,m2])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
       if (!m1 || !m2 || m1 === m2) return loi(409, "Cần đặt đủ 2 món Vô Danh cấp 10", "thieu-nguyen-lieu");
       const co = [idCua(m1.k), idCua(m2.k)].sort(), muon = can.slice().sort();
       if (co[0] !== muon[0] || co[1] !== muon[1]) return loi(409, `Cần đúng ${can.map((i) => tenMon("hk:" + i)).join(" + ")}`, "thieu-nguyen-lieu");
       bag().splice(bag().indexOf(m1), 1); bag().splice(bag().indexOf(m2), 1);
       const id = idTS(loaiK, "ck", 0);
       if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-      await luu(env, nd, slot, hero);
+      await luu();
       return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     const m1 = lay(body.u1);
+    if (!pin([m1])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
     if (!m1 || idCua(m1.k) !== idTS(loaiK, "ck", 10)) return loi(409, `Cần 1 ${tenMon("hk:" + idTS(loaiK, "ck", 10))}`, "thieu-nguyen-lieu");
     const [lh, nt] = TS.nl.ck, bc = V.vat_k.banCo, vs = TS.vs;
     if (coMon(hero, lh) < vs.lienHoa || coMon(hero, nt) < vs.nhatThach || coMon(hero, bc) < vs.banCo) {
@@ -111,14 +126,16 @@ export async function npcKimHoang(c) {
     truMon(hero, lh, vs.lienHoa); truMon(hero, nt, vs.nhatThach); truMon(hero, bc, vs.banCo);
     const id = idTS(loaiK, "vs", 0);
     if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
-    await luu(env, nd, slot, hero);
+    await luu();
     return tra(`Chế tạo ${tenMon("hk:" + id)} thành công!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
   }
 
   if (viec === "phantach") {
-    const u = Number(body.u) | 0, kieu = String(body.kieu || "");
+    if (!validUID(body.u)) return loi(400, "Mã vật phẩm không hợp lệ");
+    const u = Number(body.u), kieu = String(body.kieu || "");
     if (kieu !== "manh" && kieu !== "tiendong") return loi(400, "Kiểu phân tách không có");
     const b = bag().find((x) => x && Number(x.u) === u);
+    if (!pin([b])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
     const id = b ? idCua(b.k) : 0;
     if (!b || !V.items[b.k]) return loi(409, "Vật phẩm này không phải đồ Hoàng Kim, không thể phân tách!");
     const n = thuongPhanTach(tenMon(b.k), id);
@@ -126,10 +143,9 @@ export async function npcKimHoang(c) {
     if (n === 0) return loi(409, "Trang bị Kim Phong và Thiên Hoàng không thể phân tách!");
     bag().splice(bag().indexOf(b), 1);
     if (kieu === "manh") {
-      if (!conCho(bag(), TS.phanTach.manh) && !coMon(hero, TS.phanTach.manh)) { hoan(); return loi(409, "Hành trang đã đầy! Cần ít nhất 1 ô trống.", "het-o"); }
-      themMon(hero, TS.phanTach.manh, n);
+      if (!nhanMon(hero, {k: TS.phanTach.manh, n})) { hoan(); return loi(409, "Hành trang không đủ chỗ cho toàn bộ mảnh", "het-o"); }
     } else hero.xu = Math.max(0, Number(hero.xu) || 0) + n;
-    await luu(env, nd, slot, hero);
+    await luu();
     const ten = kieu === "manh" ? `${n} ${tenMon(TS.phanTach.manh)}` : `${nf(n)} Tiền Đồng`;
     return tra(`Rã thành công! Nhận được ${ten}.`, { nhan: kieu === "manh" ? { k: TS.phanTach.manh, ten: tenMon(TS.phanTach.manh), n } : { xu: n } });
   }
