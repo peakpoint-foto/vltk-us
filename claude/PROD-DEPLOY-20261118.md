@@ -14,7 +14,7 @@
    - Users 8 / characters 4 giữ nguyên.
 
 3. **Main deploy** (`main` @ `eae6e9e`, release gate `252/0/2`)
-   - Version: `5a54f9ab-ef42-443e-9b26-cfeabcdfb7ad`
+   - Version: `5a54f9ab-ef42-443e-9b26-cfeabcdfb7ad`; sau khi xoá secret QA, version hiện tại `6e16d7fb-0648-4e40-95fa-a3656076800b`
    - Deploy log: `$HOME/vltk-deploy-prod-20261118-093741`.
    - Preset 16 công tắc OFF + `uy-thac` OFF; verify 27/27.
    - Edge: `/play/` 200, `/api/nv/0` 401, `/ws` 426/401, `/claude/...` 404, 5 icon 200.
