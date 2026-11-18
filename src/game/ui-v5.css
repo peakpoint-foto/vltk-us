@@ -623,7 +623,7 @@ body.ui-v5 #jxhud .jx-bar span {
 }
 body.ui-v5 #jxhud .jx-tab {
   font-family: var(--font);
-  color: #cfe9dc;
+  color: #e8fbf3 !important;
   background: rgba(6, 10, 8, .55);
   border-radius: 3px 3px 0 0;
   letter-spacing: 0;
