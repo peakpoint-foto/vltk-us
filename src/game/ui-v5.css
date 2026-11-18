@@ -332,7 +332,7 @@ body.dt-ngang.ui-v5 #dt .dt-bang { background: var(--v5-bg); }
 
 /* WP2: thẻ nhiệm vụ gọn trên HUD mobile (dienthoai.js _nvV5) — dưới hàng FPS/Mạng, trái bản đồ nhỏ */
 body.dt.ui-v5 #dt .dt-v5nv {
-  left: 4px; top: 74px; max-width: calc(100% - 116px); min-width: 150px;
+  left: 4px; top: 88px; max-width: calc(100% - 116px); min-width: 150px;
   display: flex; align-items: center; gap: 6px; padding: 4px 8px;
   background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); border-radius: 8px;
   font-family: var(--font); color: var(--v5-muted);
@@ -657,7 +657,7 @@ body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-list { background: transparent; }
 body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !important; }
 
 /* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
-body.dt.ui-v5 #phtt { top: 46px !important; }
+body.dt.ui-v5 #phtt { display: none; }
 body.dt.ui-v5 #snh { top: 150px !important; max-width: calc(100vw - 116px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Giao dịch trên điện thoại dọc (A5): lưới ô -> danh sách hàng chạm được ----------

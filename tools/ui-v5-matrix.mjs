@@ -76,7 +76,7 @@ for (const view of VIEWS) {
     const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
     const vis = (e) => { const r = rect(e); return r.w > 0 && r.h > 0 && getComputedStyle(e).display !== "none"; };
     const over = [...document.querySelectorAll("#dt > *, #jxhud .jx-top, #jxhud .jx-bot, .jw")].filter(vis).filter((e) => { const r = rect(e); return r.r > innerWidth + 1 || r.b > innerHeight + 1 || r.l < -1 || r.t < -1; }).map((e) => e.id || e.className);
-    const pair = ["#snh", "#phtt", "#btg", ".dt-v5nv", ".dt-bd", "#tktt", "#tkls"].map((s) => document.querySelector(s)).filter((e) => e && vis(e)).map((e) => rect(e));
+    const pair = ["#snh", "#phtt", "#btg", ".dt-v5nv", ".dt-bd", ".dt-mang", "#tktt", "#tkls"].map((s) => document.querySelector(s)).filter((e) => e && vis(e)).map((e) => rect(e));
     const overlap = [];
     for (let i = 0; i < pair.length; i++) for (let j = i + 1; j < pair.length; j++) { const a = pair[i], b = pair[j]; if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) overlap.push([i, j]); }
     const texts = [...document.querySelectorAll("#dt, #jxhud, .jw")].flatMap((root) => [...root.querySelectorAll("*")]).filter((e) => vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length));
