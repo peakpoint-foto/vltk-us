@@ -89,3 +89,19 @@ console.log("PASS /api/nhip kind 0 giữ nguyên thưởng");
   assert.equal(Number((await doc()).exp) || 0, 0, "khai kind 2 + máu giả không được nhận EXP");
 }
 console.log("PASS khai kind khác 0 không né kiểm máu quái");
+
+// R2: boss Sát thủ dùng cấp NHIỆM VỤ (stBoss.lv), không dùng cấp client khai.
+async function satThu(khai) {
+  const h = await doc();
+  h.lvl = 100; h.exp = 0; h.bag = []; h.dat = []; h.satThu = { nv: 1 }; delete h.srv;
+  h.viTri = { z: 3, x: 1884, y: 1386 };
+  await luu(h);
+  const r = await goi("POST", "/api/nhip", { o: 0, s: { z: 3, x: 1884, y: 1386 }, k: [[3, 761, khai, 3, 0, 1884, 1386]] });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  return Number((await doc()).exp) || 0;
+}
+const expA = await satThu(25);
+const expB = await satThu(100);
+assert.ok(expA > 0, "boss Sát thủ phải có EXP");
+assert.equal(expA, expB, "khai cấp 100 không được tăng EXP boss Sát thủ (cấp lấy từ nhiệm vụ)");
+console.log("PASS boss Sát thủ: cấp thưởng lấy từ nhiệm vụ, k[2] không đổi EXP");

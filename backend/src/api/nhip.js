@@ -346,7 +346,8 @@ export async function nhip(c) {
           const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvXet, capBai[0]), capBai[1]) : lvXet);
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
           // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
-          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
+          // Loại đặc biệt không có vùng cấp: dùng cấp đã xác thực (lvXet), không dùng cấp client khai.
+          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvXet);
           const baLang = laBaLang(zone, mobId, loaiThuong);   // Ba Lăng: thưởng như quái cấp 10 (ba-lang.js)
           const mobLvl = Math.min(baLang ? BA_LANG.capChuan : lvThuong, lvl + G.vuotCapQuai);
           const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
