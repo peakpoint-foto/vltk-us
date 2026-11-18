@@ -54,6 +54,10 @@ import { bossDangLam } from "../satthu-luat.js";
 import VA_DATA from "../vuot-ai.json";
 import RUONG from "../ruong.json";
 import { ZONE_RIENG, zoneNhanVat, hopLeZone } from "../zone.js";
+import CATALOG from "../travel-catalog.json";
+
+// R5: chỉ bãi thành/thôn mới được dùng nhịp báo máu > 0 để hồi sinh (realm không có revive riêng).
+const laBaiThanh = (z) => ["thành", "thôn"].includes(CATALOG.zones[Number(z)] && CATALOG.zones[Number(z)].kind);
 
 const BAI_CAP = BAI.bai || {};   // { bãi: [cấp quái nhỏ nhất, lớn nhất] }
 
@@ -215,13 +219,18 @@ export async function nhip(c) {
               // revive-expiring states. This also covers legacy missing clocks.
               srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-            } else if (env.REALM_ID && knownDead(hero)&&hpK > 0) {
+            } else if (env.REALM_ID && laBaiThanh(zone) && knownDead(hero)&&hpK > 0) {
               // A town pulse after leaving the arena is the revive signal the client
-              // already performs; server accepts it once, clearing death and luck.
+              // already performs; server accepts it once, clearing death and luck.
+              // Bãi luyện công/hoạt động khác phải đi qua API revive (R5).
               if (srv.chet) delete srv.chet;
               clearNpcLuck(hero);
               srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
-              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
+              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
+            } else if (knownDead(hero)) {
+              // Chết ngoài bãi thành (realm): nhịp không hồi sinh và cũng không hồi máu.
+              srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
+              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
