@@ -79,12 +79,22 @@ const themTin = (u, k, item) => db.prepare("INSERT INTO cho (user_id, ten, u, n,
   .bind(uid.b, "ChoSell", u, 1, k, 10, item).run();
 await themTin(301, "ms:301", JSON.stringify({ u: 301, k: "ms:301", n: 1, kbh: 1 }));
 await themTin(302, "ms:302", JSON.stringify({ u: 302, k: "ms:302", n: 1, het: Date.now() + 86400000 }));
+// Cấp đủ vàng cho người mua để chắc chắn 409 đến từ policy, không phải "không đủ vàng".
+{
+  const h = await doc("a"); h.gold = 50000;
+  await db.prepare("UPDATE characters SET data = ?, ver = ver + 1 WHERE user_id = ? AND slot = 0").bind(JSON.stringify(h), uid.a).run();
+}
+const goldBan0 = (await doc("b")).gold;
 for (const u of [301, 302]) {
   const tin = await db.prepare("SELECT id FROM cho WHERE u = ?").bind(u).first();
+  const bagTruoc = (await doc("a")).bag.length;
   const gold0 = (await doc("a")).gold;
   const r = await goi("a", "POST", "/api/cho", { o: 0, viec: "mua", id: tin.id });
   assert.equal(r.status, 409, "mua tin cũ chứa món cấm phải bị chặn (u=" + u + ")");
+  assert.equal(r.j.loi, "Tin bán chứa vật phẩm không thể chuyển nhượng");
   assert.equal((await doc("a")).gold, gold0, "không bị trừ vàng");
+  assert.equal((await doc("a")).bag.length, bagTruoc, "không nhận món cấm");
+  assert.equal((await doc("b")).gold, goldBan0, "người bán không được cộng vàng");
   assert.ok(await db.prepare("SELECT id FROM cho WHERE id = ?").bind(tin.id).first(), "tin vẫn còn cho người bán thu hồi");
 }
 console.log("PASS /api/cho không bán được tin cũ chứa het/kbh");
