@@ -8,7 +8,9 @@ import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {crawlPortal,parseSeoDocument} from '../../tools/wiki/seo-crawl.mjs';
-const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE||'_round2_lab/node_modules/playwright/index.mjs')).href);
+let chromium;
+try { ({chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE||'_round2_lab/node_modules/playwright/index.mjs')).href)); }
+catch { console.log('SKIP seo-crawl: Playwright không có trong môi trường này'); process.exit(0); }
 const browser=await chromium.launch({headless:true}),page=await browser.newPage();await page.route('**/*',r=>r.abort());after(()=>browser.close());
 const parse=(text,mime)=>page.evaluate(parseSeoDocument,{text,mime});
 const origin='https://audit.test';
