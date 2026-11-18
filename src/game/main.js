@@ -60,6 +60,25 @@ import { TuLam } from "./tulam.js";
 import { PhongHoa } from "./phonghoa.js";
 import { TongKim, laZoneTk } from "./tongkim.js"; 
 
+// V5 UI flag (D-c): MẶC ĐỊNH BẬT. Ghi đè: ?ui=v4 | ?ui=v5, localStorage.vl_uiV5 = "0" | "1".
+// Công tắc từ xa B2 (`sv.uiV5 === false` từ /api/toi) TẮT V5 ngay cả khi localStorage/query muốn bật,
+// để rollback không cần deploy. Kiểm lại khi đã đăng nhập (sự kiện vl:me từ net.js).
+function apDungUiV5() {
+  try {
+    // Đổi class có thể đổi markup HUD: xoá chữ ký NGAY, mọi nhánh return đều phải dựng lại.
+    if (window.P && P.hud) P.hud._nvSig = null;
+    const sv = (window.Net && Net.me && Net.me.sv) || {};
+    if (sv.uiV5 === false) { document.body.classList.remove("ui-v5"); return; }
+    const q = new URLSearchParams(location.search), mode = q.get("ui");
+    if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); return; }
+    if (mode === "v5") { document.body.classList.add("ui-v5"); localStorage.setItem("vl_uiV5", "1"); return; }
+    if (localStorage.getItem("vl_uiV5") === "0") { document.body.classList.remove("ui-v5"); return; }
+    document.body.classList.add("ui-v5");
+  } catch {}
+}
+apDungUiV5();
+window.__apDungUiV5 = apDungUiV5;
+document.addEventListener("vl:me", apDungUiV5);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const SLOT_N = 3, SLOT_PTR = "vlidle.slot"; 
@@ -1302,7 +1321,7 @@ function sendChat(ch, t) {
 
 
 function henGio(fn, ms) {
-  try { const w = new Worker(new URL("./dong-ho-nen.js", import.meta.url)); let chay = false; w.onmessage = () => { chay = true; fn(); }; w.onerror = () => { if (!chay) { chay = true; setInterval(fn, ms); } }; w.postMessage(ms); return; } catch { }
+  try { const w = new Worker(new URL("./dong-ho-nen.js", import.meta.url)); let chay = false; w.onmessage = () => { chay = true; fn(); }; w.onerror = () => { if (!chay) { chay = true; setInterval(fn, ms); } }; w.postMessage(ms); return; } catch { /* T022 */ }
   setInterval(fn, ms);
 }
 
@@ -2201,6 +2220,22 @@ function npcVangVe(npc, man, j) {
 }
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
+// Thần Hành Phù (ms:1266): menu như Xa phu nhưng đi bằng vật phẩm — travel kind "than-hanh"; không tiêu hao.
+// thanHanh chỉ đặt trong lúc gọi hàm đi (xeThanh / xeToi) để dichTh đổi gói; Xa phu thật không bị ảnh hưởng.
+let thanHanh = null;
+const dichTh = (a) => (thanHanh ? { ...a, kind: "than-hanh", viec: a.kind === "farm" ? "luyen" : "thanh", u: thanHanh.u, c: undefined } : a);
+function thanHanhMo(b) {
+  if (!hero || !NPCD || !b) return;
+  if ((hero.lvl || 1) < 5) return P.hud.msg("Cần đạt cấp 5 trở lên mới dùng được Thần Hành Phù");
+  const chay = (fn) => () => { thanHanh = { u: b.u }; try { return fn(); } finally { thanHanh = null; } };
+  const mo = (f) => NPCD.choose("msgsel", "InfoText", richText(f.text, hero.name), (f.opts || []).map(([nhan, x]) => [nhan, typeof x === "function" ? chay(x) : x ? () => mo(xaPhuFn(x)) : null]));
+  const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
+  NPCD.choose("msgsel", "InfoText", "Thần Hành Phù có thể đặt điểm hồi sinh, và cũng có thể đi đến nơi thành thị trấn nào đó.", [
+    ["Đưa đại hiệp đến thành thị thôn trấn chỉ định", () => mo(xaPhuFn("StationFun"))],
+    ["Đi đến bản đồ luyện công", () => mo(xaPhuFn("KhuLuyenCong"))],
+    ["Thiết đặt điểm hồi sinh, lần sau nếu đại hiệp sử dụng thổ địa phù sẽ đến nơi này", () => Net.thanHanh(hero.slot | 0, { u: b.u }).then((j) => { applyServer(j); if (j.msg) P.hud.msg(j.msg); }).catch(loi)],
+    ["Rời khỏi", null]]);
+}
 // Túi hỗ trợ tân thủ: máy chủ trả các loại vũ khí hợp môn phái -> người chơi chọn một -> nhận (một lần/nhân vật)
 function tanThu2() {
   if (!hero) return;
@@ -2210,7 +2245,9 @@ function tanThuMo() {
   if (!hero) return;
   const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
   Net.tanThu(hero.slot | 0, { viec: "mo" }).then((j) => {
-    if (j.da) return P.hud.msg("Đại hiệp đã nhận túi hỗ trợ tân thủ rồi");
+    if (j.da2) return P.hud.msg("Đại hiệp đã nhận đủ túi hỗ trợ tân thủ (kể cả Tân Thủ Đan và Thần Hành Phù)");
+    // Túi cũ (da) nhưng chưa có Tân Thủ Đan/Thần Hành Phù: nhận bù MỘT lần bằng viec "nhan2".
+    if (j.da) return NPCD && NPCD.choose("msgsel", "InfoText", "Ngươi đã nhận vũ khí và Tiên Thảo Lộ. Nhận bù thêm Tân Thủ Đan và Thần Hành Phù (một lần):", [["Nhận bù", () => Net.tanThu(hero.slot | 0, { viec: "nhan2" }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)], ["Để sau", null]]);
     if (!NPCD) return;
     NPCD.choose("msgsel", "InfoText", "Chọn loại vũ khí cấp 1 (6 dòng xanh) cùng 4 Tiên Thảo Lộ:",
       [...j.vuKhi.map((v) => [v.ten, () => Net.tanThu(hero.slot | 0, { viec: "nhan", vk: v.id }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)]), ["Để sau", null]]);
@@ -2910,6 +2947,7 @@ async function dungVat(b, them = {}) {
   if (!hero || !b) return; 
   const usingHero = hero;
   const D = (ItemDB.item(b.k) || {}).dung;
+  if (D && D.loai === "thanHanh") return thanHanhMo(b);
   if (D && /^(sach|sach120|daiThanh|matTich|tayTuy)$/.test(D.loai)) await Net.flush().catch(() => {});
   if (hero !== usingHero) return;
   const j = await Net.doItem(usingHero.slot | 0, { act: "dung", u: b.u, k: b.k, ...them }).catch((e) => { if (hero === usingHero && e.ma !== "het-phien") P.hud.msg(e.message); return null; });
@@ -3701,7 +3739,7 @@ function xeToi(z, at, chung) {
   if (!moBai(z)) return P.hud.msg(chuaMo(z));
   if (zoneLoad || travelBusy) return;
   const tr = banTruong(z), c = tr != null ? tr : !!chung && laQc(z);
-  if(!Net.server){hero.farmZone=z.id;hero.farmChung=c?1:0;return travelAction(at?{kind:'return'}:{kind:'farm',z:z.id,c:c?1:0}).catch(fail);}
+  if(!Net.server){hero.farmZone=z.id;hero.farmChung=c?1:0;return travelAction(at?{kind:'return'}:dichTh({kind:'farm',z:z.id,c:c?1:0})).catch(fail);}
   P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`); 
   if (tr != null && laQc(z)) P.hud.msg(`Đồi trưởng ${doiTt.truong} đang ở ${z.n} bản ${tr ? "quái chung" : "quái riêng"} — vào cùng bản`);
   if (at) delete hero.diemCu;
@@ -3719,7 +3757,7 @@ function banTruong(z) {
 
 function xeThanh(z) {
   if (zoneLoad || travelBusy) return;
-  if(!Net.server)return travelAction({kind:'town',z:z.id}).catch(fail);
+  if(!Net.server)return travelAction(dichTh({kind:'town',z:z.id})).catch(fail);
   P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`);
   gotoZone(z).catch(fail);
 }

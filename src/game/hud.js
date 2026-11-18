@@ -526,11 +526,29 @@ export class Hud {
     const sig = JSON.stringify(nhom);
     if (sig === this._nvSig) return this._nvCao();
     this._nvSig = sig;
+    if (document.body.classList.contains("ui-v5")) return this._nvV5(nhom);
     const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
     this.nvBang.querySelector(".jx-nv-than").innerHTML = nhom.length ? nhom.map((g) => `<div class="jx-nv-nhom">${esc(g.ten)}</div>` + g.muc.map((m) =>
       `<div class="jx-nv-muc"><div class="jx-nv-ten">${esc(m.ten)}${m.phu ? ` <span>${esc(m.phu)}</span>` : ""}</div>` +
       m.dong.map((d) => `<div class="jx-nv-dong">${d.map(doan).join("")}</div>`).join("") + "</div>").join("")).join("")
       : `<div class="jx-nv-dong trong">Chưa nhận nhiệm vụ nào</div>`;
+    this._nvCao();
+  }
+  // V5 (C11): thẻ nhiệm vụ gọn — tên + trạng thái, tiến độ từ td, mô tả + link.
+  _nvV5(nhom) {
+    const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
+    const html = nhom.length ? nhom.map((g) => g.muc.map((m) => {
+      const td = m.td && m.td[1] > 0 ? m.td : null;
+      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)\b/.test(d[0][0])));
+      const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0][0])) ? "Thịt tươi" : "Tiến độ";
+      const pct = td ? Math.round(Math.min(1, td[0] / td[1]) * 100) : 0;
+      const trang = m.trang === "tra" ? "tra" : "lam";
+      return `<div class="v5-nv"><div class="v5-nv-top"><b>${esc(m.ten)}</b><em class="${trang}">${trang === "tra" ? "Về trả" : "Đang làm"}</em></div>` +
+        (m.phu ? `<div class="v5-nv-sub">${esc(m.phu)}</div>` : "") +
+        (td ? `<div class="v5-progress"><span>${ten}</span><i><u style="width:${pct}%"></u></i><b>${td[0]}/${td[1]}</b></div>` : "") +
+        `<div class="v5-nv-lines">${lines.map((d) => `<div>${d.map(doan).join("")}</div>`).join("")}</div></div>`;
+    }).join("")).join("") : `<div class="v5-nv-empty">Chưa nhận nhiệm vụ nào</div>`;
+    this.nvBang.querySelector(".jx-nv-than").innerHTML = html;
     this._nvCao();
   }
   setTroThu(open) { this.ttOpen = !!open; if (this.ttBtn) this.ttBtn.style.backgroundPosition = open ? "-23px 0" : "0 0"; }

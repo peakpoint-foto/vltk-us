@@ -70,11 +70,11 @@ export const Net = {
     return j;
   },
   async check() {
-    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } return true; }
+    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return true; }
     catch (e) { if (e.ma === "het-phien") return false; throw e; }
   },
   quanTri(viec, b = {}) { return this.call("POST", "quan-tri/" + viec, b); },
-  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); return this.me; },
+  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return this.me; },
   async logout() {
     await this.flush();
     try { await this.call("POST", "dang-xuat", {}, { preserveIdentityOnError: true }); }
@@ -115,6 +115,7 @@ export const Net = {
   daTau(o, b) { return this.call("POST", "da-tau", { o, ...b }); }, // Dã Tẩu (may-chu/da-tau.js): { viec, … }
   thuongOnline(o, b) { return this.call("POST", "thuong-online", { o, ...b }); },
   thuongCap(o, b) { return this.call("POST", "thuong-cap", { o, ...b }); }, // Thưởng thăng cấp (may-chu/thuong-cap.js): { viec: "mo" | "xem" | "nhan" } // Online nhận thưởng (may-chu/online.js): { viec: "mo" | "xem" | "nhan" }
+  thanHanh(o, b) { return this.call("POST", "than-hanh", { o, ...b }); }, // Thần Hành Phù: đặt điểm hồi sinh (backend/src/api/than-hanh.js)
   tanThu(o, b) { return this.call("POST", "tan-thu", { o, ...b }); }, // Túi hỗ trợ tân thủ (backend/src/api/tan-thu.js): { viec: "mo" | "nhan", vk }
   // G0: Phân Thân đã gỡ khỏi client (không còn phương thức phanThan). // Phân Thân (may-chu/phan-than.js — anh 05/11): { viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg?, tui?, nv? }
   phucDuyen(o, b) { return this.call("POST", "phuc-duyen", { o, ...b }); }, // phúc duyên (may-chu/phuc-duyen.js): { viec: "mo" | "nhan" | "xem" | "about" | "shop" }
