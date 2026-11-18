@@ -217,7 +217,7 @@ export class Hud {
       const pcFrames = PC_BUTTON_FRAMES[key];
       if (pcFrames) {
         el.classList.add("jx-pc-sprite");
-        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", location.href)})`);
+        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", document.baseURI)})`);
         el.style.setProperty("--pc-button-size", `${b.w * pcFrames}px ${b.h}px`);
       }
       const frame = (f) => {
@@ -474,7 +474,7 @@ export class Hud {
 
   // con trỏ chuột của client (ui\ui3\公共.ini CursorList: 0 thường, 1 tấn công, 2 nói chuyện NPC, 3 nhặt đồ…) -> giá trị CSS cursor
   // đường dẫn đầy đủ: url() trong biến CSS được tính theo file CSS dùng biến đó (src/game/game.css), không theo trang
-  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, location.href).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
+  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, document.baseURI).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
   // phím Del của client (ClearMessage): xóa tin trong khung chat
   clearChat() { this.msgs = []; this._renderChat(); }
 
