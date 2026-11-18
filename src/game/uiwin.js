@@ -38,7 +38,7 @@ const PC_WINDOWS_V5 = {
   xephang: { x: 578, y: 286, w: 433, h: 300 },
   datmk: { x: 604, y: 297, w: 180, h: 111 },
   doimk: { x: 604, y: 297, w: 180, h: 111 },
-  banphim: { x: 760, y: 246, w: 217, h: 248 },
+  banphim: { x: 760, y: 246, w: 186, h: 239 },
   trade: { x: 0, y: 0, w: 122, h: 115, noPos: true },
   money: { x: 0, y: 0, w: 122, h: 96, noPos: true },
   soluong: { x: 0, y: 0, w: 122, h: 118, noPos: true },

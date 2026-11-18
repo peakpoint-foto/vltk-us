@@ -33,7 +33,7 @@ assert.equal(real.length, 42, "win.json phải có 42 cửa sổ dựng được
 
 for (const [key, w, h] of [[ "status", 318, 438], ["items", 214, 474], ["skills", 205, 376], ["task", 433, 440], ["system", 213, 180], ["options", 205, 252],
   ["other", 315, 438], ["portrait", 428, 376], ["market", 560, 476], ["exchange", 428, 376], ["shop", 211, 430], ["store", 214, 454],
-  ["xephang", 433, 300], ["banphim", 217, 248], ["tumau", 214, 395], ["gia o", 214, 367], ["thuong", 433, 286], ["tin", 433, 300], ["chotroi", 579, 524]]) {
+  ["xephang", 433, 300], ["banphim", 186, 239], ["tumau", 214, 395], ["gia o", 214, 367], ["thuong", 433, 286], ["tin", 433, 300], ["chotroi", 579, 524]]) {
   const k = key === "gia o" ? "giao" : key;
   const re = new RegExp("\\n  " + k + ": \\{[^}]*w: " + w + ", h: " + h);
   assert.match(block, re, "PC_WINDOWS sai cỡ " + k);
@@ -56,7 +56,7 @@ for (const kind of ["empty", "pending", "locked", "rejected", "expired", "done",
 }
 assert.match(css, /body\.ui-v5 #jxwin \.v5-s01 \{/, "thiếu lớp .v5-s01");
 assert.match(css, /body\.ui-v5 #jxwin \.jw:not\(\[data-w5="info2"\]\)/, "thiếu font V5 cho cửa sổ thường");
-assert.match(css, /\.jw-box:hover \{ box-shadow: inset 0 0 0 1px var\(--v5-gold\); \}/, "thiếu hover ô đồ V5");
+assert.match(css, /\.jw-box:hover \{ box-shadow: inset 0 0 0 1px var\(--v5-edge\); \}/, "thiếu hover ô đồ V5");
 
 assert.match(windows, /w\.trangThai\("empty", "Túi trống"/, "hành trang chưa có trạng thái rỗng S01");
 assert.match(windows, /w\.trangThai\("locked", "Đối phương đã khóa"/, "giao dịch chưa có trạng thái khóa S01");
