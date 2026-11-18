@@ -686,7 +686,8 @@ export class Hud {
     let c = "auto"; try { c = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
     const r = Math.min(innerWidth / 1280, innerHeight / 640), tu = r >= 2 ? 2 : r >= 1.5 ? 1.5 : 1;
     const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
-    return Math.min(bac, innerWidth / this.M.frame.w);
+    const MM = this.M.minimap, mmW = MM ? this.M.frame.w - Math.min(MM.x, MM.pos.x) : 0;
+    return Math.min(bac, innerWidth / this.M.frame.w, mmW ? innerWidth / (this.M.frame.w + 2 * mmW) : Infinity);
   }
   layout() {
     const s = this._hudCo();
