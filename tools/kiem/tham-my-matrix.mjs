@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : d; };
 
 let puppeteer = null;
-for (const p of ["puppeteer-core", "/tmp/proto-tools/node_modules/puppeteer-core"]) { try { puppeteer = require(p); break; } catch {} }
+for (const p of [process.env.PUPPETEER_PATH, "puppeteer-core", "/tmp/proto-tools/node_modules/puppeteer-core"].filter(Boolean)) { try { puppeteer = require(p); break; } catch {} }
 if (!puppeteer) { console.error("Thiếu puppeteer-core: npm i puppeteer-core (hoặc đặt ở /tmp/proto-tools)"); process.exit(2); }
 
 const BASE = arg("base", "http://localhost:3101");

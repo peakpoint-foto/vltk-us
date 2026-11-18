@@ -5,19 +5,26 @@ import zlib from "node:zlib";
 
 const UP = "http://localhost:3100";
 const OVER = (process.env.ASSET_ROOTS || "/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/assets-hop-nhat:/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/overlay-media-80-100-162").split(":").filter(Boolean);
-const LOG = path.resolve(process.env.OVERLAY_LOG || "/tmp/vltk-overlay-hits.json");
+const LOG = path.resolve(process.env.OVERLAY_LOG || "tools/kiem/overlay-hits.json");
 const hits = new Map();
 const MIME = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".json": "application/json", ".js": "application/javascript", ".css": "text/css" };
 
 const srv = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://x");
+  let url;
+  try { url = new URL(req.url, "http://x"); }
+  catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
+  if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { "Content-Type": "text/plain" }); return res.end("405"); }
+  try { decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
   let status = 0, headers = {}, body = null;
   try {
     const r = await fetch(UP + req.url, { method: req.method, headers: req.headers });
     status = r.status; headers = Object.fromEntries(r.headers); body = Buffer.from(await r.arrayBuffer());
   } catch (e) { status = 502; body = Buffer.from("proxy err"); }
   if (status === 404 && req.method === "GET") {
-    const rel = decodeURIComponent(url.pathname).replace(/^\//, "");
+    let rel = "";
+    try { rel = decodeURIComponent(url.pathname).replace(/^\//, ""); }
+    catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
     const cands = [rel, rel.replace(/^assets\//, "")];
     let f = null, root = null;
     for (const r of OVER) for (const c of cands) {
