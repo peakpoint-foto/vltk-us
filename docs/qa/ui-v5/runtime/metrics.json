@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-18T04:40:02.254Z",
+  "when": "2026-11-18T04:44:15.228Z",
   "base": "https://staging.vltk.us",
   "views": [
     {
@@ -11,11 +11,20 @@
       "sh": 900,
       "offscreen": [],
       "overlap": [],
+      "boxes": {
+        "task": null,
+        "boss": [
+          553,
+          46,
+          813,
+          108
+        ]
+      },
       "minFont": 12,
       "serifSmall": 0,
       "clip": 9,
-      "asset404": 88,
-      "consoleErrors": 202,
+      "asset404": 95,
+      "consoleErrors": 199,
       "badErrors": 1,
       "bad": [
         "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
@@ -30,14 +39,29 @@
       "sh": 1055,
       "offscreen": [],
       "overlap": [],
+      "boxes": {
+        "task": [
+          4,
+          88,
+          158,
+          115
+        ],
+        "boss": [
+          100,
+          116,
+          387,
+          158
+        ]
+      },
       "minFont": 12,
       "serifSmall": 0,
-      "clip": 5,
-      "asset404": 97,
-      "consoleErrors": 165,
-      "badErrors": 1,
+      "clip": 7,
+      "asset404": 91,
+      "consoleErrors": 173,
+      "badErrors": 2,
       "bad": [
-        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "PAGEERROR InvalidStateError: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The HTMLImageElement provided is in the 'broken' state."
       ]
     },
     {
@@ -49,11 +73,20 @@
       "sh": 625,
       "offscreen": [],
       "overlap": [],
+      "boxes": {
+        "task": null,
+        "boss": [
+          465,
+          70,
+          785,
+          112
+        ]
+      },
       "minFont": 12,
       "serifSmall": 0,
       "clip": 5,
-      "asset404": 96,
-      "consoleErrors": 186,
+      "asset404": 94,
+      "consoleErrors": 204,
       "badErrors": 2,
       "bad": [
         "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",

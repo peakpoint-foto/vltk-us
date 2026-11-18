@@ -84,7 +84,8 @@ for (const view of VIEWS) {
     const serifSmall = texts.filter((e) => { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize); return fs < 14 && /Andada Pro/.test(cs.fontFamily); }).length;
     const clip = texts.filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).length;
     const assets = performance.getEntriesByType("resource").filter((r) => r.name.includes("/assets/") && r.transferSize === 0 && r.decodedBodySize === 0).length;
-    return { vw: innerWidth, vh: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, offscreen: over, overlap, minFont: fonts.length ? Math.min(...fonts) : null, serifSmall, clip, asset404: assets };
+    const box = (sel) => { const e = document.querySelector(sel); if (!e || !vis(e)) return null; const r = rect(e); return [Math.round(r.l), Math.round(r.t), Math.round(r.r), Math.round(r.b)]; };
+    return { vw: innerWidth, vh: innerHeight, sw: de.scrollWidth, sh: de.scrollHeight, offscreen: over, overlap, boxes: { task: box(".dt-v5nv"), boss: box("#btg") }, minFont: fonts.length ? Math.min(...fonts) : null, serifSmall, clip, asset404: assets };
   });
   const errBad = errors.filter((e) => !/404|Failed to load resource/.test(e));
   const file = path.join(OUT, `matrix-${view.name}.png`);

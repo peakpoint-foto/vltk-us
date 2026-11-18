@@ -173,8 +173,9 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 
 ## 4.4. Bản đồ QA (A3) và rollout (A9)
 
-- Đã dựng webp staging-only cho 37 (Biện Kinh), 53 (Ba Lăng), 380 (Tống Kim), 225 (Sa Mạc 1) bằng `tools/ui-v5-map-build.mjs`; deploy staging `c2ab0dc5`.
-- **Không commit** file bản đồ (≈95MB) và không commit `full/index.json` đã vá; sau khi deploy phải `git checkout -- assets/web/map/full/index.json`. Lần deploy sau sẽ **xoá map khỏi staging** → chạy lại script + deploy khi cần QA map.
+- Đã dựng webp staging-only cho 37/53/380/225 bằng `tools/ui-v5-map-build.mjs`; deploy staging bằng `tools/deploy/ui-v5-staging.sh` (tự build/meta, deploy, rồi trả `full/index.json` về HEAD bằng trap). Script hỗ trợ `--reuse` (chỉ vá index) và `--skip-deploy` để kiểm.
+- **Không commit** file bản đồ (≈95MB) và không commit `full/index.json` đã vá; script deploy tự revert index. Lần deploy thường sẽ **xoá map khỏi staging** → dùng `tools/deploy/ui-v5-staging.sh` khi cần QA map.
+- Đo mobile 390: `.dt-v5nv` = (4,88)-(158,115), `#btg` = (100,116)-(387,158) → **không giao** (cách 1px), metrics `boxes` ghi lại; overlap pair đã gồm boss bar + FPS.
 - `hud.js drawMinimap` nền fallback `#14201a` thay vì đen khi thiếu ảnh.
 - A9: `main.js` bật V5 mặc định (`?ui=v4` hoặc `localStorage.vl_uiV5=0` để tắt); test `ui-v5-qa` cập nhật. Người duyệt: chủ dự án (Q10, 18/11/2026).
 - 4 test trượt nền: `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` (import JSON attribute trên Node 26) và `drop-catalog` (thiếu icon data) — không file nào trong nhánh sửa.
