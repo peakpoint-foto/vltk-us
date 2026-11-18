@@ -42,7 +42,10 @@ export async function loadQc(ph){
   if(!ph.qcLoaded)ph.qcLoaded=(async()=>{
     const rows=await storage.list({prefix:'qc:'}),qc=new Map(),actors=new Map(),rewards=new Map(),snRewards=new Map(),mcRewards=new Map(),known=new Map();let retry,snh,mcv;
     for(const [key,row] of rows){
-      if(row?.v!==1)throw Error('qc-storage-version');
+      if(row?.v!==1){
+        if(row?.v===2&&['actorView','receiptState'].includes(row.type))continue;
+        throw Error('qc-storage-version');
+      }
       if(!['meta','mob','actor','reward','snMeta','snMob','snReward','mcMeta','mcMob','mcReward','retry'].includes(row.type)||!key.startsWith('qc:'+row.type+':'))throw Error('qc-storage-row');
       known.set(key,JSON.stringify(row));
       if(row.type==='meta')qc.set(row.zone,{...row.value,mobs:new Map()});
