@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "status": "draft",
+  "appliesTo": "Huyền Thiết Khai Phong — bản web",
+  "guides": [
+    {
+      "slug": "bat-dau-choi",
+      "title": "Bắt đầu chơi trên trình duyệt",
+      "excerpt": "Tạo tài khoản, vào game và tìm công cụ hướng dẫn cho hành trình đầu tiên.",
+      "sources": [
+        "portal/src/view.js",
+        "portal/public/app.js",
+        "backend/src/api/taikhoan.js"
+      ],
+      "entityKeys": [],
+      "content": "## Chuẩn bị tài khoản\n\nChọn Đăng ký trên portal. Tên đăng nhập dùng chữ Latin, chữ số hoặc dấu gạch dưới, dài từ 3 đến 20 ký tự. Mật khẩu dài từ 8 đến 64 ký tự; nhập lại cùng mật khẩu rồi chọn Tạo tài khoản. Một tài khoản được dùng cho cả portal và game.\n\n## Bước vào game\n\nChọn Chơi ngay để mở game trong trình duyệt. Làm theo màn hình chọn hoặc tạo nhân vật. Người đã có tài khoản có thể đăng nhập lại; không cần tạo tài khoản mới mỗi lần chơi. Khi lần đầu tải game, đợi dữ liệu tải xong trước khi thao tác.\n\n## Tìm sự trợ giúp\n\nTrên portal, dùng Wiki để tìm thuốc hồi phục đã được đối chiếu với bản web. Trong game, mở Hướng dẫn hoạt động và xem các mục đang được cung cấp. Cẩm nang giúp tìm hiểu thao tác, còn phần tra cứu cho biết dữ liệu của từng mục.\n\n## Khi dùng máy chung\n\nĐăng xuất sau khi chơi. Không nhập mật khẩu vào chat hoặc gửi cho người khác. Muốn đổi mật khẩu, mở trang Tài khoản và nhập mật khẩu hiện tại cùng mật khẩu mới."
+    },
+    {
+      "slug": "dieu-khien-pc-mobile",
+      "title": "Làm quen điều khiển trên PC và điện thoại",
+      "excerpt": "Nhận biết cách thao tác trên từng thiết bị và nơi tìm hướng dẫn trong game.",
+      "sources": [
+        "src/game/hotkeys.js",
+        "src/game/dienthoai.js",
+        "src/game/huongdan.js"
+      ],
+      "entityKeys": [],
+      "content": "## Trên máy tính\n\nDùng chuột để thao tác với giao diện game và các đối tượng có thể tương tác. Phím tắt được ánh xạ từ cấu hình giao diện của bản web; hãy làm quen từng cửa sổ trước khi sử dụng phím trong trận. Khi đang nhập chat, hoàn tất hoặc thoát ô nhập trước khi thử phím điều khiển.\n\n## Trên điện thoại\n\nGiao diện điện thoại sắp xếp lại khu điều khiển, kỹ năng và vật phẩm để thao tác bằng chạm. Nếu bật cần điều khiển, dùng cần để di chuyển và chạm ô kỹ năng để thao tác. Giữ vùng điều khiển trong tầm chạm. Nếu một nút bị khuất, thử xoay thiết bị hoặc đóng các bảng đang mở rồi kiểm tra lại.\n\n## Đọc hướng dẫn\n\nMở Hướng dẫn hoạt động để xem nội dung được cung cấp trong bản hiện tại. Ở giao diện dọc, chọn một mục tra cứu để mở chi tiết rồi dùng nút quay lại để về danh sách. Khung hướng dẫn điện thoại hỗ trợ đóng bằng Esc khi thiết bị có bàn phím.\n\n## Khi thấy thông báo chưa hỗ trợ\n\nMột số phím của cấu hình client gốc có thể chưa có thao tác tương ứng trong bản web. Nếu game báo chưa hỗ trợ, dùng các nút đang có trên giao diện thay vì lặp lại phím đó."
+    },
+    {
+      "slug": "chon-mon-phai",
+      "title": "Chọn môn phái cho hành trình đầu tiên",
+      "excerpt": "Khám phá hình tượng môn phái, hệ ngũ hành và cách tìm hiểu trước khi lựa chọn.",
+      "sources": [
+        "portal/src/character-view.js",
+        "backend/src/nhap-phai.json",
+        "src/game/huongdan.js"
+      ],
+      "entityKeys": [],
+      "content": "## Bắt đầu từ phong cách yêu thích\n\nỞ trang chủ, chọn tên môn phái để xem nhân vật và vũ khí minh họa. Một số phái có nút chọn nhánh vũ khí. Đây là phần giới thiệu hình tượng; hãy xem điều kiện và kỹ năng trong game trước khi quyết định cách phát triển nhân vật.\n\n## Nhận biết hệ\n\nThiếu Lâm và Thiên Vương thuộc Kim. Đường Môn và Ngũ Độc thuộc Mộc. Nga Mi và Thúy Yên thuộc Thủy. Cái Bang và Thiên Nhẫn thuộc Hỏa. Võ Đang và Côn Lôn thuộc Thổ. Hệ được thể hiện cùng phần trưng bày môn phái trên portal.\n\n## Tìm hiểu trong game\n\nSau khi vào game, đọc thông tin nhân vật, kỹ năng và vật phẩm thực tế đang có. Hướng dẫn môn phái giúp định hướng; điều kiện sử dụng hiển thị trong game mới là căn cứ để trang bị hoặc dùng kỹ năng. Không chọn chỉ dựa vào hiệu ứng trong hình minh họa.\n\n## Khi chưa chắc nên chọn gì\n\nBắt đầu với phái có hình tượng và vũ khí bạn muốn khám phá. Làm quen điều khiển và cách đọc chỉ số trước khi so sánh hướng xây dựng. Cẩm nang không xếp hạng phái mạnh nhất khi chưa có số liệu kiểm chứng cho bản web."
+    },
+    {
+      "slug": "ngu-hanh-co-ban",
+      "title": "Ngũ hành và cách đọc trang bị",
+      "excerpt": "Xem hệ môn phái và kiểm tra thuộc tính khi thay trang bị trong bản web.",
+      "sources": [
+        "portal/src/character-view.js",
+        "src/game/trothu.js",
+        "src/game/huongdan.js"
+      ],
+      "entityKeys": [],
+      "content": "## Năm hệ trong võ lâm\n\nNgũ hành gồm Kim, Mộc, Thủy, Hỏa và Thổ. Biểu tượng hệ giúp nhận biết môn phái và trang bị. Đừng nhầm màu hiệu ứng trong hình minh họa với một con số tăng sức mạnh.\n\n## Xem hệ trước khi thay đồ\n\nMở thông tin món đồ đang dùng và món định thay. So sánh hệ, điều kiện sử dụng và các dòng thuộc tính. Khi đã thay, xem lại chỉ số nhân vật và trạng thái thuộc tính được kích hoạt. Một món có chỉ số riêng cao hơn chưa cho biết toàn bộ thay đổi của bộ trang bị.\n\n## Dùng công cụ trong game\n\nMục Ngũ hành trong Hướng dẫn hoạt động cung cấp cách sắp xếp các ô trang bị theo hệ vũ khí. Dùng công cụ này để xem mối liên kết giữa các ô, sau đó kiểm tra lại trên bộ trang bị thực tế của nhân vật.\n\n## Phạm vi cẩm nang\n\nBài này hướng dẫn cách quan sát và so sánh, không công bố hệ số sát thương hoặc tỷ lệ khắc hệ chưa được đối chiếu. Khi game cập nhật, đọc lại thông tin trong game trước khi áp dụng hướng dẫn từ phiên bản khác."
+    },
+    {
+      "slug": "luyen-cap-di-chuyen",
+      "title": "Chuẩn bị luyện cấp và di chuyển",
+      "excerpt": "Kiểm tra hành trang, vị trí và công cụ hướng dẫn trước khi đến bãi mới.",
+      "sources": [
+        "src/game/huongdan.js",
+        "src/game/map.js"
+      ],
+      "entityKeys": [],
+      "content": "## Chuẩn bị trước khi rời thành\n\nXem sinh lực, nội lực, hành trang và lượng thuốc đang có. Kiểm tra các ô kỹ năng, vật phẩm cần dùng để tránh tìm nút khi đang giao chiến. Nếu chưa quen thao tác, luyện cách mở túi và đọc thông tin món đồ ở nơi an toàn trước.\n\n## Chọn nơi luyện công\n\nTrong Hướng dẫn hoạt động, xem các mục tra cứu hoặc hướng dẫn bãi luyện công đang có. Đọc điều kiện của địa điểm trước khi di chuyển. Không suy ra quái phù hợp chỉ từ tên bản đồ hoặc dữ liệu của bản PC khác.\n\n## Di chuyển bằng chức năng có sẵn\n\nDùng các thao tác bản đồ, NPC hoặc vật phẩm mà bản web đang cung cấp. Khi một lựa chọn không thực hiện được, đọc thông báo trong game trước khi thử lại. Không liên tục bấm chuyển khu nếu game đang xử lý yêu cầu trước.\n\n## Sau khi đến nơi\n\nKiểm tra vị trí và trạng thái nhân vật, rồi mới bắt đầu đánh. Theo dõi thuốc và khoảng trống trong túi. Nếu dùng tính năng trợ thủ, đọc từng tùy chọn trước khi bật; cẩm nang không hứa tỷ lệ rơi hoặc tốc độ lên cấp cố định."
+    },
+    {
+      "slug": "vat-pham-trang-bi",
+      "title": "Đọc vật phẩm, trang bị và thuốc hồi phục",
+      "excerpt": "So sánh món đồ trong game và tra cứu thuốc theo dữ liệu máy chủ bản web.",
+      "sources": [
+        "src/game/itemtip.js",
+        "backend/src/drink.js",
+        "backend/src/thuoc-heal.json",
+        "backend/src/wiki/catalog.generated.json",
+        "portal/src/wiki-view.js"
+      ],
+      "entityKeys": [
+        "medicine:potion:1"
+      ],
+      "content": "## Đọc thông tin món đồ\n\nMở thông tin vật phẩm để xem tên, điều kiện và thuộc tính đang được hiển thị. Trước khi thay trang bị, so sánh với món đang dùng và kiểm tra lại chỉ số nhân vật sau khi thay. Tên hoặc màu món đồ không thay thế cho việc đọc các dòng thuộc tính.\n\n## Tra cứu thuốc trên wiki\n\nNhóm Thuốc trên wiki hiển thị lượng hồi phục tối đa mỗi lần dùng theo cơ chế máy chủ bản web đã đối chiếu. Ví dụ, Kim Sáng Dược (tiểu) hồi tối đa 100 điểm sinh lực mỗi lần dùng. Lượng thực nhận còn phụ thuộc số sinh lực đang thiếu, nên nhân vật gần đầy máu có thể nhận ít hơn.\n\n## Sinh lực và nội lực\n\nCó thuốc hồi sinh lực, thuốc hồi nội lực và thuốc hồi cả hai. Xem rõ từng dòng trong trang thuốc thay vì suy ra tác dụng từ hình bình thuốc. Bản dữ liệu wiki đầu tiên chưa công bố tác dụng thể lực chưa được máy chủ xác nhận.\n\n## Xem phiên bản\n\nCuối trang dữ liệu có ngày đối chiếu và mã phiên bản. Khi có thay đổi sau cập nhật game, kiểm tra lại thông tin mới trước khi dùng số liệu cũ. Các nguồn nhận và tỷ lệ rơi chỉ được bổ sung khi đã được đối chiếu."
+    },
+    {
+      "slug": "lich-hoat-dong",
+      "title": "Xem lịch và chuẩn bị tham gia hoạt động",
+      "excerpt": "Phân biệt giờ theo lịch, lịch mặc định dự kiến và trạng thái tham gia trong game.",
+      "sources": [
+        "backend/src/wiki/public-schedule.js",
+        "backend/src/api/lichhd.js",
+        "src/game/huongdan.js",
+        "portal/src/wiki-view.js"
+      ],
+      "entityKeys": [],
+      "content": "## Tìm lịch\n\nMở mục Lịch hoạt động trên wiki hoặc Hướng dẫn hoạt động trong game. Giờ hiển thị theo giờ Việt Nam, UTC+7. Chú ý cả ngày và giờ của lần bắt đầu tiếp theo, nhất là khi xem gần nửa đêm.\n\n## Phân biệt nguồn lịch\n\nLịch cấu hình là lịch đọc từ dữ liệu quản trị máy chủ. Lịch mặc định dự kiến được ghi nhãn riêng và không xác nhận giờ mở thực tế. Nếu hệ thống chưa đọc được lịch, trang thông báo chưa khả dụng thay vì tự coi lịch mặc định là lịch đang chạy.\n\n## Trước giờ bắt đầu\n\nĐọc điều kiện tham gia trong game, kiểm tra nhân vật và chuẩn bị hành trang. Giờ bắt đầu theo lịch không tự xác nhận sự kiện còn mở, còn chỗ hoặc nhân vật đủ điều kiện. Trạng thái tham gia được xác nhận khi thao tác trong game.\n\n## Khi lịch thay đổi\n\nTải lại trang hoặc mở lại bảng hướng dẫn để đọc thông tin mới. Không dùng ảnh chụp lịch cũ làm bằng chứng cho lần mở tiếp theo. Cẩm nang không ghi cố định một giờ sự kiện khi lịch quản trị có thể thay đổi."
+    },
+    {
+      "slug": "tai-khoan-ho-tro",
+      "title": "Quản lý tài khoản và tìm hỗ trợ",
+      "excerpt": "Đổi mật khẩu, đăng xuất và gửi thông tin lỗi mà không để lộ thông tin đăng nhập.",
+      "sources": [
+        "portal/src/server.js",
+        "portal/src/view.js",
+        "portal/public/app.js"
+      ],
+      "entityKeys": [],
+      "content": "## Đăng nhập đúng tài khoản\n\nDùng tên đăng nhập và mật khẩu đã tạo trên portal. Nếu nhập sai nhiều lần, hệ thống có thể yêu cầu chờ trước khi thử lại. Khi gặp thông báo này, kiểm tra cách gõ và chờ hết thời gian được báo, không liên tục gửi lại yêu cầu.\n\n## Đổi mật khẩu\n\nMở trang Tài khoản, nhập mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới. Sau khi đổi thành công, các phiên đăng nhập cũ bị thu hồi; thiết bị khác cần đăng nhập lại. Nếu hai ô mật khẩu mới khác nhau, sửa lại trước khi gửi.\n\n## Dùng máy chung\n\nĐăng xuất khi kết thúc phiên chơi. Không lưu mật khẩu vào tài liệu chia sẻ và không gửi mật khẩu, cookie hoặc mã phiên qua chat. Cẩm nang không hứa tính năng khôi phục mật khẩu chưa có trên giao diện hiện tại.\n\n## Khi cần báo lỗi\n\nGhi lại thời điểm, tên màn hình, thao tác vừa thực hiện và thông báo lỗi. Nếu gửi ảnh, che thông tin đăng nhập và dữ liệu riêng. Dùng đường hỗ trợ được website công bố; khi chưa có đường hỗ trợ, không gửi thông tin cho tài khoản lạ tự nhận quản trị."
+    }
+  ]
+}
