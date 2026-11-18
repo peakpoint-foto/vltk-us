@@ -52,6 +52,16 @@ for (const view of VIEWS) {
   }
   if (view.mobile) await page.evaluate((ls) => { try { localStorage.setItem("vl_dt", "1"); if (ls) localStorage.setItem("vl_dtNgang", "1"); } catch {} }, !!view.landscape).catch(() => {});
   await page.goto(BASE + "/play/?ui=v5" + (view.mobile ? "&dt=1" : ""), { waitUntil: "load", timeout: 90000 });
+  if (view.landscape) {
+    await page.evaluate(() => { try { localStorage.setItem("vl_dt", "1"); localStorage.setItem("vl_dtNgang", "1"); } catch {} }).catch(() => {});
+    if (!(await page.evaluate(() => localStorage.getItem("vl_dtNgang") === "1").catch(() => false))) {
+      await page.evaluate(() => { try { localStorage.setItem("vl_dtNgang", "1"); } catch {} }).catch(() => {});
+    }
+    if (!(await page.evaluate(() => document.body.classList.contains("dt-ngang")).catch(() => false))) {
+      await page.reload({ waitUntil: "load" }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
   await page.waitForSelector("#s-select.on, #s-login.on", { timeout: 120000 }).catch(() => {});
   if (await page.$("#s-login.on")) {
     await page.type("#lg-name", USER); await page.type("#lg-pass", PASS);

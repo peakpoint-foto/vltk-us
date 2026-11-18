@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-18T04:24:41.425Z",
+  "when": "2026-11-18T04:34:05.889Z",
   "base": "https://staging.vltk.us",
   "views": [
     {
@@ -11,11 +11,11 @@
       "sh": 900,
       "offscreen": [],
       "overlap": [],
-      "minFont": 13,
+      "minFont": 12,
       "serifSmall": 0,
-      "clip": 12,
-      "asset404": 0,
-      "consoleErrors": 4,
+      "clip": 9,
+      "asset404": 88,
+      "consoleErrors": 200,
       "badErrors": 1,
       "bad": [
         "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
@@ -33,8 +33,8 @@
       "minFont": 12,
       "serifSmall": 0,
       "clip": 5,
-      "asset404": 0,
-      "consoleErrors": 3,
+      "asset404": 87,
+      "consoleErrors": 174,
       "badErrors": 1,
       "bad": [
         "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
@@ -51,11 +51,12 @@
       "overlap": [],
       "minFont": 12,
       "serifSmall": 0,
-      "clip": 0,
+      "clip": 5,
       "asset404": 0,
-      "consoleErrors": 3,
-      "badErrors": 1,
+      "consoleErrors": 184,
+      "badErrors": 2,
       "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
         "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
       ]
     }
