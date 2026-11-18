@@ -81,8 +81,10 @@ export async function nhip(c) {
     // Legacy orphan recovery and the remaining public/TK gates stay separate.
     const sourceActivity=activityKind(deathSourceZone);
     if(staleTkPulse(heroNhip,rowNhip.id,body))return json({...await characterStateView(heroNhip,rowNhip),loi:'Nhân vật đã hồi sinh — hãy cập nhật lại chiến trường',ma:'tk-stale'},409);
-    // Realm deployments treat VA arenas as private zones; legacy keeps its activity check.
-    const privateZone=z=>ZONE_RIENG.has(z)||(env.REALM_ID&&VA_DATA.cap.some(b=>b.bai===z));
+    // Realm deployments treat VA arenas as private zones; legacy keeps its activity check.
+
+    const privateZone=z=>ZONE_RIENG.has(z)||(env.REALM_ID&&VA_DATA.cap.some(b=>b.bai===z));
+
     if ((privateZone(zone) || (env.REALM_ID && privateZone(deathSourceZone))) && zone !== deathSourceZone) return loi(403, "Hãy dùng thao tác vào hoặc rời hoạt động.", "sai-bai");
     if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
@@ -208,20 +210,28 @@ export async function nhip(c) {
           const reportHp=body.hp??body.s?.hp,reportMp=body.mp??body.s?.mp;
           if (reportHp != null || reportMp != null) {
             const hpK = nativeMana&&reportHp==null?Math.min(hpMax,Math.max(0,Number(srv.mau?.hp)||0)):Math.round(pct(reportHp)/100*hpMax), mpK = nativeMana?nativeMana.mp:Math.round(pct(reportMp)/100*mpMax);
-            const now = Date.now(), truoc = srv.mau;
-            const isVaPulse=VA_DATA.cap.some(b=>b.bai===zone);
+            const now = Date.now(), truoc = srv.mau;
+
+            const isVaPulse=VA_DATA.cap.some(b=>b.bai===zone);
+
             if (knownDead(hero)&&(isVaPulse||!env.REALM_ID)) {
               // Only the authorized revive transaction can clear death and
               // revive-expiring states. This also covers legacy missing clocks.
               srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-            } else if (env.REALM_ID && knownDead(hero)&&hpK > 0) {
+            } else if (env.REALM_ID && knownDead(hero)&&hpK > 0) {
+
               // A town pulse after leaving the arena is the revive signal the client
-              // already performs; server accepts it once, clearing death and luck.
-              if (srv.chet) delete srv.chet;
-              clearNpcLuck(hero);
-              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
-              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
+              // already performs; server accepts it once, clearing death and luck.
+
+              if (srv.chet) delete srv.chet;
+
+              clearNpcLuck(hero);
+
+              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
+
+              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
+
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
@@ -613,7 +623,7 @@ export async function nhip(c) {
     if(!roomReply){const r = await phong.fetch("https://phong/nhip", {
       method: "POST",
       headers:{Cookie:request.headers.get('Cookie')||''},
-      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, zone, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
+      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, zone, lvl, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
     });
       if(!r.ok)throw new Error('room pulse unavailable: '+r.status);
       roomReply=await r.json();c.requestMemo?.set(memoKey,roomReply);
