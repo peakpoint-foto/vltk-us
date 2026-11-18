@@ -47,7 +47,9 @@ grep -q "$D1_ID" backend/wrangler.toml || die "wrong D1 id in config"
 FREE_KB=$(df -k "$HOME" | tail -1 | awk '{print $4}')
 [ "${FREE_KB:-0}" -ge $((6*1024*1024)) ] || die "less than 6GB free in HOME"
 
-[ "${KEEP_OLD:-0}" = "1" ] || { ls -dt "$HOME"/vltk-deploy-prod-* 2>/dev/null | tail -n +3 | while read -r d; do rm -rf "$d"; done || true; }
+# R7/D8: chỉ dọn deploy-src của lần chạy cũ, giữ d1-before.sql; DRY=1 không xoá.
+. "$(dirname "$0")/don-dep-deploy-cu.sh"
+donDepDeployCu "$HOME"
 
 say "2. Cloudflare login"
 $WRANGLER whoami | tee "$OUT/whoami.txt"
@@ -74,6 +76,7 @@ say "4. Backup production D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.toml --output "$OUT/d1-before.sql" )
 chmod 600 "$OUT/d1-before.sql"
 shasum -a 256 "$OUT/d1-before.sql" | tee "$OUT/d1-before.sha256"
+luuBackupD1 "$OUT" "$HOME"
 
 say "5. Record current version (rollback target)"
 ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml --json ) | tee "$OUT/deployments-before.json"
