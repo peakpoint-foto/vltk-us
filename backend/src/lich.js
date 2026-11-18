@@ -5,12 +5,12 @@ import { LICH_MAC } from "./util.js";
 export async function dsLich(env, now = Date.now()) {
   const gioVN = new Date(now + 7 * 3600e3);
   const ngay = gioVN.toISOString().slice(0, 10);
-  let ds = [];
+  let ds = [], source = 'configured';
   try {
     const rows = await env.DB.prepare("SELECT id, ten, gio, bat FROM lich_hd ORDER BY id").all();
     ds = rows.results || [];
-  } catch { ds = []; }
-  if (!ds.length) ds = LICH_MAC.map((m) => ({ id: m.id, ten: m.ten, gio: m.gio, bat: 1 }));
+  } catch { ds = []; source = 'unavailable'; }
+  if (!ds.length && source === 'configured') { ds = LICH_MAC.map((m) => ({ id: m.id, ten: m.ten, gio: m.gio, bat: 1 })); source = 'default'; }
   const phutNay = gioVN.getUTCHours() * 60 + gioVN.getUTCMinutes();
   const dsOut = ds.map((r) => {
     const moc = String(r.gio || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
@@ -30,7 +30,7 @@ export async function dsLich(env, now = Date.now()) {
   });
   // Version only changes when the schedule changes (not on the daily clock).
   const tcv = fnv(dsOut.map((x) => [x.id, x.ten, x.gioText, x.bat, x.thu, x.dai].join(':')).join('|'));
-  return { ds: dsOut, ngay, phutNay, luc: now, t: now, tcv };
+  return { ds: dsOut, source, ngay, phutNay, luc: now, t: now, tcv };
 }
 const p2 = (n) => String(n).padStart(2, '0');
 function fnv(text) {
