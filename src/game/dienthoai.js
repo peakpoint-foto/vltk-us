@@ -850,8 +850,9 @@ export class DienThoai {
       const wpc = (r * 100).toFixed(1) + "%"; if (b.firstChild.style.width !== wpc) b.firstChild.style.width = wpc;
       if (b.lastChild.textContent !== chu(r)) b.lastChild.textContent = chu(r);
     };
-    thanh(".dt-hp", s.life, s.lifeMax, () => `${Math.ceil(s.life || 0)}/${s.lifeMax || 0}`);
-    thanh(".dt-mp", s.mana, s.manaMax, () => `${Math.ceil(s.mana || 0)}/${s.manaMax || 0}`);
+    const kep = (v, mx) => Math.min(Math.max(0, Number(v) || 0), Number(mx) || 0);
+    thanh(".dt-hp", s.life, s.lifeMax, () => `${Math.ceil(kep(s.life, s.lifeMax))}/${s.lifeMax || 0}`);
+    thanh(".dt-mp", s.mana, s.manaMax, () => `${Math.ceil(kep(s.mana, s.manaMax))}/${s.manaMax || 0}`);
     thanh(".dt-ex", s.exp, s.expMax, (r) => `Kinh nghiệm ${(r * 100).toFixed(1).replace(".", ",")}%`);
     this._chu(".dt-tien span", fmtMoney(h.gold || 0).replace(/ lượng$/, ""));
   }

@@ -732,7 +732,8 @@ export class Hud {
       const k = M.bars[i].key, [v, mx] = vals[k], r = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
       el.firstChild.style.width = (r * 100).toFixed(2) + "%";
       el.firstChild.style.setProperty("--pc-fill", (r * 100) + "%");
-      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(v)}/${mx}`;
+      const cv = Math.max(0, Math.min(Number(v) || 0, Number(mx) || 0));
+      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(cv)}/${mx}`;
     });
   }
 

@@ -664,3 +664,6 @@ body.ui-v5 #jxhud .v5-nv-sub { font-size: 12px; line-height: 16px; }
 body.dt.ui-v5 #dt .dt-v5nv > em { font-size: 12px; line-height: 17px; }
 body.ui-v5 #jxwin .v5-s01 > span { font-size: 12px; line-height: 16px; }
 body.ui-v5 #jxhud .jx-slot .jx-cd { font-size: 12px; }
+
+/* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
+body.dt.ui-v5 #snh { top: 132px !important; max-width: calc(100vw - 116px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
