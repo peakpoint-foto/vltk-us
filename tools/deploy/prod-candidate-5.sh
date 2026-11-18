@@ -67,7 +67,8 @@ for z in 80 100 162; do [ -d "$DEPLOY/assets/web/map/full/$z" ] || die "map $z m
 N=$(find "$DEPLOY/assets" -type f | wc -l | tr -d ' '); echo "asset files in deploy dir: $N"
 [ "$N" -ge 22993 ] || die "fewer assets than the pinned payload (22993)"
 [ -f "$SELF_DIR/../kiem/kiem-asset-404.mjs" ] || die "thiếu tools/kiem/kiem-asset-404.mjs (merge PR cổng asset trước)"
-node "$SELF_DIR/../kiem/kiem-asset-404.mjs" --dir "$DEPLOY" --payload "$PAYLOAD" --strict | tee "$OUT/asset-gate.txt" \
+[ -f "$DEPLOY/tools/deploy/asset-allow.txt" ] || die "thiếu tools/deploy/asset-allow.txt trong deploy-src (merge PR allowlist trước)"
+node "$SELF_DIR/../kiem/kiem-asset-404.mjs" --dir "$DEPLOY" --payload "$PAYLOAD" --allow "$DEPLOY/tools/deploy/asset-allow.txt" --strict | tee "$OUT/asset-gate.txt" \
   || die "cổng asset đỏ: xem $OUT/asset-gate.txt (404/file rỗng/media lệch payload/JSON lệch)"
 [ ! -e "$DEPLOY/.env" ] && [ ! -e "$DEPLOY/.dev.vars" ] || die ".env/.dev.vars leaked into deploy dir"
 if [ -n "$(find "$DEPLOY" -maxdepth 3 \( -name '.env*' -o -name '.dev.vars*' \) -print -quit)" ]; then die "secret file in deploy dir"; fi
