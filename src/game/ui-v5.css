@@ -13,6 +13,13 @@ body.ui-v5 {
   --v5-r: 10px;
   --v5-gap: 8px;
   --v5-font: "Andada Pro", var(--font);
+  --v5-ok: var(--v5-ok);
+  --v5-err: var(--v5-err);
+  --v5-info: var(--v5-info);
+  --v5-hot: var(--v5-hot);
+  --v5-link: var(--v5-link);
+  --v5-track: var(--v5-track);
+  --v5-input: var(--v5-input);
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
@@ -46,7 +53,7 @@ body.ui-v5 .v5-slot--gold { border-color: var(--v5-gold); }
 
 body.ui-v5 .v5-input {
   min-height: 48px; padding: 0 12px; border-radius: 6px;
-  border: 1px solid var(--v5-line); background: #0c1410;
+  border: 1px solid var(--v5-line); background: var(--v5-input);
   color: var(--v5-text); font: 400 14px/1.3 var(--v5-font);
 }
 body.ui-v5 .v5-input:focus { border-color: var(--v5-gold); outline: none; }
@@ -70,7 +77,7 @@ body.ui-v5 .v5-toggle.on { background: var(--v5-gold); }
 body.ui-v5 .v5-toggle.on::after { left: 22px; background: var(--v5-ink); }
 
 body.ui-v5 .v5-progress { display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--v5-font); color: var(--v5-muted); }
-body.ui-v5 .v5-progress > i { flex: 1 1 auto; height: 6px; background: #2a2a22; border-radius: 3px; overflow: hidden; }
+body.ui-v5 .v5-progress > i { flex: 1 1 auto; height: 6px; background: var(--v5-track); border-radius: 3px; overflow: hidden; }
 body.ui-v5 .v5-progress > i > u { display: block; height: 100%; background: var(--v5-gold); }
 body.ui-v5 .v5-progress > b { color: var(--v5-text); font-weight: 600; }
 
@@ -114,11 +121,11 @@ body.ui-v5 #jxhud .v5-nv-top > em {
   font: 400 11px/16px var(--v5-font); font-style: normal; white-space: nowrap;
   padding: 0 5px; border: 1px solid currentColor; border-radius: 3px;
 }
-body.ui-v5 #jxhud .v5-nv-top > em.lam { color: #7bc47b; }
+body.ui-v5 #jxhud .v5-nv-top > em.lam { color: var(--v5-ok); }
 body.ui-v5 #jxhud .v5-nv-top > em.tra { color: var(--v5-gold); }
 body.ui-v5 #jxhud .v5-nv-sub { color: var(--v5-muted); font: 400 11px/15px var(--v5-font); }
 body.ui-v5 #jxhud .v5-nv-lines { display: flex; flex-direction: column; gap: 2px; color: var(--v5-muted); }
-body.ui-v5 #jxhud .v5-nv-lines .bam { color: #4de84d; text-decoration: underline; text-underline-offset: 2px; }
+body.ui-v5 #jxhud .v5-nv-lines .bam { color: var(--v5-link); text-decoration: underline; text-underline-offset: 2px; }
 body.ui-v5 #jxhud .v5-nv-empty { color: var(--v5-muted); padding: 2px 0; }
 
 body.ui-v5 #jxhud .jx-chat,
@@ -186,9 +193,9 @@ body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"], .jw[data-w5="
 }
 body.ui-v5 #jxwin .nvx { color: var(--v5-muted); font: 13px/17px var(--v5-font); text-shadow: 1px 1px 0 #000; }
 body.ui-v5 #jxwin .nvx .nvx-ten { color: var(--v5-gold); }
-body.ui-v5 #jxwin .nvx-th i { background: #2a2a22; border-color: var(--v5-line); }
+body.ui-v5 #jxwin .nvx-th i { background: var(--v5-track); border-color: var(--v5-line); }
 body.ui-v5 #jxwin .nvx-th u { background: var(--v5-gold); }
-body.ui-v5 #jxwin .nvx .bam { color: #4de84d; }
+body.ui-v5 #jxwin .nvx .bam { color: var(--v5-link); }
 
 /* ---------- WP5: 12 trạng thái S02 + hộp thoại hệ thống ---------- */
 body.ui-v5 #jxwin :is(.jw[data-w5="hoi"], .jw[data-w5="info2"], .jw[data-w5="msgsel"], .jw[data-w5="describe"]) .jw-t {
@@ -205,14 +212,14 @@ body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-btn .jw-t {
 body.ui-v5 #jxwin .v5-state { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 body.ui-v5 #jxwin .v5-state-title { font: 600 14px/18px var(--v5-font); color: var(--v5-text); }
 body.ui-v5 #jxwin .v5-state-body { font: 400 12px/16px var(--v5-font); color: var(--v5-muted); }
-body.ui-v5 #jxwin .v5-state.error .v5-state-title { color: #e88c7d; }
+body.ui-v5 #jxwin .v5-state.error .v5-state-title { color: var(--v5-err); }
 body.ui-v5 #jxwin .v5-state.warning .v5-state-title { color: var(--v5-gold); }
-body.ui-v5 #jxwin .v5-state.pending .v5-state-title { color: #8fb8ff; }
+body.ui-v5 #jxwin .v5-state.pending .v5-state-title { color: var(--v5-info); }
 body.ui-v5 #jxwin .v5-state.empty .v5-state-title { color: var(--v5-muted); }
 body.ui-v5 #jxwin .v5-state.session .v5-state-title { color: var(--v5-gold); }
-body.ui-v5 #jxwin .v5-state.revive .v5-state-title { color: #7bc47b; }
+body.ui-v5 #jxwin .v5-state.revive .v5-state-title { color: var(--v5-ok); }
 body.ui-v5 #jxwin .v5-state.loading .v5-state-title { color: var(--v5-muted); }
-body.ui-v5 #jxwin .v5-state.rejected .v5-state-title { color: #e88c7d; }
+body.ui-v5 #jxwin .v5-state.rejected .v5-state-title { color: var(--v5-err); }
 
 body.ui-v5 #jxwin .jw[data-w5="tienDo"] {
   box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
@@ -229,8 +236,8 @@ body.ui-v5 .v5-loading {
   min-height: 72px; padding: 12px; text-align: center;
   color: var(--v5-muted); font: 400 12px/16px var(--v5-font);
 }
-body.ui-v5 .v5-error { color: #e88c7d; }
-body.ui-v5 .v5-pending, body.ui-v5 .v5-loading { color: #8fb8ff; }
+body.ui-v5 .v5-error { color: var(--v5-err); }
+body.ui-v5 .v5-pending, body.ui-v5 .v5-loading { color: var(--v5-info); }
 
 /* ---------- WP2: mobile HUD + V4-flat (chat/map/settings/task/trade/landscape) ---------- */
 body.dt.ui-v5 { --dt-v5-gold: var(--v5-gold); font-family: var(--v5-font); }
@@ -239,7 +246,7 @@ body.dt.ui-v5 #dt .dt-tren {
   border-bottom: 1px solid var(--v5-line);
   box-shadow: none;
 }
-body.dt.ui-v5 #dt .dt-chan { border-color: var(--v5-gold); background-color: #0c1410; }
+body.dt.ui-v5 #dt .dt-chan { border-color: var(--v5-gold); background-color: var(--v5-input); }
 body.dt.ui-v5 #dt .dt-cap {
   background: var(--v5-panel); border-color: var(--v5-gold); color: var(--v5-gold);
   font-family: var(--v5-font);
@@ -249,7 +256,7 @@ body.dt.ui-v5 #dt .dt-phai {
   background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-gold);
   font-family: var(--v5-font);
 }
-body.dt.ui-v5 #dt .dt-tn { background: #0c1410; border-color: var(--v5-line); }
+body.dt.ui-v5 #dt .dt-tn { background: var(--v5-input); border-color: var(--v5-line); }
 body.dt.ui-v5 #dt .dt-tn > b { font-family: var(--v5-font); }
 body.dt.ui-v5 #dt .dt-tien { color: var(--v5-gold); font-family: var(--v5-font); }
 body.dt.ui-v5 #dt .dt-bd {
@@ -332,7 +339,7 @@ body.dt.ui-v5 #dt .dt-v5nv > b {
   color: var(--v5-text); font: 600 12px/16px var(--v5-font); font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%;
 }
-body.dt.ui-v5 #dt .dt-v5nv > i { flex: 1 1 auto; height: 5px; min-width: 34px; background: #2a2a22; border-radius: 3px; overflow: hidden; }
+body.dt.ui-v5 #dt .dt-v5nv > i { flex: 1 1 auto; height: 5px; min-width: 34px; background: var(--v5-track); border-radius: 3px; overflow: hidden; }
 body.dt.ui-v5 #dt .dt-v5nv > i > u { display: block; height: 100%; background: var(--v5-gold); }
 body.dt.ui-v5 #dt .dt-v5nv > em { font: 400 11px/16px var(--v5-font); font-style: normal; color: var(--v5-muted); white-space: nowrap; }
 body.dt.ui-v5 #dt .dt-v5nv:active { filter: brightness(1.25); }
@@ -391,21 +398,21 @@ body.ui-v5 :is(#s-login, #s-select, #s-server, #s-create) .entry-btn.primary {
 }
 body.ui-v5 :is(#s-login, #s-select, #s-server, #s-create) .entry-btn.danger {
   border-color: var(--v5-danger);
-  color: #e88c7d;
+  color: var(--v5-err);
 }
 body.ui-v5 :is(#s-login, #s-select, #s-server, #s-create) .entry-btn:disabled { opacity: .5; cursor: wait; }
 body.ui-v5 #s-login .lg-in,
 body.ui-v5 #s-create #cc-name {
   border: 1px solid var(--v5-line);
   border-radius: 6px;
-  background: #0c1410;
+  background: var(--v5-input);
   color: var(--v5-text);
   min-height: 48px;
   font: 400 14px/1.3 var(--v5-font);
 }
 body.ui-v5 #s-login .lg-in:focus,
 body.ui-v5 #s-create #cc-name:focus { border-color: var(--v5-gold); }
-body.ui-v5 #s-login .lg-err { color: #e88c7d; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+body.ui-v5 #s-login .lg-err { color: var(--v5-err); max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 body.ui-v5 #s-login .lg-note { max-width: 100%; overflow-wrap: anywhere; }
 body.ui-v5 #s-server .sv-list > * {
   background: var(--v5-bg);
@@ -435,7 +442,7 @@ body.ui-v5 #s-create .cc-mid .cc-char { background: var(--v5-panel); border-colo
 body.ui-v5 #s-create .cc-mid .cc-char[aria-pressed="true"] { border-color: var(--v5-gold); }
 body.ui-v5 #s-create .cc-se { background: var(--v5-bg); border-color: var(--v5-line); color: var(--v5-muted); font-family: var(--v5-font); }
 body.ui-v5 #s-create .cc-se[aria-pressed="true"] { border-color: var(--v5-gold); color: var(--v5-gold); }
-body.ui-v5 #s-create .cc-warn, body.ui-v5 #s-create .cc-err { color: #e88c7d; }
+body.ui-v5 #s-create .cc-warn, body.ui-v5 #s-create .cc-err { color: var(--v5-err); }
 body.ui-v5 #s-create .cc-err { min-height: 18px; font: 400 12px/16px var(--v5-font); }
 body.ui-v5 #s-create .cc-desc { color: var(--v5-muted); font-family: var(--v5-font); }
 body.ui-v5 #s-load .box {
@@ -463,7 +470,7 @@ body.ui-v5 #tktt .tt {
   letter-spacing: .02em;
 }
 body.ui-v5 #tktt .d span { color: var(--v5-muted); }
-body.ui-v5 #tktt i { color: #7bc47b; }
+body.ui-v5 #tktt i { color: var(--v5-ok); }
 body.ui-v5 #tktt .k { border-top-color: var(--v5-line); color: var(--v5-text); }
 
 body.ui-v5 #tkls {
@@ -472,10 +479,10 @@ body.ui-v5 #tkls {
   border-radius: 8px;
   backdrop-filter: blur(2px);
 }
-body.ui-v5 #tkls .so { color: #ff8a66; font-family: var(--v5-font); }
+body.ui-v5 #tkls .so { color: var(--v5-hot); font-family: var(--v5-font); }
 body.ui-v5 #tkls .nh { color: var(--v5-muted); font-family: var(--v5-font); }
 body.ui-v5 #tkls .ten { color: var(--v5-gold); font-family: var(--v5-font); }
-body.ui-v5 #tkls .thanh { background: #2a2a22; border-radius: 3px; }
+body.ui-v5 #tkls .thanh { background: var(--v5-track); border-radius: 3px; }
 body.ui-v5 #tkls .thanh i { background: linear-gradient(90deg, #8e3a32, var(--v5-gold)); }
 
 body.ui-v5 #tkcb-nut {
@@ -491,10 +498,10 @@ body.ui-v5 #tkcb-nut:hover { color: var(--v5-text); border-color: var(--v5-gold)
 body.ui-v5 #tkcb.b, body.ui-v5 #tkkq.b { font-family: var(--v5-font); color: var(--v5-text); }
 body.ui-v5 #tkcb.b .tieu { color: var(--v5-gold); font: 600 15px/16px var(--v5-font); }
 body.ui-v5 #tkcb.b .h, body.ui-v5 #tkkq.b .h { border-bottom-color: var(--v5-line); color: var(--v5-gold); }
-body.ui-v5 #tkcb.b .thanh { background: #2a2a22; border-radius: 3px; }
+body.ui-v5 #tkcb.b .thanh { background: var(--v5-track); border-radius: 3px; }
 body.ui-v5 #tkcb.b .thanh u { background: linear-gradient(#e8c788, var(--v5-gold)); }
 body.ui-v5 #tkkq.b .oT { background: rgba(20, 32, 26, .9); box-shadow: inset 0 0 0 1px var(--v5-line), 0 0 0 1px #000; border-radius: 6px; }
-body.ui-v5 #tkkq.b .oT.rong em { color: #7bc47b; }
+body.ui-v5 #tkkq.b .oT.rong em { color: var(--v5-ok); }
 body.ui-v5 #tkkq.b .dong, body.ui-v5 #tkcb.b .dong { border-radius: 4px; }
 
 body.ui-v5 #phkq {
@@ -529,7 +536,7 @@ body.ui-v5 #jxwin .jw-box:hover { box-shadow: inset 0 0 0 1px var(--v5-gold); }
 body.ui-v5 #jxwin .jw-it { border-radius: 4px; }
 body.ui-v5 #jxwin .jw-it:hover { box-shadow: inset 0 0 0 1px var(--v5-gold); }
 body.ui-v5 #jxwin .jw-num {
-  background: #0c1410; border: 1px solid var(--v5-line); border-radius: 4px;
+  background: var(--v5-input); border: 1px solid var(--v5-line); border-radius: 4px;
   color: var(--v5-text); font: 400 13px/1.2 var(--v5-font); padding: 0 6px;
 }
 body.ui-v5 #jxwin .jw-num:focus { border-color: var(--v5-gold); outline: none; }
@@ -549,12 +556,12 @@ body.ui-v5 #jxwin .v5-s01 {
 body.ui-v5 #jxwin .v5-s01 > b { color: var(--v5-text); font: 600 13px/18px var(--v5-font); }
 body.ui-v5 #jxwin .v5-s01 > span { color: var(--v5-muted); font: 400 11px/15px var(--v5-font); max-width: 90%; }
 body.ui-v5 #jxwin .v5-s01[data-kind="empty"] > b { color: var(--v5-muted); }
-body.ui-v5 #jxwin .v5-s01[data-kind="pending"] > b { color: #8fb8ff; }
+body.ui-v5 #jxwin .v5-s01[data-kind="pending"] > b { color: var(--v5-info); }
 body.ui-v5 #jxwin .v5-s01[data-kind="locked"] > b { color: var(--v5-gold); }
 body.ui-v5 #jxwin .v5-s01[data-kind="rejected"] > b,
-body.ui-v5 #jxwin .v5-s01[data-kind="error"] > b { color: #e88c7d; }
+body.ui-v5 #jxwin .v5-s01[data-kind="error"] > b { color: var(--v5-err); }
 body.ui-v5 #jxwin .v5-s01[data-kind="expired"] > b { color: #c9a85a; }
-body.ui-v5 #jxwin .v5-s01[data-kind="done"] > b { color: #7bc47b; }
+body.ui-v5 #jxwin .v5-s01[data-kind="done"] > b { color: var(--v5-ok); }
 body.ui-v5 #jxwin .v5-s01[data-kind="loading"] > b { color: var(--v5-muted); }
 
 /* ---------- WP1: dải HUD PC — top frame, minimap strip, 7 tab chat, auto, ô dùng nhanh ---------- */
@@ -622,3 +629,38 @@ body.ui-v5 #jxwin .v5-s01[data-strip="1"] > span { white-space: nowrap; overflow
 /* WP7: landscape (QA flag) — bảng Tống Kim không đè cụm ô kỹ năng bên phải */
 body.dt.dt-ngang.ui-v5 #tktt { top: 84px; right: auto; left: 8px; width: 172px; }
 body.dt.dt-ngang.ui-v5 #tkls { right: auto; left: 188px; top: 84px; }
+
+
+/* Bàn phím số: ảnh nền client 186×239 trong khung 217×248 — kéo nền phủ kín khung */
+body.ui-v5 #jxwin .jw[data-w5="banphim"] { background-size: 100% 100% !important; }
+
+/* Chat điện thoại: cùng chất liệu panel tối + viền vàng nhạt như các sheet V5 */
+body.dt.ui-v5 #dt .dt-chatp { border: 1px solid var(--v5-line); border-radius: 10px 10px 0 0; box-shadow: 0 -8px 22px rgba(0,0,0,.55); }
+
+/* Entry: dòng lỗi/chú thích cùng font V5, cỡ 12px */
+body.ui-v5 #s-login .lg-err, body.ui-v5 #s-login .lg-note { font: 400 12px/16px var(--v5-font); }
+
+/* Phong Hỏa kết quả: dời xuống dưới để không đè khung xếp hạng Tống Kim */
+body.ui-v5 #phkq { top: auto; bottom: 96px; }
+
+/* Landscape: giữ vòng tròn kỹ năng của game.css (rule V5 trước đây ép bo 8px) */
+body.dt.dt-ngang.ui-v5 #jxhud .jx-bot > .dt-o { border-radius: 50%; }
+
+/* Scrim đọc chữ trên nền hoa văn in sẵn (nhiệm vụ / xếp hạng / kết quả boss) */
+body.ui-v5 #jxwin :is(.jw[data-w5="task"], .jw[data-w5="xephang"], .jw[data-w5="btgkq"])::before {
+  content: ""; position: absolute; inset: 38px 8px 44px; z-index: 0;
+  background: rgba(8, 14, 10, .55); border-radius: 6px; pointer-events: none;
+}
+body.ui-v5 #jxwin :is(.jw[data-w5="task"], .jw[data-w5="xephang"], .jw[data-w5="btgkq"]) .jw-i { z-index: 1; }
+body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-list { background: transparent; }
+
+/* Một sắc "thành công" cho HUD (game.css dùng #7bff57 cho cấp/hạng) */
+body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !important; }
+
+/* Nhãn nhỏ: không dùng serif dưới 12px */
+body.ui-v5 .v5-chip { font-size: 12px; line-height: 17px; }
+body.ui-v5 #jxhud .v5-nv-top > em { font-size: 12px; line-height: 17px; }
+body.ui-v5 #jxhud .v5-nv-sub { font-size: 12px; line-height: 16px; }
+body.dt.ui-v5 #dt .dt-v5nv > em { font-size: 12px; line-height: 17px; }
+body.ui-v5 #jxwin .v5-s01 > span { font-size: 12px; line-height: 16px; }
+body.ui-v5 #jxhud .jx-slot .jx-cd { font-size: 12px; }

@@ -17,6 +17,9 @@ for (const t of ["--v5-bg", "--v5-text", "--v5-gold", "--v5-line", "--v5-font"])
 for (const c of [".v5-btn", ".v5-slot", ".v5-input", ".v5-tab", ".v5-toggle", ".v5-progress", ".v5-chip", ".v5-card"]) assert.ok(css.includes(c), "thiếu component " + c);
 assert.match(css, /body\.ui-v5 #jxhud \.jx-nvbang/, "thiếu scope HUD task panel");
 assert.match(css, /Andada Pro/, "thiếu font Andada Pro trong ui-v5.css");
+for (const raw of ["#e88c7d", "#7bc47b", "#8fb8ff", "#4de84d", "#ff8a66", "#2a2a22", "#0c1410"]) {
+  assert.ok(!css.includes(raw), "màu ngữ nghĩa phải dùng token, còn hard-code " + raw);
+}
 
 assert.match(fonts, /font-family: 'Andada Pro'/, "fonts.css thiếu @font-face Andada Pro");
 for (const f of ["andada-pro-vietnamese.woff2", "andada-pro-latin-ext.woff2", "andada-pro-latin.woff2"]) assert.ok(exists("assets/ui/fonts/" + f), "thiếu font " + f);
