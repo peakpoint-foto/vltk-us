@@ -82,7 +82,7 @@ function kiemNhanVat(env, ten, hero, truoc) {
 // Các trường gốc của nhân vật: chỉ máy chủ đặt (lúc tạo / API riêng). Client gửi đổi -> giữ bản DB.
 // KIỂM PHÁT HÀNH 11/11/2026: danh sách "MÁY CHỦ GIỮ" mở rộng — PUT chỉ còn ghi được phần client thật sự quyết (attr trong quỹ,
 // cài đặt giao diện…). Vị trí chỉ do luồng di chuyển/API riêng ghi; PUT giữ mốc DB.
-const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
+const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph", "uMax",
   "tiemNangThem", "skMin", "mt", "kyNangThem", "tt", "books", "skills", "name", "fac", "facKey", "series", "start", "slot", "created",
   "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival", "revival",
   // Q&A 11/11/2026 "client → máy chủ": kho đồ + khoá/mật mã + tiến trình trước đây do client tự khai (PUT lưu nguyên) nay máy chủ giữ

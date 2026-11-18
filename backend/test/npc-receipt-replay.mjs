@@ -9,6 +9,7 @@ import {satThu} from '../src/api/satthu.js';
 import {npcVang} from '../src/api/npcvang.js';
 import {coMon} from '../src/api/npchang.js';
 import {dat, kichO} from '../src/luoi.js';
+import {hopNhat} from '../src/api/nv.js';
 import V from '../src/do-vang.json';
 
 const DB = makeStrictDB(fileURLToPath(new URL('../schema.sql', import.meta.url)));
@@ -117,6 +118,8 @@ await test('Kim Hoàng later operation on the upgraded output still succeeds', a
   assert.equal((await call(npcKimHoang, {viec:'nang', u:ring.u})).status, 200);
   const out = read().bag.find(b => b.k === 'hk:5444');
   assert.notEqual(out.u, ring.u, 'output must not reuse the consumed input UID');
+  const merged = hopNhat(env, 'receipts', { ...read(), uMax: 1 }, read());
+  assert.equal(merged.uMax, read().uMax, 'autosave must keep the server uMax counter');
   const next = await call(npcKimHoang, {viec:'nang', u:out.u});
   assert.equal(next.status, 200, await next.text());
   const out2 = read().bag.find(b => b.k === 'hk:5445');

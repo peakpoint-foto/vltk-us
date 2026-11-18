@@ -55,6 +55,7 @@ export function capMonVang(hero, id, tranh) {
     while (daDung.has(u) || tranh.has(u)) u += 1;
     moi.u = u;
   }
+  if (moi) hero.uMax = Math.max(Number(hero.uMax) || 0, Number(moi.u) || 0);
   return true;
 }
 const monTrongTui = (hero, loc) => (hero.bag || []).filter((b) => b && loc(idCua(b.k)))

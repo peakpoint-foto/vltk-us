@@ -126,7 +126,13 @@ export async function satThu(c) {
   if (task) {
     if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
     // Gieo một lần sau khi boss đã chết; nếu thiếu ô thì lưu pending và trả lại đúng phần thưởng này.
-    if (!Array.isArray(st.thuong)) { st.thuong = gieo(st.cap, task); await luu(); memo?.set(memoKey, JSON.stringify(st)); }
+    if (!Array.isArray(st.thuong)) {
+      st.thuong = gieo(st.cap, task);
+      await luu();
+      const fresh = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      if (fresh) row.ver = fresh.ver;
+      memo?.set(memoKey, JSON.stringify(st));
+    }
     // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.
     const ds = dsThuong();
     const trial = {...hero, bag: structuredClone(hero.bag || [])};
