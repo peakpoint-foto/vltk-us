@@ -190,7 +190,7 @@ await test('Sát Thủ reload không nhận nhiệm vụ bị thay thế trong c
         const row = await b.first(...cols);
         if (/^SELECT id, data, ver FROM characters WHERE user_id = \? AND slot = \?$/.test(query) && ++selects === 2) {
           const replaced = read();
-          replaced.satThu = {nv:1, cap:20, xong:0, luc:2};
+          replaced.satThu = {nv:1, cap:20, xong:1, luc:2};
           save(replaced);
           return DB.raw.prepare(query).get(...args);
         }
@@ -202,7 +202,7 @@ await test('Sát Thủ reload không nhận nhiệm vụ bị thay thế trong c
     const r = await call(satThu, {viec:'nhan'});
     assert.equal(r.status, 409, await r.text());
     const after = read();
-    assert.equal(after.satThu.xong, 0, 'replacement task must be kept unchanged');
+    assert.equal(after.satThu.xong, 1, "replacement task must be kept unchanged");
     assert.equal(after.satThu.thuong, undefined, 'must not roll or grant for the replacement task');
     assert.equal(after.bag.length, 0, 'must not grant loot');
   } finally { DB.prepare = prepare; }

@@ -127,8 +127,9 @@ export async function satThu(c) {
     if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
     // Gieo một lần sau khi boss đã chết; nếu thiếu ô thì lưu pending và trả lại đúng phần thưởng này.
     if (!Array.isArray(st.thuong)) {
-      const pendingId = row.id, pendingNv = st.nv, pendingCap = st.cap;
+      const pendingId = row.id;
       st.thuong = gieo(st.cap, task);
+      const pendingFingerprint = JSON.stringify(st);
       await luu();
       const fresh = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
       if (!fresh || Number(fresh.id) !== Number(pendingId)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhiệm vụ");
@@ -136,7 +137,7 @@ export async function satThu(c) {
       row.ver = fresh.ver;
       st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
       task = st && Number(st.nv) ? bossCua(st.nv) : null;
-      if (!st || !st.xong || st.nv !== pendingNv || st.cap !== pendingCap) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
+      if (!st || JSON.stringify(st) !== pendingFingerprint) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
       memo?.set(memoKey, JSON.stringify(st));
     }
     // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.
