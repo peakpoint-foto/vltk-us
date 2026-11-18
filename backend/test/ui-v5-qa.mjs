@@ -34,7 +34,7 @@ assert.match(css, /\.v5-tab \{[\s\S]*?min-height: 48px/, "C04 phải 48px");
 assert.match(css, /:is\(#s-login, #s-select, #s-server, #s-create\) \.entry-btn \{[\s\S]*?min-height: 48px/, "entry button phải 48px");
 assert.match(css, /body\.dt\.ui-v5 #dt \.dt-tudanh[\s\S]*?height: 44px/, "mobile action phải 44px");
 
-assert.match(main, /mode === "v5" \|\| \(mode == null && localStorage\.getItem\("vl_uiV5"\) === "1"\)/, "flag phải mặc định tắt");
+assert.match(main, /mode === "v5" \|\| \(mode == null && localStorage\.getItem\("vl_uiV5"\) !== "0"\)/, "flag phải bật mặc định, ?ui=v4 tắt");
 assert.match(main, /mode === "v4"[\s\S]*?classList\.remove\("ui-v5"\)/, "phải có đường tắt ?ui=v4");
 
 for (const [name, html] of [["game.html", game], ["index.html", index]]) {
@@ -50,4 +50,4 @@ for (const t of ["ui-v5-tokens", "ui-v5-hud", "ui-v5-windows", "ui-v5-auto-tabs"
 assert.ok(exists("src/game/ui-v5.css"), "thiếu lớp ui-v5.css");
 assert.ok(exists("assets/ui/fonts/OFL-Andada-Pro.txt"), "thiếu license font");
 
-console.log("V5 QA: mọi selector scope body.ui-v5, hit 44/48px, flag mặc định tắt, load order và 10 test đã đăng ký");
+console.log("V5 QA: mọi selector scope body.ui-v5, hit 44/48px, flag mặc định bật (v4 opt-out), load order và 10 test đã đăng ký");

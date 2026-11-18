@@ -31,7 +31,7 @@ body.ui-v5 .v5-card {
   border: 1px solid var(--v5-line);
   border-radius: var(--v5-r);
   color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 .v5-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -77,7 +77,7 @@ body.ui-v5 .v5-toggle::after {
 body.ui-v5 .v5-toggle.on { background: var(--v5-gold); }
 body.ui-v5 .v5-toggle.on::after { left: 22px; background: var(--v5-ink); }
 
-body.ui-v5 .v5-progress { display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--v5-font); color: var(--v5-muted); }
+body.ui-v5 .v5-progress { display: flex; align-items: center; gap: 8px; font: 400 12px/15px var(--font); color: var(--v5-muted); }
 body.ui-v5 .v5-progress > i { flex: 1 1 auto; height: 6px; background: var(--v5-track); border-radius: 3px; overflow: hidden; }
 body.ui-v5 .v5-progress > i > u { display: block; height: 100%; background: var(--v5-gold); }
 body.ui-v5 .v5-progress > b { color: var(--v5-text); font-weight: 600; }
@@ -100,13 +100,13 @@ body.ui-v5 #jxhud .jx-nv-dau {
   background: transparent;
   border-bottom: 1px solid var(--v5-line);
   color: var(--v5-gold);
-  font: 600 12px/30px var(--v5-font);
+  font: 600 12px/30px var(--font);
 }
 body.ui-v5 #jxhud .jx-nv-than {
   background: transparent;
   padding: 10px;
   color: var(--v5-muted);
-  font: 400 12px/16px var(--v5-font);
+  font: 400 12px/16px var(--font);
   text-shadow: none;
 }
 body.ui-v5 #jxhud .jx-nv-nhom { display: none; }
@@ -144,7 +144,7 @@ body.ui-v5 #s-login .entry-title,
 body.ui-v5 #s-select .entry-title,
 body.ui-v5 #s-server .entry-title,
 body.ui-v5 #s-create .entry-title,
-body.ui-v5 .entry-title { font-family: var(--v5-font); }
+body.ui-v5 .entry-title { font-family: var(--font); }
 
 /* ---------- WP3: shell + 6 cửa sổ lõi (asset client từ win.json) ---------- */
 body.ui-v5 #jxwin .jw {
@@ -190,7 +190,7 @@ body.ui-v5 #jxwin .jw[data-w5="options"] {
   background-position: 0 0 !important;
 }
 body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"], .jw[data-w5="skills"], .jw[data-w5="task"], .jw[data-w5="system"], .jw[data-w5="options"]) .jw-t {
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 #jxwin .nvx { color: var(--v5-muted); font: 13px/17px var(--font); text-shadow: 1px 1px 0 #000; }
 body.ui-v5 #jxwin .nvx .nvx-ten { color: var(--v5-gold); }
@@ -200,14 +200,14 @@ body.ui-v5 #jxwin .nvx .bam { color: var(--v5-link); }
 
 /* ---------- WP5: 12 trạng thái S02 + hộp thoại hệ thống ---------- */
 body.ui-v5 #jxwin :is(.jw[data-w5="hoi"], .jw[data-w5="info2"], .jw[data-w5="msgsel"], .jw[data-w5="describe"]) .jw-t {
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-i[data-n="Info"] .jw-t {
   white-space: normal;
   line-height: 16px;
 }
 body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-btn .jw-t {
-  font-family: var(--v5-font);
+  font-family: var(--font);
   font-weight: 600;
 }
 body.ui-v5 #jxwin .v5-state { display: flex; flex-direction: column; gap: 4px; text-align: left; }
@@ -226,7 +226,7 @@ body.ui-v5 #jxwin .jw[data-w5="tienDo"] {
   box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
 }
 body.ui-v5 #jxwin .jw[data-w5="tienDo"] .jw-t {
-  font-family: var(--v5-font);
+  font-family: var(--font);
   color: var(--v5-text);
 }
 body.ui-v5 .v5-empty,
@@ -235,13 +235,13 @@ body.ui-v5 .v5-error,
 body.ui-v5 .v5-loading {
   display: flex; align-items: center; justify-content: center;
   min-height: 72px; padding: 12px; text-align: center;
-  color: var(--v5-muted); font: 400 12px/16px var(--v5-font);
+  color: var(--v5-muted); font: 400 12px/16px var(--font);
 }
 body.ui-v5 .v5-error { color: var(--v5-err); }
 body.ui-v5 .v5-pending, body.ui-v5 .v5-loading { color: var(--v5-info); }
 
 /* ---------- WP2: mobile HUD + V4-flat (chat/map/settings/task/trade/landscape) ---------- */
-body.dt.ui-v5 { --dt-v5-gold: var(--v5-gold); font-family: var(--v5-font); }
+body.dt.ui-v5 { --dt-v5-gold: var(--v5-gold); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-tren {
   background: var(--v5-bg);
   border-bottom: 1px solid var(--v5-line);
@@ -250,44 +250,44 @@ body.dt.ui-v5 #dt .dt-tren {
 body.dt.ui-v5 #dt .dt-chan { border-color: var(--v5-gold); background-color: var(--v5-input); }
 body.dt.ui-v5 #dt .dt-cap {
   background: var(--v5-panel); border-color: var(--v5-edge); color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
-body.dt.ui-v5 #dt .dt-tnv { color: var(--v5-text); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-tnv { color: var(--v5-text); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-phai {
   background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-muted);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.dt.ui-v5 #dt .dt-tn { background: var(--v5-input); border-color: var(--v5-line); }
-body.dt.ui-v5 #dt .dt-tn > b { font-family: var(--v5-font); }
-body.dt.ui-v5 #dt .dt-tien { color: var(--v5-gold); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-tn > b { font-family: var(--font); }
+body.dt.ui-v5 #dt .dt-tien { color: var(--v5-gold); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-bd {
   background: rgba(10, 16, 12, .78); border-color: var(--v5-line);
-  color: var(--v5-gold); font-family: var(--v5-font); border-radius: 4px;
+  color: var(--v5-gold); font-family: var(--font); border-radius: 4px;
 }
-body.dt.ui-v5 #dt .dt-bd em { color: var(--v5-text); font-family: var(--v5-font); }
-body.dt.ui-v5 #dt .dt-mang > b { background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-bd em { color: var(--v5-text); font-family: var(--font); }
+body.dt.ui-v5 #dt .dt-mang > b { background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-tudanh {
   width: 96px; height: 44px; line-height: 42px;
   background: var(--v5-panel); border: 1px solid var(--v5-line); border-radius: 8px;
-  color: var(--v5-gold); font-family: var(--v5-font); font-size: 12px;
+  color: var(--v5-gold); font-family: var(--font); font-size: 12px;
 }
 body.dt.ui-v5 #dt .dt-tudanh { color: var(--v5-ok); }
 body.dt.ui-v5 #dt .dt-tudanh.tat { color: var(--v5-muted); }
 body.dt.ui-v5 #dt .dt-noi,
 body.dt.ui-v5 #dt .dt-nhat {
   background: var(--v5-panel); border: 1px solid var(--v5-line); border-radius: 8px;
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.dt.ui-v5 #dt .dt-noi b, body.dt.ui-v5 #dt .dt-nhat b { color: var(--v5-text); }
 body.dt.ui-v5 #dt .dt-noi em, body.dt.ui-v5 #dt .dt-nhat em { color: var(--v5-muted); }
-body.dt.ui-v5 #dt .dt-baoloi { top: 222px; background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-muted); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-baoloi { top: 222px; background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-muted); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-nutt, body.dt.ui-v5 #dt .dt-tmnut {
-  background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--v5-font);
+  background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--font);
 }
 body.dt.ui-v5 #dt .dt-tab {
   background: var(--v5-bg); box-shadow: 0 -1px 0 var(--v5-line);
 }
-body.dt.ui-v5 #dt .dt-tab > div { color: var(--v5-muted); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-tab > div { color: var(--v5-muted); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-tab > .on { color: var(--v5-gold); background: none; }
 body.dt.ui-v5 #dt .dt-tab > .on::before { background: var(--v5-gold); left: 8px; right: 8px; }
 body.dt.ui-v5 #dt .dt-bang {
@@ -295,22 +295,22 @@ body.dt.ui-v5 #dt .dt-bang {
 }
 body.dt.ui-v5 #dt .dt-bang::before { display: none; }
 body.dt.ui-v5 #dt .dt-viec {
-  background: var(--v5-panel); border-color: var(--v5-line); font-family: var(--v5-font);
+  background: var(--v5-panel); border-color: var(--v5-line); font-family: var(--font);
 }
-body.dt.ui-v5 #dt .dt-chip { border-color: var(--v5-edge); color: var(--v5-muted); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-chip { border-color: var(--v5-edge); color: var(--v5-muted); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-o, body.dt.ui-v5 #dt .dt-khung {
   background: var(--v5-panel); border-color: var(--v5-line); border-radius: 8px;
 }
-body.dt.ui-v5 #dt .dt-o > span { color: var(--v5-text); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-o > span { color: var(--v5-text); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-o.on .dt-khung { border-color: var(--v5-gold); }
 body.dt.ui-v5 #dt .dt-nutda { background-color: var(--v5-panel); border: 1px solid var(--v5-line); border-radius: 6px; }
 body.dt.ui-v5 #dt .dt-chatp {
   background: var(--v5-bg); border-top: 1px solid var(--v5-line);
 }
-body.dt.ui-v5 #dt .dt-ctab > span { color: var(--v5-muted); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt .dt-ctab > span { color: var(--v5-muted); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-ctab > span.on { color: var(--v5-gold); border-bottom-color: var(--v5-gold); }
 body.dt.ui-v5 #dt .dt-cgo, body.dt.ui-v5 #dt .dt-ckenh, body.dt.ui-v5 #dt .dt-cbtn {
-  background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--v5-font);
+  background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--font);
 }
 body.dt.ui-v5 #dt .dt-cmenu { background: var(--v5-bg); border-color: var(--v5-line); }
 body.dt.ui-v5 #dt .dt-bdl { background: var(--v5-bg); border: 1px solid var(--v5-line); }
@@ -325,20 +325,20 @@ body.dt.ui-v5 #jxhud .jx-bot > .dt-o {
 }
 body.dt.ui-v5 #jxhud .jx-bot > .dt-o.dt-ky { border-color: var(--v5-gold); }
 body.dt.ui-v5 #jxhud .jx-stbar { filter: none; }
-body.dt.ui-v5 #dt-hanh .dt-hn { background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--v5-font); }
+body.dt.ui-v5 #dt-hanh .dt-hn { background: var(--v5-panel); border-color: var(--v5-line); color: var(--v5-text); font-family: var(--font); }
 body.dt-ngang.ui-v5 #dt .dt-tab { background: var(--v5-bg); box-shadow: none; }
 body.dt-ngang.ui-v5 #dt .dt-tab > .on::before { background: var(--v5-gold); }
 body.dt-ngang.ui-v5 #dt .dt-bang { background: var(--v5-bg); }
 
 /* WP2: thẻ nhiệm vụ gọn trên HUD mobile (dienthoai.js _nvV5) — dưới hàng FPS/Mạng, trái bản đồ nhỏ */
 body.dt.ui-v5 #dt .dt-v5nv {
-  left: 4px; top: 92px; max-width: calc(100% - 116px); min-width: 150px;
+  left: 4px; top: 74px; max-width: calc(100% - 116px); min-width: 150px;
   display: flex; align-items: center; gap: 6px; padding: 4px 8px;
   background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); border-radius: 8px;
-  font-family: var(--v5-font); color: var(--v5-muted);
+  font-family: var(--font); color: var(--v5-muted);
 }
 body.dt.ui-v5 #dt .dt-v5nv > b {
-  color: var(--v5-text); font: 600 12px/16px var(--v5-font); font-weight: 600;
+  color: var(--v5-text); font: 600 12px/16px var(--font); font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%;
 }
 body.dt.ui-v5 #dt .dt-v5nv > i { flex: 1 1 auto; height: 5px; min-width: 34px; background: var(--v5-track); border-radius: 3px; overflow: hidden; }
@@ -349,7 +349,7 @@ body.dt.dt-ngang.ui-v5 #dt .dt-v5nv { display: none; } /* màn ngang: HUD đã c
 
 /* ---------- WP6: Entry E01–E07 (giữ nguyên luồng + ID/handler) ---------- */
 body.ui-v5 #s-login, body.ui-v5 #s-select, body.ui-v5 #s-server, body.ui-v5 #s-create {
-  font-family: var(--v5-font);
+  font-family: var(--font);
   color: var(--v5-text);
   background-color: var(--v5-bg);
 }
@@ -373,7 +373,7 @@ body.ui-v5 :is(#s-login, #s-select, #s-server, #s-create) .entry-frame {
 body.ui-v5 :is(#s-login, #s-select, #s-server, #s-create) .entry-title,
 body.ui-v5 #s-select h1 {
   color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
   font-weight: 700;
   letter-spacing: .01em;
 }
@@ -421,7 +421,7 @@ body.ui-v5 #s-server .sv-list > * {
   border: 1px solid var(--v5-line);
   border-radius: 8px;
   color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 #s-server .sv-list > .on,
 body.ui-v5 #s-server .sv-list > [aria-pressed="true"] { border-color: var(--v5-gold); }
@@ -430,45 +430,45 @@ body.ui-v5 #s-select .cs-slot {
   border: 1px solid var(--v5-line);
   border-radius: 10px;
   color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 #s-select .cs-slot[aria-pressed="true"] {
   border-color: var(--v5-gold);
   box-shadow: 0 0 0 1px var(--v5-gold);
 }
-body.ui-v5 #s-select .entry-nameplate strong { color: var(--v5-text); font-family: var(--v5-font); }
-body.ui-v5 #s-select .entry-nameplate small { color: var(--v5-muted); font-family: var(--v5-font); }
-body.ui-v5 #s-select .cs-panel { color: var(--v5-muted); font-family: var(--v5-font); }
+body.ui-v5 #s-select .entry-nameplate strong { color: var(--v5-text); font-family: var(--font); }
+body.ui-v5 #s-select .entry-nameplate small { color: var(--v5-muted); font-family: var(--font); }
+body.ui-v5 #s-select .cs-panel { color: var(--v5-muted); font-family: var(--font); }
 body.ui-v5 #s-select .cs-panel strong { color: var(--v5-text); }
 body.ui-v5 #s-create .cc-mid .cc-char { background: var(--v5-panel); border-color: var(--v5-line); }
 body.ui-v5 #s-create .cc-mid .cc-char[aria-pressed="true"] { border-color: var(--v5-gold); }
-body.ui-v5 #s-create .cc-se { background: var(--v5-bg); border-color: var(--v5-line); color: var(--v5-muted); font-family: var(--v5-font); }
+body.ui-v5 #s-create .cc-se { background: var(--v5-bg); border-color: var(--v5-line); color: var(--v5-muted); font-family: var(--font); }
 body.ui-v5 #s-create .cc-se[aria-pressed="true"] { border-color: var(--v5-gold); color: var(--v5-gold); }
 body.ui-v5 #s-create .cc-warn, body.ui-v5 #s-create .cc-err { color: var(--v5-err); }
-body.ui-v5 #s-create .cc-err { min-height: 18px; font: 400 12px/16px var(--v5-font); }
-body.ui-v5 #s-create .cc-desc { color: var(--v5-muted); font-family: var(--v5-font); }
+body.ui-v5 #s-create .cc-err { min-height: 18px; font: 400 12px/16px var(--font); }
+body.ui-v5 #s-create .cc-desc { color: var(--v5-muted); font-family: var(--font); }
 body.ui-v5 #s-load .box {
   border: 1px solid var(--v5-line);
   border-radius: var(--v5-r);
   background: var(--v5-panel);
   color: var(--v5-text);
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
-body.ui-v5 #s-load .box h1 { color: var(--v5-gold); font-family: var(--v5-font); }
+body.ui-v5 #s-load .box h1 { color: var(--v5-gold); font-family: var(--font); }
 
 /* ---------- WP7: sự kiện — Tống Kim, chiến báo, Phong Hỏa, kết quả boss ---------- */
 body.ui-v5 #tktt {
   background: rgba(10, 16, 12, .86);
   border: 1px solid var(--v5-line);
   border-radius: 8px;
-  font-family: var(--v5-font);
+  font-family: var(--font);
   color: var(--v5-muted);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
 }
 body.ui-v5 #tktt .tt {
   color: var(--v5-gold);
   border-bottom-color: var(--v5-line);
-  font: 600 12px/18px var(--v5-font);
+  font: 600 12px/18px var(--font);
   letter-spacing: .02em;
 }
 body.ui-v5 #tktt .d span { color: var(--v5-muted); }
@@ -481,9 +481,9 @@ body.ui-v5 #tkls {
   border-radius: 8px;
   backdrop-filter: blur(2px);
 }
-body.ui-v5 #tkls .so { color: var(--v5-hot); font-family: var(--v5-font); }
-body.ui-v5 #tkls .nh { color: var(--v5-muted); font-family: var(--v5-font); }
-body.ui-v5 #tkls .ten { color: var(--v5-gold); font-family: var(--v5-font); }
+body.ui-v5 #tkls .so { color: var(--v5-hot); font-family: var(--font); }
+body.ui-v5 #tkls .nh { color: var(--v5-muted); font-family: var(--font); }
+body.ui-v5 #tkls .ten { color: var(--v5-gold); font-family: var(--font); }
 body.ui-v5 #tkls .thanh { background: var(--v5-track); border-radius: 3px; }
 body.ui-v5 #tkls .thanh i { background: linear-gradient(90deg, #8e3a32, var(--v5-gold)); }
 
@@ -492,12 +492,12 @@ body.ui-v5 #tkcb-nut {
   border: 1px solid var(--v5-gold);
   border-radius: 6px;
   color: var(--v5-gold);
-  font: 600 12px/18px var(--v5-font);
+  font: 600 12px/18px var(--font);
   box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
 }
 body.ui-v5 #tkcb-nut:hover { color: var(--v5-text); border-color: var(--v5-gold); }
 
-body.ui-v5 #tkcb.b, body.ui-v5 #tkkq.b { font-family: var(--v5-font); color: var(--v5-text); }
+body.ui-v5 #tkcb.b, body.ui-v5 #tkkq.b { font-family: var(--font); color: var(--v5-text); }
 body.ui-v5 #tkcb.b .tieu { color: var(--v5-gold); font: 600 15px/16px var(--v5-font); }
 body.ui-v5 #tkcb.b .h, body.ui-v5 #tkkq.b .h { border-bottom-color: var(--v5-line); color: var(--v5-gold); }
 body.ui-v5 #tkcb.b .thanh { background: var(--v5-track); border-radius: 3px; }
@@ -510,7 +510,7 @@ body.ui-v5 #phkq {
   background: rgba(10, 16, 12, .94);
   border: 1px solid var(--v5-line);
   border-radius: 8px;
-  font-family: var(--v5-font);
+  font-family: var(--font);
   color: var(--v5-text);
 }
 body.ui-v5 #phkq .tt { color: var(--v5-gold); }
@@ -522,7 +522,7 @@ body.ui-v5 #jxwin .jw[data-w5="btgkq"] .bk-o {
   box-sizing: border-box;
 }
 body.ui-v5 #jxwin .jw[data-w5="btgkq"] .bk-o:hover { border-color: var(--v5-gold); }
-body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-t { font-family: var(--v5-font); }
+body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-t { font-family: var(--font); }
 
 /* ---------- WP3 nhóm 2–5: 43 cửa sổ, S01/S02 ---------- */
 body.ui-v5 #jxwin .jw {
@@ -539,13 +539,13 @@ body.ui-v5 #jxwin .jw-it { border-radius: 4px; }
 body.ui-v5 #jxwin .jw-it:hover { box-shadow: inset 0 0 0 1px var(--v5-edge); }
 body.ui-v5 #jxwin .jw-num {
   background: var(--v5-input); border: 1px solid var(--v5-line); border-radius: 4px;
-  color: var(--v5-text); font: 400 13px/1.2 var(--v5-font); padding: 0 6px;
+  color: var(--v5-text); font: 400 13px/1.2 var(--font); padding: 0 6px;
 }
 body.ui-v5 #jxwin .jw-num:focus { border-color: var(--v5-gold); outline: none; }
 body.ui-v5 #jxwin .gd-tat { opacity: .45; }
 body.ui-v5 #jxwin .jw-max {
   background: var(--v5-panel); border: 1px solid var(--v5-line); border-radius: 6px;
-  color: var(--v5-text); font: 600 12px/18px var(--v5-font);
+  color: var(--v5-text); font: 600 12px/18px var(--font);
 }
 
 /* S01/S02 trong cửa sổ: trạng thái rỗng / chờ / khóa / từ chối / hết hạn / xong */
@@ -553,9 +553,9 @@ body.ui-v5 #jxwin .v5-s01 {
   position: absolute; z-index: 4; display: flex; flex-direction: column; gap: 4px;
   align-items: center; justify-content: center; padding: 10px; text-align: center;
   background: rgba(10, 16, 12, .88); border: 1px solid var(--v5-line); border-radius: 8px;
-  pointer-events: none; font-family: var(--v5-font); box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  pointer-events: none; font-family: var(--font); box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
 }
-body.ui-v5 #jxwin .v5-s01 > b { color: var(--v5-text); font: 600 13px/18px var(--v5-font); }
+body.ui-v5 #jxwin .v5-s01 > b { color: var(--v5-text); font: 600 13px/18px var(--font); }
 body.ui-v5 #jxwin .v5-s01 > span { color: var(--v5-muted); font: 400 12px/16px var(--font); max-width: 90%; }
 body.ui-v5 #jxwin .v5-s01[data-kind="empty"] > b { color: var(--v5-muted); }
 body.ui-v5 #jxwin .v5-s01[data-kind="pending"] > b { color: var(--v5-info); }
@@ -579,7 +579,7 @@ body.ui-v5 #jxhud .jx-mm {
 body.ui-v5 #jxhud .jx-mm-name,
 body.ui-v5 #jxhud .jx-mm-pos {
   color: var(--v5-muted);
-  font-family: var(--v5-font);
+  font-family: var(--font);
   text-shadow: 1px 1px 0 #000;
 }
 body.ui-v5 #jxhud .jx-mmbtn,
@@ -594,7 +594,7 @@ body.ui-v5 #jxhud .jx-auto {
   border: 1px solid var(--v5-line);
   border-radius: 6px;
   color: var(--v5-gold);
-  font: 600 12px/22px var(--v5-font);
+  font: 600 12px/22px var(--font);
   text-align: center;
   text-shadow: 1px 1px 0 #000;
 }
@@ -614,16 +614,16 @@ body.ui-v5 #jxhud .jx-slot .jx-cd {
   pointer-events: none;
 }
 body.ui-v5 #jxhud .jx-qn,
-body.ui-v5 #jxhud .jx-qa { font-family: var(--v5-font); }
+body.ui-v5 #jxhud .jx-qa { font-family: var(--font); }
 body.ui-v5 #jxhud .jx-chat { border-radius: 6px; }
 body.ui-v5 #jxhud .jx-tab {
-  font-family: var(--v5-font);
+  font-family: var(--font);
   color: var(--v5-muted);
   letter-spacing: 0;
 }
 body.ui-v5 #jxhud .jx-tab.on { color: var(--v5-gold) !important; }
 body.ui-v5 #jxhud .jx-chat-list,
-body.ui-v5 #jxhud .jx-sys-list { font-family: var(--v5-font); }
+body.ui-v5 #jxhud .jx-sys-list { font-family: var(--font); }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] { white-space: nowrap; overflow: hidden; }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] > b,
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -637,7 +637,7 @@ body.dt.dt-ngang.ui-v5 #tkls { right: auto; left: 188px; top: 84px; }
 body.dt.ui-v5 #dt .dt-chatp { border: 1px solid var(--v5-line); border-radius: 10px 10px 0 0; box-shadow: 0 -8px 22px rgba(0,0,0,.55); }
 
 /* Entry: dòng lỗi/chú thích cùng font V5, cỡ 12px */
-body.ui-v5 #s-login .lg-err, body.ui-v5 #s-login .lg-note { font: 400 12px/16px var(--v5-font); }
+body.ui-v5 #s-login .lg-err, body.ui-v5 #s-login .lg-note { font: 400 12px/16px var(--font); }
 
 /* Phong Hỏa kết quả: dời xuống dưới để không đè khung xếp hạng Tống Kim */
 body.ui-v5 #phkq { top: auto; bottom: 96px; }
@@ -657,7 +657,8 @@ body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-list { background: transparent; }
 body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !important; }
 
 /* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
-body.dt.ui-v5 #snh { top: 132px !important; max-width: calc(100vw - 116px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.dt.ui-v5 #phtt { top: 46px !important; }
+body.dt.ui-v5 #snh { top: 150px !important; max-width: calc(100vw - 116px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Giao dịch trên điện thoại dọc (A5): lưới ô -> danh sách hàng chạm được ----------
    Bố cục (vị trí / cỡ) do windows.js _gdXep đặt theo src/game/gd-hang.js; CSS chỉ lo hình thức hàng + vùng chạm ≥ 44 CSS px
@@ -714,7 +715,7 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it::after {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font: 400 13px/1.2 var(--v5-font);
+  font: 400 13px/1.2 var(--font);
   color: var(--v5-text);
   text-shadow: 1px 1px 0 #000;
 }
@@ -723,7 +724,7 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it .jw-n {
   order: 2;
   margin-left: auto;
   color: var(--v5-gold);
-  font: 600 13px/1 var(--v5-font);
+  font: 600 13px/1 var(--font);
   text-shadow: 1px 1px 0 #000;
 }
 /* nút + / − tiền: vùng chạm 50 × 50, hình 12 × 12 của client vẽ lại 26 × 26 ở giữa */

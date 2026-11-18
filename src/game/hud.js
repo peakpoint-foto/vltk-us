@@ -978,7 +978,7 @@ export class Hud {
     this.mmView = { x: iw > W ? vx : (iw - W) / 2, y: ih > H ? vy : (ih - H) / 2 };
     if (F) { F.x = this.mmView.x; F.y = this.mmView.y; } // kéo quá mép: dừng ở mép (kéo ngược lại là đi ngay)
     const ox = -this.mmView.x, oy = -this.mmView.y;
-    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#14201a"; g.fillRect(0, 0, W, H);
     if (im) g.drawImage(im, Math.round(ox), Math.round(oy));
     if (s.path && s.path.length) {
       g.strokeStyle = rgb(MM.line); g.lineWidth = 1; g.beginPath(); g.moveTo(ox + p.x * k, oy + p.y * k);

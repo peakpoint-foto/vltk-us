@@ -64,7 +64,7 @@ import { TongKim, laZoneTk } from "./tongkim.js"; // Tï¿½ï¿½ng Kim bï¿½i thá»­ ï
 try {
   const q = new URLSearchParams(location.search), mode = q.get("ui");
   if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); }
-  else if (mode === "v5" || (mode == null && localStorage.getItem("vl_uiV5") === "1")) document.body.classList.add("ui-v5");
+  else if (mode === "v5" || (mode == null && localStorage.getItem("vl_uiV5") !== "0")) document.body.classList.add("ui-v5");
 } catch {}
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
