@@ -37,15 +37,17 @@ export const BOSS_TG = {
     ph.btgSeq = (ph.btgSeq | 0) + 1;
     ph.btg = { u: ph.btgSeq, tpl: t.tpl, ten: t.ten, he: Number(t.he) || 0, lv,
       x: Number(c.x) || 0, y: Number(c.y) || 0, bai: Number(c.bai) || BAI,
-      mau: mauMax, mauMax, sorb: t.sorb ?? 0, sorbPct: t.sorbPct ?? 0, v: 0, ket: 0, dmg: new Map(), sinhLuc: Date.now() };
+      mau: mauMax, mauMax, sorb: t.sorb ?? 0, sorbPct: t.sorbPct ?? 0, v: 0, ket: 0, dmg: new Map(), tenByUid: new Map(), sinhLuc: Date.now() };
     return ph.btg;
   },
 
   // khối `b` cho 1 người: `nhan`/`cua` = phần máy chủ đã nhận của chính người đó
-  bao(ph, ten) {
+  khoaNguoi(uid, o) { return Number.isInteger(uid) ? `${uid}:${Number(o) | 0}` : null; },
+  bao(ph, ten, uid, o) {
     const b = ph.btg;
     if (!b) return null;
-    const cua = b.dmg.get(ten) || 0;
+    const key = this.khoaNguoi(uid, o) ?? ten;
+    const cua = b.dmg.get(key) || 0;
     return { u: b.u, v: ++b.v, tpl: b.tpl, ten: b.ten, he: b.he, lv: b.lv, x: b.x, y: b.y, bai: b.bai,
       mau: Math.max(0, b.mau), mauMax: b.mauMax, nhan: cua, cua, ket: b.ket || 0, muc: null };
   },
@@ -60,7 +62,10 @@ export const BOSS_TG = {
     const nhan = satThuongSauHapThu(Math.min(khai, toiDa), b);
     if (khai > toiDa) canhBao(ph.env, sock.ten, "btg-dmg", `khai ${Math.round(khai)} > ${Math.round(toiDa)}`);
     b.mau = Math.max(0, b.mau - nhan);
-    b.dmg.set(sock.ten, (b.dmg.get(sock.ten) || 0) + nhan);
+    // Khóa sát thương theo uid tài khoản (ổn định); ten chỉ để hiển thị
+    const khoa = Number.isInteger(sock.uid) ? `${sock.uid}:${Number(sock.o) | 0}` : sock.ten;
+    b.dmg.set(khoa, (b.dmg.get(khoa) || 0) + nhan);
+    if (sock.ten) { b.tenByUid = b.tenByUid || new Map(); b.tenByUid.set(khoa, sock.ten); }
     if (b.mau <= 0) this.chet(ph);
   },
 
@@ -70,26 +75,29 @@ export const BOSS_TG = {
     b.ket = "chet";
     b.het = Date.now() + GH.btg.hoiPhut * 60000;
     const tong = [...b.dmg.values()].reduce((a, v) => a + v, 0) || 1;
-    const ds = [...b.dmg.entries()].sort((x, y) => y[1] - x[1]).map(([ten, d], i) => ({
-      ten, tenNv: ten, hang: i + 1, pct: Math.round((d / tong) * 1000) / 10, kn: 0, len: 0, mon: [],
+    const ds = [...b.dmg.entries()].sort((x, y) => y[1] - x[1]).map(([khoa, d], i) => ({
+      key: khoa, ten: (b.tenByUid && b.tenByUid.get(khoa)) || String(khoa), tenNv: (b.tenByUid && b.tenByUid.get(khoa)) || String(khoa),
+      hang: i + 1, pct: Math.round((d / tong) * 1000) / 10, kn: 0, len: 0, mon: [],
     }));
     ph.btgCho = ph.btgCho || new Map();
-    for (const r of ds) ph.btgCho.set(r.ten, { ds, pct: r.pct, hang: r.hang });
+    for (const r of ds) ph.btgCho.set(r.key, { ds, pct: r.pct, hang: r.hang });
     return ds;
   },
 
   // gọi mỗi nhịp của người chơi trong bãi trùm: sinh/ hồi sinh + trả {btg, btgThuong}
-  tick(ph, ten, zone, lvl) {
+  tick(ph, ten, zone, lvl, uid, o) {
     if ((Number(zone) | 0) !== BAI) return null;
     const b = ph.btg, now = Date.now();
     if (!b || (b.ket === "chet" && now >= (b.het || 0)) || (!b.ket && now - (b.sinhLuc || now) > GH.btg.gioToiDa * 3600e3)) this.sinh(ph);
-    const out = { btg: this.bao(ph, ten) };
-    const cho = ph.btgCho && ph.btgCho.get(ten);
+    const out = { btg: this.bao(ph, ten, uid, o) };
+    const khoa = this.khoaNguoi(uid, o) ?? ten;
+    const cho = ph.btgCho && ph.btgCho.get(khoa);
     if (cho) {
       // thưởng theo cấp người chơi: 3% nhu cầu cấp × % sát thương (hạng 1 nhận trọn 3%)
       const co = Math.round(need(lvl) * GH.btg.expPct * (cho.hang === 1 ? 1 : Math.min(1, cho.pct / 100)));
-      out.btgThuong = cho.ds.map((r) => (r.ten === ten ? { ...r, kn: co } : r));
-      ph.btgCho.delete(ten);
+      // Không gửi khóa nội bộ (uid:slot) ra client
+      out.btgThuong = cho.ds.map(({ key, ...r }) => (key === khoa ? { ...r, kn: co } : r));
+      ph.btgCho.delete(khoa);
     }
     return out;
   },

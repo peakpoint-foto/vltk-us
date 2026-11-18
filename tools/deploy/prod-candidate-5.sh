@@ -15,6 +15,8 @@ D1_NAME="vltk-web"
 D1_ID="ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"
 WRANGLER="npx --yes wrangler@4.162.0"
 OUT="${OUT:-$HOME/vltk-deploy-prod-$(date +%Y%m%d-%H%M%S)}"
+# Đường dẫn script lấy TRƯỚC khi cd về repo root (gọi từ thư mục khác vẫn đúng).
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 say(){ printf '\n== %s\n' "$*"; }
 die(){ printf 'STOP: %s\n' "$*" >&2; exit 1; }
@@ -26,7 +28,7 @@ say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/prod-candidate-5.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh; do
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/don-dep-deploy-cu.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 git fetch origin main --quiet
@@ -47,7 +49,10 @@ grep -q "$D1_ID" backend/wrangler.toml || die "wrong D1 id in config"
 FREE_KB=$(df -k "$HOME" | tail -1 | awk '{print $4}')
 [ "${FREE_KB:-0}" -ge $((6*1024*1024)) ] || die "less than 6GB free in HOME"
 
-[ "${KEEP_OLD:-0}" = "1" ] || { ls -dt "$HOME"/vltk-deploy-prod-* 2>/dev/null | tail -n +3 | while read -r d; do rm -rf "$d"; done || true; }
+# R7/D8: chỉ dọn deploy-src của lần chạy cũ, giữ d1-before.sql; DRY=1 không xoá.
+[ -f "$SELF_DIR/don-dep-deploy-cu.sh" ] || die "thiếu tools/deploy/don-dep-deploy-cu.sh"
+. "$SELF_DIR/don-dep-deploy-cu.sh"
+donDepDeployCu "$HOME"
 
 say "2. Cloudflare login"
 $WRANGLER whoami | tee "$OUT/whoami.txt"
@@ -74,6 +79,7 @@ say "4. Backup production D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.toml --output "$OUT/d1-before.sql" )
 chmod 600 "$OUT/d1-before.sql"
 shasum -a 256 "$OUT/d1-before.sql" | tee "$OUT/d1-before.sha256"
+luuBackupD1 "$OUT" "$HOME"
 
 say "5. Record current version (rollback target)"
 ( cd "$DEPLOY/backend" && $WRANGLER deployments list --config wrangler.toml --json ) | tee "$OUT/deployments-before.json"
