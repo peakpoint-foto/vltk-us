@@ -192,6 +192,8 @@ CREATE TABLE IF NOT EXISTS npc_receipts (
 
 CREATE TABLE IF NOT EXISTS online (user_id INTEGER PRIMARY KEY, ten TEXT, zone INTEGER, slot INTEGER, luc TEXT, c INTEGER NOT NULL DEFAULT 0);
 
+CREATE TABLE IF NOT EXISTS ph_admission(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,character_id INTEGER NOT NULL,token TEXT NOT NULL UNIQUE,ngay TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(user_id,slot,character_id));
+
 CREATE TABLE IF NOT EXISTS ph_diem (
   tk TEXT PRIMARY KEY,
   ngay TEXT NOT NULL,
@@ -199,6 +201,8 @@ CREATE TABLE IF NOT EXISTS ph_diem (
   giet INTEGER NOT NULL DEFAULT 0,
   sua_luc TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS ph_rewards(seq INTEGER PRIMARY KEY AUTOINCREMENT,run TEXT NOT NULL,actor INTEGER NOT NULL,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,character_id INTEGER NOT NULL,token TEXT NOT NULL,ngay TEXT NOT NULL,diem INTEGER NOT NULL,giet INTEGER NOT NULL,exp INTEGER NOT NULL,claimed INTEGER NOT NULL DEFAULT 0,UNIQUE(run,actor));
 
 CREATE TABLE IF NOT EXISTS phong_hoa (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -359,6 +363,8 @@ CREATE TABLE IF NOT EXISTS supporter_entitlements (
   PRIMARY KEY(realm_id,user_id,sku),
   FOREIGN KEY(realm_id,receipt_id) REFERENCES economy_receipts(realm_id,receipt_id)
 );
+
+CREATE TABLE IF NOT EXISTS tay_tuy(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,so_lan INTEGER NOT NULL DEFAULT 0,luc TEXT,PRIMARY KEY(user_id,slot));
 
 CREATE TABLE IF NOT EXISTS thong_bao (id INTEGER PRIMARY KEY AUTOINCREMENT, chu TEXT, boi TEXT, luc TEXT);
 
@@ -524,6 +530,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS da_tau_history_task ON da_tau_thuong(khoa);
 
 CREATE INDEX IF NOT EXISTS da_tau_owner ON da_tau(user_id,slot,character_id,ngay,trang_thai);
 
+CREATE INDEX IF NOT EXISTS da_tau_owner_day ON da_tau(user_id,slot,ngay,trang_thai);
+
 CREATE INDEX IF NOT EXISTS economy_ledger_time ON economy_ledger(realm_id,created_at,currency,reason);
 
 CREATE INDEX IF NOT EXISTS economy_receipts_account ON economy_receipts(realm_id,user_id,period);
@@ -539,6 +547,8 @@ CREATE INDEX IF NOT EXISTS loi_nhan_hop ON loi_nhan (den_user_id, id);
 CREATE INDEX IF NOT EXISTS nhat_chia_se_luc ON nhat_chia_se(luc);
 
 CREATE INDEX IF NOT EXISTS nhat_ky_luc ON nhat_ky(luc);
+
+CREATE INDEX IF NOT EXISTS ph_rewards_owner ON ph_rewards(user_id,slot,character_id,claimed,seq);
 
 CREATE INDEX IF NOT EXISTS phong_hoa_active ON phong_hoa(ngay,ket);
 

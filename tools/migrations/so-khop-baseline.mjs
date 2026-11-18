@@ -20,8 +20,10 @@ const nap = (sql) => {
   db.close();
   return bang;
 };
-const baseline = nap(readFileSync(fileURLToPath(new URL("../../backend/migrations/0001_baseline.sql", import.meta.url)), "utf8"));
-const prod = nap(readFileSync(tep, "utf8"));
+const BO_QUA = new Set(["d1_migrations", "_cf_KV"]);
+const loc = (m) => new Map([...m].filter(([ten]) => !BO_QUA.has(ten) && !ten.startsWith("sqlite_")));
+const baseline = loc(nap(readFileSync(fileURLToPath(new URL("../../backend/migrations/0001_baseline.sql", import.meta.url)), "utf8")));
+const prod = loc(nap(readFileSync(tep, "utf8")));
 let lech = 0;
 const inRa = (dòng) => { console.log(dòng); lech++; };
 for (const [ten, cot] of baseline) {
@@ -34,5 +36,5 @@ for (const [ten, cot] of baseline) {
   }
 }
 for (const ten of prod.keys()) if (!baseline.has(ten)) inRa(`BẢNG PROD THỪA (chưa có trong baseline): ${ten}`);
-console.log(lech ? `\nLỆCH: ${lech} mục — ghi vào review-scratch/doi-soat-prod-20261118.md` : "\nKHỚP: baseline phủ đủ bảng/cột prod");
+console.log(lech ? `\nLỆCH: ${lech} mục — ghi vào review-scratch/doi-soat-prod-20261118.md` : "\nKHỚP: baseline phủ đủ bảng/cột prod (bỏ qua d1_migrations/_cf_KV/sqlite_*)");
 process.exit(lech ? 1 : 0);

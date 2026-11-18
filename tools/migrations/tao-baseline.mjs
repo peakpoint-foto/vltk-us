@@ -16,6 +16,7 @@ const chay = (sql, nguon) => {
 };
 
 chay(readFileSync(join(ROOT, "backend/schema.sql"), "utf8"), "backend/schema.sql");
+const boQua = [];
 
 // DDL lúc chạy: trích CREATE ... trong hằng chuỗi của các module schema (đúng chuỗi chạy thật).
 const ddlTuMa = (tep) => {
@@ -25,7 +26,8 @@ const ddlTuMa = (tep) => {
 for (const tep of [
   "backend/src/schema.js", "backend/src/cho-schema.js", "backend/src/trade-schema.js",
   "backend/src/chest-schema.js", "backend/src/datau-schema.js", "backend/src/pve-schema.js",
-  "backend/src/activity-schema.js", "backend/src/room-rewards.js",
+  "backend/src/activity-schema.js", "backend/src/room-rewards.js", "backend/src/da-tau-schema.js",
+  "backend/src/ph-settlement.js", "backend/src/api/taytuy.js",
 ]) {
   const p = join(ROOT, tep);
   if (!existsSync(p)) continue;
@@ -36,7 +38,7 @@ for (const tep of [
   };
   for (const sql of ddlTuMa(tep)) {
     const dien = sql.replace(/\\n/g, "\n").replace(/\$\{([A-Z_]+)\}/g, (m, ten) => thay[ten] ?? m);
-    if (/\$\{/.test(dien)) continue; // DDL phụ thuộc biến khác: bỏ, runtime tự tạo
+    if (/\$\{/.test(dien)) { boQua.push(`${tep}: ${dien.slice(0, 60).replace(/\s+/g, " ")}`); continue; }
     chay(dien, tep);
   }
 }
@@ -64,4 +66,5 @@ const idem = (sql) => sql
 for (const r of rows) dong.push(idem(r.sql.trim()).replace(/;?$/, ";"), "");
 mkdirSync(join(ROOT, "backend/migrations"), { recursive: true });
 writeFileSync(join(ROOT, "backend/migrations/0001_baseline.sql"), dong.join("\n"));
+if (boQua.length) console.log(`BỎ QUA ${boQua.length} DDL có biến động:\n  ` + boQua.join("\n  "));
 console.log(`baseline: ${rows.filter((r) => r.type === "table").length} bảng, ${rows.filter((r) => r.type === "index").length} index, ${rows.filter((r) => r.type === "trigger").length} trigger`);

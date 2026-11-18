@@ -2,7 +2,8 @@
 // Baseline sinh bởi tools/migrations/tao-baseline.mjs từ 4 nguồn; test chạy lại lần 2 để chắc idempotent.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
 
@@ -17,9 +18,32 @@ const baseline = readFileSync(fileURLToPath(new URL("../migrations/0001_baseline
   for (const t of ["users", "characters", "cho", "giao_dich", "tong_kim", "tk_tran", "tk_nguoi", "tk_thuong", "room_rewards", "ground_items", "lich_hd", "bang_hoi", "pve_runs"]) {
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t), "thiếu bảng " + t);
   }
+  // Mọi DDL tĩnh trong backend/src phải có trong baseline (không bỏ sót nguồn thứ 5).
+  const co = new Set(db.prepare("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all().map((r) => r.name));
+  const duyet = (dir, ds = []) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) duyet(p, ds);
+      else if (f.endsWith(".js")) ds.push(p);
+    }
+    return ds;
+  };
+  const thieu = [];
+  const goc = fileURLToPath(new URL("../src/", import.meta.url));
+  for (const f of duyet(goc)) {
+    for (const dong of readFileSync(f, "utf8").split(/\r?\n/)) {
+      const s = dong.trim();
+      if (s.startsWith("//") || s.startsWith("*") || s.startsWith("/*")) continue; // comment, không phải DDL chạy
+      for (const m of dong.matchAll(/CREATE\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|TRIGGER)\s+IF\s+NOT\s+EXISTS\s+([a-z_][a-z0-9_]*)\s*[\s(]/gi)) {
+        const ten = m[1];
+        if (!co.has(ten)) thieu.push(`${f.slice(goc.length)}: ${ten}`);
+      }
+    }
+  }
+  assert.deepEqual(thieu, [], "DDL trong backend/src chưa có trong baseline:\n" + thieu.join("\n"));
   db.close();
 }
-console.log("PASS baseline: D1 trống → migrate 2 lần không lỗi, đủ bảng/index");
+console.log("PASS baseline: D1 trống → migrate 2 lần không lỗi, đủ bảng/index, phủ mọi DDL tĩnh trong backend/src");
 
 // Smoke thật qua worker với env.DB chỉ có baseline (không chạy schema.sql).
 const mod = await import("../src/index.js");
