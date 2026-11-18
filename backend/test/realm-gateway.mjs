@@ -24,7 +24,7 @@ test('both WebSocket aliases require a valid server realm before touching rooms'
 });
 test('portal password and administration retain their own authentication gate', async () => {
   for (const path of ['/api/portal/password','/api/portal/admin/settings']) {
-    const r=await worker.fetch(request(path),{REALM_ID:'ctc',DB:noDB});
+    const r=await worker.fetch(new Request('https://local.invalid'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://local.invalid'},body:'{}'}),{REALM_ID:'ctc',DB:noDB});
     assert.equal(r.status,401);
   }
 });

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {saveRevision,readEditable,listRevisions,restoreRevision,setEditorRole} from '../src/cms-revisions.js';
 import {contentRole,canPublish} from '../src/cms-policy.js';
 const sqlite=new DatabaseSync(':memory:');
-for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])sqlite.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0028_cms_revisions.sql'])sqlite.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 for(const [id,admin] of [[1,1],[2,0],[3,0]])sqlite.prepare('INSERT INTO users(id,ten,muoi,bam,admin) VALUES (?,?,?,?,?)').run(id,'cms_user_'+id,'unused','unused',admin);
 const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>sqlite.prepare(sql).get(...args)||null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}})});
 let batchQueue=Promise.resolve();

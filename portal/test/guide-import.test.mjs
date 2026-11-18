@@ -81,7 +81,7 @@ test('client paginates candidates and rejects HTTP errors or ambiguous slugs',as
 });
 test('real CMS API creates revisions while preserving the public article and author',async()=>{
   const {DatabaseSync}=await import('node:sqlite'),{default:worker}=await import('../../backend/src/index.js'),{ky}=await import('../../backend/src/util.js');
-  const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+  const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0028_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
   db.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(2,'content_actor','unused','unused'),(3,'original_author','unused','unused'); INSERT INTO portal_roles(user_id,role) VALUES(2,'editor'); INSERT INTO portal_posts(type,title,slug,content,status,author_id) VALUES('guide','Legacy title','bat-dau-choi','Legacy public content','published',3)");
   const old=db.prepare('SELECT * FROM portal_posts WHERE id=1').get();
   const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});

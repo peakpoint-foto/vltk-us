@@ -8,7 +8,7 @@ import {articleLd,esc,isoDate} from '../src/view.js';
 import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
 import {entryUrl,wikiResults} from '../src/wiki-view.js';
 const db=new DatabaseSync(':memory:');
-for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0028_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 db.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'seo_fixture','unused','unused')");
 for(let i=0;i<13;i++)db.prepare("INSERT INTO portal_posts(type,title,slug,content,status,published_at,author_id) VALUES('guide',?,?,'Useful guide content','published','2026-11-01 00:00:00',1)").run('SEO guide '+i,'seo-guide-'+i);
 for(const status of ['draft','hidden'])db.prepare("INSERT INTO portal_posts(type,title,slug,content,status,author_id) VALUES('guide',?,?,'Private text',?,1)").run(status,'seo-'+status,status);

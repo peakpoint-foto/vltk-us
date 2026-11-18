@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import worker from '../../backend/src/index.js';
 import {ky,docCookie} from '../../backend/src/util.js';
 const db=new DatabaseSync(':memory:');
-for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0028_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 for(const [id,admin] of [[1,1],[2,0],[3,0]])db.prepare('INSERT INTO users(id,ten,muoi,bam,admin) VALUES (?,?,?,?,?)').run(id,'cms_route_'+id,'unused','unused',admin);
 db.exec("INSERT INTO portal_roles(user_id,role) VALUES (2,'editor')");
 const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});
@@ -45,7 +45,7 @@ test('admin hides atomically; old save cannot bypass CAS; preview remains privat
   const history=await call('/api/portal/admin/revisions?id='+id);assert.match(history.headers.get('cache-control'),/no-store/);assert.equal((await history.json()).data.length,4);
 });
 test('migration copies match and old code can read the additive schema',()=>{
-  assert.equal(readFileSync(new URL('../migrations/0014_cms_revisions.sql',import.meta.url),'utf8'),readFileSync(new URL('../../backend/staging-migrations/0018_cms_revisions.sql',import.meta.url),'utf8'));
+  assert.equal(readFileSync(new URL('../migrations/0028_cms_revisions.sql',import.meta.url),'utf8'),readFileSync(new URL('../../backend/staging-migrations/0018_cms_revisions.sql',import.meta.url),'utf8'));
   assert.equal(db.prepare('SELECT type,slug FROM portal_posts WHERE id=?').get(id).type,'guide');
 });
 test('old CMS renderer still reads the upgraded schema when the rollout flag is off',async()=>{
@@ -57,7 +57,7 @@ test('additive migration preserves existing article data and populates safe defa
   try {
     for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql'])copy.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
     copy.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'migration_fixture','unused','unused'); INSERT INTO portal_posts(id,type,title,slug,content,status,author_id) VALUES(1,'guide','Existing title','existing-guide','Existing content','published',1)");
-    copy.exec(readFileSync(new URL('../migrations/0014_cms_revisions.sql',import.meta.url),'utf8'));
+    copy.exec(readFileSync(new URL('../migrations/0028_cms_revisions.sql',import.meta.url),'utf8'));
     const row=copy.prepare('SELECT title,content,status,starts_at,ends_at FROM portal_posts WHERE id=1').get();
     assert.deepEqual({...row},{title:'Existing title',content:'Existing content',status:'published',starts_at:'',ends_at:''});
     assert.equal(copy.prepare('SELECT COUNT(*) AS n FROM portal_post_revisions').get().n,0);

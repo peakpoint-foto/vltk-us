@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';
 import {listPostPage,listRevisionPage} from '../src/cms-list.js';
-const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0014_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
+const db=new DatabaseSync(':memory:');for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','portal/migrations/0005_cms_seo.sql','portal/migrations/0028_cms_revisions.sql'])db.exec(readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 db.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'paging_fixture','unused','unused')");
 const insert=db.prepare("INSERT INTO portal_posts(id,type,title,slug,content,status,author_id) VALUES(?,'guide',?,?,'Text','draft',1)");
 for(let i=1;i<=230;i++)insert.run(i,'Bài '+i,'bai-'+i);
