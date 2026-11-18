@@ -21,7 +21,6 @@ body.ui-v5 {
   --v5-track: #2a2a22;
   --v5-edge: #3a5244;
   --v5-input: #0c1410;
-  --v5-panel-solid: #12100c;
   --v5-panel-rgb: 10, 16, 12;
   --v5-panel-2-rgb: 20, 32, 26;
   --v5-scrim-rgb: 8, 14, 10;
@@ -625,7 +624,7 @@ body.ui-v5 #jxhud .jx-qa { font-family: var(--font); }
 body.ui-v5 #jxhud .jx-chat { border-radius: 6px; }
 body.ui-v5 #jxhud .jx-tab {
   font-family: var(--font);
-  color: var(--v5-muted);
+  color: var(--v5-tab-ink);
   letter-spacing: 0;
 }
 body.ui-v5 #jxhud .jx-tab.on { color: var(--v5-gold) !important; }
