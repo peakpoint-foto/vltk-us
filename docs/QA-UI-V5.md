@@ -171,6 +171,14 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - Lưu ý: reviewer-strong chỉ ra phần thưởng boss hiện chỉ là thông báo/khung, chưa ghi EXP bền vững vào nhân vật — hạn chế có sẵn, cần task riêng (receipt/claim) nếu muốn cộng thật. Durable Object giữ code cũ tới khi bị evict, nên đổi room name khi cần test bản mới.
 - Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
 
+## 4.4. Bản đồ QA (A3) và rollout (A9)
+
+- Đã dựng webp staging-only cho 37 (Biện Kinh), 53 (Ba Lăng), 380 (Tống Kim), 225 (Sa Mạc 1) bằng `tools/ui-v5-map-build.mjs`; deploy staging `c2ab0dc5`.
+- **Không commit** file bản đồ (≈95MB) và không commit `full/index.json` đã vá; sau khi deploy phải `git checkout -- assets/web/map/full/index.json`. Lần deploy sau sẽ **xoá map khỏi staging** → chạy lại script + deploy khi cần QA map.
+- `hud.js drawMinimap` nền fallback `#14201a` thay vì đen khi thiếu ảnh.
+- A9: `main.js` bật V5 mặc định (`?ui=v4` hoặc `localStorage.vl_uiV5=0` để tắt); test `ui-v5-qa` cập nhật.
+- Metrics desktop sau A0: `minFont 12`, `serifSmall 0`, `overlap 0`, `offscreen 0`.
+
 ## 5. Rollout
 
 1. QA: mở `index.html?ui=v5` và `game.html?ui=v5`, chạy matrix trên.
