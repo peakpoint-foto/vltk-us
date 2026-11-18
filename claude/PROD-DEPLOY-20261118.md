@@ -34,3 +34,14 @@
 - 24h quan sát 5xx/login, sau đó mới bật `uy-thac` + 16 khoá kinh tế dần.
 - `schedule`/`seo-crawl` test portal là lệch contract/live, không chặn.
 - `runtime-optional` CI chạy tay (thiếu helper miniflare).
+
+## Cập nhật cuối 18/11
+
+- Deploy lần cuối: `main` @ `56a014f`, release gate `252/0/2`.
+- Version production hiện tại: **`c8315bf4-81f7-4b55-ac21-55af9b6ab86d`**.
+- Log: `$HOME/vltk-deploy-prod-20261118-101427`.
+- Verify: `/` 200, `/play/` 200, `/wiki/` 200, API wiki 200, `/ws` 426, `/api/nv/0` 401, `/dang-ky/` 303, `/claude/...` 404, `/api/weekly` 401.
+- 27 công tắc verify-only PASS; secrets chỉ còn `SESSION_KEY`.
+- **Bắt đầu cửa sổ quan sát 24h:** `2026-11-18T03:16Z` (10:16 VN).
+- **Mốc bật `uy-thac`:** sau `2026-11-19T03:16Z` nếu không có 5xx/login bất thường.
+- Sau đó bật 16 khoá kinh tế dần, mỗi lần một khoá.
