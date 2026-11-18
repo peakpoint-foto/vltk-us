@@ -168,7 +168,8 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - Đã đánh boss chết thật trên staging (`mau: 0`, `ket: "chet"`) — ảnh `staging-boss-killed-no-credit.png` — nhưng **không mở `btgkq`**: sát thương của mình không được ghi nhận khi trao thưởng (`nhan: 0`, không có `btgThuong`).
   - `BOSS_TG.dam` ghi `b.dmg.set(sock.ten, …)`; `BOSS_TG.tick` tra `b.dmg.get(ten)` với `ten = body.ten` của nhịp. Với tài khoản QA hai tên lệch nhau (tài khoản `qa219220_n14` vs nhân vật `QA Combat N14`) nên không có phần thưởng/khung kết quả.
   - Đây là lỗi phía server (đối chiếu tên), không phải UI; cần sửa `boss.js` dùng cùng một khóa tên (hoặc tra cả hai) rồi chạy lại.
-- Đã thử QA tạm (nới cap sát thương, reset boss) nhưng Durable Object giữ code cũ nên không ăn; **đã revert** `backend/src/phong/boss.js` + `index.js`, deploy bản sạch (`172b46d5`), trả nhân vật về zone 53.
+- Đã hạ boss lần 2 sau khi vá tạm `ten` cho nhịp: boss vẫn chết (`mau: 0`) nhưng `btgkq` vẫn không mở; ảnh `staging-boss-dead-no-window.png`. Nguyên nhân còn lại: khóa danh tính trong `b.dmg`/`btgCho` vẫn lệch (tên tài khoản vs tên nhân vật), cần map theo `uid` thay vì tên.
+- Toàn bộ vá tạm trong `backend/src/phong/boss.js` + `index.js` đã revert; deploy bản sạch `58daf5ab`, nhân vật trả về zone 53.
 - Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
 - Về Biện Kinh sau trận Tống Kim: client giữ nhân vật ở zone 380 trong phiên headless (không tự chuyển) — không ảnh hưởng bằng chứng trận/kết quả; đã trả nhân vật về Biện Kinh bằng SQL.
 
