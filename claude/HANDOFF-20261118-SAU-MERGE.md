@@ -54,6 +54,7 @@ node tools/chay-tat-ca-test.mjs
 ## 4. Cổng cứng còn lại (chưa làm — việc của chủ dự án)
 
 1. **Đối soát D1 prod (R1/R2):**
+   Script nằm trong `review-scratch/` — thư mục **untracked/local** (không nằm trong git, cố ý: không commit kết quả prod). Nếu máy khác không có, tạo lại theo mẫu trong `review-scratch/doi-soat-prod-20261118.md` hoặc chép thư mục từ máy này.
    ```bash
    bash review-scratch/doi-soat-prod-20261118.sh > review-scratch/doi-soat-prod-20261118.json
    ```
@@ -90,6 +91,8 @@ node tools/chay-tat-ca-test.mjs
 `#32`–`#37` (cổng asset/thẩm mỹ G1–G10) đang mở, `CLEAN` nhưng **chưa có review decision** — không merge trong phiên này. Worktree `../vltk-us` đang ở nhánh `fix/g11-clamp-name` với 4 file sửa tay (công việc khác, không đụng).
 
 ## 7. Worktree / git
+
+> Bảng chụp lúc ~13:45Z 18/11, ngay sau khi merge xong. Các phiên khác có thể đã đổi nhánh — kiểm `git -C <path> branch --show-current` trước khi dùng.
 
 | Đường dẫn | HEAD | Ghi chú |
 |---|---|---|
