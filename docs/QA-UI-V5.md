@@ -162,16 +162,14 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
 - `staging-landscape-1000x500-hud.png`, `staging-landscape-1000x500-nhiemvu.png` — màn ngang trên staging (bật `vl_dtNgang=1`): bảng Tống Kim dời xuống dưới dòng FPS/Mạng, không đè cụm ô kỹ năng; tràn 0, console error ngoài 404 = 0.
 
-**Boss thế giới (`btgkq`) — đã dựng bản đồ, boss chết nhưng chưa mở khung kết quả**
-- Đã dựng `assets/web/map/full/225/` từ client gốc `/Volumes/JXSERVER FULL/ALL JX/Client_VLTK` bằng `tools/giai-ma-map/dung-ban-do-tam.py 225 '西北北区\\沙漠迷宫\\沙漠山洞1'`: 11520×5760, 69 tile, 1349 vật thể, thêm `full/index.json` (`maps['225']`) và deploy staging (commit `29b6c72`).
-- Vào bãi 225: boss sinh thật, thanh `#btg` hiện dữ liệu máy chủ (Đơn Tư Nam 200.000; Tuyền Cơ Tử/Đường Bất Nhiễm 1.800.000; Trương Tông Chính 20.000.000) — ảnh `staging-boss-bar-zone225.png`.
-- Đã đánh boss chết thật trên staging (`mau: 0`, `ket: "chet"`) — ảnh `staging-boss-killed-no-credit.png` — nhưng **không mở `btgkq`**: sát thương của mình không được ghi nhận khi trao thưởng (`nhan: 0`, không có `btgThuong`).
-  - `BOSS_TG.dam` ghi `b.dmg.set(sock.ten, …)`; `BOSS_TG.tick` tra `b.dmg.get(ten)` với `ten = body.ten` của nhịp. Với tài khoản QA hai tên lệch nhau (tài khoản `qa219220_n14` vs nhân vật `QA Combat N14`) nên không có phần thưởng/khung kết quả.
-  - Đây là lỗi phía server (đối chiếu tên), không phải UI; cần sửa `boss.js` dùng cùng một khóa tên (hoặc tra cả hai) rồi chạy lại.
-- Đã hạ boss lần 2 sau khi vá tạm `ten` cho nhịp: boss vẫn chết (`mau: 0`) nhưng `btgkq` vẫn không mở; ảnh `staging-boss-dead-no-window.png`. Nguyên nhân còn lại: khóa danh tính trong `b.dmg`/`btgCho` vẫn lệch (tên tài khoản vs tên nhân vật), cần map theo `uid` thay vì tên.
-- Toàn bộ vá tạm trong `backend/src/phong/boss.js` + `index.js` đã revert; deploy bản sạch `58daf5ab`, nhân vật trả về zone 53.
+**Boss thế giới (`btgkq`) — đã chụp khung kết quả thật**
+- Dựng bản đồ bãi 225 từ client gốc `/Volumes/JXSERVER FULL/ALL JX/Client_VLTK` bằng `tools/giai-ma-map/dung-ban-do-tam.py 225 '西北北区\\沙漠迷宫\\沙漠山洞1'` (11520×5760, 69 tile, 1349 vật thể), thêm `maps['225']` vào `full/index.json` và deploy staging. Bản đồ chỉ dùng cho QA, **không commit** (file lớn + hash bản đồ bị khoá trong `qc-authority`); rebuild bằng lệnh trên rồi deploy.
+- Boss sinh thật (Đơn Tư Nam 200.000; Tuyền Cơ Tử/Đường Bất Nhiễm 1.800.000; Trương Tông Chính 20.000.000) — `staging-boss-bar-zone225.png`.
+- Sửa lỗi thưởng (`4e570f6`): `boss.js` ghi sát thương + hàng chờ thưởng theo **uid:slot** (ổn định), giữ `tenByUid` để hiển thị, không trả khoá nội bộ ra client; `/nhip` lấy `uid`/`ten` từ hiện diện. Test `backend/test/boss-reward-uid.mjs`.
+- Ảnh `staging-btgkq-1280.png`: khung `btgkq` thật — “Xếp hạng”, “QA Combat N14”, “Bạn: hạng 1/0 — 100% sát thương”, “Thưởng xếp hạng 30.000.000 kinh nghiệm”, ô thưởng, nút Đóng; HUD V5 + bản đồ 225 hiển thị.
+- Đã dùng hook QA staging để hạ boss tức thời; hook đã **gỡ khỏi mã** trước khi commit.
+- Lưu ý: reviewer-strong chỉ ra phần thưởng boss hiện chỉ là thông báo/khung, chưa ghi EXP bền vững vào nhân vật — hạn chế có sẵn, cần task riêng (receipt/claim) nếu muốn cộng thật. Durable Object giữ code cũ tới khi bị evict, nên đổi room name khi cần test bản mới.
 - Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
-- Về Biện Kinh sau trận Tống Kim: client giữ nhân vật ở zone 380 trong phiên headless (không tự chuyển) — không ảnh hưởng bằng chứng trận/kết quả; đã trả nhân vật về Biện Kinh bằng SQL.
 
 ## 5. Rollout
 
