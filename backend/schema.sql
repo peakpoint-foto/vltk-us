@@ -171,6 +171,8 @@ CREATE TABLE IF NOT EXISTS tk_tran (
   trang_thai INTEGER NOT NULL DEFAULT 1,
   thang INTEGER,
   mo_boi TEXT,
+  tra_thuong INTEGER NOT NULL DEFAULT 0,
+  huy INTEGER NOT NULL DEFAULT 0,
   tao_luc TEXT NOT NULL DEFAULT (datetime('now')),
   ket_luc TEXT
 );
@@ -202,8 +204,10 @@ CREATE TABLE IF NOT EXISTS tk_thuong (
   mon TEXT NOT NULL DEFAULT '[]',
   da_nhan INTEGER NOT NULL DEFAULT 1,
   cho_nhan TEXT NOT NULL DEFAULT '[]',
+  khoa TEXT,
   luc TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE UNIQUE INDEX IF NOT EXISTS tk_thuong_khoa ON tk_thuong(khoa);
 CREATE INDEX IF NOT EXISTS tk_thuong_character ON tk_thuong(user_id, slot, tran_id);
 -- END TONG KIM SCHEMA
 

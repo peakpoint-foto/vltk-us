@@ -1,5 +1,6 @@
 // Bảng Tống Kim đã có trên D1 từ trước nên CREATE TABLE IF NOT EXISTS không thêm cột mới.
-// Bổ sung danh tính máy chủ (user_id/slot) cho bảng xếp hạng và cột hàng chờ nhận thưởng.
+// Bổ sung danh tính máy chủ (user_id/slot), khoá biên nhận và trạng thái quyết toán.
+export const d1Like = (db) => (db && typeof db.batch === "function" ? db : (db && db.raw) || db);
 const initialized = new WeakMap();
 const CAU_LENH = [
   "CREATE TABLE IF NOT EXISTS tk_tran (id INTEGER PRIMARY KEY AUTOINCREMENT, bai INTEGER NOT NULL DEFAULT 380, bd TEXT NOT NULL DEFAULT (datetime('now')), han INTEGER NOT NULL DEFAULT 1800, diem_tong INTEGER NOT NULL DEFAULT 0, diem_kim INTEGER NOT NULL DEFAULT 0, soai1 INTEGER NOT NULL DEFAULT 0, soai2 INTEGER NOT NULL DEFAULT 0, trang_thai INTEGER NOT NULL DEFAULT 1, thang INTEGER, mo_boi TEXT, tao_luc TEXT NOT NULL DEFAULT (datetime('now')), ket_luc TEXT)",
@@ -12,17 +13,31 @@ const COT_MOI = [
   ["tk_nguoi", "slot", "INTEGER"],
   ["tk_thuong", "da_nhan", "INTEGER NOT NULL DEFAULT 1"],
   ["tk_thuong", "cho_nhan", "TEXT NOT NULL DEFAULT '[]'"],
+  ["tk_thuong", "khoa", "TEXT"],
+  ["tk_tran", "tra_thuong", "INTEGER NOT NULL DEFAULT 1"],
+  ["tk_tran", "huy", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
+const coCot = async (raw, bang, cot) => {
+  const r = await raw.prepare(`PRAGMA table_info(${bang})`).all();
+  return (r.results || []).some((c) => c.name === cot);
+};
+
 export async function tkSchema(db) {
-  const raw = db && db.raw && db._ver ? db.raw : db;
+  const raw = d1Like(db);
   let ready = initialized.get(raw);
   if (!ready) {
     ready = (async () => {
       await raw.batch(CAU_LENH.map((sql) => raw.prepare(sql)));
       for (const [bang, cot, kieu] of COT_MOI) {
-        try { await raw.prepare(`ALTER TABLE ${bang} ADD COLUMN ${cot} ${kieu}`).run(); } catch { /* đã có cột */ }
+        if (await coCot(raw, bang, cot)) continue;
+        try { await raw.prepare(`ALTER TABLE ${bang} ADD COLUMN ${cot} ${kieu}`).run(); }
+        catch (e) {
+          if (!(await coCot(raw, bang, cot))) throw e; // lỗi thật thì không cache "đã xong"
+        }
       }
+      // Biên nhận mới có khoá xác định; hàng cũ có khoa NULL nên không vướng unique.
+      await raw.prepare("CREATE UNIQUE INDEX IF NOT EXISTS tk_thuong_khoa ON tk_thuong(khoa)").run();
     })().catch((e) => { initialized.delete(raw); throw e; });
     initialized.set(raw, ready);
   }

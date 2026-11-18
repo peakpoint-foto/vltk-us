@@ -7,6 +7,7 @@ import TK_DATA from '../tong-kim.json';
 import { dat } from "../luoi.js";
 import { chayNT, ghiChan, XungDot, SO_LAN_THU } from "../nguyentu.js";
 import { tkSchema } from "../tk-schema.js";
+import { chotTran, tranChoChot, bienNhanTran } from "../tong-kim-chot.js";
 
 const SO_THUONG_NHAN = 6;
 const docJson = (v, mac) => { try { const x = JSON.parse(v); return Array.isArray(x) ? x : mac; } catch { return mac; } };
@@ -103,15 +104,21 @@ export async function tongKim(c) {
                                  han: t.han, diem: { tong: t.diem_tong | 0, kim: t.diem_kim | 0 },
                                  soai: { tong: t.soai1, kim: t.soai2 }, con: Math.max(0, t.han - Math.floor((Date.now() - (Date.parse(String(t.bd).replace(" ", "T") + "Z") || Date.now())) / 1000)) } : null;
     if (viec === "mo" || viec === "xem") {
+      const raw = env.DB.raw;
+      const cho = await raw.prepare(
+        "SELECT COUNT(*) AS n FROM tk_thuong WHERE user_id = ? AND slot = ? " +
+        "AND (da_nhan = 0 OR (cho_nhan IS NOT NULL AND cho_nhan NOT IN ('[]','')))").bind(nd.id, slot).first();
       // Thưởng còn chờ (túi đầy hoặc nhân vật vừa bận) được trao ngay khi mở Mộ binh quan.
-      const vuaNhan = await nhanThuongCho(env.DB.raw, nd.id, slot).catch(() => []);
+      const vuaNhan = await nhanThuongCho(raw, nd.id, slot)
+        .catch((e) => { console.error("tong-kim thuong cho", e && e.message); return []; });
       const t0 = await tranSong();
       const opts = [["Chọn phe Tống", "phe", 0], ["Chọn phe Kim", "phe", 1], ["Quân nhu", "qn", null],
                     ["Vào chiến trường", "vao", null], ["Xem trận", "xemTran", null]];
-      if (vuaNhan.length) opts.unshift(["Nhận thưởng Tống Kim còn chờ", "nhanThuong", null]);
+      if ((Number(cho && cho.n) || 0) > 0) opts.unshift(["Nhận thưởng Tống Kim còn chờ", "nhanThuong", null]);
       if (nd.admin) opts.push(["Mở trận (quản trị)", "moTran", null], ["Kết thúc trận (quản trị)", "ketTran", null]);
       opts.push(["Đóng", null, null]);
-      const nvMoi = vuaNhan.length ? (await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first()) : null;
+      const nvMoi = vuaNhan.length || (Number(cho && cho.n) || 0) > 0
+        ? (await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first()) : null;
       return json({ say: { text: t0
                   ? "Chiến trường Tống Kim đang mở — Tống " + (t0.diem_tong | 0) + " điểm, Kim " + (t0.diem_kim | 0) + " điểm."
                   : "Chiến trường Tống Kim chưa mở trận. Chọn phe rồi chờ Mộ binh quan phát lệnh.",
@@ -144,8 +151,8 @@ export async function tongKim(c) {
       if (!t && viec === "moTran") {
         const soai1 = Number(body.soai1) || 0, soai2 = Number(body.soai2) || 0;
         const r = await env.DB.prepare(
-          "INSERT INTO tk_tran (bai, bd, han, diem_tong, diem_kim, soai1, soai2, trang_thai, mo_boi, tao_luc) " +
-          "VALUES (380, datetime('now'), 1800, 0, 0, ?, ?, 1, ?, datetime('now'))")
+          "INSERT INTO tk_tran (bai, bd, han, diem_tong, diem_kim, soai1, soai2, trang_thai, mo_boi, tra_thuong, huy, tao_luc) " +
+          "VALUES (380, datetime('now'), 1800, 0, 0, ?, ?, 1, ?, 0, 0, datetime('now'))")
           .bind(soai1, soai2, nd.ten).run();
         const id = (r.meta && r.meta.last_row_id) || null;
         t = await env.DB.prepare("SELECT id, bai, bd, han, diem_tong, diem_kim, soai1, soai2, trang_thai FROM tk_tran WHERE id = ?").bind(id).first();
@@ -159,84 +166,56 @@ export async function tongKim(c) {
       // R1: kết thúc trận là việc quản trị. Điểm lấy từ tk_tran (DO ghi trong trận), không lấy từ body.
       const duocTran = nd.admin || (body.test === 1 && env.TEST_MODE === "1");
       if (!duocTran) return loi(403, "Chỉ quản trị được kết thúc trận");
-      const t = await tranSong();
-      if (!t) return loi(409, "Không có trận nào đang mở");
-      const diemTong = Math.max(0, t.diem_tong | 0);
-      const diemKim = Math.max(0, t.diem_kim | 0);
-      const huy = viec === "huyTran";
-      const thang = huy ? -1 : (diemTong === diemKim ? -1 : (diemTong > diemKim ? 0 : 1));
-      const raw = env.DB.raw;
-      // Đóng trận có điều kiện: chỉ một lệnh (API hoặc DO) đổi được 1 → 2, nên không trả thưởng hai lần.
-      const dong = await raw.prepare(
-        "UPDATE tk_tran SET trang_thai = 2, diem_tong = ?, diem_kim = ?, thang = ?, ket_luc = datetime('now') WHERE id = ? AND trang_thai = 1")
-        .bind(diemTong, diemKim, thang, t.id).run();
-      if (!dong || !dong.meta || Number(dong.meta.changes) !== 1) return loi(409, "Trận đã kết thúc");
-      // cộng điểm cho người đã chọn phe (thắng +100, thua +20, hoà +50)
-      const thuong = (phe) => (thang < 0 ? 50 : phe === thang ? 100 : 20);
-      const moi = await raw.prepare("SELECT user_id, slot, phe FROM tong_kim WHERE phe >= 0").all();
-      for (const r of (moi.results || [])) {
-        await raw.prepare("UPDATE tong_kim SET diem = diem + ?, luc = datetime('now') WHERE user_id = ? AND slot = ?")
-          .bind(thuong(r.phe), r.user_id, r.slot).run();
+      const raw = env.DB.raw, huy = viec === "huyTran";
+      let t = await tranSong(), dong = null;
+      if (t) {
+        // Đóng trên điểm hiện có trong DB (RETURNING): không ghi đè điểm PvP vừa cộng.
+        dong = await raw.prepare(
+          "UPDATE tk_tran SET trang_thai = 2, ket_luc = datetime('now'), huy = ?, " +
+          "thang = CASE WHEN ? = 1 THEN -1 WHEN diem_tong = diem_kim THEN -1 WHEN diem_tong > diem_kim THEN 0 ELSE 1 END " +
+          "WHERE id = ? AND trang_thai = 1 RETURNING diem_tong, diem_kim, thang").bind(huy ? 1 : 0, huy ? 1 : 0, t.id).first();
+        if (dong) t = { ...t, ...dong };
       }
-      const cuaToi = await raw.prepare("SELECT phe, diem FROM tong_kim WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
-      await raw.prepare("INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
-        .bind(nd.ten, "tk-ketTran", "#" + t.id + " Tống " + diemTong + " - Kim " + diemKim + " → " + (thang < 0 ? "hoà/huỷ" : thang === 0 ? "Tống thắng" : "Kim thắng")).run();
-      const pheToi = cuaToi && Number(cuaToi.phe) >= 0 ? Number(cuaToi.phe) : null;
-      // ----- biên nhận thưởng cuối trận theo hạng (hạ người nhiều nhất) -----
-      // Danh tính lấy từ tk_nguoi (user_id/slot do máy chủ ghi khi PvP), không tra theo tên.
-      const dsNguoi = await raw.prepare("SELECT ten, phe, ha, chet, user_id, slot FROM tk_nguoi WHERE tran_id = ? ORDER BY ha DESC, chet ASC").bind(t.id).all();
-      const bang = dsNguoi.results || [];
-      const ketQua = [];
-      for (let i = 0; i < bang.length; i++) {
-        const r0 = bang[i], hang = i + 1;
-        const uid = Number(r0.user_id) | 0, o = Number(r0.slot);
-        if (!(uid > 0) || !Number.isInteger(o) || o < 0 || o > 2) continue; // bản ghi cũ không có danh tính máy chủ
-        const rowNv = await raw.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(uid, o).first();
-        if (!rowNv) continue;
-        const hv = JSON.parse(rowNv.data);
-        const lvl = Math.max(1, Number(hv.lvl) || 1);
-        const need = EXP_TABLE[Math.min(Math.max(lvl - 1, 0), EXP_TABLE.length - 1)] || 1e9;
-        const thangPhe = thang < 0 ? -1 : thang;
-        const nen = thangPhe < 0 ? 1.5 : (r0.phe | 0) === thangPhe ? 2 : 1;
-        const heSo = nen * (hang === 1 ? 1.5 : hang === 2 ? 1.25 : hang === 3 ? 1.1 : 1);
-        const exp = Math.max(1, Math.round(need * 0.01 * heSo));
-        const gold = Math.round((thangPhe >= 0 && (r0.phe | 0) === thangPhe ? 50000 : 20000) * heSo);
-        const diemTk = Math.round((thangPhe >= 0 && (r0.phe | 0) === thangPhe ? 100 : 20) * (hang === 1 ? 1.5 : 1));
-        const mon = [];
-        const soMon = (thangPhe >= 0 && (r0.phe | 0) === thangPhe) ? (hang === 1 ? 2 : 1) : (hang === 1 ? 1 : 0);
-        for (let k = 0; k < soMon; k++) {
-          const [iid0] = TK_SHOP[(hang + k) % TK_SHOP.length];
-          mon.push({ u: iid0, n: 1, k: "srv:" + iid0 });
-        }
-        // Biên nhận là nguồn sự thật; ghi một dòng/người/trận để không sinh trùng.
-        const coRoi = await raw.prepare("SELECT id FROM tk_thuong WHERE tran_id = ? AND user_id = ? AND slot = ?").bind(t.id, uid, o).first();
-        let id = coRoi ? Number(coRoi.id) : null;
-        if (!id) {
-          const ins = await raw.prepare(
-            "INSERT INTO tk_thuong (user_id, slot, tran_id, ten, phe, ha, chet, hang, exp, gold, diem, mon, da_nhan, cho_nhan, luc) " +
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,'[]',datetime('now'))")
-            .bind(uid, o, t.id, r0.ten, r0.phe | 0, r0.ha | 0, r0.chet | 0, hang, exp, gold, diemTk, JSON.stringify(mon)).run();
-          id = (ins.meta && ins.meta.last_row_id) || null;
-        }
-        ketQua.push({ id, uid, slot: o, ten: r0.ten, phe: r0.phe | 0, ha: r0.ha | 0, chet: r0.chet | 0, hang, exp, gold, diem: diemTk, mon });
+      if (!t || !dong) {
+        // DO đã đóng trận (Nguyên Soái bị hạ) hoặc lần chốt trước lỗi giữa chừng:
+        // chốt tiếp trận vừa đóng còn tra_thuong = 0 (giới hạn 1 giờ).
+        const cho = await tranChoChot(raw);
+        if (!cho) return loi(409, "Không có trận nào đang mở");
+        t = { ...cho };
       }
-      // Trao ngay; nhân vật đang bận (CAS) thì biên nhận ở lại hàng chờ, nhận sau không mất.
-      for (const kq of ketQua) {
-        if (!kq.id) continue;
-        const da = await nhanBienNhan(raw, { id: kq.id, user_id: kq.uid, slot: kq.slot, exp: kq.exp, gold: kq.gold, diem: kq.diem })
+      const diemTong = Math.max(0, t.diem_tong | 0), diemKim = Math.max(0, t.diem_kim | 0);
+      const thang = t.thang == null ? -1 : Number(t.thang);
+      const chot = await chotTran(env.DB, t.id);
+      if (chot.boQua && chot.boQua.length) {
+        await raw.prepare("INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
+          .bind(nd.ten, "tk-thuong-bo-qua", "#" + t.id + " thiếu danh tính máy chủ: " + chot.boQua.join(", ")).run();
+      }
+      if (dong) {
+        await raw.prepare("INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
+          .bind(nd.ten, huy ? "tk-huyTran" : "tk-ketTran", "#" + t.id + " Tống " + diemTong + " - Kim " + diemKim + " → " +
+            (huy ? "huỷ, không thưởng" : thang < 0 ? "hoà" : thang === 0 ? "Tống thắng" : "Kim thắng")).run();
+      }
+      // Trao ngay; nhân vật đang bận (CAS) hoặc túi đầy thì biên nhận ở lại hàng chờ.
+      for (const bien of chot.dsThuong || []) {
+        if (Number(bien.da_nhan) === 1) continue;
+        await nhanBienNhan(raw, { id: bien.id, user_id: bien.user_id, slot: bien.slot, exp: bien.exp, gold: bien.gold, diem: bien.diem })
           .catch((e) => { if (e instanceof XungDot) return null; throw e; });
-        kq.daNhan = !!da;
-        kq.choNhan = da ? da.cho.length : kq.mon.length;
       }
-      const cuaToiThuong = ketQua.find((x) => x.uid === (nd.id | 0) && x.slot === slot) || null;
+      const dsSau = await bienNhanTran(raw, t.id);
+      const cuaToi = await raw.prepare("SELECT phe, diem FROM tong_kim WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      const pheToi = cuaToi && Number(cuaToi.phe) >= 0 ? Number(cuaToi.phe) : null;
+      const thuongPhe = (p) => (thang < 0 ? 50 : p === thang ? 100 : 20);
+      const cuaToiThuong = dsSau.find((x) => Number(x.user_id) === (nd.id | 0) && Number(x.slot) === slot) || null;
       const rowSau = await raw.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
       return json({ ok: true, tran: { id: t.id, diem: { tong: diemTong, kim: diemKim }, thang },
-                    dsThuong: ketQua,
+                    dsThuong: dsSau,
                     ket: { thang, diem: { tong: diemTong, kim: diemKim },
-                           thuong: pheToi === null ? null : thuong(pheToi),
+                           thuong: huy || pheToi === null ? null : thuongPhe(pheToi),
                            chiTiet: cuaToiThuong },
                     mo: { phe: cuaToi ? cuaToi.phe : -1, diem: (cuaToi && cuaToi.diem) || 0 },
-                    msg: thang < 0 ? "Trận kết thúc — hoà" : ("Trận kết thúc — " + (thang === 0 ? "Tống" : "Kim") + " thắng"),
+                    msg: huy ? "Trận đã huỷ — không phát thưởng"
+                             : thang < 0 ? "Trận kết thúc — hoà"
+                             : ("Trận kết thúc — " + (thang === 0 ? "Tống" : "Kim") + " thắng"),
                     nv: rowSau ? JSON.parse(rowSau.data) : hero });
     }
     if (viec === "nhanThuong") {

@@ -83,8 +83,8 @@ export async function commitTkPvp(room,source,target,message){
       commands.unshift(db.prepare('INSERT INTO chan_nt(x) SELECT NULL WHERE NOT EXISTS(SELECT 1 FROM tk_tran WHERE id=? AND trang_thai=1)').bind(match));
       if(lethal){
         commands.push(db.prepare('UPDATE tk_tran SET '+(sourceRow.phe===0?'diem_tong':'diem_kim')+'='+ (sourceRow.phe===0?'diem_tong':'diem_kim')+'+10 WHERE id=? AND trang_thai=1').bind(match),chanNT(db));
-        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,1,0,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1,phe=excluded.phe,user_id=excluded.user_id,slot=excluded.slot').bind(source.ten,match,sourceRow.phe,source.uid,source.o));
-        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,0,1,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET chet=chet+1,phe=excluded.phe,user_id=excluded.user_id,slot=excluded.slot').bind(target.ten,match,targetRow.phe,target.uid,target.o));
+        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,1,0,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1,phe=excluded.phe,user_id=COALESCE(user_id,excluded.user_id),slot=COALESCE(slot,excluded.slot)').bind(source.ten,match,sourceRow.phe,source.uid,source.o));
+        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,0,1,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET chet=chet+1,phe=excluded.phe,user_id=COALESCE(user_id,excluded.user_id),slot=COALESCE(slot,excluded.slot)').bind(target.ten,match,targetRow.phe,target.uid,target.o));
       }
     }
     // Faction writes do not necessarily touch the character version.

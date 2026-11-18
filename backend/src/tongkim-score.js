@@ -1,5 +1,6 @@
 import {chayNT,chanNT,XungDot} from './nguyentu.js';
 import {canhBao} from './gioihan.js';
+import {chotTran} from './tong-kim-chot.js';
 
 const same=(row,job)=>row?.tran_id===job.match&&row.tong===job.delta[0]&&row.kim===job.delta[1];
 export function saveTkScore(room,ph){
@@ -59,6 +60,10 @@ export function finishTkScore(room,ph,winner){
       if(!owns())return false;
       if(saved?.trang_thai!==2)throw Error('tk-close-not-confirmed');
       ph.diem=[saved.diem_tong,saved.diem_kim];ph.persistedDiem=ph.diem.slice();winner=saved.thang;
+      // Quyết toán ngay trong DO: người chơi không phải chờ quản trị gọi ketTran.
+      // chotTran chạy lại được (biên nhận có khoá xác định + cờ tra_thuong).
+      try{await chotTran(room.env.DB,match);}
+      catch(error){canhBao(room.env,'tk','tk-settle',String(error?.message||error));}
     }
     if(!owns())return false;
     ph.ket=1;ph.pha='xong';ph.thang=winner;ph.raSau=30;room.phatTK(ph);return true;
