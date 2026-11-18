@@ -32,10 +32,9 @@ export function kiemTraDonNpc(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
   const pheDich = rowDich[1] | 0;
   if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
   if (pheDich === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
-  // Ưu tiên vị trí từ snapshot D1 mỗi thông điệp (dungBaiWS) — ph.vt là bản cũ, có thể lệch.
-  const tuD1 = sock.viTri && Number.isFinite(Number(sock.viTri.x)) && Number.isFinite(Number(sock.viTri.y)) ? sock.viTri : null;
-  const vt = tuD1 || (ph.vt && ph.vt.get(sock.ten));
-  const pos = vt || (sock.tkActor ? { x: sock.tkActor.x, y: sock.tkActor.y } : null);
+  // Vị trí phải là snapshot D1 mỗi thông điệp (dungBaiWS). Cache ph.vt/tkActor là dữ liệu cũ,
+  // có thể lách bằng cách nối lại socket gần NPC — không dùng làm fallback (fail-closed).
+  const pos = sock.viTri && Number.isFinite(Number(sock.viTri.x)) && Number.isFinite(Number(sock.viTri.y)) ? sock.viTri : null;
   if (!pos) return { ok: false, lyDo: "khong-vi-tri" };
   const dd = Math.hypot(Number(pos.x) - Number(rowDich[10] || 0), (Number(pos.y) - Number(rowDich[11] || 0)) * 2);
   if (!(dd <= tam)) return { ok: false, lyDo: `ngoai-tam ${Math.round(dd)} > ${tam}`, dd };
