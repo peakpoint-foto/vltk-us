@@ -181,6 +181,8 @@ CREATE TABLE IF NOT EXISTS tk_nguoi (
   phe INTEGER NOT NULL,
   ha INTEGER NOT NULL DEFAULT 0,
   chet INTEGER NOT NULL DEFAULT 0,
+  user_id INTEGER,
+  slot INTEGER,
   PRIMARY KEY (ten, tran_id)
 );
 CREATE INDEX IF NOT EXISTS tk_nguoi_ranking ON tk_nguoi(tran_id, ha DESC, chet ASC);
@@ -198,6 +200,8 @@ CREATE TABLE IF NOT EXISTS tk_thuong (
   gold INTEGER NOT NULL DEFAULT 0,
   diem INTEGER NOT NULL DEFAULT 0,
   mon TEXT NOT NULL DEFAULT '[]',
+  da_nhan INTEGER NOT NULL DEFAULT 1,
+  cho_nhan TEXT NOT NULL DEFAULT '[]',
   luc TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS tk_thuong_character ON tk_thuong(user_id, slot, tran_id);

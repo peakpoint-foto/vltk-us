@@ -1,0 +1,30 @@
+// Bảng Tống Kim đã có trên D1 từ trước nên CREATE TABLE IF NOT EXISTS không thêm cột mới.
+// Bổ sung danh tính máy chủ (user_id/slot) cho bảng xếp hạng và cột hàng chờ nhận thưởng.
+const initialized = new WeakMap();
+const CAU_LENH = [
+  "CREATE TABLE IF NOT EXISTS tk_tran (id INTEGER PRIMARY KEY AUTOINCREMENT, bai INTEGER NOT NULL DEFAULT 380, bd TEXT NOT NULL DEFAULT (datetime('now')), han INTEGER NOT NULL DEFAULT 1800, diem_tong INTEGER NOT NULL DEFAULT 0, diem_kim INTEGER NOT NULL DEFAULT 0, soai1 INTEGER NOT NULL DEFAULT 0, soai2 INTEGER NOT NULL DEFAULT 0, trang_thai INTEGER NOT NULL DEFAULT 1, thang INTEGER, mo_boi TEXT, tao_luc TEXT NOT NULL DEFAULT (datetime('now')), ket_luc TEXT)",
+  "CREATE TABLE IF NOT EXISTS tk_nguoi (ten TEXT NOT NULL, tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE, phe INTEGER NOT NULL, ha INTEGER NOT NULL DEFAULT 0, chet INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ten, tran_id))",
+  "CREATE TABLE IF NOT EXISTS tk_thuong (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slot INTEGER NOT NULL, tran_id INTEGER NOT NULL REFERENCES tk_tran(id) ON DELETE CASCADE, ten TEXT NOT NULL, phe INTEGER NOT NULL, ha INTEGER NOT NULL DEFAULT 0, chet INTEGER NOT NULL DEFAULT 0, hang INTEGER NOT NULL, exp INTEGER NOT NULL DEFAULT 0, gold INTEGER NOT NULL DEFAULT 0, diem INTEGER NOT NULL DEFAULT 0, mon TEXT NOT NULL DEFAULT '[]', luc TEXT NOT NULL DEFAULT (datetime('now')))",
+  "CREATE INDEX IF NOT EXISTS tk_thuong_character ON tk_thuong(user_id, slot, tran_id)",
+];
+const COT_MOI = [
+  ["tk_nguoi", "user_id", "INTEGER"],
+  ["tk_nguoi", "slot", "INTEGER"],
+  ["tk_thuong", "da_nhan", "INTEGER NOT NULL DEFAULT 1"],
+  ["tk_thuong", "cho_nhan", "TEXT NOT NULL DEFAULT '[]'"],
+];
+
+export async function tkSchema(db) {
+  const raw = db && db.raw && db._ver ? db.raw : db;
+  let ready = initialized.get(raw);
+  if (!ready) {
+    ready = (async () => {
+      await raw.batch(CAU_LENH.map((sql) => raw.prepare(sql)));
+      for (const [bang, cot, kieu] of COT_MOI) {
+        try { await raw.prepare(`ALTER TABLE ${bang} ADD COLUMN ${cot} ${kieu}`).run(); } catch { /* đã có cột */ }
+      }
+    })().catch((e) => { initialized.delete(raw); throw e; });
+    initialized.set(raw, ready);
+  }
+  await ready;
+}

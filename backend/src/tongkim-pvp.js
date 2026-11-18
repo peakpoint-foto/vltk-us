@@ -7,6 +7,7 @@ import {tkSkillRef} from './tongkim-actor.js';
 import {chieuChuaHoc,satThuongPvp,satThuongSauHapThu,boDonLech} from './pvp.js';
 import {GH,gioiHanSatThuong} from './gioihan.js';
 import {chayNT,chanNT,XungDot,SO_LAN_THU} from './nguyentu.js';
+import {tkSchema} from './tk-schema.js';
 import {characterStateView} from './character-state-view.js';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -44,6 +45,7 @@ export async function commitTkPvp(room,source,target,message){
   if(!ph||ph!==target.phongTK||ph.ket||ph.finishing||source.closed||target.closed||source.characterId===target.characterId
     ||ref===null||!object(attack)||!validDrinkStream(attack.stream)||!Number.isSafeInteger(attack.seq)||attack.seq<1
     ||!Number.isFinite(message.v)||message.v<0||!object(message.frame)||!object(message.target))return denied('packet');
+  await tkSchema(db);
   const frame=message.frame,targetFrame=message.target,match=ph.tranId??null;
   if(frame.cid!==source.characterId||targetFrame.cid!==target.characterId)return denied('identity');
   const fp=JSON.stringify([frame.cid,frame.epoch,targetFrame.cid,targetFrame.epoch,ref,message.crit?1:0,message.v,message.st??null,match]);
@@ -81,8 +83,8 @@ export async function commitTkPvp(room,source,target,message){
       commands.unshift(db.prepare('INSERT INTO chan_nt(x) SELECT NULL WHERE NOT EXISTS(SELECT 1 FROM tk_tran WHERE id=? AND trang_thai=1)').bind(match));
       if(lethal){
         commands.push(db.prepare('UPDATE tk_tran SET '+(sourceRow.phe===0?'diem_tong':'diem_kim')+'='+ (sourceRow.phe===0?'diem_tong':'diem_kim')+'+10 WHERE id=? AND trang_thai=1').bind(match),chanNT(db));
-        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet) VALUES(?,?,?,1,0) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1,phe=excluded.phe').bind(source.ten,match,sourceRow.phe));
-        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet) VALUES(?,?,?,0,1) ON CONFLICT(ten,tran_id) DO UPDATE SET chet=chet+1,phe=excluded.phe').bind(target.ten,match,targetRow.phe));
+        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,1,0,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1,phe=excluded.phe,user_id=excluded.user_id,slot=excluded.slot').bind(source.ten,match,sourceRow.phe,source.uid,source.o));
+        commands.push(db.prepare('INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,?,0,1,?,?) ON CONFLICT(ten,tran_id) DO UPDATE SET chet=chet+1,phe=excluded.phe,user_id=excluded.user_id,slot=excluded.slot').bind(target.ten,match,targetRow.phe,target.uid,target.o));
       }
     }
     // Faction writes do not necessarily touch the character version.
