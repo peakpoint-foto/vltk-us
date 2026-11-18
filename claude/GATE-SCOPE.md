@@ -4,8 +4,8 @@
 
 | Mức | Nơi chạy | Kết quả | Ghi chú |
 |---|---|---|---|
-| **CI core** | GitHub Actions / clone sạch | **211 đạt / 0 trượt / 37 bỏ qua** | 35 test PC + `phong` + `smoke` bỏ qua có tên trong log |
-| **Release gate** | Máy có `../server clone/server1` | **246 đạt / 0 trượt / 2 bỏ qua** | Bắt buộc trước go/no-go và trước deploy prod |
+| **CI core** | GitHub Actions / clone sạch | **217 đạt / 0 trượt / 35 bỏ qua** (đo 18/11 `ab38e07`; + bộ portal 125 test) | 35 test PC + `phong` + `smoke` bỏ qua có tên trong log |
+| **Release gate** | Máy có `../server clone/server1` | **252 đạt / 0 trượt / 2 bỏ qua** (đo 18/11) | Bắt buộc trước go/no-go và trước deploy prod |
 
 ## Vì sao có 35 test PC
 
@@ -14,14 +14,14 @@
 - Runner kiểm **file test tồn tại trước** khi xét skip: xoá file PC = FAIL, không được skip.
 - `backend/test/pc-suite-manifest.mjs` chạy trong CI core: xác nhận đủ 35 tên, không trùng, từng file còn phụ thuộc dữ liệu PC.
 - Khi thiếu dữ liệu, runner in rõ **tên từng test bị bỏ qua**, không im lặng.
-- Floor CI = **211**, floor release = **246**; biến `MIN_PASS` không thể hạ dưới floor.
+- Floor CI = **217**, floor release = **252** (số test mới làm floor tự tăng theo `BO.length`); biến `MIN_PASS` không thể hạ dưới floor.
 
 ## Điều kiện release
 
-1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **252/0/2**.
+1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **252/0/2** (đo 18/11; floor tự tăng khi thêm test, gate chạy trên đúng SHA deploy).
 2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `252/0/2`, `Tổng: 252 đạt, 0 trượt`.
 3. Ghi SHA + kết quả vào `claude/prod-deploy-...md` ở bước 6 runbook (thủ công).
-4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 246”; chỉ được ghi “CI core 211”.
+4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 252”; chỉ được ghi “CI core 217”.
 
 ## Muốn CI chạy PC suite
 
