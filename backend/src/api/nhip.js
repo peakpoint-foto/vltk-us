@@ -1,4 +1,5 @@
 import {stagingAccess} from '../staging-access.js';
+import {duocChuyenNhuong} from '../chuyen-nhuong.js';
 // Endpoint /api/nhip, /api/chat  (tách từ index.js)
 import { ghiNhip } from "../thongke.js";
 import { movementBudget } from '../movement-budget.js';
@@ -485,6 +486,8 @@ export async function nhip(c) {
                 const found = groundClaims.some(it => it.id === g) ? null : await raw.prepare("SELECT id, item FROM ground_items WHERE id = ? AND zone = ? AND expires > ?").bind(g, baiNay, Date.now()).first();
                 if (found) {
                   const item = JSON.parse(found.item);
+                  // R3: món cấm rơi trên đất từ trước bản vá — dọn khỏi bãi, không cho qua tay.
+                  if(!duocChuyenNhuong(item)){await raw.prepare("DELETE FROM ground_items WHERE id = ?").bind(g).run();pickupResult.mat.push(g);continue;}
                   if(!ownsQcGround(item,g,nd.id,slot,row.id)){pickupResult.mat.push(g);nhatLa++;continue;}
                   if (pickTaskItem(hero, item) || nhanMon(hero, item)) { groundClaims.push(found); pickupResult.mat.push(g); nhatOk++; continue; }
                   pickupResult.day.push(g); continue;
@@ -498,6 +501,7 @@ export async function nhip(c) {
               ownedRecord=groundClaims.some(it=>it.id===g)?null:await registry.prepare('SELECT id,item FROM ground_items WHERE id=? AND zone=? AND expires>?').bind(g,baiNay,Date.now()).first();
               if(!ownedRecord||ownedRecord.item!==JSON.stringify(d)||!ownsQcGround(d,g,nd.id,slot,row.id)){pickupResult.day.push(g);continue;}
             }
+            if (!duocChuyenNhuong(d)) { con.delete(g); pickupResult.mat.push(g); continue; }
             if (!pickTaskItem(hero, d) && !nhanMon(hero, { ...d, n: Math.max(1, Number(d.n) || 1) })) { pickupResult.day.push(g); continue; }
             if(ownedRecord)groundClaims.push(ownedRecord);
             con.delete(g);
