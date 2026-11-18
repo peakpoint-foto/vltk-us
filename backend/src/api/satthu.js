@@ -39,27 +39,29 @@ export async function satThu(c) {
 
   // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
   // settings/droprate/boss/bosstask_lev*.ini — chọn món cùng loại gần cấp boss như roiTrangBi)
-  const trao = () => {
-    const bang = ROI[String(st.cap)] || ROI[st.cap] || {};
+  // Gieo MỘT lần lúc nhận nhiệm vụ (hero.satThu.thuong) rồi lưu cùng nhân vật: nộp lại sau khi bị
+  // từ chối vì hết ô trả đúng phần thưởng đã gieo, không gieo lại để lọc loot.
+  const gieo = (cap, boss) => {
+    const ds = [];
+    const bang = ROI[String(cap)] || ROI[cap] || {};
     const mon = bang.mon || {};
-    const nhan = [];
     for (let lan = 0; lan < GH.satThu.soLanRoi; lan++) {
       for (const [k, p] of Object.entries(mon)) {
-        if (Math.random() < Number(p)) { if (!nhanMon(hero, {k: khoaMon(k), n: 1})) return null; nhan.push(k); }
+        if (Math.random() < Number(p)) ds.push({k: khoaMon(k), n: 1});
       }
     }
     // trang bị: bảng Genre 0 của máy chủ PC (settings/droprate/boss/bosstask_lev*.ini)
-    const bangTrang = (TRANG.bac || {})[String(st.cap)] || (TRANG.bac || {})["90"];
+    const bangTrang = (TRANG.bac || {})[String(cap)] || (TRANG.bac || {})["90"];
     for (let lan = 0; lan < GH.satThu.soLanTrang; lan++) {
-      const r = roiTrangBiTuBang(bangTrang, task && task.lv ? task.lv : 30, task && task.he);
+      const r = roiTrangBiTuBang(bangTrang, boss && boss.lv ? boss.lv : 30, boss && boss.he);
       if (!r) continue;
       const item = {k: khoaMon(r.k), n: 1};
       if (Array.isArray(r.d) && r.d.length) { item.d = r.d; if (r.m) item.m = r.m; }
-      if (!nhanMon(hero, item)) return null;
-      nhan.push(r.k);
+      ds.push(item);
     }
-    return nhan;
+    return ds;
   };
+  const dsThuong = () => Array.isArray(st.thuong) ? st.thuong : gieo(st.cap, task);
 
   if (viec === "mo" || viec === "xem") {
     if (task) {
@@ -122,15 +124,28 @@ export async function satThu(c) {
   // nộp
   if (task) {
     if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
-    const mon = trao();
-    if (mon === null) return loi(409, "Hành trang không đủ chỗ cho toàn bộ phần thưởng — nhiệm vụ được giữ lại", "het-o");
+    // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.
+    const ds = dsThuong();
+    const trial = {...hero, bag: structuredClone(hero.bag || [])};
+    const nhan = [];
+    let du = true;
+    for (const item of ds) {
+      if (!nhanMon(trial, structuredClone(item))) { du = false; break; }
+      nhan.push(item.k);
+    }
+    if (!du) {
+      // Nhiệm vụ cũ (chưa có thuong) vừa gieo: ghi lại để lần nộp sau trả đúng phần thưởng này.
+      if (!Array.isArray(st.thuong)) { st.thuong = ds; await luu(); }
+      return loi(409, "Hành trang không đủ chỗ cho toàn bộ phần thưởng — nhiệm vụ được giữ lại", "het-o");
+    }
+    hero.bag = trial.bag;
     const cap = st.cap;
     delete hero.satThu;
     congNangDong(hero, 2);
     await luu();
     return json({
-      talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (mon.length ? ` Nhận: ${mon.join(", ")}.` : " Lần này không rơi món nào.")],
-      tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (mon.length ? ` (+${mon.length} món)` : "")],
+      talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (nhan.length ? ` Nhận: ${nhan.join(", ")}.` : " Lần này không rơi món nào.")],
+      tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (nhan.length ? ` (+${nhan.length} món)` : "")],
       nv: hero,
     });
   }
@@ -141,7 +156,8 @@ export async function satThu(c) {
   const ds = (bac.ids || []).map((id) => bossCua(id)).filter(Boolean);
   if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
   const b = ds[Math.floor(Math.random() * ds.length)];
-  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
+  // Gieo phần thưởng ngay khi nhận nhiệm vụ và giữ cùng hero.satThu.
+  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now(), thuong: gieo(bac.cap, b) };
   await luu();
   // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
   const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};
