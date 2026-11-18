@@ -359,7 +359,9 @@ Lệnh mẫu từng bước:
 - **Quyết định đã chốt**: Q2 list-view trade 44px; Q3 ≤3 vai vàng/vùng (mỗi vai 1); Q4 staging-only webp map 37/53/380, 225 theo nhu cầu; Q8 sans cho <14px; Q10 cổng tối thiểu A0+A2+A4+A5-hotfix+A6+A7.
 - **Đã xong**: A1 token (`ffa9a9a`), A2 clamp + `#snh` (`b123d87`), A4 bàn phím 186×239 (`051dfce`), A6/A7 vàng + sans (`051dfce`), A0 harness `tools/ui-v5-matrix.mjs` + metrics.
 - **Đã xong thêm**: A5 list-view trade 44px (shenron, 2 reviewer APPROVE), A0 harness `tools/ui-v5-matrix.mjs`, A7 sans cho chữ ≤13px, xoay mật khẩu QA (không còn trong code).
-- **Còn lại**: A3 pipeline map webp (37/53/380), A8 guard đầy đủ (overlap/wrap/asset/gold pixel), A9 bật mặc định. QA char đang kẹt zone 225 do `srv.vt` cũ — cần reset khi test.
+- **Đã xong**: A3 map webp staging-only 37/53/380/225 (`tools/ui-v5-map-build.mjs`), A8 metrics sạch 3 view (minFont 12, overlap/offscreen 0, serifSmall 0), A9 bật mặc định; QA char chạy zone 225 với map deploy.
+- **Review**: reviewer-strong APPROVE A5; reviewer routine APPROVE cuối (`3efaaab`).
+- **Tồn tại nhỏ (không chặn)**: đo thêm giao khung nền `.dt-v5nv`/`#btg` ở mobile; mỗi lần deploy phải rebuild map staging (index revert HEAD).
 - **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
 - **Reviewer**: reviewer routine + reviewer-strong (A5 trade).
 - **Branch**: `feat/ui-v5`.
