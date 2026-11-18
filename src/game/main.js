@@ -1302,7 +1302,7 @@ function sendChat(ch, t) {
 
 
 function henGio(fn, ms) {
-  try { const w = new Worker(new URL("./dong-ho-nen.js", import.meta.url)); let chay = false; w.onmessage = () => { chay = true; fn(); }; w.onerror = () => { if (!chay) { chay = true; setInterval(fn, ms); } }; w.postMessage(ms); return; } catch { /* T022 */ }
+  try { const w = new Worker(new URL("./dong-ho-nen.js", import.meta.url)); let chay = false; w.onmessage = () => { chay = true; fn(); }; w.onerror = () => { if (!chay) { chay = true; setInterval(fn, ms); } }; w.postMessage(ms); return; } catch { }
   setInterval(fn, ms);
 }
 
@@ -1366,7 +1366,7 @@ henGio(async () => {
 function receivePulse(j,w,zn,daNhan,at) {
   if(!Net.server&&(!characterView.accepts(j)||j.drinks&&pending.uong.accepts&&!pending.uong.accepts(j.drinks)))return;
   const p=w.player;
-
+    if (world === w) { w.svSync ? w.svSync(j) : w.setOthers(j.ai); w.phe = j.cp ?? null; } if (world === w && Net.server && j.tt && j.tt.src === "db" && j.tt.hpMax > 0) { p.hpMax = j.tt.hpMax; p.hp = Math.max(Net.server && j.tt.hp <= 0 ? 0 : 1, Math.min(j.tt.hp, j.tt.hpMax)); if (j.tt.mpMax > 0) { p.mpMax = j.tt.mpMax; p.mp = Math.max(0, Math.min(j.tt.mp, j.tt.mpMax)); } }
     // sát thương server báo (op 90): số bay lên đầu người bị đánh + nhắc trong khung chat
     if (j.dmg && j.dmg.length) {
       const tenTheoId = new Map((j.ai || []).map((a) => [a.id, a.name]));
