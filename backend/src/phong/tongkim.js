@@ -24,22 +24,6 @@ export function heSoDiemThoiGian(giay, han) {
   return 1 + 2 * k * k;
 }
 
-// GO-C1: kiểm một đòn vào NPC Tống Kim (id < 9000) — phe địch + trong tầm vị trí máy chủ.
-export const TAM_DANH_NPC = 1200;
-export function kiemTraDonNpc(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
-  const rowDich = (ph && ph.bi ? ph.bi : []).find((x) => (x[0] | 0) === (Number(id) | 0));
-  if (!rowDich) return { ok: false, lyDo: "khong-co-npc" };
-  const pheDich = rowDich[1] | 0;
-  if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
-  if (pheDich === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
-  const vt = ph.vt && ph.vt.get(sock.ten);
-  const pos = vt || (sock.tkActor ? { x: sock.tkActor.x, y: sock.tkActor.y } : null);
-  if (!pos) return { ok: false, lyDo: "khong-vi-tri" };
-  const dd = Math.hypot(Number(pos.x) - Number(rowDich[10] || 0), (Number(pos.y) - Number(rowDich[11] || 0)) * 2);
-  if (!(dd <= tam)) return { ok: false, lyDo: `ngoai-tam ${Math.round(dd)} > ${tam}`, dd };
-  return { ok: true, pheDich, dd };
-}
-
 export const TONGKIM = {
   // ---------------- phòng Tống Kim (bãi 380, hai phe, điểm theo thời gian)
   async vaoPhongTK(sock) {
@@ -250,12 +234,6 @@ export const TONGKIM = {
       if(ph.finishing)break;
       const ref=tkSkillRef({ref:r?.[2]});if(ref===null)continue;
       const id = Number(r[0]) | 0;
-      // GO-C1: đòn vào NPC phe địch phải đúng phe và trong tầm — chặn đứng ở doanh mình
-      // rồi bắn Nguyên Soái địch từ xa (client sửa gửi tkd.d tuỳ ý).
-      if (id < 9000) {
-        const kt = kiemTraDonNpc(ph, sock, id, pheCua);
-        if (!kt.ok) { canhBao(this.env, sock.ten, "tk-npc", kt.lyDo); continue; }
-      }
       const rowMuc = id >= 9000 ? ph.bot.find((x) => x[0] === id) : null;
       // sát thương do MÁY CHỦ tính (sock.chiso + mã chiêu + crit); số client gửi chỉ để so cảnh báo
       if (chieuChuaHoc(sock, ref, this.env)) continue;   // chiêu chưa học: bỏ đòn
