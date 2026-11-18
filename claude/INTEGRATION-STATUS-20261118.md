@@ -21,12 +21,19 @@
 
 ## Test hiện tại
 
-- Backend gate: **246/0/2** (PASS).
+- Backend gate: **250/0/2** (PASS; +4 test kinh tế).
 - Portal test chạy tay: **25/27 PASS**.
   - PASS: wiki-search, wiki-catalog, wiki-assets, wiki-metrics, wiki-compat, wiki-expanded-display, wiki-routes, wiki-cache, request-policy, home-v2, logout-selector, cms-list, cms-revisions, cms-routes, portal, staging-safety, ui-navigation, seo-routes, game-logout, game-lookup, image-upload, ...
   - FAIL: `schedule` (test archive kỳ vọng id dạng `tongKim`; main dùng id số — cần chốt contract), `seo-crawl` (cần chạy live/network).
 - Đã sửa: auth body guard (`readJsonObject`), tra-cuu wiki flag, logout-safe (`net.js`), maintenance exemption cho `dang-xuat`, portal registration-closed, catalog rebuild + manifest hash, CMS migration 0028.
 
+
+## Đã port thêm kinh tế
+
+- `tui.js` `nhanMon`, `api/npcvang`, `npcsukien`, `npccongtrang`, `npckimhoang`, `satthu`, `thuongcap`, `npchuyentinh`: CAS + bảo toàn quà.
+- 5 test conservation/replay; 4 vào BO (250).
+- `inventory-conservation` để ngoài BO: 2 ca lệch contract main (`shop`, item use), ghi rõ.
+- Gate local: **250/0/2**; worktree không PC: 215/0/35.
 
 ## Còn phải làm (theo spec planner)
 
