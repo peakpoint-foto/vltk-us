@@ -1,6 +1,7 @@
 // Endpoint /api/dang-nhap, /api/dang-ky, /api/tai-nguyen, /api/trang-thai, /api/anh-cho, /api/dang-xuat, /api/toi  (tách từ index.js)
 import { b64u, unb64u, json, loi, bamMatKhau, ky, docCookie, danhSachNv, svInfo, lenhThuHoiPhien } from "../util.js";
 import { baoTriDangMo } from "../cauhinh.js";
+import { uiV5Bat } from "../ui-v5-switch.js";
 import { ghiIp, ipCua } from "../ip.js";
 import { stagingRegisterAccess } from "../staging-access.js";
 import { reviveDeadOnLogin } from "../death-relog.js";
@@ -108,5 +109,7 @@ export async function dangXuat(c) {
 
 export async function toi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
-    return json({ ten: nd.ten, admin: !!nd.admin, nv: (await reviveDeadOnLogin(env, nd.id), await danhSachNv(env, nd.id)), sv: svInfo(env) });
+    return json({ ten: nd.ten, admin: !!nd.admin, nv: (await reviveDeadOnLogin(env, nd.id), await danhSachNv(env, nd.id)),
+      // B2(a): công tắc từ xa tắt UI V5, không cần deploy (client đọc sv.uiV5).
+      sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } });
 }
