@@ -8,6 +8,7 @@ import { lenhGhi, chanNT, chayNT, ghiChan } from "../nguyentu.js";
 import { ghiGiaoDich } from "../lichsu.js";
 import { nhanMon } from "../tui.js";
 import { marketSchema } from "../cho-schema.js";
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -40,6 +41,8 @@ export async function choTroi(c) {
       if (!u || !gia) return loi(400, "Thiếu vật phẩm hoặc giá");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
+      // R3: món có hạn / khoá bảo hiểm không được đăng bán (giao dịch tay đã chặn từ trước).
+      if (!duocChuyenNhuong(it)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       const transfer = { ...it, n };
       it.n = (Number(it.n) || 0) - n;
       if (it.n <= 0) bag.splice(bag.indexOf(it), 1);
@@ -71,6 +74,12 @@ export async function choTroi(c) {
       const tin = await env.DB.prepare("SELECT id, user_id, ten, u, n, k, gia, item FROM cho WHERE id = ?").bind(id).first();
       if (!tin) return loi(409, "Tin đã bán hoặc không tồn tại");
       if (tin.user_id === nd.id) return loi(409, "Không mua tin của chính mình");
+      // R3: tin đăng trước bản vá có thể chứa món cấm — không cho mua (người bán vẫn thu hồi được).
+      if (tin.item) {
+        let monTin = null;
+        try { monTin = JSON.parse(tin.item); } catch { monTin = null; }
+        if (!duocChuyenNhuong(monTin)) return loi(409, "Tin bán chứa vật phẩm không thể chuyển nhượng");
+      }
       if (!await raw.prepare("SELECT slot FROM characters WHERE user_id = ? ORDER BY slot LIMIT 1").bind(tin.user_id).first()) return loi(409, "Người bán chưa có nhân vật nhận tiền");
       // G3: thuế sạp — người MUA trả giá niêm yết + thuế, người bán nhận đủ giá niêm yết
       const thue = Math.floor((Number(tin.gia) || 0) * (Number(GH.choTroi.thue) || 0) / 100);

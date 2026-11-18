@@ -53,8 +53,8 @@ try {
   });
   ws.send(JSON.stringify({t:'vao',o:0,zone:380}));assert.equal((await welcome).bai,380);
   console.log('PASS workerd TK WebSocket joins the server-authorized room');
-  const score='INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet) VALUES(?,?,0,1,0) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1';
-  await db.prepare(score).bind('TKRuntimeHero',match.id).run();await db.prepare(score).bind('TKRuntimeHero',match.id).run();
+  const score='INSERT INTO tk_nguoi(ten,tran_id,phe,ha,chet,user_id,slot) VALUES(?,?,0,1,0,?,0) ON CONFLICT(ten,tran_id) DO UPDATE SET ha=ha+1';
+  await db.prepare(score).bind('TKRuntimeHero',match.id,user.id).run();await db.prepare(score).bind('TKRuntimeHero',match.id,user.id).run();
   assert.equal((await db.prepare('SELECT ha FROM tk_nguoi WHERE ten=? AND tran_id=?').bind('TKRuntimeHero',match.id).first()).ha,2);
   const ended=await call('/api/tong-kim',{o:0,viec:'ketTran',diemTong:100,diemKim:50});assert.equal(ended.status,200,await ended.clone().text());assert.equal((await ended.json()).dsThuong.length,1);
   const receipts=await db.prepare('SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id=?').bind(match.id).first();assert.equal(receipts.n,1);
