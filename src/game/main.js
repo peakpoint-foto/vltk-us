@@ -69,9 +69,11 @@ function apDungUiV5() {
     if (sv.uiV5 === false) { document.body.classList.remove("ui-v5"); return; }
     const q = new URLSearchParams(location.search), mode = q.get("ui");
     if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); return; }
-    if (mode === "v5") { document.body.classList.add("ui-v5"); return; }
+    if (mode === "v5") { document.body.classList.add("ui-v5"); localStorage.setItem("vl_uiV5", "1"); return; }
     if (localStorage.getItem("vl_uiV5") === "0") { document.body.classList.remove("ui-v5"); return; }
     document.body.classList.add("ui-v5");
+    // Đổi class có thể đổi markup HUD: xoá chữ ký để lần vẽ sau dựng lại.
+    if (window.P && P.hud) P.hud._nvSig = null;
   } catch {}
 }
 apDungUiV5();
@@ -2243,8 +2245,9 @@ function tanThuMo() {
   if (!hero) return;
   const loi = (e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); };
   Net.tanThu(hero.slot | 0, { viec: "mo" }).then((j) => {
-    if (j.da) return P.hud.msg("Đại hiệp đã nhận túi hỗ trợ tân thủ rồi");
-    if (j.bu) return NPCD && NPCD.choose("msgsel", "InfoText", "Ngươi đã nhận vũ khí và Tiên Thảo Lộ. Nhận bù thêm Tân Thủ Đan và Thần Hành Phù (một lần):", [["Nhận bù", () => Net.tanThu(hero.slot | 0, { viec: "nhan" }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)], ["Để sau", null]]);
+    if (j.da2) return P.hud.msg("Đại hiệp đã nhận đủ túi hỗ trợ tân thủ (kể cả Tân Thủ Đan và Thần Hành Phù)");
+    // Túi cũ (da) nhưng chưa có Tân Thủ Đan/Thần Hành Phù: nhận bù MỘT lần bằng viec "nhan2".
+    if (j.da) return NPCD && NPCD.choose("msgsel", "InfoText", "Ngươi đã nhận vũ khí và Tiên Thảo Lộ. Nhận bù thêm Tân Thủ Đan và Thần Hành Phù (một lần):", [["Nhận bù", () => Net.tanThu(hero.slot | 0, { viec: "nhan2" }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)], ["Để sau", null]]);
     if (!NPCD) return;
     NPCD.choose("msgsel", "InfoText", "Chọn loại vũ khí cấp 1 (6 dòng xanh) cùng 4 Tiên Thảo Lộ:",
       [...j.vuKhi.map((v) => [v.ten, () => Net.tanThu(hero.slot | 0, { viec: "nhan", vk: v.id }).then((r) => { applyServer(r); P.hud.msg(r.msg); if (GW) GW.refresh(true); }).catch(loi)]), ["Để sau", null]]);
