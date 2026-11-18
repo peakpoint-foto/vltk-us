@@ -23,7 +23,10 @@ jobs:
           [ -n "$changed" ] || { echo "không có test mới"; exit 0; }
           for f in $changed; do
             name=$(basename "$f" .mjs)
-            case "$name" in register|phong|smoke) continue ;; esac
+            # Bỏ qua bộ test chạy riêng: runtime cần AUDIT_TOOL_MODULES, và bộ ui-v5-* của nhánh UI V5
+            # (dữ liệu PC/trình duyệt) — không thuộc gate BO.
+            case "$name" in register|phong|smoke|tongkim-runtime) continue ;; esac
+            case "$name" in ui-v5-*) continue ;; esac
             [ -f "$f" ] || continue
             grep -q "\"$name\"" tools/chay-tat-ca-test.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/chay-tat-ca-test.mjs"; exit 1; }
           done
