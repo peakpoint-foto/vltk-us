@@ -147,6 +147,22 @@ for (const t of BO) {
   }
 }
 
+// R8: bộ test portal chạy như MỘT đơn vị trong gate (trước đây không nằm trong CI/gate nên test đỏ không bị phát hiện).
+{
+  const thuMuc = join(ROOT, "portal/test");
+  const dstest = existsSync(thuMuc) ? readdirSync(thuMuc).filter((f) => f.endsWith(".test.mjs")) : [];
+  if (!dstest.length) { skipped.push("portal-suite"); console.log("BỎ QUA portal-suite (không có test)"); }
+  else {
+    const rp = run([...IMP, "--test", ...dstest.map((f) => `portal/test/${f}`)]);
+    if (rp.status === 0) { ok++; console.log(`OK   portal-suite (${dstest.length} file)`); }
+    else {
+      bad++; failed.push("portal-suite"); console.log("FAIL portal-suite");
+      const out = ((rp.stdout || "") + (rp.stderr || "")).trim().split("\n");
+      console.log(out.slice(-8).map((l) => "     " + l).join("\n"));
+    }
+  }
+}
+
 // phong: chạy rồi so với pout_kiem1.txt
 const tmpA = join(tmpdir(), "pout_chay.txt"), tmpB = join(tmpdir(), "smoke_chay.txt");
 // phong.mjs / smoke.mjs TỰ ghi file kết quả theo tham số (stdout chỉ là dòng "ghi N dòng") — không ghi đè file
@@ -185,10 +201,11 @@ else {
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
 const envMin = Number(process.env.MIN_PASS || 0);
 const SO_PC = CO_PC ? 0 : PC_TESTS.length;
+// +1: bộ test portal chạy như một đơn vị trong gate (R8) — nâng ngưỡng tối thiểu theo.
 const MIN_PASS = Math.max(
   Number.isFinite(envMin) ? envMin : 0,
-  BO.length - SO_PC,
-  246 - SO_PC,
+  BO.length - SO_PC + 1,
+  246 - SO_PC + 1,
 );
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
