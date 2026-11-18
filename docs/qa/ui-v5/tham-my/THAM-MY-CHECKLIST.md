@@ -39,9 +39,17 @@ Ma trận tối thiểu trước release (baseline hiện có 6 cấu hình): 13
 | `status-window.png` | Cửa sổ Nhân vật sau G6 (nhãn khớp giá trị, footer không cắt) |
 | `skills-window.webp` | Cửa sổ Võ công sau G2 (ruột đục, không thấy bản đồ) |
 | `phone390-hud.webp` | HUD mobile 390 (số liệu, tab dưới) |
+| `pc2560-hud.webp` | HUD 2560 auto 1,91× (dải trên dừng trước minimap) |
+| `tab768-hud.webp` | HUD 768×1024 0,57× (dải trên không chồng minimap) |
+| `pc1366-dpr3.webp` | DPR3: canvas kẹp 2 + pixelated, thế giới không mềm |
 
 ## 4. Việc phải làm khi thêm ảnh mới
 
 - Ảnh PNG bị `.gitignore` chặn: `git add -f docs/qa/ui-v5/tham-my/<file>.png`.
 - Cập nhật `metrics.json` cùng lượt chạy, không chỉnh tay.
 - Nếu thêm ngoại lệ overlap, ghi lý do trong `allow.json` và mở issue/ghi chú trong báo cáo.
+
+## 5. Chưa có trong baseline
+
+- Ảnh cảnh bãi luyện công đông quái và phó bản (Phong Hỏa/Viêm Đế): cần tài khoản QA ở đúng bản đồ, chưa chụp trong đợt này.
+- FPS máy thật (điện thoại/tablet): mọi số FPS hiện tại là headless trên máy Mac.
