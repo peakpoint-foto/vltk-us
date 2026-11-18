@@ -21,6 +21,7 @@ body.ui-v5 {
   --v5-track: #2a2a22;
   --v5-edge: #3a5244;
   --v5-input: #0c1410;
+  --v5-panel-solid: #12100c;
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
@@ -131,7 +132,7 @@ body.ui-v5 #jxhud .v5-nv-empty { color: var(--v5-muted); padding: 2px 0; }
 
 body.ui-v5 #jxhud .jx-chat,
 body.ui-v5 #jxhud .jx-sys {
-  background: rgba(10, 16, 12, .78);
+  background: rgba(10, 16, 12, .86);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
   text-shadow: 1px 1px 0 #000;
@@ -150,11 +151,6 @@ body.ui-v5 .entry-title { font-family: var(--font); }
 body.ui-v5 #jxwin .jw {
   box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
 }
-body.ui-v5 #jxwin .jw[data-w5="status"] {
-  background-image: url("../../assets/ui/win/img/x_45394681.png") !important;
-  background-size: 318px 438px !important;
-  background-position: 0 0 !important;
-}
 body.ui-v5 #jxwin .jw[data-w5="status"]::before {
   content: "Nhân vật";
   position: absolute; left: 0; right: 0; top: 0; height: 28px;
@@ -162,6 +158,18 @@ body.ui-v5 #jxwin .jw[data-w5="status"]::before {
   color: var(--v5-ink); font: 600 14px/1 var(--v5-font);
   text-shadow: none; pointer-events: none;
 }
+@media (min-width: 1024px) {
+  body.ui-v5:not(.dt) #jxwin .jw[data-w5="status"] {
+    background-image: url("../../assets/ui/hud/pc/status.png") !important;
+    background-size: 318px 438px !important;
+    background-position: 0 0 !important;
+  }
+}
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-i { overflow: hidden; }
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-t {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+body.ui-v5 #jxwin [data-n="ClickHere"] .jw-t { display: none; }
 body.ui-v5 #jxwin .jw[data-w5="items"] {
   background-image: url("../../assets/ui/win/img/daojumianban_e0caefad.png") !important;
   background-size: 214px 474px !important;
@@ -590,7 +598,7 @@ body.ui-v5 #jxhud .jx-display {
   border-radius: 5px;
 }
 body.ui-v5 #jxhud .jx-auto {
-  background: rgba(10, 16, 12, .78);
+  background: rgba(10, 16, 12, .86);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
   color: var(--v5-gold);
@@ -615,13 +623,20 @@ body.ui-v5 #jxhud .jx-slot .jx-cd {
 }
 body.ui-v5 #jxhud .jx-qn,
 body.ui-v5 #jxhud .jx-qa { font-family: var(--font); }
-body.ui-v5 #jxhud .jx-chat { border-radius: 6px; }
+body.ui-v5 #jxhud .jx-chat { border-radius: 6px; padding-bottom: 4px; }
+body.ui-v5 #jxhud .jx-bar span {
+  left: 50%; right: auto; width: max-content; min-width: 46px; transform: translateX(-50%);
+  padding: 0 4px; border-radius: 3px; background: rgba(8, 10, 9, .74);
+  font: 600 12px/15px var(--font);
+}
 body.ui-v5 #jxhud .jx-tab {
   font-family: var(--font);
-  color: var(--v5-muted);
+  color: #cfe9dc;
+  background: rgba(6, 10, 8, .55);
+  border-radius: 3px 3px 0 0;
   letter-spacing: 0;
 }
-body.ui-v5 #jxhud .jx-tab.on { color: var(--v5-gold) !important; }
+body.ui-v5 #jxhud .jx-tab.on { color: #ffe6a8 !important; background: rgba(120, 88, 30, .55); }
 body.ui-v5 #jxhud .jx-chat-list,
 body.ui-v5 #jxhud .jx-sys-list { font-family: var(--font); }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] { white-space: nowrap; overflow: hidden; }
@@ -654,7 +669,7 @@ body.ui-v5 #jxwin :is(.jw[data-w5="task"], .jw[data-w5="xephang"], .jw[data-w5="
 body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-list { background: transparent; }
 
 /* Một sắc "thành công" cho HUD (game.css dùng #7bff57 cho cấp/hạng) */
-body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !important; }
+body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: #120d06 !important; font-weight: 700; }
 
 /* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
 body.dt.ui-v5 #phtt { display: none; }
@@ -758,4 +773,9 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="OkBtn"], [data-n="Trad
   background-color: rgba(10, 16, 12, .55);
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--v5-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ui-v5 *, body.ui-v5 *::before, body.ui-v5 *::after { transition-duration: .01ms !important; }
+  body.ui-v5 .jw-npcanh, body.ui-v5 .bc.chay { animation: none !important; }
 }
