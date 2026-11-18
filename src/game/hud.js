@@ -32,7 +32,7 @@
 //   hud.setMap({ key, name, toClient(x, y) -> [X, Y], fromClient(X, Y) -> [x, y] }); hud.drawMinimap({ player, mobs, others, path, goal })
 import { BieuCam } from "./bieucam.js";
 
-const BASE = "assets/ui/hud/";
+const BASE = new URL("../../assets/ui/hud/", import.meta.url).href;
 const PC_BUTTON_FRAMES = {
   Status: 3, Items: 3, ItemEx: 3, Skills: 3, Task: 3, Friend: 3, ChatRoom: 3,
   Faction: 3, Team: 3, Options: 3, Face: 2,
