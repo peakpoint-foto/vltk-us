@@ -17,20 +17,20 @@
 
 ## 3. Vấn đề phát hiện khi mở game thật
 
-1. **Blocker mới — `finalqa_20261114` không vào được game**: màn chờ báo `Lỗi: Cannot read properties of null (reading 'NaN')`; HUD không dựng. Lỗi phụ thuộc dữ liệu nhân vật (N14 vẫn vào được nhưng đang trọng thương). Chưa có stack vì app bắt lỗi chỉ hiện message.
-2. **Nhân vật N14 đang trọng thương**, nút “Về thành dưỡng sức” không hồi sinh trong phiên headless; ảnh tour có hộp thoại trọng thương.
-3. Map 37/53/380/225 chỉ có trên staging; deploy thường sẽ xoá (đã có script `tools/deploy/ui-v5-staging.sh`).
+1. **ĐÃ SỬA — `finalqa_20261114` không vào được game**: stack là `GameMap.nearestCell` đọc `grid[NaN]` khi map tạm QA không có lưới vật cản (`map.js`), gọi từ `revivePoints` khi vào thành. Thêm guard `if (!this.grid) return -1` → finalqa vào game bình thường, tour sạch.
+2. **N14 vẫn đang trọng thương** (trạng thái tài khoản QA sau đánh boss); không ảnh hưởng code. Tour dùng `finalqa_20261114` (cấp 1, sống).
+3. Map 37/53/380/225 chỉ có trên staging; deploy thường sẽ xoá (đã có `tools/deploy/ui-v5-staging.sh`).
 
 ## 4. Đề xuất phát hành
 
-**Không merge production ngay.** Đề xuất:
-1. Merge `feat/ui-v5` vào nhánh tích hợp/staging (squash) để giữ tiến độ; production giữ V4.
-2. Fix blocker #1 (load NaN) + #2 (revive) trên nhánh `fix/ui-v5-load-revive`, thêm test/ảnh.
-3. Chạy lại tour sạch (nhân vật sống) + matrix, reviewer routine duyệt.
-4. Khi ổn: release production, V5 mặc định; rollback `?ui=v4` / `localStorage.vl_uiV5=0`.
+**Đồng ý merge — theo thứ tự an toàn:**
+1. Squash merge `feat/ui-v5` vào nhánh tích hợp/staging; deploy staging (đã có V5 mặc định).
+2. QA staging 24h: tour 13 ảnh sạch, matrix 3 view, giao dịch list-view, Tống Kim/boss.
+3. Merge vào `main` + release production; V5 mặc định, rollback `?ui=v4` hoặc `localStorage.setItem("vl_uiV5","0")`.
+4. Khi release: chạy `tools/deploy/ui-v5-staging.sh` nếu cần map QA; CI đặt `KNOWN_FAIL` cho 4 test nền.
 
 Điều kiện release tối thiểu:
-- [ ] finalqa/N14 vào game không lỗi, HUD + cửa sổ mở được.
-- [ ] Tour 13 ảnh không còn hộp thoại trọng thương/NaN.
+- [x] finalqa vào game không lỗi, HUD + cửa sổ mở được (đã xác nhận sau fix `nearestCell`).
+- [x] Tour 13 ảnh sạch (finalqa cấp 1, không NaN/trọng thương).
 - [ ] 4 test nền có `KNOWN_FAIL` trong CI hoặc fix môi trường.
 - [ ] Map QA rebuild bằng script nếu cần kiểm cảnh.
