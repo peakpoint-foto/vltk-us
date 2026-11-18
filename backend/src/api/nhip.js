@@ -327,7 +327,7 @@ export async function nhip(c) {
           const capBai = BAI_CAP[String(zone)];
           const lvKhai = Math.max(1, Number(k[2]) || lvl);
           // Boss Sát thủ: cấp thưởng do nhiệm vụ đặt (stBoss.lv), không tin cấp client khai.
-          const lvNhiemVu = stBoss && Number(stBoss.bai) === Number(zone) && Number(stBoss.tpl) === Number(mobId) ? Number(stBoss.lv) : null;
+          const lvNhiemVu = stBoss && Number(stBoss.bai) === Number(zone) && Number(stBoss.tpl) === Number(mobId) && !hero.satThu.xong ? Number(stBoss.lv) : null;
           const kindKhai = Number(k[3]) || 0;
           // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
           // Boss Sát thủ: đúng bãi nhiệm vụ, đúng mẫu, chưa hoàn thành trong phiên.
