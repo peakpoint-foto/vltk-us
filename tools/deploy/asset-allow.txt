@@ -1,0 +1,2 @@
+# Đường dẫn được miễn trừ khỏi cổng asset (mỗi dòng 1 path, tương đối từ gốc deploy).
+# Chỉ thêm khi có lý do ghi kèm trong PR: file cố ý giữ bản trong git, hoặc thiếu ở mọi nguồn.
