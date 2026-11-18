@@ -60,5 +60,5 @@ for (const f of [...duyet(join(ROOT, "src"), [".js", ".html"]), ...duyet(join(RO
 assert.deepEqual(conLai, [], "không được có U+FFFD trong string/code (comment là nợ đã đóng băng)");
 const main = readFileSync(join(ROOT, "src/game/main.js"), "utf8");
 const trongComment = (main.match(/\uFFFD/g) || []).length;
-assert.ok(trongComment <= 16000, `main.js có ${trongComment} ký tự hỏng (> 16000)`);
-console.log(`ma-hoa: 0 lỗi trong string/code; main.js còn ${trongComment} ký tự trong comment (nợ T022)`);
+assert.equal(trongComment, 0, `main.js còn ${trongComment} ký tự hỏng — T022 phải bằng 0`);
+console.log("ma-hoa: 0 U+FFFD trong toàn bộ src/game/main.js (T022 đã đóng)");
