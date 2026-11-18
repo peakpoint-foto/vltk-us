@@ -79,10 +79,12 @@ export async function datCongTac(env, ten, bat) {
   const raw = rawCua(env);
   for (let lan = 0; lan < SO_LAN_CAS; lan++) {
     const row = await raw.prepare("SELECT gia FROM cau_hinh WHERE khoa = 'cong_tac'").first();
-    const cu = row && row.gia != null ? String(row.gia) : null;
+    const cu = row ? (row.gia == null ? null : String(row.gia)) : null;
     let ct;
-    if (cu === null || cu === "") ct = {};
+    if (!row) ct = {};                                   // chưa có dòng: lần ghi đầu
     else {
+      // Dòng đã tồn tại mà rỗng/NULL/không phải JSON object = khoá hỏng → KHÔNG ghi đè.
+      if (cu === null || cu === "") throw loiCas("cong-tac-hong");
       try { ct = JSON.parse(cu); } catch { throw loiCas("cong-tac-hong"); }
       if (!ct || typeof ct !== "object" || Array.isArray(ct)) throw loiCas("cong-tac-hong");
     }
@@ -90,7 +92,7 @@ export async function datCongTac(env, ten, bat) {
     if (batMacDinh(ten)) { if (bat) delete moi[ten]; else moi[ten] = false; }   // bật = xoá khoá (gọn, mặc định là bật)
     else if (bat) moi[ten] = true; else delete moi[ten];                       // mặc định tắt: bật = ghi true
     const gia = JSON.stringify(moi);
-    const r = cu === null
+    const r = !row
       ? await raw.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', ?) ON CONFLICT(khoa) DO NOTHING").bind(gia).run()
       : await raw.prepare("UPDATE cau_hinh SET gia = ? WHERE khoa = 'cong_tac' AND gia = ?").bind(gia, cu).run();
     if (r && r.meta && Number(r.meta.changes) === 1) { nhoCauHinh("cong_tac", moi); return moi; }

@@ -60,4 +60,15 @@ assert.equal(await gia(), "{khong-phai-json", "không được reset khoá hỏn
 await db.prepare("UPDATE cau_hinh SET gia = ? WHERE khoa = 'cong_tac'").bind("[]").run();
 await assert.rejects(() => datCongTac(env, "bang", true), (e) => e.ma === "cong-tac-hong", "mảng không phải object công tắc");
 assert.equal(await gia(), "[]");
+// Chuỗi rỗng / NULL trong dòng đã tồn tại cũng là hỏng: không được coi như "chưa cấu hình" rồi ghi đè.
+await db.prepare("UPDATE cau_hinh SET gia = '' WHERE khoa = 'cong_tac'").run();
+await assert.rejects(() => datCongTac(env, "npc-hang", true), (e) => e.ma === "cong-tac-hong", "chuỗi rỗng phải là hỏng");
+assert.equal(await gia(), "");
+await db.prepare("UPDATE cau_hinh SET gia = NULL WHERE khoa = 'cong_tac'").run();
+await assert.rejects(() => datCongTac(env, "npc-hang", true), (e) => e.ma === "cong-tac-hong", "NULL trong dòng tồn tại phải là hỏng");
+assert.equal(await gia(), null);
+// Chưa có dòng: lần ghi đầu vẫn tạo mới bình thường.
+await db.prepare("DELETE FROM cau_hinh WHERE khoa = 'cong_tac'").run();
+await datCongTac(env, "npc-hang", true);
+assert.equal(JSON.parse(await gia())["npc-hang"], true);
 console.log("PASS congtac-cas: CAS giữ đủ thay đổi song song, khoá hỏng bị từ chối");
