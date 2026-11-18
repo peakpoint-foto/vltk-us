@@ -60,12 +60,23 @@ import { TuLam } from "./tulam.js";
 import { PhongHoa } from "./phonghoa.js";
 import { TongKim, laZoneTk } from "./tongkim.js"; // T��ng Kim b�i thử ��� bot + PK (anh 05/11 ��� ��ợt 1, ch�� quản tr�� m��); ��ợt 2 (06/11): trận thật �� chiến trường 380 Xung phong ��� anh 06/11 chọn
 
-// V5 UI flag: ?ui=v5 | ?ui=v4, ho\u1eb7c localStorage.vl_uiV5 = "1".
-try {
-  const q = new URLSearchParams(location.search), mode = q.get("ui");
-  if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); }
-  else if (mode === "v5" || (mode == null && localStorage.getItem("vl_uiV5") === "1")) document.body.classList.add("ui-v5");
-} catch {}
+// V5 UI flag (D-c): MẶC ĐỊNH BẬT. Ghi đè: ?ui=v4 | ?ui=v5, localStorage.vl_uiV5 = "0" | "1".
+// Công tắc từ xa B2 (`sv.uiV5 === false` từ /api/toi) TẮT V5 ngay cả khi localStorage/query muốn bật,
+// để rollback không cần deploy. Kiểm lại khi đã đăng nhập (sự kiện vl:me từ net.js).
+function apDungUiV5() {
+  try {
+    const sv = (window.Net && Net.me && Net.me.sv) || {};
+    if (sv.uiV5 === false) { document.body.classList.remove("ui-v5"); return; }
+    const q = new URLSearchParams(location.search), mode = q.get("ui");
+    if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); return; }
+    if (mode === "v5") { document.body.classList.add("ui-v5"); return; }
+    if (localStorage.getItem("vl_uiV5") === "0") { document.body.classList.remove("ui-v5"); return; }
+    document.body.classList.add("ui-v5");
+  } catch {}
+}
+apDungUiV5();
+window.__apDungUiV5 = apDungUiV5;
+document.addEventListener("vl:me", apDungUiV5);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const SLOT_N = 3, SLOT_PTR = "vlidle.slot"; // � ��ang chọn: nh�� theo m�y

@@ -70,11 +70,11 @@ export const Net = {
     return j;
   },
   async check() {
-    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } return true; }
+    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return true; }
     catch (e) { if (e.ma === "het-phien") return false; throw e; }
   },
   quanTri(viec, b = {}) { return this.call("POST", "quan-tri/" + viec, b); },
-  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); return this.me; },
+  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return this.me; },
   async logout() {
     await this.flush();
     try { await this.call("POST", "dang-xuat", {}, { preserveIdentityOnError: true }); }
