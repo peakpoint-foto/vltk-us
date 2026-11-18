@@ -1,5 +1,5 @@
-// R5 — realm có REALM_ID: nhịp báo hp > 0 chỉ hồi sinh ở bãi thành/thôn.
-// Chết ở bãi luyện công mà gửi hp > 0 vẫn phải chết cho tới khi gọi API revive.
+// R5 — realm có REALM_ID: nhịp báo hp > 0 chỉ hồi sinh ở bãi thành mà MÁY CHỦ đã ghi.
+// Chết ở bãi luyện công, hoặc giả bãi thành trong nhịp, đều không được hồi sinh miễn phí.
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
@@ -30,19 +30,52 @@ async function chetO(zone) {
   h.srv = { vt: { z: zone, x: 100, y: 100 }, mau: { hp: 0, mp: 10, t: Date.now() }, chet: { id: "dead-1", luc: Date.now() } };
   await luu(h);
 }
+const conChet = async () => { const s = await doc(); return !!(s.srv && s.srv.chet) && Number(s.srv.mau.hp) === 0; };
 
+// 1) Chết ở bãi luyện công: mọi alias zone đều không được hồi sinh.
 await chetO(19);
-const r1 = await goi("POST", "/api/nhip", { o: 0, zone: 19, hp: 50, mp: 50 });
-assert.equal(r1.status, 200, JSON.stringify(r1.j));
-const sau1 = await doc();
-assert.ok(sau1.srv && sau1.srv.chet, "chết ở bãi luyện công: nhịp hp>0 không được hồi sinh");
-assert.equal(Number(sau1.srv.mau.hp), 0, "máu vẫn 0");
-console.log("PASS bãi luyện công: nhịp hp>0 không hồi sinh miễn phí");
+for (const body of [
+  { o: 0, zone: 19, hp: 100, mp: 100 },
+  { o: 0, zone: 37, hp: 100, mp: 100 },
+  { o: 0, s: { z: 37, x: 100, y: 100 }, hp: 100, mp: 100 },
+  { o: 0, s: { zone: 37, x: 100, y: 100 }, hp: 100, mp: 100 },
+]) {
+  const r = await goi("POST", "/api/nhip", body);
+  assert.ok(r.status === 200 || r.status === 409, "nhịp không được 500: " + r.status);
+  assert.ok(await conChet(), "chết ở bãi 19 vẫn phải chết sau nhịp " + JSON.stringify(body));
+}
+assert.equal((await doc()).viTri.z, 19, "không được đổi bãi khi đang chết");
+console.log("PASS chết ở bãi luyện công: nhịp hp>0 (mọi alias zone) không hồi sinh");
 
+// 2) Giả bãi thành bằng zone client: bị từ chối, không đổi bãi.
+await chetO(19);
+const rGia = await goi("POST", "/api/nhip", { o: 0, zone: 37, hp: 100, mp: 100 });
+assert.equal(rGia.status, 409, "nhịp đổi bãi khi đang chết phải 409");
+assert.equal(rGia.j.ma, "dang-chet");
+assert.ok(await conChet());
+assert.equal((await doc()).viTri.z, 19);
+// Nhịp tiếp theo ở bãi cũ cũng không hồi sinh.
+await goi("POST", "/api/nhip", { o: 0, zone: 19, hp: 100, mp: 100 });
+assert.ok(await conChet());
+console.log("PASS giả zone thành một nhịp/hai nhịp: vẫn chết tại bãi cũ");
+
+// 3) Chết tại bãi thành (máy chủ ghi): nhịp hp>0 hồi sinh như cũ.
 await chetO(37);
-const r2 = await goi("POST", "/api/nhip", { o: 0, zone: 37, hp: 50, mp: 50 });
-assert.equal(r2.status, 200, JSON.stringify(r2.j));
-const sau2 = await doc();
-assert.ok(!(sau2.srv && sau2.srv.chet), "bãi thành: nhịp hp>0 hồi sinh như cũ");
-assert.ok(Number(sau2.srv.mau.hp) > 0, "máu được đặt lại");
-console.log("PASS bãi thành 37: nhịp hp>0 vẫn hồi sinh");
+const rThanh = await goi("POST", "/api/nhip", { o: 0, zone: 37, hp: 50, mp: 50 });
+assert.equal(rThanh.status, 200, JSON.stringify(rThanh.j));
+const sau = await doc();
+assert.ok(!(sau.srv && sau.srv.chet), "bãi thành: nhịp hp>0 hồi sinh");
+assert.ok(Number(sau.srv.mau.hp) > 0, "máu được đặt lại");
+console.log("PASS chết tại bãi thành 37: nhịp hp>0 hồi sinh");
+
+// 4) Người sống vẫn hồi máu bình thường ở bãi luyện công.
+{
+  const h = await doc();
+  h.srv = { vt: { z: 19, x: 100, y: 100 }, mau: { hp: 10, mp: 10, t: Date.now() - 3000 } };
+  h.viTri = { z: 19, x: 100, y: 100 };
+  await luu(h);
+  const r = await goi("POST", "/api/nhip", { o: 0, zone: 19, hp: 20, mp: 20 });
+  assert.equal(r.status, 200);
+  assert.ok(Number((await doc()).srv.mau.hp) > 10, "người sống vẫn hồi máu");
+}
+console.log("PASS người sống vẫn hồi máu bình thường");

@@ -75,6 +75,12 @@ export async function nhip(c) {
     const heroNhip = JSON.parse(rowNhip.data);
     const deathSourceZone=zoneNhanVat(heroNhip);
     if(!savedMovementPosition(heroNhip))return loi(409,'Hãy vào lại nhân vật để khởi tạo vị trí máy chủ','can-khoi-tao-vi-tri');
+    // R5: đang chết thì nhịp không được tự đổi bãi (mọi alias zone) — phải hồi sinh trước.
+    {
+      const zKhai = Number(body.s?.z ?? body.s?.zone ?? body.zone);
+      if (knownDead(heroNhip) && Number.isInteger(zKhai) && zKhai !== deathSourceZone)
+        return loi(409, "Nhân vật đang trọng thương — hãy hồi sinh trước khi đổi bãi", "dang-chet");
+    }
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
@@ -219,9 +225,10 @@ export async function nhip(c) {
               // revive-expiring states. This also covers legacy missing clocks.
               srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-            } else if (env.REALM_ID && laBaiThanh(zone) && knownDead(hero)&&hpK > 0) {
+            } else if (env.REALM_ID && laBaiThanh(deathSourceZone) && knownDead(hero)&&hpK > 0) {
               // A town pulse after leaving the arena is the revive signal the client
               // already performs; server accepts it once, clearing death and luck.
+              // Bãi phải là bãi máy chủ đã ghi (deathSourceZone), không tin zone client khai (R5).
               // Bãi luyện công/hoạt động khác phải đi qua API revive (R5).
               if (srv.chet) delete srv.chet;
               clearNpcLuck(hero);
