@@ -1,9 +1,10 @@
 {
   "overlap": [],
-  "overlapNote": "Không miễn trừ cặp nào. Matrix chỉ tính cặp mà cả hai đều có nền/ảnh/chữ (painted); khung trong suốt pointer-events:none không còn sinh dương tính giả.",
+  "overlapNote": "Không miễn trừ cặp nào. Matrix chỉ tính cặp mà cả hai đều có nền/ảnh/chữ (painted); khung trong suốt pointer-events:none không còn sinh dương tính giả. Áp cho cả mobile.",
   "clip": [],
   "minFontFloor": 12,
   "contrastMin": 4.5,
   "goldMaxFull": 16,
-  "goldNote": "Trần vàng toàn màn (A6 ratchet): baseline 13,62% ở 2560; không được tăng quá 16%."
+  "goldMaxTop": 24,
+  "goldNote": "Ratchet A6: baseline vàng toàn màn 13,64% (2560), dải trên 21,79% (2560); trần 16%/24%."
 }

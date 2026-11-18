@@ -19,8 +19,8 @@ Ngưỡng trong `tham-my-nguong.mjs` (fail-closed: thiếu trường đo là FAI
 - 0 widget chồng lấn, tính cả mobile. Matrix chỉ tính cặp **cả hai đều vẽ** (có nền/ảnh/chữ); khung trong suốt `pointer-events:none` không còn sinh dương tính giả, nên `allow.json` không miễn cặp nào.
 - Tin nhắn cuối không chạm đáy khung chat/hàng tab (`chatLast.ok`, đo bằng rect).
 - 0 phần tử cắt chữ ngang; cỡ chữ nhỏ nhất ≥ 12; 0 asset 404; 0 ảnh không giải mã; 0 phần tử ra ngoài màn.
-- Tương phản panel (`#jxhud .jx-lv`) ≥ 4,5:1, đo percentile trên ảnh chụp (bỏ qua mobile vì HUD mobile không có phần tử này).
-- Vàng toàn màn ≤ 16% (ratchet A6; baseline 13,62% ở 2560).
+- Tương phản panel ≥ 4,5:1, đo percentile trên ảnh chụp: desktop bắt buộc **≥2 selector** (`#jxhud .jx-lv`, `#jxhud .jx-chatbox .jx-tab`), mobile **≥1** (`.dt-chan > b.dt-cap`).
+- Vàng: toàn màn ≤ 16% và dải trên ≤ 24% (ratchet A6; baseline 13,64%/21,79% ở 2560).
 - Canvas thế giới backing = CSS × min(2, DPR) ± 1 (minimap là thumbnail 128 cố định, không kiểm).
 - `metrics.json` có `repoSha` + `when` để biết baseline đo trên commit nào.
 

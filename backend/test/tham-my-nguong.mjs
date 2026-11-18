@@ -17,7 +17,7 @@ const ok = {
     id: "pc", viewport: "1366x768", dpr: 1, minFont: 12, clip: [], overlap: [],
     asset404Count: 0, badImgs: 0, overflow: [],
     chatLast: { ok: true, lastBottom: 600, listBottom: 601, tabTop: 605 },
-    contrastPanel: [{ sel: "#jxhud .jx-lv", ratio: 4.78 }],
+    contrastPanel: [{ sel: "#jxhud .jx-lv", ratio: 4.78 }, { sel: "#jxhud .jx-chatbox .jx-tab", ratio: 6.6 }],
     goldFull: { goldPct: 8.2 },
     canvas: [{ id: "cv", w: 1366, h: 768, cssw: 1366, cssh: 768 }],
   }],
@@ -67,6 +67,11 @@ try {
   mobileOv.results[0].overlap = [{ a: "#dt>div.a", b: "#dt>div.b", area: 500 }];
   fs.writeFileSync(file, JSON.stringify(mobileOv));
   assert.equal(run().status, 1, "mobile chồng lấn widget vẽ phải đỏ");
+
+  const oneSel = structuredClone(ok);
+  oneSel.results[0].contrastPanel = [{ sel: "#jxhud .jx-lv", ratio: 9 }];
+  fs.writeFileSync(file, JSON.stringify(oneSel));
+  assert.equal(run().status, 1, "desktop chỉ 1 selector tương phản phải đỏ");
 
   const lowContrast = structuredClone(ok);
   lowContrast.results[0].contrastPanel = [{ sel: "#jxhud .jx-lv", ratio: 2.1 }];
