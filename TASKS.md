@@ -360,7 +360,7 @@ Lệnh mẫu từng bước:
 - **Đã xong**: A1 token (`ffa9a9a`), A2 clamp + `#snh` (`b123d87`), A4 bàn phím 186×239 (`051dfce`), A6/A7 vàng + sans (`051dfce`), A0 harness `tools/ui-v5-matrix.mjs` + metrics.
 - **Đã xong thêm**: A5 list-view trade 44px (shenron, 2 reviewer APPROVE), A0 harness `tools/ui-v5-matrix.mjs`, A7 sans cho chữ ≤13px, xoay mật khẩu QA (không còn trong code).
 - **Đã xong**: A3 map webp staging-only 37/53/380/225 (`tools/ui-v5-map-build.mjs`), A8 metrics sạch 3 view (minFont 12, overlap/offscreen 0, serifSmall 0), A9 bật mặc định; QA char chạy zone 225 với map deploy.
-- **Review**: reviewer-strong APPROVE A5; reviewer routine APPROVE cuối (`3efaaab`).
+- **Review**: reviewer-strong APPROVE A5; reviewer routine **APPROVE cuối** (`50e7a79`) — boxes task/boss không giao, map deploy tự động, test 111/4 nền. Không còn blocker.
 - **Tồn tại nhỏ (không chặn)**: đo thêm giao khung nền `.dt-v5nv`/`#btg` ở mobile; mỗi lần deploy phải rebuild map staging (index revert HEAD).
 - **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
 - **Reviewer**: reviewer routine + reviewer-strong (A5 trade).

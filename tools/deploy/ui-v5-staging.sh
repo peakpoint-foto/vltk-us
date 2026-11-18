@@ -12,4 +12,4 @@ else
   node tools/ui-v5-map-build.mjs 225 37 53 380
 fi
 if [ "$skip" = "1" ]; then echo "skip deploy"; exit 0; fi
-npx -y wrangler@latest deploy --config backend/wrangler.staging.toml
+npx -y wrangler@4.163.0 deploy --config backend/wrangler.staging.toml
