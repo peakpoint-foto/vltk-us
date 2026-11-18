@@ -32,7 +32,9 @@ export function kiemTraDonNpc(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
   const pheDich = rowDich[1] | 0;
   if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
   if (pheDich === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
-  const vt = ph.vt && ph.vt.get(sock.ten);
+  // Ưu tiên vị trí từ snapshot D1 mỗi thông điệp (dungBaiWS) — ph.vt là bản cũ, có thể lệch.
+  const tuD1 = sock.viTri && Number.isFinite(Number(sock.viTri.x)) && Number.isFinite(Number(sock.viTri.y)) ? sock.viTri : null;
+  const vt = tuD1 || (ph.vt && ph.vt.get(sock.ten));
   const pos = vt || (sock.tkActor ? { x: sock.tkActor.x, y: sock.tkActor.y } : null);
   if (!pos) return { ok: false, lyDo: "khong-vi-tri" };
   const dd = Math.hypot(Number(pos.x) - Number(rowDich[10] || 0), (Number(pos.y) - Number(rowDich[11] || 0)) * 2);

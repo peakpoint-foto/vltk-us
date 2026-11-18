@@ -35,4 +35,11 @@ ph.vt.set("bien", { x: 5000 + TAM_DANH_NPC, y: 5000 });
 assert.equal(kiemTraDonNpc(ph, sock("bien"), 12, 0).ok, true, "đúng tầm cho qua");
 ph.vt.set("bien", { x: 5000 + TAM_DANH_NPC + 1, y: 5000 });
 assert.equal(kiemTraDonNpc(ph, sock("bien"), 12, 0).ok, false, "quá tầm phải chặn");
-console.log("PASS tongkim-npc-guard: phe địch + trong tầm mới được đánh NPC, không có vị trí thì bỏ đòn");
+// Vị trí D1 mới nhất (sock.viTri) thắng cache ph.vt cũ: không lách được bằng cách nối lại socket.
+ph.vt.set("doi", { x: 5050, y: 5000 });
+const sockDoi = { ten: "doi", tkActor: { x: 5050, y: 5000 }, viTri: { x: 1000, y: 9000, z: 380 } };
+assert.equal(kiemTraDonNpc(ph, sockDoi, 12, 0).ok, false, "D1 xa thì cache gần không cứu được");
+ph.vt.set("moi", { x: 1000, y: 9000 });
+const sockMoi = { ten: "moi", tkActor: { x: 1000, y: 9000 }, viTri: { x: 5050, y: 5000, z: 380 } };
+assert.equal(kiemTraDonNpc(ph, sockMoi, 12, 0).ok, true, "D1 gần thì cache xa không chặn oan");
+console.log("PASS tongkim-npc-guard: phe địch + trong tầm mới được đánh NPC, vị trí D1 thắng cache, không có vị trí thì bỏ đòn");

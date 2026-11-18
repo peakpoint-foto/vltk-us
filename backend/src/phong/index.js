@@ -311,6 +311,10 @@ export class Phong {
       sock.skills = h.skills || {};
       sock.fac = h.fac != null ? Number(h.fac) : null;
       sock.lvl = Math.max(1, Number(h.lvl) || 1);
+      // GO-C1: vị trí mới nhất từ snapshot D1 (server đã kiểm di chuyển) — dùng cho kiểm tầm Tống Kim.
+      const vt = h.viTri;
+      sock.viTri = vt && Number.isFinite(Number(vt.x)) && Number.isFinite(Number(vt.y)) && Number.isFinite(Number(vt.z))
+        ? { x: Number(vt.x), y: Number(vt.y), z: Number(vt.z) } : null;
       return true;
     } catch { return false; }
   }
