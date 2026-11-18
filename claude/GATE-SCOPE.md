@@ -14,7 +14,7 @@
 - Runner kiểm **file test tồn tại trước** khi xét skip: xoá file PC = FAIL, không được skip.
 - `backend/test/pc-suite-manifest.mjs` chạy trong CI core: xác nhận đủ 35 tên, không trùng, từng file còn phụ thuộc dữ liệu PC.
 - Khi thiếu dữ liệu, runner in rõ **tên từng test bị bỏ qua**, không im lặng.
-- Floor CI = **217**, floor release = **252** (số test mới làm floor tự tăng theo `BO.length`); biến `MIN_PASS` không thể hạ dưới floor.
+- Floor code = `max(MIN_PASS môi trường, số test trong BO − số test PC, 246 − số test PC)` (`tools/chay-tat-ca-test.mjs`). Vì vậy thêm test làm floor tăng khi `BO.length` vượt 246; còn **217/252 là số ĐO ngày 18/11**, không phải hằng số floor. Portal suite được tính +1 khi có.
 
 ## Điều kiện release
 
