@@ -11,7 +11,7 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 # Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
 # (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
-run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
+run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/wiki", "/wiki/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
 
 [[r2_buckets]]
 binding = "MEDIA"
@@ -27,18 +27,27 @@ database_id = "ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"
 name = "PHONG"
 class_name = "Phong"
 
+[[durable_objects.bindings]]
+name = "PVE_WORLDS"
+class_name = "PveWorld"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phong"]
 
-[triggers]
-crons = ["*/10 * * * *"]
+[[migrations]]
+tag = "v2-pve-world"
+new_sqlite_classes = ["PveWorld"]
 
 [vars]
 SESSION_TTL = "604800"
-ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates
 REALM_COMPAT = "1"
 PUBLIC_REGISTRATION = "0"
+PORTAL_CMS_V2_ENABLED = "1"
+PORTAL_HTML_CACHE_ENABLED = "1"
+PORTAL_V2_ENABLED = "1"
+PORTAL_WIKI_ENABLED = "1"
+PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
 
 
 

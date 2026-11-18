@@ -4,13 +4,19 @@ import { pathToFileURL } from "node:url";
 export const BAT_BUOC = [
   'name = "vltk-web"',
   '"/ws"',
+  '"/wiki"',
   'REALM_COMPAT = "1"',
   'PUBLIC_REGISTRATION = "0"',
-  'ROOM_REWARD_RETENTION_ENABLED = "0"',
-  "[triggers]",
+  "PVE_WORLDS",
+  'tag = "v2-pve-world"',
+  'PORTAL_CMS_V2_ENABLED = "1"',
+  'PORTAL_HTML_CACHE_ENABLED = "1"',
+  'PORTAL_V2_ENABLED = "1"',
+  'PORTAL_WIKI_ENABLED = "1"',
+  'PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"',
 ];
 
-export const CAM = ["PVE_WORLDS", "PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", 'tag = "v2"'];
+export const CAM = ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "[triggers]"];
 
 export function kiemConfig(text) {
   const code = String(text).split(/\r?\n/).filter((l) => !l.trim().startsWith("#")).join("\n");
@@ -18,6 +24,8 @@ export function kiemConfig(text) {
   for (const muc of BAT_BUOC) if (!code.includes(muc)) loi.push(`thiếu ${muc}`);
   for (const muc of CAM) if (code.includes(muc)) loi.push(`cấm ${muc}`);
   if (text.startsWith("\uFEFF")) loi.push("còn BOM");
+  if (!/name = "PVE_WORLDS"\s*\nclass_name = "PveWorld"/.test(code)) loi.push('thiếu binding PVE_WORLDS -> PveWorld');
+  if (!/tag = "v2-pve-world"\s*\nnew_sqlite_classes = \["PveWorld"\]/.test(code)) loi.push('thiếu migration v2-pve-world -> PveWorld');
   return loi;
 }
 
