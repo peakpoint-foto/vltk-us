@@ -10,7 +10,7 @@ export function nhanMon(hero, item) {
   const n = Number(item.n);
   if (!Number.isSafeInteger(n) || n <= 0 || !item.k) return false;
   const bag = structuredClone(Array.isArray(hero.bag) ? hero.bag : []);
-  chuanO(bag);
+  if (chuanO(bag) > 0) return false;
   const attrs = it => itemData(it,true);
   const data = attrs(item), identity = JSON.stringify(data);
   let left = n;
