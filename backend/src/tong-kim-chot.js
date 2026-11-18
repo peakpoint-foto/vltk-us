@@ -6,17 +6,26 @@ import TK_SHOP from "./tong-kim-shop.json";
 import { chanNT } from "./nguyentu.js";
 import { tkSchema, d1Like } from "./tk-schema.js";
 
-// Trận đã đóng nhưng chưa quyết toán, còn trong hạn chốt lại (1 giờ).
-export const HAN_CHOT_LAI = 3600 * 1000;
-
-export async function tranChoChot(db, now = Date.now()) {
+// Trận đã đóng nhưng chưa quyết toán. Không giới hạn tuổi: biên nhận kiểu cũ (khoa NULL)
+// và backfill lúc nâng schema đã chặn việc trả thưởng hồi tố.
+export async function tranChoChot(db) {
   const raw = d1Like(db);
-  const t = await raw.prepare(
+  return raw.prepare(
     "SELECT id, bai, diem_tong, diem_kim, thang, huy, tra_thuong, ket_luc FROM tk_tran " +
     "WHERE trang_thai = 2 AND tra_thuong = 0 ORDER BY id DESC LIMIT 1").first();
-  if (!t) return null;
-  const luc = Date.parse(String(t.ket_luc || "").replace(" ", "T") + "Z") || 0;
-  return now - luc <= HAN_CHOT_LAI ? t : null;
+}
+
+// Quét trận treo (DO/HTTP lỗi giữa chừng) — gọi từ menu Mộ binh quan, không cần quản trị.
+export async function quetTranTreo(db, limit = 1) {
+  const raw = d1Like(db);
+  await tkSchema(db);
+  const ds = (await raw.prepare("SELECT id FROM tk_tran WHERE trang_thai = 2 AND tra_thuong = 0 ORDER BY id LIMIT ?").bind(Math.max(1, Math.min(5, limit | 0))).all()).results || [];
+  const xong = [];
+  for (const row of ds) {
+    const kq = await chotTran(db, row.id).catch((e) => { console.error("tong-kim quet treo", row.id, e && e.message); return null; });
+    if (kq) xong.push(kq);
+  }
+  return xong;
 }
 
 export async function bienNhanTran(raw, tranId) {
@@ -31,6 +40,13 @@ export async function chotTran(db, tranId) {
   if (Number(t.tra_thuong) === 1) return { id: tranId, daChot: true, dsThuong: await bienNhanTran(raw, tranId) };
   const thang = t.thang == null ? -1 : Number(t.thang);
   const huy = Number(t.huy) === 1;
+  // Biên nhận kiểu cũ (khoa NULL, do worker trước bản vá tạo) nghĩa là trận đã được trả thưởng:
+  // chỉ đánh dấu đã chốt, không tạo thêm, không cộng điểm lần hai.
+  const cu = await raw.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN khoa IS NULL THEN 1 ELSE 0 END) AS cu FROM tk_thuong WHERE tran_id = ?").bind(tranId).first();
+  if (Number(cu && cu.n) > 0 && Number(cu && cu.cu) === Number(cu && cu.n)) {
+    await raw.prepare("UPDATE tk_tran SET tra_thuong = 1 WHERE id = ? AND tra_thuong = 0").bind(tranId).run();
+    return { id: tranId, daChot: true, thang, huy, boQua: [], dsThuong: await bienNhanTran(raw, tranId) };
+  }
   const boQua = [];
   if (!huy) {
     // Danh tính lấy từ tk_nguoi (user_id/slot máy chủ ghi khi PvP), không tra theo tên.

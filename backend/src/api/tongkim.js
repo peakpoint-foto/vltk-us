@@ -7,7 +7,7 @@ import TK_DATA from '../tong-kim.json';
 import { dat } from "../luoi.js";
 import { chayNT, ghiChan, XungDot, SO_LAN_THU } from "../nguyentu.js";
 import { tkSchema } from "../tk-schema.js";
-import { chotTran, tranChoChot, bienNhanTran } from "../tong-kim-chot.js";
+import { chotTran, tranChoChot, bienNhanTran, quetTranTreo } from "../tong-kim-chot.js";
 
 const SO_THUONG_NHAN = 6;
 const docJson = (v, mac) => { try { const x = JSON.parse(v); return Array.isArray(x) ? x : mac; } catch { return mac; } };
@@ -105,6 +105,8 @@ export async function tongKim(c) {
                                  soai: { tong: t.soai1, kim: t.soai2 }, con: Math.max(0, t.han - Math.floor((Date.now() - (Date.parse(String(t.bd).replace(" ", "T") + "Z") || Date.now())) / 1000)) } : null;
     if (viec === "mo" || viec === "xem") {
       const raw = env.DB.raw;
+      // Trận treo do DO/HTTP lỗi giữa chừng được quyết toán khi mở Mộ binh quan (không cần quản trị).
+      await quetTranTreo(env.DB, 1).catch((e) => console.error("tong-kim quet treo", e && e.message));
       const cho = await raw.prepare(
         "SELECT COUNT(*) AS n FROM tk_thuong WHERE user_id = ? AND slot = ? " +
         "AND (da_nhan = 0 OR (cho_nhan IS NOT NULL AND cho_nhan NOT IN ('[]','')))").bind(nd.id, slot).first();
@@ -182,6 +184,11 @@ export async function tongKim(c) {
         const cho = await tranChoChot(raw);
         if (!cho) return loi(409, "Không có trận nào đang mở");
         t = { ...cho };
+        // Huỷ trận do DO đóng trước đó vẫn phải là huỷ: không phát thưởng.
+        if (huy && Number(t.huy) !== 1) {
+          await raw.prepare("UPDATE tk_tran SET huy = 1 WHERE id = ? AND tra_thuong = 0").bind(t.id).run();
+          t.huy = 1;
+        }
       }
       const diemTong = Math.max(0, t.diem_tong | 0), diemKim = Math.max(0, t.diem_kim | 0);
       const thang = t.thang == null ? -1 : Number(t.thang);

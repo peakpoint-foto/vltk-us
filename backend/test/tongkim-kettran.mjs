@@ -157,4 +157,73 @@ await kiem("túi đầy: thưởng vào hàng chờ, không mất món", async (
   assert.ok(co && Number(co.n) >= 1, "món chờ phải vào túi sau khi có chỗ");
   assert.deepEqual(JSON.parse((await db.prepare("SELECT cho_nhan FROM tk_thuong WHERE tran_id = ? AND user_id = ?").bind(tran, uidC).first()).cho_nhan), []);
 });
+
+await kiem("hai người nhận: điểm phe chỉ cộng một lần, quyết toán chốt lại được", async () => {
+  const tran = await moTran();
+  await db.prepare("UPDATE tk_tran SET diem_tong = 0, diem_kim = 30 WHERE id = ?").bind(tran).run();
+  await xt(tran, uidA, 1, 2);
+  await xt(tran, uidB, 1, 1);
+  for (const [uid, phe] of [[uidA, 1], [uidB, 1]]) {
+    await db.prepare("INSERT INTO tong_kim (user_id, slot, phe, diem, luc) VALUES (?,?,?,0,datetime('now')) " +
+      "ON CONFLICT(user_id, slot) DO UPDATE SET phe = excluded.phe").bind(uid, 0, phe).run();
+  }
+  assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 200);
+  const dA = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem;
+  const dB = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidB).first()).diem;
+  assert.equal(dA, 100, "thắng phe nhận +100");
+  assert.equal(dB, 100);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 2);
+  // Gọi lại sau khi đã chốt: từ chối, không cộng thêm điểm/biên nhận.
+  assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 409);
+  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem, 100);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 2);
+});
+
+await kiem("biên nhận ghi dở: chỉ tạo người còn thiếu, không nhân đôi", async () => {
+  const tran = await moTran();
+  await db.prepare("UPDATE tk_tran SET diem_tong = 0, diem_kim = 40, trang_thai = 2, thang = 1, tra_thuong = 0 WHERE id = ?").bind(tran).run();
+  await xt(tran, uidA, 1, 2);
+  await xt(tran, uidB, 1, 1);
+  await db.prepare("INSERT INTO tk_thuong (khoa,user_id,slot,tran_id,ten,phe,ha,chet,hang,exp,gold,diem,mon,da_nhan,cho_nhan) " +
+    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,'[]')").bind(`tk:${tran}:${uidA}:0`, uidA, 0, tran, "NVa", 1, 2, 0, 1, 10, 1000, 10, "[]").run();
+  const r = await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" });
+  assert.equal(r.status, 200);
+  const ds = (await db.prepare("SELECT user_id, exp FROM tk_thuong WHERE tran_id = ? ORDER BY user_id").bind(tran).all()).results;
+  assert.equal(ds.length, 2, "phải có đủ hai biên nhận");
+  assert.equal(ds.find((x) => x.user_id === uidA).exp, 10, "biên nhận đã có không bị ghi đè");
+});
+
+await kiem("trận treo quá 1 giờ: mở Mộ binh quan tự quyết toán", async () => {
+  const tran = await moTran();
+  await db.prepare("UPDATE tk_tran SET diem_tong = 0, diem_kim = 60, trang_thai = 2, thang = 1, tra_thuong = 0, " +
+    "ket_luc = datetime('now','-2 hours') WHERE id = ?").bind(tran).run();
+  await xt(tran, uidA, 1, 3);
+  const r = await goi("a", "POST", "/api/tong-kim", { o: 0, viec: "mo" });
+  assert.equal(r.status, 200);
+  assert.equal((await db.prepare("SELECT tra_thuong FROM tk_tran WHERE id = ?").bind(tran).first()).tra_thuong, 1);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 1);
+});
+
+await kiem("nâng schema: trận đang mở nhận 0, trận đã đóng nhận 1", async () => {
+  const { writeFileSync, mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { makeDB: taoDB } = await import("./d1shim.mjs");
+  const { tkSchema } = await import("../src/tk-schema.js");
+  const thuMuc = mkdtempSync(join(tmpdir(), "tk-schema-"));
+  const file = join(thuMuc, "cu.sql");
+  writeFileSync(file, [
+    "CREATE TABLE tk_tran (id INTEGER PRIMARY KEY, trang_thai INTEGER NOT NULL DEFAULT 1);",
+    "CREATE TABLE tk_nguoi (ten TEXT NOT NULL, tran_id INTEGER NOT NULL, phe INTEGER NOT NULL, ha INTEGER NOT NULL DEFAULT 0, chet INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ten, tran_id));",
+    "CREATE TABLE tk_thuong (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, slot INTEGER NOT NULL, tran_id INTEGER NOT NULL, ten TEXT NOT NULL, phe INTEGER NOT NULL, ha INTEGER NOT NULL DEFAULT 0, chet INTEGER NOT NULL DEFAULT 0, hang INTEGER NOT NULL, exp INTEGER NOT NULL DEFAULT 0, gold INTEGER NOT NULL DEFAULT 0, diem INTEGER NOT NULL DEFAULT 0, mon TEXT NOT NULL DEFAULT '[]', luc TEXT NOT NULL DEFAULT (datetime('now')));",
+    "INSERT INTO tk_tran (id, trang_thai) VALUES (1,1),(2,2);",
+  ].join("\n"));
+  const dbCu = taoDB(file);
+  await tkSchema(dbCu);
+  const mo = await dbCu.prepare("SELECT tra_thuong FROM tk_tran WHERE id = 1").first();
+  const dong = await dbCu.prepare("SELECT tra_thuong FROM tk_tran WHERE id = 2").first();
+  assert.equal(mo.tra_thuong, 0, "trận đang mở phải còn 0");
+  assert.equal(dong.tra_thuong, 1, "trận đã đóng trước bản vá phải là 1");
+});
+
 console.log("Tổng: " + ok + " kiểm tra đạt");
