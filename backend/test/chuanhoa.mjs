@@ -60,7 +60,7 @@ await kiem("Treasure=0: không tự đổi thành một lượt rơi vật phẩ
   assert.ok(tiLeTrangBi(19, 11) > 0, "quái có lượt rơi vẫn giữ xác suất");
 });
 
-await kiem("tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộng bảng thường", async () => {
+await kiem("tinh anh client khai trên bãi công khai bị ép kind 0: không dùng bảng Hoàng Kim", async () => {
   const u = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
   const original = (await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(u.id).first()).data;
   const r0 = Math.random;
@@ -72,8 +72,10 @@ await kiem("tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộn
     const r = await goi("a", "POST", "/api/nhip", { o: 0, s: h.viTri, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[19, 11, 25, 2, 0, 100, 100]] });
     assert.equal(r.status, 200);
     assert.equal(r.j.nhipBo.mau, 0);
-    assert.equal(r.j.dat.length, 9);
-    assert.ok(r.j.dat.every((d) => d.k === "ms:213" && d.n === 1));
+    // R2/D1: bãi công khai không có nguồn sinh quái đặc biệt -> kind 2 bị ép về 0,
+    // không rơi bảng Hoàng Kim (elite) và không sinh món đặc biệt.
+    assert.equal((r.j.dat || []).length, 0);
+    assert.ok((r.j.dat || []).every((d) => d.k !== "ms:213"));
   } finally {
     Math.random = r0;
     await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(original, u.id).run();

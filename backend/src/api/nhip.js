@@ -20,6 +20,7 @@ import {capQuaiNguon} from '../map-native-levels.js';
 import {capHeQuaiHopLe} from '../native-spawns.js';
 import {ownsQcGround} from '../qc-loot-claim.js';
 import {isolatePrivateLegacy} from '../private-farm-legacy.js';
+import {loaiQuaiMayChu} from '../quai-loai.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -82,10 +83,8 @@ export async function nhip(c) {
     // Legacy orphan recovery and the remaining public/TK gates stay separate.
     const sourceActivity=activityKind(deathSourceZone);
     if(staleTkPulse(heroNhip,rowNhip.id,body))return json({...await characterStateView(heroNhip,rowNhip),loi:'Nhân vật đã hồi sinh — hãy cập nhật lại chiến trường',ma:'tk-stale'},409);
-    // Realm deployments treat VA arenas as private zones; legacy keeps its activity check.
-
-    const privateZone=z=>ZONE_RIENG.has(z)||(env.REALM_ID&&VA_DATA.cap.some(b=>b.bai===z));
-
+    // Realm deployments treat VA arenas as private zones; legacy keeps its activity check.
+    const privateZone=z=>ZONE_RIENG.has(z)||(env.REALM_ID&&VA_DATA.cap.some(b=>b.bai===z));
     if ((privateZone(zone) || (env.REALM_ID && privateZone(deathSourceZone))) && zone !== deathSourceZone) return loi(403, "Hãy dùng thao tác vào hoặc rời hoạt động.", "sai-bai");
     if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
@@ -211,28 +210,20 @@ export async function nhip(c) {
           const reportHp=body.hp??body.s?.hp,reportMp=body.mp??body.s?.mp;
           if (reportHp != null || reportMp != null) {
             const hpK = nativeMana&&reportHp==null?Math.min(hpMax,Math.max(0,Number(srv.mau?.hp)||0)):Math.round(pct(reportHp)/100*hpMax), mpK = nativeMana?nativeMana.mp:Math.round(pct(reportMp)/100*mpMax);
-            const now = Date.now(), truoc = srv.mau;
-
-            const isVaPulse=VA_DATA.cap.some(b=>b.bai===zone);
-
+            const now = Date.now(), truoc = srv.mau;
+            const isVaPulse=VA_DATA.cap.some(b=>b.bai===zone);
             if (knownDead(hero)&&(isVaPulse||!env.REALM_ID)) {
               // Only the authorized revive transaction can clear death and
               // revive-expiring states. This also covers legacy missing clocks.
               srv.mau = { hp: 0, mp: Math.max(0,Math.min(mpMax,Number(truoc?.mp)||0)), t: now };
               mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-            } else if (env.REALM_ID && knownDead(hero)&&hpK > 0) {
-
+            } else if (env.REALM_ID && knownDead(hero)&&hpK > 0) {
               // A town pulse after leaving the arena is the revive signal the client
-              // already performs; server accepts it once, clearing death and luck.
-
-              if (srv.chet) delete srv.chet;
-
-              clearNpcLuck(hero);
-
-              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
-
-              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
-
+              // already performs; server accepts it once, clearing death and luck.
+              if (srv.chet) delete srv.chet;
+              clearNpcLuck(hero);
+              srv.mau = { hp: Math.min(hpMax, hpK), mp: Math.min(mpMax, mpK), t: now };
+              mauVe = { hp: srv.mau.hp, hpMax, mp: srv.mau.mp, mpMax };
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
@@ -336,19 +327,32 @@ export async function nhip(c) {
           // EXP/rơi dùng cấp đã đối chiếu bãi, rồi mới áp giới hạn chênh cấp của web.
           const capBai = BAI_CAP[String(zone)];
           const lvKhai = Math.max(1, Number(k[2]) || lvl);
-          const loaiThuong = Number(k[3]) || 0;
-          const lvRegion = capQuaiNguon(zone,mobId,lvKhai,loaiThuong);
-          const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai);
+          // Boss Sát thủ: cấp thưởng do nhiệm vụ đặt (stBoss.lv), không tin cấp client khai.
+          const lvNhiemVu = stBoss && Number(stBoss.bai) === Number(zone) && Number(stBoss.tpl) === Number(mobId) && !hero.satThu.xong ? Number(stBoss.lv) : null;
+          const kindKhai = Number(k[3]) || 0;
+          // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
+          // Boss Sát thủ: đúng bãi nhiệm vụ, đúng mẫu, chưa hoàn thành trong phiên.
+          const laBossSt = !!(stBoss && Number(stBoss.bai) === Number(zone) && Number(stBoss.tpl) === Number(mobId) && !hero.satThu.xong);
+          const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
+          const laBaiVa = VA_DATA.cap.some((b) => b.bai === zone);
+          // R2/D1 (chặt): chỉ bản quái riêng, boss Sát thủ đúng bãi, và kind 4 trong ải Vượt Ải.
+          // Bãi công khai / thuyền / bản quái chung ép kind = 0 (máy chủ không có bản ghi sinh quái từng con).
+          const loaiThuong = loaiQuaiMayChu(kindKhai, {
+            privateEncounter: !!legacyEncounters,
+            satThu: laBossSt,
+            vuotAi: laBaiVa,
+          });
+          const lvXet = lvNhiemVu && lvNhiemVu > 0 ? lvNhiemVu : lvKhai;
+          const lvRegion = capQuaiNguon(zone,mobId,lvXet,loaiThuong);
+          const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvXet, capBai[0]), capBai[1]) : lvXet);
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
           // của map chỉ chuẩn hóa thưởng quái thường và tinh anh của bãi.
-          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvKhai);
+          // Loại đặc biệt không có vùng cấp: dùng cấp đã xác thực (lvXet), không dùng cấp client khai.
+          const lvThuong = lvRegion ?? (loaiThuong === 0 || loaiThuong === 2 ? lvThat : lvXet);
           const baLang = laBaLang(zone, mobId, loaiThuong);   // Ba Lăng: thưởng như quái cấp 10 (ba-lang.js)
           const mobLvl = Math.min(baLang ? BA_LANG.capChuan : lvThuong, lvl + G.vuotCapQuai);
           const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
           if ((loaiThuong===0||loaiThuong===2)&&capHeQuaiHopLe(zone,mobId,lvThat,Number(k[4]))===false) {boQuaBai++;continue;}
-          // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
-          const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
-          const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
           if (!laBossSt && !laThuyenBai && capBai && lvThat > lvl + G.chenhCapBai) { boQuaBai++; canhBao(env, nd.ten, "nhip-bai-cao", `cấp ${lvl} đánh quái bãi ${zone} cấp ${lvThat} (> +${G.chenhCapBai})`); continue; }
           // ---- quái phải "đủ máu" theo số máy chủ: mỗi kill tiêu máu quái (mob-hp.json) trong ngân sách
           const mauQ = mauQuai(mobId, k[4], mobLvlMau);
@@ -360,7 +364,7 @@ export async function nhip(c) {
           // máu nền (hoặc đủ theo `k[9]`) — không đòi khớp tuyệt đối, tránh oan mà vẫn cần công thật.
           const coSo = Number((srv.dmg || {})[mobId]) || 0;
           const dmgKhai0 = Number(k[9]) || 0;
-          const kindK = Number(k[3]) || 0;             // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ, 4 võ công
+          const kindK = loaiThuong;                    // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ (máy chủ quyết định)
           // 255: add_boss_damage chỉ nhân cho boss (kind 1) — máu boss coi như giảm theo hệ số
           const bossK = kindK === 1 && chiso.bossDmg > 0 ? 1 + chiso.bossDmg / 100 : 1;
           // Sổ sát thương phải tiêu được cả khi nhịp này KHÔNG mang `hit` (đòn ở nhịp trước,
@@ -376,6 +380,7 @@ export async function nhip(c) {
           // ---- client mới gửi kèm m.hpMax (k[8]): lệch quá GH.pve.hpMin..hpMax so với bảng máy chủ
           // = client đang hạ máu quái -> bỏ. Boss/sát thủ/vượt ải do máy chủ đặt máu nên miễn kiểm này.
           const hpKhai = Number(k[8]) || 0;
+          // R2: kiểm máu theo loại HIỆU LỰC (bị ép 0 vẫn phải khớp máu quái thường).
           if (kind === 0 && hpKhai > 0 && (hpKhai < mauQ * P.hpMin || hpKhai > mauQ * P.hpMax)) { boQuaMau++; continue; }
           // ---- SÁT THƯƠNG PvE DO MÁY CHỦ TÍNH (11/11/2026): client gửi kèm `k[9]` = tổng sát thương đã đánh
           // con đó, `k[10]` = mã chiêu (0 = đòn thường), `k[11]` = 1 nếu chí mạng. Máy chủ đối chiếu với
@@ -414,7 +419,7 @@ export async function nhip(c) {
           // Rơi đồ: bảng roi-dac-biet (settings/droprate) theo bãi + id quái — rơi XUỐNG ĐẤT tại chỗ quái chết
           const bai = DROPS[String(zone)];
           const kx = Number(k[5]) || 0, ky = Number(k[6]) || 0;
-          const dropKind = Number(k[3]) || 0;
+          const dropKind = kindK;
           const dZone = baLang ? BA_LANG.nguon.zone : zone, dMob = baLang ? BA_LANG.nguon.mob : mobId, dLv = baLang ? BA_LANG.capChuan : lvThat;   // Ba Lăng: bảng rơi của quái cấp 10 Hoa Sơn
           const weighted = dropKind === 0 ? normalDropRewards(dZone, dMob, dLv, k[4])
             : dropKind === 2 && kind === 2 ? eliteDropRewards(zone, mobId, lvThat, k[4]) : null;
