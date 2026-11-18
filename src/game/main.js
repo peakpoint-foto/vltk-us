@@ -780,7 +780,7 @@ async function loadZone(zone, opt, L) {
   if(!Net.server){
     const saved=hero.srv?.mau;
     const health=opt.health||(hero.srv?.chet||saved?{hp:hero.srv?.chet?0:saved.hp,hpMax:w.player.hpMax,mp:saved?.mp??0,mpMax:w.player.mpMax}:null);
-    applyWorldHealth(w,health);
+    if (!(opt.revive && (!health || health.hp <= 0))) applyWorldHealth(w,health); // hồi sinh: giữ REVIVE_HP, không lấy lại sinh lực 0 của phiên vừa chết
   }
   w.chung = chung; // bản qu�i chung: ch�� thấy người c�ng bản (nh��p s.c ��� may-chu/the-gioi.js)
   w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; // qu�i bản chung mạnh hơn (anh 03/11 ��� quaichung.js: s�t thương, tần suất ���nh)
@@ -1054,8 +1054,11 @@ async function svHoiSinh() {
   try { await fetch("api/thoat", { method: "POST", keepalive: true }); } catch (e) { /* bỏ qua */ }
   location.reload();
 }
+let revivePending = false; // đang chờ hồi sinh: bấm OK lần nữa không mở thêm lượt về thành
+let reviveAck = false; // máy chủ chưa nhận nhịp hồi sinh: bỏ bản sinh lực 0 của phiên vừa chết
 function deathBox(town) {
-  if (TongKim.laTo()) return; // T��ng Kim: tongkim.js tự cho ��ứng dậy �� doanh sau 8 gi�y (kh�ng về th�nh)
+  if (TongKim.laTo() || revivePending) return; // T��ng Kim: tongkim.js tự cho ��ứng dậy �� doanh sau 8 gi�y (kh�ng về th�nh)
+  reviveAck = false; // chết lần mới: đồng bộ lại sinh lực máy chủ, không chờ nhịp hồi sinh cũ
   if (NPCD) NPCD.close(); // ��ang n�i chuy��n v��i NPC th� ���ng (khung info2 d�ng chung)
   const w = P.win.get("info2"), S = P.win.strings;
   w.sticky = true;
@@ -1064,9 +1067,11 @@ function deathBox(town) {
   if (Net.server) w.set("Info", "Bạn đã bị trọng thương!").set("OK", "Hồi sinh"); // máy chủ thật: nút = vào lại game (svHoiSinh)
   if (world && laVd(world.zone) && (hero.vd && hero.vd.hn) > 0) w.set("Info", "Trên hành trang đại hiệp có Hành nhân, có thể hồi sinh được 1 lần. Tại nơi xuất phát của bảo tàng bấm hồi sinh.").set("OK", "Hồi sinh");
   const go = () => {
-    clearTimeout(w._t); w.hide();
-    if (!world || world.player.hp > 0) return;
-    if (Net.server) { P.audio.ui("click"); return svHoiSinh(); } // chế độ máy chủ thật: chết/hồi sinh do máy chủ quyết, web chỉ thoát phiên để vào lại
+    clearTimeout(w._t);
+    if (revivePending) return;
+    w.hide();
+    if (!world || world.player.hp > 0) { w.sticky = false; return; }
+    if (Net.server) { revivePending = true; P.audio.ui("click"); return svHoiSinh().catch(() => { revivePending = false; }); } // chế độ máy chủ thật: chết/hồi sinh do máy chủ quyết, web chỉ thoát phiên để vào lại
     if (laThuyen(world.zone)) { P.audio.ui("click"); return revive({kind:'revive'}); }
     if (laAi(world.zone)) { P.audio.ui("click"); return revive({kind:'revive',activity:'va'}); }
     if (laVd(world.zone)) { P.audio.ui("click"); return revive({kind:'revive',activity:'vd'}); }
@@ -1079,10 +1084,16 @@ function deathBox(town) {
     P.audio.ui("click"); P.hud.msg(`Về ${to.n} dưỡng sức`);
     return revive({kind:'revive',z:to.id});
   };
-  const revive = action => travelAction(action,{rest:true}).catch(error=>{
-    P.hud.canh(error.message);
-    if(world?.player.hp<=0)w.show();
-  });
+  const revive = action => {
+    revivePending = true;
+    return travelAction(action,{rest:true,revive:action.z != null}).catch(error=>{
+      P.hud.canh(error.message);
+      if(world?.player.hp<=0)w.show();
+    }).finally(() => {
+      revivePending = false;
+      if (world?.player.hp > 0) { reviveAck = true; w.hide(); w.sticky = false; }
+    });
+  };
   w.on("OK", go); w.show();
   // hook kiểm thử (chỉ ?test=1): bấm OK hộp "Bị trọng thương" y như người chơi bấm
   if (/[?&]test=1\b/.test(location.search)) window.__hoiSinh = () => go();
@@ -1510,7 +1521,9 @@ function applyServer(j, at) {
   if(!Net.server&&world){
     const wasDead=world.player.hp<=0;
     const health=j.health||j.nhipBo?.hp;
-    if(applyCanonicalHealthReply(hero,world,pending.uong.cid,health)&&wasDead&&world.player.hp>0){
+    if(health&&health.hp>0)reviveAck=false;
+    const sot=reviveAck&&health&&health.hp<=0; // máy chủ chưa nhận nhịp hồi sinh: bỏ bản hp 0 của phiên vừa chết
+    if(!sot&&applyCanonicalHealthReply(hero,world,pending.uong.cid,health)&&wasDead&&world.player.hp>0){
       const dialog=P.win.get('info2');clearTimeout(dialog._t);dialog.hide();dialog.sticky=false;
     }
   }
