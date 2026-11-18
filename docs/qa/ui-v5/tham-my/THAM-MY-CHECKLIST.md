@@ -22,7 +22,7 @@ Ngưỡng trong `tham-my-nguong.mjs` (fail-closed: thiếu trường đo là FAI
 - Tương phản panel ≥ 4,5:1, đo percentile trên ảnh chụp: desktop bắt buộc **≥2 selector** (`#jxhud .jx-lv`, `#jxhud .jx-chatbox .jx-tab`), mobile **≥1** (`.dt-chan > b.dt-cap`).
 - Vàng: toàn màn ≤ 16% và dải trên ≤ 24% (ratchet A6; baseline 13,64%/21,79% ở 2560).
 - Canvas thế giới backing = CSS × min(2, DPR) ± 1 (minimap là thumbnail 128 cố định, không kiểm).
-- `metrics.json` có `repoSha` + `when` để biết baseline đo trên commit nào.
+- `metrics.json` có `repoSha` (commit gộp cục bộ, chỉ để tham chiếu), `when` và `composedOf` (sha từng nhánh PR đã gộp để đo). CI không đối chiếu các trường này — đừng dùng làm bằng chứng deploy.
 
 ## 2. Bộ đo trình duyệt (chạy tay, trước release)
 

@@ -2762,5 +2762,12 @@
         "bgShare": 7.3
       }
     }
-  ]
+  ],
+  "composedOf": {
+    "fix/g10-nearest-round": "cd0847a",
+    "fix/g4-readout-contrast": "208b07e",
+    "fix/g2-window-trans-fill": "7e07e7f",
+    "fix/g11-clamp-name": "e98acf3"
+  },
+  "repoShaNote": "repoSha là commit gộp cục bộ (G10+G4+G2+G11) dùng để đo; code tương ứng là hợp của composedOf. CI không đối chiếu trường này."
 }
