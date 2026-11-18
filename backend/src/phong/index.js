@@ -73,7 +73,13 @@ export class Phong {
       const body = await request.json().catch(() => ({}));
       if((body.zone|0)===Number(PH_DATA.bai))await PHONG_HOA.nap(this);
       if((body.zone|0)===53)await migrateMcv(this);
-      const ten = String(body.ten || "");
+      let ten = String(body.ten || "");
+      let uid = Number.isInteger(body.uid) ? body.uid : null;
+      // Tên/uid cho trùm thế giới: nhịp không gửi tên — lấy từ hiện diện (cùng khóa với WS)
+      for (const [k, v] of this.nguoi) {
+        if (uid != null && v.uid === uid && v.o === (Number(body.o) | 0)) { if (!ten) ten = k; break; }
+        if (uid == null && k === ten) { uid = v.uid; break; }
+      }
       // Source/receipt processing runs before the character CAS. Only the
       // separate committed projection may publish the player's position.
       // sát thương QUÁI CẢNH gửi kèm nhịp (khi kênh tức thời chưa mở): máy chủ trừ máu + xếp thưởng
@@ -95,7 +101,7 @@ export class Phong {
       const ds=await readGroundCohort(ground,z,this.state);
       const dc = { v: Date.now(), ds };
       await qcEvent(this,()=>flushRoomRewards(this,ten));
-      const tg = BOSS_TG.tick(this, ten, body.zone | 0, body.lvl);
+      const tg = BOSS_TG.tick(this, ten, body.zone | 0, body.lvl, uid, Number(body.o) | 0);
       const sn = (body.zone|0)===37 ? await qcEvent(this,async()=>SAN_NHIM.tick(this, ten, 37, body.lvl,await readSnQuota(this,{uid:body.uid,o:Number(body.o)|0,characterId:body.characterId,tk:body.tk||ten}))) : null;
       const mc = (body.zone|0)===53 ? await qcEvent(this,()=>QUAI_CANH.tick(this, ten, 53)) : null;
       const qcKq = await qcEvent(this,()=>takeRoomRewardNotice(this,'qcCho',ten));
