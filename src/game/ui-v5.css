@@ -192,7 +192,7 @@ body.ui-v5 #jxwin .jw[data-w5="options"] {
 body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"], .jw[data-w5="skills"], .jw[data-w5="task"], .jw[data-w5="system"], .jw[data-w5="options"]) .jw-t {
   font-family: var(--v5-font);
 }
-body.ui-v5 #jxwin .nvx { color: var(--v5-muted); font: 13px/17px var(--v5-font); text-shadow: 1px 1px 0 #000; }
+body.ui-v5 #jxwin .nvx { color: var(--v5-muted); font: 13px/17px var(--font); text-shadow: 1px 1px 0 #000; }
 body.ui-v5 #jxwin .nvx .nvx-ten { color: var(--v5-gold); }
 body.ui-v5 #jxwin .nvx-th i { background: var(--v5-track); border-color: var(--v5-line); }
 body.ui-v5 #jxwin .nvx-th u { background: var(--v5-gold); }
@@ -212,7 +212,7 @@ body.ui-v5 #jxwin .jw[data-w5="hoi"] .jw-btn .jw-t {
 }
 body.ui-v5 #jxwin .v5-state { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 body.ui-v5 #jxwin .v5-state-title { font: 600 14px/18px var(--v5-font); color: var(--v5-text); }
-body.ui-v5 #jxwin .v5-state-body { font: 400 12px/16px var(--v5-font); color: var(--v5-muted); }
+body.ui-v5 #jxwin .v5-state-body { font: 400 12px/16px var(--font); color: var(--v5-muted); }
 body.ui-v5 #jxwin .v5-state.error .v5-state-title { color: var(--v5-err); }
 body.ui-v5 #jxwin .v5-state.warning .v5-state-title { color: var(--v5-gold); }
 body.ui-v5 #jxwin .v5-state.pending .v5-state-title { color: var(--v5-info); }
@@ -529,7 +529,7 @@ body.ui-v5 #jxwin .jw {
   color: var(--v5-text);
 }
 body.ui-v5 #jxwin .jw:not([data-w5="info2"]):not([data-w5="msgsel"]):not([data-w5="describe"]):not([data-w5="hoi"]) :is(.jw-t, .jw-link) {
-  font-family: var(--v5-font);
+  font-family: var(--font);
 }
 body.ui-v5 #jxwin .jw-btn:hover { filter: brightness(1.08); }
 body.ui-v5 #jxwin .jw-btn.dis { opacity: .55; cursor: default; }
