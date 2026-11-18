@@ -6,6 +6,7 @@ const hero = { v: 1, slot: 0, name: "KiemThuUI", lvl: 35, exp: 0, gold: 0, bag: 
 function envVoi(changes, row) {
   const ghi = [];
   return {
+    QUAN_TRI_DEVTOOL: "1",
     ghi,
     DB: {
       prepare(sql) {

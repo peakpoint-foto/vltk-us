@@ -7,7 +7,7 @@ import { datCongTac, dsCongTac } from "../src/congtac.js";
 
 const mod = await import("../src/index.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
-const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1",
+const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1", QUAN_TRI_DEVTOOL: "1",
   PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) },
   ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
 const jar = {};

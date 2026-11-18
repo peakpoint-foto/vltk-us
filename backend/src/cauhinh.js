@@ -3,7 +3,7 @@ import { damBaoBang } from "./schema.js";
 
 const dem = new Map();   // khoa -> { t, v }
 
-export async function docCauHinh(env, khoa) {
+export async function docCauHinh(env, khoa, opts = {}) {
   const c = dem.get(khoa), now = Date.now();
   if (c && now - c.t < 5000) return c.v;
   let v = null;
@@ -11,7 +11,10 @@ export async function docCauHinh(env, khoa) {
     await damBaoBang(env);
     const r = await env.DB.prepare("SELECT gia FROM cau_hinh WHERE khoa = ?").bind(khoa).first();
     v = r && r.gia ? JSON.parse(r.gia) : null;
-  } catch { v = null; }
+  } catch (e) {
+    if (opts.strict) { dem.delete(khoa); throw e; }
+    v = null;
+  }
   dem.set(khoa, { t: now, v });
   return v;
 }
