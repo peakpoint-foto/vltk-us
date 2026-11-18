@@ -27,8 +27,10 @@ jobs:
             [ -f "$f" ] || continue
             grep -q "\"$name\"" tools/chay-tat-ca-test.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/chay-tat-ca-test.mjs"; exit 1; }
           done
-      - name: Chạy test backend
+      - name: Chạy test backend (đã gồm portal suite, R8)
         run: npm test
+      - name: Portal suite riêng (bắt buộc xanh)
+        run: node --import ./backend/test/register.mjs --test portal/test/*.test.mjs
 
   runtime-optional:
     if: github.event_name == 'workflow_dispatch'
