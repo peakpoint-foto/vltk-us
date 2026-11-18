@@ -22,9 +22,9 @@
 ## Test hiện tại
 
 - Backend gate: **246/0/2** (PASS).
-- Portal test chạy tay: **23/27 PASS**.
-  - PASS: wiki-search, wiki-catalog, wiki-assets, wiki-metrics, wiki-compat, wiki-expanded-display, wiki-routes, wiki-cache, request-policy, home-v2, logout-selector, cms-list, cms-revisions, cms-routes, portal, staging-safety, ui-navigation, seo-routes, game-logout, ...
-  - FAIL: `game-lookup` (cần hợp nhất `huongdan.js`/`trothu.js` với `lookup-ref.js`), `schedule` (main `dsLich` nuốt lỗi DB, khác contract archive), `image-upload` (thiếu fixture media ngoài git), `seo-crawl` (cần chạy live/network).
+- Portal test chạy tay: **25/27 PASS**.
+  - PASS: wiki-search, wiki-catalog, wiki-assets, wiki-metrics, wiki-compat, wiki-expanded-display, wiki-routes, wiki-cache, request-policy, home-v2, logout-selector, cms-list, cms-revisions, cms-routes, portal, staging-safety, ui-navigation, seo-routes, game-logout, game-lookup, image-upload, ...
+  - FAIL: `schedule` (test archive kỳ vọng id dạng `tongKim`; main dùng id số — cần chốt contract), `seo-crawl` (cần chạy live/network).
 - Đã sửa: auth body guard (`readJsonObject`), tra-cuu wiki flag, logout-safe (`net.js`), maintenance exemption cho `dang-xuat`, portal registration-closed, catalog rebuild + manifest hash, CMS migration 0028.
 
 
