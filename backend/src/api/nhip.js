@@ -623,7 +623,7 @@ export async function nhip(c) {
     if(!roomReply){const r = await phong.fetch("https://phong/nhip", {
       method: "POST",
       headers:{Cookie:request.headers.get('Cookie')||''},
-      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, zone, lvl, tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
+      body: JSON.stringify({ ten: nd.ten, tk: nd.ten, uid:nd.id, characterId:sourceIdentity?.id, o: body.o, zone, lvl: Math.max(1, Math.min(200, Number(mutation.hero.lvl) || 1)), tin: body.tin, mcv: sourceIdentity&&Array.isArray(body.mcv) ? body.mcv : null, ph: body.ph && typeof body.ph === "object" ? body.ph : null, chiso: chisoDmg, tb: await thongBaoGanDay(env) }),
     });
       if(!r.ok)throw new Error('room pulse unavailable: '+r.status);
       roomReply=await r.json();c.requestMemo?.set(memoKey,roomReply);
