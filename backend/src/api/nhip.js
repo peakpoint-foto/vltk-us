@@ -19,6 +19,8 @@ import {capQuaiNguon} from '../map-native-levels.js';
 import {capHeQuaiHopLe} from '../native-spawns.js';
 import {ownsQcGround} from '../qc-loot-claim.js';
 import {isolatePrivateLegacy} from '../private-farm-legacy.js';
+import {loaiQuaiMayChu} from '../quai-loai.js';
+import {qcZoneEnabled} from '../quai-chung-rules.js';
 import { json, loi } from "../util.js";
 import { GH, canhBao, killCanThiet } from "../gioihan.js";
 import { ghiSoNhip, ghiOnline, biKhoa } from "../solieu.js";
@@ -325,7 +327,18 @@ export async function nhip(c) {
           // EXP/rơi dùng cấp đã đối chiếu bãi, rồi mới áp giới hạn chênh cấp của web.
           const capBai = BAI_CAP[String(zone)];
           const lvKhai = Math.max(1, Number(k[2]) || lvl);
-          const loaiThuong = Number(k[3]) || 0;
+          const kindKhai = Number(k[3]) || 0;
+          // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
+          const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
+          const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
+          // R2/D1: máy chủ chỉ nhận boss/tinh anh/sát thủ khi chính nó biết nguồn sinh quái.
+          // Bãi công khai (không phải bản riêng / Sát thủ / thuyền / quái chung) ép kind = 0.
+          const loaiThuong = loaiQuaiMayChu(kindKhai, {
+            privateEncounter: !!legacyEncounters,
+            satThu: laBossSt,
+            thuyen: laThuyenBai,
+            quaiChung: !!chungBan && qcZoneEnabled(Number(zone)),
+          });
           const lvRegion = capQuaiNguon(zone,mobId,lvKhai,loaiThuong);
           const lvThat = lvRegion ?? (capBai ? Math.min(Math.max(lvKhai, capBai[0]), capBai[1]) : lvKhai);
           // Boss/sự kiện có cấp riêng (ví dụ boss Sát thủ opt.lvl); autoLevel
@@ -335,9 +348,6 @@ export async function nhip(c) {
           const mobLvl = Math.min(baLang ? BA_LANG.capChuan : lvThuong, lvl + G.vuotCapQuai);
           const mobLvlMau = lvRegion !== null || capBai ? lvThat : mobLvl;
           if ((loaiThuong===0||loaiThuong===2)&&capHeQuaiHopLe(zone,mobId,lvThat,Number(k[4]))===false) {boQuaBai++;continue;}
-          // G4: boss của nhiệm vụ Sát thủ đang nhận — bãi/cấp do nhiệm vụ đặt nên miễn kiểm "bãi cao hơn cấp"
-          const laBossSt = !!(stBoss && Number(stBoss.tpl) === Number(mobId));
-          const laThuyenBai = !!(hero.pld && [337, 338, 339].includes(Number(zone) | 0));   // G5: bãi thuyền Phong Lăng Độ
           if (!laBossSt && !laThuyenBai && capBai && lvThat > lvl + G.chenhCapBai) { boQuaBai++; canhBao(env, nd.ten, "nhip-bai-cao", `cấp ${lvl} đánh quái bãi ${zone} cấp ${lvThat} (> +${G.chenhCapBai})`); continue; }
           // ---- quái phải "đủ máu" theo số máy chủ: mỗi kill tiêu máu quái (mob-hp.json) trong ngân sách
           const mauQ = mauQuai(mobId, k[4], mobLvlMau);
@@ -349,7 +359,7 @@ export async function nhip(c) {
           // máu nền (hoặc đủ theo `k[9]`) — không đòi khớp tuyệt đối, tránh oan mà vẫn cần công thật.
           const coSo = Number((srv.dmg || {})[mobId]) || 0;
           const dmgKhai0 = Number(k[9]) || 0;
-          const kindK = Number(k[3]) || 0;             // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ, 4 võ công
+          const kindK = loaiThuong;                    // 0 thường, 1 boss, 2 tinh anh, 3 sát thủ (máy chủ quyết định)
           // 255: add_boss_damage chỉ nhân cho boss (kind 1) — máu boss coi như giảm theo hệ số
           const bossK = kindK === 1 && chiso.bossDmg > 0 ? 1 + chiso.bossDmg / 100 : 1;
           // Sổ sát thương phải tiêu được cả khi nhịp này KHÔNG mang `hit` (đòn ở nhịp trước,
@@ -365,7 +375,7 @@ export async function nhip(c) {
           // ---- client mới gửi kèm m.hpMax (k[8]): lệch quá GH.pve.hpMin..hpMax so với bảng máy chủ
           // = client đang hạ máu quái -> bỏ. Boss/sát thủ/vượt ải do máy chủ đặt máu nên miễn kiểm này.
           const hpKhai = Number(k[8]) || 0;
-          if (kind === 0 && hpKhai > 0 && (hpKhai < mauQ * P.hpMin || hpKhai > mauQ * P.hpMax)) { boQuaMau++; continue; }
+          if (kind === 0 && kindKhai === 0 && hpKhai > 0 && (hpKhai < mauQ * P.hpMin || hpKhai > mauQ * P.hpMax)) { boQuaMau++; continue; }
           // ---- SÁT THƯƠNG PvE DO MÁY CHỦ TÍNH (11/11/2026): client gửi kèm `k[9]` = tổng sát thương đã đánh
           // con đó, `k[10]` = mã chiêu (0 = đòn thường), `k[11]` = 1 nếu chí mạng. Máy chủ đối chiếu với
           // sát thương nó tin (chiso × hệ số chiêu/crit): không đủ máu để giết hoặc khai khống quá
@@ -403,7 +413,7 @@ export async function nhip(c) {
           // Rơi đồ: bảng roi-dac-biet (settings/droprate) theo bãi + id quái — rơi XUỐNG ĐẤT tại chỗ quái chết
           const bai = DROPS[String(zone)];
           const kx = Number(k[5]) || 0, ky = Number(k[6]) || 0;
-          const dropKind = Number(k[3]) || 0;
+          const dropKind = kindK;
           const dZone = baLang ? BA_LANG.nguon.zone : zone, dMob = baLang ? BA_LANG.nguon.mob : mobId, dLv = baLang ? BA_LANG.capChuan : lvThat;   // Ba Lăng: bảng rơi của quái cấp 10 Hoa Sơn
           const weighted = dropKind === 0 ? normalDropRewards(dZone, dMob, dLv, k[4])
             : dropKind === 2 && kind === 2 ? eliteDropRewards(zone, mobId, lvThat, k[4]) : null;
