@@ -19,7 +19,6 @@ const COT_MOI = [
   ["tk_thuong", "da_nhan", "INTEGER NOT NULL DEFAULT 1"],
   ["tk_thuong", "cho_nhan", "TEXT NOT NULL DEFAULT '[]'"],
   ["tk_thuong", "khoa", "TEXT"],
-  ["tk_tran", "tra_thuong", "INTEGER NOT NULL DEFAULT 0"],
   ["tk_tran", "huy", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
@@ -34,18 +33,26 @@ export async function tkSchema(db) {
   if (!ready) {
     ready = (async () => {
       await raw.batch(CAU_LENH.map((sql) => raw.prepare(sql)));
-      let vuaThemTraThuong = false;
       for (const [bang, cot, kieu] of COT_MOI) {
         if (await coCot(raw, bang, cot)) continue;
         try { await raw.prepare(`ALTER TABLE ${bang} ADD COLUMN ${cot} ${kieu}`).run(); }
         catch (e) {
           if (!(await coCot(raw, bang, cot))) throw e; // lỗi thật thì không cache "đã xong"
         }
-        if (bang === "tk_tran" && cot === "tra_thuong") vuaThemTraThuong = true;
       }
-      // Trận đã đóng trước bản vá đã được worker cũ trả thưởng (hoặc không có ai để trả) — không chốt lại.
-      // Trận đang mở nhận 0 và sẽ được quyết toán bình thường.
-      if (vuaThemTraThuong) await raw.prepare("UPDATE tk_tran SET tra_thuong = 1 WHERE trang_thai = 2").run();
+      // Thêm cột tra_thuong + đánh dấu trận đã đóng phải là MỘT giao dịch: không có khe
+      // để DO đóng trận rồi bị backfill gắn cờ "đã trả thưởng".
+      // (Cột đã có — do isolate khác thêm — thì chỉ xác nhận, không chạy lại backfill.)
+      if (!(await coCot(raw, "tk_tran", "tra_thuong"))) {
+        try {
+          await raw.batch([
+            raw.prepare("ALTER TABLE tk_tran ADD COLUMN tra_thuong INTEGER NOT NULL DEFAULT 0"),
+            raw.prepare("UPDATE tk_tran SET tra_thuong = 1 WHERE trang_thai = 2"),
+          ]);
+        } catch (e) {
+          if (!(await coCot(raw, "tk_tran", "tra_thuong"))) throw e;
+        }
+      }
       // Biên nhận mới có khoá xác định; hàng cũ có khoa NULL nên không vướng unique.
       await raw.prepare("CREATE UNIQUE INDEX IF NOT EXISTS tk_thuong_khoa ON tk_thuong(khoa)").run();
     })().catch((e) => { initialized.delete(raw); throw e; });

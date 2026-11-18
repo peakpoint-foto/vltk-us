@@ -119,6 +119,25 @@ await kiem("huyTran: không thưởng, không cộng điểm phe", async () => {
   assert.equal((await db.prepare("SELECT huy FROM tk_tran WHERE id = ?").bind(tran).first()).huy, 1);
 });
 
+await kiem("huyTran trên trận DO đã đóng: không thưởng, không cộng điểm", async () => {
+  const tran = await moTran();
+  await db.prepare("UPDATE tk_tran SET diem_tong = 50, diem_kim = 0, trang_thai = 2, thang = 0, tra_thuong = 0 WHERE id = ?").bind(tran).run();
+  await xt(tran, uidA, 0, 3);
+  await db.prepare("INSERT INTO tong_kim (user_id, slot, phe, diem, luc) VALUES (?,0,0,0,datetime('now')) " +
+    "ON CONFLICT(user_id, slot) DO NOTHING").bind(uidA).run();
+  const truoc = await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first();
+  const gold0 = (await doc(uidA)).gold;
+  const r = await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "huyTran" });
+  assert.equal(r.status, 200);
+  assert.equal((await doc(uidA)).gold, gold0, "huỷ trận đã đóng không phát vàng");
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 0);
+  const sau = await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first();
+  assert.equal(sau.diem, truoc.diem, "huỷ trận không cộng điểm phe");
+  const row = await db.prepare("SELECT huy, tra_thuong FROM tk_tran WHERE id = ?").bind(tran).first();
+  assert.equal(row.huy, 1);
+  assert.equal(row.tra_thuong, 1);
+});
+
 await kiem("lần chốt trước lỗi giữa chừng: chạy lại không nhân đôi", async () => {
   const tran = await moTran();
   await db.prepare("UPDATE tk_tran SET diem_tong = 40, diem_kim = 1 WHERE id = ?").bind(tran).run();
@@ -126,13 +145,17 @@ await kiem("lần chốt trước lỗi giữa chừng: chạy lại không nhâ
   assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 200);
   const gold1 = (await doc(uidA)).gold;
   const diem1 = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first())?.diem ?? 0;
-  // Giả lập crash sau khi ghi biên nhận nhưng trước khi đặt cờ.
+  // Giả lập crash sau khi ghi biên nhận nhưng TRƯỚC lô điểm+cờ (đúng thứ tự code):
+  // biên nhận đã có (da_nhan=1) nên chạy lại không cộng vàng/món lần hai; điểm phe áp đúng một lần.
   await db.prepare("UPDATE tk_tran SET tra_thuong = 0 WHERE id = ?").bind(tran).run();
   const r = await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" });
   assert.equal(r.status, 200);
   assert.equal((await doc(uidA)).gold, gold1, "không cộng vàng lần hai");
-  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first())?.diem ?? 0, diem1, "không cộng điểm lần hai");
+  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first())?.diem ?? 0, diem1 + 100, "điểm phe chỉ áp một lần");
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 1);
+  // Chốt lại lần nữa: cờ đã 1 → không cộng thêm.
+  assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 409);
+  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first())?.diem ?? 0, diem1 + 100);
 });
 
 await kiem("túi đầy: thưởng vào hàng chờ, không mất món", async () => {
@@ -167,15 +190,17 @@ await kiem("hai người nhận: điểm phe chỉ cộng một lần, quyết t
     await db.prepare("INSERT INTO tong_kim (user_id, slot, phe, diem, luc) VALUES (?,?,?,0,datetime('now')) " +
       "ON CONFLICT(user_id, slot) DO UPDATE SET phe = excluded.phe").bind(uid, 0, phe).run();
   }
+  const truocA = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem;
+  const truocB = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidB).first()).diem;
   assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 200);
   const dA = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem;
   const dB = (await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidB).first()).diem;
-  assert.equal(dA, 100, "thắng phe nhận +100");
-  assert.equal(dB, 100);
+  assert.equal(dA - truocA, 100, "thắng phe nhận +100");
+  assert.equal(dB - truocB, 100);
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 2);
   // Gọi lại sau khi đã chốt: từ chối, không cộng thêm điểm/biên nhận.
   assert.equal((await goi("admin", "POST", "/api/tong-kim", { o: 0, viec: "ketTran" })).status, 409);
-  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem, 100);
+  assert.equal((await db.prepare("SELECT diem FROM tong_kim WHERE user_id = ? AND slot = 0").bind(uidA).first()).diem, dA);
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM tk_thuong WHERE tran_id = ?").bind(tran).first()).n, 2);
 });
 
