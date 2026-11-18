@@ -2,7 +2,8 @@
 // Lưu ở bảng cau_hinh, khoá "cong_tac" = JSON { "<tên>": true|false }. KHÔNG có khoá = BẬT (mặc định).
 // index.js kiểm trước khi gọi handler -> tắt thì trả 503 "Tính năng đang tắt".
 // Quản trị đổi qua POST /api/quan-tri/cong-tac {ten, bat} (ghi nhat_ky).
-import { docCauHinh, datCauHinh } from "./cauhinh.js";
+import { docCauHinh, nhoCauHinh } from "./cauhinh.js";
+import { damBaoBang } from "./schema.js";
 
 // Tên công tắc -> nhãn hiện ở bảng quản trị. Thêm tính năng mới thì thêm một dòng ở đây.
 export const CONG_TAC = {
@@ -61,11 +62,40 @@ export async function dangMo(env, ten) {
   return dangBat(await docCongTac(env), ten);
 }
 
+// R9: đọc-sửa-ghi có SO SÁNH GIÁ TRỊ CŨ (CAS) thay vì ghi đè.
+// Hai quản trị bật/tắt cùng lúc: một người thắng, người kia đọc lại rồi áp tiếp — không mất thay đổi.
+// Khoá `cong_tac` hỏng (không phải JSON object) thì TỪ CHỐI ghi, không reset về mặc định.
+const SO_LAN_CAS = 6;
+const loiCas = (ma) => Object.assign(new Error(ma), { ma });
+
+function rawCua(env) {
+  const db = env && env.DB;
+  if (db && db.raw && typeof db.raw.batch === "function") return db.raw;
+  return db;
+}
+
 export async function datCongTac(env, ten, bat) {
-  const ct = { ...(await docCongTac(env)) };
-  if (batMacDinh(ten)) { if (bat) delete ct[ten]; else ct[ten] = false; }   // bật = xoá khoá (gọn, mặc định là bật)
-  else if (bat) ct[ten] = true; else delete ct[ten];                       // mặc định tắt: bật = ghi true
-  await datCauHinh(env, "cong_tac", ct);
+  await damBaoBang(env);
+  const raw = rawCua(env);
+  for (let lan = 0; lan < SO_LAN_CAS; lan++) {
+    const row = await raw.prepare("SELECT gia FROM cau_hinh WHERE khoa = 'cong_tac'").first();
+    const cu = row && row.gia != null ? String(row.gia) : null;
+    let ct;
+    if (cu === null || cu === "") ct = {};
+    else {
+      try { ct = JSON.parse(cu); } catch { throw loiCas("cong-tac-hong"); }
+      if (!ct || typeof ct !== "object" || Array.isArray(ct)) throw loiCas("cong-tac-hong");
+    }
+    const moi = { ...ct };
+    if (batMacDinh(ten)) { if (bat) delete moi[ten]; else moi[ten] = false; }   // bật = xoá khoá (gọn, mặc định là bật)
+    else if (bat) moi[ten] = true; else delete moi[ten];                       // mặc định tắt: bật = ghi true
+    const gia = JSON.stringify(moi);
+    const r = cu === null
+      ? await raw.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', ?) ON CONFLICT(khoa) DO NOTHING").bind(gia).run()
+      : await raw.prepare("UPDATE cau_hinh SET gia = ? WHERE khoa = 'cong_tac' AND gia = ?").bind(gia, cu).run();
+    if (r && r.meta && Number(r.meta.changes) === 1) { nhoCauHinh("cong_tac", moi); return moi; }
+  }
+  throw loiCas("cong-tac-cas");
 }
 
 // Trạng thái đủ để hiện ở bảng quản trị
