@@ -13,7 +13,7 @@ const daTau = read("src/game/da-tau-ui.js");
 for (const sel of ["#tktt", "#tkls", "#tkcb-nut", "#tkcb.b", "#tkkq.b", "#phkq"]) {
   assert.ok(css.includes("body.ui-v5 " + sel), "ui-v5.css thiếu skin " + sel);
 }
-assert.match(css, /body\.ui-v5 #tkls \.thanh i \{ background: linear-gradient\(90deg, #8e3a32, var\(--v5-gold\)\)/, "thiếu thanh LIÊN SÁT V5");
+assert.match(css, /body\.ui-v5 #tkls \.thanh i \{ background: linear-gradient\(90deg, var\(--v5-danger\), var\(--v5-gold\)\)/, "thiếu thanh LIÊN SÁT V5 (phải dùng --v5-danger)");
 assert.match(css, /data-w5="btgkq"\] \.bk-o/, "thiếu ô thưởng boss V5");
 assert.match(css, /body\.ui-v5 #tkkq\.b \.oT \{[\s\S]*border-radius: 6px/, "thiếu ô quà Tống Kim V5");
 

@@ -569,7 +569,7 @@ body.ui-v5 #jxwin .v5-s01[data-kind="pending"] > b { color: var(--v5-info); }
 body.ui-v5 #jxwin .v5-s01[data-kind="locked"] > b { color: var(--v5-gold); }
 body.ui-v5 #jxwin .v5-s01[data-kind="rejected"] > b,
 body.ui-v5 #jxwin .v5-s01[data-kind="error"] > b { color: var(--v5-err); }
-body.ui-v5 #jxwin .v5-s01[data-kind="expired"] > b { color: var(--v5-gold); }
+body.ui-v5 #jxwin .v5-s01[data-kind="expired"] > b { color: var(--v5-gold-soft); }
 body.ui-v5 #jxwin .v5-s01[data-kind="done"] > b { color: var(--v5-ok); }
 body.ui-v5 #jxwin .v5-s01[data-kind="loading"] > b { color: var(--v5-muted); }
 

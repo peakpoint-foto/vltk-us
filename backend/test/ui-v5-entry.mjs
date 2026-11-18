@@ -16,7 +16,7 @@ for (const id of ["lg-form", "lg-name", "lg-pass", "lg-err", "lg-ok", "cs-row", 
 }
 
 assert.match(css, /body\.ui-v5 #s-login, body\.ui-v5 #s-select, body\.ui-v5 #s-server, body\.ui-v5 #s-create/, "thiếu theme entry V5");
-assert.match(css, /body\.ui-v5 #s-login \{\s*background-image: linear-gradient\(#101712e6/, "thiếu scrim V5 cho đăng nhập");
+assert.match(css, /body\.ui-v5 #s-login \{\s*background-image: linear-gradient\(rgba\(var\(--v5-panel-rgb\), \.9\)/, "thiếu scrim V5 cho đăng nhập (phải dùng --v5-panel-rgb)");
 assert.match(css, /body\.ui-v5 :is\(#s-login, #s-select, #s-server, #s-create\) \.entry-frame[\s\S]*border-radius: var\(--v5-r\)/, "thiếu khung entry V5");
 assert.match(css, /body\.ui-v5 :is\(#s-login, #s-select, #s-server, #s-create\) \.entry-btn\.primary[\s\S]*background: var\(--v5-gold\)/, "thiếu nút primary V5");
 assert.match(css, /body\.ui-v5 #s-select \.cs-slot\[aria-pressed="true"\]/, "thiếu trạng thái chọn nhân vật V5");
