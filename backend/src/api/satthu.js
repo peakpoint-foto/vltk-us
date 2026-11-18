@@ -31,10 +31,11 @@ export async function satThu(c) {
   const st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
   const task = st && Number(st.nv) ? bossCua(st.nv) : null;
   const viec = body.viec || "mo";
+  const memoKey = `sat-thu:${nd.id}:${slot}`, memo = c.requestMemo;
   if (viec === "nhan" || viec === "huy") {
-    const key = `sat-thu:${nd.id}:${slot}`, intent = JSON.stringify(st), memo = c.requestMemo;
-    if (memo?.has(key) && memo.get(key) !== intent) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
-    memo?.set(key, intent);
+    const intent = JSON.stringify(st);
+    if (memo?.has(memoKey) && memo.get(memoKey) !== intent) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
+    memo?.set(memoKey, intent);
   }
 
   // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
@@ -124,6 +125,8 @@ export async function satThu(c) {
   // nộp
   if (task) {
     if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
+    // Gieo một lần sau khi boss đã chết; nếu thiếu ô thì lưu pending và trả lại đúng phần thưởng này.
+    if (!Array.isArray(st.thuong)) { st.thuong = gieo(st.cap, task); await luu(); memo?.set(memoKey, JSON.stringify(st)); }
     // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.
     const ds = dsThuong();
     const trial = {...hero, bag: structuredClone(hero.bag || [])};
@@ -139,6 +142,7 @@ export async function satThu(c) {
       return loi(409, "Hành trang không đủ chỗ cho toàn bộ phần thưởng — nhiệm vụ được giữ lại", "het-o");
     }
     hero.bag = trial.bag;
+    hero.uMax = Math.max(Number(hero.uMax) || 0, Number(trial.uMax) || 0);
     const cap = st.cap;
     delete hero.satThu;
     congNangDong(hero, 2);
@@ -156,8 +160,8 @@ export async function satThu(c) {
   const ds = (bac.ids || []).map((id) => bossCua(id)).filter(Boolean);
   if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
   const b = ds[Math.floor(Math.random() * ds.length)];
-  // Gieo phần thưởng ngay khi nhận nhiệm vụ và giữ cùng hero.satThu.
-  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now(), thuong: gieo(bac.cap, b) };
+  // Không gieo thưởng lúc nhận: chỉ gieo sau khi boss đã chết, để không lộ/lọc loot trước.
+  hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
   await luu();
   // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
   const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};

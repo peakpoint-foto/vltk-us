@@ -116,21 +116,28 @@ await test('Kim Hoàng later operation on the upgraded output still succeeds', a
   const ring = nap();
   assert.equal((await call(npcKimHoang, {viec:'nang', u:ring.u})).status, 200);
   const out = read().bag.find(b => b.k === 'hk:5444');
+  assert.notEqual(out.u, ring.u, 'output must not reuse the consumed input UID');
   const next = await call(npcKimHoang, {viec:'nang', u:out.u});
   assert.equal(next.status, 200, await next.text());
+  const out2 = read().bag.find(b => b.k === 'hk:5445');
+  assert.notEqual(out2.u, out.u, 'second output must use a fresh UID');
+  assert.notEqual(out2.u, ring.u, 'second output must not cycle back to the first input UID');
   assert.equal(coMon(read(), 'hk:5445'), 1);
   assert.equal(receipts().length, 2);
+  const before = read();
+  const replay = await call(npcKimHoang, {viec:'nang', u:ring.u});
+  assert.equal(replay.status, 409, 'delayed replay after interleaved operations must fail');
+  assert.deepEqual(read().bag, before.bag, 'delayed replay must not consume anything');
 });
 
-await test('Sát Thủ rolls the reward once at task creation and a rejected claim keeps it', async () => {
+await test('Sát Thủ does not expose loot before kill; rejected claim keeps the rolled reward', async () => {
   seed({lvl:25, bag:[]});
   const random = Math.random;
   try {
     Math.random = () => 0;
     assert.equal((await call(satThu, {viec:'nhan'})).status, 200);
     const nhan = read().satThu;
-    assert.ok(Array.isArray(nhan.thuong) && nhan.thuong.length > 0, 'task must carry its rolled reward');
-    const thuong = structuredClone(nhan.thuong);
+    assert.equal(nhan.thuong, undefined, 'reward must not be visible at task creation');
 
     const full = read();
     full.satThu = {...nhan, xong:1};
@@ -141,8 +148,11 @@ await test('Sát Thủ rolls the reward once at task creation and a rejected cla
     const before = read();
     const refused = await call(satThu, {viec:'nhan'});
     assert.equal(refused.status, 409, await refused.text());
-    assert.deepEqual(read(), before, 'rejected claim must not write');
-    assert.deepEqual(read().satThu.thuong, thuong, 'pending reward must be kept, not rerolled');
+    const afterRefused = read();
+    assert.deepEqual(afterRefused.bag, before.bag, 'rejected claim must not move items');
+    assert.equal(afterRefused.satThu.xong, 1, 'completed task must be kept');
+    const thuong = structuredClone(afterRefused.satThu.thuong);
+    assert.ok(Array.isArray(thuong) && thuong.length > 0, 'rejected claim must record the rolled reward');
 
     // A different RNG must not change the stored reward on the next claim.
     Math.random = () => 0.99;
