@@ -7,16 +7,17 @@ export const CONG_TAC = [
   "npc-huyen-tinh", "npc-vang",
 ];
 
-export const MAC_DINH_TAT = new Set(["uy-thac"]);
-
-export const CONTAIN = [
+export const MAC_DINH_TAT = new Set([
   "uy-thac", "thuong-dn", "thuong-online", "thuong-cap", "tan-thu",
   "phuc-duyen", "diem-danh", "npc-hang", "npc-cong-trang", "npc-su-kien",
   "bang", "cong-thanh", "npc-kim-hoang", "npc-tay-luyen", "npc-huyen-tinh",
   "npc-vang",
-];
+]);
+
+export const CONTAIN = [...MAC_DINH_TAT];
 
 export function dangBat(ct, ten) {
+  if (!ct || typeof ct !== "object" || Array.isArray(ct)) return false;
   return MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false;
 }
 

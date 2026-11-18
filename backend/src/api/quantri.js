@@ -18,6 +18,7 @@ export async function quanTri(c) {
     const viec = goc.slice("quan-tri/".length);
     const body = await request.json().catch(() => ({}));
     if (!nd.admin) return loi(403, "Chỉ tài khoản quản trị", "khong-quyen");
+    if (viec === "uy-thac" && env.QUAN_TRI_DEVTOOL !== "1") return loi(403, "Devtool ủy thác đã tắt trên môi trường này", "devtool-off");
     const ghiNk = (v, chiTiet) => env.DB.prepare(
       "INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
       .bind(nd.ten, v, String(chiTiet || "").slice(0, 300)).run();

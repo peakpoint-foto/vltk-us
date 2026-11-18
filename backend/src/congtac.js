@@ -35,14 +35,25 @@ export const CONG_TAC = {
   "npc-vang": "Trang bị vàng 3 bậc",
 };
 
-// Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true). Ủy thác bật ở staging để QA trước.
-export const MAC_DINH_TAT = new Set(["uy-thac"]);
+// Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true).
+// Nhóm kinh tế/NPC phải fail-closed: DB lỗi hoặc thiếu khoá không được tự mở.
+export const MAC_DINH_TAT = new Set([
+  "uy-thac", "thuong-dn", "thuong-online", "thuong-cap", "tan-thu",
+  "phuc-duyen", "diem-danh", "npc-hang", "npc-cong-trang", "npc-su-kien",
+  "bang", "cong-thanh", "npc-kim-hoang", "npc-tay-luyen", "npc-huyen-tinh",
+  "npc-vang",
+]);
 const batMacDinh = (ten) => !MAC_DINH_TAT.has(ten);
-export const dangBat = (ct, ten) => (MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false);
+export const dangBat = (ct, ten) => {
+  if (!ct || typeof ct !== "object" || Array.isArray(ct)) return false;
+  return MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false;
+};
 
 export async function docCongTac(env) {
-  const ct = await docCauHinh(env, "cong_tac");
-  return ct && typeof ct === "object" && !Array.isArray(ct) ? ct : {};
+  try {
+    const ct = await docCauHinh(env, "cong_tac", { strict: true });
+    return ct && typeof ct === "object" && !Array.isArray(ct) ? ct : {};
+  } catch { return null; }
 }
 
 // Tính năng `ten` đang mở? Không khai = mở. Giá trị lạ (chuỗi, số) cũng coi là mở trừ khi đúng `false`.
