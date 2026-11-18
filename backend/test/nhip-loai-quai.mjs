@@ -48,11 +48,15 @@ async function nhip(kind) {
   h.lvl = 30; h.exp = 0; h.gold = 0; h.bag = []; h.dat = []; delete h.srv;
   h.viTri = { z: 19, x: 100, y: 100 };
   await luu(h);
-  const hit = Array.from({ length: 80 }, () => [11, 0, 0]);
-  const r = await goi("POST", "/api/nhip", { o: 0, s: V, hit, k: [[19, 11, 30, kind, 0, 100, 100]] });
-  assert.equal(r.status, 200, JSON.stringify(r.j));
-  const sau = await doc();
-  return { r, exp: Number(sau.exp) || 0, gold: Number(sau.gold) || 0, dat: (sau.dat || []).length, bo: r.j.nhipBo };
+  const r0 = Math.random;
+  Math.random = () => 0.99; // tắt rơi ngẫu nhiên để so sánh EXP
+  try {
+    const hit = Array.from({ length: 80 }, () => [11, 0, 0]);
+    const r = await goi("POST", "/api/nhip", { o: 0, s: V, hit, k: [[19, 11, 30, kind, 0, 100, 100]] });
+    assert.equal(r.status, 200, JSON.stringify(r.j));
+    const sau = await doc();
+    return { r, exp: Number(sau.exp) || 0, gold: Number(sau.gold) || 0, dat: (r.j.dat || []).length, bo: r.j.nhipBo };
+  } finally { Math.random = r0; }
 }
 
 const goc = await nhip(0);
