@@ -1,0 +1,6387 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "593f30d49631b078b417fdc6ac5ecfe07199270463bb2b52e1df17247f3fb15e",
+  "generatedAt": "2026-11-18T00:44:06.704Z",
+  "verifiedAt": "2026-11-18T00:44:06.643Z",
+  "sourceManifest": [
+    {
+      "path": "assets/data/maplist.json",
+      "sha256": "87cd82a8db2bf683779a360d7e936f3c538340b094257665f81c1876bb094ae9"
+    },
+    {
+      "path": "assets/data/monsters.json",
+      "sha256": "bf039c413e7eee08d44b53b3dfa30a3bca9833789d2cdc655cec50960d463453"
+    },
+    {
+      "path": "assets/data/thuoc.json",
+      "sha256": "9f253b0e58e1224f7df7932ffb6ba41ce55e8f7357724de6c58e2cb7cd18321e"
+    },
+    {
+      "path": "assets/data/vat-pham.json",
+      "sha256": "a20dbd85243e4b56497fa971f79078778fb77b027e590e0f71d2401b5a0b47a8"
+    },
+    {
+      "path": "assets/data/zone-mobs.json",
+      "sha256": "057d5886ec21a442673426239ad05f9ecba9d22cc597149bd2bfa7eb4cbd55c9"
+    },
+    {
+      "path": "assets/web/map/full/index.json",
+      "sha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7"
+    },
+    {
+      "path": "assets/web/map/map.json",
+      "sha256": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac"
+    },
+    {
+      "path": "backend/src/api/do.js",
+      "sha256": "a56c30d3d2d06e777e074f961a666124d42a765b5b6f6337ccbb3bb7a4629961"
+    },
+    {
+      "path": "backend/src/api/nhip.js",
+      "sha256": "177c770967762cd16c0902a44334802c4fb808097e2b976a59e5a2270a565393"
+    },
+    {
+      "path": "backend/src/bai-cap.json",
+      "sha256": "9f35fd01943b89a526ed478ae2ab0a14763bcc1555e9e87d223ba8e12d5867ba"
+    },
+    {
+      "path": "backend/src/drink.js",
+      "sha256": "8061f6054a6fa29d48c2f251c7dd95351821f4d6c08cfa8e65ab79b2eb90f2ad"
+    },
+    {
+      "path": "backend/src/mob-hp.json",
+      "sha256": "66ed3ae3107a0ba5d1a6f3ae5cc5c53e83bb47e27762f0cd14428fb1c5882735"
+    },
+    {
+      "path": "backend/src/mobhp.js",
+      "sha256": "ba35e2197f2e441a9ade0fcc6ca4aac06c835cd7da7adb7a3f6e6ff90cdaddfe"
+    },
+    {
+      "path": "backend/src/ten-ban-do.json",
+      "sha256": "ffab192966ba3abe70dd1a8aac3c4701fba4486ea662c8e6cf503339f77df213"
+    },
+    {
+      "path": "backend/src/thanh.js",
+      "sha256": "48d79ed3ae067fa5d8582dfa3047c9bc61c086a7e5630bfeb8f58494be473003"
+    },
+    {
+      "path": "backend/src/thuoc-heal.json",
+      "sha256": "78e2cb8642f405e44da7d34496206ed71eaf940e4a1eb7d1d8f9105d876fc699"
+    },
+    {
+      "path": "backend/src/tra-cuu.json",
+      "sha256": "9f0ec822c4de0fc54e39ebf867b519e7a88376a0aacfd027c0d501c9252af5ae"
+    },
+    {
+      "path": "backend/src/zone-hop-le.json",
+      "sha256": "790da567e0ea6f0a7ec3281d0f37146d378733f36ad2951e0cf300e2003a905e"
+    },
+    {
+      "path": "backend/src/zone.js",
+      "sha256": "feedc5104a82d504a10e06e17e1692d002717d46af831843f8122eae3f09590e"
+    },
+    {
+      "path": "src/game/itemdb.js",
+      "sha256": "4df7cf923c96b91000354d35f174e265fedd306eb5f05e9b790dd5e481565a88"
+    },
+    {
+      "path": "src/game/main.js",
+      "sha256": "c6a0974bfea3c80e9f9d67709caff9cc1062b5e7a358aeeecd1d5101d4395560"
+    },
+    {
+      "path": "src/game/map.js",
+      "sha256": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32"
+    },
+    {
+      "path": "src/game/world.js",
+      "sha256": "ab05bb7554e7d053bfb6823e8e9818b15a562416659bea2c5bd1bd93bb869c9f"
+    }
+  ],
+  "entries": [
+    {
+      "key": "medicine:potion:1",
+      "kind": "medicine",
+      "sourceId": "potion:1",
+      "slug": "kim-sang-duoc-tieu",
+      "name": "Kim Sáng Dược (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:10",
+      "kind": "medicine",
+      "sourceId": "potion:10",
+      "slug": "o-dau-hoan-than-dan",
+      "name": "Ô đầu Hoàn thần đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:11",
+      "kind": "medicine",
+      "sourceId": "potion:11",
+      "slug": "thua-tien-mat-tieu",
+      "name": "Thừa Tiên Mật (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 60,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:12",
+      "kind": "medicine",
+      "sourceId": "potion:12",
+      "slug": "thua-tien-mat-trung",
+      "name": "Thừa Tiên Mật (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 150,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:13",
+      "kind": "medicine",
+      "sourceId": "potion:13",
+      "slug": "thua-tien-mat-dai",
+      "name": "Thừa Tiên Mật (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 300,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:14",
+      "kind": "medicine",
+      "sourceId": "potion:14",
+      "slug": "that-khieu-bo-tam-dan",
+      "name": "Thất Khiếu Bổ tâm đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 600,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:15",
+      "kind": "medicine",
+      "sourceId": "potion:15",
+      "slug": "ngu-hoa-ngoc-lo-hoan",
+      "name": "Ngũ Hoa Ngọc Lộ Hoàn",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:2",
+      "kind": "medicine",
+      "sourceId": "potion:2",
+      "slug": "kim-sang-duoc-trung",
+      "name": "Kim Sáng Dược (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:3",
+      "kind": "medicine",
+      "sourceId": "potion:3",
+      "slug": "kim-sang-duoc-dai",
+      "name": "Kim Sáng Dược (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:4",
+      "kind": "medicine",
+      "sourceId": "potion:4",
+      "slug": "hoi-thien-dan",
+      "name": "Hồi Thiên đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:5",
+      "kind": "medicine",
+      "sourceId": "potion:5",
+      "slug": "cuu-chuyen-hoan-hon-dan",
+      "name": "Cửu Chuyển Hoàn Hồn đan",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi sinh lực tối đa mỗi lần dùng",
+          "value": 5000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:6",
+      "kind": "medicine",
+      "sourceId": "potion:6",
+      "slug": "ngung-than-dan-tieu",
+      "name": "Ngưng Thần đan (tiểu)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 100,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:7",
+      "kind": "medicine",
+      "sourceId": "potion:7",
+      "slug": "ngung-than-dan-trung",
+      "name": "Ngưng Thần đan (trung)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:8",
+      "kind": "medicine",
+      "sourceId": "potion:8",
+      "slug": "ngung-than-dan-dai",
+      "name": "Ngưng Thần đan (đại)",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 500,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "medicine:potion:9",
+      "kind": "medicine",
+      "sourceId": "potion:9",
+      "slug": "dai-bo-tan",
+      "name": "Đại Bổ tán",
+      "aliases": [],
+      "summary": "Thuốc hồi phục trong bản web; lượng thực nhận phụ thuộc sinh lực hoặc nội lực còn thiếu.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Hồi nội lực tối đa mỗi lần dùng",
+          "value": 1000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "item:townportal:1",
+      "kind": "item",
+      "sourceId": "townportal:1",
+      "slug": "tho-dia-phu",
+      "name": "Thổ địa phù",
+      "aliases": [],
+      "summary": "Bùa trở về thành trong bản web; chỉ dùng khi khu vực hiện tại cho phép.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Tiêu hao mỗi lần dùng hợp lệ",
+          "value": 1,
+          "unit": "tấm"
+        },
+        {
+          "label": "Tác dụng",
+          "value": "Trở về thành khi khu vực cho phép"
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:1",
+      "kind": "map",
+      "sourceId": "1",
+      "slug": "phuong-tuong",
+      "name": "Phượng Tường",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:100",
+      "kind": "map",
+      "sourceId": "100",
+      "slug": "chu-tien-tran",
+      "name": "Chu Tiên trấn",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thôn trấn"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:11",
+      "kind": "map",
+      "sourceId": "11",
+      "slug": "thanh-do",
+      "name": "Thành Đô",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:122",
+      "kind": "map",
+      "sourceId": "122",
+      "slug": "hoang-ha-nguyen-dau",
+      "name": "Hoàng Hà Nguyên Đầu",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 45
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:2"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:26"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:4"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:123",
+      "kind": "map",
+      "sourceId": "123",
+      "slug": "lao-ho-dong",
+      "name": "Lão Hổ động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 75
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:140"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:149"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:150"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:140",
+      "kind": "map",
+      "sourceId": "140",
+      "slug": "duoc-vuong-coc",
+      "name": "Dược Vương Cốc",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 15
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:34"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:38"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:42"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:145",
+      "kind": "map",
+      "sourceId": "145",
+      "slug": "tuyet-bao-dong-tang-1",
+      "name": "Tuyết Báo động tầng 1",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:3"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:4"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:167",
+      "kind": "map",
+      "sourceId": "167",
+      "slug": "diem-thuong-son",
+      "name": "Điểm Thương sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 45
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:20"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:32"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:37"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:176",
+      "kind": "map",
+      "sourceId": "176",
+      "slug": "lam-an",
+      "name": "Lâm An",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Kinh thành"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:179",
+      "kind": "map",
+      "sourceId": "179",
+      "slug": "la-tieu-son",
+      "name": "La Tiêu sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:4"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:5"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:6"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:19",
+      "kind": "map",
+      "sourceId": "19",
+      "slug": "kiem-cac-tay-nam",
+      "name": "Kiếm Các Tây Nam",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:11"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:12"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:193",
+      "kind": "map",
+      "sourceId": "193",
+      "slug": "vu-di-son",
+      "name": "Vũ Di sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 35
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:4"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:5"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:6"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:195",
+      "kind": "map",
+      "sourceId": "195",
+      "slug": "nhan-dang-son",
+      "name": "Nhạn Đãng sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 15
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:37"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:45"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:7"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:9"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:2",
+      "kind": "map",
+      "sourceId": "2",
+      "slug": "hoa-son",
+      "name": "Hoa Sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:11"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:12"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:33"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:34"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:201",
+      "kind": "map",
+      "sourceId": "201",
+      "slug": "bang-ha-dong",
+      "name": "Băng Hà động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 85
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:149"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:159"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:169"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:205",
+      "kind": "map",
+      "sourceId": "205",
+      "slug": "duong-trung-dong",
+      "name": "Dương Trung động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 85
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:149"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:159"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:169"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:21",
+      "kind": "map",
+      "sourceId": "21",
+      "slug": "thanh-thanh-son",
+      "name": "Thanh Thành sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 45
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:24"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:25"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:26"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:224",
+      "kind": "map",
+      "sourceId": "224",
+      "slug": "sa-mac-dia-bieu",
+      "name": "Sa mạc địa biểu",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 85
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:556"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:557"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:558"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:225",
+      "kind": "map",
+      "sourceId": "225",
+      "slug": "sa-mac-1",
+      "name": "Sa Mạc 1",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:559"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:560"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:561"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:226",
+      "kind": "map",
+      "sourceId": "226",
+      "slug": "sa-mac-2",
+      "name": "Sa Mạc 2",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:559"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:560"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:561"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:227",
+      "kind": "map",
+      "sourceId": "227",
+      "slug": "sa-mac-3",
+      "name": "Sa Mạc 3",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:535"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:537"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:538"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:3",
+      "kind": "map",
+      "sourceId": "3",
+      "slug": "kiem-cac-tay-bac",
+      "name": "Kiếm Các Tây Bắc",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:5"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:6"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:7"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:319",
+      "kind": "map",
+      "sourceId": "319",
+      "slug": "lam-du-quan",
+      "name": "Lâm Du Quan",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 75
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:588"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:589"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:320",
+      "kind": "map",
+      "sourceId": "320",
+      "slug": "chan-nui-truong-bach",
+      "name": "Chân núi Trường Bạch",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 85
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:590"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:591"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:592"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:593"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:321",
+      "kind": "map",
+      "sourceId": "321",
+      "slug": "truong-bach-son-nam",
+      "name": "Trường Bạch sơn Nam",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:598"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:599"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:600"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:601"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:322",
+      "kind": "map",
+      "sourceId": "322",
+      "slug": "truong-bach-son-bac",
+      "name": "Trường Bạch sơn Bắc",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:594"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:595"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:596"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:597"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:336",
+      "kind": "map",
+      "sourceId": "336",
+      "slug": "phong-lang-do",
+      "name": "Phong Lăng độ",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:707"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:708"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:3360",
+      "kind": "map",
+      "sourceId": "3360",
+      "slug": "phong-lang-do-bo-bac",
+      "name": "Phong Lăng độ - bờ Bắc",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:674"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:340",
+      "kind": "map",
+      "sourceId": "340",
+      "slug": "mac-cao-quat",
+      "name": "Mạc Cao Quật",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:703"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:704"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:705"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:706"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:341",
+      "kind": "map",
+      "sourceId": "341",
+      "slug": "mac-bac-thao-nguyen",
+      "name": "Mạc Bắc Thảo Nguyên",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:709"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:710"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:342",
+      "kind": "map",
+      "sourceId": "342",
+      "slug": "vi-son-dao",
+      "name": "Vi sơn đảo",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:711"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:712"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:713"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:37",
+      "kind": "map",
+      "sourceId": "37",
+      "slug": "bien-kinh",
+      "name": "Biện Kinh",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Kinh thành"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:41",
+      "kind": "map",
+      "sourceId": "41",
+      "slug": "phuc-nguu-son-tay",
+      "name": "Phục Ngưu Sơn Tây",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 45
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:10"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:7"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:8"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:42",
+      "kind": "map",
+      "sourceId": "42",
+      "slug": "thien-tam-dong",
+      "name": "Thiên Tâm động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 55
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:149"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:154"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:162"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:43",
+      "kind": "map",
+      "sourceId": "43",
+      "slug": "kiem-cac-trung-nguyen",
+      "name": "Kiếm Các Trung Nguyên",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:5"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:6"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:7"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:53",
+      "kind": "map",
+      "sourceId": "53",
+      "slug": "ba-lang-huyen",
+      "name": "Ba Lăng huyện",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thôn trấn"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thôn trấn"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:56",
+      "kind": "map",
+      "sourceId": "56",
+      "slug": "hoanh-son-phai",
+      "name": "Hoành Sơn Phái",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 65
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:24"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:26"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:37"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:68",
+      "kind": "map",
+      "sourceId": "68",
+      "slug": "thanh-loa-dao",
+      "name": "Thanh Loa đảo",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 65
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:141"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:161"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:168"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:7",
+      "kind": "map",
+      "sourceId": "7",
+      "slug": "tan-lang",
+      "name": "Tần Lăng",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:11"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:12"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:33"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:70",
+      "kind": "map",
+      "sourceId": "70",
+      "slug": "vu-lang-son",
+      "name": "Vũ Lăng sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 25
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:10"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:25"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:26"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:74",
+      "kind": "map",
+      "sourceId": "74",
+      "slug": "mieu-linh",
+      "name": "Miêu Lĩnh",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 35
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:17"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:35"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:37"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:75",
+      "kind": "map",
+      "sourceId": "75",
+      "slug": "khoa-lang-dong",
+      "name": "Khoả Lang động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:155"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:156"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:157"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:78",
+      "kind": "map",
+      "sourceId": "78",
+      "slug": "tuong-duong",
+      "name": "Tương Dương",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:80",
+      "kind": "map",
+      "sourceId": "80",
+      "slug": "duong-chau",
+      "name": "Dương Châu",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:90",
+      "kind": "map",
+      "sourceId": "90",
+      "slug": "phuc-nguu-son-dong",
+      "name": "Phục Ngưu Sơn Đông",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực phụ"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 35
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:10"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:7"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:8"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:92",
+      "kind": "map",
+      "sourceId": "92",
+      "slug": "thuc-cuong-son",
+      "name": "Thục Cương sơn",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Ngoại thành"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 35
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:17"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:36"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:37"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:93",
+      "kind": "map",
+      "sourceId": "93",
+      "slug": "tien-cuc-dong",
+      "name": "Tiến Cúc động",
+      "aliases": [],
+      "summary": "Khu vực luyện công trong bản web; cấp quái thường được ghi khi client và máy chủ đã khớp.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Khu vực chính"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Hang động"
+        },
+        {
+          "label": "Cấp quái thường",
+          "value": 95
+        }
+      ],
+      "relations": [
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:146"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:147"
+        },
+        {
+          "type": "Quái thường",
+          "targetKey": "monster:148"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:10",
+      "kind": "monster",
+      "sourceId": "10",
+      "slug": "hoa-ho",
+      "name": "Hỏa Hồ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:41"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:70"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:90"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:11",
+      "kind": "monster",
+      "sourceId": "11",
+      "slug": "heo-rung",
+      "name": "Heo rừng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:19"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:2"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:7"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:12",
+      "kind": "monster",
+      "sourceId": "12",
+      "slug": "nhim",
+      "name": "Nhím",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:19"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:2"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:7"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:140",
+      "kind": "monster",
+      "sourceId": "140",
+      "slug": "khoai-thoi",
+      "name": "Khoái Thối",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:123"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:141",
+      "kind": "monster",
+      "sourceId": "141",
+      "slug": "tay-nam-son-tac-dau-linh",
+      "name": "Tây Nam sơn tặc đầu lĩnh",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:68"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:146",
+      "kind": "monster",
+      "sourceId": "146",
+      "slug": "doat-menh-liem",
+      "name": "Đoạt Mệnh Liêm",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:93"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:147",
+      "kind": "monster",
+      "sourceId": "147",
+      "slug": "dao-khach",
+      "name": "Đao khách",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:93"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:148",
+      "kind": "monster",
+      "sourceId": "148",
+      "slug": "bao-dom",
+      "name": "Báo đốm",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:93"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:149",
+      "kind": "monster",
+      "sourceId": "149",
+      "slug": "truong-thuong",
+      "name": "Trường Thương",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:123"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:201"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:205"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:42"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:150",
+      "kind": "monster",
+      "sourceId": "150",
+      "slug": "thanh-mi",
+      "name": "Thanh Mi",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:123"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:154",
+      "kind": "monster",
+      "sourceId": "154",
+      "slug": "luu-luong",
+      "name": "Lưu Lương",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:42"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:155",
+      "kind": "monster",
+      "sourceId": "155",
+      "slug": "hac-can",
+      "name": "Hắc Cân",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:75"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:156",
+      "kind": "monster",
+      "sourceId": "156",
+      "slug": "anh-con",
+      "name": "Ảnh Côn",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:75"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:157",
+      "kind": "monster",
+      "sourceId": "157",
+      "slug": "dong-bac-son-tac-1",
+      "name": "Đông Bắc sơn tặc 1",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:75"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:159",
+      "kind": "monster",
+      "sourceId": "159",
+      "slug": "hoa-bac-son-tac-1",
+      "name": "Hoa Bắc sơn tặc 1",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:201"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:205"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:161",
+      "kind": "monster",
+      "sourceId": "161",
+      "slug": "thiet-trao",
+      "name": "Thiết Trảo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:68"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:162",
+      "kind": "monster",
+      "sourceId": "162",
+      "slug": "doan-kich",
+      "name": "Đoản Kích",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:42"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:168",
+      "kind": "monster",
+      "sourceId": "168",
+      "slug": "son-tac-06",
+      "name": "sơn tặc 06",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:68"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:169",
+      "kind": "monster",
+      "sourceId": "169",
+      "slug": "son-tac-07",
+      "name": "sơn tặc 07",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:201"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:205"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:17",
+      "kind": "monster",
+      "sourceId": "17",
+      "slug": "trau-rung",
+      "name": "Trâu rừng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:74"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:92"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:2",
+      "kind": "monster",
+      "sourceId": "2",
+      "slug": "bach-ho",
+      "name": "Bạch Hổ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:122"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:20",
+      "kind": "monster",
+      "sourceId": "20",
+      "slug": "nhan-kinh-mang-xa",
+      "name": "Nhãn Kính Mãng xà",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:167"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:24",
+      "kind": "monster",
+      "sourceId": "24",
+      "slug": "kim-dieu",
+      "name": "Kim Điêu",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:21"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:56"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:25",
+      "kind": "monster",
+      "sourceId": "25",
+      "slug": "thuong-ung",
+      "name": "Thương ưng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:21"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:70"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:26",
+      "kind": "monster",
+      "sourceId": "26",
+      "slug": "ken-ken",
+      "name": "Kền Kền",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:122"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:21"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:56"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:70"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:3",
+      "kind": "monster",
+      "sourceId": "3",
+      "slug": "kim-tien-bao",
+      "name": "Kim Tiền báo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:145"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:32",
+      "kind": "monster",
+      "sourceId": "32",
+      "slug": "xa-li",
+      "name": "Xá Lị",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:167"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:33",
+      "kind": "monster",
+      "sourceId": "33",
+      "slug": "hoan-hung",
+      "name": "Hoán hùng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:2"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:7"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:34",
+      "kind": "monster",
+      "sourceId": "34",
+      "slug": "linh-mieu",
+      "name": "Linh Miêu",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 2050,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:140"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:2"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:35",
+      "kind": "monster",
+      "sourceId": "35",
+      "slug": "tang-vuc-hau",
+      "name": "Tàng Vực hầu",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:74"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:36",
+      "kind": "monster",
+      "sourceId": "36",
+      "slug": "khi-xam",
+      "name": "Khỉ xám",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:92"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:37",
+      "kind": "monster",
+      "sourceId": "37",
+      "slug": "hac-diep-hau",
+      "name": "Hắc Diệp Hầu",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:167"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:195"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:56"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:74"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:92"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:38",
+      "kind": "monster",
+      "sourceId": "38",
+      "slug": "kim-to-hau",
+      "name": "Kim Tơ Hầu",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:140"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:4",
+      "kind": "monster",
+      "sourceId": "4",
+      "slug": "bao-trang",
+      "name": "Báo trắng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:122"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:145"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:179"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:193"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:42",
+      "kind": "monster",
+      "sourceId": "42",
+      "slug": "huou-dom",
+      "name": "Hươu đốm",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:140"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:45",
+      "kind": "monster",
+      "sourceId": "45",
+      "slug": "nhen",
+      "name": "Nhện",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:195"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:5",
+      "kind": "monster",
+      "sourceId": "5",
+      "slug": "soi-xam",
+      "name": "Sói xám",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:179"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:193"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:3"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:43"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:535",
+      "kind": "monster",
+      "sourceId": "535",
+      "slug": "tat-phong",
+      "name": "Tật Phong",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:227"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:537",
+      "kind": "monster",
+      "sourceId": "537",
+      "slug": "tat-viem",
+      "name": "Tật Viêm",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:227"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:538",
+      "kind": "monster",
+      "sourceId": "538",
+      "slug": "tat-dien",
+      "name": "Tật Điện",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:227"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:556",
+      "kind": "monster",
+      "sourceId": "556",
+      "slug": "xich-luyen-xa",
+      "name": "Xích Luyện Xà",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:224"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:557",
+      "kind": "monster",
+      "sourceId": "557",
+      "slug": "ken-dat",
+      "name": "Kên đất",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:224"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:558",
+      "kind": "monster",
+      "sourceId": "558",
+      "slug": "bo-cap",
+      "name": "Bọ cạp",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:224"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:559",
+      "kind": "monster",
+      "sourceId": "559",
+      "slug": "thanh-phong",
+      "name": "Thanh Phong",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:225"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:226"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:560",
+      "kind": "monster",
+      "sourceId": "560",
+      "slug": "luu-quang",
+      "name": "Lưu Quang",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:225"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:226"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:561",
+      "kind": "monster",
+      "sourceId": "561",
+      "slug": "luu-van",
+      "name": "Lưu Vân",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 10250,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:225"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:226"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:588",
+      "kind": "monster",
+      "sourceId": "588",
+      "slug": "bon-loi",
+      "name": "Bôn Lôi",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 18000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 18000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 18000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 18000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 18000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:319"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:589",
+      "kind": "monster",
+      "sourceId": "589",
+      "slug": "ngan-nha",
+      "name": "Ngân Nha",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 19500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 19500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 19500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 19500,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 19500,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:319"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:590",
+      "kind": "monster",
+      "sourceId": "590",
+      "slug": "dong-bac-ho",
+      "name": "Đông Bắc hổ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:320"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:591",
+      "kind": "monster",
+      "sourceId": "591",
+      "slug": "doc-bo",
+      "name": "Độc Bộ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 20000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:320"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:592",
+      "kind": "monster",
+      "sourceId": "592",
+      "slug": "xich-chuong",
+      "name": "Xích Chưởng",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:320"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:593",
+      "kind": "monster",
+      "sourceId": "593",
+      "slug": "tuyet-anh",
+      "name": "Tuyết ảnh",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 21000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:320"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:594",
+      "kind": "monster",
+      "sourceId": "594",
+      "slug": "dao-tram",
+      "name": "Đao Trảm",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:322"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:595",
+      "kind": "monster",
+      "sourceId": "595",
+      "slug": "lac-quang",
+      "name": "Lạc Quang",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:322"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:596",
+      "kind": "monster",
+      "sourceId": "596",
+      "slug": "han-thuong",
+      "name": "Hàn Thương",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:322"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:597",
+      "kind": "monster",
+      "sourceId": "597",
+      "slug": "doat-phach",
+      "name": "Đoạt Phách",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:322"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:598",
+      "kind": "monster",
+      "sourceId": "598",
+      "slug": "suong-dao",
+      "name": "Sương Đao",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:321"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:599",
+      "kind": "monster",
+      "sourceId": "599",
+      "slug": "lanh-cung",
+      "name": "Lãnh Cung",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:321"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:6",
+      "kind": "monster",
+      "sourceId": "6",
+      "slug": "soi-do",
+      "name": "Sói đỏ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:179"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:193"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:3"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:43"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:600",
+      "kind": "monster",
+      "sourceId": "600",
+      "slug": "giang-chuy",
+      "name": "Giáng Chùy",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:321"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:601",
+      "kind": "monster",
+      "sourceId": "601",
+      "slug": "san-vu",
+      "name": "Sãn Vũ",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:321"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:674",
+      "kind": "monster",
+      "sourceId": "674",
+      "slug": "thuy-tac",
+      "name": "Thủy Tặc",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 50000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 50000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 50000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 50000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 50000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:3360"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:7",
+      "kind": "monster",
+      "sourceId": "7",
+      "slug": "soi-xanh",
+      "name": "Sói xanh",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:195"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:3"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:41"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:43"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:90"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:703",
+      "kind": "monster",
+      "sourceId": "703",
+      "slug": "phi-sa",
+      "name": "Phi Sa",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:340"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:704",
+      "kind": "monster",
+      "sourceId": "704",
+      "slug": "tau-thach",
+      "name": "Tẩu Thạch",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:340"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:705",
+      "kind": "monster",
+      "sourceId": "705",
+      "slug": "sa-dao",
+      "name": "Sa Đạo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 38000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:340"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:706",
+      "kind": "monster",
+      "sourceId": "706",
+      "slug": "mac-tac",
+      "name": "Mạc Tặc",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 48000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:340"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:707",
+      "kind": "monster",
+      "sourceId": "707",
+      "slug": "than-ty",
+      "name": "Thần Tý",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:336"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:708",
+      "kind": "monster",
+      "sourceId": "708",
+      "slug": "lanh-thuong",
+      "name": "Lãnh Thương",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 32000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:336"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:709",
+      "kind": "monster",
+      "sourceId": "709",
+      "slug": "liet-khong-mac-bac-thao-nguyen",
+      "name": "Liệt Không Mạc Bắc Thảo Nguyên",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:341"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:710",
+      "kind": "monster",
+      "sourceId": "710",
+      "slug": "kinh-phong-mac-bac-thao-nguyen",
+      "name": "Kinh Phong Mạc Bắc Thảo Nguyên",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:341"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:711",
+      "kind": "monster",
+      "sourceId": "711",
+      "slug": "phuc-ba-kim-son-dao",
+      "name": "Phục Ba Kim sơn đảo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:342"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:712",
+      "kind": "monster",
+      "sourceId": "712",
+      "slug": "pha-lang-kim-son-dao",
+      "name": "Phá Lang Kim sơn đảo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:342"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:713",
+      "kind": "monster",
+      "sourceId": "713",
+      "slug": "thua-phong-kim-son-dao",
+      "name": "Thừa Phong Kim sơn đảo",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 25000,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:342"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:8",
+      "kind": "monster",
+      "sourceId": "8",
+      "slug": "soi-tuyet",
+      "name": "Sói tuyết",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:41"
+        },
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:90"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "monster:9",
+      "kind": "monster",
+      "sourceId": "9",
+      "slug": "ho-ly",
+      "name": "Hồ ly",
+      "aliases": [],
+      "summary": "Quái thường đã đối chiếu nơi xuất hiện và sinh lực gốc trong bảng máy chủ. Chỉ số trong game còn phụ thuộc cấp, ngũ hành và điều chỉnh của bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Sinh lực gốc hệ Kim, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Mộc, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thủy, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Hỏa, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        },
+        {
+          "label": "Sinh lực gốc hệ Thổ, cấp 50",
+          "value": 8200,
+          "unit": "điểm"
+        }
+      ],
+      "relations": [
+        {
+          "type": "Nơi gặp",
+          "targetKey": "map:195"
+        }
+      ],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    }
+  ],
+  "review": [
+    {
+      "sourceId": "potion:16",
+      "reason": "Chưa có cơ chế hồi thể lực được máy chủ xác nhận"
+    },
+    {
+      "key": "guide:baiTrain",
+      "kind": "guide",
+      "sourceId": "baiTrain",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "guide:luu",
+      "kind": "guide",
+      "sourceId": "luu",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "guide:tuDanh",
+      "kind": "guide",
+      "sourceId": "tuDanh",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:10",
+      "kind": "map",
+      "sourceId": "10",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:12",
+      "kind": "map",
+      "sourceId": "12",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:13",
+      "kind": "map",
+      "sourceId": "13",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:14",
+      "kind": "map",
+      "sourceId": "14",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:15",
+      "kind": "map",
+      "sourceId": "15",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:16",
+      "kind": "map",
+      "sourceId": "16",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:162",
+      "kind": "map",
+      "sourceId": "162",
+      "reason": "Tên bản đồ client và máy chủ chưa khớp"
+    },
+    {
+      "key": "map:17",
+      "kind": "map",
+      "sourceId": "17",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:18",
+      "kind": "map",
+      "sourceId": "18",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:20",
+      "kind": "map",
+      "sourceId": "20",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:22",
+      "kind": "map",
+      "sourceId": "22",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:23",
+      "kind": "map",
+      "sourceId": "23",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:24",
+      "kind": "map",
+      "sourceId": "24",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:242",
+      "kind": "map",
+      "sourceId": "242",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:25",
+      "kind": "map",
+      "sourceId": "25",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:26",
+      "kind": "map",
+      "sourceId": "26",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:27",
+      "kind": "map",
+      "sourceId": "27",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:28",
+      "kind": "map",
+      "sourceId": "28",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:29",
+      "kind": "map",
+      "sourceId": "29",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:30",
+      "kind": "map",
+      "sourceId": "30",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:31",
+      "kind": "map",
+      "sourceId": "31",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:32",
+      "kind": "map",
+      "sourceId": "32",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:325",
+      "kind": "map",
+      "sourceId": "325",
+      "reason": "Tên bản đồ client và máy chủ chưa khớp"
+    },
+    {
+      "key": "map:33",
+      "kind": "map",
+      "sourceId": "33",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:337",
+      "kind": "map",
+      "sourceId": "337",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:338",
+      "kind": "map",
+      "sourceId": "338",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:339",
+      "kind": "map",
+      "sourceId": "339",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:34",
+      "kind": "map",
+      "sourceId": "34",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:35",
+      "kind": "map",
+      "sourceId": "35",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:36",
+      "kind": "map",
+      "sourceId": "36",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:38",
+      "kind": "map",
+      "sourceId": "38",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:380",
+      "kind": "map",
+      "sourceId": "380",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:39",
+      "kind": "map",
+      "sourceId": "39",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:4",
+      "kind": "map",
+      "sourceId": "4",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:40",
+      "kind": "map",
+      "sourceId": "40",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:44",
+      "kind": "map",
+      "sourceId": "44",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:45",
+      "kind": "map",
+      "sourceId": "45",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:46",
+      "kind": "map",
+      "sourceId": "46",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:464",
+      "kind": "map",
+      "sourceId": "464",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:47",
+      "kind": "map",
+      "sourceId": "47",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:48",
+      "kind": "map",
+      "sourceId": "48",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:480",
+      "kind": "map",
+      "sourceId": "480",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:49",
+      "kind": "map",
+      "sourceId": "49",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:5",
+      "kind": "map",
+      "sourceId": "5",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:50",
+      "kind": "map",
+      "sourceId": "50",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:51",
+      "kind": "map",
+      "sourceId": "51",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:52",
+      "kind": "map",
+      "sourceId": "52",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:54",
+      "kind": "map",
+      "sourceId": "54",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:55",
+      "kind": "map",
+      "sourceId": "55",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:57",
+      "kind": "map",
+      "sourceId": "57",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:58",
+      "kind": "map",
+      "sourceId": "58",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:580",
+      "kind": "map",
+      "sourceId": "580",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:59",
+      "kind": "map",
+      "sourceId": "59",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:6",
+      "kind": "map",
+      "sourceId": "6",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:60",
+      "kind": "map",
+      "sourceId": "60",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:61",
+      "kind": "map",
+      "sourceId": "61",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:62",
+      "kind": "map",
+      "sourceId": "62",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:63",
+      "kind": "map",
+      "sourceId": "63",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:64",
+      "kind": "map",
+      "sourceId": "64",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:65",
+      "kind": "map",
+      "sourceId": "65",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:66",
+      "kind": "map",
+      "sourceId": "66",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:67",
+      "kind": "map",
+      "sourceId": "67",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:69",
+      "kind": "map",
+      "sourceId": "69",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:71",
+      "kind": "map",
+      "sourceId": "71",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:72",
+      "kind": "map",
+      "sourceId": "72",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:73",
+      "kind": "map",
+      "sourceId": "73",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:76",
+      "kind": "map",
+      "sourceId": "76",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:77",
+      "kind": "map",
+      "sourceId": "77",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:79",
+      "kind": "map",
+      "sourceId": "79",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:8",
+      "kind": "map",
+      "sourceId": "8",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:853",
+      "kind": "map",
+      "sourceId": "853",
+      "reason": "Bản đồ hoạt động cần đối chiếu điều kiện và tên hiệu lực"
+    },
+    {
+      "key": "map:9",
+      "kind": "map",
+      "sourceId": "9",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:0",
+      "kind": "monster",
+      "sourceId": "0",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:1",
+      "kind": "monster",
+      "sourceId": "1",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:13",
+      "kind": "monster",
+      "sourceId": "13",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:14",
+      "kind": "monster",
+      "sourceId": "14",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:142",
+      "kind": "monster",
+      "sourceId": "142",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:143",
+      "kind": "monster",
+      "sourceId": "143",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:144",
+      "kind": "monster",
+      "sourceId": "144",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:145",
+      "kind": "monster",
+      "sourceId": "145",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:15",
+      "kind": "monster",
+      "sourceId": "15",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:151",
+      "kind": "monster",
+      "sourceId": "151",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:152",
+      "kind": "monster",
+      "sourceId": "152",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:16",
+      "kind": "monster",
+      "sourceId": "16",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:18",
+      "kind": "monster",
+      "sourceId": "18",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:19",
+      "kind": "monster",
+      "sourceId": "19",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:21",
+      "kind": "monster",
+      "sourceId": "21",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:22",
+      "kind": "monster",
+      "sourceId": "22",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:23",
+      "kind": "monster",
+      "sourceId": "23",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:27",
+      "kind": "monster",
+      "sourceId": "27",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:28",
+      "kind": "monster",
+      "sourceId": "28",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:29",
+      "kind": "monster",
+      "sourceId": "29",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:30",
+      "kind": "monster",
+      "sourceId": "30",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:31",
+      "kind": "monster",
+      "sourceId": "31",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:39",
+      "kind": "monster",
+      "sourceId": "39",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:40",
+      "kind": "monster",
+      "sourceId": "40",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:41",
+      "kind": "monster",
+      "sourceId": "41",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:43",
+      "kind": "monster",
+      "sourceId": "43",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:46",
+      "kind": "monster",
+      "sourceId": "46",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:52",
+      "kind": "monster",
+      "sourceId": "52",
+      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "monster:534",
+      "kind": "monster",
+      "sourceId": "534",
+      "reason": "Trùng tên hiển thị; cần phân biệt đúng mẫu trong game"
+    },
+    {
+      "key": "monster:536",
+      "kind": "monster",
+      "sourceId": "536",
+      "reason": "Trùng tên hiển thị; cần phân biệt đúng mẫu trong game"
+    }
+  ]
+}

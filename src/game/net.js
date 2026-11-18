@@ -63,7 +63,7 @@ export const Net = {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const e = Object.assign(new Error(j.loi || `Máy chủ báo lỗi ${r.status}`), { status: r.status, ma: j.ma, response:j });
-      if (MAT_PHIEN.has(e.ma) && this.me) { this.me = null; this._dirty.clear(); if (this.onLost) this.onLost(e.message); }
+      if (MAT_PHIEN.has(e.ma) && this.me && !opt.preserveIdentityOnError) { this.me = null; this._dirty.clear(); if (this.onLost) this.onLost(e.message); }
       if (MAT_PHIEN.has(e.ma)) e.ma = "het-phien"; // nơi gọi chỉ cần biết "mất phiên" (câu báo đã qua onLost)
       throw e;
     }
@@ -75,7 +75,12 @@ export const Net = {
   },
   quanTri(viec, b = {}) { return this.call("POST", "quan-tri/" + viec, b); },
   async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); return this.me; },
-  async logout() { await this.flush(); try { await this.call("POST", "dang-xuat"); } catch {} this.me = null; },
+  async logout() {
+    await this.flush();
+    try { await this.call("POST", "dang-xuat", {}, { preserveIdentityOnError: true }); }
+    catch (e) { if (e.status !== 401) { this.onWarn?.("Chưa đăng xuất: " + e.message); throw e; } }
+    this.me = null;
+  },
   async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); this.me.nv[o] = j.hero; return j.hero; },
   async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; this._dirty.delete(o); },
 

@@ -1,0 +1,19 @@
+local=27 remote=15
+thiếu trong d1_migrations:
+  - 0007_nhat_ky.sql
+  - 0009_tong_kim.sql
+  - 0010_room_reward_positions.sql
+  - 0011_room_reward_checkpoints.sql
+  - 0012_room_reward_retention.sql
+  - 0013_room_reward_retention_job.sql
+  - 0014_two_realms_economy.sql
+  - 0015_supporter_entitlements.sql
+  - 0016_wallet_journal.sql
+  - 0017_weekly_progress.sql
+  - 0018_pve_runs.sql
+  - 0019_weekly_pve.sql
+  - 0028_cms_revisions.sql
+có trong D1 nhưng không có file local:
+  - 0014_cms_revisions.sql
+
+Read-only. Dùng --apply --yes --stamp <tên,tên> để stamp tay; không bao giờ chạy SQL migration.

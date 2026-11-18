@@ -2,16 +2,14 @@
 // 2 viên Huyền Tinh cùng cấp = 1 viên cao hơn. Cấp 2..9: 100%. Cấp 10: 35%, thất bại mất 1 viên (chỉ mất 1 trong 2).
 // Mỗi cấp tối đa 500 lần / lần bấm. Vật liệu: ms:9110..9119 (Huyền Tinh cấp 1..10). Máy chủ quyết toàn bộ.
 import { SO_O, json, loi } from "../util.js";
-import { conCho } from "../luoi.js";
-import { themMon } from "../tui.js";
+import { nhanMon } from "../tui.js";
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 import { coMon, truMon } from "./npchang.js";
 
 export const HT_MAX_MOI_CAP = 500;
 export const HT_KEY = (lvl) => "ms:" + (9109 + lvl); // cấp 1 -> ms:9110 … cấp 10 -> ms:9119
 export const htTyLe = (capDich) => (capDich === 10 ? 35 : 100);
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
 
 export function htThongKe(hero) {
   const r = [];
@@ -21,15 +19,19 @@ export function htThongKe(hero) {
 
 // ghép tối đa nLan lần từ cấp lvl -> lvl+1. Trả {ok, xit} | {het:true} nếu hết ô. Sửa trực tiếp hero.bag.
 export function htGhepCap(hero, lvl, nLan, rnd = Math.random) {
+  if (!Number.isInteger(lvl) || lvl < 1 || lvl > 9 || !Number.isSafeInteger(nLan) || nLan < 1) return {ok: 0, xit: 0};
   const dich = lvl + 1;
   let n = Math.min(nLan, Math.floor(coMon(hero, HT_KEY(lvl)) / 2), HT_MAX_MOI_CAP);
   if (n < 1) return { ok: 0, xit: 0 };
-  if (!conCho(hero.bag || [], HT_KEY(dich)) && !coMon(hero, HT_KEY(dich))) return { het: true };
+  // Không kiểm ô trống trước khi trừ: nguyên liệu bị trừ có thể giải phóng ô cho thành phẩm,
+  // nên quyết định cuối cùng là nhanMon trên bản sao túi đã trừ.
   const rate = htTyLe(dich);
   let ok = 0, xit = 0;
   for (let i = 0; i < n; i++) (rnd() * 100 < rate ? ok++ : xit++);
-  truMon(hero, HT_KEY(lvl), ok * 2 + xit);
-  if (ok > 0) themMon(hero, HT_KEY(dich), ok);
+  const trial = {...hero, bag: structuredClone(hero.bag || [])};
+  truMon(trial, HT_KEY(lvl), ok * 2 + xit);
+  if (ok > 0 && !nhanMon(trial, {k: HT_KEY(dich), n: ok})) return {het: true};
+  hero.bag = trial.bag;
   return { ok, xit };
 }
 
@@ -46,11 +48,14 @@ export function htChayTu(hero, tu, den, rnd = Math.random) {
 export async function npcHuyenTinh(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o ?? 0);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại giao dịch");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const viec = String(body.viec || "ds");
   const tra = (msg, extra = {}) => json({ ok: true, msg, dem: htThongKe(hero), nv: { bag: hero.bag }, ...extra });
   if (viec === "ds") return json({ dem: htThongKe(hero), toiDa: HT_MAX_MOI_CAP });
@@ -61,7 +66,8 @@ export async function npcHuyenTinh(c) {
   if (viec === "antoan") kq = htChayTu(hero, 1, 9);
   else if (viec === "tatca") kq = htChayTu(hero, 1, 10);
   else if (viec === "cap10") {
-    const n = Math.max(1, Math.min(HT_MAX_MOI_CAP, Number(body.n) | 0));
+    const n = Number(body.n ?? 1);
+    if (!Number.isSafeInteger(n) || n < 1 || n > HT_MAX_MOI_CAP) return loi(400, `Số lần ghép 1..${HT_MAX_MOI_CAP}`);
     if (Math.floor(coMon(hero, HT_KEY(9)) / 2) < 1) return loi(409, "Cần ít nhất 2 viên Huyền Tinh cấp 9 để ghép lên cấp 10.", "thieu-nguyen-lieu");
     const r = htGhepCap(hero, 9, n);
     if (r.het) { hoan(); return loi(409, "Hành trang hết ô trống, hãy dọn ít nhất 1 ô rồi ghép lại.", "het-o"); }
@@ -69,6 +75,6 @@ export async function npcHuyenTinh(c) {
   } else return loi(400, "việc chưa hỗ trợ: " + viec);
 
   if (!kq.co) return loi(409, "Trong hành trang không có đủ 2 viên Huyền Tinh cùng cấp để ghép!", "thieu-nguyen-lieu");
-  await luu(env, nd, slot, hero);
+  await luu();
   return tra("Ghép Huyền Tinh hoàn tất!", { dong: kq.dong, het: kq.het });
 }

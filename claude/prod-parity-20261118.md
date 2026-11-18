@@ -14,7 +14,9 @@
 
 ## Bindings/vars live (quan trọng)
 
-Có sẵn trên prod, **không được làm mất khi deploy**:
+- Migration tag live: **`v2-pve-world`** (không phải `v2`).
+- Handlers: chỉ `fetch` (không có `scheduled`/cron).
+- Có sẵn trên prod, **không được làm mất khi deploy**:
 
 - `PHONG` (Phong)
 - `PVE_WORLDS` (PveWorld) — nghĩa là migration v2 đã có hiệu lực
