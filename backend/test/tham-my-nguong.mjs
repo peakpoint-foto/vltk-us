@@ -16,6 +16,9 @@ const ok = {
   results: [{
     id: "pc", viewport: "1366x768", dpr: 1, minFont: 12, clip: [], overlap: [],
     asset404Count: 0, badImgs: 0, overflow: [],
+    chatLast: { ok: true, lastBottom: 600, listBottom: 601, tabTop: 605 },
+    contrastPanel: [{ sel: "#jxhud .jx-lv", ratio: 4.78 }, { sel: "#jxhud .jx-chatbox .jx-tab", ratio: 6.6 }],
+    goldFull: { goldPct: 8.2 },
     canvas: [{ id: "cv", w: 1366, h: 768, cssw: 1366, cssh: 768 }],
   }],
 };
@@ -55,10 +58,31 @@ try {
 
   const mobile = structuredClone(ok);
   mobile.results[0].mobile = true;
-  mobile.results[0].overlap = [{ a: "#jxhud>div.jx-bot", b: "#dt>div.dt-tren", area: 33116 }];
+  mobile.results[0].overlap = [];
   mobile.results[0].canvas = [{ id: "mm", w: 128, cssw: 63 }];
   fs.writeFileSync(file, JSON.stringify(mobile));
-  assert.equal(run().status, 0, "mobile bỏ qua overlap và canvas minimap cố định");
+  assert.equal(run().status, 0, "mobile không chồng lấn: xanh; canvas minimap cố định không bị kiểm");
+
+  const mobileOv = structuredClone(mobile);
+  mobileOv.results[0].overlap = [{ a: "#dt>div.a", b: "#dt>div.b", area: 500 }];
+  fs.writeFileSync(file, JSON.stringify(mobileOv));
+  assert.equal(run().status, 1, "mobile chồng lấn widget vẽ phải đỏ");
+
+  const oneSel = structuredClone(ok);
+  oneSel.results[0].contrastPanel = [{ sel: "#jxhud .jx-lv", ratio: 9 }];
+  fs.writeFileSync(file, JSON.stringify(oneSel));
+  assert.equal(run().status, 1, "desktop chỉ 1 selector tương phản phải đỏ");
+
+  const lowContrast = structuredClone(ok);
+  lowContrast.results[0].contrastPanel = [{ sel: "#jxhud .jx-lv", ratio: 2.1 }];
+  fs.writeFileSync(file, JSON.stringify(lowContrast));
+  assert.equal(run().status, 1, "tương phản dưới 4.5 phải đỏ");
+  assert.match(run().stdout, /tương phản/);
+
+  const gold = structuredClone(ok);
+  gold.results[0].goldFull = { goldPct: 25 };
+  fs.writeFileSync(file, JSON.stringify(gold));
+  assert.equal(run().status, 1, "vàng vượt trần phải đỏ");
 
   fs.writeFileSync(file, JSON.stringify({ results: [] }));
   assert.equal(run().status, 2, "file rỗng phải dừng, không xanh rỗng");

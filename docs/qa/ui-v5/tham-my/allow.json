@@ -1,6 +1,10 @@
 {
-  "overlap": ["#jxhud>div.jx-bot | #jxhud>div.jx-chatbox"],
-  "overlapReason": "Hai khung trong suốt, pointer-events:none; phần chồng chỉ là đuôi trong suốt của khung chat, không che chữ (đã đo lại: tin cuối không nằm dưới hàng tab).",
+  "overlap": [],
+  "overlapNote": "Không miễn trừ cặp nào. Matrix chỉ tính cặp mà cả hai đều có nền/ảnh/chữ (painted); khung trong suốt pointer-events:none không còn sinh dương tính giả. Áp cho cả mobile.",
   "clip": [],
-  "minFontFloor": 12
+  "minFontFloor": 12,
+  "contrastMin": 4.5,
+  "goldMaxFull": 16,
+  "goldMaxTop": 24,
+  "goldNote": "Ratchet A6: baseline vàng toàn màn 13,64% (2560), dải trên 21,79% (2560); trần 16%/24%."
 }

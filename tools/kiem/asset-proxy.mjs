@@ -1,0 +1,56 @@
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+
+const UP = "http://localhost:3100";
+const OVER = (process.env.ASSET_ROOTS || "/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/assets-hop-nhat:/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/overlay-media-80-100-162").split(":").filter(Boolean);
+const LOG = path.resolve(process.env.OVERLAY_LOG || "tools/kiem/overlay-hits.json");
+const hits = new Map();
+const MIME = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".json": "application/json", ".js": "application/javascript", ".css": "text/css" };
+
+const srv = http.createServer(async (req, res) => {
+  let url;
+  try { url = new URL(req.url, "http://x"); }
+  catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
+  if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { "Content-Type": "text/plain" }); return res.end("405"); }
+  try { decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
+  let status = 0, headers = {}, body = null;
+  try {
+    const r = await fetch(UP + req.url, { method: req.method, headers: req.headers });
+    status = r.status; headers = Object.fromEntries(r.headers); body = Buffer.from(await r.arrayBuffer());
+  } catch (e) { status = 502; body = Buffer.from("proxy err"); }
+  if (status === 404 && req.method === "GET") {
+    let rel = "";
+    try { rel = decodeURIComponent(url.pathname).replace(/^\//, ""); }
+    catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
+    const cands = [rel, rel.replace(/^assets\//, "")];
+    let f = null, root = null;
+    for (const r of OVER) for (const c of cands) {
+      const g = path.join(r, c);
+      if (g.startsWith(r) && fs.existsSync(g) && fs.statSync(g).isFile()) { f = g; root = r; break; }
+      if (f) break;
+    }
+    if (f) {
+      hits.set(rel, (hits.get(rel) || 0) + 1);
+      fs.writeFileSync(LOG, JSON.stringify({ count: hits.size, files: [...hits.keys()].sort() }, null, 2));
+      res.writeHead(200, { "Content-Type": MIME[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache" });
+      return fs.createReadStream(f).pipe(res);
+    }
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    return res.end("404");
+  }
+  delete headers["content-encoding"];
+  delete headers["content-length"];
+  const ct = String(headers["content-type"] || "");
+  const compressible = /json|javascript|css|html|octet-stream|svg/.test(ct);
+  if (compressible && /gzip/.test(String(req.headers["accept-encoding"] || ""))) {
+    body = zlib.gzipSync(body, { level: 9 });
+    headers["content-encoding"] = "gzip";
+    headers["content-length"] = body.length;
+  }
+  res.writeHead(status, headers);
+  res.end(body);
+});
+srv.listen(3101, () => console.log("overlay proxy 3101 -> 3100"));
