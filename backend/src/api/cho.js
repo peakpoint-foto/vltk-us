@@ -8,6 +8,7 @@ import { lenhGhi, chanNT, chayNT, ghiChan } from "../nguyentu.js";
 import { ghiGiaoDich } from "../lichsu.js";
 import { nhanMon } from "../tui.js";
 import { marketSchema } from "../cho-schema.js";
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -40,6 +41,8 @@ export async function choTroi(c) {
       if (!u || !gia) return loi(400, "Thiếu vật phẩm hoặc giá");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
+      // R3: món có hạn / khoá bảo hiểm không được đăng bán (giao dịch tay đã chặn từ trước).
+      if (!duocChuyenNhuong(it)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       const transfer = { ...it, n };
       it.n = (Number(it.n) || 0) - n;
       if (it.n <= 0) bag.splice(bag.indexOf(it), 1);
