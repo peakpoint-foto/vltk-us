@@ -176,6 +176,37 @@ await test('Sát Thủ does not expose loot before kill; rejected claim keeps th
   } finally { Math.random = random; }
 });
 
+await test('Sát Thủ reload không nhận nhiệm vụ bị thay thế trong cửa sổ pending', async () => {
+  const h = seed({bag:[]});
+  h.satThu = {nv:1, cap:20, xong:1, luc:1};
+  save(h);
+  const prepare = DB.prepare;
+  let selects = 0;
+  DB.prepare = (query) => {
+    const st = prepare(query);
+    return { ...st, bind: (...args) => {
+      const b = st.bind(...args);
+      return { ...b, first: async (...cols) => {
+        const row = await b.first(...cols);
+        if (/^SELECT id, data, ver FROM characters WHERE user_id = \? AND slot = \?$/.test(query) && ++selects === 2) {
+          const replaced = read();
+          replaced.satThu = {nv:1, cap:20, xong:0, luc:2};
+          save(replaced);
+          return DB.raw.prepare(query).get(...args);
+        }
+        return row;
+      }};
+    }};
+  };
+  try {
+    const r = await call(satThu, {viec:'nhan'});
+    assert.equal(r.status, 409, await r.text());
+    const after = read();
+    assert.equal(after.satThu.xong, 0, 'replacement task must be kept unchanged');
+    assert.equal(after.satThu.thuong, undefined, 'must not roll or grant for the replacement task');
+    assert.equal(after.bag.length, 0, 'must not grant loot');
+  } finally { DB.prepare = prepare; }
+});
 await test('Thợ Rèn Truyền Thuyết pins the phôi when the retry finds new metadata at the same UID', async () => {
   const hkmp = V.hkmp[0].mon[0], dich = V.vodanh[0].nhanh[0].mon[0], cp = V.chiPhi.nangVoDanh;
   const h = seed({bag:[]});
