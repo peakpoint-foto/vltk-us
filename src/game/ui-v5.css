@@ -158,6 +158,13 @@ body.ui-v5 #jxwin .jw[data-w5="status"]::before {
   color: var(--v5-ink); font: 600 14px/1 var(--v5-font);
   text-shadow: none; pointer-events: none;
 }
+@media (min-width: 1024px) {
+  body.ui-v5:not(.dt) #jxwin .jw[data-w5="status"] {
+    background-image: url("../../assets/ui/hud/pc/status.png") !important;
+    background-size: 318px 438px !important;
+    background-position: 0 0 !important;
+  }
+}
 body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-i { overflow: hidden; }
 body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-t {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
