@@ -13,12 +13,14 @@ const srv = http.createServer(async (req, res) => {
   let url;
   try { url = new URL(req.url, "http://x"); }
   catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
-  if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { "Content-Type": "text/plain" }); return res.end("405"); }
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const reqBody = chunks.length ? Buffer.concat(chunks) : undefined;
   try { decodeURIComponent(url.pathname); }
   catch { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("400"); }
   let status = 0, headers = {}, body = null;
   try {
-    const r = await fetch(UP + req.url, { method: req.method, headers: req.headers });
+    const r = await fetch(UP + req.url, { method: req.method, headers: req.headers, body: reqBody });
     status = r.status; headers = Object.fromEntries(r.headers); body = Buffer.from(await r.arrayBuffer());
   } catch (e) { status = 502; body = Buffer.from("proxy err"); }
   if (status === 404 && req.method === "GET") {
