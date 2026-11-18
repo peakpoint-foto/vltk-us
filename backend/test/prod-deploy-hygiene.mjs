@@ -49,17 +49,17 @@ function chayGate(sha, noiDung) {
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
 }
-const gateOk = "SHA=abc123\n246/0/2\nTổng: 246 đạt, 0 trượt, 2 bỏ qua\n";
+const gateOk = "SHA=abc123\n252/0/2\nTổng: 252 đạt, 0 trượt, 2 bỏ qua\n";
 assert.match(chayGate("abc123", gateOk), /RC=0/);
 assert.match(chayGate("khac", gateOk), /RC=1/, "SHA khác HEAD phải fail");
-assert.match(chayGate("abc123", "SHA=abc123\nTổng: 246 đạt, 0 trượt\n"), /RC=1/, "thiếu marker phải fail");
-assert.match(chayGate("abc123", "SHA=abc123\n246/0/2\nTổng: 245 đạt, 1 trượt\n"), /RC=1/, "summary sai phải fail");
+assert.match(chayGate("abc123", "SHA=abc123\nTổng: 252 đạt, 0 trượt\n"), /RC=1/, "thiếu marker phải fail");
+assert.match(chayGate("abc123", "SHA=abc123\n252/0/2\nTổng: 245 đạt, 1 trượt\n"), /RC=1/, "summary sai phải fail");
 
 for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh", "release-gate.sh"]) {
   assert.ok(deploy.includes(guard), `prod-candidate-5.sh thiếu guard ${guard}`);
 }
 const gateScript = doc("../../tools/deploy/release-gate.sh");
-for (const guard of ["RELEASE_GATE_SHA", "246/0/2", "Tổng: 246 đạt, 0 trượt", "grep -Fxq"]) {
+for (const guard of ["RELEASE_GATE_SHA", "252/0/2", "Tổng: 252 đạt, 0 trượt", "grep -Fxq"]) {
   assert.ok(gateScript.includes(guard), `release-gate.sh thiếu ${guard}`);
 }
 assert.ok(!/curl[^\n]*\/api\/dang-ky/.test(deploy), "script prod không được gọi dang-ky");
