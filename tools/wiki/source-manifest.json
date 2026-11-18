@@ -1,14 +1,14 @@
 {
-  "verifiedAt": "2026-11-14T19:00:11.009Z",
+  "verifiedAt": "2026-11-18T00:44:06.643Z",
   "profiles": [
     "world-v1"
   ],
-  "runtimeRevision": "5406ba56032b26ff5108416c99e44c28de030532",
+  "runtimeRevision": "0b583ef6c122cd139e3c3b0bcd95eb6ba4dfcfc3",
   "runtimeVersion": "4cc38fa8-08b7-4dbf-92b8-2b09ad271012",
   "sources": [
     {
       "path": "assets/data/maplist.json",
-      "sha256": "8d87da0b75b04e41d4ce60388de07d63fb2cd22ed579f4b52a4ffcd2e2c9550c"
+      "sha256": "87cd82a8db2bf683779a360d7e936f3c538340b094257665f81c1876bb094ae9"
     },
     {
       "path": "assets/data/monsters.json",
@@ -28,7 +28,7 @@
     },
     {
       "path": "assets/web/map/full/index.json",
-      "sha256": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b"
+      "sha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7"
     },
     {
       "path": "assets/web/map/map.json",
@@ -36,11 +36,11 @@
     },
     {
       "path": "backend/src/api/do.js",
-      "sha256": "7750f6cba79fde83e1c52abb49d2acca5606c3e4bf149dd3d32579f98d176acc"
+      "sha256": "a56c30d3d2d06e777e074f961a666124d42a765b5b6f6337ccbb3bb7a4629961"
     },
     {
       "path": "backend/src/api/nhip.js",
-      "sha256": "ca13d7237babdd31077eebbbd8aa425c4bc3841e3d208962f01efc6596633db2"
+      "sha256": "177c770967762cd16c0902a44334802c4fb808097e2b976a59e5a2270a565393"
     },
     {
       "path": "backend/src/bai-cap.json",
@@ -48,7 +48,7 @@
     },
     {
       "path": "backend/src/drink.js",
-      "sha256": "8affff3a00d1f1c498108eb9d8cc16380943b7d8d752451fed88e7de84dec403"
+      "sha256": "8061f6054a6fa29d48c2f251c7dd95351821f4d6c08cfa8e65ab79b2eb90f2ad"
     },
     {
       "path": "backend/src/mob-hp.json",
@@ -64,7 +64,7 @@
     },
     {
       "path": "backend/src/thanh.js",
-      "sha256": "28b5d5152fa7f43febf6362dd02a66097dcb06457f3d7535def5be36fbefd48c"
+      "sha256": "48d79ed3ae067fa5d8582dfa3047c9bc61c086a7e5630bfeb8f58494be473003"
     },
     {
       "path": "backend/src/thuoc-heal.json",
@@ -84,11 +84,11 @@
     },
     {
       "path": "src/game/itemdb.js",
-      "sha256": "64653494fc89ef98f4066613804f62dc39166b1d00dc46628b2373131154b747"
+      "sha256": "4df7cf923c96b91000354d35f174e265fedd306eb5f05e9b790dd5e481565a88"
     },
     {
       "path": "src/game/main.js",
-      "sha256": "68ea9584675c27429066afaebb67fc397c03d6ac84205dfc0404d38c87a64e85"
+      "sha256": "c6a0974bfea3c80e9f9d67709caff9cc1062b5e7a358aeeecd1d5101d4395560"
     },
     {
       "path": "src/game/map.js",
@@ -96,7 +96,7 @@
     },
     {
       "path": "src/game/world.js",
-      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+      "sha256": "ab05bb7554e7d053bfb6823e8e9818b15a562416659bea2c5bd1bd93bb869c9f"
     }
   ],
   "checks": [

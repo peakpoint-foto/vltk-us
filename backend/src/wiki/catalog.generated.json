@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "cfc00bd82cd2adedd8a4273cdb3dfb98066175284ca9a62a12ea316c16c5e702",
-  "generatedAt": "2026-11-14T19:02:20.369Z",
-  "verifiedAt": "2026-11-14T19:00:11.009Z",
+  "dataVersion": "593f30d49631b078b417fdc6ac5ecfe07199270463bb2b52e1df17247f3fb15e",
+  "generatedAt": "2026-11-18T00:44:06.704Z",
+  "verifiedAt": "2026-11-18T00:44:06.643Z",
   "sourceManifest": [
     {
       "path": "assets/data/maplist.json",
-      "sha256": "8d87da0b75b04e41d4ce60388de07d63fb2cd22ed579f4b52a4ffcd2e2c9550c"
+      "sha256": "87cd82a8db2bf683779a360d7e936f3c538340b094257665f81c1876bb094ae9"
     },
     {
       "path": "assets/data/monsters.json",
@@ -26,7 +26,7 @@
     },
     {
       "path": "assets/web/map/full/index.json",
-      "sha256": "c7bbf33b9e90672dc8806bdcd66006991423fd96528f8ea752a4846fe68f0d3b"
+      "sha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7"
     },
     {
       "path": "assets/web/map/map.json",
@@ -34,11 +34,11 @@
     },
     {
       "path": "backend/src/api/do.js",
-      "sha256": "7750f6cba79fde83e1c52abb49d2acca5606c3e4bf149dd3d32579f98d176acc"
+      "sha256": "a56c30d3d2d06e777e074f961a666124d42a765b5b6f6337ccbb3bb7a4629961"
     },
     {
       "path": "backend/src/api/nhip.js",
-      "sha256": "ca13d7237babdd31077eebbbd8aa425c4bc3841e3d208962f01efc6596633db2"
+      "sha256": "177c770967762cd16c0902a44334802c4fb808097e2b976a59e5a2270a565393"
     },
     {
       "path": "backend/src/bai-cap.json",
@@ -46,7 +46,7 @@
     },
     {
       "path": "backend/src/drink.js",
-      "sha256": "8affff3a00d1f1c498108eb9d8cc16380943b7d8d752451fed88e7de84dec403"
+      "sha256": "8061f6054a6fa29d48c2f251c7dd95351821f4d6c08cfa8e65ab79b2eb90f2ad"
     },
     {
       "path": "backend/src/mob-hp.json",
@@ -62,7 +62,7 @@
     },
     {
       "path": "backend/src/thanh.js",
-      "sha256": "28b5d5152fa7f43febf6362dd02a66097dcb06457f3d7535def5be36fbefd48c"
+      "sha256": "48d79ed3ae067fa5d8582dfa3047c9bc61c086a7e5630bfeb8f58494be473003"
     },
     {
       "path": "backend/src/thuoc-heal.json",
@@ -82,11 +82,11 @@
     },
     {
       "path": "src/game/itemdb.js",
-      "sha256": "64653494fc89ef98f4066613804f62dc39166b1d00dc46628b2373131154b747"
+      "sha256": "4df7cf923c96b91000354d35f174e265fedd306eb5f05e9b790dd5e481565a88"
     },
     {
       "path": "src/game/main.js",
-      "sha256": "68ea9584675c27429066afaebb67fc397c03d6ac84205dfc0404d38c87a64e85"
+      "sha256": "c6a0974bfea3c80e9f9d67709caff9cc1062b5e7a358aeeecd1d5101d4395560"
     },
     {
       "path": "src/game/map.js",
@@ -94,7 +94,7 @@
     },
     {
       "path": "src/game/world.js",
-      "sha256": "ad2a020803274925bc0bea8911de7cb330a999bd1c65150e8f5ba97c44de04be"
+      "sha256": "ab05bb7554e7d053bfb6823e8e9818b15a562416659bea2c5bd1bd93bb869c9f"
     }
   ],
   "entries": [
@@ -116,7 +116,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:10",
@@ -136,7 +136,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:11",
@@ -161,7 +161,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:12",
@@ -186,7 +186,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:13",
@@ -211,7 +211,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:14",
@@ -236,7 +236,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:15",
@@ -261,7 +261,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:2",
@@ -281,7 +281,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:3",
@@ -301,7 +301,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:4",
@@ -321,7 +321,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:5",
@@ -341,7 +341,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:6",
@@ -361,7 +361,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:7",
@@ -381,7 +381,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:8",
@@ -401,7 +401,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "medicine:potion:9",
@@ -421,7 +421,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "item:townportal:1",
@@ -445,7 +445,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:1",
@@ -472,7 +472,34 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:100",
+      "kind": "map",
+      "sourceId": "100",
+      "slug": "chu-tien-tran",
+      "name": "Chu Tiên trấn",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thôn trấn"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:11",
@@ -499,7 +526,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:122",
@@ -539,7 +566,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:123",
@@ -575,7 +602,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:140",
@@ -615,7 +642,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:145",
@@ -643,7 +670,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:167",
@@ -683,7 +710,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:176",
@@ -710,7 +737,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:179",
@@ -750,7 +777,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:19",
@@ -786,7 +813,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:193",
@@ -826,7 +853,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:195",
@@ -870,7 +897,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:2",
@@ -910,7 +937,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:201",
@@ -946,7 +973,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:205",
@@ -982,7 +1009,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:21",
@@ -1022,7 +1049,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:224",
@@ -1062,7 +1089,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:225",
@@ -1098,7 +1125,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:226",
@@ -1134,7 +1161,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:227",
@@ -1170,7 +1197,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:3",
@@ -1210,7 +1237,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:319",
@@ -1246,7 +1273,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:320",
@@ -1290,7 +1317,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:321",
@@ -1330,7 +1357,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:322",
@@ -1370,7 +1397,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:336",
@@ -1406,7 +1433,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:3360",
@@ -1430,7 +1457,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:340",
@@ -1474,7 +1501,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:341",
@@ -1510,7 +1537,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:342",
@@ -1550,7 +1577,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:37",
@@ -1577,7 +1604,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:41",
@@ -1617,7 +1644,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:42",
@@ -1657,7 +1684,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:43",
@@ -1697,7 +1724,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:53",
@@ -1724,7 +1751,7 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:56",
@@ -1764,7 +1791,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:68",
@@ -1804,7 +1831,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:7",
@@ -1844,7 +1871,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:70",
@@ -1884,7 +1911,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:74",
@@ -1924,7 +1951,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:75",
@@ -1964,7 +1991,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:78",
@@ -1991,7 +2018,34 @@
       ],
       "relations": [],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
+    },
+    {
+      "key": "map:80",
+      "kind": "map",
+      "sourceId": "80",
+      "slug": "duong-chau",
+      "name": "Dương Châu",
+      "aliases": [],
+      "summary": "Khu dân cư trong bản web; không sinh quái thường từ danh mục bãi.",
+      "icon": "",
+      "facts": [
+        {
+          "label": "Loại khu vực",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Loại địa hình",
+          "value": "Thành thị"
+        },
+        {
+          "label": "Quái thường trong danh mục bãi",
+          "value": false
+        }
+      ],
+      "relations": [],
+      "verification": "verified",
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:90",
@@ -2031,7 +2085,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:92",
@@ -2071,7 +2125,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "map:93",
@@ -2111,7 +2165,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:10",
@@ -2164,7 +2218,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:11",
@@ -2217,7 +2271,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:12",
@@ -2270,7 +2324,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:140",
@@ -2315,7 +2369,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:141",
@@ -2360,7 +2414,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:146",
@@ -2405,7 +2459,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:147",
@@ -2450,7 +2504,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:148",
@@ -2495,7 +2549,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:149",
@@ -2552,7 +2606,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:150",
@@ -2597,7 +2651,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:154",
@@ -2642,7 +2696,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:155",
@@ -2687,7 +2741,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:156",
@@ -2732,7 +2786,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:157",
@@ -2777,7 +2831,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:159",
@@ -2826,7 +2880,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:161",
@@ -2871,7 +2925,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:162",
@@ -2916,7 +2970,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:168",
@@ -2961,7 +3015,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:169",
@@ -3010,7 +3064,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:17",
@@ -3059,7 +3113,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:2",
@@ -3104,7 +3158,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:20",
@@ -3149,7 +3203,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:24",
@@ -3198,7 +3252,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:25",
@@ -3247,7 +3301,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:26",
@@ -3304,7 +3358,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:3",
@@ -3349,7 +3403,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:32",
@@ -3394,7 +3448,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:33",
@@ -3443,7 +3497,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:34",
@@ -3492,7 +3546,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:35",
@@ -3537,7 +3591,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:36",
@@ -3582,7 +3636,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:37",
@@ -3643,7 +3697,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:38",
@@ -3688,7 +3742,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:4",
@@ -3745,7 +3799,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:42",
@@ -3790,7 +3844,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:45",
@@ -3835,7 +3889,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:5",
@@ -3892,7 +3946,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:535",
@@ -3937,7 +3991,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:537",
@@ -3982,7 +4036,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:538",
@@ -4027,7 +4081,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:556",
@@ -4072,7 +4126,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:557",
@@ -4117,7 +4171,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:558",
@@ -4162,7 +4216,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:559",
@@ -4211,7 +4265,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:560",
@@ -4260,7 +4314,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:561",
@@ -4309,7 +4363,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:588",
@@ -4354,7 +4408,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:589",
@@ -4399,7 +4453,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:590",
@@ -4444,7 +4498,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:591",
@@ -4489,7 +4543,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:592",
@@ -4534,7 +4588,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:593",
@@ -4579,7 +4633,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:594",
@@ -4624,7 +4678,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:595",
@@ -4669,7 +4723,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:596",
@@ -4714,7 +4768,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:597",
@@ -4759,7 +4813,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:598",
@@ -4804,7 +4858,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:599",
@@ -4849,7 +4903,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:6",
@@ -4906,7 +4960,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:600",
@@ -4951,7 +5005,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:601",
@@ -4996,7 +5050,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:674",
@@ -5041,7 +5095,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:7",
@@ -5102,7 +5156,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:703",
@@ -5147,7 +5201,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:704",
@@ -5192,7 +5246,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:705",
@@ -5237,7 +5291,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:706",
@@ -5282,7 +5336,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:707",
@@ -5327,7 +5381,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:708",
@@ -5372,7 +5426,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:709",
@@ -5417,7 +5471,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:710",
@@ -5462,7 +5516,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:711",
@@ -5507,7 +5561,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:712",
@@ -5552,7 +5606,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:713",
@@ -5597,7 +5651,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:8",
@@ -5646,7 +5700,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     },
     {
       "key": "monster:9",
@@ -5691,7 +5745,7 @@
         }
       ],
       "verification": "verified",
-      "verifiedAt": "2026-11-14T19:00:11.009Z"
+      "verifiedAt": "2026-11-18T00:44:06.643Z"
     }
   ],
   "review": [
@@ -5752,6 +5806,12 @@
       "kind": "map",
       "sourceId": "16",
       "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
+    },
+    {
+      "key": "map:162",
+      "kind": "map",
+      "sourceId": "162",
+      "reason": "Tên bản đồ client và máy chủ chưa khớp"
     },
     {
       "key": "map:17",
@@ -6129,12 +6189,6 @@
       "key": "map:8",
       "kind": "map",
       "sourceId": "8",
-      "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
-    },
-    {
-      "key": "map:80",
-      "kind": "map",
-      "sourceId": "80",
       "reason": "Chưa có đủ nguồn runtime công khai đã đối chiếu"
     },
     {
