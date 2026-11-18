@@ -26,6 +26,11 @@ export async function datCauHinh(env, khoa, v) {
   dem.set(khoa, { t: Date.now(), v });
 }
 
+// Xoá đệm của một khoá (khi cấu hình bị ghi ngoài đường datCauHinh, ví dụ SQL tắt nhanh).
+export function quenCauHinh(khoa) {
+  dem.delete(khoa);
+}
+
 // Bảo trì đang hiệu lực? { den (ms), loi, cau } hoặc null (hết hạn thì coi như đã tắt)
 export async function baoTriDangMo(env) {
   const bt = await docCauHinh(env, "bao_tri");
