@@ -48,6 +48,7 @@ if (SCAN_JSON) sources.push(...walk(path.join(DIR, "assets")).filter((f) => f.en
 
 const refs = new Set();
 const invalid = [];
+const external = [];
 const RE = /assets\/[A-Za-z0-9_@.+~/-]+?\.(?:png|webp|jpe?g|gif|svg|spr|woff2?|ttf|json|mp3|wav|ogg)/gi;
 for (const f of sources) {
   if (!fs.existsSync(f)) continue;
@@ -56,40 +57,47 @@ for (const f of sources) {
     const p = m[0];
     const after = txt[m.index + p.length] || "";
     if (/[A-Za-z0-9_.-]/.test(after)) continue; // assets/a.png.bak không phải assets/a.png
-    if (p.includes("..") || p.startsWith("/")) { invalid.push(p); continue; }
+    const before = txt.slice(Math.max(0, m.index - 200), m.index);
+    if (/(?:https?:\/\/[^\s"')]+|\/\/)$/.test(before)) { external.push(p); continue; } // ảnh ngoài miền: không kiểm cây deploy
+    if (p.includes("..")) { invalid.push(p); continue; }
     if (p.includes("${")) continue;
     refs.add(p);
   }
 }
 
-const fileOf = (root, p) => {
+const stateOf = (root, p) => {
   if (!root) return null;
   const f = path.join(root, p);
-  try { const s = fs.lstatSync(f); return s.isFile() && s.size > 0 ? f : null; } catch { return null; }
+  try {
+    const s = fs.lstatSync(f);
+    if (!s.isFile()) return "bad";
+    return s.size > 0 ? "ok" : "bad";
+  } catch { return null; }
 };
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 
-const missing = [], conflicts = [], jsonDiffs = [];
+const missing = [], conflicts = [], jsonDiffs = [], broken = [];
 for (const p of [...refs].sort()) {
-  const inDir = fileOf(DIR, p), inOver = fileOf(OVERLAY, p), inPay = fileOf(PAYLOAD, p);
-  const base = inDir || inOver || inPay;
+  const sDir = stateOf(DIR, p), sOver = stateOf(OVERLAY, p), sPay = stateOf(PAYLOAD, p);
+  if (sDir === "bad" || (!sDir && sOver === "bad")) { broken.push(p); continue; } // file rỗng/hỏng trong git vẫn thắng khi rsync
+  const base = sDir === "ok" ? path.join(DIR, p) : sOver === "ok" ? path.join(OVERLAY, p) : sPay === "ok" ? path.join(PAYLOAD, p) : null;
   if (!base) { if (!allow.missing.has(p)) missing.push(p); continue; }
-  if (!inPay) continue; // chưa có bản chuẩn để đối chiếu
-  const a = sha(base), b = sha(inPay);
-  if (a === b) continue;
+  if (sPay !== "ok" || !PAYLOAD) continue; // chưa có bản chuẩn để đối chiếu
+  if (sha(base) === sha(path.join(PAYLOAD, p))) continue;
   const kind = MEDIA.test(p) ? "media" : "json";
   if (allow.conflict.has(p)) continue;
   (kind === "media" ? conflicts : jsonDiffs).push(p);
 }
 
-const out = { dir: DIR, overlay: OVERLAY, payload: PAYLOAD, refs: refs.size, allow: allow.missing.size, missing, invalid: [...new Set(invalid)], conflicts, jsonDiffs };
+const out = { dir: DIR, overlay: OVERLAY, payload: PAYLOAD, refs: refs.size, allow: allow.missing.size, missing, invalid: [...new Set(invalid)], broken, external: [...new Set(external)], conflicts, jsonDiffs };
 if (args.json) console.log(JSON.stringify(out, null, 2));
 else {
-  console.log(`refs ${refs.size} | allow ${allow.missing.size} | missing ${missing.length} | invalid ${out.invalid.length} | media conflicts ${conflicts.length} | json diffs ${jsonDiffs.length}`);
+  console.log(`refs ${refs.size} | allow ${allow.missing.size} | missing ${missing.length} | invalid ${out.invalid.length} | broken ${broken.length} | external ${out.external.length} | media conflicts ${conflicts.length} | json diffs ${jsonDiffs.length}`);
   for (const p of out.invalid.slice(0, 10)) console.log("  INVALID " + p);
+  for (const p of broken.slice(0, 10)) console.log("  BROKEN " + p);
   for (const p of missing.slice(0, 20)) console.log("  MISSING " + p);
   for (const p of conflicts.slice(0, 20)) console.log("  CONFLICT " + p);
   for (const p of jsonDiffs.slice(0, 20)) console.log("  JSON-DIFF " + p);
   if (missing.length > 20) console.log(`  ... ${missing.length - 20} more missing`);
 }
-process.exit(missing.length || out.invalid.length || conflicts.length || (STRICT && jsonDiffs.length) ? 1 : 0);
+process.exit(missing.length || out.invalid.length || broken.length || conflicts.length || (STRICT && jsonDiffs.length) ? 1 : 0);

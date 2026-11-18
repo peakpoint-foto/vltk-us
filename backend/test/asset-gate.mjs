@@ -45,6 +45,12 @@ try {
   assert.match(r.stdout, /INVALID assets\/\.\.\/secret\.png/);
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
+  write(css, "#a{background:url(https://cdn.example.com/assets/ui/z.png)} #b{background:url(/assets/ui/a.png)} #c{background:url(../../assets/ui/b.webp)}");
+  r = run();
+  assert.equal(r.status, 0, "URL ngoài miền phải bỏ qua, path tuyệt đối phải kiểm: " + r.stdout);
+  assert.match(r.stdout, /external 1/, "phải đếm 1 tham chiếu ngoài miền");
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
+
   const payload = path.join(tmp, "payload");
   write(path.join(payload, "assets/ui/a.png"), "AAA");
   write(path.join(payload, "assets/ui/b.webp"), "BBB");
@@ -62,6 +68,13 @@ try {
   const strict = run(["--payload", payload, "--strict"]);
   assert.equal(strict.status, 1, "--strict phải đỏ khi JSON lệch");
   assert.match(strict.stdout, /JSON-DIFF assets\/data\/x\.json/);
+
+  write(path.join(payload, "assets/ui/a.png"), "AAA");
+  write(path.join(tmp, "assets/ui/a.png"), "");
+  r = run(["--payload", payload]);
+  assert.equal(r.status, 1, "file rỗng trong repo không được payload che");
+  assert.match(r.stdout, /BROKEN assets\/ui\/a\.png/);
+  write(path.join(tmp, "assets/ui/a.png"), "AAA");
 
   const bad = spawnSync(process.execPath, [script, "--dir", path.join(tmp, "khong-co")], { encoding: "utf8" });
   assert.equal(bad.status, 2, "root không tồn tại phải dừng, không được xanh rỗng");
