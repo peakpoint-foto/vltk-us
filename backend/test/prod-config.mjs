@@ -12,14 +12,13 @@ assert.ok(!assets.startsWith("\uFEFF"), ".assetsignore còn BOM");
 
 assert.match(prod, /name = "vltk-web"/);
 assert.match(prod, /run_worker_first = \[[^\]]*"\/ws"/);
+assert.match(prod, /run_worker_first = \[[^\]]*"\/wiki"/);
 assert.match(prod, /REALM_COMPAT = "1"/);
 assert.match(prod, /PUBLIC_REGISTRATION = "0"/);
-assert.match(prod, /ROOM_REWARD_RETENTION_ENABLED = "0"/);
-assert.match(prod, /\[triggers\]/);
 assert.match(prod, /database_id = "ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"/);
 assert.match(prod, /bucket_name = "vltk-media"/);
 assert.match(prod, /PVE_WORLDS/);
-assert.match(prod, /tag = "v2"/);
+assert.match(prod, /tag = "v2-pve-world"/);
 assert.match(prod, /PORTAL_CMS_V2_ENABLED = "1"/);
 assert.match(prod, /PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"/);
 
@@ -29,9 +28,9 @@ assert.deepEqual(kiemConfig(prod), [], "guard thật phải chấp nhận config
 const hong = prod.replace('PUBLIC_REGISTRATION = "0"', 'PUBLIC_REGISTRATION = "1"');
 assert.ok(kiemConfig(hong).length > 0, "guard phải bắt đăng ký mở");
 assert.ok(kiemConfig(prod.replace('class_name = "PveWorld"', 'class_name = "Khac"')).length > 0, "guard phải bắt sai class PvE");
-assert.ok(kiemConfig(prod.replace('new_sqlite_classes = ["PveWorld"]', 'new_sqlite_classes = ["Khac"]')).length > 0, "guard phải bắt sai migration v2");
+assert.ok(kiemConfig(prod.replace('new_sqlite_classes = ["PveWorld"]', 'new_sqlite_classes = ["Khac"]')).length > 0, "guard phải bắt sai migration PvE");
 
-for (const cam of ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID"]) {
+for (const cam of ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "[triggers]"]) {
   assert.ok(!prodCode.includes(cam), `prod config không được chứa ${cam}`);
 }
 
