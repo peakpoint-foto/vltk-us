@@ -73,7 +73,13 @@ export class Phong {
       const body = await request.json().catch(() => ({}));
       if((body.zone|0)===Number(PH_DATA.bai))await PHONG_HOA.nap(this);
       if((body.zone|0)===53)await migrateMcv(this);
-      const ten = String(body.ten || "");
+      let ten = String(body.ten || "");
+      let uid = Number.isInteger(body.uid) ? body.uid : null;
+      // Tên/uid cho trùm thế giới: nhịp không gửi tên — lấy từ hiện diện (cùng khóa với WS)
+      for (const [k, v] of this.nguoi) {
+        if (uid != null && v.uid === uid && v.o === (Number(body.o) | 0)) { if (!ten) ten = k; break; }
+        if (uid == null && k === ten) { uid = v.uid; break; }
+      }
       // Source/receipt processing runs before the character CAS. Only the
       // separate committed projection may publish the player's position.
       // sát thương QUÁI CẢNH gửi kèm nhịp (khi kênh tức thời chưa mở): máy chủ trừ máu + xếp thưởng
@@ -95,8 +101,10 @@ export class Phong {
       const ds=await readGroundCohort(ground,z,this.state);
       const dc = { v: Date.now(), ds };
       await qcEvent(this,()=>flushRoomRewards(this,ten));
-      const tg = BOSS_TG.tick(this, ten, body.zone | 0, body.lvl);
-      const sn = (body.zone|0)===37 ? await qcEvent(this,async()=>SAN_NHIM.tick(this, ten, 37, body.lvl,await readSnQuota(this,{uid:body.uid,o:Number(body.o)|0,characterId:body.characterId,tk:body.tk||ten}))) : null;
+      // Cấp dùng cho thưởng phải do worker gửi (nhip.js lấy từ D1); kẹp 1..200 phòng dữ liệu lạ.
+      const lvlNhip = Math.max(1, Math.min(200, Number(body.lvl) || 1));
+      const tg = BOSS_TG.tick(this, ten, body.zone | 0, lvlNhip, uid, Number(body.o) | 0);
+      const sn = (body.zone|0)===37 ? await qcEvent(this,async()=>SAN_NHIM.tick(this, ten, 37, lvlNhip,await readSnQuota(this,{uid:body.uid,o:Number(body.o)|0,characterId:body.characterId,tk:body.tk||ten}))) : null;
       const mc = (body.zone|0)===53 ? await qcEvent(this,()=>QUAI_CANH.tick(this, ten, 53)) : null;
       const qcKq = await qcEvent(this,()=>takeRoomRewardNotice(this,'qcCho',ten));
       // trạng thái quái chung gửi kèm nhịp khi kênh tức thời chưa mở (client xin bằng qcVao)
@@ -311,6 +319,10 @@ export class Phong {
       sock.skills = h.skills || {};
       sock.fac = h.fac != null ? Number(h.fac) : null;
       sock.lvl = Math.max(1, Number(h.lvl) || 1);
+      // GO-C1: vị trí mới nhất từ snapshot D1 (server đã kiểm di chuyển) — dùng cho kiểm tầm Tống Kim.
+      const vt = h.viTri;
+      sock.viTri = vt && Number.isFinite(Number(vt.x)) && Number.isFinite(Number(vt.y)) && Number.isFinite(Number(vt.z))
+        ? { x: Number(vt.x), y: Number(vt.y), z: Number(vt.z) } : null;
       return true;
     } catch { return false; }
   }

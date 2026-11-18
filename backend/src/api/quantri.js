@@ -327,7 +327,14 @@ export async function quanTri(c) {
         const ten = String(body.ten);
         if (!(ten in CONG_TAC)) return loi(400, "Không có công tắc này: " + ten);
         const bat = body.bat !== false;
-        await datCongTac(env, ten, bat);
+        try {
+          await datCongTac(env, ten, bat);
+        } catch (e) {
+          // R9: khoá công tắc hỏng hoặc xung đột liên tục → không ghi đè, báo quản trị đọc lại.
+          if (e && e.ma === "cong-tac-hong") return loi(409, "Khoá công tắc trong D1 bị hỏng — không ghi đè. Hãy kiểm tra bảng cau_hinh (khoá cong_tac) trước.", "cong-tac-hong");
+          if (e && e.ma === "cong-tac-cas") return loi(409, "Công tắc vừa bị người khác đổi — tải lại rồi thử lại", "cong-tac-cas");
+          throw e;
+        }
         await ghiNk("cong-tac", `${ten} = ${bat ? "bật" : "tắt"}`);
         return json({ ok: true, msg: `${CONG_TAC[ten]}: ${bat ? "bật" : "tắt"}`, ...(await dsCongTac(env)) });
       }
