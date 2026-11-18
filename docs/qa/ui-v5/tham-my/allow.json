@@ -1,0 +1,6 @@
+{
+  "overlap": ["#jxhud>div.jx-bot | #jxhud>div.jx-chatbox"],
+  "overlapReason": "Hai khung trong suốt, pointer-events:none; phần chồng chỉ là đuôi trong suốt của khung chat, không che chữ (đã đo lại: tin cuối không nằm dưới hàng tab).",
+  "clip": [],
+  "minFontFloor": 12
+}
