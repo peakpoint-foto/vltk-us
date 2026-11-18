@@ -178,7 +178,7 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `hud.js drawMinimap` nền fallback `#14201a` thay vì đen khi thiếu ảnh.
 - A9: `main.js` bật V5 mặc định (`?ui=v4` hoặc `localStorage.vl_uiV5=0` để tắt); test `ui-v5-qa` cập nhật. Người duyệt: chủ dự án (Q10, 18/11/2026).
 - 4 test trượt nền: `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` (import JSON attribute trên Node 26) và `drop-catalog` (thiếu icon data) — không file nào trong nhánh sửa.
-- Metrics desktop sau A0: `minFont 12`, `serifSmall 0`, `overlap 0`, `offscreen 0`.
+- Metrics sau A0/A8: desktop 1366, mobile 390 (inner 487), landscape 1000 (bật `vl_dtNgang`) đều `minFont 12`, `serifSmall 0`, `overlap []`, `offscreen []`; ảnh `matrix-*.png`.
 
 ## 5. Rollout
 
