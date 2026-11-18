@@ -28,8 +28,8 @@ export async function satThu(c) {
   const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
   const lvl = Math.max(1, Number(hero.lvl) || 1);
-  const st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
-  const task = st && Number(st.nv) ? bossCua(st.nv) : null;
+  let st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
+  let task = st && Number(st.nv) ? bossCua(st.nv) : null;
   const viec = body.viec || "mo";
   const memoKey = `sat-thu:${nd.id}:${slot}`, memo = c.requestMemo;
   if (viec === "nhan" || viec === "huy") {
@@ -130,7 +130,11 @@ export async function satThu(c) {
       st.thuong = gieo(st.cap, task);
       await luu();
       const fresh = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
-      if (fresh) row.ver = fresh.ver;
+      if (!fresh) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhiệm vụ");
+      hero = JSON.parse(fresh.data);
+      row.ver = fresh.ver;
+      st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
+      task = st && Number(st.nv) ? bossCua(st.nv) : null;
       memo?.set(memoKey, JSON.stringify(st));
     }
     // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.

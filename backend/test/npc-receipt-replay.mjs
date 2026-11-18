@@ -156,6 +156,7 @@ await test('Sát Thủ does not expose loot before kill; rejected claim keeps th
     assert.equal(afterRefused.satThu.xong, 1, 'completed task must be kept');
     const thuong = structuredClone(afterRefused.satThu.thuong);
     assert.ok(Array.isArray(thuong) && thuong.length > 0, 'rejected claim must record the rolled reward');
+    const concurrent = read(); concurrent.gold += 777; save(concurrent);
 
     // A different RNG must not change the stored reward on the next claim.
     Math.random = () => 0.99;
@@ -165,6 +166,7 @@ await test('Sát Thủ does not expose loot before kill; rejected claim keeps th
     const claim = await call(satThu, {viec:'nhan'});
     assert.equal(claim.status, 200, await claim.text());
     const after = read();
+    assert.equal(after.gold, 100_000_777, 'concurrent gold update must survive the claim');
     assert.equal(after.satThu, undefined, 'task must be consumed');
     const mong = {};
     for (const item of thuong) mong[item.k] = (mong[item.k] || 0) + item.n;
