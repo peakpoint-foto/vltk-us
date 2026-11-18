@@ -307,7 +307,7 @@ const worker = {
         c.nd = await nguoiDung(request, env);
         if (!c.nd) return loi(401, "Chưa đăng nhập", "het-phien");
         const stagingDenied=stagingAccess(env,c.nd);if(stagingDenied)return stagingDenied;
-        if (!c.nd.admin) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
+        if (!c.nd.admin && !(goc === 'dang-xuat' && phuong === 'POST')) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
 
         // F1: công tắc tính năng (mặc định bật; quản trị tắt qua /api/quan-tri/cong-tac)
         const tn = TINH_NANG[goc + ":" + phuong];
