@@ -26,13 +26,25 @@ Ngưỡng trong `tham-my-nguong.mjs` (fail-closed: thiếu trường đo là FAI
 
 ## 2. Bộ đo trình duyệt (chạy tay, trước release)
 
-Cần `puppeteer-core` + Brave, server offline + proxy asset. Chạy:
+Cần: `puppeteer-core` (repo hoặc `/tmp/proto-tools`), Brave/Chrome, `server-offline.mjs` ở cổng 3100 và proxy asset ở 3101 (proxy phủ payload ngoài git + gzip để số đo khớp prod).
 
 ```
-node audit-scratch/tham-my/matrix.mjs '["pc1366","pc1920","pc2560","tab768","mb390"]'
+# 1. dữ liệu offline + proxy asset
+PORT=3100 node server-offline.mjs &
+ASSET_ROOTS="/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/assets-hop-nhat:/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/overlay-media-80-100-162" node tools/kiem/asset-proxy.mjs &
+
+# 2. đo 6 cấu hình, ghi đè baseline
+BRAVE="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
+  node tools/kiem/tham-my-matrix.mjs \
+  --only '["pc1366","pc1920","pc2560","tab768","mb390","pc1366d3"]' \
+  --metrics docs/qa/ui-v5/tham-my/metrics.json \
+  --out docs/qa/ui-v5/tham-my/shots \
+  --hero docs/qa/ui-v5/tham-my/hero-fixture.json
 ```
 
-Ảnh + `metrics.json` ghi vào `audit-scratch/tham-my/`. So với baseline trong repo: lệch pixel > 1,5% phải giải trình; các trường ngưỡng ở mục 1 phải xanh.
+`--base` đổi máy chủ (mặc định `http://localhost:3101`), `--api` đổi cổng API (mặc định 3100), `--merge` giữ kết quả cấu hình không chạy lại (mặc định ghi mới). Ảnh chụp theo `{id}-v{5|4}-{W}x{H}-dpr{n}.png`, kèm bản `-t300` để so hoạt ảnh.
+
+So với baseline trong repo: lệch pixel > 1,5% phải giải trình; các trường ngưỡng ở mục 1 phải xanh. Harness cần trình duyệt nên **không** chạy trong CI — CI chỉ chạy cổng đọc `metrics.json` đã commit.
 
 Ma trận tối thiểu trước release (baseline hiện có 6 cấu hình): 1366×768 (DPR1), 1920×1080 (auto), 2560×1440 (auto), 768×1024 (DPR2), 390×844 (DPR2), 1366×768 DPR3, kèm 2 cảnh (thành + bãi quái) và 4 cửa sổ (Nhân vật, Hành trang, Võ công, Nhiệm vụ).
 
