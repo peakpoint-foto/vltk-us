@@ -176,15 +176,16 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - Đã dựng webp staging-only cho 37 (Biện Kinh), 53 (Ba Lăng), 380 (Tống Kim), 225 (Sa Mạc 1) bằng `tools/ui-v5-map-build.mjs`; deploy staging `c2ab0dc5`.
 - **Không commit** file bản đồ (≈95MB) và không commit `full/index.json` đã vá; sau khi deploy phải `git checkout -- assets/web/map/full/index.json`. Lần deploy sau sẽ **xoá map khỏi staging** → chạy lại script + deploy khi cần QA map.
 - `hud.js drawMinimap` nền fallback `#14201a` thay vì đen khi thiếu ảnh.
-- A9: `main.js` bật V5 mặc định (`?ui=v4` hoặc `localStorage.vl_uiV5=0` để tắt); test `ui-v5-qa` cập nhật.
+- A9: `main.js` bật V5 mặc định (`?ui=v4` hoặc `localStorage.vl_uiV5=0` để tắt); test `ui-v5-qa` cập nhật. Người duyệt: chủ dự án (Q10, 18/11/2026).
+- 4 test trượt nền: `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` (import JSON attribute trên Node 26) và `drop-catalog` (thiếu icon data) — không file nào trong nhánh sửa.
 - Metrics desktop sau A0: `minFont 12`, `serifSmall 0`, `overlap 0`, `offscreen 0`.
 
 ## 5. Rollout
 
 1. QA: mở `index.html?ui=v5` và `game.html?ui=v5`, chạy matrix trên.
 2. Nếu ổn: đặt `localStorage.vl_uiV5 = "1"` cho từng máy khi test nội bộ; chưa đổi mặc định production.
-3. Bật mặc định (sau khi duyệt): đổi điều kiện trong `src/game/main.js` thành bật trừ khi `?ui=v4`.
-4. Rollback tức thì: `?ui=v4` hoặc `localStorage.removeItem("vl_uiV5")`; không có migration dữ liệu.
+3. Bật mặc định: **đã bật** trong `src/game/main.js` theo quyết định Q10 (chủ dự án, 18/11/2026) — V5 mặc định, `?ui=v4` để tắt. Production chỉ nhận khi release nhánh này.
+4. Rollback tức thì: `?ui=v4` hoặc `localStorage.setItem("vl_uiV5","0")` rồi tải lại; không có migration dữ liệu (bỏ `removeItem`, vì bây giờ xoá khoá sẽ bật lại V5).
 
 ## 6. Việc còn lại ngoài phạm vi đợt này
 

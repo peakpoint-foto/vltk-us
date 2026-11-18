@@ -110,7 +110,7 @@ export const BossTG = {
     if (!this.el) { this.el = document.createElement("div"); this.el.id = "btg"; this.el.onclick = () => { this.el.classList.toggle("mo"); this._day(); }; document.body.appendChild(this.el); }
     const tai = this.w && this.w.zone.id === b.bai;
     const mau = b.ket === "chet" ? 0 : Math.max(0, b.mau - (tai ? this.doan() : 0)), pct = b.mauMax ? (mau * 100) / b.mauMax : 0;
-    const con = Math.max(0, Math.round((b.het - Date.now()) / 1000)), gio = `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}`;
+    const con = b.het ? Math.max(0, Math.round((b.het - Date.now()) / 1000)) : 0, gio = b.het ? `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}` : "";
     const ket = b.ket === "chet" ? "Đã bị tiêu diệt" : b.ket === "roi" ? "Đã rời đi" : `còn ${gio}`;
     const sig = [b.u, b.v, tai, Math.round(pct * 10), ket, this.cho > 0].join("|");
     if (this.el.dataset.sig === sig) return;
