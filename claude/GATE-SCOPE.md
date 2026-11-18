@@ -14,14 +14,14 @@
 - Runner kiểm **file test tồn tại trước** khi xét skip: xoá file PC = FAIL, không được skip.
 - `backend/test/pc-suite-manifest.mjs` chạy trong CI core: xác nhận đủ 35 tên, không trùng, từng file còn phụ thuộc dữ liệu PC.
 - Khi thiếu dữ liệu, runner in rõ **tên từng test bị bỏ qua**, không im lặng.
-- Floor code = `max(MIN_PASS môi trường, số test trong BO − số test PC, 246 − số test PC)` (`tools/chay-tat-ca-test.mjs`). Vì vậy thêm test làm floor tăng khi `BO.length` vượt 246; còn **217/252 là số ĐO ngày 18/11**, không phải hằng số floor. Portal suite được tính +1 khi có.
+- Floor code = `max(MIN_PASS môi trường, số test trong BO − số test PC, 246 − số test PC)` (`tools/chay-tat-ca-test.mjs`). Vì vậy thêm test làm floor tăng khi `BO.length` vượt 246; còn **217 (CI core) và 265 (release gate) là số ĐO ngày 18/11 trên `main` @ `0503402`**, không phải hằng số floor. Portal suite được tính +1 khi có.
 
 ## Điều kiện release
 
 1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **265/0/2** (đo 18/11 trên `main` sau merge; floor tự tăng khi thêm test, gate chạy trên đúng SHA deploy).
-2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `252/0/2`, `Tổng: 252 đạt, 0 trượt`.
+2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `265/0/2`, `Tổng: 265 đạt, 0 trượt` (số phải khớp lần đo trên đúng SHA deploy).
 3. Ghi SHA + kết quả vào `claude/prod-deploy-...md` ở bước 6 runbook (thủ công).
-4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 252”; chỉ được ghi “CI core 217”.
+4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 265”; chỉ được ghi “CI core 217”.
 
 ## Muốn CI chạy PC suite
 
