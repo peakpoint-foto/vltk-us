@@ -294,6 +294,19 @@ WHEN CASE WHEN json_valid(OLD.data) AND json_valid(NEW.data) THEN
 ELSE 0 END
 BEGIN UPDATE pve_visits SET revision = revision + 1 WHERE character_id = NEW.id; END;
 
+-- One durable receipt per executed NPC exchange: an identical resend ends on the
+-- recorded outcome instead of charging the same inputs twice.
+CREATE TABLE IF NOT EXISTS npc_receipts (
+  kind TEXT NOT NULL,
+  user_id INTEGER NOT NULL,
+  slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2),
+  character_id INTEGER NOT NULL,
+  fingerprint TEXT NOT NULL,
+  ket TEXT NOT NULL,
+  luc TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (kind,user_id,slot,character_id,fingerprint)
+);
+
 -- One durable receipt per PvE death: the deterministic death id is the key.
 CREATE TABLE IF NOT EXISTS pve_receipts (
   id TEXT PRIMARY KEY,

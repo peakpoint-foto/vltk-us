@@ -9,6 +9,7 @@ import { SO_O, json, loi } from "../util.js";
 import { nhanMon } from "../tui.js";
 import { chayNT } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
+import { itemData } from "../item-data.js";
 import { coMon, truMon } from "./npchang.js";
 import V from "../do-vang.json";
 
@@ -38,12 +39,23 @@ export function tungDong(dm, rnd = Math.random) {
   });
 }
 // cấp 1 món vàng vào túi (mỗi món một ô, dòng đã tung). Trả false nếu hết chỗ (túi không đổi).
-export function capMonVang(hero, id) {
+// `tranh` = UID của các món vừa bị tiêu trong cùng giao dịch: món ra KHÔNG được mang lại UID đó,
+// nếu không một yêu cầu lặp lại sẽ tìm thấy chính thành phẩm ở UID cũ và trừ nguyên liệu lần hai.
+export function capMonVang(hero, id, tranh) {
   const k = "hk:" + id, m = V.items[k];
   if (!m) return false;
   // Gold catalog always supplies attributes; receiving the complete item keeps each roll distinct.
   if (!Array.isArray(m.dm) || !m.dm.length) return false;
-  return nhanMon(hero, {k, n: 1, d: tungDong(m.dm)});
+  const truoc = new Set((Array.isArray(hero.bag) ? hero.bag : []).map((b) => b && Number(b.u)));
+  if (!nhanMon(hero, {k, n: 1, d: tungDong(m.dm)})) return false;
+  const moi = (hero.bag || []).find((b) => b && !truoc.has(Number(b.u)));
+  if (moi && tranh && tranh.has(Number(moi.u))) {
+    const daDung = new Set((hero.bag || []).filter((b) => b !== moi).map((b) => Number(b.u)));
+    let u = Number(moi.u);
+    while (daDung.has(u) || tranh.has(u)) u += 1;
+    moi.u = u;
+  }
+  return true;
 }
 const monTrongTui = (hero, loc) => (hero.bag || []).filter((b) => b && loc(idCua(b.k)))
   .map((b) => ({ u: b.u, id: idCua(b.k), ten: tenMon(b.k) }));
@@ -129,6 +141,13 @@ export async function npcVang(c) {
   // đảm bảo thao tác không làm hỏng túi nếu hết chỗ: chụp túi, trừ, rồi kiểm chỗ cho món mới; hết chỗ thì trả lại
   const bakBag = JSON.stringify(hero.bag || []), bakGold = hero.gold, bakDiem = hero.vinhDu;
   const hoan = () => { hero.bag = JSON.parse(bakBag); hero.gold = bakGold; if (bakDiem === undefined) delete hero.vinhDu; else hero.vinhDu = bakDiem; };
+  // Local UID may be reused by the output. Pin the selected input, including
+  // attributes, so a CAS retry cannot silently consume its replacement.
+  const pin = items => {
+    const key = `npc-vang:${nd.id}:${slot}`, intent = JSON.stringify(items.map(item=>item?{u:item.u,n:item.n,data:itemData(item)}:null)), memo = c.requestMemo;
+    if (memo?.has(key) && memo.get(key) !== intent) return false;
+    memo?.set(key, intent);return true;
+  };
 
   // ---------------- Thương Nhân Vô Danh ----------------
   if (npcK === "vo-danh") {
@@ -177,9 +196,11 @@ export async function npcVang(c) {
       return tra(`Chế tạo thành công ${tenMon("hk:" + id)} - Hoàng Kim Môn Phái (hệ mới)!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
     if (viec === "nang") { // nâng 1 HKMP bất kỳ -> Vô Danh tuỳ chọn
-      const id = Number(body.id) | 0, u = Number(body.u) | 0;
+      if (!Number.isSafeInteger(Number(body.u)) || Number(body.u) <= 0) return loi(400, "Mã vật phẩm không hợp lệ");
+      const id = Number(body.id) | 0, u = Number(body.u);
       if (!dsVD.has(id)) return loi(409, "Không có trang bị Vô Danh này");
       const phoi = (hero.bag || []).find((b) => b && Number(b.u) === u && laHKMP(idCua(b.k)));
+      if (!pin([phoi])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
       if (!phoi) return loi(409, "Cần 1 trang bị Hoàng Kim môn phái (hệ mới) trong hành trang để làm phôi", "thieu-nguyen-lieu");
       const c2 = cp.nangVoDanh;
       if (coMon(hero, VT_MANH()) < c2.manh || coMon(hero, VT_KT()) < c2.ktThach) {
@@ -187,7 +208,7 @@ export async function npcVang(c) {
       }
       hero.bag.splice(hero.bag.indexOf(phoi), 1);
       truMon(hero, VT_MANH(), c2.manh); truMon(hero, VT_KT(), c2.ktThach);
-      if (!capMonVang(hero, id)) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
+      if (!capMonVang(hero, id, new Set([u]))) { hoan(); return loi(409, "Hành trang đã đầy!", "het-o"); }
       await luu();
       return tra(`Nâng cấp thành công ${tenMon("hk:" + id)}!`, { nhan: { k: "hk:" + id, ten: tenMon("hk:" + id), n: 1 } });
     }
@@ -196,8 +217,10 @@ export async function npcVang(c) {
 
   // ---------------- Thợ Rèn Vô Song ----------------
   if (viec === "nang") {
-    const u = Number(body.u) | 0, buoc = String(body.buoc || "");
+    if (!Number.isSafeInteger(Number(body.u)) || Number(body.u) <= 0) return loi(400, "Mã vật phẩm không hợp lệ");
+    const u = Number(body.u), buoc = String(body.buoc || "");
     const b = (hero.bag || []).find((x) => x && Number(x.u) === u);
+    if (!pin([b])) return loi(409, "Vật phẩm đã thay đổi — hãy mở lại giao dịch");
     const id = b ? idCua(b.k) : 0;
     if (buoc === "cankhon") { // Vô Danh -> Càn Khôn
       const cp = V.chiPhi.nangCanKhon;
@@ -210,7 +233,7 @@ export async function npcVang(c) {
       truMon(hero, VT_LH(), cp.lienHoa); truMon(hero, VT_NT(), cp.nhatThach);
       hero.gold = gold() - cp.tien;
       const dich = id + KH.offset;
-      if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
+      if (!capMonVang(hero, dich, new Set([u]))) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
       await luu();
       return tra("Nâng cấp thành công Trang bị Càn Khôn!", { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
     }
@@ -223,7 +246,7 @@ export async function npcVang(c) {
       truMon(hero, VT_BC(), cp.banCo);
       hero.gold = gold() - cp.tien;
       const dich = id + KH.offset;
-      if (!capMonVang(hero, dich)) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
+      if (!capMonVang(hero, dich, new Set([u]))) { hoan(); return loi(409, "Hành trang đã đầy! Vui lòng dọn dẹp trước khi nâng cấp.", "het-o"); }
       await luu();
       return tra("Nâng cấp thành công Trang bị Vô Song!", { nhan: { k: "hk:" + dich, ten: tenMon("hk:" + dich), n: 1 } });
     }
