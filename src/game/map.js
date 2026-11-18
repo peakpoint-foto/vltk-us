@@ -48,9 +48,13 @@ export class GameMap {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
     if (m.jmo && !meta.jmo[m.jmo] && (meta.jmoFiles || []).includes(m.jmo)) {
-      const r = await fetch(base + "full/jmo/" + m.jmo + ".json");
-      if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
-      meta.jmo[m.jmo] = await r.json();
+      meta.jmo[m.jmo] = await thuLai(async () => {
+        const { r, keo } = await layCoHan(base + "full/jmo/" + m.jmo + ".json");
+        try {
+          if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+          return await r.json();
+        } finally { keo(true); }
+      });
     }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
