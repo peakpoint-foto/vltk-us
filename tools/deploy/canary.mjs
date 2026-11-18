@@ -35,6 +35,7 @@ if (process.argv[1] && process.argv[1].endsWith("canary.mjs")) {
   if (nenDangNhap === null && existsSync(nenFile)) {
     try { nenDangNhap = Number(JSON.parse(readFileSync(nenFile, "utf8")).dangNhapLoi24h) || null; } catch { /* bỏ */ }
   }
+  if (nenDangNhap === null) console.error("canary: THIẾU nền đăng nhập 24h (--baseline-login hoặc ~/vltk-canary-baseline.json) — chỉ kiểm 5xx và /play/");
   let tong = 0, loi5xx = 0, play = 0, dangNhapLoi = 0;
   const gon = (u, opt) => fetch(u, { ...opt, signal: AbortSignal.timeout(10000) });
   while (Date.now() - moc < phut * 60000) {
@@ -46,8 +47,10 @@ if (process.argv[1] && process.argv[1].endsWith("canary.mjs")) {
       const b = await gon(url + "/api/toi");
       tong++; if (b.status >= 500) loi5xx++;
       const c = await gon(url + "/api/dang-nhap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ten: "canary-khong-ton-tai", mk: "sai" }) });
-      if (c.status >= 500) { tong++; loi5xx++; dangNhapLoi++; }
-      else if (c.status !== 401 && c.status !== 400 && c.status !== 429) { tong++; loi5xx++; }
+      // Chỉ 5xx mới tính vào tỉ lệ lỗi; mã khác (401/400/403/429…) là kết quả kiểm thử bình thường.
+      tong++;
+      if (c.status >= 500) { loi5xx++; dangNhapLoi++; }
+      else if (![400, 401, 403, 429].includes(c.status)) console.error("canary: /api/dang-nhap trả mã lạ", c.status);
     } catch (e) {
       tong++; loi5xx++; // không kết nối được = coi như lỗi
     }

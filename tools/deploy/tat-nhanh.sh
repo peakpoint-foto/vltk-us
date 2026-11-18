@@ -24,12 +24,12 @@ CONG_TAC=(
 )
 [ "${#CONG_TAC[@]}" -eq 16 ] || { echo "STOP: danh sách công tắc phải đúng 16" >&2; exit 1; }
 
-# SQL: đặt mọi khoá về false + ui_v5=false, tạo object nếu chưa có.
+# SQL: (1) object cong_tac đặt 16 khoá = false; (2) khoá RIÊNG ui_v5 = false
+# (ui-v5-switch.js đọc docCauHinh(env, "ui_v5"), không đọc trong object cong_tac).
 sql_noi() {
   local ds=""
   for ten in "${CONG_TAC[@]}"; do ds+="$([ -n "$ds" ] && echo -n ", ")'\$.$ten', json('false')"; done
-  ds+=", '\$.ui_v5', json('false')"
-  printf "INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', json_object(%s)) ON CONFLICT(khoa) DO UPDATE SET gia = json_set(COALESCE(cau_hinh.gia, '{}'), %s);" \
+  printf "INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', json_object(%s)) ON CONFLICT(khoa) DO UPDATE SET gia = json_set(COALESCE(cau_hinh.gia, '{}'), %s);\nINSERT INTO cau_hinh (khoa, gia) VALUES ('ui_v5', json('false')) ON CONFLICT(khoa) DO UPDATE SET gia = 'false';" \
     "$(printf "'%s', json('false'), " "${CONG_TAC[@]}" | sed 's/, $//')" "$ds"
 }
 
@@ -39,6 +39,8 @@ echo "$SQL"
 if [ "${DRY:-0}" = "1" ]; then echo "DRY=1: không ghi D1."; exit 0; fi
 [ "${CONFIRM:-}" = "tat-nhanh" ] || { echo "STOP: đặt CONFIRM=tat-nhanh để ghi D1 production" >&2; exit 1; }
 
+echo "== SQL (ghi log trước khi chạy) =="
+echo "$SQL" >>"$LOG"
 echo "== Ghi D1 production ($D1_NAME) =="
 $WRANGLER d1 execute "$D1_NAME" --remote --config "$CONFIG" --command "$SQL" 2>&1 | tee -a "$LOG"
 echo "== Kiểm lại =="
@@ -49,11 +51,11 @@ cat <<EOF
 ĐÃ TẮT: 16 công tắc + UI V5. Log: $LOG
 
 Rollback worker (trong 30 phút đầu, lấy version trước ở handoff):
-  cd "\$HOME/vltk-deploy-prod-*/deploy-src/backend" && $WRANGLER rollback <version-truoc> --config wrangler.toml
+  cd "$HOME/vltk-deploy-prod-<ngay-gio>/deploy-src/backend" && $WRANGLER rollback <version-truoc> --config wrangler.toml
 
 Sau 30 phút:
   bash tools/deploy/prod-contain.sh
 
 Bật lại có kiểm soát (chỉ sau khi xác định nguyên nhân):
-  $WRANGLER d1 execute "$D1_NAME" --remote --config "$CONFIG" --command "UPDATE cau_hinh SET gia = json_set(gia, '\$.ui_v5', json('true')) WHERE khoa='cong_tac'"
+  $WRANGLER d1 execute "$D1_NAME" --remote --config "$CONFIG" --command "UPDATE cau_hinh SET gia = 'true' WHERE khoa='ui_v5'"
 EOF

@@ -17,7 +17,16 @@ assert.ok(sh.includes("ui_v5"), "tat-nhanh.sh phải tắt cả UI V5");
 assert.ok(sh.includes("CONFIRM"), "phải có xác nhận trước khi ghi D1");
 assert.ok(sh.includes("DRY"), "phải hỗ trợ DRY=1");
 assert.equal(spawnSync("bash", ["-n", "tools/deploy/tat-nhanh.sh"], { cwd: ROOT }).status, 0, "tat-nhanh.sh phải parse được");
-console.log("PASS tat-nhanh.sh: đúng 16 công tắc + ui_v5, có CONFIRM/DRY, bash -n OK");
+// Chạy DRY=1 để lấy SQL thật, kiểm đủ 16 khoá trong json_object + khoá riêng ui_v5.
+const dry = spawnSync("bash", ["tools/deploy/tat-nhanh.sh"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, DRY: "1" } });
+assert.equal(dry.status, 0, dry.stderr);
+const sql = String(dry.stdout).split("== SQL tắt nhanh ==")[1].split("DRY=1")[0].trim();
+const obj = sql.match(/json_object\(([\s\S]*?)\)\) ON CONFLICT/)?.[1] || "";
+for (const ten of MAC_DINH_TAT) assert.ok(obj.includes(`'${ten}', json('false')`), "SQL json_object thiếu khoá " + ten);
+assert.equal((obj.match(/json\('false'\)/g) || []).length, 16, "json_object phải có đúng 16 khoá false");
+assert.ok(sql.includes("VALUES ('ui_v5', json('false'))"), "phải tắt UI V5 bằng khoá RIÊNG ui_v5");
+assert.ok(!sql.includes("'$.ui_v5'"), "ui_v5 không nằm trong object cong_tac");
+console.log("PASS tat-nhanh.sh: DRY SQL đúng 16 khoá + khoá riêng ui_v5, bash -n OK");
 
 // 2) Canary: ngưỡng mục 6.
 assert.equal(NGUONG.tiLe5xx, 0.01);
@@ -33,6 +42,7 @@ console.log("PASS canary: ngưỡng 5xx 1%, /play 200, đăng nhập 3× nền")
 
 // 3) Công tắc từ xa UI V5: mặc định bật, tắt/bật được, cấu hình lỗi thì bật (an toàn khi rollback).
 const { uiV5Bat, tatUiV5, batUiV5 } = await import("../src/ui-v5-switch.js");
+const { quenCauHinh } = await import("../src/cauhinh.js");
 const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
 const env = { REALM_COMPAT: "1", DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", TEST_MODE: "1" };
 assert.equal(await uiV5Bat(env), true, "mặc định bật");
@@ -44,8 +54,21 @@ await db.prepare("UPDATE cau_hinh SET gia = 'hong' WHERE khoa = 'ui_v5'").run();
 assert.equal(await uiV5Bat(env), true, "cấu hình lỗi: giữ UI V5 bật thay vì chặn người chơi");
 console.log("PASS ui_v5: mặc định bật, tắt/bật được, lỗi cấu hình không chặn");
 
+// SQL của tat-nhanh.sh khi áp thật phải làm uiV5Bat = false và đủ 16 công tắc false.
+{
+  const db2 = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
+  const env2 = { ...env, DB: db2 };
+  for (const stmt of sql.split(";").map((x) => x.trim()).filter(Boolean)) await db2.prepare(stmt).run();
+  quenCauHinh("ui_v5");
+  assert.equal(await uiV5Bat(env2), false, "sau SQL tắt nhanh, UI V5 phải tắt");
+  const ct = JSON.parse((await db2.prepare("SELECT gia FROM cau_hinh WHERE khoa='cong_tac'").first()).gia);
+  for (const ten of MAC_DINH_TAT) assert.equal(ct[ten], false, "công tắc " + ten + " phải false");
+}
+console.log("PASS áp SQL tắt nhanh: uiV5Bat=false, 16 công tắc false");
+
 // 4) /api/toi trả sv.uiV5 cho client.
 const mod = await import("../src/index.js");
+quenCauHinh("ui_v5");
 const env2 = { ...env, DB: makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url))),
   PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) },
   ASSETS: { fetch: async () => new Response("", { status: 404 }) } };
