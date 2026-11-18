@@ -2,7 +2,6 @@
 // 2 viên Huyền Tinh cùng cấp = 1 viên cao hơn. Cấp 2..9: 100%. Cấp 10: 35%, thất bại mất 1 viên (chỉ mất 1 trong 2).
 // Mỗi cấp tối đa 500 lần / lần bấm. Vật liệu: ms:9110..9119 (Huyền Tinh cấp 1..10). Máy chủ quyết toàn bộ.
 import { SO_O, json, loi } from "../util.js";
-import { conCho } from "../luoi.js";
 import { nhanMon } from "../tui.js";
 import { chayNT } from "../nguyentu.js";
 import { activityOwner, activityWrite } from "../activity-schema.js";
@@ -24,7 +23,8 @@ export function htGhepCap(hero, lvl, nLan, rnd = Math.random) {
   const dich = lvl + 1;
   let n = Math.min(nLan, Math.floor(coMon(hero, HT_KEY(lvl)) / 2), HT_MAX_MOI_CAP);
   if (n < 1) return { ok: 0, xit: 0 };
-  if (!conCho(hero.bag || [], HT_KEY(dich)) && !coMon(hero, HT_KEY(dich))) return { het: true };
+  // Không kiểm ô trống trước khi trừ: nguyên liệu bị trừ có thể giải phóng ô cho thành phẩm,
+  // nên quyết định cuối cùng là nhanMon trên bản sao túi đã trừ.
   const rate = htTyLe(dich);
   let ok = 0, xit = 0;
   for (let i = 0; i < n; i++) (rnd() * 100 < rate ? ok++ : xit++);
