@@ -9,7 +9,7 @@ for(const path of ['backend/schema.sql','portal/migrations/0001_portal.sql','por
 for(const [id,admin] of [[1,1],[2,0],[3,0]])db.prepare('INSERT INTO users(id,ten,muoi,bam,admin) VALUES (?,?,?,?,?)').run(id,'cms_route_'+id,'unused','unused',admin);
 db.exec("INSERT INTO portal_roles(user_id,role) VALUES (2,'editor')");
 const statement=(sql,args=[])=>({bind:(...a)=>statement(sql,a),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});
-const env={PORTAL_CMS_V2_ENABLED:'1',PORTAL_WIKI_ENABLED:'1',SESSION_KEY:'cms-route-test-only',DB:{prepare:statement,batch:async list=>{db.exec('BEGIN');try{const results=[];for(const s of list)results.push(await s.run());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}},ASSETS:{fetch:async()=>new Response('Not found',{status:404})}};
+const env={REALM_COMPAT:'1',PORTAL_CMS_V2_ENABLED:'1',PORTAL_WIKI_ENABLED:'1',SESSION_KEY:'cms-route-test-only',DB:{prepare:statement,batch:async list=>{db.exec('BEGIN');try{const results=[];for(const s of list)results.push(await s.run());db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}}},ASSETS:{fetch:async()=>new Response('Not found',{status:404})}};
 const cookies=new Map();for(const id of [1,2,3])cookies.set(id,docCookie(await ky(env,{u:id,t:Date.now()+3600000,v:0})).split(';')[0]);
 async function call(path,{user=2,body,origin='https://cms.test',...rest}={}){
   return worker.fetch(new Request('https://cms.test'+path,{method:body?'POST':'GET',headers:{...(user?{Cookie:cookies.get(user)}:{}),...(body?{'Content-Type':'application/json',Origin:origin}:{})},body:body?JSON.stringify(body):undefined,...rest}),env);
