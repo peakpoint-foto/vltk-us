@@ -658,3 +658,103 @@ body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !impo
 
 /* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
 body.dt.ui-v5 #snh { top: 132px !important; max-width: calc(100vw - 116px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Giao dịch trên điện thoại dọc (A5): lưới ô -> danh sách hàng chạm được ----------
+   Bố cục (vị trí / cỡ) do windows.js _gdXep đặt theo src/game/gd-hang.js; CSS chỉ lo hình thức hàng + vùng chạm ≥ 44 CSS px
+   (hàng và 5 nút / ô tiền đều 50 điểm khung, cửa sổ co ≥ 0,89 trên màn 390 × 844 nên còn ≥ 44). */
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] {
+  background-color: var(--v5-bg);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--v5-line), 0 12px 40px rgba(0, 0, 0, .55);
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  background: rgba(10, 16, 12, .92);
+  border: 1px solid var(--v5-line);
+  border-radius: 6px;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  flex: 0 0 54px;
+  width: 100% !important;
+  height: 54px !important;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--v5-line);
+  border-radius: 0;
+  touch-action: pan-y;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it:last-child { border-bottom: 0; }
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it .jw-cell { display: none; }
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it .jw-icon {
+  position: static;
+  order: 0;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  transform: none;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it::after {
+  content: attr(data-ten);
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 13px/1.2 var(--v5-font);
+  color: var(--v5-text);
+  text-shadow: 1px 1px 0 #000;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list .jw-it .jw-n {
+  position: static;
+  order: 2;
+  margin-left: auto;
+  color: var(--v5-gold);
+  font: 600 13px/1 var(--v5-font);
+  text-shadow: 1px 1px 0 #000;
+}
+/* nút + / − tiền: vùng chạm 50 × 50, hình 12 × 12 của client vẽ lại 26 × 26 ở giữa */
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="AddMoney"], [data-n="ReduceMoney"]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: none !important;
+  background-color: rgba(10, 16, 12, .55);
+  border: 1px solid var(--v5-line);
+  border-radius: 6px;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="AddMoney"], [data-n="ReduceMoney"]) .jw-t { display: none; }
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="AddMoney"], [data-n="ReduceMoney"])::after {
+  content: "";
+  width: 26px;
+  height: 26px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px 26px;
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] [data-n="AddMoney"]::after {
+  background-image: url("../../assets/ui/win/img/x_09269dbd.png");
+}
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] [data-n="ReduceMoney"]::after {
+  background-image: url("../../assets/ui/win/img/x_d725bd77.png");
+}
+/* Đồng ý / Xác nhận / Hủy bỏ: cao 50, hình nút 29 điểm canh giữa */
+body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="OkBtn"], [data-n="TradeBtn"], [data-n="CancelBtn"]) {
+  background-position-y: center !important;
+  background-color: rgba(10, 16, 12, .55);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--v5-line);
+}

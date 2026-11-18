@@ -8,7 +8,8 @@ import { createRequire } from "node:module";
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith("--") ? a.concat([[v.slice(2), arr[i + 1] && !arr[i + 1].startsWith("--") ? arr[i + 1] : true]]) : a), []));
 const BASE = args.base || "https://staging.vltk.us";
 const USER = args.user || "qa219220_n14";
-const PASS = args.pass || process.env.QA_PASS || "QaV5Staging#2026";
+const PASS = args.pass || process.env.QA_PASS;
+if (!PASS) { console.error("Thiếu mật khẩu QA: --pass hoặc QA_PASS"); process.exit(2); }
 const OUT = path.resolve("docs/qa/ui-v5/runtime");
 fs.mkdirSync(OUT, { recursive: true });
 

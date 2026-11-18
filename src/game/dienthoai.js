@@ -1089,7 +1089,10 @@ export class DienThoai {
     const monKeo = (el) => {
       const G = GW(), sh = G && G.W.get("shop"); if (!G || (sh && sh.visible && (G.shopMode === "sell" || G.shopMode === "repair"))) return null;
       const s = el.closest("#jxwin .jw-slot");
-      return el.closest("#jxwin .jw-box .jw-it") || (s && s.querySelector("img.jw-icon") ? s : null);
+      // danh sách hàng của khung giao dịch (windows.js _gdList — V5 điện thoại dọc): chạm hàng = cầm / đặt, không kéo món
+      const it = el.closest("#jxwin .jw-box .jw-it");
+      if (it && !el.closest("#jxwin .gd-list")) return it;
+      return s && s.querySelector("img.jw-icon") ? s : null;
     };
     // nhấc món: bấm món ở chỗ đặt ngón -> món dính theo ngón (túi vẽ lại ngay: nhớ lưới gốc trước)
     const nhac = (c) => {
