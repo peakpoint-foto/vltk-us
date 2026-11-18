@@ -1,5 +1,6 @@
 import {chayNT,chanNT,XungDot} from './nguyentu.js';
 import {canhBao} from './gioihan.js';
+import {chotTran} from './tong-kim-chot.js';
 
 const same=(row,job)=>row?.tran_id===job.match&&row.tong===job.delta[0]&&row.kim===job.delta[1];
 export function saveTkScore(room,ph){
@@ -59,6 +60,18 @@ export function finishTkScore(room,ph,winner){
       if(!owns())return false;
       if(saved?.trang_thai!==2)throw Error('tk-close-not-confirmed');
       ph.diem=[saved.diem_tong,saved.diem_kim];ph.persistedDiem=ph.diem.slice();winner=saved.thang;
+      // Quyết toán ngay trong DO: người chơi không phải chờ quản trị gọi ketTran.
+      // chotTran chạy lại được (biên nhận có khoá xác định + cờ tra_thuong).
+      let settled=false;
+      for(let attempt=0;attempt<3&&!settled;attempt++){
+        try{await chotTran(room.env.DB,match);settled=true;}
+        catch(error){
+          if(attempt===2){
+            canhBao(room.env,'tk','tk-settle',String(error?.message||error));
+            try{await room.env.DB.prepare("INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))").bind('DO','tk-quyet-toan-treo',"#"+match+" "+String(error?.message||error)).run();}catch{}
+          } else await new Promise(r=>setTimeout(r,150*(attempt+1)));
+        }
+      }
     }
     if(!owns())return false;
     ph.ket=1;ph.pha='xong';ph.thang=winner;ph.raSau=30;room.phatTK(ph);return true;

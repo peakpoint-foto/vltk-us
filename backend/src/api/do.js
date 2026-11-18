@@ -1,5 +1,6 @@
 // Endpoint /api/do  (tách từ index.js)
 import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 import { giaMuaNguon,coCuaHangNguon,cuaHangNguonGan,giaMuaChuanBi } from "../gia-mua-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
@@ -196,6 +197,8 @@ export async function doVat(c) {
       // (5 phút), ai nhặt trước thì mất.
       const b = timTrongTui();
       if (!b) return loi(409, "Không có vật phẩm trong túi");
+      // R3: vứt xuống đất cũng là chuyển nhượng (người cùng bãi nhặt được) → chặn món cấm.
+      if (!duocChuyenNhuong(b)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       const z = Number(body.z ?? (hero.viTri || {}).z ?? 0) | 0;
       if (z <= 0) return loi(409, "Bãi vứt vật phẩm không hợp lệ");
       const g = "u" + crypto.randomUUID();
