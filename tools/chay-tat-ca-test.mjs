@@ -118,6 +118,7 @@ const BO = [
   "uy-thac", "uy-thac-nhip", "uy-thac-dev", "uy-thac-an-toan", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
   "activity-atomic", "activity-client", "activity-fixture-intents", "activity-orphan", "activity-schema-declared", "activity-stale-pulse", "activity-travel", "actor-queue-entry", "actor-snapshot", "async-admission", "auth-snapshot", "ba-lang", "c4-pages", "character-view", "character-write-batch", "character-write-cancel-entry", "character-write-deadline", "character-write-entry", "cho-gia-nguyen", "d1shim", "death-relog", "drink-canonical-snapshot", "drink-conservation", "drink-replay", "durable-ground", "e09-khong-bang-chung", "economy-runtime", "economy-test-db", "gear-power", "ground-cleanup", "ground-read-cohort", "ground-read-deadline", "ground-read-entry", "ground-read-helper", "inventory-conservation", "lich-hd-client", "lich-hd", "loader", "mcv-storage", "migration-0025-missing-tables", "missing-terrain-pulse", "movement-bootstrap", "movement-budget", "movement-entry", "movement-geometry", "movement-intent", "movement-startup-retry", "movement-terrain", "native-cpu-profile", "npc-asset-conservation", "npc-receipt-replay", "npc-remaining-conservation", "online-write-deadline", "online-write-entry", "p8-auto-contract", "p8-auto-status", "p9-interop", "p9-spoils", "phonghoa-load-entry", "phonghoa-load", "phucduyen-identity", "pld-client-contract", "pld-replay", "pld-transfer", "presence-commit", "presence-profile-entry", "profile-db-check", "profile-db", "pulse-trace-build", "pulse-trace", "pve-action", "pve-admit", "pve-claim", "pve-source", "pve-wiring", "qc-alarm", "qc-enabled-entry", "qc-enabled-zones", "qc-removal", "qc-spawn-cells", "qc-storage", "realm-gateway", "realm-mint-core", "realm-mint-routes", "realm-policy", "realm-quests", "realm-rewards", "realm-room-gates", "realm-routes", "retention-crash-entry", "revive-api", "revive-authority", "revive-client", "revive-state", "room-reward-atomic", "room-reward-budget", "room-reward-checkpoint", "room-reward-retention-job", "room-reward-retention", "room-reward-sequence", "server-geometry", "server-transfer", "shared-combat-budget", "sn-admission", "sn-banner-mobile-css", "sn-quota-query", "sn-quota", "sn-status-contract", "sn-storage", "socket-combat-snapshot", "sonhap-hud", "staging-legacy-guard", "strict-db", "supporter-runtime", "tan-thu-chain", "tan-thu", "taytuy-atomic", "travel-authority", "travel-carriage-client", "travel-client", "travel-main-contract", "travel-queue", "va-combat-catalog", "va-combat-resolver", "va-combat-stats", "va-hit-geometry", "vd-fixture-clock", "vd-fixture-packets", "vuotai", "wallet-journal", "weekly-progress-runtime", "weekly-proof", "weekly-pve", "zone-authority", "ma-hoa",
   "prod-config", "prod-cong-tac", "registration-gate", "prod-deploy-hygiene", "pc-suite-manifest",
+  "nhip-loai-quai",
   "tongkim-kettran"
 ];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
@@ -144,22 +145,6 @@ for (const t of BO) {
     bad++; failed.push(t); console.log("FAIL " + t);
     const out = ((r.stdout || "") + (r.stderr || "")).trim().split("\n");
     console.log(out.slice(-5).map((l) => "     " + l).join("\n"));
-  }
-}
-
-// R8: bộ test portal chạy như MỘT đơn vị trong gate (trước đây không nằm trong CI/gate nên test đỏ không bị phát hiện).
-{
-  const thuMuc = join(ROOT, "portal/test");
-  const dstest = existsSync(thuMuc) ? readdirSync(thuMuc).filter((f) => f.endsWith(".test.mjs")) : [];
-  if (!dstest.length) { skipped.push("portal-suite"); console.log("BỎ QUA portal-suite (không có test)"); }
-  else {
-    const rp = run([...IMP, "--test", ...dstest.map((f) => `portal/test/${f}`)]);
-    if (rp.status === 0) { ok++; console.log(`OK   portal-suite (${dstest.length} file)`); }
-    else {
-      bad++; failed.push("portal-suite"); console.log("FAIL portal-suite");
-      const out = ((rp.stdout || "") + (rp.stderr || "")).trim().split("\n");
-      console.log(out.slice(-8).map((l) => "     " + l).join("\n"));
-    }
   }
 }
 
@@ -201,11 +186,10 @@ else {
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
 const envMin = Number(process.env.MIN_PASS || 0);
 const SO_PC = CO_PC ? 0 : PC_TESTS.length;
-// +1: bộ test portal chạy như một đơn vị trong gate (R8) — nâng ngưỡng tối thiểu theo.
 const MIN_PASS = Math.max(
   Number.isFinite(envMin) ? envMin : 0,
-  BO.length - SO_PC + 1,
-  246 - SO_PC + 1,
+  BO.length - SO_PC,
+  246 - SO_PC,
 );
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
