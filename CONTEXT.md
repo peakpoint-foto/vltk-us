@@ -1,0 +1,133 @@
+# CONTEXT.md — Trạng thái & quyết định đã chốt
+
+> File này là nguồn sự thật chung cho mọi provider. Cập nhật sau mỗi quyết định hoặc thay đổi lớn.
+
+## 1. Snapshot repo
+
+- Đường dẫn: `/Volumes/JXSERVER FULL/ALL JX/vltk-us`
+- Remote: `https://github.com/peakpoint-foto/vltk-us.git`
+- Branch hiện tại: `main` là nhánh đích (GitHub default); worktree `../vltk-us` đang ở `feat/ui-v5`, worktree `../vltk-us-c4` là bản sao cũ
+- Nhánh đích cho PR: `main` (cập nhật 18/11/2026 — thông tin "không có main" trước đây đã cũ)
+- Ngôn ngữ: JavaScript ES modules
+- Runtime: Cloudflare Workers + D1 + Durable Object `PHONG`
+- Frontend: HTML/JS tĩnh trong `src/`, `game.html`, `index.html`, v.v.
+- Backend: `backend/src/` (nhiều module game/economy/PvE/PvP)
+- Portal: `portal/src/`
+- Test: `backend/test/*.mjs`
+- Chạy test: `node tools/chay-tat-ca-test.mjs`
+- Node hiện tại: `v26.13.0`
+- `wrangler`: chạy qua `npx wrangler@4.162.0` (chưa cài global)
+- `package.json`: có ở root (script `test`)
+
+## 1b. Snapshot staging (đo 2026-11-17, agent chỉ đọc)
+
+| Hạng mục | Giá trị đo được | Cách đo |
+|---|---|---|
+| Migration D1 | `0025_missing_tables.sql` đã áp | `d1 execute ... "SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 5"` |
+| 5 bảng F5 | đủ `lich_hd, minh_chu, nhat_chia_se, tk_score_writes, tu_lam` | `SELECT ... FROM sqlite_master` |
+| Tài khoản | 22 user; `audit_ui_161111` = id 22 vẫn còn | `SELECT COUNT(*), ...  FROM users` |
+| Worker | version `33b41be6` (16/11 05:42Z), message "Candidate 854e429" | `wrangler deployments list` |
+| `/ws` | `426` khi thiếu header Upgrade; `401` khi gửi đủ `Connection/Upgrade/Sec-WebSocket-*` | `curl --http1.1` |
+| Nhánh mặc định GitHub | `main` (từ 18/11/2026) | `git remote show origin` |
+
+Kết luận: **không cần chạy migration trước khi deploy candidate-4**; việc còn lại của staging là dọn tài khoản audit và trả allowlist.
+
+## 1c. Baseline test candidate-4 (đo 2026-11-17)
+
+- Lệnh: `node tools/chay-tat-ca-test.mjs` trong worktree candidate-4.
+- Kết quả: **106 đạt / 4 trượt / 45 bỏ qua**.
+- 4 trượt đã biết: `thuoc-giai-doc`, `so-nhap-skill`, `nhapphai` (test import `src/game/net.js` cần shim `addEventListener`), `drop-catalog` (cần dữ liệu ngoài repo).
+- 45 bỏ qua: 43 tên cũ không còn file test + `phong`/`smoke` (thiếu cả test và baseline `pout_kiem1.txt`/`out_v19.txt`).
+- Gate CI: `KNOWN_FAIL="thuoc-giai-doc,so-nhap-skill,nhapphai,drop-catalog"` → exit 0; `MIN_PASS=200` → exit 1 (đã kiểm chứng). Nhánh tích hợp chưa có test candidate-4: 99 đạt / 4 trượt / 52 bỏ qua.
+- Preflight deploy (đọc, chưa deploy): secret `SESSION_KEY` + `IP_SALT` có mặt; payload `BAO CAO/tai-san-lon/payload-static-20461b7/assets` = 22994 file (ngưỡng script 22993); bản đồ 80/100/162 nằm trong overlay `overlay-media-80-100-162` (script rsync overlay trước payload nên `$DEPLOY/assets/web/map/full/{80,100,162}` sẽ có).
+
+## 1d. Lệch migration production vs staging
+
+`portal/migrations` (production) thiếu 7 file so với `backend/staging-migrations`: ground_items, chest_atomic, room_rewards, activity_atomic, phong_hoa_vuot_ai, pve_actor_state, missing_tables. Đã port sang `portal/migrations/0020–0026` (nhánh `chore/t011-ddl-port`), cả 7 idempotent trên SQLite. Cần chủ dự án xác nhận prod D1 chưa có các bảng này (Q11).
+
+
+
+## 2. Quyết định đã chốt
+
+### D001 — Đội hình model (2026-11-17)
+
+Phương án B (cân bằng chi phí):
+
+| Vai trò | Model | Variant |
+|---|---|---|
+| Planner / Architect | `claude-agent/sonnet` | `high` |
+| Executor | `opencode-go/deepseek-v4.1-flash` | `high` / `low` |
+| Reviewer routine | `opencode-go/claude-haiku-5-5` | `low` |
+| Reviewer tăng cường | `openai/gpt-6.1-sol` | `medium` |
+
+Lý do:
+
+- Executor DeepSeek Flash rẻ, đủ mạnh cho phần lớn task.
+- Reviewer Haiku khác family với Executor → giảm blind spot chung.
+- Planner/Reviewer mạnh chỉ gọi khi task mới, khó, hoặc nhạy cảm.
+- Task economy/payment/permission bắt buộc reviewer tăng cường.
+
+### D002 — Quy trình git
+
+- `main` protected, làm việc trên branch `feat/`, `fix/`, `refactor/`.
+- PR + review chéo trước merge, squash merge.
+- Chi tiết trong `AGENTS.md`.
+
+### D003 — Tự động điều phối (2026-11-17)
+
+- Root session `opencode-go/deepseek-v4.1-flash#high` là orchestrator.
+- Tự gọi subagent theo bảng trong `AGENTS.md` mục 2.1, không hỏi lại từng lần.
+- Task nhỏ (1–3 file) root làm luôn, không spawn subagent.
+- Reviewer luôn khác executor; task nhạy cảm bắt buộc `reviewer-strong` (`openai/gpt-6.1-sol#medium`).
+
+Agent files (global):
+
+| Agent | File | Model |
+|---|---|---|
+| `planner` | `~/.config/opencode/agent/planner.md` | `claude-agent/sonnet#high` |
+| `reviewer` | `~/.config/opencode/agent/reviewer.md` | `opencode-go/claude-haiku-5-5#low` |
+| `reviewer-strong` | `~/.config/opencode/agent/reviewer-strong.md` | `openai/gpt-6.1-sol#medium` |
+
+Đã verify ngày 2026-11-17:
+
+- `opencode run --agent planner` → `planner · sonnet`
+- `opencode run --agent reviewer` → `reviewer · claude-haiku-5-5`
+- `opencode run --agent reviewer-strong` → `reviewer-strong · gpt-6.1-sol`
+- `opencode stats --models` ghi nhận đủ 4 model với đúng variant.
+
+## 3. Khoảng trống đã biết
+
+- CI: đã có workflow `.github/workflows/test.yml` trên nhánh `chore/t003-ci`, chưa merge vào nhánh tích hợp.
+- `package.json` + script `test` đã có (T002), `.DS_Store` đã ignore (T001).
+- `wrangler` chưa cài local nhưng chạy được qua `npx wrangler@4`.
+- `main` là nhánh đích cho PR (đổi 18/11/2026). Các nhánh `codex/candidate-*` chỉ còn giá trị lịch sử.
+- 231 file test chưa nằm trong danh sách `BO` của runner (phần lớn là test runtime cần env) → backlog phân loại.
+- Test `phong`/`smoke` trong runner trỏ file không tồn tại ở mọi nhánh; nay được bỏ qua thay vì fail.
+
+## 4. Việc tiếp theo đề xuất
+
+Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện tại:
+
+1. Review + merge `test/t008-baseline-c4` (runner + gate) và `chore/t003-ci` (CI) vào nhánh tích hợp.
+2. Chủ dự án chạy `tools/deploy/don-tai-khoan-audit-20261117.sql` trên staging (sau khi review T007).
+3. Deploy candidate-4 lên staging + QA checklist A–G (T009, chờ Q4).
+4. Đóng sổ nhánh: archive `fix/tui-phu` sau khi chủ dự án duyệt (Q5); QA UI trên máy thật (T010).
+5. Review T011 trước khi bất kỳ lần deploy production nào.
+6. Task pilot T004 để calibrate model.
+
+## 5. Câu hỏi mở
+
+- CI dùng GitHub Actions, chạy trên PR vào `main`.
+- Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
+- Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?
+
+
+## 14. Giả định GO 18/11 (agent tự chốt, ghi để đối soát)
+
+1. **Tên nhân vật là duy nhất toàn hệ** (prod chặn trùng bằng `INSERT … WHERE NOT EXISTS lower(name)`), nên `tk_nguoi(ten, tran_id)` không đụng danh tính; bản ghi cũ thiếu `user_id/slot` bị bỏ qua và ghi `nhat_ky tk-thuong-bo-qua`.
+2. **Runtime ALTER là cơ chế thêm cột đã có của repo** (`room-rewards.js`, `trade-schema.js`, `datau-schema.js`), `schema.sql` là baseline D1 trống; không thêm file migration ALTER để tránh lỗi "duplicate column" khi worker chạy trước migration. B1 gom chuỗi migration đầy đủ.
+3. **Bãi công khai mất hệ số boss/tinh anh** khi máy chủ không có nguồn sinh quái — đúng rủi ro đã chấp nhận ở kế hoạch mục 7.
+4. **Trận Tống Kim đã đóng nhưng chưa quyết toán** được chốt tiếp khi mở Mộ binh quan, không giới hạn tuổi; chặn trả thưởng hồi tố bằng biên nhận kiểu cũ (`khoa IS NULL`) và backfill lúc nâng schema.
+5. **`nhanThuong`** là viec mới của Mộ binh quan; client cũ không gọi cũng không sao vì thưởng được trao tự động khi mở menu.
+6. **Kho/rương cùng nhân vật** (`kho.js` act `cat`) không phải chuyển nhượng nên không áp `duocChuyenNhuong`; chợ, giao dịch tay và vứt xuống đất thì áp.
+7. **Mọi `het > 0` đều cấm chuyển nhượng**, kể cả đã quá hạn — không mở lại đường bán sau khi hết hạn.
