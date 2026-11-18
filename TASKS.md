@@ -353,6 +353,16 @@ Lệnh mẫu từng bước:
 - **Reviewer**: reviewer routine + reviewer-strong (entry/trade) — đã APPROVE tại `7d138fd`.
 - **Branch**: `feat/ui-v5`.
 
+### T024 — Khắc phục thẩm mỹ UI V5 (Q&A đã chốt)
+
+- **Mục tiêu**: xử lý backlog thẩm mỹ theo `docs/PLAN-UI-V5-AESTHETICS-REMEDIATION.md`, cổng tối thiểu trước khi bật mặc định.
+- **Quyết định đã chốt**: Q2 list-view trade 44px; Q3 ≤3 vai vàng/vùng (mỗi vai 1); Q4 staging-only webp map 37/53/380, 225 theo nhu cầu; Q8 sans cho <14px; Q10 cổng tối thiểu A0+A2+A4+A5-hotfix+A6+A7.
+- **Đã xong**: A1 token (`ffa9a9a`), A2 clamp + `#snh` (`b123d87`), A4 bàn phím 186×239 (`051dfce`), A6/A7 vàng + sans (`051dfce`), A0 harness `tools/ui-v5-matrix.mjs` + metrics.
+- **Còn lại**: A5 list-view (shenron đang làm), A3 pipeline map webp, A8 guard đầy đủ, A9 bật mặc định.
+- **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
+- **Reviewer**: reviewer routine + reviewer-strong (A5 trade).
+- **Branch**: `feat/ui-v5`.
+
 ## 5. Mẫu task mới
 
 ```md

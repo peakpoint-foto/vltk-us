@@ -1,0 +1,69 @@
+{
+  "when": "2026-11-18T03:04:10.146Z",
+  "base": "https://staging.vltk.us",
+  "views": [
+    {
+      "view": "desktop-1366",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-desktop-1366.png",
+      "vw": 1366,
+      "vh": 900,
+      "sw": 1366,
+      "sh": 900,
+      "offscreen": [],
+      "overlap": [],
+      "minFont": 11,
+      "serifSmall": 0,
+      "clip": 12,
+      "asset404": 0,
+      "consoleErrors": 21,
+      "badErrors": 3,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    },
+    {
+      "view": "mobile-390",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-mobile-390.png",
+      "vw": 487,
+      "vh": 1054,
+      "sw": 487,
+      "sh": 1055,
+      "offscreen": [],
+      "overlap": [],
+      "minFont": 12,
+      "serifSmall": 0,
+      "clip": 6,
+      "asset404": 0,
+      "consoleErrors": 20,
+      "badErrors": 3,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    },
+    {
+      "view": "landscape-1000",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-landscape-1000.png",
+      "vw": 1250,
+      "vh": 625,
+      "sw": 1250,
+      "sh": 625,
+      "offscreen": [],
+      "overlap": [],
+      "minFont": 12,
+      "serifSmall": 0,
+      "clip": 6,
+      "asset404": 0,
+      "consoleErrors": 20,
+      "badErrors": 3,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    }
+  ]
+}
