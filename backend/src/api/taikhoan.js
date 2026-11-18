@@ -4,11 +4,22 @@ import { baoTriDangMo } from "../cauhinh.js";
 import { ghiIp, ipCua } from "../ip.js";
 import { stagingRegisterAccess } from "../staging-access.js";
 import { reviveDeadOnLogin } from "../death-relog.js";
+import { readJsonObject } from "../../../portal/src/request-policy.js";
+
+async function credentialBody(request) {
+  try {
+    return { value: await readJsonObject(request, { maxBytes: 16 * 1024, maxChars: 8192 }) };
+  } catch (e) {
+    const expected = [400, 413, 415].includes(e.status);
+    return { error: loi(expected ? e.status : 503, expected ? e.message : "Không đọc được yêu cầu đăng nhập") };
+  }
+}
 
 export async function dangNhap(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
   // ---- tài khoản
-    const { ten, mk } = await request.json().catch(() => ({}));
+    const parsed = await credentialBody(request); if (parsed.error) return parsed.error;
+    const { ten, mk } = parsed.value;
     if (typeof ten !== 'string' || typeof mk !== 'string' || ten.length>64 || mk.length>64) return loi(400, 'Thông tin đăng nhập chưa hợp lệ');
     if (!ten || !mk) return loi(400, "Thiếu tên hoặc mật khẩu");
     // Chặn dò mật khẩu theo từng tài khoản (IP đã bị giới hạn riêng ở authRateLimit).
@@ -50,9 +61,11 @@ export async function dangNhap(c) {
 
 export async function dangKy(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
-    const { ten, mk } = await request.json().catch(() => ({}));
+    const parsed = await credentialBody(request); if (parsed.error) return parsed.error;
+    const { ten, mk } = parsed.value;
     if (typeof ten !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(ten) || typeof mk !== 'string' || mk.length < 6 || mk.length > 64) return loi(400, "Tên cần 3–20 chữ/số/gạch dưới, mật khẩu cần 6–64 ký tự");
     { const sd = stagingRegisterAccess(env, ten); if (sd) return sd; }   // F4: staging đóng đăng ký công khai
+    if (env.PUBLIC_REGISTRATION === '0') return loi(403, "Đăng ký công khai đang đóng.", "registration-closed");
     { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
     const da = await env.DB.prepare("SELECT id FROM users WHERE ten = ?").bind(String(ten)).first();
     if (da) return loi(409, "Tên đã dùng");

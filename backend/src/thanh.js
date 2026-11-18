@@ -4,6 +4,7 @@
 import KTC from "./ktc-gia.json";
 import { nhanMon } from "./tui.js";
 import { dat } from "./luoi.js";
+import { coTheBan } from "./vat-dung.js";
 
 const NHOM_TRANG_BI = new Set(["meleeweapon", "rangeweapon", "armor", "helm", "ring", "amulet", "boot", "belt", "cuff", "pendant", "horse"]);
 export const laTrangBi = (k) => NHOM_TRANG_BI.has(String(k || "").split(":")[0]);
@@ -33,6 +34,7 @@ export async function xuLyThanh(c) {
     if (!Number.isInteger(n) || n < 1 || n > 99) return { loi: "Số lượng không hợp lệ (1–99)" };
     const g = (act === "muaKtc" ? KTC.xu : KTC.pd)[k];
     if (!g) return { loi: "Cửa hàng không bán món này" };
+    if (!coTheBan(k)) return { loi: "Vật phẩm này tạm ngừng bán — máy chủ chưa hỗ trợ cách sử dụng" };   // K1
     const tong = g * n;
     if (act === "muaKtc") {
       if ((Number(hero.xu) || 0) < tong) return { loi: `Không đủ Xu (cần ${tong})` };

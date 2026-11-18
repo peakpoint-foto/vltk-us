@@ -22,22 +22,49 @@ export const CONG_TAC = {
   "ban-be": "Bạn bè (F14)",
   "loi-nhan": "Lời nhắn ngoại tuyến (F15)",
   "diem-danh": "Điểm danh hằng ngày (F16)",
+  "uy-thac": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
+  "bao-loi": "Báo lỗi trong game",
+  "npc-hang": "Hàng NPC Tương Dương",
+  "npc-cong-trang": "Công Trạng Quan + Cột Cờ",
+  "npc-su-kien": "NPC sự kiện tháng",
+  "bang": "Bang hội người chơi",
+  "cong-thanh": "Công Thành Quan",
+  "npc-kim-hoang": "Thợ Kim Hoàng + phân tách",
+  "npc-tay-luyen": "Tẩy luyện đồ xanh",
+  "npc-huyen-tinh": "Ghép Huyền Tinh",
+  "npc-vang": "Trang bị vàng 3 bậc",
+};
+
+// Công tắc MẶC ĐỊNH TẮT: không khai = tắt, chỉ bật khi quản trị bật (khoá = true).
+// Nhóm kinh tế/NPC phải fail-closed: DB lỗi hoặc thiếu khoá không được tự mở.
+export const MAC_DINH_TAT = new Set([
+  "uy-thac", "thuong-dn", "thuong-online", "thuong-cap", "tan-thu",
+  "phuc-duyen", "diem-danh", "npc-hang", "npc-cong-trang", "npc-su-kien",
+  "bang", "cong-thanh", "npc-kim-hoang", "npc-tay-luyen", "npc-huyen-tinh",
+  "npc-vang",
+]);
+const batMacDinh = (ten) => !MAC_DINH_TAT.has(ten);
+export const dangBat = (ct, ten) => {
+  if (!ct || typeof ct !== "object" || Array.isArray(ct)) return false;
+  return MAC_DINH_TAT.has(ten) ? ct[ten] === true : ct[ten] !== false;
 };
 
 export async function docCongTac(env) {
-  const ct = await docCauHinh(env, "cong_tac");
-  return ct && typeof ct === "object" && !Array.isArray(ct) ? ct : {};
+  try {
+    const ct = await docCauHinh(env, "cong_tac", { strict: true });
+    return ct && typeof ct === "object" && !Array.isArray(ct) ? ct : {};
+  } catch { return null; }
 }
 
 // Tính năng `ten` đang mở? Không khai = mở. Giá trị lạ (chuỗi, số) cũng coi là mở trừ khi đúng `false`.
 export async function dangMo(env, ten) {
-  const ct = await docCongTac(env);
-  return ct[ten] !== false;
+  return dangBat(await docCongTac(env), ten);
 }
 
 export async function datCongTac(env, ten, bat) {
   const ct = { ...(await docCongTac(env)) };
-  if (bat) delete ct[ten]; else ct[ten] = false;   // bật = xoá khoá (gọn, mặc định là bật)
+  if (batMacDinh(ten)) { if (bat) delete ct[ten]; else ct[ten] = false; }   // bật = xoá khoá (gọn, mặc định là bật)
+  else if (bat) ct[ten] = true; else delete ct[ten];                       // mặc định tắt: bật = ghi true
   await datCauHinh(env, "cong_tac", ct);
 }
 
@@ -45,7 +72,7 @@ export async function datCongTac(env, ten, bat) {
 export async function dsCongTac(env) {
   const ct = await docCongTac(env);
   return {
-    ds: Object.entries(CONG_TAC).map(([ten, moTa]) => ({ ten, moTa, bat: ct[ten] !== false })),
-    tat: Object.keys(ct).filter((k) => ct[k] === false),
+    ds: Object.entries(CONG_TAC).map(([ten, moTa]) => ({ ten, moTa, bat: dangBat(ct, ten) })),
+    tat: Object.keys(CONG_TAC).filter((k) => !dangBat(ct, k)),
   };
 }

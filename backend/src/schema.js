@@ -11,7 +11,7 @@ const CAU_LENH = [
   "CREATE TABLE IF NOT EXISTS cau_hinh (khoa TEXT PRIMARY KEY, gia TEXT)",
   "CREATE TABLE IF NOT EXISTS thong_bao (id INTEGER PRIMARY KEY AUTOINCREMENT, chu TEXT, boi TEXT, luc TEXT)",
   // Người đang chơi (task 16): mỗi tài khoản một dòng, /api/nhip cập nhật tối đa 1 lần/phút.
-  "CREATE TABLE IF NOT EXISTS online (user_id INTEGER PRIMARY KEY, ten TEXT, zone INTEGER, slot INTEGER, luc TEXT)",
+  "CREATE TABLE IF NOT EXISTS online (user_id INTEGER PRIMARY KEY, ten TEXT, zone INTEGER, slot INTEGER, luc TEXT, c INTEGER NOT NULL DEFAULT 0)",
   // Số liệu vận hành (task 15): mẫu tốc độ giết quái, ghi theo lô từ /api/nhip.
   "CREATE TABLE IF NOT EXISTS so_nhip (id INTEGER PRIMARY KEY AUTOINCREMENT, ngay TEXT, phut INTEGER, user_id INTEGER, ten TEXT, zone INTEGER, giay REAL, kill INTEGER, cat INTEGER, cap INTEGER, vang REAL, luc TEXT)",
   "CREATE INDEX IF NOT EXISTS so_nhip_ngay ON so_nhip (ngay, zone)",

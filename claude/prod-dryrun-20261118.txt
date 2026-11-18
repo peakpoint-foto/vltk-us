@@ -1,0 +1,34 @@
+# Dry-run production 18/11/2026
+
+Lệnh:
+npx --yes wrangler@4.162.0 deploy --dry-run --config backend/wrangler.toml --outdir /tmp/vltk-dryrun
+
+
+ ⛅️ wrangler 4.162.0 (update available 4.163.0)
+───────────────────────────────────────────────
+✨ Read 4790 files from the assets directory /Volumes/JXSERVER FULL/ALL JX/vltk-us-c4
+Total Upload: 8567.01 KiB / gzip: 1251.74 KiB
+Your Worker has access to the following bindings:
+Binding                                             Resource                  
+env.PHONG (Phong)                                   Durable Object            
+env.DB (vltk-web)                                   D1 Database               
+env.MEDIA (vltk-media)                              R2 Bucket                 
+env.ASSETS                                          Assets                    
+env.SESSION_TTL ("604800")                          Environment Variable      
+env.ROOM_REWARD_RETENTION_ENABLED ("0")             Environment Variable      
+env.REALM_COMPAT ("1")                              Environment Variable      
+env.PUBLIC_REGISTRATION ("0")                       Environment Variable      
+
+--dry-run: exiting now.
+
+Gate:
+BỎ QUA phong (không có test hoặc baseline)
+BỎ QUA smoke (không có test)
+
+Tổng: 246 đạt, 0 trượt, 2 bỏ qua (bỏ qua: phong, smoke)
+GHI CHÚ: 50 test có file nhưng chưa đăng ký BO (không chặn).
+
+## Ghi chú phạm vi (18/11)
+- Local worktree (có `../server clone/server1`): 246 đạt / 0 trượt / 2 bỏ qua.
+- Clean clone (không có `server clone`): 211 đạt / 0 trượt / 37 bỏ qua (35 test cần dữ liệu PC + phong/smoke).
+- Runner chỉ hạ floor khi thiếu `server clone`, không cho hạ dưới 211/246.

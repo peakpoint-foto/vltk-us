@@ -45,20 +45,22 @@ export function xaHang(env) {
   return dangGhi;
 }
 
-export async function ghiOnline(env, { uid, ten, zone, slot },context) {
+export async function ghiOnline(env, { uid, ten, zone, slot, c = 0 },context) {
   const now = Date.now();
   const db=typeof env.DB.raw?.batch==='function'?env.DB.raw:env.DB;
   let written=daGhiOnline.get(db);if(!written){written=new Map();daGhiOnline.set(db,written);}
-  const previous=written.get(uid);if(!uid||(previous&&now-previous.at<ONLINE_MS))return;
-  const reservation={at:now};written.set(uid,reservation);
+  const previous=written.get(uid);
+  const cNgay=c?1:0, doi=(zone|0)!==(previous?.zone)||(slot|0)!==(previous?.slot)||cNgay!==(previous?.c);
+  if(!uid||(previous&&!doi&&now-previous.at<ONLINE_MS))return;
+  const reservation={at:now,zone:zone|0,slot:slot|0,c:cNgay};written.set(uid,reservation);
   if(written.size>5000)for(const [key,value] of written)if(now-value.at>ONLINE_MS)written.delete(key);
   try {
     const stamp=new Date(now).toISOString().replace('T',' ').slice(0,-1);
     await queueOnlineWrite(db,async()=>{
       await damBaoBang(env);
-      return db.prepare("INSERT INTO online (user_id, ten, zone, slot, luc) VALUES (?,?,?,?,?) " +
-        "ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc WHERE online.luc IS NULL OR online.luc <= excluded.luc")
-        .bind(uid | 0, String(ten || ""), zone | 0, slot | 0,stamp);
+      return db.prepare("INSERT INTO online (user_id, ten, zone, slot, luc, c) VALUES (?,?,?,?,?,?) " +
+        "ON CONFLICT(user_id) DO UPDATE SET ten=excluded.ten, zone=excluded.zone, slot=excluded.slot, luc=excluded.luc, c=excluded.c WHERE online.luc IS NULL OR online.luc <= excluded.luc")
+        .bind(uid | 0, String(ten || ""), zone | 0, slot | 0,stamp, c ? 1 : 0);
     },context);
   } catch(error) {
     if(written.get(uid)===reservation)written.delete(uid);

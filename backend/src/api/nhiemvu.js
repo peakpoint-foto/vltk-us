@@ -24,8 +24,8 @@ export function congTienDo(hero, n = 1) {
 
 export async function nhiemVu(c) {
   const { request, env, url, phuong, nd } = c;
-  const slot = Number(url.searchParams.get("o") ?? 0) | 0;
   const body = phuong === "POST" ? await request.json().catch(() => ({})) : {};
+  const slot = Number((phuong === "POST" ? body.o : null) ?? url.searchParams.get("o") ?? 0) | 0;
   if (phuong === "POST" && body.o != null) { /* ô lấy từ query cho đồng nhất */ }
   if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
   const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();

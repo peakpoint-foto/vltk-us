@@ -9,6 +9,7 @@
 import CH from "./char-chiso.json";
 import TB from "./do-goc-base.json";
 import VANG from "../../assets/data/do-vang.json";
+import VD from "./vat-dung.json";
 
 const STR_PER_DMG = 5, DEX_PER_DMG = 5, BARE_HAND = [1, 2];
 const O_VANG = ["Weapon", "Weapon", "Cloth", "Ring1", "Necklace", "Shoes", "Sash", "Cap", "Bangle", "Pendant", "Horse"];
@@ -63,6 +64,24 @@ export function tinhChiso(hero) {
     }
   }
 
+  // ---- trạng thái vật phẩm đang có hiệu lực (hoàn Đại Lực/Phi Tốc/Trường Mệnh…, Chiến cổ…): K1 — trước đây
+  // chỉ client cộng, máy chủ không biết nên trần sát thương không tăng theo. Hạn ở hero.srv.buffHet (ms tuyệt đối).
+  const nowMs = Number.isFinite(Number(hero._now)) ? Number(hero._now) : Date.now();
+  let lifePct = 0, atkSpd = 0;
+  const het = hero.srv && typeof hero.srv.buffHet === "object" && hero.srv.buffHet ? hero.srv.buffHet : {};
+  for (const [id, t] of Object.entries(het)) {
+    const T = VD.buff[id];
+    if (!T || !T.attrs || !(Number(t) > nowMs)) continue;
+    for (const [k, v] of Object.entries(T.attrs)) {
+      const so = Number(Array.isArray(v) ? v[0] : v) || 0;
+      if (k === "lifemax_p") lifePct += so;
+      else if (k === "attackspeed_v") atkSpd += so;
+      else if (k === "adddefense_v") B.def += so;
+      else if (LINE_STAT[k]) B[LINE_STAT[k]] += so;
+      else if (LINE_RES[k]) B.res[LINE_RES[k]] += so;
+    }
+  }
+
   const str = (Number(s.str) || 0) + (Number(a.str) || 0) + B.str;
   const dex = (Number(s.dex) || 0) + (Number(a.dex) || 0) + B.dex;
   const vit = (Number(s.vit) || 0) + (Number(a.vit) || 0) + B.vit;
@@ -77,7 +96,8 @@ export function tinhChiso(hero) {
 
   return {
     lvl, str, dex, vit, eng,
-    hpMax: Math.max(1, Math.floor(vitGoc * n(A.LifePerVitality) + lvl * n(A.LifePerLevel)) + B.vit * n(A.LifePerVitality) + B.life),
+    hpMax: Math.max(1, (hpGoc => lifePct ? Math.floor(hpGoc * (1 + lifePct / 100)) : hpGoc)(Math.floor(vitGoc * n(A.LifePerVitality) + lvl * n(A.LifePerLevel)) + B.vit * n(A.LifePerVitality) + B.life)),
+    atkSpd,
     mpMax: Math.max(1, Math.floor(engGoc * n(A.ManaPerEnergy) + lvl * n(A.ManaPerLevel)) + B.eng * n(A.ManaPerEnergy) + B.mana),
     stMax: n(A["Stamina" + f + "Base"]) + (lvl - 1) * n(A["Stamina" + f + "PerLevel"]) + vit * n(A.StaminaPerVitality) + B.stamina,
     ar: Math.max(1, Math.round((dex * 4 - 28) * (1 + B.arPct / 100)) + B.ar),

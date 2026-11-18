@@ -1,4 +1,7 @@
 // Tiện ích dùng chung: phiên (cookie HMAC), băm mật khẩu, JSON/lỗi, thông tin server.
+import { UT } from "./uy-thac-luat.js";
+import { TAN_THU } from "./tan-thu-vong.js";
+import { TANG_ICH } from "./tang-ich-doi.js";
 import { GIA_BAN_NGUON } from "./gia-ban-nguon.js";
 import { XU, PHI_TIEP } from "./dangnhap.js";
 import { GH } from "./gioihan.js";
@@ -9,6 +12,11 @@ import TC from "./thuong-cap.json";
 import { RUONG_MO_GIA, LUONG_MOT_XU } from "./kho.js";
 import { QC_ENABLED_ZONES } from './quai-chung-rules.js';
 import {realmPolicy} from './realm-policy.js';
+import KTC_GIA from './ktc-gia.json';
+import { TUI_HOI } from './tui-hoi.js';
+import {coTheBan} from './vat-dung.js';
+// K1: món đang có giá ở Kỳ Trân Các (Xu) hoặc Phúc Duyên mà máy chủ chưa cài công dụng → client ẩn, thanh.js từ chối mua
+const KTC_AN=[...new Set([...Object.keys(KTC_GIA.xu||{}),...Object.keys(KTC_GIA.pd||{})])].filter(k=>!coTheBan(k)).sort();
 export const TEN_COOKIE = "phien";
 
 // Giá gốc vũ khí theo bậc (1…10) cho client (luat().vuKhi.gia[cl-1], dùng khi sửa đồ):
@@ -139,7 +147,8 @@ export function svInfo(env) {
     luat: {
       sua: { gia: 1, dong: 1 },
       vuKhi: { gia: GIA_VU_KHI },
-      uyThac: {},
+      uyThac: { vangGiay: UT.vangGiay, tiLe: UT.tiLe, gioNgay: UT.gioNgay, gioMienPhi: UT.gioMienPhi, gioMoiBch: UT.gioMoiBch },   // luật ủy thác (uy-thac.js); máy chủ chỉ chốt khi công tắc "uy-thac" bật
+      ktcAn: KTC_AN,   // K1: món Kỳ Trân Các / Phúc Duyên tạm ngừng bán (chưa có công dụng trên máy chủ)
       dangNhap: policy?{enabled:false,xu:[],phiTiep:0}:{xu: XU, phiTiep: PHI_TIEP },
       ruongChuy: 0,
       ruongXanh: {},
@@ -147,8 +156,9 @@ export function svInfo(env) {
       tienTrang: policy?{enabled:!!policy.exchange,luongMotXu:policy.exchange?.goldPerXu??0,weeklyLimit:policy.exchange?.weeklyLimit??0}:{enabled:true,luongMotXu: LUONG_MOT_XU},
       choTroi: { thue: GH.choTroi.thue },
       thuongCap: TC.moc.map((m) => Number(m.cap) | 0),
-      tanThu: {},
-      tangIchDoi: {},
+      tanThu: TAN_THU,   // vòng sáng tân thủ dưới cấp 100 (tan-thu-vong.js); client bỏ qua bản đồ trong khongO (PK / chiến trường)
+      tuiHoi: TUI_HOI,   // Túi hồi tân thủ (ms:5131): hồi mỗi giây khi nằm trong túi, dưới capDuoi cấp
+      tangIchDoi: TANG_ICH,   // tăng ích tổ đội chỉ ở bản quái chung (tang-ich-doi.js)
       // QUÁI CHUNG (11/11/2026): bãi chạy chế độ "quái dùng chung" như PC (mọi người thấy cùng một con,
       // máu do máy chủ giữ). Trước đây để {} nên client KHÔNG BAO GIỜ vào chế độ chung ⇒ phòng quái chung
       // (backend/src/phong/quai-chung.js) là mã chết. Thí điểm bãi 319 (Lâm Du Quan).

@@ -10,7 +10,6 @@ import {knownDead} from '../revive-state.js';
 import {clearNpcLuck} from '../npc-luck.js';
 import {staleTkPulse} from '../tongkim-revive.js';
 import {characterStateView} from '../character-state-view.js';
-import {tuiHoiMoiGiay} from '../tui-phu.js';
 import {activityKind,activityZone} from '../activity-exit.js';
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
@@ -29,6 +28,12 @@ import EXP_TABLE from "../exp-table.json";
 import DROPS from "../drops.json";
 import { mauQuai, quaiDaBiet } from "../mobhp.js";
 import {consumeDrinks} from '../drink.js';
+import {heSoKinhNghiem,chieuBuff,matKhiChet} from '../vat-dung.js';
+import {hoiThemMoiGiay} from '../tui-hoi.js';
+import {chot as chotUyThac,ghiMau as ghiMauUyThac,danhDau as danhDauUyThac} from '../uy-thac.js';
+import {dangMo} from '../congtac.js';
+import {thuongChoNhip,tichLuyOnl,baoMocOnl} from '../thuong-cho.js';
+import {soNguoiDoi,tangIchTheoN} from '../tang-ich-doi.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
 import {advancePrivatePosition,readPrivatePosition} from '../private-position.js';
@@ -69,6 +74,8 @@ export async function nhip(c) {
     const mutation={row:rowNhip,hero:heroNhip,commands:[],persist:false,ctx:c.ctx};
     const zone = Number(body.s?.z ?? body.s?.zone ?? body.zone ?? zoneNhanVat(heroNhip));
     if (!Number.isInteger(zone) || zone < 0 || zone >= 100000 || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ");
+    // Nhịp mang epoch cũ (trước lần chuyển bãi gần nhất) bị từ chối trước khi ghi bất cứ gì.
+    if (body.epoch != null && Number(body.epoch) !== Number(heroNhip.srv && heroNhip.srv.travelEpoch || 0)) return loi(409, "Nhịp cũ của lượt chuyển bãi trước — hãy đồng bộ lại vị trí", "travel-stale");
     // VA/VD transfers with a running record now have signed exit/revive paths.
     // Reject an old world's pulse before health, rewards, cursor or presence.
     // Legacy orphan recovery and the remaining public/TK gates stay separate.
@@ -80,17 +87,24 @@ export async function nhip(c) {
     if(zone!==deathSourceZone&&(activityZone(zone)||sourceActivity))return json({nv:heroNhip,drinks:drinkSnapshot(heroNhip,rowNhip.id),character:{cid:rowNhip.id,ver:rowNhip.ver,epoch:heroNhip.srv?.travelEpoch??0},loi:'Bãi hoạt động đã thay đổi — hãy xác nhận lại vị trí',ma:'activity-zone-changed'},409);
     let position;try{position=advancePrivatePosition(heroNhip,rowNhip.id,body.position,zone);}catch{return loi(409,'Phiên vị trí đã thay đổi — hãy đồng bộ lại','private-position');}
     if(position)mutation.persist=true;
+    // bản quái chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin cờ client
+    const committedZone = zoneNhanVat(heroNhip);
+    const chungBan = zone === committedZone && Number((heroNhip.srv && heroNhip.srv.vt && heroNhip.srv.vt.c) ?? (heroNhip.viTri && heroNhip.viTri.c)) === 1;
+    // Rời bãi bằng nhịp (không qua travel) thì bỏ cờ bản quái, không mang sang bãi khác.
+    if (zone !== committedZone) { if (heroNhip.viTri) delete heroNhip.viTri.c; if (heroNhip.srv && heroNhip.srv.vt) heroNhip.srv.vt.c = 0; }
     // người đang chơi thật (bảng quản trị): 1 lượt ghi/phút mỗi tài khoản
     // khoá do quản trị đặt: có hiệu lực ngay ở nhịp kế tiếp (kiểm tối đa 1 lần/phút)
     const khoa = await biKhoa(env, nd.id);
     if (khoa) return loi(403, "Tài khoản đang bị khoá" + (khoa.den ? " tới " + khoa.den : " vĩnh viễn") + (khoa.lyDo ? ": " + khoa.lyDo : ""), "bi-khoa");
-    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip },c.ctx);
+    await ghiOnline(env, { uid: nd.id, ten: nd.ten, zone, slot: slotNhip, c: chungBan ? 1 : 0 },c.ctx);
 
     // Quái đã giết (client gửi k: [[zone, mobId, lvl, kind, series, x, y], …]):
     // bản gốc để máy chủ tính EXP/rơi đồ; bản Cloudflare tính tại đây và trả `tui`
     // để client cập nhật (main.js: Object.assign(hero, j.tui)).
     let tui = null;
     let nhipBo = null;
+    let onlBao = null;   // tin khi vừa đủ mốc giờ online của ngày (client in dòng tin — thuong-cho.js)
+    let utKq = null;   // ủy thác: biên nhận chốt ở nhịp này (client baoUyThac)
     let chisoDmg = null;   // dmg trung bình chiso (gửi kèm nhịp cho phòng khi có đòn quái cảnh)   // số kill/món bị máy chủ bỏ trong nhịp (bãi khác, vượt ngân sách sát thương, nhặt láo)
     let datGui = null;   // món đang nằm trên đất ở bãi này (client vẽ; vào bãi thì gửi cả danh sách)
     let kills = Array.isArray(body.k) ? body.k.slice(0, 200).filter(k=>Array.isArray(k)&&k.length>=7) : [];
@@ -105,9 +119,14 @@ export async function nhip(c) {
       const row = rowNhip;
       if (row) {
         const hero = heroNhip;
+        const utBat = await dangMo(env, "uy-thac");
+        if (utBat) utKq = chotUyThac(hero);   // vắng quá 90 giây khi đang tự đánh ở bãi luyện công: máy chủ đã cày thay (uy-thac.js)
         const groundClaims = [];
         let exp = Math.max(0, Number(hero.exp) || 0);
         let lvl = Math.max(1, Number(hero.lvl) || 1);
+        // Tăng ích tổ đội (tang-ich-doi.js): chỉ bản quái chung của bãi luyện công; bản chung do máy chủ ghi ở travel (srv.vt.c / viTri.c), không tin client
+        const tangIch = tangIchTheoN(await soNguoiDoi(env, nd.id, zone, chungBan));
+        const heSoKn = heSoKinhNghiem(hero) * (1 + tangIch.kn / 100);   // K1: Tiên Thảo Lộ (trạng thái vật phẩm do máy chủ giữ — vat-dung.js)
         const exp0 = exp, lvl0 = lvl;
         // ---- giới hạn nhẹ: số kill theo thời gian từ nhịp có kill trước, kill hệ số cao, cấp quái
         const G = GH.nhip, bay = Date.now();
@@ -206,14 +225,19 @@ export async function nhip(c) {
             } else if (!truoc || !(Number(truoc.t) > 0)) srv.mau = { hp: hpK, mp: mpK, t: now };
             else {
               const dt = Math.min(120, Math.max(0.2, (now - Number(truoc.t)) / 1000));
-              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt + tuiHoiMoiGiay(hero) * dt));
+              const hoi = Math.max(1, Math.round(hpMax * GH.hp.hoiToiDa * dt + hoiThemMoiGiay(hero, { zone, tangIchHoi: tangIch.hoi }) * dt));
               const xuong = Math.max(1, Math.round(hpMax * GH.hp.matToiDa * dt));
+              const hoiMp = Math.max(1, Math.round(mpMax * GH.mp.hoiToiDa * dt + hoiThemMoiGiay(hero, { zone, tangIchHoi: tangIch.hoi }) * dt));
               let hpM = hpK, mpM = mpK, sua = false;
               if (hpK > Number(truoc.hp) + hoi) {
                 hpM = Math.min(hpMax, Number(truoc.hp) + hoi); sua = true;
                 canhBao(env, nd.ten, "hp-ao", `hồi ${Math.round(truoc.hp)} -> ${hpK} trong ${dt.toFixed(1)} s (tối đa +${hoi})`);
               } else if (hpK < Number(truoc.hp) - xuong) {
                 hpM = Math.max(0, Number(truoc.hp) - xuong); sua = true;
+              }
+              if (nativeMana && mpK > Number(truoc.mp || 0) + hoiMp) {
+                mpM = Math.min(mpMax, Number(truoc.mp || 0) + hoiMp); sua = true;
+                canhBao(env, nd.ten, "mp-ao", `nội lực ${Math.round(Number(truoc.mp) || 0)} -> ${mpK} trong ${dt.toFixed(1)} s (tối đa +${hoiMp})`);
               }
               if (sua) mauVe = { hp: Math.round(hpM), hpMax, mp: Math.round(Math.min(mpMax, mpM)), mpMax };
               srv.mau = { hp: Math.round(hpM), mp: nativeMana?Math.min(mpMax,mpM):Math.round(Math.min(mpMax,mpM)), t: now };
@@ -222,6 +246,7 @@ export async function nhip(c) {
             // including the first health observation when no clock exists.
             if (srv.mau.hp <= 0 && !srv.chet) {
               srv.chet = { id: crypto.randomUUID(), luc: now };
+              matKhiChet(hero); // Tiên Thảo Lộ thường mất tác dụng khi chết (item/xiancaolu.lua)
               const exempt=ZONE_RIENG.has(deathSourceZone)||VA_DATA.cap.some(entry=>entry.bai===deathSourceZone);
               const mat = exempt?0:Math.round(need(lvl) * GH.chet.matExp);
               exp = Math.max(0, exp - mat);
@@ -252,7 +277,9 @@ export async function nhip(c) {
         // nhịp = trung bình chiso.dmg × số đòn/giây × hệ số chiêu (GH.pve) và chỉ nhận số quái có
         // TỔNG MÁU nằm trong ngân sách đó; quái vượt = "chưa chết theo số máy chủ" -> bỏ, không EXP/đồ.
         const dmgTb = Array.isArray(chiso.dmg) ? (chiso.dmg[0] + chiso.dmg[1]) / 2 : 1;
-        const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
+        // tốc đánh (attackspeed_v của trang bị / trạng thái + tăng ích tổ đội) nâng số đòn mỗi giây máy chủ tin; trần +100 %
+        const tocDanh = 1 + Math.max(0, Math.min(100, (Number(chiso.atkSpd) || 0) + tangIch.toc)) / 100;
+        const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * tocDanh * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
         const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
@@ -265,7 +292,7 @@ export async function nhip(c) {
           // giayNen giây). Trước đây mỗi nhịp được tối đa 300 đòn bất kể nhịp cách nhau bao lâu, và nganSach lại
           // có sàn giayNen NGAY CẢ khi nhịp dồn dập, nên bot gửi nhịp liên tục lĩnh 30 s ngân sách mỗi nhịp.
           // Tính theo sát thương (không theo số đòn) để đánh diện rộng nhiều quái vẫn không bị oan.
-          const hdRate = Math.max(1, dmgTb) * P.donMoiGiay * P.heSoChieu * (1 + P.dungSai), hdCap = hdRate * P.giayNen;
+          const hdRate = Math.max(1, dmgTb) * P.donMoiGiay * tocDanh * P.heSoChieu * (1 + P.dungSai), hdCap = hdRate * P.giayNen;
           let hdCon = Math.min(hdCap, (Number.isFinite(Number(srv.hd)) ? Math.max(0, Number(srv.hd)) : hdCap) + hdRate * giay), hdBo = 0;
           for (const h of hits) {
             const id = String(Number(Array.isArray(h) ? h[0] : h) | 0);
@@ -371,7 +398,7 @@ export async function nhip(c) {
           const mult = kind === 1 ? 6 : kind === 2 ? 2 : kind === 3 ? 8 : 1;
           // mỗi quái = 1/killCanThiet(cấp quái) thanh EXP của cấp đó (gioihan.js GH.exp); trước đây cố định 2% = 50 quái/cấp
           if (kind === 0) congTienDo(hero, 1);   // nhiệm vụ ngày: đếm quái thường máy chủ đã nhận
-          exp += Math.max(1, Math.round((need(mobLvl) / killCanThiet(mobLvl)) * mult * (baLang ? heSoExpBaLang(lvl) : 1)));
+          exp += Math.max(1, Math.round((need(mobLvl) / killCanThiet(mobLvl)) * mult * heSoKn * (baLang ? heSoExpBaLang(lvl) : 1)));
           while (lvl < EXP_TABLE.length && exp >= need(lvl)) { exp -= need(lvl); lvl += 1; }
           // Rơi đồ: bảng roi-dac-biet (settings/droprate) theo bãi + id quái — rơi XUỐNG ĐẤT tại chỗ quái chết
           const bai = DROPS[String(zone)];
@@ -480,7 +507,9 @@ export async function nhip(c) {
         {   // thống kê + đồng hồ online (thongke.js): EXP nhận được tính cả phần đã đổi thành cấp
           let expNhan = exp - exp0;
           for (let l = lvl0; l < lvl; l++) expNhan += EXP_TABLE[Math.min(l - 1, EXP_TABLE.length - 1)] || 0;
+          const tl0 = tichLuyOnl(srv);
           ghiNhip(srv, { bay, giay, kill: kills.length, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
+          onlBao = baoMocOnl(hero, tl0, tichLuyOnl(srv));
         }
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
         if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
@@ -549,6 +578,7 @@ export async function nhip(c) {
         hero.datSeq = datSeq;
         datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
         // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
+        if (utBat) { ghiMauUyThac(hero, { zone, giay, kills: Math.max(0, kills.length - boQuaBai - boQuaMau), auto: !!(body.s && body.s.auto), tangIch: tangIch.n >= 2 }); danhDauUyThac(hero, { bay, zone, auto: !!(body.s && body.s.auto) }); }
         await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
         if (groundClaims.length) {
           await groundDB(env);
@@ -635,7 +665,8 @@ export async function nhip(c) {
       j.dongBoViTri=0;
       if(Array.isArray(j.ai))j.ai=j.ai.filter(actor=>actor.ten!==current?.name);
     }
-    return json({ ...j, gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
+    const ntc = await thuongChoNhip(env, nd.id, current);   // số đỏ nút Nhận thưởng: mọi phần thưởng đang chờ nhận (thuong-cho.js)
+    return json({ ...j, ntc, ...(onlBao && onlBao.length ? { onlBao } : {}), buff: chieuBuff(current), gd, character:{cid:rowNhip.id,ver:snapshot.characterVersion,epoch:current.srv?.travelEpoch??0}, ...(position?{position:{...readPrivatePosition(current,rowNhip.id)}}:{}), drinks:drinkSnapshot(current,rowNhip.id), ...(nhat.length ? { nhat: pickupResult } : {}), ...(tui ? { tui } : {}), ...(nhipBo ? { nhipBo } : {}), ...(utKq ? { uyThac: utKq } : {}), ...(datGui && datGui.length ? { dat: datGui } : {}), ...(rtb ? { rtb } : {}), ...ghOut, online: j.online ?? 1 });
 }
 
 export async function chat(c) {
