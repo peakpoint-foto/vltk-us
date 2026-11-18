@@ -9,6 +9,7 @@ import { nhanMon } from "../tui.js";
 import { tradeSchema } from "../trade-schema.js";
 import { tradePayload } from "../trade-contract.js";
 import { replaceOffer } from "../trade-items.js";
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 
 export async function giaoDich(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -116,7 +117,7 @@ export async function giaoDich(c) {
       if (!Number.isSafeInteger(n) || n < 1) return loi(400, "Số lượng phải là số nguyên dương");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm");
-      if(it.het||it.kbh) return loi(409,"Vật phẩm này không thể giao dịch");
+      if(!duocChuyenNhuong(it)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       it.n -= n;
       if (it.n <= 0) bag.splice(bag.indexOf(it), 1);
       const cot = laA ? "a_do" : "b_do";
