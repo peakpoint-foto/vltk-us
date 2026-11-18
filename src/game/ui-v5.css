@@ -13,13 +13,13 @@ body.ui-v5 {
   --v5-r: 10px;
   --v5-gap: 8px;
   --v5-font: "Andada Pro", var(--font);
-  --v5-ok: var(--v5-ok);
-  --v5-err: var(--v5-err);
-  --v5-info: var(--v5-info);
-  --v5-hot: var(--v5-hot);
-  --v5-link: var(--v5-link);
-  --v5-track: var(--v5-track);
-  --v5-input: var(--v5-input);
+  --v5-ok: #7bc47b;
+  --v5-err: #e88c7d;
+  --v5-info: #8fb8ff;
+  --v5-hot: #ff8a66;
+  --v5-link: #4de84d;
+  --v5-track: #2a2a22;
+  --v5-input: #0c1410;
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
