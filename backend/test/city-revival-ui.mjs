@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {docJson} from '../../tools/chuan-hoa/lib.mjs';
+import {docFull, docJson} from '../../tools/chuan-hoa/lib.mjs';
 import {GameMap} from '../../src/game/map.js';
 import {registeredRevival,selectRevivalPoints} from '../../src/game/revival.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const full=docJson('assets/web/map/full/index.json'),revive=docJson('assets/data/revive.json'),crates=docJson('assets/data/vat-ban-do.json');
+const full=docFull(),revive=docJson('assets/data/revive.json'),crates=docJson('assets/data/vat-ban-do.json');
 const base=docJson('assets/web/map/map.json'),zones=[...base.zones,...full.zones.filter(z=>!base.zones.some(b=>b.map===z.map))],maps={...base,maps:{...base.maps,...full.maps},jmo:{...base.jmo,...full.jmo},zones};
 let count=0;
 for(const[id,rows]of Object.entries(crates.maps))for(const crate of rows){

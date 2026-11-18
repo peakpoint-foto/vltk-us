@@ -47,6 +47,11 @@ export class GameMap {
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
+    if (m.jmo && !meta.jmo[m.jmo] && (meta.jmoFiles || []).includes(m.jmo)) {
+      const r = await fetch(base + "full/jmo/" + m.jmo + ".json");
+      if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+      meta.jmo[m.jmo] = await r.json();
+    }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
       if (m.objects) {

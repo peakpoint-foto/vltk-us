@@ -167,7 +167,7 @@ async function boot() {
   addEventListener("pointerdown", () => P.audio.unlock(), { capture: true });
   addEventListener("keydown", () => P.audio.unlock(), { capture: true });
   // tải sẵn ảnh m�n chọn m�y chủ / chọn nh�n vật / tạo nh�n vật ���� hi��n ngay
-  for (const u of ["chon-may-chu/selectsever.webp", "entry-redesign/character-courtyard.webp", "tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+  // anh man tao nhan vat (10 chan dung he) chi tai khi mo man: taiAnhTaoNv
   Net.onLost = kicked;
   // boss thế gi��i (bosstg.js ��� anh 31/10): trạng th�i qua k�nh tức thời; c�u b�o thư��ng như tin kinh nghi��m / tiền + khung kết quả (windows.js ketQuaBoss)
   Net.wsNghe("btg", (m) => BossTG.capNhat(m.b));
@@ -223,9 +223,12 @@ async function boot() {
     // ���y kh��i bản ���� nhỏ (bản ����, tọa ����, n�t Tự ���nh��� ��� ph�ng to th� d�i ra): khung trạng th�i m�y t�nh ��ặt ngay dư��i
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
-    attackTicket: frame => {
-      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
-      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+    attackTicket: frame => {
+
+      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
+
+      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+
     },
     qt: () => !!(Net.me && Net.me.admin), // b�i thử: ch�� quản tr�� v�o, trừ khi quản tr�� m�� cho mọi người
     taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, // ph�ng thử ���ng: tải lại b�i cho qu�i thường về
@@ -434,7 +437,11 @@ const SERIES_FLAVOR = [
 const GAME_VER = "0.1.0";
 let dangTao = false; // chặn gửi trùng khi tạo nhân vật (đổi giới tính/hệ không mở lại nút)
 
+function taiAnhTaoNv() {
+  for (const u of ["tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+}
 function createScreen(server, slot) {
+  taiAnhTaoNv();
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
@@ -1046,7 +1053,8 @@ function mergeFullMaps(maps, hud, full) {
     maps.maps[k] = m;
     if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; // t�nh từ assets/ui/hud/
   }
-  Object.assign(maps.jmo, full.jmo);
+  if (full.jmoFiles) maps.jmoFiles = full.jmoFiles;
+  Object.assign(maps.jmo, full.jmo || {});
   for (const z of full.zones) if (!maps.zones.some((x) => x.map === z.map)) maps.zones.push(z);
 }
 const TOWN_KINDS = new Set(["thành", "thôn"]);

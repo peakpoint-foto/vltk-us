@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { docJson, iniPc, pcPath } from "../../tools/chuan-hoa/lib.mjs";
+import { docFull, docJson, iniPc, pcPath } from "../../tools/chuan-hoa/lib.mjs";
 import { GameMap } from "../../src/game/map.js";
-const full = docJson("assets/web/map/full/index.json"), meta = full.maps.c80;
+const full = docFull(), meta = full.maps.c80;
 assert.ok(meta, "Dương Châu80 phải có trong web"); assert.equal(meta.client.id, 80); assert.equal(meta.name, "Dương Châu");
 assert.equal(meta.client.path, iniPc("settings/maplist.ini", "gbk").List[80]);
 const zone = full.zones.find(z => z.id === 80); assert.equal(zone.kind, "thành"); assert.equal(zone.map, "c80");
