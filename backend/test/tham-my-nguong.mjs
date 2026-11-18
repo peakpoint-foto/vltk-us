@@ -16,6 +16,7 @@ const ok = {
   results: [{
     id: "pc", viewport: "1366x768", dpr: 1, minFont: 12, clip: [], overlap: [],
     asset404Count: 0, badImgs: 0, overflow: [],
+    chatLast: { ok: true, lastBottom: 600, listBottom: 601, tabTop: 605 },
     canvas: [{ id: "cv", w: 1366, h: 768, cssw: 1366, cssh: 768 }],
   }],
 };
@@ -59,6 +60,30 @@ try {
   mobile.results[0].canvas = [{ id: "mm", w: 128, cssw: 63 }];
   fs.writeFileSync(file, JSON.stringify(mobile));
   assert.equal(run().status, 0, "mobile bỏ qua overlap và canvas minimap cố định");
+
+  const chat = structuredClone(ok);
+  chat.results[0].chatLast = { ok: false, lastBottom: 606, listBottom: 601, tabTop: 605 };
+  fs.writeFileSync(file, JSON.stringify(chat));
+  assert.equal(run().status, 1, "tin cuối chạm tab phải đỏ");
+  assert.match(run().stdout, /tin cuối/);
+
+  const missing = structuredClone(ok);
+  delete missing.results[0].minFont;
+  fs.writeFileSync(file, JSON.stringify(missing));
+  assert.equal(run().status, 1, "thiếu trường phải fail-closed");
+  assert.match(run().stdout, /fail-closed/);
+
+  const badCanvas = structuredClone(ok);
+  badCanvas.results[0].canvas = [{ id: "cv", w: 1366, cssw: 1366 }];
+  badCanvas.results[0].dpr = 2;
+  fs.writeFileSync(file, JSON.stringify(badCanvas));
+  assert.equal(run().status, 1, "canvas backing sai phải đỏ");
+
+  const noise = structuredClone(ok);
+  noise.results[0].badImgs = 1;
+  noise.results[0].overflow = [{ n: "#x" }];
+  fs.writeFileSync(file, JSON.stringify(noise));
+  assert.equal(run().status, 1, "ảnh hỏng / tràn màn phải đỏ");
 
   fs.writeFileSync(file, JSON.stringify({ results: [] }));
   assert.equal(run().status, 2, "file rỗng phải dừng, không xanh rỗng");

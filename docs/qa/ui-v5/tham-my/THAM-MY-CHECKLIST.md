@@ -14,7 +14,7 @@ node backend/test/asset-gate.mjs
 node backend/test/tham-my-nguong.mjs
 ```
 
-Ngưỡng trong `tham-my-nguong.mjs`: 0 widget chồng lấn ngoài allowlist, 0 phần tử cắt chữ ngang, cỡ chữ nhỏ nhất ≥ 12, 0 asset 404, 0 ảnh không giải mã, 0 phần tử ra ngoài màn, canvas backing = CSS × min(2, DPR) ± 1.
+Ngưỡng trong `tham-my-nguong.mjs` (fail-closed: thiếu trường đo là FAIL): thêm điều kiện tin nhắn cuối không chạm đáy khung chat/hàng tab (`chatLast.ok`), 0 widget chồng lấn ngoài allowlist, 0 phần tử cắt chữ ngang, cỡ chữ nhỏ nhất ≥ 12, 0 asset 404, 0 ảnh không giải mã, 0 phần tử ra ngoài màn, canvas backing = CSS × min(2, DPR) ± 1.
 
 Kiểm mobile riêng: `overlap` bỏ qua cho cấu hình `mobile: true` (HUD PC nằm trong DOM nhưng bị lớp mobile che; đo overlap ở đây là dương tính giả).
 
@@ -28,7 +28,7 @@ node audit-scratch/tham-my/matrix.mjs '["pc1366","pc1920","pc2560","tab768","mb3
 
 Ảnh + `metrics.json` ghi vào `audit-scratch/tham-my/`. So với baseline trong repo: lệch pixel > 1,5% phải giải trình; các trường ngưỡng ở mục 1 phải xanh.
 
-Ma trận tối thiểu trước release: 1366×768 (DPR1), 1920×1080 (auto), 2560×1440 (auto), 768×1024 (DPR2), 390×844 (DPR2), 1366×768 DPR3, kèm 2 cảnh (thành + bãi quái) và 4 cửa sổ (Nhân vật, Hành trang, Võ công, Nhiệm vụ).
+Ma trận tối thiểu trước release (baseline hiện có 6 cấu hình): 1366×768 (DPR1), 1920×1080 (auto), 2560×1440 (auto), 768×1024 (DPR2), 390×844 (DPR2), 1366×768 DPR3, kèm 2 cảnh (thành + bãi quái) và 4 cửa sổ (Nhân vật, Hành trang, Võ công, Nhiệm vụ).
 
 ## 3. Ảnh chuẩn trong thư mục này
 

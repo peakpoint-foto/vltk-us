@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-18T13:25:39.913Z",
+  "when": "2026-11-18T13:37:11.766Z",
   "base": "http://localhost:3101",
   "hero": "QA Tham My",
   "results": [
@@ -88,6 +88,12 @@
         "count": 0,
         "samples": []
       },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 618,
+        "listBottom": 623,
+        "tabTop": 625
+      },
       "fonts": {
         "andada": true,
         "andadaVi": true,
@@ -104,7 +110,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 20913520,
+      "bytes": 20915790,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -462,7 +468,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/pc1920-v5-1920x1080-dpr1.png",
-      "fps": 60.7,
+      "fps": 60.3,
       "worstFrameMs": 16.8,
       "vw": 1920,
       "vh": 1080,
@@ -537,6 +543,12 @@
         "count": 0,
         "samples": []
       },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 865,
+        "listBottom": 873,
+        "tabTop": 875
+      },
       "fonts": {
         "andada": true,
         "andadaVi": true,
@@ -553,7 +565,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 20996870,
+      "bytes": 21140716,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -911,8 +923,8 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/pc2560-v5-2560x1440-dpr1.png",
-      "fps": 60.3,
-      "worstFrameMs": 16.7,
+      "fps": 60.4,
+      "worstFrameMs": 16.8,
       "vw": 2560,
       "vh": 1440,
       "body": "ui-v5 jxcur",
@@ -986,6 +998,12 @@
         "count": 0,
         "samples": []
       },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 1154,
+        "listBottom": 1163,
+        "tabTop": 1167
+      },
       "fonts": {
         "andada": true,
         "andadaVi": true,
@@ -1002,7 +1020,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 20983417,
+      "bytes": 21031314,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -1315,9 +1333,9 @@
       },
       "goldTop": {
         "n": 204800,
-        "meanL": 0.105,
+        "meanL": 0.106,
         "blackPct": 6.9,
-        "goldPct": 21.84,
+        "goldPct": 21.76,
         "bg": [
           4,
           4,
@@ -1327,9 +1345,9 @@
       },
       "goldBottom": {
         "n": 663040,
-        "meanL": 0.08,
+        "meanL": 0.079,
         "blackPct": 4,
-        "goldPct": 13.96,
+        "goldPct": 13.99,
         "bg": [
           28,
           28,
@@ -1351,6 +1369,461 @@
       }
     },
     {
+      "id": "pc1366d3",
+      "viewport": "1366x768",
+      "dpr": 3,
+      "zoom": 100,
+      "ui": "v5",
+      "hudCo": "1",
+      "mobile": false,
+      "ref": "feat/ui-v5@0314c5b",
+      "file": "audit-scratch/tham-my/shots/pc1366d3-v5-1366x768-dpr3.png",
+      "fps": 60.4,
+      "worstFrameMs": 16.8,
+      "vw": 1366,
+      "vh": 768,
+      "body": "ui-v5 jxcur",
+      "boxes": {
+        "top": [
+          171,
+          0,
+          1024,
+          17
+        ],
+        "bot": [
+          171,
+          675,
+          1024,
+          93
+        ],
+        "chat": [
+          0,
+          485,
+          435,
+          283
+        ],
+        "task": null,
+        "jxwin": [
+          171,
+          0,
+          1024,
+          768
+        ],
+        "npc": [
+          1207,
+          0,
+          159,
+          424
+        ]
+      },
+      "canvas": [
+        {
+          "id": "cv",
+          "w": 2732,
+          "h": 1536,
+          "cssw": 1366,
+          "cssh": 768,
+          "l": 0,
+          "t": 0
+        },
+        {
+          "id": "",
+          "w": 128,
+          "h": 128,
+          "cssw": 126,
+          "cssh": 126,
+          "l": 1236,
+          "t": 16
+        }
+      ],
+      "minFont": 12,
+      "serifSmall": 0,
+      "serifTotal": 2,
+      "clip": [],
+      "overflow": [],
+      "overlap": [
+        {
+          "a": "#jxhud>div.jx-bot",
+          "b": "#jxhud>div.jx-chatbox",
+          "area": 24552
+        }
+      ],
+      "overlapCount": 1,
+      "fffd": {
+        "count": 0,
+        "samples": []
+      },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 618,
+        "listBottom": 623,
+        "tabTop": 625
+      },
+      "fonts": {
+        "andada": true,
+        "andadaVi": true,
+        "handjet": true,
+        "loaded": [
+          "Inter",
+          "Inter",
+          "Inter",
+          "Handjet",
+          "Handjet",
+          "Handjet",
+          "Andada Pro",
+          "Andada Pro",
+          "Andada Pro"
+        ]
+      },
+      "bytes": 20911013,
+      "reqs": 250,
+      "badImgs": 0,
+      "imgs": [
+        {
+          "src": "don-thuong-ap.png",
+          "nw": 36,
+          "dw": 36
+        }
+      ],
+      "textEls": [
+        {
+          "n": "div.jx-display-menu>strong",
+          "t": "Tùy chọn hiển thị",
+          "l": 981,
+          "t2": 183,
+          "w": 198,
+          "h": 20.3,
+          "c": "rgb(255, 240, 189)",
+          "fs": 15,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.v5-nv-top>b",
+          "t": "Sơ nhập",
+          "l": 15,
+          "t2": 145.5,
+          "w": 52.5,
+          "h": 18,
+          "c": "rgb(238, 234, 221)",
+          "fs": 14,
+          "ff": "\"Andada Pro\""
+        },
+        {
+          "n": "div.jx-top>div.jx-lv",
+          "t": "20",
+          "l": 353,
+          "t2": 2,
+          "w": 19,
+          "h": 13,
+          "c": "rgb(18, 13, 6)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-chat>div",
+          "t": "QA Tham My vào Ba Lăng huyện. Bấm đấ",
+          "l": 16,
+          "t2": 528,
+          "w": 286,
+          "h": 45,
+          "c": "rgb(255, 249, 148)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-chat>div",
+          "t": "Có 60 tin cập nhật mới — mới nhất: M",
+          "l": 16,
+          "t2": 573,
+          "w": 286,
+          "h": 45,
+          "c": "rgb(255, 217, 78)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-mmbox>div.jx-mm-name",
+          "t": "Ba Lăng huyện",
+          "l": 1236,
+          "t2": 1,
+          "w": 112,
+          "h": 14,
+          "c": "rgb(0, 255, 0)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-mmbox>div.jx-mm-pos",
+          "t": "203/198",
+          "l": 1207,
+          "t2": 143,
+          "w": 110,
+          "h": 14,
+          "c": "rgb(0, 255, 0)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>label",
+          "t": "Zoom cảnh 100%125%150%175%200%",
+          "l": 981,
+          "t2": 213.3,
+          "w": 198,
+          "h": 23,
+          "c": "rgb(255, 240, 189)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>label",
+          "t": "Kích thước cảnh Vừa cửa sổ1280 × 720",
+          "l": 981,
+          "t2": 246.3,
+          "w": 198,
+          "h": 23,
+          "c": "rgb(255, 240, 189)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>label",
+          "t": "Cỡ khung HUD Tự động1×1,5×2×",
+          "l": 981,
+          "t2": 279.3,
+          "w": 198,
+          "h": 23,
+          "c": "rgb(255, 240, 189)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>label",
+          "t": "Đồ họa thấp (máy yếu)",
+          "l": 981,
+          "t2": 312.3,
+          "w": 198,
+          "h": 35.1,
+          "c": "rgb(255, 240, 189)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>button",
+          "t": "Báo lỗi…",
+          "l": 981,
+          "t2": 357.3,
+          "w": 198,
+          "h": 31.5,
+          "c": "rgb(236, 228, 212)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-display-menu>button",
+          "t": "Toàn màn hình",
+          "l": 981,
+          "t2": 398.9,
+          "w": 198,
+          "h": 31.5,
+          "c": "rgb(236, 228, 212)",
+          "fs": 13,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-bar.stamina>span",
+          "t": "351/351",
+          "l": 442.8,
+          "t2": 11,
+          "w": 49.9,
+          "h": 15,
+          "c": "rgb(255, 255, 255)",
+          "fs": 12,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-bar.life>span",
+          "t": "280/280",
+          "l": 585.3,
+          "t2": 11,
+          "w": 49.9,
+          "h": 15,
+          "c": "rgb(255, 255, 255)",
+          "fs": 12,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-bar.mana>span",
+          "t": "35/35",
+          "l": 729.8,
+          "t2": 11,
+          "w": 46,
+          "h": 15,
+          "c": "rgb(255, 255, 255)",
+          "fs": 12,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-bar.exp>span",
+          "t": "100.00%",
+          "l": 869.6,
+          "t2": 11,
+          "w": 51.3,
+          "h": 15,
+          "c": "rgb(255, 255, 255)",
+          "fs": 12,
+          "ff": "Handjet"
+        },
+        {
+          "n": "div.jx-chatbox>div.jx-tab",
+          "t": "Tất cả",
+          "l": 15,
+          "t2": 625,
+          "w": 60,
+          "h": 14,
+          "c": "rgb(182, 182, 182)",
+          "fs": 12,
+          "ff": "Handjet"
+        }
+      ],
+      "hudPct": 33.3,
+      "asset404": [],
+      "asset404Count": 0,
+      "consoleErrors": [
+        "WebSocket connection to 'ws://localhost:3101/api/ws?zone=53' failed: ",
+        "WebSocket connection to 'ws://localhost:3101/api/ws?zone=53' failed: ",
+        "WebSocket connection to 'ws://localhost:3101/api/ws?zone=53' failed: ",
+        "WebSocket connection to 'ws://localhost:3101/api/ws?zone=53' failed: "
+      ],
+      "consoleErrCount": 4,
+      "contrast": {
+        "worst": [
+          {
+            "n": "div.jx-mmbox>div.jx-mm-name",
+            "t": "Ba Lăng huyện",
+            "fs": 13,
+            "ratio": 1.26,
+            "bg": [
+              188,
+              204,
+              132
+            ],
+            "bgShare": 14.3
+          },
+          {
+            "n": "div.jx-top>div.jx-lv",
+            "t": "20",
+            "fs": 13,
+            "ratio": 2.72,
+            "bg": [
+              84,
+              92,
+              52
+            ],
+            "bgShare": 25.5
+          },
+          {
+            "n": "div.jx-bar.life>span",
+            "t": "280/280",
+            "fs": 12,
+            "ratio": 4.83,
+            "bg": [
+              140,
+              108,
+              68
+            ],
+            "bgShare": 6.1
+          },
+          {
+            "n": "div.jx-mmbox>div.jx-mm-pos",
+            "t": "203/198",
+            "fs": 13,
+            "ratio": 5.52,
+            "bg": [
+              92,
+              84,
+              52
+            ],
+            "bgShare": 11.8
+          },
+          {
+            "n": "div.v5-nv-top>b",
+            "t": "Sơ nhập",
+            "fs": 14,
+            "ratio": 5.56,
+            "bg": [
+              100,
+              92,
+              60
+            ],
+            "bgShare": 14.5
+          },
+          {
+            "n": "div.jx-display-menu>button",
+            "t": "Báo lỗi…",
+            "fs": 13,
+            "ratio": 5.99,
+            "bg": [
+              92,
+              84,
+              52
+            ],
+            "bgShare": 13.4
+          }
+        ],
+        "under45": 2,
+        "under3": 2,
+        "tested": 18
+      },
+      "goldFull": {
+        "n": 9441792,
+        "meanL": 0.106,
+        "blackPct": 3.9,
+        "goldPct": 8.4,
+        "bg": [
+          28,
+          28,
+          20
+        ],
+        "bgShare": 2.4
+      },
+      "goldTop": {
+        "n": 327840,
+        "meanL": 0.128,
+        "blackPct": 11.2,
+        "goldPct": 9,
+        "bg": [
+          4,
+          4,
+          4
+        ],
+        "bgShare": 9.7
+      },
+      "goldBottom": {
+        "n": 1700670,
+        "meanL": 0.093,
+        "blackPct": 4.5,
+        "goldPct": 10.47,
+        "bg": [
+          28,
+          28,
+          20
+        ],
+        "bgShare": 6.6
+      },
+      "minimap": {
+        "n": 15876,
+        "meanL": 0.117,
+        "blackPct": 9.4,
+        "goldPct": 12.79,
+        "bg": [
+          4,
+          4,
+          4
+        ],
+        "bgShare": 9.1
+      }
+    },
+    {
       "id": "mb390",
       "viewport": "390x844",
       "dpr": 2,
@@ -1360,7 +1833,7 @@
       "mobile": true,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/mb390-v5-390x844-dpr2.png",
-      "fps": 60.2,
+      "fps": 60.4,
       "worstFrameMs": 16.8,
       "vw": 487,
       "vh": 1054,
@@ -1478,6 +1951,12 @@
         "count": 0,
         "samples": []
       },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 0,
+        "listBottom": 0,
+        "tabTop": 0
+      },
       "fonts": {
         "andada": true,
         "andadaVi": true,
@@ -1494,7 +1973,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21077612,
+      "bytes": 21042582,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -1717,30 +2196,6 @@
       "contrast": {
         "worst": [
           {
-            "n": "span>em",
-            "t": "Nhiếp Thí Trần",
-            "fs": 13,
-            "ratio": 3.15,
-            "bg": [
-              132,
-              116,
-              84
-            ],
-            "bgShare": 3
-          },
-          {
-            "n": "span>b",
-            "t": "Nói chuyện",
-            "fs": 16,
-            "ratio": 3.35,
-            "bg": [
-              140,
-              124,
-              108
-            ],
-            "bgShare": 4.2
-          },
-          {
             "n": "div>span",
             "t": "Nhân vật",
             "fs": 13,
@@ -1753,6 +2208,18 @@
             "bgShare": 12.3
           },
           {
+            "n": "span>b",
+            "t": "Nói chuyện",
+            "fs": 16,
+            "ratio": 3.74,
+            "bg": [
+              132,
+              116,
+              100
+            ],
+            "bgShare": 4
+          },
+          {
             "n": "#dt>div.dt-nutt",
             "t": "Chat",
             "fs": 13,
@@ -1762,7 +2229,19 @@
               116,
               108
             ],
-            "bgShare": 3.6
+            "bgShare": 3.7
+          },
+          {
+            "n": "span>em",
+            "t": "Nhiếp Thí Trần",
+            "fs": 13,
+            "ratio": 4.01,
+            "bg": [
+              108,
+              100,
+              92
+            ],
+            "bgShare": 3.2
           },
           {
             "n": "div.dt-tin>div.tin",
@@ -1797,7 +2276,7 @@
         "n": 1316640,
         "meanL": 0.113,
         "blackPct": 3.2,
-        "goldPct": 5.8,
+        "goldPct": 5.82,
         "bg": [
           20,
           20,
@@ -1852,7 +2331,7 @@
       "mobile": false,
       "ref": "feat/ui-v5@0314c5b",
       "file": "audit-scratch/tham-my/shots/tab768-v5-768x1024-dpr2.png",
-      "fps": 60.2,
+      "fps": 60.5,
       "worstFrameMs": 16.8,
       "vw": 768,
       "vh": 1024,
@@ -1927,6 +2406,12 @@
         "count": 0,
         "samples": []
       },
+      "chatLast": {
+        "ok": true,
+        "lastBottom": 939,
+        "listBottom": 942,
+        "tabTop": 942
+      },
       "fonts": {
         "andada": true,
         "andadaVi": true,
@@ -1943,7 +2428,7 @@
           "Andada Pro"
         ]
       },
-      "bytes": 21083283,
+      "bytes": 21044764,
       "reqs": 250,
       "badImgs": 0,
       "imgs": [
@@ -2246,7 +2731,7 @@
         "n": 3145728,
         "meanL": 0.109,
         "blackPct": 3.4,
-        "goldPct": 8.52,
+        "goldPct": 8.51,
         "bg": [
           116,
           108,
@@ -2270,7 +2755,7 @@
         "n": 566784,
         "meanL": 0.091,
         "blackPct": 7.6,
-        "goldPct": 13.84,
+        "goldPct": 13.83,
         "bg": [
           4,
           4,
