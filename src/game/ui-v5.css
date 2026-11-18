@@ -632,17 +632,17 @@ body.ui-v5 #jxhud .jx-qa { font-family: var(--font); }
 body.ui-v5 #jxhud .jx-chat { border-radius: 6px; padding-bottom: 4px; }
 body.ui-v5 #jxhud .jx-bar span {
   left: 50%; right: auto; width: max-content; min-width: 46px; transform: translateX(-50%);
-  padding: 0 4px; border-radius: 3px; background: rgba(8, 10, 9, .74);
+  padding: 0 4px; border-radius: 3px; background: rgba(var(--v5-scrim-rgb), .74);
   font: 600 12px/15px var(--font);
 }
 body.ui-v5 #jxhud .jx-tab {
   font-family: var(--font);
   color: var(--v5-tab-ink) !important;
-  background: rgba(6, 10, 8, .55);
+  background: rgba(var(--v5-scrim-rgb), .55);
   border-radius: 3px 3px 0 0;
   letter-spacing: 0;
 }
-body.ui-v5 #jxhud .jx-tab.on { color: #ffe6a8 !important; background: rgba(120, 88, 30, .55); }
+body.ui-v5 #jxhud .jx-tab.on { color: var(--v5-gold-soft) !important; background: color-mix(in srgb, var(--v5-gold) 40%, transparent); }
 body.ui-v5 #jxhud .jx-chat-list,
 body.ui-v5 #jxhud .jx-sys-list { font-family: var(--font); }
 body.ui-v5 #jxwin .v5-s01[data-strip="1"] { white-space: nowrap; overflow: hidden; }

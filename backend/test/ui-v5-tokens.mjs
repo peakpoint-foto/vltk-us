@@ -29,6 +29,9 @@ for (const raw of ["#8e3a32", "#7bff57", "#c9a85a", "#e8c788", "#2a3a30", "#120d
   assert.ok(!rest.includes(raw), "phải dùng token thay cho giá trị thô " + raw);
 }
 // Ngoại lệ có chủ đích: #000 và rgba(0,0,0,…) là viền/bóng đổ, không mang nghĩa trạng thái
+const noBlack = rest.replace(/#000\b/gi, "").replace(/rgba\(0,\s*0,\s*0[^)]*\)/g, "");
+assert.doesNotMatch(noBlack, /#[0-9a-f]{3,8}\b/i, "còn hex ngoài token (không phân biệt hoa thường)");
+assert.doesNotMatch(noBlack, /rgba?\(\s*\d/, "còn rgb/rgba số ngoài token (ngoài viền/bóng đen)");
 assert.match(rest, /--v5-panel-rgb/, "panel phải dùng --v5-panel-rgb");
 for (const t of ["--v5-ink-strong", "--v5-tab-ink", "--v5-gold-soft", "--v5-panel-2-rgb", "--v5-scrim-rgb"]) {
   assert.ok(head.includes(t), "thiếu token " + t);
