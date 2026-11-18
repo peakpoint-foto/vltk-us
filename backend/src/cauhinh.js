@@ -19,6 +19,11 @@ export async function docCauHinh(env, khoa, opts = {}) {
   return v;
 }
 
+// Cập nhật đệm 5 giây sau khi đã ghi chắc chắn thành công (tránh đọc lại bản cũ).
+export function nhoCauHinh(khoa, v) {
+  dem.set(khoa, { t: Date.now(), v });
+}
+
 export async function datCauHinh(env, khoa, v) {
   await damBaoBang(env);
   await env.DB.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES (?,?) ON CONFLICT(khoa) DO UPDATE SET gia = excluded.gia")
