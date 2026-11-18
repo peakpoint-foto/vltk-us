@@ -162,15 +162,13 @@ Không có 404 nào thuộc `ui-v5.css`, `andada-pro-*.woff2` hay file V5 — fo
 - `staging-tongkim-1280-result.png` — cùng trận đã kết thúc: “Kết quả — Tống thắng”, 227 vs 106, “Về Biện Kinh 0:27”; HUD PC + C11 nhiệm vụ.
 - `staging-landscape-1000x500-hud.png`, `staging-landscape-1000x500-nhiemvu.png` — màn ngang trên staging (bật `vl_dtNgang=1`): bảng Tống Kim dời xuống dưới dòng FPS/Mạng, không đè cụm ô kỹ năng; tràn 0, console error ngoài 404 = 0.
 
-**Boss thế giới (`btgkq`) — đã dựng bản đồ, chưa hạ được boss**
-- Đã dựng `assets/web/map/full/225/` từ client gốc `/Volumes/JXSERVER FULL/ALL JX/Client_VLTK` bằng `tools/giai-ma-map/dung-ban-do-tam.py 225 '西北北区\沙漠迷宫\沙漠山洞1'`: 11520×5760, 69 tile, 1349 vật thể, thêm vào `full/index.json` (`maps['225']`) và deploy staging.
-- Vào được bãi 225: boss sinh thật, thanh `#btg` hiện dữ liệu máy chủ (Đơn Tư Nam 200.000/200.000; các lần sau Tuyền Cơ Tử 1.800.000, Trương Tông Chính 20.000.000, Đường Bất Nhiễm 1.800.000) — ảnh `staging-boss-bar-zone225.png`.
-- **Chưa hạ được boss** để mở khung kết quả:
-  - Sửa `characters.data` (zone/viTri) để đưa nhân vật vào 225 bị máy chủ kéo về theo vị trí canonical (`canh_bao`: “client gửi đổi srv — giữ bản trong DB”), lần vào sau trả về zone 53.
-  - Gửi `bst` trực tiếp qua WS bị chặn bởi `quaNhanh(sock)` (đóng socket 1008 “qua nhieu tin”); gửi nhỏ lẻ thì không thấy trừ máu.
-  - Tự đánh trong headless không đánh tới boss (boss spawn xa, nhân vật QA không có trang bị/chiêu).
-  - Không có endpoint/admin “hạ boss” trong backend.
-- Cần một trong: endpoint QA `boss-kill` (hoặc hạ HP boss ở staging), hoặc chơi tay bằng client thật (Xa phu tới Sa Mạc 1, đánh boss) để chụp `btgkq`.
+**Boss thế giới (`btgkq`) — đã dựng bản đồ, boss chết nhưng chưa mở khung kết quả**
+- Đã dựng `assets/web/map/full/225/` từ client gốc `/Volumes/JXSERVER FULL/ALL JX/Client_VLTK` bằng `tools/giai-ma-map/dung-ban-do-tam.py 225 '西北北区\\沙漠迷宫\\沙漠山洞1'`: 11520×5760, 69 tile, 1349 vật thể, thêm `full/index.json` (`maps['225']`) và deploy staging (commit `29b6c72`).
+- Vào bãi 225: boss sinh thật, thanh `#btg` hiện dữ liệu máy chủ (Đơn Tư Nam 200.000; Tuyền Cơ Tử/Đường Bất Nhiễm 1.800.000; Trương Tông Chính 20.000.000) — ảnh `staging-boss-bar-zone225.png`.
+- Đã đánh boss chết thật trên staging (`mau: 0`, `ket: "chet"`) — ảnh `staging-boss-killed-no-credit.png` — nhưng **không mở `btgkq`**: sát thương của mình không được ghi nhận khi trao thưởng (`nhan: 0`, không có `btgThuong`).
+  - `BOSS_TG.dam` ghi `b.dmg.set(sock.ten, …)`; `BOSS_TG.tick` tra `b.dmg.get(ten)` với `ten = body.ten` của nhịp. Với tài khoản QA hai tên lệch nhau (tài khoản `qa219220_n14` vs nhân vật `QA Combat N14`) nên không có phần thưởng/khung kết quả.
+  - Đây là lỗi phía server (đối chiếu tên), không phải UI; cần sửa `boss.js` dùng cùng một khóa tên (hoặc tra cả hai) rồi chạy lại.
+- Đã thử QA tạm (nới cap sát thương, reset boss) nhưng Durable Object giữ code cũ nên không ăn; **đã revert** `backend/src/phong/boss.js` + `index.js`, deploy bản sạch (`172b46d5`), trả nhân vật về zone 53.
 - Tống Kim đã có kết quả thật (`staging-tongkim-1280-result.png`).
 - Về Biện Kinh sau trận Tống Kim: client giữ nhân vật ở zone 380 trong phiên headless (không tự chuyển) — không ảnh hưởng bằng chứng trận/kết quả; đã trả nhân vật về Biện Kinh bằng SQL.
 
