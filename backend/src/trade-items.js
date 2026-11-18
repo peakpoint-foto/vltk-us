@@ -1,5 +1,6 @@
 import { kichO } from './luoi.js';
 import { nhanMon } from './tui.js';
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from './chuyen-nhuong.js';
 
 // Replace an offer from authoritative bag/escrow snapshots, never client item data.
 export function replaceOffer(hero, previous, requested) {
@@ -16,7 +17,7 @@ export function replaceOffer(hero, previous, requested) {
     const source=escrow||inventory;
     if(!source) return {error:'Không có vật phẩm trong hành trang hoặc giao dịch'};
     if(!source.k||!Number.isSafeInteger(Number(source.n))||Number(source.n)<1) return {error:'Dữ liệu vật phẩm giao dịch không hợp lệ'};
-    if(source.het||source.kbh) return {error:'Vật phẩm này không thể giao dịch'};
+    if(!duocChuyenNhuong(source)) return {error:LOI_KHONG_CHUYEN_NHUONG};
     const [w,h]=kichO(source.k);
     if(x<0||y<0||x+w>8||y+h>4) return {error:'Vật phẩm nằm ngoài khung giao dịch'};
     for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++) {const cell=j*8+i;if(used.has(cell))return {error:'Vật phẩm giao dịch bị chồng ô'};used.add(cell);}
