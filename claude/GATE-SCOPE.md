@@ -18,8 +18,8 @@
 
 ## Điều kiện release
 
-1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **246/0/2**.
-2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `246/0/2`, `Tổng: 246 đạt, 0 trượt`.
+1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **252/0/2**.
+2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `252/0/2`, `Tổng: 252 đạt, 0 trượt`.
 3. Ghi SHA + kết quả vào `claude/prod-deploy-...md` ở bước 6 runbook (thủ công).
 4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 246”; chỉ được ghi “CI core 211”.
 

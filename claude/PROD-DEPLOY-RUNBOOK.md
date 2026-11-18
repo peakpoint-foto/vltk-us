@@ -22,12 +22,12 @@
    TMP="$HOME/vltk-release-gate.tmp"
    { echo "SHA=$SHA"; node tools/chay-tat-ca-test.mjs; } > "$TMP"
    RC=$?
-   grep -Fq "Tổng: 246 đạt, 0 trượt" "$TMP" || RC=1
+   grep -Fq "Tổng: 252 đạt, 0 trượt" "$TMP" || RC=1
    [ "$RC" = 0 ] || { echo "RELEASE GATE FAIL — không tạo marker"; exit 1; }
-   { echo "246/0/2"; cat "$TMP"; } > "$HOME/vltk-release-gate.txt"
+   { echo "252/0/2"; cat "$TMP"; } > "$HOME/vltk-release-gate.txt"
    rm -f "$TMP"
    ```
-   - Marker `246/0/2` chỉ được ghi **sau khi** runner exit 0 và summary đúng.
+   - Marker `252/0/2` chỉ được ghi **sau khi** runner exit 0 và summary đúng.
 1. `DRY=1 RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh`
    - Kiểm log: source SHA, release gate, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.
 2. Review `deployments-before.json` + `rollback-target.txt`.
