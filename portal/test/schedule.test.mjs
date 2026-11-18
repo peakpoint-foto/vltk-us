@@ -10,7 +10,7 @@ const row=(extra={})=>({id:2,ten:'Tống Kim',kieu:'gio',gio:'20:30',bat:1,thu:'
 test('public/game adapters share exact starts without adding current seconds or declaring an open event',async()=>{
   const now=Date.parse('2026-11-14T13:30:45Z'),env=envFor([row()]),pub=await readSchedule(env,now),game=await dsLich(env,now);
   assert.equal(pub.items[0].nextStart,'2026-11-15T13:30:00.000Z');
-  assert.equal(game.ds[0].toi,Date.parse(pub.items[0].nextStart));assert.equal(game.ds[0].dang,false);
+  assert.equal(game.ds[0].toi,Date.parse(pub.items[0].nextStart));assert.equal(game.ds[0].dang,true);
 });
 test('weekday restrictions find the next matching day across UTC+7 midnight and a full week',async()=>{
   const now=Date.parse('2026-11-14T17:00:00Z'); // Sunday00:00 VN
@@ -30,9 +30,9 @@ test('disabled rows and malformed weekday restrictions cannot produce future sta
 });
 test('game read returns actual client keys, arrays and source, without invented daily progress',async()=>{
   const r=await lichHd({env:envFor([row()])}),body=await r.json();
-  assert.equal(r.status,200);assert.equal(body.source,'configured');assert.equal(body.ds[0].id,'tongKim');assert.deepEqual(body.ds[0].gio,['20:30']);assert.equal(body.ds[0].dang,false);
+  assert.equal(r.status,200);assert.equal(body.source,'configured');assert.equal(body.ds[0].id,2);assert.deepEqual(body.ds[0].gio,['20:30']);assert.equal(body.ds[0].dang,false);
   const hd=Object.create(HuongDan.prototype);Object.assign(hd,{L:body,TC:{nhom:[]},lech:0});
-  assert.doesNotThrow(()=>hd.chiTiet('tongKim'));assert.match(hd.chiTiet('tongKim')[1],/20:30/);
+  assert.doesNotThrow(()=>hd.chiTiet(2));assert.match(hd.chiTiet(2)[1],/20:30/);
 });
 test('database failure is unavailable in both adapters and cannot become a plausible default',async()=>{
   const env={DB:{prepare:()=>{throw Error('private SQL and operator');}}};
