@@ -5,17 +5,23 @@ import {doVat} from '../src/api/do.js';
 import {npcHang} from '../src/api/npchang.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {damBaoBang} from '../src/schema.js';
-import SHOP from '../src/cua-hang.json';
+import {congDungCua} from '../src/vat-dung.js';
 import {hopNhat} from '../src/api/nv.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={DB};await damBaoBang(env);
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'inventory','fixture','fixture')");
-const store=SHOP.shops[0];
+const KHONG_DUNG='ms:999998';
 const read=()=>JSON.parse(DB.raw.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').get().data);
 const write=h=>DB.raw.prepare('UPDATE characters SET data=? WHERE user_id=1').run(JSON.stringify(h));
 const call=async(fn,body)=>{const r=await chayCoThu({env,nd:{id:1,ten:'inventory'},request:new Request('https://fixture',{method:'POST',body:JSON.stringify({o:0,...body})})},fn);return{status:r.status,...await r.json()};};
+// Native shops bill through the source catalogue, so purchases pin the shop/goods pair
+// and the fixture stands at the Yangzhou apothecary (shop 99) that sells ms:159 in stacks.
+const SHOP_NGUON = {shop: 99, goods: 656};
+const VI_TRI_NGUON = {z: 80, x: 11096.25, y: 3922.125};
+const NATIVE_K = 'ms:159';
+const MUA = k => ({act: 'mua', k, n: 1, ...SHOP_NGUON});
 const item=(u,k,n=1,more={})=>({u,k,n,...more});
 let passed=0,failed=0;
-async function test(name,fn){DB.raw.exec('DELETE FROM characters;DELETE FROM tong_kim');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({name:'Actor',lvl:100,gold:1000000,xu:1000,diemTk:1000,bag:[],equip:{},viTri:{z:store.bai,x:store.x,y:store.y}}));try{await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e.message);}finally{DB.raw.exec('DROP TRIGGER IF EXISTS fail_character;DROP TRIGGER IF EXISTS fail_points;');}}
+async function test(name,fn){DB.raw.exec('DELETE FROM characters;DELETE FROM tong_kim');DB.raw.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?)').run(JSON.stringify({name:'Actor',lvl:100,gold:1000000,xu:1000,diemTk:1000,bag:[],equip:{},viTri:VI_TRI_NGUON}));try{await fn();passed++;console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name,e.message);}finally{DB.raw.exec('DROP TRIGGER IF EXISTS fail_character;DROP TRIGGER IF EXISTS fail_points;');}}
 function points(){const h=read();h.viTri={z:78,x:1,y:1};write(h);DB.raw.exec('INSERT INTO tong_kim(user_id,slot,diem) VALUES(1,0,1000)');}
 const balance=()=>DB.raw.prepare('SELECT diem FROM tong_kim').get().diem;
 const exchange=()=>call(npcHang,{npc:'duoc-su',viec:'doi',ra:'ms:9007'});
@@ -29,10 +35,10 @@ await test('failed TK point debit cannot publish a credited item',async()=>{poin
 await test('concurrent exchanges preserve both successful debits and items',async()=>{points();const results=await Promise.all([exchange(),exchange()]);assert.ok(results.every(r=>r.status===200));assert.equal(balance(),0);assert.equal(read().bag.filter(b=>b.k==='ms:9007').reduce((n,b)=>n+b.n,0),2);});
 await test('local UID1427 cannot turn unrelated equipment into a partner-bag command',async()=>{const h=read();h.bag=[item(1427,'armor:1',1,{d:[['life',50]]})];write(h);assert.equal((await call(doVat,{act:'dung',u:1427})).status,409);assert.equal(read().bag.length,1);assert.equal(read().tmHet,undefined);});
 await test('native partner-bag command unlocks permanently once and preserves the second command',async()=>{const h=read();h.bag=[item(1000001,'ms:1427',2)];write(h);assert.equal((await call(doVat,{act:'dung',u:1000001})).status,200);assert.equal(read().srv?.tmVinhVien,1);assert.equal(read().bag[0].n,1);assert.equal((await call(doVat,{act:'dung',u:1000001})).status,409);assert.equal(read().bag[0].n,1);});
-await test('unsupported item use fails without silently consuming a valuable item',async()=>{const h=read();h.bag=[item(1,'ms:2527')];write(h);assert.equal((await call(doVat,{act:'dung',u:1})).status,409);assert.equal(read().bag[0].n,1);});
+await test('unsupported item use fails without silently consuming a valuable item',async()=>{const h=read();h.bag=[item(1,KHONG_DUNG)];write(h);assert.equal(congDungCua(KHONG_DUNG),null,'fixture must be an item the server has no use for');assert.equal((await call(doVat,{act:'dung',u:1})).status,409);assert.equal(read().bag[0].n,1);});
 await test('KTC purchase preserves existing metadata and receives a separate normal stack',async()=>{const h=read();h.bag=[item(1,'ms:71',5,{dt:1,expires:2000000000000})];write(h);assert.equal((await call(doVat,{act:'muaKtc',k:'ms:71',n:3})).status,200);const after=read();assert.equal(after.bag.find(b=>b.dt===1).n,5);assert.equal(after.bag.find(b=>!b.dt).n,3);assert.equal(after.xu,994);});
-await test('full bag and full99 stack cannot charge money for an unplaceable purchase',async()=>{const h=read();h.bag=[item(1,'potion:1',99),...Array.from({length:59},(_,i)=>item(i+2,'fixture:'+i))];write(h);assert.equal((await call(doVat,{act:'mua',k:'potion:1',n:1})).status,409);assert.equal(read().gold,1000000);assert.equal(read().bag[0].n,99);});
-await test('last free stack unit fits a full bag without creating overflow',async()=>{const h=read();h.bag=[item(1,'potion:1',98),...Array.from({length:59},(_,i)=>item(i+2,'fixture:'+i))];write(h);assert.equal((await call(doVat,{act:'mua',k:'potion:1',n:1})).status,200);assert.equal(read().bag.length,60);assert.equal(read().bag[0].n,99);assert.ok(read().gold<1000000);});
+await test('full bag and full99 stack cannot charge money for an unplaceable purchase',async()=>{const h=read();h.bag=[item(1,NATIVE_K,99),...Array.from({length:59},(_,i)=>item(i+2,'fixture:'+i))];write(h);assert.equal((await call(doVat,MUA(NATIVE_K))).status,409);assert.equal(read().gold,1000000);assert.equal(read().bag[0].n,99);});
+await test('last free stack unit fits a full bag without creating overflow',async()=>{const h=read();h.bag=[item(1,NATIVE_K,98),...Array.from({length:59},(_,i)=>item(i+2,'fixture:'+i))];write(h);assert.equal((await call(doVat,MUA(NATIVE_K))).status,200);assert.equal(read().bag.length,60);assert.equal(read().bag[0].n,99);assert.ok(read().gold<1000000);});
 await test('automatic town purchase never charges for a full bag',async()=>{const h=read();h.bag=[item(1,'potion:1',99),...Array.from({length:59},(_,i)=>item(i+2,'fixture:'+i))];write(h);assert.equal((await call(doVat,{act:'thanh',mua:[['potion:1',3]]})).status,200);assert.equal(read().gold,1000000);assert.equal(read().bag[0].n,99);});
 await test('sort rejects invalid persisted quantities without deleting other items',async()=>{const h=read();h.bag=[item(1,'potion:1',1.5),item(2,'potion:2',4)];write(h);assert.equal((await call(doVat,{act:'xep',kho:'tui'})).status,409);assert.deepEqual(read(),h);});
 await test('sort conserves legacy oversized stacks for later reconciliation',async()=>{const h=read();h.bag=[item(1,'potion:1',300),item(2,'potion:1',4)];write(h);assert.equal((await call(doVat,{act:'xep',kho:'tui'})).status,200);assert.equal(read().bag.reduce((n,b)=>n+b.n,0),304);});

@@ -87,6 +87,13 @@ await test('Huyen Tinh output reserves all stacks before consuming input',async(
   const hero=read();add(hero,HT_KEY(1),6);add(hero,HT_KEY(2),98);fill(hero);const before=structuredClone(hero);
   assert.deepEqual(htGhepCap(hero,1,2,()=>0),{het:true});assert.deepEqual(hero,before);
 });
+await test('Huyen Tinh merge uses the cell freed by the material it consumes',async()=>{
+  // Two level1 stones sit in one cell of a full bag: no free cell exists before the merge, but
+  // consuming the stack empties that cell, so the level2 output does fit and must not be refused.
+  const hero=read();add(hero,HT_KEY(1),2);fill(hero);assert.equal(hero.bag.length,60);save(hero);
+  assert.equal((await call(npcHuyenTinh,{viec:'antoan'})).status,200);
+  const after=read();assert.equal(coMon(after,HT_KEY(1)),0);assert.equal(coMon(after,HT_KEY(2)),1);valid(after);
+});
 await test('Huyen Tinh 500 successes split output and conserve 1000 inputs',async()=>{
   const hero=read();addStacks(hero,HT_KEY(1),1000);assert.deepEqual(htGhepCap(hero,1,500,()=>0),{ok:500,xit:0});assert.equal(coMon(hero,HT_KEY(1)),0);assert.equal(coMon(hero,HT_KEY(2)),500);valid(hero);
 });

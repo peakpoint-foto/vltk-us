@@ -45,7 +45,15 @@ await test('Vo Song craft consumes exact10/5/1 native materials and one Can Khon
   const h=read(),one=add(h,'hk:'+idTS('gioichi','ck',10));add(h,TS.nl.ck[0],11);add(h,TS.nl.ck[1],6);add(h,V.vat_k.banCo,2);save(h);assert.equal((await call(npcKimHoang,{viec:'chetao',dich:'vs',loai:'gioichi',u1:one.u})).status,200);const after=read();assert.equal(coMon(after,'hk:'+idTS('gioichi','vs',0)),1);for(const k of [...TS.nl.ck,V.vat_k.banCo])assert.equal(coMon(after,k),1);valid(after);
 });
 await test('Sat Thu full bag cannot consume completed task or increment activity',async()=>{
-  const h=read();h.satThu=complete();fill(h);save(h);await noWrite(satThu,{viec:'nhan'});
+  const h=read();h.satThu=complete();fill(h);save(h);
+  const before=read(),r=await call(satThu,{viec:'nhan'});assert.equal(r.status,409,await r.text());
+  const after=read();
+  assert.deepEqual(after.bag,before.bag,'rejected claim must not move items');
+  assert.equal(after.satThu.xong,1,'completed task must be kept');assert.deepEqual(after.cotCo,before.cotCo,'activity must not increment');
+  assert.ok(Array.isArray(after.satThu.thuong),'pending reward must be recorded once');
+  const random=Math.random;
+  try{Math.random=()=>0.99;const again=await call(satThu,{viec:'nhan'});assert.equal(again.status,409);assert.deepEqual(read().satThu.thuong,after.satThu.thuong,'pending reward must not be rerolled');}
+  finally{Math.random=random;}
 });
 await test('Sat Thu reward keeps complete rolled equipment and atomically consumes task',async()=>{
   const h=read();h.satThu=complete();save(h);const r=await call(satThu,{viec:'nhan'});assert.equal(r.status,200,await r.text());const after=read();assert.equal(after.satThu,undefined);assert.ok(after.bag.some(b=>b.d?.length&&b.m===25));valid(after);
