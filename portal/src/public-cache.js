@@ -1,7 +1,7 @@
 import {wikiCatalog} from '../../backend/src/wiki/catalog.js';
 import {entryUrl,groups} from './wiki-view.js';
 import {CSS_V,JS_V} from './asset-version.js';
-const RENDER_VERSION='2026-11-15-ui2';
+const RENDER_VERSION='2026-11-18-portal-c5';
 const wikiPages=new Set(['/wiki/',...Object.values(groups).map(g=>'/wiki/'+g.slug+'/'),...wikiCatalog.entries.map(entryUrl)]);
 const publicPage=path=>path!=='/wiki/hoat-dong/'&&(wikiPages.has(path)||/^\/(?:tin-tuc|su-kien|huong-dan)\/(?:[a-z0-9-]+\/)?$/.test(path));
 const digest=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
