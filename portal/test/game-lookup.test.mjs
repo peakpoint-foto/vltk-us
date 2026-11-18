@@ -30,11 +30,16 @@ test('scoped lookup references round-trip punctuation and cannot alias another r
   assert.equal(findLookup(catalog,reference)[1],group.muc[0]);
   assert.deepEqual(findLookup(catalog,reference.slice(0,-1)),[null,null]);
 });
-test('game cursors resolve against the document base on the portal play route',()=>{
-  const previousLocation=globalThis.location,previousDocument=globalThis.document;
-  globalThis.location={href:'https://game.test/play/'};globalThis.document={baseURI:'https://game.test/'};
-  try{assert.match(Hud.prototype.cursorCss.call({M:{cursors:[{file:'cursor/0.png',hx:0,hy:0}]}},0),/https:\/\/game\.test\/assets\/ui\/hud\/cursor\/0\.png/);}
-  finally{globalThis.location=previousLocation;globalThis.document=previousDocument;}
+test('game cursors resolve against the HUD module base (deploy-safe), not the document base',()=>{
+  // hud.js: BASE = new URL("../../assets/ui/hud/", import.meta.url) — sửa B1 18/11 để /play không 404.
+  const previousDocument=globalThis.document;
+  globalThis.document={baseURI:'https://game.test/play/'};
+  try{
+    const base=new URL('../../assets/ui/hud/',new URL('../../src/game/hud.js',import.meta.url));
+    const css=Hud.prototype.cursorCss.call({M:{cursors:[{file:'cursor/0.png',hx:0,hy:0}]}},0);
+    assert.ok(css.includes(new URL('cursor/0.png',base).href),css);
+    assert.ok(!css.includes('/play/assets/'),'không được quay lại đường dẫn theo trang /play');
+  }finally{globalThis.document=previousDocument;}
 });
 test('mobile selection remains the active item when switching back to desktop',()=>{
   const hd=Object.create(HuongDan.prototype),reference=lookupRef('quai','37');
