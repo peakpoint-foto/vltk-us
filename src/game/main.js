@@ -65,6 +65,8 @@ import { TongKim, laZoneTk } from "./tongkim.js"; // T��ng Kim b�i thử �
 // để rollback không cần deploy. Kiểm lại khi đã đăng nhập (sự kiện vl:me từ net.js).
 function apDungUiV5() {
   try {
+    // Đổi class có thể đổi markup HUD: xoá chữ ký NGAY, mọi nhánh return đều phải dựng lại.
+    if (window.P && P.hud) P.hud._nvSig = null;
     const sv = (window.Net && Net.me && Net.me.sv) || {};
     if (sv.uiV5 === false) { document.body.classList.remove("ui-v5"); return; }
     const q = new URLSearchParams(location.search), mode = q.get("ui");
@@ -72,8 +74,6 @@ function apDungUiV5() {
     if (mode === "v5") { document.body.classList.add("ui-v5"); localStorage.setItem("vl_uiV5", "1"); return; }
     if (localStorage.getItem("vl_uiV5") === "0") { document.body.classList.remove("ui-v5"); return; }
     document.body.classList.add("ui-v5");
-    // Đổi class có thể đổi markup HUD: xoá chữ ký để lần vẽ sau dựng lại.
-    if (window.P && P.hud) P.hud._nvSig = null;
   } catch {}
 }
 apDungUiV5();
