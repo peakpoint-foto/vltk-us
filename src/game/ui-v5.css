@@ -21,6 +21,13 @@ body.ui-v5 {
   --v5-track: #2a2a22;
   --v5-edge: #3a5244;
   --v5-input: #0c1410;
+  --v5-panel-solid: #12100c;
+  --v5-panel-rgb: 10, 16, 12;
+  --v5-panel-2-rgb: 20, 32, 26;
+  --v5-scrim-rgb: 8, 14, 10;
+  --v5-gold-soft: #e8c788;
+  --v5-ink-strong: #120d06;
+  --v5-tab-ink: #e8fbf3;
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
@@ -67,7 +74,7 @@ body.ui-v5 .v5-tab {
 body.ui-v5 .v5-tab.on { color: var(--v5-gold); border-bottom-color: var(--v5-gold); font-weight: 600; }
 
 body.ui-v5 .v5-toggle {
-  width: 44px; height: 24px; border-radius: 12px; background: #2a3a30;
+  width: 44px; height: 24px; border-radius: 12px; background: var(--v5-track);
   position: relative; border: 0; cursor: pointer; flex: none;
 }
 body.ui-v5 .v5-toggle::after {
@@ -90,7 +97,7 @@ body.ui-v5 .v5-chip {
 /* ---------- HUD PC: C11 nhiệm vụ + panel tối ---------- */
 body.ui-v5 #jxhud .jx-nvbang {
   width: 236px;
-  background: rgba(10, 16, 12, .72);
+  background: rgba(var(--v5-panel-rgb), .72);
   border: 1px solid var(--v5-line);
   border-radius: 8px;
   overflow: hidden;
@@ -131,7 +138,7 @@ body.ui-v5 #jxhud .v5-nv-empty { color: var(--v5-muted); padding: 2px 0; }
 
 body.ui-v5 #jxhud .jx-chat,
 body.ui-v5 #jxhud .jx-sys {
-  background: rgba(10, 16, 12, .78);
+  background: rgba(var(--v5-panel-rgb), .78);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
   text-shadow: 1px 1px 0 #000;
@@ -261,11 +268,11 @@ body.dt.ui-v5 #dt .dt-tn { background: var(--v5-input); border-color: var(--v5-l
 body.dt.ui-v5 #dt .dt-tn > b { font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-tien { color: var(--v5-gold); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-bd {
-  background: rgba(10, 16, 12, .78); border-color: var(--v5-line);
+  background: rgba(var(--v5-panel-rgb), .78); border-color: var(--v5-line);
   color: var(--v5-gold); font-family: var(--font); border-radius: 4px;
 }
 body.dt.ui-v5 #dt .dt-bd em { color: var(--v5-text); font-family: var(--font); }
-body.dt.ui-v5 #dt .dt-mang > b { background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); font-family: var(--font); }
+body.dt.ui-v5 #dt .dt-mang > b { background: rgba(var(--v5-panel-rgb), .78); border: 1px solid var(--v5-line); font-family: var(--font); }
 body.dt.ui-v5 #dt .dt-tudanh {
   width: 96px; height: 44px; line-height: 42px;
   background: var(--v5-panel); border: 1px solid var(--v5-line); border-radius: 8px;
@@ -334,7 +341,7 @@ body.dt-ngang.ui-v5 #dt .dt-bang { background: var(--v5-bg); }
 body.dt.ui-v5 #dt .dt-v5nv {
   left: 4px; top: 88px; max-width: calc(100% - 116px); min-width: 150px;
   display: flex; align-items: center; gap: 6px; padding: 4px 8px;
-  background: rgba(10, 16, 12, .78); border: 1px solid var(--v5-line); border-radius: 8px;
+  background: rgba(var(--v5-panel-rgb), .78); border: 1px solid var(--v5-line); border-radius: 8px;
   font-family: var(--font); color: var(--v5-muted);
 }
 body.dt.ui-v5 #dt .dt-v5nv > b {
@@ -354,12 +361,12 @@ body.ui-v5 #s-login, body.ui-v5 #s-select, body.ui-v5 #s-server, body.ui-v5 #s-c
   background-color: var(--v5-bg);
 }
 body.ui-v5 #s-login {
-  background-image: linear-gradient(#101712e6, #101712f2), url("../../assets/ui/entry-redesign/login-gate.webp");
+  background-image: linear-gradient(rgba(var(--v5-panel-rgb), .9), rgba(var(--v5-panel-rgb), .95)), url("../../assets/ui/entry-redesign/login-gate.webp");
   background-size: cover, cover;
   background-position: center, 35% center;
 }
 body.ui-v5 #s-select {
-  background-image: linear-gradient(#101712e6, #101712f5), url("../../assets/ui/entry-redesign/character-courtyard.webp");
+  background-image: linear-gradient(rgba(var(--v5-panel-rgb), .9), rgba(var(--v5-panel-rgb), .96)), url("../../assets/ui/entry-redesign/character-courtyard.webp");
   background-size: cover, cover;
   background-position: center, center;
 }
@@ -458,7 +465,7 @@ body.ui-v5 #s-load .box h1 { color: var(--v5-gold); font-family: var(--font); }
 
 /* ---------- WP7: sự kiện — Tống Kim, chiến báo, Phong Hỏa, kết quả boss ---------- */
 body.ui-v5 #tktt {
-  background: rgba(10, 16, 12, .86);
+  background: rgba(var(--v5-panel-rgb), .86);
   border: 1px solid var(--v5-line);
   border-radius: 8px;
   font-family: var(--font);
@@ -476,7 +483,7 @@ body.ui-v5 #tktt i { color: var(--v5-ok); }
 body.ui-v5 #tktt .k { border-top-color: var(--v5-line); color: var(--v5-text); }
 
 body.ui-v5 #tkls {
-  background: rgba(10, 16, 12, .88);
+  background: rgba(var(--v5-panel-rgb), .88);
   border: 1px solid var(--v5-gold);
   border-radius: 8px;
   backdrop-filter: blur(2px);
@@ -485,7 +492,7 @@ body.ui-v5 #tkls .so { color: var(--v5-hot); font-family: var(--font); }
 body.ui-v5 #tkls .nh { color: var(--v5-muted); font-family: var(--font); }
 body.ui-v5 #tkls .ten { color: var(--v5-gold); font-family: var(--font); }
 body.ui-v5 #tkls .thanh { background: var(--v5-track); border-radius: 3px; }
-body.ui-v5 #tkls .thanh i { background: linear-gradient(90deg, #8e3a32, var(--v5-gold)); }
+body.ui-v5 #tkls .thanh i { background: linear-gradient(90deg, var(--v5-danger), var(--v5-gold)); }
 
 body.ui-v5 #tkcb-nut {
   background: var(--v5-panel);
@@ -501,13 +508,13 @@ body.ui-v5 #tkcb.b, body.ui-v5 #tkkq.b { font-family: var(--font); color: var(--
 body.ui-v5 #tkcb.b .tieu { color: var(--v5-gold); font: 600 15px/16px var(--v5-font); }
 body.ui-v5 #tkcb.b .h, body.ui-v5 #tkkq.b .h { border-bottom-color: var(--v5-line); color: var(--v5-gold); }
 body.ui-v5 #tkcb.b .thanh { background: var(--v5-track); border-radius: 3px; }
-body.ui-v5 #tkcb.b .thanh u { background: linear-gradient(#e8c788, var(--v5-gold)); }
-body.ui-v5 #tkkq.b .oT { background: rgba(20, 32, 26, .9); box-shadow: inset 0 0 0 1px var(--v5-line), 0 0 0 1px #000; border-radius: 6px; }
+body.ui-v5 #tkcb.b .thanh u { background: linear-gradient(var(--v5-gold-soft), var(--v5-gold)); }
+body.ui-v5 #tkkq.b .oT { background: rgba(var(--v5-panel-2-rgb), .9); box-shadow: inset 0 0 0 1px var(--v5-line), 0 0 0 1px #000; border-radius: 6px; }
 body.ui-v5 #tkkq.b .oT.rong em { color: var(--v5-ok); }
 body.ui-v5 #tkkq.b .dong, body.ui-v5 #tkcb.b .dong { border-radius: 4px; }
 
 body.ui-v5 #phkq {
-  background: rgba(10, 16, 12, .94);
+  background: rgba(var(--v5-panel-rgb), .94);
   border: 1px solid var(--v5-line);
   border-radius: 8px;
   font-family: var(--font);
@@ -552,7 +559,7 @@ body.ui-v5 #jxwin .jw-max {
 body.ui-v5 #jxwin .v5-s01 {
   position: absolute; z-index: 4; display: flex; flex-direction: column; gap: 4px;
   align-items: center; justify-content: center; padding: 10px; text-align: center;
-  background: rgba(10, 16, 12, .88); border: 1px solid var(--v5-line); border-radius: 8px;
+  background: rgba(var(--v5-panel-rgb), .88); border: 1px solid var(--v5-line); border-radius: 8px;
   pointer-events: none; font-family: var(--font); box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
 }
 body.ui-v5 #jxwin .v5-s01 > b { color: var(--v5-text); font: 600 13px/18px var(--font); }
@@ -562,7 +569,7 @@ body.ui-v5 #jxwin .v5-s01[data-kind="pending"] > b { color: var(--v5-info); }
 body.ui-v5 #jxwin .v5-s01[data-kind="locked"] > b { color: var(--v5-gold); }
 body.ui-v5 #jxwin .v5-s01[data-kind="rejected"] > b,
 body.ui-v5 #jxwin .v5-s01[data-kind="error"] > b { color: var(--v5-err); }
-body.ui-v5 #jxwin .v5-s01[data-kind="expired"] > b { color: #c9a85a; }
+body.ui-v5 #jxwin .v5-s01[data-kind="expired"] > b { color: var(--v5-gold); }
 body.ui-v5 #jxwin .v5-s01[data-kind="done"] > b { color: var(--v5-ok); }
 body.ui-v5 #jxwin .v5-s01[data-kind="loading"] > b { color: var(--v5-muted); }
 
@@ -590,7 +597,7 @@ body.ui-v5 #jxhud .jx-display {
   border-radius: 5px;
 }
 body.ui-v5 #jxhud .jx-auto {
-  background: rgba(10, 16, 12, .78);
+  background: rgba(var(--v5-panel-rgb), .78);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
   color: var(--v5-gold);
@@ -648,13 +655,13 @@ body.dt.dt-ngang.ui-v5 #jxhud .jx-bot > .dt-o { border-radius: 50%; }
 /* Scrim đọc chữ trên nền hoa văn in sẵn (nhiệm vụ / xếp hạng / kết quả boss) */
 body.ui-v5 #jxwin :is(.jw[data-w5="task"], .jw[data-w5="xephang"], .jw[data-w5="btgkq"])::before {
   content: ""; position: absolute; inset: 38px 8px 44px; z-index: 0;
-  background: rgba(8, 14, 10, .55); border-radius: 6px; pointer-events: none;
+  background: rgba(var(--v5-scrim-rgb), .55); border-radius: 6px; pointer-events: none;
 }
 body.ui-v5 #jxwin :is(.jw[data-w5="task"], .jw[data-w5="xephang"], .jw[data-w5="btgkq"]) .jw-i { z-index: 1; }
 body.ui-v5 #jxwin .jw[data-w5="btgkq"] .jw-list { background: transparent; }
 
 /* Một sắc "thành công" cho HUD (game.css dùng #7bff57 cho cấp/hạng) */
-body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ok) !important; }
+body.ui-v5 #jxhud .jx-lv, body.ui-v5 #jxhud .jx-rank { color: var(--v5-ink-strong) !important; }
 
 /* Săn Nhím dùng chung dải đỉnh với thẻ nhiệm vụ: đẩy xuống dưới, một dòng để không chồng chữ */
 body.dt.ui-v5 #phtt { display: none; }
@@ -677,7 +684,7 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] .gd-list {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior: contain;
-  background: rgba(10, 16, 12, .92);
+  background: rgba(var(--v5-panel-rgb), .92);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
 }
@@ -733,7 +740,7 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="AddMoney"], [data-n="R
   align-items: center;
   justify-content: center;
   background-image: none !important;
-  background-color: rgba(10, 16, 12, .55);
+  background-color: rgba(var(--v5-panel-rgb), .55);
   border: 1px solid var(--v5-line);
   border-radius: 6px;
 }
@@ -755,7 +762,7 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] [data-n="ReduceMoney"]::after {
 /* Đồng ý / Xác nhận / Hủy bỏ: cao 50, hình nút 29 điểm canh giữa */
 body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="OkBtn"], [data-n="TradeBtn"], [data-n="CancelBtn"]) {
   background-position-y: center !important;
-  background-color: rgba(10, 16, 12, .55);
+  background-color: rgba(var(--v5-panel-rgb), .55);
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--v5-line);
 }

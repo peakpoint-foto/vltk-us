@@ -19,9 +19,18 @@ assert.match(css, /body\.ui-v5 #jxhud \.jx-nvbang/, "thiếu scope HUD task pane
 assert.match(css, /Andada Pro/, "thiếu font Andada Pro trong ui-v5.css");
 // Palette ngữ nghĩa: chỉ được khai báo trong body.ui-v5, ngoài ra phải dùng var(--v5-*)
 const head = css.slice(css.indexOf("body.ui-v5 {"), css.indexOf("}", css.indexOf("body.ui-v5 {")));
-const rest = css.replace(head, "");
+const rest = css.replace(head, "").replace(/\/\*[\s\S]*?\*\//g, ""); // bỏ chú thích trước khi quét
 for (const raw of ["#e88c7d", "#7bc47b", "#8fb8ff", "#4de84d", "#ff8a66", "#2a2a22", "#0c1410"]) {
   assert.ok(!rest.includes(raw), "màu ngữ nghĩa phải dùng token, còn hard-code " + raw);
+}
+// Giá trị đã token hoá: cấm quay lại dạng thô (màu ngữ nghĩa + vật liệu panel/vàng/mực)
+for (const raw of ["#8e3a32", "#7bff57", "#c9a85a", "#e8c788", "#2a3a30", "#120d06", "#e8fbf3", "#101712e", "rgba(10, 16, 12", "rgba(20, 32, 26", "rgba(8, 14, 10"]) {
+  assert.ok(!rest.includes(raw), "phải dùng token thay cho giá trị thô " + raw);
+}
+// Ngoại lệ có chủ đích: #000 và rgba(0,0,0,…) là viền/bóng đổ, không mang nghĩa trạng thái
+assert.match(rest, /--v5-panel-rgb/, "panel phải dùng --v5-panel-rgb");
+for (const t of ["--v5-ink-strong", "--v5-tab-ink", "--v5-gold-soft", "--v5-panel-2-rgb", "--v5-scrim-rgb"]) {
+  assert.ok(head.includes(t), "thiếu token " + t);
 }
 const defs = [...head.matchAll(/--v5-([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
 const ten = new Map(defs);
