@@ -420,3 +420,8 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 
 - Trace hiện phủ: boot/login order, Hotkeys desktop, cửa sổ trans:0 tạo/hover/click/kéo, TravelQueue prepare/timeout/replay/reconnect/đổi epoch/đổi nhân vật, reviveAck order, minimap/mobile source contract, offline no-remote.
 - Chưa phủ thành hành vi DOM thật: touch mobile (`chamgiu`/`dienthoai`), hover tooltip đầy đủ, minimap canvas render, WS reconnect thật, ảnh offline. Các mục này cần browser harness S03/R34.
+
+## S03 follow-up — asset/SW visual
+
+- Gate node-only hiện phủ: 6 profile fixture, V5/DPR/mobile/tablet, contrast/clip/font/goldTop, manifest gate hash, 17 jmo, SW/preloader generation, 4 mutant đỏ.
+- Chưa chạy Playwright/Chromium thật: ảnh V4/V5/kill switch, ảnh bãi quái/phó bản, lạnh/ấm, đổi map, ảnh offline. Cần browser harness `tools/ui-v5-matrix.mjs` + `docs/qa/ui-v5/tham-my/metrics.json` tái tạo trên môi trường có Playwright.
