@@ -192,7 +192,7 @@ try {
   start({ target: touchTarget, touches: [{ clientX: 20, clientY: 20 }], preventDefault() {} });
   touchTimers.at(-1).fn();
   const hang = document.body.children.at(-1);
-  assert.ok(hang && hang.children.length >= 1, "ô xem mở phải dựng hàng nút");
+  assert.ok(hang && hang.children.some((c) => String(c.className).includes("dt-hn")), "ô xem mở phải dựng nút .dt-hn");
   trace.push(["mobile", "touch", "hold", "buttons"]);
 } finally {
   globalThis.setTimeout = realTimeout;
@@ -212,7 +212,8 @@ const fakeHud = {
   mmCv: { width: mm.rect.w, height: mm.rect.h, getContext: () => ctx }, mmFree: null, mmView: null, mm: { querySelector: () => ({ textContent: "" }) },
 };
 Hud.prototype.drawMinimap.call(fakeHud, { player: { x: 500, y: 500 }, mobs: [{ alive: true, x: 100, y: 100 }], others: [{ x: 200, y: 200 }], path: [] });
-assert.ok(mmCalls.some((c) => c[0] === "drawImage"), "minimap phải vẽ ảnh nền");
+const draw = mmCalls.find((c) => c[0] === "drawImage");
+assert.ok(draw && draw[1] === fakeHud.mmImg && Number.isFinite(draw[2]) && Number.isFinite(draw[3]), "minimap phải vẽ ảnh nền đúng ảnh/toạ độ");
 assert.ok(mmCalls.filter((c) => c[0] === "fillRect").length >= 3, "minimap phải vẽ nền + mob + other");
 assert.ok(Number.isFinite(fakeHud.mmView.x) && Number.isFinite(fakeHud.mmView.y), "minimap phải tính view");
 trace.push(["minimap", "canvas", "draw"]);
