@@ -334,6 +334,38 @@ Lệnh mẫu từng bước:
 
 - `backend/staging-migrations/` có lịch sử riêng (0020–0027) đánh số khác `portal/migrations/` (0001–0027). **Không** copy số từ staging sang portal; portal đã có 0001–0019 của production.
 
+### T023 — UI V5 theo `uinew.pen`
+
+- **Mục tiêu**: áp thiết kế V5 vào web client, UI-only, có feature flag và rollback.
+- **Phạm vi file**: `src/game/ui-v5.css`, `uiwin.js`, `windows.js`, `hud.js`, `dienthoai.js`, `trothu.js`, `main.js`, `fonts.css`, `index.html`, `game.html`, `backend/test/ui-v5-*.mjs`, `tools/chay-tat-ca-test.mjs`.
+- **Không làm**: backend, economy, handler/API, `wrangler.toml`, Durable Object.
+- **Lệnh/kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `?ui=v5` + `?ui=v4` trên 1366×900, 1280×800, 390×844; ảnh `docs/qa/ui-v5/`.
+- **Acceptance criteria**:
+  - [x] Flag mặc định tắt; `?ui=v4` giữ nguyên bảng cửa sổ và CSS cũ.
+  - [x] 42/42 cửa sổ có `data-w5` + `PC_WINDOWS_V5`; S01/S02 cho túi/giao dịch.
+  - [x] Auto 7 tab, key `hero.auto` giữ nguyên.
+  - [x] Entry E01–E07 restyle, giữ `Net.login`/`Net.create`, chặn gửi trùng.
+  - [x] Test `ui-v5-*` (10 file) pass; reviewer routine + reviewer-strong approve.
+  - [ ] Bật mặc định production + runtime matrix trên server thật (ngoài đợt này).
+- **Dependency**: không.
+- **Rủi ro**: font serif ở nhãn nhỏ; asset quyền (đã xác minh); mobile thật chưa chụp runtime.
+- **Owner**: executor.
+- **Reviewer**: reviewer routine + reviewer-strong (entry/trade) — đã APPROVE tại `7d138fd`.
+- **Branch**: `feat/ui-v5`.
+
+### T024 — Khắc phục thẩm mỹ UI V5 (Q&A đã chốt)
+
+- **Mục tiêu**: xử lý backlog thẩm mỹ theo `docs/PLAN-UI-V5-AESTHETICS-REMEDIATION.md`, cổng tối thiểu trước khi bật mặc định.
+- **Quyết định đã chốt**: Q2 list-view trade 44px; Q3 ≤3 vai vàng/vùng (mỗi vai 1); Q4 staging-only webp map 37/53/380, 225 theo nhu cầu; Q8 sans cho <14px; Q10 cổng tối thiểu A0+A2+A4+A5-hotfix+A6+A7.
+- **Đã xong**: A1 token (`ffa9a9a`), A2 clamp + `#snh` (`b123d87`), A4 bàn phím 186×239 (`051dfce`), A6/A7 vàng + sans (`051dfce`), A0 harness `tools/ui-v5-matrix.mjs` + metrics.
+- **Đã xong thêm**: A5 list-view trade 44px (shenron, 2 reviewer APPROVE), A0 harness `tools/ui-v5-matrix.mjs`, A7 sans cho chữ ≤13px, xoay mật khẩu QA (không còn trong code).
+- **Đã xong**: A3 map webp staging-only 37/53/380/225 (`tools/ui-v5-map-build.mjs`), A8 metrics sạch 3 view (minFont 12, overlap/offscreen 0, serifSmall 0), A9 bật mặc định; QA char chạy zone 225 với map deploy.
+- **Review**: reviewer-strong APPROVE A5; reviewer routine **APPROVE cuối** (`50e7a79`) — boxes task/boss không giao, map deploy tự động, test 111/4 nền. Không còn blocker.
+- **Tồn tại nhỏ (không chặn)**: đo thêm giao khung nền `.dt-v5nv`/`#btg` ở mobile; mỗi lần deploy phải rebuild map staging (index revert HEAD).
+- **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
+- **Reviewer**: reviewer routine + reviewer-strong (A5 trade).
+- **Branch**: `feat/ui-v5`.
+
 ## 5. Mẫu task mới
 
 ```md

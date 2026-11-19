@@ -64,7 +64,7 @@ import { TongKim, laZoneTk } from "./tongkim.js"; // T��ng Kim b�i thử �
 try {
   const q = new URLSearchParams(location.search), mode = q.get("ui");
   if (mode === "v4") { document.body.classList.remove("ui-v5"); localStorage.setItem("vl_uiV5", "0"); }
-  else if (mode === "v5" || (mode == null && localStorage.getItem("vl_uiV5") === "1")) document.body.classList.add("ui-v5");
+  else if (mode === "v5" || (mode == null && localStorage.getItem("vl_uiV5") !== "0")) document.body.classList.add("ui-v5");
 } catch {}
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -432,11 +432,14 @@ const SERIES_FLAVOR = [
   "Kiếm khí lợi đánh, nội lực hư thực huyền diệu, quyền pháp vô song.",
 ];
 const GAME_VER = "0.1.0";
+let dangTao = false; // chặn gửi trùng khi tạo nhân vật (đổi giới tính/hệ không mở lại nút)
 
 function createScreen(server, slot) {
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
+  // Request cũ còn chạy (Hủy rồi mở lại) -> giữ nút khóa tới khi nó xong, không cho gửi chồng
+  $("#cc-ok").disabled = dangTao; $("#cc-ok").textContent = dangTao ? "Đang tạo…" : "Tạo nhân vật";
   $("#cc-series").innerHTML = SERIES.map((n, i) => `<button type="button" class="entry-btn cc-se" data-se="${i}" aria-label="Hệ ${n}" aria-pressed="false">${n}</button>`).join("");
   const sync = () => {
     // ph�i bản nh�p (Hoa Sơn 27/10 ��� cong-cu/dung-hoa-son.mjs, f.nhap): chưa c� NPC tiếp dẫn -> chưa hi��n �� ���y, v�o bằng c�ng cụ thử
@@ -464,16 +467,20 @@ function createScreen(server, slot) {
   $$("#cc-series .cc-se").forEach((b) => (b.onclick = () => { st.s = +b.dataset.se; P.audio.ui("click"); sync(); }));
   $("#cc-cancel").onclick = () => { P.audio.ui("click"); selectScreen(); };
   const ok = async () => {
-    if ($("#cc-ok").disabled) return;
+    if (dangTao || $("#cc-ok").disabled) return;
     const name = $("#cc-name").value.trim().replace(/\s+/g, " ").slice(0, 14);
     if (name.length < 2) { $("#cc-err").textContent = "Tên nhân vật cần ít nhất 2 ký tự"; $("#cc-name").focus(); return; }
     const start = P.chr.start.find((s) => s.series === st.s && s.sex === (st.sex === "f" ? 1 : 0));
     // attr = ��i��m tiềm n��ng ��� c��ng, pts / skPts = ��i��m tiềm n��ng / kỹ n��ng chưa d�ng (M2). Máy chủ ki��m t�n (kh�ng tr�ng cả m�y chủ)
     // r��i ��ặt �, server, cấp 1, ng�y tạo.
     const h = { v: 1, slot, name, server: 0, sex: st.sex, fac: null, facKey: null, series: st.s, lvl: 1, exp: 0, gold: 0, start, looks: {}, attr: { str: 0, dex: 0, vit: 0, eng: 0 }, pts: 0, skPts: 0, zone: null };
-    $("#cc-ok").disabled = true; $("#cc-err").textContent = "";
+    const nutCC = $("#cc-ok"), v5 = document.body.classList.contains("ui-v5");
+    dangTao = true;
+    nutCC.disabled = true; $("#cc-err").textContent = ""; if (v5) nutCC.textContent = "Đang tạo…";
+    const tra = () => { dangTao = false; nutCC.disabled = false; nutCC.textContent = "Tạo nhân vật"; };
     try { await Net.create(slot, h); }
-    catch (e) { if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-ok").disabled = false; $("#cc-name").focus(); } return; }
+    catch (e) { tra(); if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-name").focus(); } return; }
+    dangTao = false; // xong: nhả cờ (màn tạo đóng, không gửi lại)
     hero = loadSlot(slot);
     P.audio.ui("levelup"); enterGame().catch(fail);
   };

@@ -110,8 +110,8 @@ export const BossTG = {
     if (!this.el) { this.el = document.createElement("div"); this.el.id = "btg"; this.el.onclick = () => { this.el.classList.toggle("mo"); this._day(); }; document.body.appendChild(this.el); }
     const tai = this.w && this.w.zone.id === b.bai;
     const mau = b.ket === "chet" ? 0 : Math.max(0, b.mau - (tai ? this.doan() : 0)), pct = b.mauMax ? (mau * 100) / b.mauMax : 0;
-    const con = Math.max(0, Math.round((b.het - Date.now()) / 1000)), gio = `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}`;
-    const ket = b.ket === "chet" ? "Đã bị tiêu diệt" : b.ket === "roi" ? "Đã rời đi" : `còn ${gio}`;
+    const con = b.het ? Math.max(0, Math.round((b.het - Date.now()) / 1000)) : 0, gio = b.het ? `${Math.floor(con / 3600)}:${String(Math.floor((con % 3600) / 60)).padStart(2, "0")}:${String(con % 60).padStart(2, "0")}` : "";
+    const ket = b.ket === "chet" ? "Đã bị tiêu diệt" : b.ket === "roi" ? "Đã rời đi" : b.het ? `còn ${gio}` : "";
     const sig = [b.u, b.v, tai, Math.round(pct * 10), ket, this.cho > 0].join("|");
     if (this.el.dataset.sig === sig) return;
     this.el.dataset.sig = sig;
@@ -121,12 +121,13 @@ export const BossTG = {
     // dòng đầu: tên + bãi (x/y) (cắt bớt khi chật; điện thoại dọc bỏ tên bãi — đã có ở ô tên bãi ngay trên) · giờ còn (luôn đủ). b.noi: chỗ
     // ở thôn / thành (anh 02/11 — "ngoài Cổng Nam", may-chu/boss-tg.js cho)
     const noi = b.noi ? ` ${esc(b.noi)}` : "";
+    const X = b.X ?? b.x ?? "?", Y = b.Y ?? b.y ?? "?";
     this.el.innerHTML = tai
-      ? `<div class="btg-ten"><span>${esc(b.ten)} <em><span class="btg-bai">${esc(b.tenBai)}${noi} </span>(${b.X}/${b.Y})</em></span><em class="btg-gio">· ${ket}</em></div>`
+      ? `<div class="btg-ten"><span>${esc(b.ten)} <em><span class="btg-bai">${esc(b.tenBai || "")}${noi} </span>(${X}/${Y})</em></span><em class="btg-gio">· ${ket}</em></div>`
         + `<div class="btg-mau"><i style="width:${pct.toFixed(1)}%"></i><span>${so(mau)} / ${so(b.mauMax)} (${pct.toFixed(1).replace(".", ",")}%)</span></div>`
         + `<div class="btg-cua">Bạn: ${minh.toFixed(1).replace(".", ",")}% · ${b.so || 0} người đánh</div>`
         + (b.top && b.top.length ? `<ol class="btg-top">${b.top.map(([t, p]) => `<li><b>${esc(t)}</b> <span>${String(p).replace(".", ",")}%</span></li>`).join("")}</ol>` : "")
-      : `<div class="btg-ten">Boss thế giới: ${esc(b.ten)} <em>${esc(b.tenBai)}${noi} (${b.X}/${b.Y}) · ${ket}</em></div>`;
+      : `<div class="btg-ten">Boss thế giới: ${esc(b.ten)} <em>${esc(b.tenBai || "")}${noi} (${X}/${Y}) · ${ket}</em></div>`;
     this._day();
   },
 

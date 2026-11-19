@@ -539,7 +539,7 @@ export class Hud {
     const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
     const html = nhom.length ? nhom.map((g) => g.muc.map((m) => {
       const td = m.td && m.td[1] > 0 ? m.td : null;
-      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)\b/.test(d[0][0])));
+      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)(?=$|[\s:])/.test(d[0][0])));
       const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0][0])) ? "Thịt tươi" : "Tiến độ";
       const pct = td ? Math.round(Math.min(1, td[0] / td[1]) * 100) : 0;
       const trang = m.trang === "tra" ? "tra" : "lam";
@@ -732,7 +732,8 @@ export class Hud {
       const k = M.bars[i].key, [v, mx] = vals[k], r = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
       el.firstChild.style.width = (r * 100).toFixed(2) + "%";
       el.firstChild.style.setProperty("--pc-fill", (r * 100) + "%");
-      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(v)}/${mx}`;
+      const cv = Math.max(0, Math.min(Number(v) || 0, Number(mx) || 0));
+      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(cv)}/${mx}`;
     });
   }
 
@@ -977,7 +978,7 @@ export class Hud {
     this.mmView = { x: iw > W ? vx : (iw - W) / 2, y: ih > H ? vy : (ih - H) / 2 };
     if (F) { F.x = this.mmView.x; F.y = this.mmView.y; } // kéo quá mép: dừng ở mép (kéo ngược lại là đi ngay)
     const ox = -this.mmView.x, oy = -this.mmView.y;
-    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#14201a"; g.fillRect(0, 0, W, H);
     if (im) g.drawImage(im, Math.round(ox), Math.round(oy));
     if (s.path && s.path.length) {
       g.strokeStyle = rgb(MM.line); g.lineWidth = 1; g.beginPath(); g.moveTo(ox + p.x * k, oy + p.y * k);
