@@ -97,13 +97,14 @@ async function run() {
     await goi("POST", "/api/loi-nhan", { o: 0, viec: "ds" }, ses.b);
     await goi("POST", "/api/loi-nhan", { o: 0, viec: "doc", id: 1 }, ses.b);
 
-    db.raw.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', ?)").run(JSON.stringify({ "diem-danh": true }));
+    db.raw.prepare("UPDATE users SET admin=1 WHERE id=?").run(uid());
+    await goi("POST", "/api/quan-tri/cong-tac", { viec: "dat", ten: "diem-danh", bat: true });
     await goi("POST", "/api/diem-danh", { o: 0, viec: "mo" });
     await goi("POST", "/api/diem-danh", { o: 0, viec: "nhan" });
-    db.raw.prepare("UPDATE users SET admin=1 WHERE id=?").run(uid());
     await goi("POST", "/api/quan-tri/cong-tac", { viec: "dat", ten: "diem-danh", bat: false });
     await goi("POST", "/api/diem-danh", { o: 0, viec: "mo" });
     await goi("POST", "/api/quan-tri/cong-tac", { viec: "dat", ten: "diem-danh", bat: true });
+    await goi("POST", "/api/diem-danh", { o: 0, viec: "mo" });
 
     const dead = doc();
     dead.srv.mau = { hp: 10, mp: 0, t: Date.now() };

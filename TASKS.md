@@ -409,3 +409,9 @@ GO-C1 (mới): DO Tống Kim — đánh NPC Nguyên Soái không kiểm phe/tầ
 ## Nhóm F
 
 GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi-soat-prod-20261118.md`.
+
+## S01 follow-up — golden trace mở rộng
+
+- Trace hiện phủ: đăng ký/tạo nhân vật, nhịp thường + lặp, đổi bãi, thư, điểm danh, công tắc bật/tắt, chết/phạt EXP.
+- Chưa phủ trong cùng trace: trade, boss/thuyền, claim/presence, revive, throttling/429, nhịp "old"/đổi epoch, receipt/checkpoint của PVE/room reward.
+- `datetime('now')` của SQLite vẫn theo đồng hồ thật nhưng được chuẩn hóa `<time>`; mở rộng sang presence cần cố định hàm SQL này trước.

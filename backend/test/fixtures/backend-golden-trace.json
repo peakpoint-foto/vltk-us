@@ -2569,11 +2569,184 @@
     },
     {
       "method": "POST",
-      "path": "/api/diem-danh",
-      "status": 503,
+      "path": "/api/quan-tri/cong-tac",
+      "status": 200,
       "body": {
-        "loi": "Tính năng đang tắt",
-        "ma": "tinh-nang-tat"
+        "ok": true,
+        "msg": "Điểm danh hằng ngày (F16): bật",
+        "ds": [
+          {
+            "ten": "thuong-dn",
+            "moTa": "Thưởng đăng nhập 42 ngày",
+            "bat": false
+          },
+          {
+            "ten": "thuong-online",
+            "moTa": "Thưởng giờ online (F3)",
+            "bat": false
+          },
+          {
+            "ten": "thuong-cap",
+            "moTa": "Thưởng thăng cấp (F4)",
+            "bat": false
+          },
+          {
+            "ten": "tan-thu",
+            "moTa": "Túi hỗ trợ tân thủ",
+            "bat": false
+          },
+          {
+            "ten": "phuc-duyen",
+            "moTa": "Phúc duyên (F5)",
+            "bat": false
+          },
+          {
+            "ten": "xem-do",
+            "moTa": "Xem đồ người khác (F2)",
+            "bat": true
+          },
+          {
+            "ten": "lich-su",
+            "moTa": "Lịch sử giao dịch (F7)",
+            "bat": true
+          },
+          {
+            "ten": "thong-bao-hen",
+            "moTa": "Thông báo hẹn giờ (F8)",
+            "bat": true
+          },
+          {
+            "ten": "gian-lan",
+            "moTa": "Bảng săn gian lận (F6)",
+            "bat": true
+          },
+          {
+            "ten": "tom-tat-phien",
+            "moTa": "Tóm tắt phiên (F9)",
+            "bat": true
+          },
+          {
+            "ten": "thong-ke",
+            "moTa": "Thống kê 7 ngày (F10)",
+            "bat": true
+          },
+          {
+            "ten": "nhac-hoat-dong",
+            "moTa": "Nhắc hoạt động (F11)",
+            "bat": true
+          },
+          {
+            "ten": "to-cao",
+            "moTa": "Tố cáo người chơi (F13)",
+            "bat": true
+          },
+          {
+            "ten": "ban-be",
+            "moTa": "Bạn bè (F14)",
+            "bat": true
+          },
+          {
+            "ten": "loi-nhan",
+            "moTa": "Lời nhắn ngoại tuyến (F15)",
+            "bat": true
+          },
+          {
+            "ten": "diem-danh",
+            "moTa": "Điểm danh hằng ngày (F16)",
+            "bat": true
+          },
+          {
+            "ten": "uy-thac",
+            "moTa": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
+            "bat": false
+          },
+          {
+            "ten": "bao-loi",
+            "moTa": "Báo lỗi trong game",
+            "bat": true
+          },
+          {
+            "ten": "npc-hang",
+            "moTa": "Hàng NPC Tương Dương",
+            "bat": false
+          },
+          {
+            "ten": "npc-cong-trang",
+            "moTa": "Công Trạng Quan + Cột Cờ",
+            "bat": false
+          },
+          {
+            "ten": "npc-su-kien",
+            "moTa": "NPC sự kiện tháng",
+            "bat": false
+          },
+          {
+            "ten": "bang",
+            "moTa": "Bang hội người chơi",
+            "bat": false
+          },
+          {
+            "ten": "cong-thanh",
+            "moTa": "Công Thành Quan",
+            "bat": false
+          },
+          {
+            "ten": "npc-kim-hoang",
+            "moTa": "Thợ Kim Hoàng + phân tách",
+            "bat": false
+          },
+          {
+            "ten": "npc-tay-luyen",
+            "moTa": "Tẩy luyện đồ xanh",
+            "bat": false
+          },
+          {
+            "ten": "npc-huyen-tinh",
+            "moTa": "Ghép Huyền Tinh",
+            "bat": false
+          },
+          {
+            "ten": "npc-vang",
+            "moTa": "Trang bị vàng 3 bậc",
+            "bat": false
+          }
+        ],
+        "tat": [
+          "thuong-dn",
+          "thuong-online",
+          "thuong-cap",
+          "tan-thu",
+          "phuc-duyen",
+          "uy-thac",
+          "npc-hang",
+          "npc-cong-trang",
+          "npc-su-kien",
+          "bang",
+          "cong-thanh",
+          "npc-kim-hoang",
+          "npc-tay-luyen",
+          "npc-huyen-tinh",
+          "npc-vang"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/diem-danh",
+      "status": 200,
+      "body": {
+        "dd": {
+          "ngay": 20231115,
+          "daNhan": false,
+          "chuoi": 1,
+          "laNgay7": false,
+          "thuong": {
+            "vang": 1000,
+            "thuoc": 3,
+            "mon": null
+          },
+          "chuKy": 7
+        }
       }
     },
     {
@@ -2949,6 +3122,25 @@
     },
     {
       "method": "POST",
+      "path": "/api/diem-danh",
+      "status": 200,
+      "body": {
+        "dd": {
+          "ngay": 20231115,
+          "daNhan": true,
+          "chuoi": 1,
+          "laNgay7": false,
+          "thuong": {
+            "vang": 1000,
+            "thuoc": 3,
+            "mon": null
+          },
+          "chuKy": 7
+        }
+      }
+    },
+    {
+      "method": "POST",
       "path": "/api/nhip",
       "status": 200,
       "body": {
@@ -3042,7 +3234,7 @@
         "id": 1,
         "user_id": 1,
         "slot": 0,
-        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000071000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":1118,\"xu\":0,\"bag\":[{\"k\":\"potion:1\",\"u\":1000000,\"n\":3,\"x\":0,\"y\":0}],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000138000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000140000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000020000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000138000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000142000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000033\",\"luc\":1700000142000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000007000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29,\"uMax\":1000000}",
+        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000071000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":1118,\"xu\":0,\"bag\":[{\"k\":\"potion:1\",\"u\":1000000,\"n\":3,\"x\":0,\"y\":0}],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000143000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000145000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000020000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000143000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000147000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000033\",\"luc\":1700000147000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000007000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29,\"uMax\":1000000}",
         "sua_luc": "<time>",
         "ver": 7
       },
@@ -3104,18 +3296,25 @@
         "id": 2,
         "boi": "golden_user",
         "viec": "cong-tac",
-        "chi_tiet": "diem-danh = tắt",
+        "chi_tiet": "diem-danh = bật",
         "luc": "<time>"
       },
       {
         "id": 3,
         "boi": "golden_user",
         "viec": "cong-tac",
-        "chi_tiet": "diem-danh = bật",
+        "chi_tiet": "diem-danh = tắt",
         "luc": "<time>"
       },
       {
         "id": 4,
+        "boi": "golden_user",
+        "viec": "cong-tac",
+        "chi_tiet": "diem-danh = bật",
+        "luc": "<time>"
+      },
+      {
+        "id": 5,
         "boi": "he-thong",
         "viec": "canh-bao:chet",
         "chi_tiet": "golden_user: máu 0 — phạt 6995 EXP",
@@ -3205,7 +3404,7 @@
         "user_id": 1,
         "ten": "golden_user",
         "zone": 53,
-        "giay": 58,
+        "giay": 63,
         "kill": 0,
         "cat": 0,
         "cap": 30,
