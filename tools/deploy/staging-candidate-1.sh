@@ -46,6 +46,10 @@ N=$(find "$DEPLOY/assets" -type f | wc -l | tr -d ' '); echo "asset files in dep
 [ "$N" -ge 22993 ] || die "fewer assets than the pinned payload (22993)"
 cp backend/wrangler.staging.toml "$OUT/wrangler.staging.toml.used"
 
+say "3b. Asset gate (strict)"
+. tools/deploy/asset-gate.sh
+kiemAssetTruocDeploy "$DEPLOY" "$OVERLAY" "$PAYLOAD" || die "asset gate thất bại; không backup/deploy"
+
 say "4. Backup staging D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.staging.toml --output "$OUT/d1-before.sql" )
 shasum -a 256 "$OUT/d1-before.sql" | tee "$OUT/d1-before.sha256"

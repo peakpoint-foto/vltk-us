@@ -28,7 +28,7 @@ say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/prod-candidate-5.sh tools/deploy/don-dep-deploy-cu.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh; do
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/don-dep-deploy-cu.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh tools/deploy/asset-gate.sh tools/deploy/asset-allow.txt tools/kiem/kiem-asset-404.mjs; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 git fetch origin main --quiet
@@ -74,6 +74,10 @@ if [ -f claude/icon-thieu-20261117.txt ]; then
   done
 fi
 cp backend/wrangler.toml "$OUT/wrangler.toml.used"
+
+say "3b. Asset gate (strict)"
+. "$SELF_DIR/asset-gate.sh"
+kiemAssetTruocDeploy "$DEPLOY" "$OVERLAY" "$PAYLOAD" || die "asset gate thất bại; không backup/deploy"
 
 say "4. Backup production D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.toml --output "$OUT/d1-before.sql" )
