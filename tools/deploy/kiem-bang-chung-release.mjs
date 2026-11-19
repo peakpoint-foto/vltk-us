@@ -1,6 +1,17 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { docManifest, kiemManifest, taoRegistry } from "./bang-chung-release-lib.mjs";
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  dsPortal,
+  docKhoaManifest,
+  docManifest,
+  kiemManifest,
+  taoRegistry,
+} from "./bang-chung-release-lib.mjs";
+
+const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const KHOA_MAC_DINH = process.env.RELEASE_GATE_KEY || join(homedir(), ".vltk-release-gate.key");
 
 const stop = (msg, ma = 1) => {
   console.error(`FAIL: ${msg}`);
@@ -35,8 +46,23 @@ try {
   stop(e.message);
 }
 
-const registry = taoRegistry();
-const loi = kiemManifest(manifest, { sha: ts.sha, registry });
+let key;
+try {
+  key = docKhoaManifest(KHOA_MAC_DINH);
+} catch (e) {
+  stop(e.message);
+}
+
+let registry;
+let portalFiles;
+try {
+  registry = taoRegistry();
+  portalFiles = dsPortal(ROOT);
+} catch (e) {
+  stop(`không đọc được registry từ checkout: ${e.message}`);
+}
+
+const loi = kiemManifest(manifest, { sha: ts.sha, registry, portalFiles, key });
 if (loi.length) {
   for (const l of loi) console.error(`  - ${l}`);
   stop("manifest không hợp lệ; không cho qua cổng release");

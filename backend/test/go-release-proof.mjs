@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,10 +11,13 @@ import {
   LENH,
   PORTAL_TOI_THIEU,
   SKIP_DUOC_DUYET,
+  docKhoaManifest,
   docManifest,
+  dsPortal,
   ghiManifestNguyenTu,
   hashRegistry,
   kiemManifest,
+  kyManifest,
   taoManifestChuan,
   taoRegistry,
   tongKetBackend,
@@ -23,6 +27,9 @@ import {
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SHA = "a".repeat(40);
 const SHA_KHAC = "b".repeat(40);
+const KHOA = randomBytes(32).toString("hex");
+const portalFiles = dsPortal(ROOT);
+const portalCommand = LENH.portal(portalFiles);
 
 const backendTot = (pass, fail, skipped) => ({
   command: LENH.backend,
@@ -33,7 +40,7 @@ const backendTot = (pass, fail, skipped) => ({
   total: pass + fail + skipped.length,
 });
 const portalTot = (pass, fail, skipped = []) => ({
-  command: LENH.portal,
+  command: portalCommand,
   exitCode: fail === 0 ? 0 : 1,
   pass,
   fail,
@@ -48,7 +55,7 @@ const reg265 = {
   extras: 2,
 };
 
-const mau = () =>
+const raw = () =>
   taoManifestChuan({
     sha: SHA,
     branch: "main",
@@ -59,12 +66,15 @@ const mau = () =>
     portal: portalTot(PORTAL_TOI_THIEU, 0),
     generatedAt: "2026-11-19T00:00:00.000Z",
   });
+const ky = (m) => kyManifest(m, KHOA);
+const mau = () => ky(raw());
 const sua = (fn) => {
-  const m = structuredClone(mau());
+  const m = raw();
   fn(m);
-  return m;
+  return ky(m);
 };
-const loi = (m = mau(), opt = {}) => kiemManifest(m, { sha: SHA, registry: reg265, ...opt });
+const loi = (m = mau(), opt = {}) =>
+  kiemManifest(m, { sha: SHA, registry: reg265, portalFiles, key: KHOA, ...opt });
 
 assert.deepEqual(loi(), [], "manifest 265/0/2 + portal 125 phải đạt");
 assert.deepEqual(loi(mau(), { sha: SHA }), [], "SHA đúng phải đạt");
@@ -90,6 +100,12 @@ assert.ok(loi(sua((m) => { m.presence.pcData = false; })).length > 0,
   "thiếu dữ liệu PC phải bị từ chối");
 assert.ok(loi(sua((m) => { m.suites.backend.them = true; })).length > 0,
   "trường lạ phải bị từ chối");
+const proofSua = mau();
+proofSua.proof.value = "0".repeat(64);
+assert.ok(loi(proofSua).length > 0, "proof sửa tay phải bị từ chối");
+assert.ok(loi(raw()).length > 0, "manifest không có proof phải bị từ chối");
+assert.ok(loi(mau(), { key: "c".repeat(64) }).length > 0,
+  "khóa khác phải bị từ chối");
 
 const hopLe = JSON.stringify(mau());
 assert.throws(() => docManifest(hopLe.slice(0, -8)), /không phải JSON|252/,
@@ -111,22 +127,32 @@ assert.deepEqual(tongKetPortalTap(tapPortal), { pass: 125, fail: 0, boQua: 0, to
 assert.equal(tongKetPortalTap("# tests 1\n"), null);
 
 const thuMuc = mkdtempSync(join(tmpdir(), "vltk-gate-fixture-"));
+const keyFile = join(thuMuc, "key");
+writeFileSync(keyFile, `${KHOA}\n`, { mode: 0o600 });
+assert.equal(docKhoaManifest(keyFile), KHOA, "đọc lại đúng khóa");
+assert.throws(() => docKhoaManifest(join(thuMuc, "khong-co")), /thiếu khóa/);
+const keyMoi = join(thuMuc, "key-moi");
+const khoaMoi = docKhoaManifest(keyMoi, { tao: true });
+assert.match(khoaMoi, /^[0-9a-f]{64}$/, "khóa sinh mới phải 64 hex");
+assert.equal(docKhoaManifest(keyMoi), khoaMoi, "khóa sinh mới đọc lại ổn định");
+
 const manifestFile = join(thuMuc, "manifest.json");
 ghiManifestNguyenTu(manifestFile, mau());
 assert.deepEqual(JSON.parse(readFileSync(manifestFile, "utf8")), mau());
-assert.deepEqual(readdirSync(thuMuc), ["manifest.json"], "ghi nguyên tử không được để file tạm");
-ghiManifestNguyenTu(manifestFile, { ...mau(), branch: "khac" });
+assert.deepEqual(readdirSync(thuMuc).filter((f) => f.includes(".tmp")), [], "ghi nguyên tử không được để file tạm");
+ghiManifestNguyenTu(manifestFile, ky({ ...raw(), branch: "khac" }));
 assert.equal(JSON.parse(readFileSync(manifestFile, "utf8")).branch, "khac", "ghi đè nguyên tử phải thay nội dung");
 
 const gate = fileURLToPath(new URL("../../tools/deploy/release-gate.sh", import.meta.url));
-const chayGate = (file, sha = SHA) => spawnSync("bash", [
+const bash = existsSync("/bin/bash") ? "/bin/bash" : "bash";
+const chayGate = (file, sha = SHA, { gateFile = gate, env = {} } = {}) => spawnSync(bash, [
   "-c",
   'source "$1"; SRC_SHA="$2"; RELEASE_GATE_SHA="$3"; RELEASE_GATE_FILE="$4"; kiemReleaseGate; echo "RC=$?"',
-  "bash", gate, SHA, sha, file,
-], { cwd: ROOT, encoding: "utf8" });
+  "bash", gateFile, SHA, sha, file,
+], { cwd: ROOT, encoding: "utf8", env: { ...process.env, RELEASE_GATE_KEY: keyFile, ...env } });
 
 const regHienTai = taoRegistry();
-const manifestHienTai = () => taoManifestChuan({
+const manifestHienTai = () => ky(taoManifestChuan({
   sha: SHA,
   branch: "main",
   node: "v26.13.0",
@@ -135,7 +161,7 @@ const manifestHienTai = () => taoManifestChuan({
   backend: backendTot(regHienTai.bo.count, 0, [...SKIP_DUOC_DUYET]),
   portal: portalTot(PORTAL_TOI_THIEU, 0),
   generatedAt: "2026-11-19T00:00:00.000Z",
-});
+}));
 const ghi = (ten, noiDung) => {
   const f = join(thuMuc, ten);
   writeFileSync(f, noiDung);
@@ -169,5 +195,27 @@ assert.match(rCat.stdout + rCat.stderr, /RC=1/, "file bị cắt phải dừng c
 const regCu = ghi("reg-cu.json", JSON.stringify(mau()));
 const rRegCu = chayGate(regCu);
 assert.match(rRegCu.stdout + rRegCu.stderr, /RC=1/, "registry cũ trên base mới phải dừng cổng");
+
+const khongKy = ghi("khong-ky.json", JSON.stringify(raw()));
+const rKhongKy = chayGate(khongKy);
+assert.match(rKhongKy.stdout + rKhongKy.stderr, /RC=1/, "manifest không proof phải dừng cổng");
+
+const proofSai = structuredClone(manifestHienTai());
+proofSai.proof.value = "0".repeat(64);
+const rProofSai = chayGate(ghi("proof-sai.json", JSON.stringify(proofSai)));
+assert.match(rProofSai.stdout + rProofSai.stderr, /RC=1/, "proof sai phải dừng cổng");
+
+const rThieuKhoa = chayGate(totFile, SHA, { env: { RELEASE_GATE_KEY: join(thuMuc, "khong-co-key") } });
+assert.match(rThieuKhoa.stdout + rThieuKhoa.stderr, /RC=1/, "thiếu khóa phải dừng cổng");
+
+const copyDir = mkdtempSync(join(tmpdir(), "vltk-gate-copy-"));
+const gateCopy = join(copyDir, "release-gate.sh");
+copyFileSync(gate, gateCopy);
+const rThieuVerifier = chayGate(totFile, SHA, { gateFile: gateCopy });
+assert.match(rThieuVerifier.stdout + rThieuVerifier.stderr, /RC=1/, "thiếu verifier phải dừng cổng");
+
+const rThieuNode = chayGate(totFile, SHA, { env: { PATH: copyDir } });
+assert.match(rThieuNode.stdout + rThieuNode.stderr, /RC=1/, "thiếu node phải dừng cổng");
+assert.match(rThieuNode.stdout + rThieuNode.stderr, /thiếu node/, "thiếu node phải báo rõ");
 
 console.log("go-release-proof: PASS");

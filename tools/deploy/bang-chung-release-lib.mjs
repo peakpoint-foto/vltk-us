@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import { mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { BO } from "../bo-core.mjs";
 import { PC_TESTS } from "../bo-pc.mjs";
@@ -11,7 +11,7 @@ export const SKIP_DUOC_DUYET = Object.freeze(["phong", "smoke"]);
 export const PORTAL_TOI_THIEU = 125;
 export const LENH = Object.freeze({
   backend: "node tools/chay-tat-ca-test.mjs",
-  portal: "node --import ./backend/test/register.mjs --test --test-reporter=tap portal/test/*.test.mjs",
+  portal: (files) => `node --import ./backend/test/register.mjs --test --test-reporter=tap ${files.join(" ")}`,
 });
 
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -23,6 +23,57 @@ const laInt = (v) => Number.isInteger(v) && v >= 0;
 
 export function hashRegistry(names) {
   return createHash("sha256").update([...names].sort().join("\n")).digest("hex");
+}
+
+export function dsPortal(root) {
+  return readdirSync(join(root, "portal/test"))
+    .filter((f) => f.endsWith(".test.mjs"))
+    .sort()
+    .map((f) => `portal/test/${f}`);
+}
+
+export function docKhoaManifest(file, { tao = false } = {}) {
+  if (existsSync(file)) {
+    const khoa = readFileSync(file, "utf8").trim();
+    if (!HASH_RE.test(khoa)) throw new Error(`khóa manifest ${file} không hợp lệ`);
+    return khoa;
+  }
+  if (!tao) {
+    throw new Error(`thiếu khóa manifest ${file}; chạy generator trên máy này hoặc đặt RELEASE_GATE_KEY`);
+  }
+  const khoa = randomBytes(32).toString("hex");
+  mkdirSync(dirname(file), { recursive: true });
+  try {
+    writeFileSync(file, `${khoa}\n`, { flag: "wx", mode: 0o600 });
+  } catch (e) {
+    if (e.code === "EEXIST") return docKhoaManifest(file);
+    throw e;
+  }
+  return khoa;
+}
+
+function chuanHoa(v) {
+  if (Array.isArray(v)) return v.map(chuanHoa);
+  if (v !== null && typeof v === "object") {
+    const out = {};
+    for (const k of Object.keys(v).sort()) out[k] = chuanHoa(v[k]);
+    return out;
+  }
+  return v;
+}
+
+export function kyManifest(m, khoa) {
+  const than = { ...m };
+  delete than.proof;
+  const value = createHmac("sha256", khoa).update(JSON.stringify(chuanHoa(than))).digest("hex");
+  return { ...m, proof: { alg: "hmac-sha256", value } };
+}
+
+export function kiemChuKy(m, khoa) {
+  const than = { ...m };
+  delete than.proof;
+  const value = createHmac("sha256", khoa).update(JSON.stringify(chuanHoa(than))).digest("hex");
+  return value === m?.proof?.value;
 }
 
 export function taoRegistry(bo = BO, pc = PC_TESTS) {
@@ -129,9 +180,9 @@ function kiemBackend(s, registry, loi) {
   }
 }
 
-function kiemPortal(s, loi) {
+function kiemPortal(s, portalCommand, loi) {
   if (!kiemSuite(s, "suites.portal", loi)) return;
-  if (s.command !== LENH.portal) loi.push("suites.portal.command không phải runner portal");
+  if (s.command !== portalCommand) loi.push("suites.portal.command không khớp danh sách portal/test hiện tại");
   if (s.exitCode !== 0) loi.push(`suites.portal.exitCode ${s.exitCode} != 0`);
   if (s.fail !== 0) loi.push(`suites.portal.fail ${s.fail} != 0`);
   if (s.skipped.length !== 0) loi.push("suites.portal.skipped phải rỗng");
@@ -139,10 +190,10 @@ function kiemPortal(s, loi) {
   if (s.pass < PORTAL_TOI_THIEU) loi.push(`suites.portal.pass ${s.pass} < ${PORTAL_TOI_THIEU}`);
 }
 
-export function kiemManifest(m, { sha, registry }) {
+export function kiemManifest(m, { sha, registry, portalFiles, key }) {
   const loi = [];
   if (!laObj(m)) return ["manifest phải là JSON object"];
-  kiemKhoa(m, "manifest", ["format", "version", "generatedAt", "source", "node", "profile", "presence", "registry", "suites"], loi);
+  kiemKhoa(m, "manifest", ["format", "version", "generatedAt", "source", "node", "profile", "presence", "registry", "suites", "proof"], loi);
   if (m.format !== DINH_DANG) loi.push(`format phải là ${DINH_DANG}`);
   if (m.version !== PHIEN_BAN) loi.push(`version phải là ${PHIEN_BAN}`);
   if (m.profile !== "release") loi.push("profile phải là release");
@@ -152,6 +203,20 @@ export function kiemManifest(m, { sha, registry }) {
   const node = typeof m.node === "string" ? NODE_RE.exec(m.node) : null;
   if (!node) loi.push("node phải có dạng vX.Y.Z");
   else if (Number(node[1]) < 22) loi.push(`node ${m.node} < v22`);
+
+  if (!laObj(m.proof)) loi.push("proof phải là object");
+  else {
+    kiemKhoa(m.proof, "proof", ["alg", "value"], loi);
+    if (m.proof.alg !== "hmac-sha256") loi.push("proof.alg phải là hmac-sha256");
+    if (typeof m.proof.value !== "string" || !HASH_RE.test(m.proof.value)) {
+      loi.push("proof.value phải là HMAC-SHA256 hex");
+    }
+  }
+  if (typeof key !== "string" || !HASH_RE.test(key)) {
+    loi.push("thiếu hoặc sai khóa xác thực manifest");
+  } else if (!kiemChuKy(m, key)) {
+    loi.push("proof HMAC không hợp lệ (manifest không do generator tạo hoặc khóa khác)");
+  }
 
   if (!laObj(m.source)) loi.push("source phải là object");
   else {
@@ -207,7 +272,11 @@ export function kiemManifest(m, { sha, registry }) {
   else {
     kiemKhoa(m.suites, "suites", ["backend", "portal"], loi);
     kiemBackend(m.suites.backend, registry, loi);
-    kiemPortal(m.suites.portal, loi);
+    const dsPortalHopLe = Array.isArray(portalFiles)
+      && portalFiles.length > 0
+      && portalFiles.every((f) => typeof f === "string" && f);
+    if (!dsPortalHopLe) loi.push("thiếu danh sách portal/test để đối chiếu");
+    kiemPortal(m.suites.portal, dsPortalHopLe ? LENH.portal(portalFiles) : "", loi);
   }
 
   return loi;

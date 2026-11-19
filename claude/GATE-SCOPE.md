@@ -26,10 +26,11 @@
 ## Manifest release gate (G01)
 
 - File mặc định `$HOME/vltk-release-gate.json`; `RELEASE_GATE_FILE` đổi đường dẫn.
-- Sinh bằng `node tools/deploy/ghi-bang-chung-release.mjs --out <file>` trên đúng HEAD, tracked clean, có `../server clone/server1` và `../Client_VLTK`. Generator chạy backend release profile + portal, tự kiểm rồi mới ghi file tạm và đổi tên.
-- Schema version 1: `format`, `version`, `generatedAt`, `source{sha 40 hex, branch, trackedClean}`, `node vX.Y.Z`, `profile=release`, `presence{pcData, clientData, portal}`, `registry{bo{count,hash}, pc{count,hash}, core, extras}`, `suites{backend,portal}{command,exitCode,pass,fail,skipped,total}`.
-- Cổng chỉ qua khi: SHA khớp HEAD; registry BO/PC khớp hash checkout; backend exit 0, fail 0, pass = BO, total = BO + 2, skip đúng `{phong, smoke}`; portal exit 0, fail 0, skip rỗng, pass ≥ 125; presence đủ; không có khóa lạ.
-- Marker cũ `252/0/2` và file text cũ không được chấp nhận; không có fallback. File hỏng/thiếu/không đọc được thì cổng dừng.
+- Sinh bằng `node tools/deploy/ghi-bang-chung-release.mjs --out <file>` trên đúng HEAD, tracked clean, có `../server clone/server1` và `../Client_VLTK`. Generator chạy test trong snapshot `git archive <SHA>` (không chạy trên cây làm việc), kiểm lại HEAD/tracked-clean sau khi chạy, tự kiểm rồi mới ghi file tạm và đổi tên.
+- Khóa HMAC mặc định `$HOME/.vltk-release-gate.key` (mode 600, không commit, không đưa vào manifest); `RELEASE_GATE_KEY` đổi đường dẫn. Manifest có `proof` HMAC-SHA256 để marker tự viết không qua cổng.
+- Schema version 1: `format`, `version`, `generatedAt`, `source{sha 40 hex, branch, trackedClean}`, `node vX.Y.Z`, `profile=release`, `presence{pcData, clientData, portal}`, `registry{bo{count,hash}, pc{count,hash}, core, extras}`, `suites{backend,portal}{command,exitCode,pass,fail,skipped,total}`, `proof{alg,value}`.
+- Cổng chỉ qua khi: SHA khớp HEAD; registry BO/PC khớp hash checkout; backend exit 0, fail 0, pass = BO, total = BO + 2, skip đúng `{phong, smoke}`; portal exit 0, fail 0, skip rỗng, pass ≥ 125, command khớp danh sách `portal/test`; presence đủ; proof HMAC đúng; không có khóa lạ.
+- Marker cũ `252/0/2` và file text cũ không được chấp nhận; không có fallback. File hỏng/thiếu/không đọc được hoặc thiếu khóa/verifier thì cổng dừng.
 
 ## Muốn CI chạy PC suite
 
