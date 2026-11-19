@@ -4,6 +4,7 @@
 body.ui-v5 {
   --v5-bg: #101712;
   --v5-panel: #14201a;
+  --v5-panel-solid: #12100c;
   --v5-text: #eeeadd;
   --v5-muted: #d5d8c9;
   --v5-gold: #c49b58;
@@ -21,17 +22,16 @@ body.ui-v5 {
   --v5-track: #2a2a22;
   --v5-edge: #3a5244;
   --v5-input: #0c1410;
-  --v5-panel-solid: #12100c;
   --v5-panel-rgb: 10, 16, 12;
   --v5-panel-2-rgb: 20, 32, 26;
   --v5-scrim-rgb: 8, 14, 10;
+  --v5-tab-bg-rgb: 6, 10, 8;
+  --v5-bar-bg-rgb: 8, 10, 9;
+  --v5-tab-on-rgb: 120, 88, 30;
+  --v5-tab-on-ink: #ffe6a8;
   --v5-gold-soft: #e8c788;
   --v5-ink-strong: #120d06;
   --v5-tab-ink: #e8fbf3;
-  --v5-pill-rgb: 8, 10, 9;
-  --v5-tab-bg-rgb: 6, 10, 8;
-  --v5-tab-on-ink: #ffe6a8;
-  --v5-tab-on-rgb: 120, 88, 30;
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
@@ -161,6 +161,11 @@ body.ui-v5 .entry-title { font-family: var(--font); }
 body.ui-v5 #jxwin .jw {
   box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
 }
+body.ui-v5 #jxwin .jw[data-w5="status"] {
+  background-image: url("../../assets/ui/win/img/x_45394681.png") !important;
+  background-size: 318px 438px !important;
+  background-position: 0 0 !important;
+}
 body.ui-v5 #jxwin .jw[data-w5="status"]::before {
   content: "Nhân vật";
   position: absolute; left: 0; right: 0; top: 0; height: 28px;
@@ -168,18 +173,6 @@ body.ui-v5 #jxwin .jw[data-w5="status"]::before {
   color: var(--v5-ink); font: 600 14px/1 var(--v5-font);
   text-shadow: none; pointer-events: none;
 }
-@media (min-width: 1024px) {
-  body.ui-v5:not(.dt) #jxwin .jw[data-w5="status"] {
-    background-image: url("../../assets/ui/hud/pc/status.png") !important;
-    background-size: 318px 438px !important;
-    background-position: 0 0 !important;
-  }
-}
-body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-i { overflow: hidden; }
-body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-t {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
-}
-body.ui-v5 #jxwin [data-n="ClickHere"] .jw-t { display: none; }
 body.ui-v5 #jxwin .jw[data-w5="items"] {
   background-image: url("../../assets/ui/win/img/daojumianban_e0caefad.png") !important;
   background-size: 214px 474px !important;
@@ -636,7 +629,7 @@ body.ui-v5 #jxhud .jx-qa { font-family: var(--font); }
 body.ui-v5 #jxhud .jx-chat { border-radius: 6px; padding-bottom: 4px; }
 body.ui-v5 #jxhud .jx-bar span {
   left: 50%; right: auto; width: max-content; min-width: 46px; transform: translateX(-50%);
-  padding: 0 4px; border-radius: 3px; background: rgba(var(--v5-pill-rgb), .74);
+  padding: 0 4px; border-radius: 3px; background: rgba(var(--v5-bar-bg-rgb), .74);
   font: 600 12px/15px var(--font);
 }
 body.ui-v5 #jxhud .jx-tab {
@@ -784,6 +777,12 @@ body.dt.ui-v5 #jxwin .jw[data-w5="exchange"] :is([data-n="OkBtn"], [data-n="Trad
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px var(--v5-line);
 }
+
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-i { overflow: hidden; }
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-t {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+body.ui-v5 #jxwin [data-n="ClickHere"] .jw-t { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   body.ui-v5 *, body.ui-v5 *::before, body.ui-v5 *::after { transition-duration: .01ms !important; }

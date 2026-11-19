@@ -1,9 +1,11 @@
-﻿_round2_lab/
+_round2_lab/
 _giai-ma-map/
 _bak_truoc_sua/
 test-results/
 backend/
 docs/
+claude/
+.github/
 node_modules/
 *.vhdx
 _to_delete/

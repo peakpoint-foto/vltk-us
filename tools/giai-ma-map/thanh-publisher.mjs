@@ -43,7 +43,10 @@ export function publishCity({ id, name, selectNpcs, scripts, walkAnchors }, chec
   });
   const indexFile = path.join(root, "assets/web/map/full/index.json"), npcFile = path.join(root, "assets/data/npc-them.json");
   const index = JSON.parse(fs.readFileSync(indexFile, "utf8")), extra = JSON.parse(fs.readFileSync(npcFile, "utf8"));
-  index.maps[`c${id}`] = meta; index.jmo[`c${id}`] = grid;
+  index.maps[`c${id}`] = meta;
+  const jmoName = `c${id}`, jmoFile = path.join(root, "assets/web/map/full/jmo", jmoName + ".json");
+  index.jmoFiles = [...new Set([...(index.jmoFiles || []), jmoName])].sort();
+  if (index.jmo) delete index.jmo[jmoName];
   const zone = { id, n: name, map: `c${id}`, jmo: `c${id}`, kind: "thành" }, at = index.zones.findIndex(z => z.id === id);
   if (at < 0) index.zones.push(zone); else index.zones[at] = zone;
   extra.maps[id] = [...(extra.maps[id] || []).filter(n => !npcs.some(r => r.tpl === n.tpl && r.scriptGoc === n.scriptGoc)), ...npcs];
@@ -58,10 +61,12 @@ export function publishCity({ id, name, selectNpcs, scripts, walkAnchors }, chec
     if (!source.startsWith(stage + path.sep) || !out.startsWith(target + path.sep) || !fs.statSync(source).isFile()) throw new Error(`Tài sản ngoài staging/thiếu: ${file}`);
   }
   if (check) {
+    if (!fs.existsSync(jmoFile) || fs.readFileSync(jmoFile, "utf8").trim() !== JSON.stringify(grid)) throw new Error(`Lưới ${name} phát hành lệch`);
     if (fs.readFileSync(indexFile, "utf8") !== JSON.stringify(index) || fs.readFileSync(npcFile, "utf8") !== JSON.stringify(extra)) throw new Error(`Dữ liệu ${name} phát hành đã lệch`);
     for (const file of files) if (!fs.existsSync(path.join(target, file)) || !fs.readFileSync(path.join(target, file)).equals(fs.readFileSync(path.join(stage, file)))) throw new Error(`Tài sản phát hành lệch: ${file}`);
   } else {
     for (const file of files) { const out = path.join(target, file); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.copyFileSync(path.join(stage, file), out); }
+    fs.mkdirSync(path.dirname(jmoFile), { recursive: true }); fs.writeFileSync(jmoFile, JSON.stringify(grid));
     fs.writeFileSync(indexFile, JSON.stringify(index)); fs.writeFileSync(npcFile, JSON.stringify(extra));
   }
   console.log(`${name}${id}: ${tiles}tile,${objects.objs.length}vật thể,${npcs.length}NPC; ${check ? "kiểm đạt" : "đã phát hành"}`);

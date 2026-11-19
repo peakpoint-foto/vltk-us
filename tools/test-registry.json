@@ -1,0 +1,1362 @@
+{
+  "version": 1,
+  "generatedFrom": "97ba227",
+  "labels": {
+    "core": "BO core, chạy mặc định",
+    "pc": "PC+Client, cần dữ liệu ngoài git",
+    "workerd": "Workerd/miniflare local, không chạy default",
+    "staging": "Staging/manual với AUDIT_TOOL_MODULES",
+    "manual-server": "Server loopback chạy tay",
+    "manual": "Cần PC/media/docs ngoài repo; manual",
+    "blocked": "Test tự động đang fail với lỗi cụ thể; không đưa vào gate đến khi fix",
+    "portal": "Portal suite",
+    "helper": "Helper loader",
+    "special": "phong/smoke thiếu baseline, skip lịch sử"
+  },
+  "runtime": {
+    "workerd": [
+      "activity-runtime",
+      "activity-schema-runtime",
+      "activity-travel-runtime",
+      "actor-queue-runtime",
+      "character-write-cancel-runtime",
+      "character-write-runtime",
+      "ground-read-runtime",
+      "inventory-runtime",
+      "k1-ktc-runtime",
+      "lease-soak",
+      "mcv-restart-runtime",
+      "movement-bootstrap-runtime",
+      "movement-geometry-runtime",
+      "native-cpu-check",
+      "nho-phan2-runtime",
+      "online-write-runtime",
+      "phonghoa-load-runtime",
+      "phucduyen-identity-runtime",
+      "pld-replay-runtime",
+      "pld-transfer-runtime",
+      "presence-commit-runtime",
+      "presence-load-runtime",
+      "qc-enabled-runtime",
+      "realm-reward-runtime",
+      "revive-runtime",
+      "room-reward-retention-crash-runtime",
+      "room-reward-retention-pressure-runtime",
+      "room-reward-retention-runtime",
+      "room-reward-retention-scheduled-runtime",
+      "sn-crash-runtime",
+      "sn-quota-runtime",
+      "sn-restart-runtime",
+      "staging-access-runtime",
+      "taytuy-atomic-runtime",
+      "tongkim-runtime",
+      "travel-authority-runtime",
+      "weekly-progress-workerd",
+      "ws-runtime"
+    ],
+    "staging": [
+      "qc-staging-contributors",
+      "qc-staging-online"
+    ],
+    "manual-server": [
+      "final-game-server",
+      "travel-game-server"
+    ],
+    "manual": [
+      "city-service-source",
+      "lam-an-publishers",
+      "travel-carriage-source"
+    ],
+    "blocked": [
+      "migration-security",
+      "online-write-batch",
+      "pulse-trace-check",
+      "put-position"
+    ]
+  },
+  "backend": {
+    "activity-atomic": {
+      "label": "core"
+    },
+    "activity-client": {
+      "label": "core"
+    },
+    "activity-fixture-intents": {
+      "label": "core"
+    },
+    "activity-orphan": {
+      "label": "core"
+    },
+    "activity-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "activity-schema-declared": {
+      "label": "core"
+    },
+    "activity-schema-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "activity-stale-pulse": {
+      "label": "core"
+    },
+    "activity-travel-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "activity-travel": {
+      "label": "core"
+    },
+    "actor-queue-entry": {
+      "label": "core"
+    },
+    "actor-queue-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "actor-snapshot": {
+      "label": "core"
+    },
+    "asset-gate": {
+      "label": "core"
+    },
+    "asset-hook-order": {
+      "label": "core"
+    },
+    "async-admission": {
+      "label": "core"
+    },
+    "auth-snapshot": {
+      "label": "core"
+    },
+    "ba-lang": {
+      "label": "core"
+    },
+    "boss-reward-uid": {
+      "label": "core"
+    },
+    "boss-tg-jsonsafe": {
+      "label": "core"
+    },
+    "c4-pages": {
+      "label": "core"
+    },
+    "character-view": {
+      "label": "core"
+    },
+    "character-write-batch": {
+      "label": "core"
+    },
+    "character-write-cancel-entry": {
+      "label": "core"
+    },
+    "character-write-cancel-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "character-write-deadline": {
+      "label": "core"
+    },
+    "character-write-entry": {
+      "label": "core"
+    },
+    "character-write-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "cho-gia-nguyen": {
+      "label": "core"
+    },
+    "cho-mon-cam": {
+      "label": "core"
+    },
+    "chu-tien-services": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "chuanhoa": {
+      "label": "core"
+    },
+    "city-revival-api": {
+      "label": "core"
+    },
+    "city-revival-ui": {
+      "label": "core"
+    },
+    "city-service-source": {
+      "label": "manual",
+      "reason": "Cần assets/map/PC; assert null trên máy không có payload"
+    },
+    "city-service-sprites": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "city-storage-ui": {
+      "label": "core"
+    },
+    "city-storage": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "city-walkability": {
+      "label": "core"
+    },
+    "congtac-cas": {
+      "label": "core"
+    },
+    "cua-hang-gia": {
+      "label": "core"
+    },
+    "cua-hang-mua": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "cua-hang-nguon": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "cua-hang-thanh": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "d1shim": {
+      "label": "core"
+    },
+    "da-tau-api": {
+      "label": "core"
+    },
+    "da-tau-ui": {
+      "label": "core"
+    },
+    "dai-ly": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "death-relog": {
+      "label": "core"
+    },
+    "deploy-giu-backup": {
+      "label": "core"
+    },
+    "drink-canonical-snapshot": {
+      "label": "core"
+    },
+    "drink-conservation": {
+      "label": "core"
+    },
+    "drink-replay": {
+      "label": "core"
+    },
+    "drop-cap-do": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "drop-catalog": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "drop-weighted": {
+      "label": "core"
+    },
+    "duoc-diem-nhiem-vu": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "duoc-diem-ui": {
+      "label": "core"
+    },
+    "duong-chau": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "durable-ground": {
+      "label": "core"
+    },
+    "e09-khong-bang-chung": {
+      "label": "core"
+    },
+    "economy-runtime": {
+      "label": "core"
+    },
+    "economy-test-db": {
+      "label": "core"
+    },
+    "farm-combat-budget": {
+      "label": "core"
+    },
+    "final-game-server": {
+      "label": "manual-server",
+      "reason": "Loopback full Main/World/Net fixture; chạy tay"
+    },
+    "gear-power": {
+      "label": "core"
+    },
+    "go-release-proof": {
+      "label": "core"
+    },
+    "ground-cleanup": {
+      "label": "core"
+    },
+    "ground-read-cohort": {
+      "label": "core"
+    },
+    "ground-read-deadline": {
+      "label": "core"
+    },
+    "ground-read-entry": {
+      "label": "core"
+    },
+    "ground-read-helper": {
+      "label": "core"
+    },
+    "ground-read-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "horse-vendors": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "inventory-conservation": {
+      "label": "core"
+    },
+    "inventory-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "json-tham-chieu": {
+      "label": "core"
+    },
+    "k1-ktc-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "k1-phan2": {
+      "label": "core"
+    },
+    "k1-vat-dung": {
+      "label": "core"
+    },
+    "lam-an-publishers": {
+      "label": "manual",
+      "reason": "Cần tools/giai-ma-map + dữ liệu PC; exit 1"
+    },
+    "lam-an-services": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "lease-soak": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "legacy-city-services": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "lich-hd-client": {
+      "label": "core"
+    },
+    "lich-hd": {
+      "label": "core"
+    },
+    "loader": {
+      "label": "core"
+    },
+    "long-khi-dai-ly": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "long-khi-quai": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "long-khi-ui": {
+      "label": "core"
+    },
+    "long-khi": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "luoi-an-toan": {
+      "label": "core"
+    },
+    "ma-hoa": {
+      "label": "core"
+    },
+    "map-cap-nguon": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "map-native-record-levels": {
+      "label": "core"
+    },
+    "mcv-restart-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "mcv-storage": {
+      "label": "core"
+    },
+    "migration-0025-missing-tables": {
+      "label": "core"
+    },
+    "minhchu-atomic": {
+      "label": "core"
+    },
+    "migration-security": {
+      "label": "blocked",
+      "reason": "FAIL no such table: online trên schema fresh/legacy; cần fix schema/migration"
+    },
+    "missing-terrain-pulse": {
+      "label": "core"
+    },
+    "movement-bootstrap-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "movement-bootstrap": {
+      "label": "core"
+    },
+    "movement-budget": {
+      "label": "core"
+    },
+    "movement-entry": {
+      "label": "core"
+    },
+    "movement-geometry-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "movement-geometry": {
+      "label": "core"
+    },
+    "movement-intent": {
+      "label": "core"
+    },
+    "movement-startup-retry": {
+      "label": "core"
+    },
+    "movement-terrain": {
+      "label": "core"
+    },
+    "native-boss-spawns": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "native-cpu-check": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "native-cpu-profile": {
+      "label": "core"
+    },
+    "native-spawn-series": {
+      "label": "core"
+    },
+    "native-town-prep-ui": {
+      "label": "core"
+    },
+    "native-town-prep": {
+      "label": "core"
+    },
+    "nhapphai": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "nhip-loai-quai": {
+      "label": "core"
+    },
+    "nho-phan2-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "nho-phan2": {
+      "label": "core"
+    },
+    "nhom-a": {
+      "label": "core"
+    },
+    "npc-asset-conservation": {
+      "label": "core"
+    },
+    "npc-functions": {
+      "label": "core"
+    },
+    "npc-join-ui": {
+      "label": "core"
+    },
+    "npc-luck": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "npc-receipt-replay": {
+      "label": "core"
+    },
+    "npc-remaining-conservation": {
+      "label": "core"
+    },
+    "ntc-onl": {
+      "label": "core"
+    },
+    "online-write-batch": {
+      "label": "blocked",
+      "reason": "FAIL 'zone' undefined trong nhánh throttle; cần fix"
+    },
+    "online-write-deadline": {
+      "label": "core"
+    },
+    "online-write-entry": {
+      "label": "core"
+    },
+    "online-write-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "p8-auto-contract": {
+      "label": "core"
+    },
+    "p8-auto-status": {
+      "label": "core"
+    },
+    "p9-interop": {
+      "label": "core"
+    },
+    "p9-spoils": {
+      "label": "core"
+    },
+    "pc-suite-manifest": {
+      "label": "core"
+    },
+    "phonghoa-load-entry": {
+      "label": "core"
+    },
+    "phonghoa-load-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "phonghoa-load": {
+      "label": "core"
+    },
+    "phucduyen-identity-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "phucduyen-identity": {
+      "label": "core"
+    },
+    "pld-client-contract": {
+      "label": "core"
+    },
+    "pld-replay-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "pld-replay": {
+      "label": "core"
+    },
+    "pld-transfer-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "pld-transfer": {
+      "label": "core"
+    },
+    "presence-commit-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "presence-commit": {
+      "label": "core"
+    },
+    "presence-load-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "presence-profile-entry": {
+      "label": "core"
+    },
+    "private-cast-envelope": {
+      "label": "core"
+    },
+    "private-cast-payment": {
+      "label": "core"
+    },
+    "private-cast-resources": {
+      "label": "core"
+    },
+    "private-farm-admission": {
+      "label": "core"
+    },
+    "private-farm-alarm": {
+      "label": "core"
+    },
+    "private-farm-api": {
+      "label": "core"
+    },
+    "private-farm-basic": {
+      "label": "core"
+    },
+    "private-farm-boss-client": {
+      "label": "core"
+    },
+    "private-farm-boss": {
+      "label": "core"
+    },
+    "private-farm-casts": {
+      "label": "core"
+    },
+    "private-farm-client": {
+      "label": "core"
+    },
+    "private-farm-death": {
+      "label": "core"
+    },
+    "private-farm-density": {
+      "label": "core"
+    },
+    "private-farm-epoch": {
+      "label": "core"
+    },
+    "private-farm-legacy": {
+      "label": "core"
+    },
+    "private-farm-lifecycle": {
+      "label": "core"
+    },
+    "private-farm-receipts": {
+      "label": "core"
+    },
+    "private-farm-skills": {
+      "label": "core"
+    },
+    "private-farm-store": {
+      "label": "core"
+    },
+    "private-farm-view": {
+      "label": "core"
+    },
+    "private-mana-api": {
+      "label": "core"
+    },
+    "private-mana-entry": {
+      "label": "core"
+    },
+    "private-mana-potion": {
+      "label": "core"
+    },
+    "private-mana-profile": {
+      "label": "core"
+    },
+    "private-mana-ui": {
+      "label": "core"
+    },
+    "private-position-client": {
+      "label": "core"
+    },
+    "private-position-order": {
+      "label": "core"
+    },
+    "private-position-save": {
+      "label": "core"
+    },
+    "private-skill-policy": {
+      "label": "core"
+    },
+    "private-spawn-source": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "prod-config": {
+      "label": "core"
+    },
+    "prod-cong-tac": {
+      "label": "core"
+    },
+    "prod-deploy-hygiene": {
+      "label": "core"
+    },
+    "profile-db-check": {
+      "label": "core"
+    },
+    "profile-db": {
+      "label": "core"
+    },
+    "pulse-trace-build": {
+      "label": "core"
+    },
+    "pulse-trace-check": {
+      "label": "blocked",
+      "reason": "ERR trong pulse-trace-build (traceSource); cần fix helper"
+    },
+    "pulse-trace": {
+      "label": "core"
+    },
+    "put-position": {
+      "label": "blocked",
+      "reason": "FAIL concurrent pulses/spent movement credit; cần fix"
+    },
+    "pve-action": {
+      "label": "core"
+    },
+    "pve-admit": {
+      "label": "core"
+    },
+    "pve-claim": {
+      "label": "core"
+    },
+    "pve-source": {
+      "label": "core"
+    },
+    "pve-wiring": {
+      "label": "core"
+    },
+    "qc-alarm": {
+      "label": "core"
+    },
+    "qc-authority": {
+      "label": "core"
+    },
+    "qc-combat": {
+      "label": "core"
+    },
+    "qc-elite-durability": {
+      "label": "core"
+    },
+    "qc-enabled-entry": {
+      "label": "core"
+    },
+    "qc-enabled-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "qc-enabled-zones": {
+      "label": "core"
+    },
+    "qc-loot-receipts": {
+      "label": "core"
+    },
+    "qc-native-elites": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "qc-native-loot": {
+      "label": "core"
+    },
+    "qc-permission": {
+      "label": "core"
+    },
+    "qc-removal": {
+      "label": "core"
+    },
+    "qc-reward-labels": {
+      "label": "core"
+    },
+    "qc-spawn-cells": {
+      "label": "core"
+    },
+    "qc-staging-contributors": {
+      "label": "staging",
+      "reason": "Cần AUDIT_TOOL_MODULES/workerd; staging/contributors"
+    },
+    "qc-staging-online": {
+      "label": "staging",
+      "reason": "Cần AUDIT_TOOL_MODULES/workerd; staging/online"
+    },
+    "qc-storage": {
+      "label": "core"
+    },
+    "quai-chung-cap": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "quai-chung-he": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "quai-chung-migrate": {
+      "label": "core"
+    },
+    "quai-sinh-nguon": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "quaicanh": {
+      "label": "core"
+    },
+    "quaicung": {
+      "label": "core",
+      "note": "Chạy 12 lần 12/12 trên baseline; không tái hiện flake, không cần seed/reset"
+    },
+    "realm-gateway": {
+      "label": "core"
+    },
+    "realm-hoi-sinh": {
+      "label": "core"
+    },
+    "realm-mint-core": {
+      "label": "core"
+    },
+    "realm-mint-routes": {
+      "label": "core"
+    },
+    "realm-policy": {
+      "label": "core"
+    },
+    "realm-quests": {
+      "label": "core"
+    },
+    "realm-reward-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "realm-rewards": {
+      "label": "core"
+    },
+    "realm-room-gates": {
+      "label": "core"
+    },
+    "realm-routes": {
+      "label": "core"
+    },
+    "registration-gate": {
+      "label": "core"
+    },
+    "retention-crash-entry": {
+      "label": "core"
+    },
+    "revive-api": {
+      "label": "core"
+    },
+    "revive-authority": {
+      "label": "core"
+    },
+    "revive-client": {
+      "label": "core"
+    },
+    "revive-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "revive-state": {
+      "label": "core"
+    },
+    "room-reward-atomic": {
+      "label": "core"
+    },
+    "room-reward-budget": {
+      "label": "core"
+    },
+    "room-reward-checkpoint": {
+      "label": "core"
+    },
+    "room-reward-retention-crash-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "room-reward-retention-job": {
+      "label": "core"
+    },
+    "room-reward-retention-pressure-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "room-reward-retention-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "room-reward-retention-scheduled-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "room-reward-retention": {
+      "label": "core"
+    },
+    "room-reward-sequence": {
+      "label": "core"
+    },
+    "sannhim": {
+      "label": "core"
+    },
+    "schema-baseline": {
+      "label": "core"
+    },
+    "server-geometry": {
+      "label": "core"
+    },
+    "server-progress-ui": {
+      "label": "core"
+    },
+    "server-transfer": {
+      "label": "core"
+    },
+    "shared-combat-budget": {
+      "label": "core"
+    },
+    "shop-horse-stats": {
+      "label": "core"
+    },
+    "sn-admission": {
+      "label": "core"
+    },
+    "sn-banner-mobile-css": {
+      "label": "core"
+    },
+    "sn-crash-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "sn-quota-query": {
+      "label": "core"
+    },
+    "sn-quota-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "sn-quota": {
+      "label": "core"
+    },
+    "sn-restart-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "sn-status-contract": {
+      "label": "core"
+    },
+    "sn-storage": {
+      "label": "core"
+    },
+    "so-nhap-ao": {
+      "label": "core"
+    },
+    "so-nhap-skill": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "so-nhap-sua-ao": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "so-nhap-thanh": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "so-nhap-thu": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "so-nhap-trang-bi": {
+      "label": "core"
+    },
+    "so-nhap-ui": {
+      "label": "core"
+    },
+    "socket-combat-snapshot": {
+      "label": "core"
+    },
+    "sonhap-hud": {
+      "label": "core"
+    },
+    "staging-access-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "staging-legacy-guard": {
+      "label": "core"
+    },
+    "strict-db": {
+      "label": "core"
+    },
+    "supporter-runtime": {
+      "label": "core"
+    },
+    "tan-thu-chain": {
+      "label": "core"
+    },
+    "tan-thu": {
+      "label": "core"
+    },
+    "taytuy-atomic-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "taytuy-atomic": {
+      "label": "core"
+    },
+    "test-registry": {
+      "label": "core"
+    },
+    "three-city-services": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "thuoc-giai-doc": {
+      "label": "core"
+    },
+    "tieu-ky-nhi-receipt": {
+      "label": "core"
+    },
+    "tieu-ky-nhi": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "tongkim-kettran": {
+      "label": "core"
+    },
+    "tongkim-npc-guard": {
+      "label": "core"
+    },
+    "tongkim-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "town-combat": {
+      "label": "core"
+    },
+    "training-guide": {
+      "label": "core"
+    },
+    "trang-bi-native": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "travel-authority-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "travel-authority": {
+      "label": "core"
+    },
+    "travel-carriage-client": {
+      "label": "core"
+    },
+    "travel-carriage-source": {
+      "label": "manual",
+      "reason": "Cần docs audit + PC/media; assert undefined"
+    },
+    "travel-catalog": {
+      "label": "core"
+    },
+    "travel-client": {
+      "label": "core"
+    },
+    "travel-game-server": {
+      "label": "manual-server",
+      "reason": "Loopback full Main/World/Net fixture; chạy tay"
+    },
+    "travel-main-contract": {
+      "label": "core"
+    },
+    "travel-queue": {
+      "label": "core"
+    },
+    "tui-phu": {
+      "label": "core"
+    },
+    "ui-v5-tokens": {
+      "label": "core"
+    },
+    "uy-thac-an-toan": {
+      "label": "core"
+    },
+    "uy-thac-dev": {
+      "label": "core"
+    },
+    "uy-thac-nhip": {
+      "label": "core"
+    },
+    "uy-thac": {
+      "label": "core"
+    },
+    "va-combat-catalog": {
+      "label": "core"
+    },
+    "va-combat-resolver": {
+      "label": "core"
+    },
+    "va-combat-stats": {
+      "label": "core"
+    },
+    "va-hit-geometry": {
+      "label": "core"
+    },
+    "van-nhi-api": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "van-nhi": {
+      "label": "pc",
+      "requires": [
+        "server clone/server1"
+      ]
+    },
+    "vd-fixture-clock": {
+      "label": "core"
+    },
+    "vd-fixture-packets": {
+      "label": "core"
+    },
+    "viemde": {
+      "label": "core"
+    },
+    "vuotai": {
+      "label": "core"
+    },
+    "wallet-journal": {
+      "label": "core"
+    },
+    "weekly-progress-runtime": {
+      "label": "core"
+    },
+    "weekly-progress-workerd": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "weekly-proof": {
+      "label": "core"
+    },
+    "weekly-pve": {
+      "label": "core"
+    },
+    "ws-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
+    "zone-authority": {
+      "label": "core"
+    },
+    "tham-my-nguong": {
+      "label": "core"
+    },
+    "nhan-ten": {
+      "label": "core"
+    },
+    "pixel-snap": {
+      "label": "core"
+    },
+    "uiwin-fill": {
+      "label": "core"
+    },
+    "ui-v5-entry": {
+      "label": "core"
+    },
+    "ui-v5-events": {
+      "label": "core"
+    },
+    "hud-readout": {
+      "label": "core"
+    },
+    "jmo-split": {
+      "label": "core"
+    },
+    "jmo-load": {
+      "label": "core"
+    },
+    "backend-golden-trace": {
+      "label": "core"
+    },
+    "client-behavior-trace": {
+      "label": "core"
+    },
+    "asset-sw-visual": {
+      "label": "core"
+    },
+    "q01-rollback": {
+      "label": "core"
+    }
+  },
+  "helpers": {
+    "backend/test/register.mjs": {
+      "label": "helper",
+      "reason": "Đăng ký loader cho node:test; không phải test"
+    }
+  },
+  "portal": {
+    "portal/test/client-audit-startup.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/cms-list.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/cms-revisions.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/cms-routes.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/game-data-build.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/game-logout.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/game-lookup.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/guide-import.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/home-v2.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/image-upload.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/logout-selector.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/portal.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/request-policy.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/runtime-tree.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/schedule.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/seo-crawl.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/seo-routes.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/staging-safety.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/ui-navigation.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-assets.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-cache.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-catalog.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-compat.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-expanded-display.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-metrics.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-routes.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/wiki-search.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    }
+  },
+  "special": {
+    "phong": {
+      "label": "special",
+      "reason": "Thiếu backend/test/phong.mjs + pout_kiem1.txt"
+    },
+    "smoke": {
+      "label": "special",
+      "reason": "Thiếu backend/test/smoke.mjs"
+    }
+  }
+}

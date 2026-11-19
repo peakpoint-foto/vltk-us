@@ -1,4 +1,5 @@
 import {trainingMapGuide} from './training-guide.js';
+import {lookupRef,findLookup} from './lookup-ref.js';
 // Hướng dẫn hoạt động (anh 05/11 — chọn mẫu A: đúng khung client "Giao diện hướng dẫn hoạt động", ui\ui3\uiactivityguide\activityguide.ini +
 // activitycalendar.ini; nút ô thứ 3 cột icon = icon_bar.ini [Icon_1] — hình: cong-cu/dung-huong-dan.mjs). 4 thẻ:
 //   Lịch trình hoạt động: trái trên hoạt động theo giờ (giờ · trạng thái theo giờ máy chủ), trái dưới hoạt động hằng ngày (NPC · số lần hôm nay của
@@ -128,7 +129,7 @@ export class HuongDan {
     return this.taiTc;
   }
   nhom(id) { return this.TC ? (this.TC.nhom || []).find((n) => n.id === id) : null; }
-  timMuc(id) { for (const n of (this.TC && this.TC.nhom) || []) { const m = n.muc.find((x) => x.id === id); if (m) return [n, m]; } return [null, null]; }
+  timMuc(id) { return findLookup(this.TC,id); }
   // mục "hd" (hoặc "thuong") của 1 hoạt động: theo lịch (id) rồi theo từ khóa tên
   mucHd(id, tu) {
     const H = this.nhom("hd"), T = this.nhom("thuong");
@@ -296,9 +297,9 @@ export class HuongDan {
   }
   _veIdx() {
     const idx = this.trang.querySelector(".hd-idx"), noi = this.trang.querySelector(".hd-noi"); if (!idx || !noi) return;
-    const D = this.dsTc(), k = this.tab === 2 ? 2 : 1, tat = D.flatMap(([, m]) => m);
-    if (!tat.find((m) => m.id === this.muc[k])) this.muc[k] = tat[0] ? tat[0].id : null;
-    idx.innerHTML = D.length ? D.map(([g, ds]) => `<div class="hd-r n">${esc(g.ten)}</div>` + ds.map((m) => `<div class="hd-r${m.id === this.muc[k] ? " on" : ""}" data-muc="${esc(m.id)}">· ${esc(m.ten)}</div>`).join("")).join("")
+    const D = this.dsTc(), k = this.tab === 2 ? 2 : 1, tat = D.flatMap(([g, m]) => m.map((x) => [g, x]));
+    if (!tat.some(([g, m]) => lookupRef(g.id, m.id) === this.muc[k])) this.muc[k] = tat[0] ? lookupRef(tat[0][0].id, tat[0][1].id) : null;
+    idx.innerHTML = D.length ? D.map(([g, ds]) => `<div class="hd-r n">${esc(g.ten)}</div>` + ds.map((m) => `<div class="hd-r${lookupRef(g.id,m.id) === this.muc[k] ? " on" : ""}" data-muc="${esc(lookupRef(g.id,m.id))}">· ${esc(m.ten)}</div>`).join("")).join("")
       : `<div class="hd-mo">Không thấy mục nào khớp "${esc(this.tim)}"</div>`;
     const [, m] = this.timMuc(this.muc[k]);
     noi.innerHTML = m ? this.noiHtml(m) : "";
@@ -398,7 +399,7 @@ export class HuongDan {
     const k = this.dt && this.dt.querySelector(".hd-dt-ds"); if (!k) return;
     const L = ((this.TC && this.TC.nhom) || []).filter((x) => (this.tab === 2 ? x.id === "thuong" : x.id !== "thuong"));
     const ds = this.tim.trim() ? L.flatMap((g) => this.loc(g.muc)) : this.loc((L.find((x) => x.id === this.dtNhom) || { muc: [] }).muc);
-    k.innerHTML = ds.length ? ds.map((m) => `<div class="hd-dt-m" data-muc="${esc(m.id)}"><div><b>${esc(m.ten)}</b>${m.tom ? `<em>${md(m.tom)}</em>` : ""}</div><i>›</i></div>`).join("")
+    k.innerHTML = ds.length ? ds.map(([g,m]) => `<div class="hd-dt-m" data-muc="${esc(lookupRef(g.id,m.id))}"><div><b>${esc(m.ten)}</b>${m.tom ? `<em>${md(m.tom)}</em>` : ""}</div><i>›</i></div>`).join("")
       : `<div class="hd-mo">Không thấy mục nào khớp "${esc(this.tim)}"</div>`;
     const chip = this.dt.querySelector(".hd-dt-chip"); if (chip) chip.style.display = this.tim.trim() ? "none" : "";
   }
@@ -414,7 +415,7 @@ export class HuongDan {
     if (t.dataset.lich) { this.chon = this.chon === t.dataset.lich ? "" : t.dataset.lich; const y = noi().scrollTop; this.veDt(); noi().scrollTop = y; return; }
     if (t.dataset.muc) {
       const [g] = this.timMuc(t.dataset.muc); if (!g) return;
-      this.tab = g.id === "thuong" ? 2 : 1; this.dtMuc = t.dataset.muc; this.veDt(); noi().scrollTop = 0;
+      this.tab = g.id === "thuong" ? 2 : 1; this.dtMuc = t.dataset.muc; this.muc[this.tab] = this.dtMuc; this.veDt(); noi().scrollTop = 0;
     }
   }
 }

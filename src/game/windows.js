@@ -349,7 +349,8 @@ export class GameWindows {
     for (const k of w.def.order) if (/^MarketGoods_/.test(k)) w.hideItem(k, true);
     const THE = ItemDB.ktc.the || [], c = (a) => `rgb(${a.join(",")})`;
     // trang của từng thẻ: 15 ô / trang, { trangMoi } sang trang mới (thẻ Bí Kíp như ảnh: trang 3 mở đầu bằng Đại Thành Bí Kíp)
-    const trangCua = (t) => { const P = [[]]; for (const o of t.hang) { if (o.trangMoi) { if (P[P.length - 1].length) P.push([]); continue; } if (P[P.length - 1].length >= 15) P.push([]); P[P.length - 1].push(o); } return P; };
+    const an = new Set((api.luat && (api.luat() || {}).ktcAn) || []); // K1: món máy chủ tạm ngừng bán (chưa có công dụng)
+    const trangCua = (t) => { const P = [[]]; for (const o of t.hang) { if (o.k && an.has(o.k)) continue; if (o.trangMoi) { if (P[P.length - 1].length) P.push([]); continue; } if (P[P.length - 1].length >= 15) P.push([]); P[P.length - 1].push(o); } return P; };
     this.ktcTrang = THE.map(trangCua);
     const tpl = w.node("SellType"), st = sec.SellType;
     tpl.remove();

@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { docFull } from "../chuan-hoa/lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const NPCTHEM = join(ROOT, "assets/data/npc-them.json");
@@ -13,7 +14,7 @@ const KIEM = process.argv.includes("--kiem");
 
 const lua = JSON.parse(readFileSync(join(ROOT, "_giai-ma-map/npc-lua.json"), "utf8"));
 const res = JSON.parse(readFileSync(join(ROOT, "_giai-ma-map/npcres.json"), "utf8"));
-const idx = JSON.parse(readFileSync(IDX, "utf8"));
+const idx = docFull();
 const them = JSON.parse(readFileSync(NPCTHEM, "utf8"));
 
 // ---- bảng phân loại: script -> { ten, key, text, opt (nhãn), act (hàm|node), choHe (lý do) } ----

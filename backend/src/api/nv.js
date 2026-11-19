@@ -82,11 +82,11 @@ function kiemNhanVat(env, ten, hero, truoc) {
 // Các trường gốc của nhân vật: chỉ máy chủ đặt (lúc tạo / API riêng). Client gửi đổi -> giữ bản DB.
 // KIỂM PHÁT HÀNH 11/11/2026: danh sách "MÁY CHỦ GIỮ" mở rộng — PUT chỉ còn ghi được phần client thật sự quyết (attr trong quỹ,
 // cài đặt giao diện…). Vị trí chỉ do luồng di chuyển/API riêng ghi; PUT giữ mốc DB.
-const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph",
+const CHU_MAY = ["viTri", "repute", "taskPc", "npcStates", "gold", "xu", "bag", "equip", "dat", "datSeq", "lvl", "exp", "va", "diemTk", "pd", "srv", "nvDaily", "vd", "tl", "ph", "uMax",
   "tiemNangThem", "skMin", "mt", "kyNangThem", "tt", "books", "skills", "name", "fac", "facKey", "series", "start", "slot", "created",
   "v", "sex", "server", "id", "luc", "sap", "buff", "camp", "rank", "curCamp", "lastFaction", "factionRevPos", "factionArrival", "revival",
   // Q&A 11/11/2026 "client → máy chủ": kho đồ + khoá/mật mã + tiến trình trước đây do client tự khai (PUT lưu nguyên) nay máy chủ giữ
-  "ruong", "ruongPhu", "tuiTM", "tmHet", "tienRuong", "ruongMo", "coMk", "khoa", "xoaMk", "xoaMkNgay", "locDo", "pld", "satThu", "luyen", "lostSkills", "lostFac", "svSkills"];
+  "bch", "ruong", "ruongPhu", "tuiTM", "tmHet", "tienRuong", "ruongMo", "coMk", "khoa", "xoaMk", "xoaMkNgay", "locDo", "pld", "satThu", "luyen", "lostSkills", "lostFac", "svSkills"];
 // bản tóm tắt hiển thị do máy chủ gửi (trạng thái thật ở bảng minh_chu / da_tau): không lưu vào nhân vật
 const BO_LUU = ["mc", "dtc", "npcOnlineSeconds"];
 const KHOA_HOP_LE = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
@@ -107,18 +107,9 @@ export function hopNhat(env, ten, hero, truoc) {
   // produce a warning write for every legitimate movement/save race.
   const doi = CHU_MAY.filter((k) => !["slot", "v", "id", "luc", "viTri"].includes(k) && JSON.stringify(hero[k] ?? null) !== JSON.stringify(truoc[k] ?? null));
   for (const k of CHU_MAY) { if (truoc[k] === undefined) delete moi[k]; else moi[k] = truoc[k]; }
-  // Only the shared-mode UI preference is editable for the current saved zone.
-  // Never replace coordinates, invent a missing position or apply stale-zone preferences.
+  // Vị trí và bản quái (viTri.c) chỉ do travel/máy chủ ghi — không nhận từ client, kể cả nhân vật legacy.
   const z0 = Number((truoc.viTri || {}).z);
-  {
-    const vt = hero.viTri, cu = truoc.viTri;
-    if (cu && typeof cu === "object" && !Array.isArray(cu) && vt && typeof vt === "object" && !Array.isArray(vt)
-      && Number.isInteger(cu.z) && vt.z === cu.z && (vt.c === undefined || vt.c === 0 || vt.c === 1)) {
-      moi.viTri = { ...cu };
-      if (vt.c === undefined) delete moi.viTri.c;
-      else moi.viTri.c = vt.c;
-    }
-  }
+  if (truoc.viTri === undefined) delete moi.viTri; else moi.viTri = JSON.parse(JSON.stringify(truoc.viTri));
   if (moi.zone != null && ZONE_RIENG.has(Number(moi.zone)) && Number(moi.zone) !== z0) moi.zone = truoc.zone ?? null;
   // Pulse/service writers own managed map position. A delayed preference save
   // must never restore the previous map while retaining the new srv.vt anchor.
@@ -174,9 +165,10 @@ export async function nhanVat(c) {
       // retain server-owned private ledgers even for an administrator account.
       // Admin tools write directly; ordinary autosaves must still merge server-owned
       // fields and the live PvE run. Only the test fixture may replace a character.
+      // Mọi autosave của người chơi đều phải qua hopNhat (giữ vị trí/bản quái máy chủ), kể cả nhân vật legacy.
       const cu = !nd.admin ? saved : env.REALM_ID
         ? (env.TEST_MODE==='1' ? null : saved)
-        : ((!savedHero||!serverPositionOwned(savedHero)) ? null : saved);
+        : saved;
       let ghi = hero;
       if (cu) {
         const truoc=savedHero;

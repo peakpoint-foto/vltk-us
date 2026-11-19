@@ -1,0 +1,51 @@
+# 50 test chưa đăng ký BO (đo 17/11) — lý do
+activity-runtime | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/JXSERVER FULL/ALL JX/vltk-us-c4/C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c
+activity-schema-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+activity-travel-runtime | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+actor-queue-runtime | AssertionError [ERR_ASSERTION]: AUDIT_TOOL_MODULES is required
+character-write-cancel-runtime | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+character-write-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+city-service-source | AssertionError [ERR_ASSERTION]: Extract native NPCs for city 1: undefined
+final-game-server | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+ground-read-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+inventory-runtime |   const err = new Error(message);
+k1-ktc-runtime |   const err = new Error(message);
+lam-an-publishers | AssertionError [ERR_ASSERTION]: phat-hanh-lam-an.mjs: node:fs:624
+lease-soak | if(!process.env.AUDIT_TOOL_MODULES)throw new Error('Set AUDIT_TOOL_MODULES to local tooling node_modules');
+mcv-restart-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw new Error('Set AUDIT_TOOL_MODULES');
+migration-security | (Use `node --trace-deprecation ...` to show where the warning was created)
+movement-bootstrap-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+movement-geometry-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+native-cpu-check | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+nho-phan2-runtime | AssertionError [ERR_ASSERTION]: Set AUDIT_TOOL_MODULES
+online-write-batch | FAIL an older failed writer cannot clear the newer successful throttle reservation Cannot read properties of undefined (reading 'zone')
+online-write-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+phonghoa-load-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+phucduyen-identity-runtime | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/JXSERVER FULL/ALL JX/vltk-us-c4/C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c
+pld-replay-runtime | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+pld-transfer-runtime | AssertionError [ERR_ASSERTION]: Set AUDIT_TOOL_MODULES
+presence-commit-runtime | AssertionError [ERR_ASSERTION]: AUDIT_TOOL_MODULES is required
+presence-load-runtime | AssertionError [ERR_ASSERTION]: AUDIT_TOOL_MODULES is required
+pulse-trace-check | function once(source,needle,replacement){if(source.split(needle).length!==2)throw Error('pulse-trace-source-drift: '+needle.slice(0,70));return source
+put-position | (Use `node --trace-deprecation ...` to show where the warning was created)
+qc-enabled-runtime | AssertionError [ERR_ASSERTION]: AUDIT_TOOL_MODULES is required
+qc-staging-contributors | if (!modules) throw Error('Set AUDIT_TOOL_MODULES');
+qc-staging-online | if (!modules) throw Error('Set AUDIT_TOOL_MODULES');
+realm-reward-runtime | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/JXSERVER FULL/ALL JX/vltk-us-c4/C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c
+revive-runtime | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+room-reward-retention-crash-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+room-reward-retention-pressure-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+room-reward-retention-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+room-reward-retention-scheduled-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+sn-crash-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+sn-quota-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
+sn-restart-runtime | if(!process.env.AUDIT_TOOL_MODULES)throw new Error('Set AUDIT_TOOL_MODULES');
+staging-access-runtime | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+taytuy-atomic-runtime | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/JXSERVER FULL/ALL JX/vltk-us-c4/C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c
+tongkim-runtime | if(!process.env.AUDIT_TOOL_MODULES) throw new Error('Set AUDIT_TOOL_MODULES to local tooling node_modules');
+travel-authority-runtime | AssertionError [ERR_ASSERTION]: Set AUDIT_TOOL_MODULES
+travel-carriage-source | AssertionError [ERR_ASSERTION]: missing stand sprite in candidate and pinned payload spr/npcres/passerby/passerby042/passerby042z.spr
+travel-catalog | AssertionError [ERR_ASSERTION]: source drift tools/sinh-travel-catalog.mjs
+travel-game-server | TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+weekly-progress-workerd | Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Volumes/JXSERVER FULL/ALL JX/vltk-us-c4/C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c
+ws-runtime | if (!modules) throw new Error('Set AUDIT_TOOL_MODULES to the local tooling node_modules directory');

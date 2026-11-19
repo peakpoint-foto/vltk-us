@@ -11,7 +11,7 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 # Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
 # (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
-run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
+run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/wiki", "/wiki/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
 
 [[r2_buckets]]
 binding = "MEDIA"
@@ -36,11 +36,17 @@ tag = "v1"
 new_sqlite_classes = ["Phong"]
 
 [vars]
+PORTAL_CMS_V2_ENABLED = "1"
+PORTAL_HTML_CACHE_ENABLED = "1"
+PORTAL_V2_ENABLED = "1"
+PORTAL_WIKI_ENABLED = "1"
+PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
+QUAN_TRI_DEVTOOL = "1"
 REALM_COMPAT = "1"
 SESSION_TTL = "604800"
 STAGING_SAFE_MODE = "1"
 STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
-STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114,audit_ui_161111"
+STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114,qa26a1,qa26a2,qa26a3,qa26a4,qa26a5,qa26a6"
 
 
 

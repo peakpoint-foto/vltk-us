@@ -17,9 +17,13 @@ const bad = [];
 const checked = { overlap: 0, clip: 0, font: 0, asset: 0, canvas: 0 };
 
 for (const r of rows) {
-  const id = r.id || r.viewport || "?";
+  const id = r.id || "?";
+  if (!r.id || !r.viewport) bad.push(`${id}: thiếu id/viewport (fail-closed)`);
   for (const k of ["minFont", "asset404Count", "badImgs", "overflow", "canvas", "goldFull"]) {
     if (r[k] === undefined) bad.push(`${id}: thiếu trường ${k} (fail-closed)`);
+  }
+  for (const k of ["minFont", "asset404Count", "badImgs"]) {
+    if (r[k] !== undefined && !Number.isFinite(r[k])) bad.push(`${id}: ${k} không phải số hữu hạn`);
   }
   if (r.clip === undefined) bad.push(`${id}: thiếu trường clip (fail-closed)`);
   if (!r.mobile && !r.chatLast) bad.push(`${id}: thiếu đoạn chat cuối (fail-closed)`);
@@ -30,8 +34,9 @@ for (const r of rows) {
   if (!r.mobile && (!cp || cp.length < 2)) bad.push(`${id}: cần ≥2 selector tương phản (đang ${cp ? cp.length : 0})`);
   for (const c of cp || []) if (c.ratio < (allow.contrastMin || 4.5)) bad.push(`${id}: tương phản ${c.sel} = ${c.ratio} < ${allow.contrastMin || 4.5}`);
 
+  if (!r.goldTop || !Number.isFinite(r.goldTop.goldPct)) bad.push(`${id}: thiếu goldTop (fail-closed)`);
+  else if (r.goldTop.goldPct > (allow.goldMaxTop || 24)) bad.push(`${id}: vàng dải trên ${r.goldTop.goldPct}% > ${allow.goldMaxTop || 24}%`);
   if (r.goldFull && r.goldFull.goldPct > (allow.goldMaxFull || 16)) bad.push(`${id}: vàng toàn màn ${r.goldFull.goldPct}% > ${allow.goldMaxFull || 16}%`);
-  if (r.goldTop && r.goldTop.goldPct > (allow.goldMaxTop || 24)) bad.push(`${id}: vàng dải trên ${r.goldTop.goldPct}% > ${allow.goldMaxTop || 24}%`);
   const overlaps = (r.overlap || []).filter((p) => !allow.overlap.includes(pairKey(p)) && !allow.overlap.includes(p.a) && !allow.overlap.includes(p.b));
   checked.overlap++;
   if (overlaps.length) bad.push(`${id}: ${overlaps.length} widget chồng lấn: ${overlaps.map(pairKey).slice(0, 3).join("; ")}`);
@@ -52,6 +57,10 @@ for (const r of rows) {
 
   for (const c of r.canvas || []) {
     if (c.id !== "cv" || !c.cssw || !r.dpr) continue;
+    if (!Number.isFinite(c.w) || !Number.isFinite(c.cssw) || !Number.isFinite(r.dpr)) {
+      bad.push(`${id}: canvas ${c.id || "?"} có giá trị không hữu hạn`);
+      continue;
+    }
     const want = Math.round(c.cssw * Math.min(2, r.dpr));
     checked.canvas++;
     if (Math.abs(c.w - want) > 1) bad.push(`${id}: canvas ${c.id || "?"} backing ${c.w} != ${want} (css ${c.cssw} × DPR ${Math.min(2, r.dpr)})`);

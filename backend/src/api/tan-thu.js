@@ -5,7 +5,8 @@ import {activityOwner,activityWrite} from '../activity-schema.js';
 import {chayNT} from '../nguyentu.js';
 import {nhanMon} from '../tui.js';
 import {TAN_THU_ZONE,TIEN_THAO_LO,VU_KHI,loaiChoPhai,taoVuKhiTanThu} from '../tan-thu.js';
-import {TUI_HOI,THAN_HANH} from '../tui-phu.js';
+import {TUI_HOI} from '../tui-hoi.js';
+import {THAN_HANH} from '../than-hanh.js';
 
 const phaiCua=h=>{const n=Number(h.lastFaction??h.fac);return Number.isInteger(n)?n:-1;};
 export async function tanThu(c){
@@ -17,8 +18,17 @@ export async function tanThu(c){
   const zone=Number(hero.srv?.vt?.z??hero.viTri?.z);
   if(zone!==TAN_THU_ZONE)return loi(409,'Hãy tới Ba Lăng huyện gặp Thần Tiên Tỷ Tỷ','sai-ban-do');
   const loai=loaiChoPhai(phaiCua(hero)),viec=body.viec||'mo';
-  const view={da:!!srv.tanThu&&!!srv.tanThu2,bu:!!srv.tanThu&&!srv.tanThu2,vuKhi:loai.map(id=>({id,ten:VU_KHI[id][2]}))};
+  const view={da:!!srv.tanThu,da2:!!srv.tanThu2,vuKhi:loai.map(id=>({id,ten:VU_KHI[id][2]}))};
   if(viec==='mo')return json(view);
+  if(viec==='nhan2'){ // phần 2 (17/11/2026): Túi hồi + Thần Hành Phù, cờ riêng — nhân vật cũ đã nhận phần 1 vẫn nhận được
+    if(srv.tanThu2)return loi(409,'Đại hiệp đã nhận Túi hồi và Thần Hành Phù rồi','da-nhan');
+    const bagCu2=structuredClone(Array.isArray(hero.bag)?hero.bag:[]);
+    if(!nhanMon(hero,{k:TUI_HOI.khoa,n:1})||!nhanMon(hero,{k:THAN_HANH.khoa,n:1})){hero.bag=bagCu2;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
+    srv.tanThu2=1;
+    try{await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));}
+    catch{return loi(409,'Dữ liệu nhân vật đã thay đổi — thử lại','xung-dot');}
+    return json({...view,da2:true,nv:hero,msg:'Nhận Túi hồi tân thủ và Thần Hành Phù'});
+  }
   if(viec!=='nhan')return loi(400,'Việc chưa hỗ trợ');
   if(srv.tanThu&&srv.tanThu2)return loi(409,'Đại hiệp đã nhận túi hỗ trợ rồi','da-nhan');
   const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]),them=[{k:TUI_HOI.k,n:1},{k:THAN_HANH.k,n:1}];

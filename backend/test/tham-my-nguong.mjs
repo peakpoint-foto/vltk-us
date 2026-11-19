@@ -19,6 +19,7 @@ const ok = {
     chatLast: { ok: true, lastBottom: 600, listBottom: 601, tabTop: 605 },
     contrastPanel: [{ sel: "#jxhud .jx-lv", ratio: 4.78 }, { sel: "#jxhud .jx-chatbox .jx-tab", ratio: 6.6 }],
     goldFull: { goldPct: 8.2 },
+    goldTop: { goldPct: 8.2 },
     canvas: [{ id: "cv", w: 1366, h: 768, cssw: 1366, cssh: 768 }],
   }],
 };
@@ -83,6 +84,33 @@ try {
   gold.results[0].goldFull = { goldPct: 25 };
   fs.writeFileSync(file, JSON.stringify(gold));
   assert.equal(run().status, 1, "vàng vượt trần phải đỏ");
+
+  const noTop = structuredClone(ok);
+  delete noTop.results[0].goldTop;
+  fs.writeFileSync(file, JSON.stringify(noTop));
+  assert.equal(run().status, 1, "thiếu goldTop phải đỏ");
+  assert.match(run().stdout, /thiếu goldTop/);
+
+  const highTop = structuredClone(ok);
+  highTop.results[0].goldTop = { goldPct: 30 };
+  fs.writeFileSync(file, JSON.stringify(highTop));
+  assert.equal(run().status, 1, "vàng dải trên vượt trần phải đỏ");
+
+  const noViewport = structuredClone(ok);
+  delete noViewport.results[0].viewport;
+  fs.writeFileSync(file, JSON.stringify(noViewport));
+  assert.equal(run().status, 1, "thiếu viewport phải đỏ");
+
+  const nan = structuredClone(ok);
+  nan.results[0].minFont = NaN;
+  fs.writeFileSync(file, JSON.stringify(nan));
+  assert.equal(run().status, 1, "NaN phải đỏ");
+
+  const backing = structuredClone(ok);
+  backing.results[0].canvas = [{ id: "cv", w: 3000, cssw: 1366 }];
+  backing.results[0].dpr = 1;
+  fs.writeFileSync(file, JSON.stringify(backing));
+  assert.equal(run().status, 1, "backing width sai phải đỏ");
 
   fs.writeFileSync(file, JSON.stringify({ results: [] }));
   assert.equal(run().status, 2, "file rỗng phải dừng, không xanh rỗng");

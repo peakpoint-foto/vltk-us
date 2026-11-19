@@ -25,6 +25,9 @@ cd "$(git rev-parse --show-toplevel)"
 [ "$(git branch --show-current)" = "codex/candidate-1-20261116" ] || die "checkout codex/candidate-1-20261116 first"
 git merge-base --is-ancestor "$MIN_SHA" HEAD || die "HEAD does not contain $MIN_SHA (pull the branch)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
+for f in tools/deploy/staging-candidate-1.sh tools/deploy/asset-gate.sh tools/deploy/asset-allow.txt tools/deploy/asset-manifest.json tools/deploy/hash-payload.mjs tools/kiem/kiem-asset-404.mjs; do
+  git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
+done
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
 node -v; case "$(node -v)" in v2[2-9]*|v[3-9]*) ;; *) die "Node >= 22 required (release used 25.9.0)";; esac
 [ -d "$PAYLOAD" ] || die "pinned media payload not found: $PAYLOAD"
@@ -45,6 +48,10 @@ for z in 80 100 162; do [ -d "$DEPLOY/assets/web/map/full/$z" ] || die "map $z m
 N=$(find "$DEPLOY/assets" -type f | wc -l | tr -d ' '); echo "asset files in deploy dir: $N"
 [ "$N" -ge 22993 ] || die "fewer assets than the pinned payload (22993)"
 cp backend/wrangler.staging.toml "$OUT/wrangler.staging.toml.used"
+
+say "3b. Asset gate (strict)"
+. tools/deploy/asset-gate.sh
+kiemAssetTruocDeploy "$DEPLOY" "$OVERLAY" "$PAYLOAD" || die "asset gate thất bại; không backup/deploy"
 
 say "4. Backup staging D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.staging.toml --output "$OUT/d1-before.sql" )

@@ -1,0 +1,118 @@
+{
+  "verifiedAt": "2026-11-18T00:44:06.643Z",
+  "profiles": [
+    "world-v1"
+  ],
+  "runtimeRevision": "0b583ef6c122cd139e3c3b0bcd95eb6ba4dfcfc3",
+  "runtimeVersion": "4cc38fa8-08b7-4dbf-92b8-2b09ad271012",
+  "sources": [
+    {
+      "path": "assets/data/maplist.json",
+      "sha256": "87cd82a8db2bf683779a360d7e936f3c538340b094257665f81c1876bb094ae9"
+    },
+    {
+      "path": "assets/data/monsters.json",
+      "sha256": "bf039c413e7eee08d44b53b3dfa30a3bca9833789d2cdc655cec50960d463453"
+    },
+    {
+      "path": "assets/data/thuoc.json",
+      "sha256": "9f253b0e58e1224f7df7932ffb6ba41ce55e8f7357724de6c58e2cb7cd18321e"
+    },
+    {
+      "path": "assets/data/vat-pham.json",
+      "sha256": "a20dbd85243e4b56497fa971f79078778fb77b027e590e0f71d2401b5a0b47a8"
+    },
+    {
+      "path": "assets/data/zone-mobs.json",
+      "sha256": "057d5886ec21a442673426239ad05f9ecba9d22cc597149bd2bfa7eb4cbd55c9"
+    },
+    {
+      "path": "assets/web/map/full/index.json",
+      "sha256": "87b9768cc1433c13586e2628542ead36bc098e31a30ae8c7c8ed2f40c20ef430"
+    },
+    {
+      "path": "assets/web/map/map.json",
+      "sha256": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac"
+    },
+    {
+      "path": "backend/src/api/do.js",
+      "sha256": "ee30bbac665a3e90054b70fc33de37869ef8f7f2fabafd99755e8f95e53e009b"
+    },
+    {
+      "path": "backend/src/api/nhip.js",
+      "sha256": "b2fa3df8161dfb766243efb66aa02a9787d049b3f64d5e5d0ad2b3c5e23b3649"
+    },
+    {
+      "path": "backend/src/bai-cap.json",
+      "sha256": "9f35fd01943b89a526ed478ae2ab0a14763bcc1555e9e87d223ba8e12d5867ba"
+    },
+    {
+      "path": "backend/src/drink.js",
+      "sha256": "8061f6054a6fa29d48c2f251c7dd95351821f4d6c08cfa8e65ab79b2eb90f2ad"
+    },
+    {
+      "path": "backend/src/mob-hp.json",
+      "sha256": "66ed3ae3107a0ba5d1a6f3ae5cc5c53e83bb47e27762f0cd14428fb1c5882735"
+    },
+    {
+      "path": "backend/src/mobhp.js",
+      "sha256": "ba35e2197f2e441a9ade0fcc6ca4aac06c835cd7da7adb7a3f6e6ff90cdaddfe"
+    },
+    {
+      "path": "backend/src/ten-ban-do.json",
+      "sha256": "ffab192966ba3abe70dd1a8aac3c4701fba4486ea662c8e6cf503339f77df213"
+    },
+    {
+      "path": "backend/src/thanh.js",
+      "sha256": "48d79ed3ae067fa5d8582dfa3047c9bc61c086a7e5630bfeb8f58494be473003"
+    },
+    {
+      "path": "backend/src/thuoc-heal.json",
+      "sha256": "78e2cb8642f405e44da7d34496206ed71eaf940e4a1eb7d1d8f9105d876fc699"
+    },
+    {
+      "path": "backend/src/tra-cuu.json",
+      "sha256": "9f0ec822c4de0fc54e39ebf867b519e7a88376a0aacfd027c0d501c9252af5ae"
+    },
+    {
+      "path": "backend/src/zone-hop-le.json",
+      "sha256": "790da567e0ea6f0a7ec3281d0f37146d378733f36ad2951e0cf300e2003a905e"
+    },
+    {
+      "path": "backend/src/zone.js",
+      "sha256": "feedc5104a82d504a10e06e17e1692d002717d46af831843f8122eae3f09590e"
+    },
+    {
+      "path": "src/game/itemdb.js",
+      "sha256": "4df7cf923c96b91000354d35f174e265fedd306eb5f05e9b790dd5e481565a88"
+    },
+    {
+      "path": "src/game/main.js",
+      "sha256": "c9ce69ef9a668f43ff4dc439978a6e7f1e7f85f3578ba63cdf3ccd56250518ac"
+    },
+    {
+      "path": "src/game/map.js",
+      "sha256": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e"
+    },
+    {
+      "path": "src/game/world.js",
+      "sha256": "2bc2b84e2c39cd2894f6500697efed5cb865bfea1d8c8229c463c0af7eba0247"
+    }
+  ],
+  "checks": [
+    "drink-runtime-hp-mp-product",
+    "effective-map-merge-and-town-spawn-clear",
+    "ordinary-spawn-filter-and-fallback",
+    "server-client-level-agreement",
+    "mobhp-base-health-level50-five-series",
+    "portal-scroll-consumption-one",
+    "legacy-review-and-public-relations"
+  ],
+  "evidence": [
+    "main boot and mergeFullMaps select actual loaded zones; map geometry must exist; town ordinary spawn lists are cleared",
+    "world.spawnMob prefers maplist.autoLevel; nhip clamps ordinary levels using bai-cap; only agreeing levels are shown",
+    "mobhp.mauQuai reads mob-hp life indices/pool; public values are level50 base samples, excluding map/boss/elite multipliers",
+    "itemdb reads vat-pham; main.dungPhu checks location and returns to town after success; thanh.phu consumes one scroll",
+    "unloaded legacy zones, event conditions and duplicate monster names remain private review entries"
+  ]
+}

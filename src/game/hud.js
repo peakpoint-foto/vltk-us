@@ -32,7 +32,7 @@
 //   hud.setMap({ key, name, toClient(x, y) -> [X, Y], fromClient(X, Y) -> [x, y] }); hud.drawMinimap({ player, mobs, others, path, goal })
 import { BieuCam } from "./bieucam.js";
 
-const BASE = "assets/ui/hud/";
+const BASE = new URL("../../assets/ui/hud/", import.meta.url).href;
 const PC_BUTTON_FRAMES = {
   Status: 3, Items: 3, ItemEx: 3, Skills: 3, Task: 3, Friend: 3, ChatRoom: 3,
   Faction: 3, Team: 3, Options: 3, Face: 2,
@@ -217,7 +217,7 @@ export class Hud {
       const pcFrames = PC_BUTTON_FRAMES[key];
       if (pcFrames) {
         el.classList.add("jx-pc-sprite");
-        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", location.href)})`);
+        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", document.baseURI)})`);
         el.style.setProperty("--pc-button-size", `${b.w * pcFrames}px ${b.h}px`);
       }
       const frame = (f) => {
@@ -474,7 +474,7 @@ export class Hud {
 
   // con trỏ chuột của client (ui\ui3\公共.ini CursorList: 0 thường, 1 tấn công, 2 nói chuyện NPC, 3 nhặt đồ…) -> giá trị CSS cursor
   // đường dẫn đầy đủ: url() trong biến CSS được tính theo file CSS dùng biến đó (src/game/game.css), không theo trang
-  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, location.href).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
+  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, document.baseURI).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
   // phím Del của client (ClearMessage): xóa tin trong khung chat
   clearChat() { this.msgs = []; this._renderChat(); }
 
@@ -539,7 +539,7 @@ export class Hud {
     const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
     const html = nhom.length ? nhom.map((g) => g.muc.map((m) => {
       const td = m.td && m.td[1] > 0 ? m.td : null;
-      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)(?=$|[\s:])/.test(d[0][0])));
+      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)\b/.test(d[0][0])));
       const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0][0])) ? "Thịt tươi" : "Tiến độ";
       const pct = td ? Math.round(Math.min(1, td[0] / td[1]) * 100) : 0;
       const trang = m.trang === "tra" ? "tra" : "lam";

@@ -1,14 +1,26 @@
 // Endpoint /api/dang-nhap, /api/dang-ky, /api/tai-nguyen, /api/trang-thai, /api/anh-cho, /api/dang-xuat, /api/toi  (tách từ index.js)
 import { b64u, unb64u, json, loi, bamMatKhau, ky, docCookie, danhSachNv, svInfo, lenhThuHoiPhien } from "../util.js";
 import { baoTriDangMo } from "../cauhinh.js";
+import { uiV5Bat } from "../ui-v5-switch.js";
 import { ghiIp, ipCua } from "../ip.js";
 import { stagingRegisterAccess } from "../staging-access.js";
 import { reviveDeadOnLogin } from "../death-relog.js";
+import { readJsonObject } from "../../../portal/src/request-policy.js";
+
+async function credentialBody(request) {
+  try {
+    return { value: await readJsonObject(request, { maxBytes: 16 * 1024, maxChars: 8192 }) };
+  } catch (e) {
+    const expected = [400, 413, 415].includes(e.status);
+    return { error: loi(expected ? e.status : 503, expected ? e.message : "Không đọc được yêu cầu đăng nhập") };
+  }
+}
 
 export async function dangNhap(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
   // ---- tài khoản
-    const { ten, mk } = await request.json().catch(() => ({}));
+    const parsed = await credentialBody(request); if (parsed.error) return parsed.error;
+    const { ten, mk } = parsed.value;
     if (typeof ten !== 'string' || typeof mk !== 'string' || ten.length>64 || mk.length>64) return loi(400, 'Thông tin đăng nhập chưa hợp lệ');
     if (!ten || !mk) return loi(400, "Thiếu tên hoặc mật khẩu");
     // Chặn dò mật khẩu theo từng tài khoản (IP đã bị giới hạn riêng ở authRateLimit).
@@ -44,15 +56,17 @@ export async function dangNhap(c) {
     }
     const cookie = await ky(env, { u: row.id, t: Date.now() + Number(env.SESSION_TTL || 604800) * 1000, v: row.phien_version });
     await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm (chỉ khi bật `luu_ip`)
-    return json({ ten: row.ten, admin: !!row.admin, nv: (await reviveDeadOnLogin(env, row.id), await danhSachNv(env, row.id)), sv: svInfo(env) },
+    return json({ ten: row.ten, admin: !!row.admin, nv: (await reviveDeadOnLogin(env, row.id), await danhSachNv(env, row.id)), sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } },
                 200, { "Set-Cookie": docCookie(cookie) });
 }
 
 export async function dangKy(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
-    const { ten, mk } = await request.json().catch(() => ({}));
+    const parsed = await credentialBody(request); if (parsed.error) return parsed.error;
+    const { ten, mk } = parsed.value;
     if (typeof ten !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(ten) || typeof mk !== 'string' || mk.length < 6 || mk.length > 64) return loi(400, "Tên cần 3–20 chữ/số/gạch dưới, mật khẩu cần 6–64 ký tự");
     { const sd = stagingRegisterAccess(env, ten); if (sd) return sd; }   // F4: staging đóng đăng ký công khai
+    if (env.PUBLIC_REGISTRATION === '0') return loi(403, "Đăng ký công khai đang đóng.", "registration-closed");
     { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
     const da = await env.DB.prepare("SELECT id FROM users WHERE ten = ?").bind(String(ten)).first();
     if (da) return loi(409, "Tên đã dùng");
@@ -65,7 +79,7 @@ export async function dangKy(c) {
     const row = await env.DB.prepare("SELECT id, ten, admin FROM users WHERE ten = ?").bind(String(ten)).first();
     const cookie = await ky(env, { u: row.id, t: Date.now() + 604800000 });
     await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm khi đăng ký (nếu bật)
-    return json({ ten: row.ten, admin: false, nv: [null, null, null], sv: svInfo(env) }, 200, { "Set-Cookie": docCookie(cookie) });
+    return json({ ten: row.ten, admin: false, nv: [null, null, null], sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } }, 200, { "Set-Cookie": docCookie(cookie) });
 }
 
 export async function taiNguyen(c) {
@@ -95,5 +109,7 @@ export async function dangXuat(c) {
 
 export async function toi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
-    return json({ ten: nd.ten, admin: !!nd.admin, nv: (await reviveDeadOnLogin(env, nd.id), await danhSachNv(env, nd.id)), sv: svInfo(env) });
+    return json({ ten: nd.ten, admin: !!nd.admin, nv: (await reviveDeadOnLogin(env, nd.id), await danhSachNv(env, nd.id)),
+      // B2(a): công tắc từ xa tắt UI V5, không cần deploy (client đọc sv.uiV5).
+      sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } });
 }

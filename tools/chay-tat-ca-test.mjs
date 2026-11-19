@@ -2,123 +2,18 @@
 // vì WSL `bash` trên máy này hỏng: /bin/bash: No such file or directory).
 // Dùng: node tools/chay-tat-ca-test.mjs        (SMOKE_BASE=out_v18.txt để đổi baseline)
 import { spawnSync } from "node:child_process";
-import { readFileSync, existsSync, writeFileSync, unlinkSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, unlinkSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PC_TESTS } from "./bo-pc.mjs";
+import { BO } from "./bo-core.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE = process.execPath;
 const IMP = ["--import", "./backend/test/register.mjs"];
-const BO = [
-  "private-mana-api",
-  "private-mana-profile",
-  "private-mana-ui",
-  "private-mana-entry",
-  "private-mana-potion",
-  "private-farm-view",
-  "private-farm-client",
-  "private-farm-basic",
-  "server-progress-ui",
-  "private-position-save",
-  "private-position-order",
-  "private-farm-epoch",
-  "private-farm-lifecycle",
-  "private-farm-density",
-  "private-farm-boss-client",
-  "private-cast-resources",
-  "private-farm-skills",
-  "private-position-client",
-  "private-cast-envelope",
-  "private-farm-casts",
-  "private-cast-payment",
-  "private-skill-policy",
-  "private-farm-admission",
-  "private-farm-boss",
-  "private-farm-legacy",
-  "farm-combat-budget",
-  "private-farm-alarm",
-  "private-farm-receipts",
-  "private-farm-death",
-  "private-farm-api",
-  "private-spawn-source",
-  "private-farm-store",
-  "qc-native-elites",
-  "qc-elite-durability",
-  "qc-authority",
-  "qc-permission",
-  "training-guide",
-  "qc-reward-labels",
-  "qc-native-loot",
-  "qc-loot-receipts",
-  "qc-combat",
-  "city-revival-api",
-  "city-revival-ui",
-  "npc-functions",
-  "da-tau-ui",
-  "da-tau-api",
-  "native-boss-spawns",
-  "town-combat",
-  "native-spawn-series",
-  "map-native-record-levels",
-  "city-storage",
-  "city-storage-ui",
-  "horse-vendors",
-  "shop-horse-stats",
-  "legacy-city-services",
-  "native-town-prep",
-  "native-town-prep-ui",
-  "city-service-sprites",
-  "city-walkability",
-  "three-city-services",
-  "lam-an-services",
-  "chu-tien-services",
-  "tieu-ky-nhi-receipt",
-  "tieu-ky-nhi",
-  "van-nhi",
-  "van-nhi-api",
-  "cua-hang-thanh",
-  "thuoc-giai-doc",
-  "duoc-diem-nhiem-vu",
-  "duoc-diem-ui",
-  "cua-hang-mua",
-  "cua-hang-nguon",
-  "cua-hang-gia",
-  "so-nhap-skill",
-  "so-nhap-trang-bi",
-  "so-nhap-ao",
-  "so-nhap-sua-ao",
-  "npc-luck",
-  "so-nhap-thu",
-  "long-khi",
-  "long-khi-dai-ly",
-  "dai-ly",
-  "duong-chau",
-  "so-nhap-ui",
-  "long-khi-ui",
-  "long-khi-quai",
-  "quai-sinh-nguon",
-  "quai-chung-he",
-  "quai-chung-cap",
-  "quai-chung-migrate",
-  "map-cap-nguon",
-  "nhapphai",
-  "so-nhap-thanh",
-  "npc-join-ui",
-  "drop-weighted",
-  "drop-cap-do",
-  "trang-bi-native",
-  "drop-catalog",
-  "baoloi", "roi-hiem", "npchang", "npcvang", "npchuyentinh", "npctayluyen", "npckimhoang", "npccongtrang","bang","sukien",
-  "boss", "chiso", "chiphi", "congtac", "chuanhoa", "datchung", "diemo", "donbang", "f1316", "g0g3",
-  "g4g5", "gianlan", "gioihan", "kho", "lichsu", "luat", "luuip", "ngua", "nho", "noidung", "phonghoa",
-  "phucduyen", "quaicanh", "quaicung", "quantri", "sannhim", "satthu-roi", "thongbaohen", "thuongcap",
-  "thuongdn", "thuongonline", "tienich", "tongkim", "trangbi-moi", "viemde", "vong5", "xemdo", "migrate-nv",
-  "uy-thac", "uy-thac-nhip", "ntc-onl", "nhom-a", "nho-phan2", "k1-vat-dung", "k1-phan2",
-  "boss-reward-uid",
-  "asset-gate", "nhan-ten", "tham-my-nguong", "ui-v5-tokens", "ui-v5-hud", "ui-v5-windows", "ui-v5-auto-tabs", "ui-v5-states", "ui-v5-mobile", "ui-v5-entry", "ui-v5-events", "ui-v5-overlay", "ui-v5-qa", "ui-v5-guards"
-];
 const SMOKE_BASE = process.env.SMOKE_BASE || "out_v19.txt";
+const CO_PC = existsSync(join(ROOT, "..", "server clone", "server1"));
 
 const run = (args, timeout = 600000) => spawnSync(NODE, args, { cwd: ROOT, encoding: "utf8", timeout, maxBuffer: 64 << 20 });
 
@@ -127,7 +22,12 @@ const failed = [];
 const skipped = [];
 for (const t of BO) {
   if (!existsSync(join(ROOT, "backend/test", `${t}.mjs`))) {
-    skipped.push(t); console.log("BỎ QUA " + t + " (không có file)");
+    console.log("FAIL " + t + " (BO có tên nhưng thiếu file)");
+    bad++; failed.push(t);
+    continue;
+  }
+  if (PC_TESTS.includes(t) && !CO_PC) {
+    skipped.push(t); console.log("BỎ QUA " + t + " (thiếu server clone/server1)");
     continue;
   }
   const r = run([...IMP, `backend/test/${t}.mjs`]);
@@ -175,12 +75,23 @@ else {
 }
 
 for (const f of [tmpA, tmpB]) { try { unlinkSync(f); } catch {} }
-const MIN_PASS = Number(process.env.MIN_PASS || 0);
+const envMin = Number(process.env.MIN_PASS || 0);
+const SO_PC = CO_PC ? 0 : PC_TESTS.length;
+const MIN_PASS = Math.max(
+  Number.isFinite(envMin) ? envMin : 0,
+  BO.length - SO_PC,
+  246 - SO_PC,
+);
 const KNOWN_FAIL = new Set(String(process.env.KNOWN_FAIL || "").split(",").map((s) => s.trim()).filter(Boolean));
 const unexpected = failed.filter((t) => !KNOWN_FAIL.has(t));
+const coFile = new Set(readdirSync(join(ROOT, "backend/test"))
+  .filter((f) => f.endsWith(".mjs") && !["register.mjs", "loader.mjs"].includes(f))
+  .map((f) => f.slice(0, -4)));
+const ngoaiBo = [...coFile].filter((t) => !BO.includes(t) && !["phong", "smoke"].includes(t));
 console.log(`\nTổng: ${ok} đạt, ${bad} trượt, ${skipped.length} bỏ qua`
   + (failed.length ? ` (trượt: ${failed.join(", ")})` : "")
   + (skipped.length ? ` (bỏ qua: ${skipped.join(", ")})` : ""));
+if (ngoaiBo.length) console.log(`GHI CHÚ: ${ngoaiBo.length} test có file nhưng chưa đăng ký BO (không chặn).`);
 if (ok < MIN_PASS) { console.log(`DƯỚI NGƯỠNG: ${ok} < MIN_PASS ${MIN_PASS}`); process.exit(1); }
 if (unexpected.length) { console.log(`TRƯỢT NGOÀI DANH SÁCH CHO PHÉP: ${unexpected.join(", ")}`); process.exit(1); }
 process.exit(0);

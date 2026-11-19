@@ -5,11 +5,12 @@ import {GameMap} from '../../src/game/map.js';
 import {makeStrictDB} from './strict-db.mjs';
 import {damBaoBang} from '../src/schema.js';
 import {chayCoThu} from '../src/nguyentu.js';
+import {docFull} from '../../tools/chuan-hoa/lib.mjs';
 import {nhip} from '../src/api/nhip.js';
 import VALID_ZONES from '../src/zone-hop-le.json';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url))),env={REALM_COMPAT:'1',DB,PHONG:{idFromName:n=>n,get:()=>({fetch:async()=>Response.json({online:1})})}};
 await damBaoBang(env);DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'terrain','fixture','fixture')");
-const base=JSON.parse(readFileSync(new URL('../../assets/web/map/map.json',import.meta.url))),full=JSON.parse(readFileSync(new URL('../../assets/web/map/full/index.json',import.meta.url)));
+const base=JSON.parse(readFileSync(new URL('../../assets/web/map/map.json',import.meta.url))),full=docFull();
 const call=(z,x,y)=>chayCoThu({env,nd:{id:1,ten:'terrain'},request:new Request('https://local.test/api/nhip',{method:'POST',body:JSON.stringify({o:0,s:{z,x,y}})})},nhip);
 let failures=0;
 try{for(const z of [37,53,380,242,580]){

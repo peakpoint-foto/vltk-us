@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {GameMap} from '../../src/game/map.js';
+import {docFull} from '../../tools/chuan-hoa/lib.mjs';
 import {QUAI_CHUNG as QC} from '../src/phong/quai-chung.js';
 import PROFILES from '../src/quai-chung-config.json';
 
@@ -23,7 +24,7 @@ await check('walkable cells still admit normal and earned boss proposals',()=>{
 await check('compiled cells and server decisions equal GameMap for every cell of all 45 profiles',async()=>{
   const {validQcSpawn}=await import('../src/quai-chung-spawn.js');
   const base=JSON.parse(readFileSync(new URL('../../assets/web/map/map.json',import.meta.url)));
-  const full=JSON.parse(readFileSync(new URL('../../assets/web/map/full/index.json',import.meta.url)));
+  const full=docFull();
   const meta={...base,maps:{...base.maps,...full.maps},jmo:{...base.jmo,...full.jmo}};
   const algorithm=readFileSync(new URL('../../src/game/map.js',import.meta.url));
   assert.equal(PROFILES.walkableSha256,createHash('sha256').update(algorithm).digest('hex'));

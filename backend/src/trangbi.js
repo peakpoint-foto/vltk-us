@@ -66,10 +66,10 @@ function chonMon(prefix, mobLvl, lechCap) {
 }
 
 // gieo dòng xanh cho món loại `prefix`, cấp `lvMon`, hệ `he` (0–4)
-export function gieoDong(prefix, lvMon, he) {
+export function gieoDong(prefix, lvMon, he, soDongCo) {
   const t = IX.t[prefix];
   const [toiThieu, toiDa] = GH.roi.trangBi.soDong;
-  const soDong = toiThieu + Math.floor(Math.random() * (toiDa - toiThieu + 1));
+  const soDong = Number.isInteger(soDongCo) && soDongCo > 0 ? soDongCo : toiThieu + Math.floor(Math.random() * (toiDa - toiThieu + 1));
   const dung = new Set();
   const ra = [];
   for (let i = 0; i < soDong; i++) {
@@ -129,4 +129,18 @@ export function roiTrangBi(zone, mobId, mobLvl) {
   if (!C.bat) return null;
   if (Math.random() >= tiLeTrangBi(zone, mobId)) return null;
   return roiTrangBiTuBang(TB[String(zone)], mobLvl);
+}
+
+// Bảo rương đồ xanh (K1): 1 món xanh theo CẤP nhân vật, số dòng 3/4/5/6 = 70/22/7/1 % (luật game-moi, chủ dự án chốt 17/11/2026).
+// rnd() ∈ [0,1). Trả { k, d, m } hoặc null (cấp quá thấp cho mọi loại món).
+export function doXanhTheoCap(lvl, rnd = Math.random) {
+  const cap = Math.max(1, Number(lvl) || 1);
+  const loai = PREFIX.filter((p) => coMon(p, cap));
+  if (!loai.length) return null;
+  const prefix = loai[Math.floor(rnd() * loai.length)];
+  const mon = chonMon(prefix, cap, GH.roi.trangBi.lechCap);
+  if (!mon) return null;
+  const x = rnd() * 100, soDong = x < 70 ? 3 : x < 92 ? 4 : x < 99 ? 5 : 6;
+  const d = gieoDong(prefix, mon[1], Math.floor(rnd() * 5), soDong);
+  return { k: prefix + ":" + mon[0], d, m: cap };
 }

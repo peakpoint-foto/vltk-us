@@ -8,6 +8,8 @@
 - Remote: `https://github.com/peakpoint-foto/vltk-us.git`
 - Branch hiện tại: `chore/team-workflow` (worktree chính); nhánh làm việc candidate-4 ở worktree `../vltk-us-c4`
 - Nhánh mặc định trên GitHub: `codex/candidate-0-20261115` (không có `main`/`master`)
+- Branch hiện tại: `main` là nhánh đích (GitHub default); worktree `../vltk-us` đang ở `feat/ui-v5`, worktree `../vltk-us-c4` là bản sao cũ
+- Nhánh đích cho PR: `main` (cập nhật 18/11/2026 — thông tin "không có main" trước đây đã cũ)
 - Ngôn ngữ: JavaScript ES modules
 - Runtime: Cloudflare Workers + D1 + Durable Object `PHONG`
 - Frontend: HTML/JS tĩnh trong `src/`, `game.html`, `index.html`, v.v.
@@ -18,6 +20,8 @@
 - Node hiện tại: `v26.13.0`
 - `wrangler`: chưa cài trên máy này
 - `package.json`: chưa có ở root
+- `wrangler`: chạy qua `npx wrangler@4.162.0` (chưa cài global)
+- `package.json`: có ở root (script `test`)
 
 ## 1b. Snapshot staging (đo 2026-11-17, agent chỉ đọc)
 
@@ -29,6 +33,7 @@
 | Worker | version `33b41be6` (16/11 05:42Z), message "Candidate 854e429" | `wrangler deployments list` |
 | `/ws` | `426` khi thiếu header Upgrade; `401` khi gửi đủ `Connection/Upgrade/Sec-WebSocket-*` | `curl --http1.1` |
 | Nhánh mặc định GitHub | `codex/candidate-0-20261115` (không có `main`) | `git remote show origin` |
+| Nhánh mặc định GitHub | `main` (từ 18/11/2026) | `git remote show origin` |
 
 Kết luận: **không cần chạy migration trước khi deploy candidate-4**; việc còn lại của staging là dọn tài khoản audit và trả allowlist.
 
@@ -101,6 +106,7 @@ Agent files (global):
 - `package.json` + script `test` đã có (T002), `.DS_Store` đã ignore (T001).
 - `wrangler` chưa cài local nhưng chạy được qua `npx wrangler@4`.
 - Không có nhánh `main`; nhánh mặc định GitHub là `codex/candidate-0-20261115` → cần chốt nhánh đích cho PR.
+- `main` là nhánh đích cho PR (đổi 18/11/2026). Các nhánh `codex/candidate-*` chỉ còn giá trị lịch sử.
 - 231 file test chưa nằm trong danh sách `BO` của runner (phần lớn là test runtime cần env) → backlog phân loại.
 - Test `phong`/`smoke` trong runner trỏ file không tồn tại ở mọi nhánh; nay được bỏ qua thay vì fail.
 
@@ -136,3 +142,25 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - Ảnh Tạo nhân vật (10 chân dung hệ, ~2,9 MB) tải khi mở màn (`taiAnhTaoNv`), không tải lúc boot.
 - `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
 - **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` (~110 KB/bãi) **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước. Muốn chính xác thì truyền thêm phần byte này vào `L.part` ở `main.js` khi vào bãi.
+- CI dùng GitHub Actions, chạy trên PR vào `main`.
+- Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
+- Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?
+
+
+## 14. Giả định GO 18/11 (agent tự chốt, ghi để đối soát)
+
+1. **Tên nhân vật là duy nhất toàn hệ** (prod chặn trùng bằng `INSERT … WHERE NOT EXISTS lower(name)`), nên `tk_nguoi(ten, tran_id)` không đụng danh tính; bản ghi cũ thiếu `user_id/slot` bị bỏ qua và ghi `nhat_ky tk-thuong-bo-qua`.
+2. **Runtime ALTER là cơ chế thêm cột đã có của repo** (`room-rewards.js`, `trade-schema.js`, `datau-schema.js`), `schema.sql` là baseline D1 trống; không thêm file migration ALTER để tránh lỗi "duplicate column" khi worker chạy trước migration. B1 gom chuỗi migration đầy đủ.
+3. **Bãi công khai mất hệ số boss/tinh anh** khi máy chủ không có nguồn sinh quái — đúng rủi ro đã chấp nhận ở kế hoạch mục 7.
+4. **Trận Tống Kim đã đóng nhưng chưa quyết toán** được chốt tiếp khi mở Mộ binh quan, không giới hạn tuổi; chặn trả thưởng hồi tố bằng biên nhận kiểu cũ (`khoa IS NULL`) và backfill lúc nâng schema.
+5. **`nhanThuong`** là viec mới của Mộ binh quan; client cũ không gọi cũng không sao vì thưởng được trao tự động khi mở menu.
+6. **Kho/rương cùng nhân vật** (`kho.js` act `cat`) không phải chuyển nhượng nên không áp `duocChuyenNhuong`; chợ, giao dịch tay và vứt xuống đất thì áp.
+7. **Mọi `het > 0` đều cấm chuyển nhượng**, kể cả đã quá hạn — không mở lại đường bán sau khi hết hạn.
+
+## 15. TM-14 — byte tải lần đầu (2026-11-18)
+
+- Số lịch sử (đo 18/11, **chưa đo lại** trên head V41): có gzip ở 1366×768 (proxy `tools/kiem/asset-proxy.mjs`): wire **10,87 → 8,72 MB** (−19,8%), decoded 20,93 → 15,84 MB. JSON decoded 9,84 → 6,64 MB.
+- Ảnh Tạo nhân vật (10 chân dung hệ, ~2,9 MB) tải khi mở màn (`taiAnhTaoNv`), không tải lúc boot.
+- `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
+- **Budget hiện tại (head V41)**: `index.json` 7,3 KB; 17 file `jmo` tổng 3,16 MB, trung bình 190,2 KB/bãi, lớn nhất `c37.json` 620,9 KB; chỉ tải bãi đang vào.
+- **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước.

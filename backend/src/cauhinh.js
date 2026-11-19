@@ -3,7 +3,7 @@ import { damBaoBang } from "./schema.js";
 
 const dem = new Map();   // khoa -> { t, v }
 
-export async function docCauHinh(env, khoa) {
+export async function docCauHinh(env, khoa, opts = {}) {
   const c = dem.get(khoa), now = Date.now();
   if (c && now - c.t < 5000) return c.v;
   let v = null;
@@ -11,9 +11,17 @@ export async function docCauHinh(env, khoa) {
     await damBaoBang(env);
     const r = await env.DB.prepare("SELECT gia FROM cau_hinh WHERE khoa = ?").bind(khoa).first();
     v = r && r.gia ? JSON.parse(r.gia) : null;
-  } catch { v = null; }
+  } catch (e) {
+    if (opts.strict) { dem.delete(khoa); throw e; }
+    v = null;
+  }
   dem.set(khoa, { t: now, v });
   return v;
+}
+
+// Cập nhật đệm 5 giây sau khi đã ghi chắc chắn thành công (tránh đọc lại bản cũ).
+export function nhoCauHinh(khoa, v) {
+  dem.set(khoa, { t: Date.now(), v });
 }
 
 export async function datCauHinh(env, khoa, v) {
@@ -21,6 +29,11 @@ export async function datCauHinh(env, khoa, v) {
   await env.DB.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES (?,?) ON CONFLICT(khoa) DO UPDATE SET gia = excluded.gia")
     .bind(khoa, JSON.stringify(v)).run();
   dem.set(khoa, { t: Date.now(), v });
+}
+
+// Xoá đệm của một khoá (khi cấu hình bị ghi ngoài đường datCauHinh, ví dụ SQL tắt nhanh).
+export function quenCauHinh(khoa) {
+  dem.delete(khoa);
 }
 
 // Bảo trì đang hiệu lực? { den (ms), loi, cau } hoặc null (hết hạn thì coi như đã tắt)

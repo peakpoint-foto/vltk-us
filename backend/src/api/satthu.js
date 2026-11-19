@@ -5,55 +5,65 @@
 // máy chủ ở đây giữ nhiệm vụ (hero.satThu), xác nhận kill trong /api/nhip và phát thưởng khi nộp.
 import { SO_O, json, loi } from "../util.js";
 import { GH } from "../gioihan.js";
-import { themMon, themMonRieng } from "../tui.js";
+import { nhanMon, khoaMon } from "../tui.js";
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 import { roiTrangBiTuBang } from "../trangbi.js";
 import { BAC, ROI, bossCua, bacCua } from "../satthu-luat.js";
 import TRANG from "../sat-thu-trang.json";
 import { congNangDong } from "./npccongtrang.js";   // cụm 3: Năng Động (+2 / Sát Thủ — chaoco.lua)
-
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
 
 const tenBac = (cap) => `bậc ${cap}`;
 
 export async function satThu(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o ?? 0);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhiệm vụ");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
   const lvl = Math.max(1, Number(hero.lvl) || 1);
-  const st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
-  const task = st && Number(st.nv) ? bossCua(st.nv) : null;
+  let st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
+  let task = st && Number(st.nv) ? bossCua(st.nv) : null;
+  const viec = body.viec || "mo";
+  const memoKey = `sat-thu:${nd.id}:${slot}`, memo = c.requestMemo;
+  if (viec === "nhan" || viec === "huy") {
+    const intent = JSON.stringify(st);
+    if (memo?.has(memoKey) && memo.get(memoKey) !== intent) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
+    memo?.set(memoKey, intent);
+  }
 
   // thưởng khi nộp: mỗi boss 8 lượt rơi theo bảng roi[bậc] + 1 lượt trang bị (bảng Genre 0 PC,
   // settings/droprate/boss/bosstask_lev*.ini — chọn món cùng loại gần cấp boss như roiTrangBi)
-  const trao = () => {
-    const bang = ROI[String(st.cap)] || ROI[st.cap] || {};
+  // Gieo MỘT lần lúc nhận nhiệm vụ (hero.satThu.thuong) rồi lưu cùng nhân vật: nộp lại sau khi bị
+  // từ chối vì hết ô trả đúng phần thưởng đã gieo, không gieo lại để lọc loot.
+  const gieo = (cap, boss) => {
+    const ds = [];
+    const bang = ROI[String(cap)] || ROI[cap] || {};
     const mon = bang.mon || {};
-    const nhan = [];
     for (let lan = 0; lan < GH.satThu.soLanRoi; lan++) {
       for (const [k, p] of Object.entries(mon)) {
-        if (Math.random() < Number(p)) { themMon(hero, k, 1); nhan.push(k); }
+        if (Math.random() < Number(p)) ds.push({k: khoaMon(k), n: 1});
       }
     }
     // trang bị: bảng Genre 0 của máy chủ PC (settings/droprate/boss/bosstask_lev*.ini)
-    const bangTrang = (TRANG.bac || {})[String(st.cap)] || (TRANG.bac || {})["90"];
+    const bangTrang = (TRANG.bac || {})[String(cap)] || (TRANG.bac || {})["90"];
     for (let lan = 0; lan < GH.satThu.soLanTrang; lan++) {
-      const r = roiTrangBiTuBang(bangTrang, task && task.lv ? task.lv : 30, task && task.he);
+      const r = roiTrangBiTuBang(bangTrang, boss && boss.lv ? boss.lv : 30, boss && boss.he);
       if (!r) continue;
-      if (Array.isArray(r.d) && r.d.length) themMonRieng(hero, r.k, r.d, r.m);
-      else themMon(hero, r.k, 1);
-      nhan.push(r.k);
+      const item = {k: khoaMon(r.k), n: 1};
+      if (Array.isArray(r.d) && r.d.length) { item.d = r.d; if (r.m) item.m = r.m; }
+      ds.push(item);
     }
-    return nhan;
+    return ds;
   };
+  const dsThuong = () => Array.isArray(st.thuong) ? st.thuong : gieo(st.cap, task);
 
-  const viec = body.viec || "mo";
   if (viec === "mo" || viec === "xem") {
     if (task) {
       const xong = !!st.xong;
@@ -106,7 +116,7 @@ export async function satThu(c) {
   if (viec === "huy") {
     if (!st) return loi(409, "Đang không có nhiệm vụ sát thủ");
     delete hero.satThu;
-    await luu(env, nd, slot, hero);
+    await luu();
     return json({ talk: ["Đã bỏ nhiệm vụ sát thủ."], tin: ["Sát thủ: đã bỏ nhiệm vụ"], nv: hero });
   }
 
@@ -115,14 +125,44 @@ export async function satThu(c) {
   // nộp
   if (task) {
     if (!st.xong) return loi(409, "Chưa hạ được boss của nhiệm vụ này", "chua-xong");
-    const mon = trao();
+    // Gieo một lần sau khi boss đã chết; nếu thiếu ô thì lưu pending và trả lại đúng phần thưởng này.
+    if (!Array.isArray(st.thuong)) {
+      const pendingId = row.id;
+      st.thuong = gieo(st.cap, task);
+      const pendingFingerprint = JSON.stringify(st);
+      await luu();
+      const fresh = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      if (!fresh || Number(fresh.id) !== Number(pendingId)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại nhiệm vụ");
+      hero = JSON.parse(fresh.data);
+      row.ver = fresh.ver;
+      st = hero.satThu && typeof hero.satThu === "object" ? hero.satThu : null;
+      task = st && Number(st.nv) ? bossCua(st.nv) : null;
+      if (!st || JSON.stringify(st) !== pendingFingerprint) return loi(409, "Nhiệm vụ đã thay đổi — hãy mở lại nhiệm vụ");
+      memo?.set(memoKey, JSON.stringify(st));
+    }
+    // Nhận trên bản sao túi: hết ô thì không cấp món và không tiêu nhiệm vụ.
+    const ds = dsThuong();
+    const trial = {...hero, bag: structuredClone(hero.bag || [])};
+    const nhan = [];
+    let du = true;
+    for (const item of ds) {
+      if (!nhanMon(trial, structuredClone(item))) { du = false; break; }
+      nhan.push(item.k);
+    }
+    if (!du) {
+      // Nhiệm vụ cũ (chưa có thuong) vừa gieo: ghi lại để lần nộp sau trả đúng phần thưởng này.
+      if (!Array.isArray(st.thuong)) { st.thuong = ds; await luu(); }
+      return loi(409, "Hành trang không đủ chỗ cho toàn bộ phần thưởng — nhiệm vụ được giữ lại", "het-o");
+    }
+    hero.bag = trial.bag;
+    hero.uMax = Math.max(Number(hero.uMax) || 0, Number(trial.uMax) || 0);
     const cap = st.cap;
     delete hero.satThu;
     congNangDong(hero, 2);
-    await luu(env, nd, slot, hero);
+    await luu();
     return json({
-      talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (mon.length ? ` Nhận: ${mon.join(", ")}.` : " Lần này không rơi món nào.")],
-      tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (mon.length ? ` (+${mon.length} món)` : "")],
+      talk: [`Xong nhiệm vụ ${tenBac(cap)}.` + (nhan.length ? ` Nhận: ${nhan.join(", ")}.` : " Lần này không rơi món nào.")],
+      tin: [`Sát thủ ${tenBac(cap)}: hoàn thành` + (nhan.length ? ` (+${nhan.length} món)` : "")],
       nv: hero,
     });
   }
@@ -133,8 +173,9 @@ export async function satThu(c) {
   const ds = (bac.ids || []).map((id) => bossCua(id)).filter(Boolean);
   if (!ds.length) return loi(409, "Bậc này chưa có dữ liệu boss", "thieu-du-lieu");
   const b = ds[Math.floor(Math.random() * ds.length)];
+  // Không gieo thưởng lúc nhận: chỉ gieo sau khi boss đã chết, để không lộ/lọc loot trước.
   hero.satThu = { nv: b.id, cap: bac.cap, luc: Date.now() };
-  await luu(env, nd, slot, hero);
+  await luu();
   // bãi quái chung (luat().quaiChung.bai) thì client cho vào bản chung; còn lại bãi thường
   const chung = [319].includes(Number(b.bai)) ? { chung: true } : {};
   return json({
