@@ -245,7 +245,7 @@
             ],
             "quaiVoCong": {
               "_nguon": "assets/web/skill/skills.json (tools/chuan-hoa/quai-vc.mjs --sinh) — 10 phái",
-              "_ngay": "2026-11-11",
+              "_ngay": "<date>",
               "phai": {
                 "0": [
                   "shaolin",
@@ -1063,7 +1063,7 @@
             ],
             "quaiVoCong": {
               "_nguon": "assets/web/skill/skills.json (tools/chuan-hoa/quai-vc.mjs --sinh) — 10 phái",
-              "_ngay": "2026-11-11",
+              "_ngay": "<date>",
               "phai": {
                 "0": [
                   "shaolin",
@@ -1730,6 +1730,1225 @@
     },
     {
       "method": "POST",
+      "path": "/api/dang-ky",
+      "status": 200,
+      "body": {
+        "ten": "golden_friend",
+        "admin": false,
+        "nv": [
+          null,
+          null,
+          null
+        ],
+        "sv": {
+          "server": 1,
+          "realmId": null,
+          "name": "Đồ xanh",
+          "luat": {
+            "sua": {
+              "gia": 1,
+              "dong": 1
+            },
+            "vuKhi": {
+              "gia": [
+                100,
+                1200,
+                2700,
+                4800,
+                7500,
+                10800,
+                15000,
+                20000,
+                25000,
+                30000
+              ]
+            },
+            "uyThac": {
+              "vangGiay": 90,
+              "tiLe": 0.3,
+              "gioNgay": 6,
+              "gioMienPhi": 2,
+              "gioMoiBch": 4
+            },
+            "ktcAn": [
+              "ms:15",
+              "ms:1884",
+              "qk:979"
+            ],
+            "dangNhap": {
+              "xu": [
+                20,
+                25,
+                30,
+                35,
+                40,
+                45,
+                50,
+                55,
+                60,
+                65,
+                70,
+                75,
+                80,
+                85,
+                90,
+                95,
+                100,
+                105,
+                110,
+                115,
+                120,
+                125,
+                130,
+                135,
+                140,
+                145,
+                150,
+                155,
+                160,
+                165,
+                170,
+                175,
+                180,
+                185,
+                190,
+                195,
+                200,
+                205,
+                210,
+                215,
+                220,
+                225
+              ],
+              "phiTiep": 5
+            },
+            "ruongChuy": 0,
+            "ruongXanh": {},
+            "ruong": {
+              "moRong": [
+                50,
+                100,
+                200
+              ]
+            },
+            "tienTrang": {
+              "enabled": true,
+              "luongMotXu": 5000000
+            },
+            "choTroi": {
+              "thue": 10
+            },
+            "thuongCap": [
+              50,
+              60,
+              70,
+              80,
+              100,
+              120
+            ],
+            "tanThu": {
+              "capDuoi": 100,
+              "hoiSinhLuc": 50,
+              "hoiNoiLuc": 50,
+              "tocChay": 30,
+              "khongO": [
+                44,
+                323,
+                324,
+                325,
+                326,
+                327,
+                328,
+                329,
+                330,
+                331,
+                344,
+                345,
+                346,
+                347,
+                348,
+                349,
+                350,
+                351,
+                352,
+                353,
+                354,
+                355,
+                357,
+                358,
+                359,
+                360,
+                361,
+                362,
+                363,
+                364,
+                365,
+                366,
+                367,
+                368,
+                369,
+                370,
+                371,
+                372,
+                373,
+                374,
+                375,
+                376,
+                377,
+                378,
+                379,
+                380,
+                381,
+                382,
+                383,
+                384,
+                385,
+                386,
+                580,
+                605,
+                606,
+                607,
+                863,
+                868,
+                869,
+                870,
+                876,
+                877,
+                878,
+                879,
+                880,
+                881,
+                883,
+                884,
+                885,
+                898,
+                899,
+                900,
+                902,
+                903,
+                904
+              ]
+            },
+            "tuiHoi": {
+              "khoa": "ms:5131",
+              "capDuoi": 60,
+              "hoiSinhLuc": 30,
+              "hoiNoiLuc": 30
+            },
+            "tangIchDoi": {
+              "toc": 5,
+              "hoi": 2,
+              "kn": 5,
+              "moc": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "toiDa": 8
+            },
+            "quaiChung": {
+              "bai": [
+                319
+              ],
+              "thuong": 1
+            },
+            "satThu": {},
+            "mua": 60,
+            "mang": 0,
+            "voCong": [
+              "shaolin",
+              "tianwang",
+              "tangmen",
+              "wudu",
+              "emei",
+              "cuiyan",
+              "gaibang",
+              "tianren",
+              "wudang",
+              "kunlun"
+            ],
+            "quaiVoCong": {
+              "_nguon": "assets/web/skill/skills.json (tools/chuan-hoa/quai-vc.mjs --sinh) — 10 phái",
+              "_ngay": "<date>",
+              "phai": {
+                "0": [
+                  "shaolin",
+                  "tianwang"
+                ],
+                "1": [
+                  "tangmen",
+                  "wudu"
+                ],
+                "2": [
+                  "emei",
+                  "cuiyan"
+                ],
+                "3": [
+                  "gaibang",
+                  "tianren"
+                ],
+                "4": [
+                  "wudang",
+                  "kunlun"
+                ]
+              },
+              "chieu1x": {
+                "shaolin": [
+                  14,
+                  10,
+                  8,
+                  4,
+                  6,
+                  15,
+                  16,
+                  20,
+                  271,
+                  11,
+                  19,
+                  273,
+                  21
+                ],
+                "tianwang": [
+                  34,
+                  30,
+                  29,
+                  26,
+                  23,
+                  24,
+                  33,
+                  37,
+                  35,
+                  31,
+                  40,
+                  42,
+                  32,
+                  36,
+                  41,
+                  324
+                ],
+                "tangmen": [
+                  45,
+                  43,
+                  347,
+                  303,
+                  50,
+                  54,
+                  47,
+                  343,
+                  345,
+                  349,
+                  249,
+                  48,
+                  58,
+                  341
+                ],
+                "wudu": [
+                  63,
+                  65,
+                  62,
+                  60,
+                  67,
+                  70,
+                  66,
+                  68,
+                  384,
+                  64,
+                  69,
+                  356,
+                  73,
+                  72,
+                  71,
+                  75,
+                  74
+                ],
+                "emei": [
+                  85,
+                  80,
+                  77,
+                  79,
+                  93,
+                  385,
+                  82,
+                  89,
+                  86,
+                  92,
+                  88,
+                  252,
+                  91,
+                  282
+                ],
+                "cuiyan": [
+                  99,
+                  102,
+                  95,
+                  97,
+                  269,
+                  105,
+                  113,
+                  100,
+                  109,
+                  108,
+                  114,
+                  111
+                ],
+                "gaibang": [
+                  122,
+                  119,
+                  116,
+                  115,
+                  129,
+                  274,
+                  124,
+                  277,
+                  128,
+                  125,
+                  130,
+                  360
+                ],
+                "tianren": [
+                  135,
+                  145,
+                  132,
+                  131,
+                  136,
+                  137,
+                  141,
+                  138,
+                  140,
+                  364,
+                  143,
+                  142,
+                  150,
+                  148
+                ],
+                "wudang": [
+                  153,
+                  155,
+                  152,
+                  151,
+                  159,
+                  164,
+                  158,
+                  160,
+                  157,
+                  165,
+                  166,
+                  267
+                ],
+                "kunlun": [
+                  169,
+                  179,
+                  167,
+                  168,
+                  392,
+                  171,
+                  174,
+                  178,
+                  172,
+                  393,
+                  173,
+                  175,
+                  181,
+                  176,
+                  90,
+                  275,
+                  182,
+                  630
+                ]
+              },
+              "chieu6x": {
+                "shaolin": [
+                  318,
+                  319,
+                  321,
+                  709,
+                  1055,
+                  1056,
+                  1057,
+                  1220
+                ],
+                "tianwang": [
+                  325,
+                  323,
+                  322,
+                  708,
+                  1059,
+                  1060,
+                  1058,
+                  1221
+                ],
+                "tangmen": [
+                  339,
+                  302,
+                  342,
+                  351,
+                  710,
+                  1069,
+                  1070,
+                  1071,
+                  1110,
+                  1223
+                ],
+                "wudu": [
+                  353,
+                  355,
+                  390,
+                  711,
+                  1066,
+                  1067,
+                  1222
+                ],
+                "emei": [
+                  328,
+                  380,
+                  332,
+                  712,
+                  1061,
+                  1062,
+                  1114,
+                  1224
+                ],
+                "cuiyan": [
+                  336,
+                  337,
+                  713,
+                  1063,
+                  1065,
+                  1225
+                ],
+                "gaibang": [
+                  357,
+                  359,
+                  714,
+                  1073,
+                  1074,
+                  1227
+                ],
+                "tianren": [
+                  361,
+                  362,
+                  391,
+                  715,
+                  1075,
+                  1076,
+                  1226
+                ],
+                "wudang": [
+                  365,
+                  368,
+                  716,
+                  1078,
+                  1079,
+                  1228
+                ],
+                "kunlun": [
+                  372,
+                  375,
+                  394,
+                  717,
+                  1080,
+                  1081,
+                  1229
+                ]
+              },
+              "capChieu": 5,
+              "tanSuat": [
+                [
+                  80,
+                  35
+                ],
+                [
+                  999,
+                  60
+                ]
+              ],
+              "choangLoi": 1
+            },
+            "banLai": 0.25,
+            "giaBan": 20,
+            "giaBanMon": {
+              "meleeweapon:1": 25,
+              "meleeweapon:2": 300,
+              "meleeweapon:3": 675,
+              "meleeweapon:4": 1200,
+              "meleeweapon:5": 1875,
+              "meleeweapon:21": 25,
+              "meleeweapon:22": 375,
+              "meleeweapon:23": 750,
+              "meleeweapon:24": 1250,
+              "meleeweapon:25": 1875,
+              "meleeweapon:51": 25,
+              "meleeweapon:52": 300,
+              "meleeweapon:53": 675,
+              "meleeweapon:54": 1200,
+              "meleeweapon:55": 1875,
+              "townportal:1": 125,
+              "ms:155": 25,
+              "ms:401": 25,
+              "boot:1": 17,
+              "boot:2": 65,
+              "boot:3": 162,
+              "boot:4": 250,
+              "boot:5": 400,
+              "boot:6": 625,
+              "boot:7": 825,
+              "boot:8": 962,
+              "boot:21": 17,
+              "boot:22": 65,
+              "boot:23": 162,
+              "boot:24": 250,
+              "boot:25": 400,
+              "boot:26": 625,
+              "boot:27": 825,
+              "boot:28": 962,
+              "belt:1": 12,
+              "belt:2": 75,
+              "belt:3": 200,
+              "belt:4": 450,
+              "belt:5": 750,
+              "belt:6": 1125,
+              "belt:7": 1350,
+              "belt:8": 1750,
+              "cuff:1": 25,
+              "cuff:2": 75,
+              "cuff:3": 150,
+              "cuff:4": 250,
+              "cuff:5": 450,
+              "cuff:6": 650,
+              "cuff:7": 900,
+              "cuff:8": 1225,
+              "cuff:11": 25,
+              "cuff:12": 75,
+              "cuff:13": 150,
+              "cuff:14": 250,
+              "cuff:15": 450,
+              "cuff:16": 650,
+              "cuff:17": 900,
+              "cuff:18": 1225,
+              "meleeweapon:11": 25,
+              "meleeweapon:12": 300,
+              "meleeweapon:13": 675,
+              "meleeweapon:14": 1200,
+              "meleeweapon:15": 1875,
+              "meleeweapon:31": 25,
+              "meleeweapon:32": 375,
+              "meleeweapon:33": 750,
+              "meleeweapon:34": 1250,
+              "meleeweapon:35": 1875,
+              "meleeweapon:41": 25,
+              "meleeweapon:42": 300,
+              "meleeweapon:43": 675,
+              "meleeweapon:44": 1125,
+              "meleeweapon:45": 1875,
+              "boot:11": 37,
+              "boot:12": 150,
+              "boot:13": 350,
+              "boot:14": 600,
+              "boot:15": 900,
+              "boot:16": 1250,
+              "boot:17": 1625,
+              "boot:18": 2250,
+              "boot:31": 37,
+              "boot:32": 150,
+              "boot:33": 350,
+              "boot:34": 600,
+              "boot:35": 900,
+              "boot:36": 1250,
+              "boot:37": 1625,
+              "boot:38": 2250,
+              "belt:11": 82,
+              "belt:12": 225,
+              "belt:13": 600,
+              "belt:14": 925,
+              "belt:15": 1350,
+              "belt:16": 1850,
+              "belt:17": 2450,
+              "belt:18": 3500,
+              "rangeweapon:1": 5,
+              "rangeweapon:2": 7,
+              "rangeweapon:11": 5,
+              "rangeweapon:12": 7,
+              "rangeweapon:21": 37,
+              "rangeweapon:22": 100,
+              "armor:21": 25,
+              "armor:22": 125,
+              "armor:31": 25,
+              "armor:32": 100,
+              "armor:41": 100,
+              "armor:61": 25,
+              "armor:91": 25,
+              "armor:92": 125,
+              "helm:21": 25,
+              "helm:22": 75,
+              "helm:31": 30,
+              "helm:32": 80,
+              "helm:41": 92,
+              "helm:42": 152,
+              "helm:61": 30,
+              "helm:62": 80,
+              "helm:81": 25,
+              "helm:82": 50,
+              "armor:101": 25,
+              "armor:102": 100,
+              "armor:111": 100,
+              "armor:112": 250,
+              "armor:131": 25,
+              "armor:132": 25,
+              "helm:91": 25,
+              "helm:92": 75,
+              "helm:111": 92,
+              "helm:112": 152,
+              "helm:121": 15,
+              "helm:122": 40,
+              "helm:131": 30,
+              "horse:1": 625,
+              "horse:2": 625,
+              "horse:3": 1250,
+              "horse:4": 1250,
+              "horse:5": 2500,
+              "horse:6": 2500,
+              "horse:7": 6250,
+              "horse:8": 6250,
+              "horse:9": 12500,
+              "horse:10": 12500,
+              "horse:11": 625,
+              "horse:12": 625,
+              "horse:13": 1250,
+              "horse:14": 1250,
+              "horse:15": 2500,
+              "horse:16": 2500,
+              "horse:17": 6250,
+              "horse:18": 6250,
+              "horse:19": 12500,
+              "horse:20": 12500,
+              "horse:21": 625,
+              "horse:22": 625,
+              "horse:23": 1250,
+              "horse:24": 1250,
+              "horse:25": 2500,
+              "horse:26": 2500,
+              "horse:27": 6250,
+              "horse:28": 6250,
+              "horse:29": 12500,
+              "horse:30": 12500,
+              "horse:31": 625,
+              "horse:32": 625,
+              "horse:33": 1250,
+              "horse:34": 1250,
+              "horse:35": 2500,
+              "horse:36": 2500,
+              "horse:37": 6250,
+              "horse:38": 6250,
+              "horse:39": 12500,
+              "horse:40": 12500,
+              "horse:41": 625,
+              "horse:42": 625,
+              "horse:43": 1250,
+              "horse:44": 1250,
+              "horse:45": 2500,
+              "horse:46": 2500,
+              "horse:47": 6250,
+              "horse:48": 6250,
+              "horse:49": 12500,
+              "horse:50": 12500,
+              "ms:159": 25,
+              "potion:1": 12,
+              "potion:2": 25,
+              "potion:3": 62,
+              "potion:4": 125,
+              "potion:5": 0,
+              "potion:6": 12,
+              "potion:7": 25,
+              "potion:8": 62,
+              "potion:9": 125,
+              "potion:10": 0,
+              "potion:11": 20,
+              "potion:12": 37,
+              "potion:13": 93,
+              "potion:14": 187,
+              "potion:15": 0,
+              "potion:21": 2,
+              "potion:22": 5,
+              "potion:23": 12,
+              "potion:24": 25,
+              "potion:25": 50,
+              "potion:41": 3000
+            },
+            "thieuCap": 0,
+            "noiCong": 0,
+            "canBang": {
+              "soQuai": 40
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/nv/0",
+      "status": 200,
+      "body": {
+        "hero": {
+          "name": "Friend",
+          "lvl": 30,
+          "exp": 0,
+          "series": 0,
+          "sex": "m",
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15
+          },
+          "gold": 0,
+          "xu": 0,
+          "bag": [],
+          "equip": {},
+          "skills": {},
+          "attr": {},
+          "viTri": {
+            "z": 19,
+            "x": 100,
+            "y": 100
+          },
+          "v": 1,
+          "slot": 0,
+          "created": 1700000105000,
+          "last": 1700000106000
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/loi-nhan",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "msg": "Đã gửi tin nhắn"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/loi-nhan",
+      "status": 200,
+      "body": {
+        "ds": [
+          {
+            "id": 1,
+            "tu": "golden_user",
+            "den": "golden_friend",
+            "chu": "Thư vàng",
+            "doc": false,
+            "luc": "<time>"
+          }
+        ],
+        "chuaDoc": 1,
+        "giuNgay": 7,
+        "dai": 100
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/loi-nhan",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "ds": [
+          {
+            "id": 1,
+            "tu": "golden_user",
+            "den": "golden_friend",
+            "chu": "Thư vàng",
+            "doc": true,
+            "luc": "<time>"
+          }
+        ],
+        "chuaDoc": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/diem-danh",
+      "status": 503,
+      "body": {
+        "loi": "Tính năng đang tắt",
+        "ma": "tinh-nang-tat"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/diem-danh",
+      "status": 200,
+      "body": {
+        "dd": {
+          "ngay": 20231115,
+          "daNhan": false,
+          "chuoi": 1,
+          "laNgay7": false,
+          "thuong": {
+            "vang": 1000,
+            "thuoc": 3,
+            "mon": null
+          },
+          "chuKy": 7
+        },
+        "nv": {
+          "gold": 1118,
+          "bag": [
+            {
+              "k": "potion:1",
+              "u": 1000000,
+              "n": 3,
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "msg": "Điểm danh ngày 1: +1000 vàng, +3 thuốc",
+        "tin": [
+          "Điểm danh ngày 1: +1000 vàng, +3 thuốc"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/quan-tri/cong-tac",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "msg": "Điểm danh hằng ngày (F16): tắt",
+        "ds": [
+          {
+            "ten": "thuong-dn",
+            "moTa": "Thưởng đăng nhập 42 ngày",
+            "bat": false
+          },
+          {
+            "ten": "thuong-online",
+            "moTa": "Thưởng giờ online (F3)",
+            "bat": false
+          },
+          {
+            "ten": "thuong-cap",
+            "moTa": "Thưởng thăng cấp (F4)",
+            "bat": false
+          },
+          {
+            "ten": "tan-thu",
+            "moTa": "Túi hỗ trợ tân thủ",
+            "bat": false
+          },
+          {
+            "ten": "phuc-duyen",
+            "moTa": "Phúc duyên (F5)",
+            "bat": false
+          },
+          {
+            "ten": "xem-do",
+            "moTa": "Xem đồ người khác (F2)",
+            "bat": true
+          },
+          {
+            "ten": "lich-su",
+            "moTa": "Lịch sử giao dịch (F7)",
+            "bat": true
+          },
+          {
+            "ten": "thong-bao-hen",
+            "moTa": "Thông báo hẹn giờ (F8)",
+            "bat": true
+          },
+          {
+            "ten": "gian-lan",
+            "moTa": "Bảng săn gian lận (F6)",
+            "bat": true
+          },
+          {
+            "ten": "tom-tat-phien",
+            "moTa": "Tóm tắt phiên (F9)",
+            "bat": true
+          },
+          {
+            "ten": "thong-ke",
+            "moTa": "Thống kê 7 ngày (F10)",
+            "bat": true
+          },
+          {
+            "ten": "nhac-hoat-dong",
+            "moTa": "Nhắc hoạt động (F11)",
+            "bat": true
+          },
+          {
+            "ten": "to-cao",
+            "moTa": "Tố cáo người chơi (F13)",
+            "bat": true
+          },
+          {
+            "ten": "ban-be",
+            "moTa": "Bạn bè (F14)",
+            "bat": true
+          },
+          {
+            "ten": "loi-nhan",
+            "moTa": "Lời nhắn ngoại tuyến (F15)",
+            "bat": true
+          },
+          {
+            "ten": "diem-danh",
+            "moTa": "Điểm danh hằng ngày (F16)",
+            "bat": false
+          },
+          {
+            "ten": "uy-thac",
+            "moTa": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
+            "bat": false
+          },
+          {
+            "ten": "bao-loi",
+            "moTa": "Báo lỗi trong game",
+            "bat": true
+          },
+          {
+            "ten": "npc-hang",
+            "moTa": "Hàng NPC Tương Dương",
+            "bat": false
+          },
+          {
+            "ten": "npc-cong-trang",
+            "moTa": "Công Trạng Quan + Cột Cờ",
+            "bat": false
+          },
+          {
+            "ten": "npc-su-kien",
+            "moTa": "NPC sự kiện tháng",
+            "bat": false
+          },
+          {
+            "ten": "bang",
+            "moTa": "Bang hội người chơi",
+            "bat": false
+          },
+          {
+            "ten": "cong-thanh",
+            "moTa": "Công Thành Quan",
+            "bat": false
+          },
+          {
+            "ten": "npc-kim-hoang",
+            "moTa": "Thợ Kim Hoàng + phân tách",
+            "bat": false
+          },
+          {
+            "ten": "npc-tay-luyen",
+            "moTa": "Tẩy luyện đồ xanh",
+            "bat": false
+          },
+          {
+            "ten": "npc-huyen-tinh",
+            "moTa": "Ghép Huyền Tinh",
+            "bat": false
+          },
+          {
+            "ten": "npc-vang",
+            "moTa": "Trang bị vàng 3 bậc",
+            "bat": false
+          }
+        ],
+        "tat": [
+          "thuong-dn",
+          "thuong-online",
+          "thuong-cap",
+          "tan-thu",
+          "phuc-duyen",
+          "diem-danh",
+          "uy-thac",
+          "npc-hang",
+          "npc-cong-trang",
+          "npc-su-kien",
+          "bang",
+          "cong-thanh",
+          "npc-kim-hoang",
+          "npc-tay-luyen",
+          "npc-huyen-tinh",
+          "npc-vang"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/diem-danh",
+      "status": 503,
+      "body": {
+        "loi": "Tính năng đang tắt",
+        "ma": "tinh-nang-tat"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/quan-tri/cong-tac",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "msg": "Điểm danh hằng ngày (F16): bật",
+        "ds": [
+          {
+            "ten": "thuong-dn",
+            "moTa": "Thưởng đăng nhập 42 ngày",
+            "bat": false
+          },
+          {
+            "ten": "thuong-online",
+            "moTa": "Thưởng giờ online (F3)",
+            "bat": false
+          },
+          {
+            "ten": "thuong-cap",
+            "moTa": "Thưởng thăng cấp (F4)",
+            "bat": false
+          },
+          {
+            "ten": "tan-thu",
+            "moTa": "Túi hỗ trợ tân thủ",
+            "bat": false
+          },
+          {
+            "ten": "phuc-duyen",
+            "moTa": "Phúc duyên (F5)",
+            "bat": false
+          },
+          {
+            "ten": "xem-do",
+            "moTa": "Xem đồ người khác (F2)",
+            "bat": true
+          },
+          {
+            "ten": "lich-su",
+            "moTa": "Lịch sử giao dịch (F7)",
+            "bat": true
+          },
+          {
+            "ten": "thong-bao-hen",
+            "moTa": "Thông báo hẹn giờ (F8)",
+            "bat": true
+          },
+          {
+            "ten": "gian-lan",
+            "moTa": "Bảng săn gian lận (F6)",
+            "bat": true
+          },
+          {
+            "ten": "tom-tat-phien",
+            "moTa": "Tóm tắt phiên (F9)",
+            "bat": true
+          },
+          {
+            "ten": "thong-ke",
+            "moTa": "Thống kê 7 ngày (F10)",
+            "bat": true
+          },
+          {
+            "ten": "nhac-hoat-dong",
+            "moTa": "Nhắc hoạt động (F11)",
+            "bat": true
+          },
+          {
+            "ten": "to-cao",
+            "moTa": "Tố cáo người chơi (F13)",
+            "bat": true
+          },
+          {
+            "ten": "ban-be",
+            "moTa": "Bạn bè (F14)",
+            "bat": true
+          },
+          {
+            "ten": "loi-nhan",
+            "moTa": "Lời nhắn ngoại tuyến (F15)",
+            "bat": true
+          },
+          {
+            "ten": "diem-danh",
+            "moTa": "Điểm danh hằng ngày (F16)",
+            "bat": true
+          },
+          {
+            "ten": "uy-thac",
+            "moTa": "Ủy thác (treo máy ở máy chủ khi vắng mặt)",
+            "bat": false
+          },
+          {
+            "ten": "bao-loi",
+            "moTa": "Báo lỗi trong game",
+            "bat": true
+          },
+          {
+            "ten": "npc-hang",
+            "moTa": "Hàng NPC Tương Dương",
+            "bat": false
+          },
+          {
+            "ten": "npc-cong-trang",
+            "moTa": "Công Trạng Quan + Cột Cờ",
+            "bat": false
+          },
+          {
+            "ten": "npc-su-kien",
+            "moTa": "NPC sự kiện tháng",
+            "bat": false
+          },
+          {
+            "ten": "bang",
+            "moTa": "Bang hội người chơi",
+            "bat": false
+          },
+          {
+            "ten": "cong-thanh",
+            "moTa": "Công Thành Quan",
+            "bat": false
+          },
+          {
+            "ten": "npc-kim-hoang",
+            "moTa": "Thợ Kim Hoàng + phân tách",
+            "bat": false
+          },
+          {
+            "ten": "npc-tay-luyen",
+            "moTa": "Tẩy luyện đồ xanh",
+            "bat": false
+          },
+          {
+            "ten": "npc-huyen-tinh",
+            "moTa": "Ghép Huyền Tinh",
+            "bat": false
+          },
+          {
+            "ten": "npc-vang",
+            "moTa": "Trang bị vàng 3 bậc",
+            "bat": false
+          }
+        ],
+        "tat": [
+          "thuong-dn",
+          "thuong-online",
+          "thuong-cap",
+          "tan-thu",
+          "phuc-duyen",
+          "uy-thac",
+          "npc-hang",
+          "npc-cong-trang",
+          "npc-su-kien",
+          "bang",
+          "cong-thanh",
+          "npc-kim-hoang",
+          "npc-tay-luyen",
+          "npc-huyen-tinh",
+          "npc-vang"
+        ]
+      }
+    },
+    {
+      "method": "POST",
       "path": "/api/nhip",
       "status": 200,
       "body": {
@@ -1743,7 +2962,7 @@
         },
         "character": {
           "cid": 1,
-          "ver": 6,
+          "ver": 7,
           "epoch": 0
         },
         "drinks": {
@@ -1755,8 +2974,16 @@
         "tui": {
           "exp": 0,
           "lvl": 30,
-          "gold": 118,
-          "bag": []
+          "gold": 1118,
+          "bag": [
+            {
+              "k": "potion:1",
+              "u": 1000000,
+              "n": 3,
+              "x": 0,
+              "y": 0
+            }
+          ]
         },
         "nhipBo": {
           "privateFarm": 0,
@@ -1803,22 +3030,44 @@
         "luc": "<time>"
       }
     ],
-    "cau_hinh": [],
+    "cau_hinh": [
+      {
+        "khoa": "cong_tac",
+        "gia": "{\"diem-danh\":true}"
+      }
+    ],
     "chan_nt": [],
     "characters": [
       {
         "id": 1,
         "user_id": 1,
         "slot": 0,
-        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000071000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":118,\"xu\":0,\"bag\":[],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000107000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000109000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000020000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000107000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000111000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000017\",\"luc\":1700000111000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000007000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29}",
+        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000071000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":1118,\"xu\":0,\"bag\":[{\"k\":\"potion:1\",\"u\":1000000,\"n\":3,\"x\":0,\"y\":0}],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000138000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000140000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000020000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000138000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000142000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000033\",\"luc\":1700000142000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000007000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29,\"uMax\":1000000}",
         "sua_luc": "<time>",
-        "ver": 6
+        "ver": 7
+      },
+      {
+        "id": 2,
+        "user_id": 2,
+        "slot": 0,
+        "data": "{\"name\":\"Friend\",\"lvl\":30,\"exp\":0,\"series\":0,\"sex\":\"m\",\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"gold\":0,\"xu\":0,\"bag\":[],\"equip\":{},\"skills\":{},\"attr\":{},\"viTri\":{\"z\":19,\"x\":100,\"y\":100},\"v\":1,\"slot\":0,\"created\":1700000105000,\"last\":1700000106000}",
+        "sua_luc": "<time>",
+        "ver": 0
       }
     ],
     "chat": [],
     "cho": [],
     "cong_thanh_tt": [],
-    "diem_danh": [],
+    "diem_danh": [
+      {
+        "user_id": 1,
+        "slot": 0,
+        "ngay": 20231115,
+        "chuoi": 1,
+        "thuong": "vang 1000 + thuoc 3",
+        "luc": "<time>"
+      }
+    ],
     "doi": [],
     "doi_moi": [],
     "doi_thanh_vien": [],
@@ -1827,7 +3076,18 @@
     "ground_items": [],
     "khoa_tk": [],
     "lich_su_gd": [],
-    "loi_nhan": [],
+    "loi_nhan": [
+      {
+        "id": 1,
+        "tu_user_id": 1,
+        "tu_ten": "golden_user",
+        "den_user_id": 2,
+        "den_ten": "golden_friend",
+        "chu": "Thư vàng",
+        "doc": 1,
+        "luc": "<time>"
+      }
+    ],
     "ma_qua": [],
     "ma_qua_ct": [],
     "ma_qua_dung": [],
@@ -1842,6 +3102,20 @@
       },
       {
         "id": 2,
+        "boi": "golden_user",
+        "viec": "cong-tac",
+        "chi_tiet": "diem-danh = tắt",
+        "luc": "<time>"
+      },
+      {
+        "id": 3,
+        "boi": "golden_user",
+        "viec": "cong-tac",
+        "chi_tiet": "diem-danh = bật",
+        "luc": "<time>"
+      },
+      {
+        "id": 4,
         "boi": "he-thong",
         "viec": "canh-bao:chet",
         "chi_tiet": "golden_user: máu 0 — phạt 6995 EXP",
@@ -1868,7 +3142,7 @@
       {
         "id": 1,
         "key": "register:Jb-OGiOT8RCNNwKbPfVZMjbHVXQuyTRlu6-pspC93PY:472222",
-        "count": 1,
+        "count": 2,
         "expires_at": 1700003601
       }
     ],
@@ -1884,7 +3158,7 @@
     "so_nhip": [
       {
         "id": 1,
-        "ngay": "2026-11-19",
+        "ngay": "<date>",
         "phut": 28333333,
         "user_id": 1,
         "ten": "golden_user",
@@ -1898,7 +3172,7 @@
       },
       {
         "id": 2,
-        "ngay": "2026-11-19",
+        "ngay": "<date>",
         "phut": 28333334,
         "user_id": 1,
         "ten": "golden_user",
@@ -1912,12 +3186,26 @@
       },
       {
         "id": 3,
-        "ngay": "2026-11-19",
+        "ngay": "<date>",
         "phut": 28333334,
         "user_id": 1,
         "ten": "golden_user",
         "zone": 53,
         "giay": 32,
+        "kill": 0,
+        "cat": 0,
+        "cap": 30,
+        "vang": 0,
+        "luc": "<time>"
+      },
+      {
+        "id": 4,
+        "ngay": "<date>",
+        "phut": 28333335,
+        "user_id": 1,
+        "ten": "golden_user",
+        "zone": 53,
+        "giay": 58,
         "kill": 0,
         "cat": 0,
         "cap": 30,
@@ -1939,6 +3227,16 @@
         "ten": "golden_user",
         "muoi": "AQIDBAUGBwgJCgsMDQ4PEA",
         "bam": "769df106f1388a4214a9db7a3a62d3db68b13b2243134f0bee9a7092c159769e",
+        "admin": 1,
+        "tao_luc": "<time>",
+        "version": null,
+        "user_id": null
+      },
+      {
+        "id": 2,
+        "ten": "golden_friend",
+        "muoi": "ERITFBUWFxgZGhscHR4fIA",
+        "bam": "7c994cb1d6ce501863be27d770b1acbad85620c64e9ccdef87e560711db80fc4",
         "admin": 0,
         "tao_luc": "<time>",
         "version": null,

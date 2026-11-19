@@ -22,20 +22,28 @@ function rng(seed) {
 function screenshot(db) {
   const names = db.raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name);
   const out = {};
-  for (const name of names) out[name] = db.raw.prepare(`SELECT * FROM ${name}`).all();
+  for (const name of names) out[name] = db.raw.prepare(`SELECT * FROM ${name} ORDER BY rowid`).all();
   return out;
 }
 
 const norm = (v) => {
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?Z?$/.test(v)) return "<time>";
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return "<date>";
   if (Array.isArray(v)) return v.map(norm);
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)]));
   return v;
 };
 
 async function run() {
+  const RealDate = Date;
+  const wall = CLOCK + Number(process.env.GOLDEN_WALL_SHIFT_MS || 0);
   let now = CLOCK;
-  Date.now = () => (now += 1000);
+  const tick = () => (now += 1000);
+  class FakeDate extends RealDate {
+    constructor(...args) { if (args.length === 0) super(wall); else super(...args); }
+    static now() { return tick(); }
+  }
+  globalThis.Date = FakeDate;
   Math.random = rng(SEED);
   let uuid = 0;
   const realUuid = crypto.randomUUID, realRandom = crypto.getRandomValues;
@@ -52,16 +60,16 @@ async function run() {
       ASSETS: { fetch: async () => new Response("", { status: 404 }) },
       PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) },
     };
-    const jar = {};
+    const ses = { a: {}, b: {} };
     const calls = [];
-    async function goi(method, path, body) {
+    async function goi(method, path, body, session = ses.a) {
       const res = await mod.default.fetch(new Request("https://t" + path, {
         method,
-        headers: { "Content-Type": "application/json", ...(jar.a ? { Cookie: jar.a } : {}) },
+        headers: { "Content-Type": "application/json", ...(session.a ? { Cookie: session.a } : {}) },
         body: body === undefined ? undefined : JSON.stringify(body),
       }), env);
       const setCookie = res.headers.get("Set-Cookie");
-      if (setCookie) jar.a = setCookie.split(";")[0];
+      if (setCookie) session.a = setCookie.split(";")[0];
       const text = await res.text();
       const json = text ? JSON.parse(text) : null;
       calls.push({ method, path, status: res.status, body: json });
@@ -83,6 +91,20 @@ async function run() {
     await goi("PUT", "/api/nv/0", { hero });
     await goi("POST", "/api/nhip", { o: 0, s: { z: 53, x: 7548, y: 3966 }, hit: [], k: [] });
 
+    await goi("POST", "/api/dang-ky", { ten: "golden_friend", mk: "secret123" }, ses.b);
+    await goi("POST", "/api/nv/0", { hero: { ...HERO, name: "Friend" } }, ses.b);
+    await goi("POST", "/api/loi-nhan", { o: 0, viec: "gui", ten: "golden_friend", chu: "Thư vàng" });
+    await goi("POST", "/api/loi-nhan", { o: 0, viec: "ds" }, ses.b);
+    await goi("POST", "/api/loi-nhan", { o: 0, viec: "doc", id: 1 }, ses.b);
+
+    db.raw.prepare("INSERT INTO cau_hinh (khoa, gia) VALUES ('cong_tac', ?)").run(JSON.stringify({ "diem-danh": true }));
+    await goi("POST", "/api/diem-danh", { o: 0, viec: "mo" });
+    await goi("POST", "/api/diem-danh", { o: 0, viec: "nhan" });
+    db.raw.prepare("UPDATE users SET admin=1 WHERE id=?").run(uid());
+    await goi("POST", "/api/quan-tri/cong-tac", { viec: "dat", ten: "diem-danh", bat: false });
+    await goi("POST", "/api/diem-danh", { o: 0, viec: "mo" });
+    await goi("POST", "/api/quan-tri/cong-tac", { viec: "dat", ten: "diem-danh", bat: true });
+
     const dead = doc();
     dead.srv.mau = { hp: 10, mp: 0, t: Date.now() };
     save(dead);
@@ -90,6 +112,7 @@ async function run() {
 
     return norm({ version: 1, clock: CLOCK, seed: SEED, calls, db: screenshot(db) });
   } finally {
+    globalThis.Date = RealDate;
     crypto.randomUUID = realUuid;
     crypto.getRandomValues = realRandom;
   }
@@ -101,9 +124,9 @@ if (isChild) {
   process.stdout.write(JSON.stringify(result));
 } else {
   const self = fileURLToPath(import.meta.url);
-  const chay = () => {
+  const chay = (extraEnv = {}) => {
     const r = spawnSync(process.execPath, ["--import", "./backend/test/register.mjs", self], {
-      cwd: fileURLToPath(root), env: { ...process.env, GOLDEN_CHILD: "1" }, encoding: "utf8", timeout: 120000,
+      cwd: fileURLToPath(root), env: { ...process.env, GOLDEN_CHILD: "1", ...extraEnv }, encoding: "utf8", timeout: 120000,
     });
     assert.equal(r.status, 0, "lần chạy golden thất bại: " + (r.stderr || "").slice(-2000));
     return JSON.parse(r.stdout);
@@ -111,6 +134,10 @@ if (isChild) {
   const a = chay();
   const b = chay();
   assert.deepEqual(a, b, "hai lần chạy độc lập phải cùng golden trace");
+  for (const shift of [86400000, 31536000000]) {
+    const lech = chay({ GOLDEN_WALL_SHIFT_MS: String(shift) });
+    assert.deepEqual(a, lech, `golden trace phụ thuộc đồng hồ thật (lệch ${shift}ms)`);
+  }
 
   if (process.env.UPDATE_GOLDEN === "1") {
     mkdirSync(new URL("./fixtures/", import.meta.url), { recursive: true });
@@ -122,7 +149,10 @@ if (isChild) {
     assert.deepEqual(a, expected, "golden trace lệch fixture (kiểm tra thay đổi hành vi có chủ đích)");
     const mutated = structuredClone(expected);
     mutated.calls[0].status = 599;
-    assert.throws(() => assert.deepEqual(a, mutated), "đột biến vô hại trong bản sao phải làm test đỏ");
+    assert.throws(() => assert.deepEqual(a, mutated), "đột biến response phải làm test đỏ");
+    const mutatedDb = structuredClone(expected);
+    mutatedDb.db.so_nhip[0].kill += 1;
+    assert.throws(() => assert.deepEqual(a, mutatedDb), "đột biến snapshot D1 phải làm test đỏ");
     console.log(`backend-golden-trace: ${a.calls.length} request, ${Object.keys(a.db).length} bảng, ổn định qua 2 lần chạy`);
   }
 }
