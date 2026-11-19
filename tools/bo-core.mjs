@@ -108,6 +108,8 @@ export const BO = [
   "prod-config", "prod-cong-tac", "registration-gate", "prod-deploy-hygiene", "pc-suite-manifest",
   "luoi-an-toan",
   "ui-v5-tokens",
+  "ui-v5-entry",
+  "ui-v5-events",
   "json-tham-chieu",
   "tongkim-npc-guard",
   "schema-baseline",
