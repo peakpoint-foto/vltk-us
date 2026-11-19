@@ -2,8 +2,8 @@
   "sources": {
     "assets/web/map/map.json": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
     "assets/web/map/full/index.json": "87b9768cc1433c13586e2628542ead36bc098e31a30ae8c7c8ed2f40c20ef430",
-    "src/game/map.js": "19dd6f0c83995f49f9397983a9dc353ce4658d1c439a114d8153b17e01022daa",
-    "backend/src/quai-chung-config.json": "e999c2e6968140942690cd3dfe1b1a9d2c240d69bbe66c17c2e06fa88849199b",
+    "src/game/map.js": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e",
+    "backend/src/quai-chung-config.json": "3fa9b9cb414c6ec988e0d600a351bcdf1254c4106ddc191ce633d329dc06fb73",
     "src/game/main.js#mergeFullMaps": "4f172f9842d5a9abe513cbe7d4dbe919fcd66b8c4970b752b8f6f1f5600526e0"
   },
   "catalog": {

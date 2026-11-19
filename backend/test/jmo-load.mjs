@@ -50,7 +50,7 @@ try {
   await Promise.resolve();
   assert.deepEqual(deletedCache, ["/assets/web/map/full/jmo/c1.json"], "retry phải xoá cache jmo cũ");
 
-  for (const bad of [null, {}]) {
+  for (const bad of [null, {}, { ...grid, an: "!bad!" }, { ...grid, an: "AAAA" }]) {
     calls.length = 0;
     body = bad;
     m = meta();

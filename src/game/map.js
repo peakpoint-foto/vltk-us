@@ -54,13 +54,16 @@ const hopLeJmo = (j, m) => {
   if (Number.isInteger(m.w) && j.w !== m.w) return false;
   if (Number.isInteger(m.h) && j.h !== m.h) return false;
   if (typeof j.obs !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(j.obs) || j.obs.length % 4 !== 0) return false;
-  let bytes;
+  const can = Math.ceil((j.gw * j.gh) / 8);
   try {
-    bytes = atob(j.obs).length;
+    if (atob(j.obs).length < can) return false;
+    if (j.an !== undefined) {
+      if (typeof j.an !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(j.an) || j.an.length % 4 !== 0) return false;
+      if (atob(j.an).length < can) return false;
+    }
   } catch {
     return false;
   }
-  if (bytes < Math.ceil((j.gw * j.gh) / 8)) return false;
   return true;
 };
 

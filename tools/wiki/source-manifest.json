@@ -36,11 +36,11 @@
     },
     {
       "path": "backend/src/api/do.js",
-      "sha256": "a56c30d3d2d06e777e074f961a666124d42a765b5b6f6337ccbb3bb7a4629961"
+      "sha256": "ee30bbac665a3e90054b70fc33de37869ef8f7f2fabafd99755e8f95e53e009b"
     },
     {
       "path": "backend/src/api/nhip.js",
-      "sha256": "177c770967762cd16c0902a44334802c4fb808097e2b976a59e5a2270a565393"
+      "sha256": "b2fa3df8161dfb766243efb66aa02a9787d049b3f64d5e5d0ad2b3c5e23b3649"
     },
     {
       "path": "backend/src/bai-cap.json",
@@ -92,11 +92,11 @@
     },
     {
       "path": "src/game/map.js",
-      "sha256": "19dd6f0c83995f49f9397983a9dc353ce4658d1c439a114d8153b17e01022daa"
+      "sha256": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e"
     },
     {
       "path": "src/game/world.js",
-      "sha256": "ab05bb7554e7d053bfb6823e8e9818b15a562416659bea2c5bd1bd93bb869c9f"
+      "sha256": "2bc2b84e2c39cd2894f6500697efed5cb865bfea1d8c8229c463c0af7eba0247"
     }
   ],
   "checks": [
