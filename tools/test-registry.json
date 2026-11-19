@@ -437,6 +437,9 @@
     "migration-0025-missing-tables": {
       "label": "core"
     },
+    "minhchu-atomic": {
+      "label": "core"
+    },
     "migration-security": {
       "label": "blocked",
       "reason": "FAIL no such table: online trên schema fresh/legacy; cần fix schema/migration"
