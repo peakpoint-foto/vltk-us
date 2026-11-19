@@ -27,6 +27,7 @@
 // vòng sáng (ô tay phải) cộng vào chỉ số (refreshStats); quái mang choáng / chậm / độc / bùa hại (mobTick, mobSpeedK, mobAtkK).
 
 import { ldist } from "./map.js";
+import { clampNhan } from "./nhan-ten.js";
 import { pickRecordLevel } from "./spawn-levels.js";
 import { pickNativeSpawn } from "./native-spawn.js";
 import { doHoaThap } from "./dohoa.js";   // M5: chế độ đồ họa thấp
@@ -1655,6 +1656,7 @@ export class World {
   }
   // ---------- vẽ ----------
   draw(ctx, cam, vw, vh) {
+    this._view = { l: cam.x, r: cam.x + vw };
     if(this.privateFarmView)this.privateFarmViewport={x:cam.x-200,y:cam.y-60,w:vw+400,h:vh+310};
     const P = this.P, map = this.map;
     // nền: chỉ phần ảnh trong khung nhìn (1 ảnh, hoặc ô ảnh của bản đồ dựng nguyên từ client)
@@ -1919,14 +1921,15 @@ export class World {
   // chữ giữa tại (x, y = đường chân chữ); trả về bề ngang chữ
   label(ctx, x, y, s, color) {
     ctx.textAlign = "center";
-    return jxText(ctx, s, x, y, color, 13); // bề ngang chữ (jxText giữ sẵn — không đo lại mỗi khung)
+    ctx.font = `13px Handjet, Inter, sans-serif`;
+    return jxText(ctx, s, clampNhan(x, ctx.measureText(String(s)).width, this._view), y, color, 13); // bề ngang chữ (jxText giữ sẵn — không đo lại mỗi khung)
   }
   // tên 2 màu (boss thế giới: tiền tố + tên), giữa theo x — [[chữ, màu], …] -> tổng bề rộng
   label2(ctx, x, y, ...phan) {
     ctx.font = `13px Handjet, Inter, sans-serif`;
     const ws = phan.map(([s]) => ctx.measureText(s).width), w = ws.reduce((a, b) => a + b, 0);
     ctx.textAlign = "left";
-    let x0 = x - w / 2;
+    let x0 = clampNhan(x, w, this._view) - w / 2;
     phan.forEach(([s, c], i) => { jxText(ctx, s, x0, y, c, 13); x0 += ws[i]; });
     ctx.textAlign = "center";
     return w;
