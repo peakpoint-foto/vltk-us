@@ -60,6 +60,12 @@
       "mobile"
     ],
     [
+      "net",
+      "ws",
+      "53",
+      "reconnect 1s/2s/4s"
+    ],
+    [
       "offline",
       "no-remote"
     ]
