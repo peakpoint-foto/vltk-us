@@ -18,10 +18,18 @@
 
 ## Điều kiện release
 
-1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = **265/0/2** (đo 18/11 trên `main` sau merge; floor tự tăng khi thêm test, gate chạy trên đúng SHA deploy).
-2. Ghi SHA + kết quả vào `$HOME/vltk-release-gate.txt` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + file có dòng `SHA=<head>`, `265/0/2`, `Tổng: 265 đạt, 0 trượt` (số phải khớp lần đo trên đúng SHA deploy).
+1. `node tools/chay-tat-ca-test.mjs` trên máy có `server clone` = số đạt bằng BO hiện hành, 0 trượt, 2 bỏ qua có tên `phong`/`smoke` (đo 18/11 là 265; floor tự tăng khi thêm test, gate chạy trên đúng SHA deploy).
+2. Ghi manifest bằng `node tools/deploy/ghi-bang-chung-release.mjs --out "$HOME/vltk-release-gate.json"` **chỉ sau khi runner exit 0 và summary đúng**; script deploy yêu cầu `RELEASE_GATE_SHA` **bằng HEAD** + manifest JSON đúng schema/SHA/registry/skip. Marker cũ `$HOME/vltk-release-gate.txt` và `252/0/2` không được chấp nhận.
 3. Ghi SHA + kết quả vào `claude/prod-deploy-...md` ở bước 6 runbook (thủ công).
 4. Nếu máy release không có dữ liệu PC, **không được** gọi là “gate 265”; chỉ được ghi “CI core 217”.
+
+## Manifest release gate (G01)
+
+- File mặc định `$HOME/vltk-release-gate.json`; `RELEASE_GATE_FILE` đổi đường dẫn.
+- Sinh bằng `node tools/deploy/ghi-bang-chung-release.mjs --out <file>` trên đúng HEAD, tracked clean, có `../server clone/server1` và `../Client_VLTK`. Generator chạy backend release profile + portal, tự kiểm rồi mới ghi file tạm và đổi tên.
+- Schema version 1: `format`, `version`, `generatedAt`, `source{sha 40 hex, branch, trackedClean}`, `node vX.Y.Z`, `profile=release`, `presence{pcData, clientData, portal}`, `registry{bo{count,hash}, pc{count,hash}, core, extras}`, `suites{backend,portal}{command,exitCode,pass,fail,skipped,total}`.
+- Cổng chỉ qua khi: SHA khớp HEAD; registry BO/PC khớp hash checkout; backend exit 0, fail 0, pass = BO, total = BO + 2, skip đúng `{phong, smoke}`; portal exit 0, fail 0, skip rỗng, pass ≥ 125; presence đủ; không có khóa lạ.
+- Marker cũ `252/0/2` và file text cũ không được chấp nhận; không có fallback. File hỏng/thiếu/không đọc được thì cổng dừng.
 
 ## Muốn CI chạy PC suite
 

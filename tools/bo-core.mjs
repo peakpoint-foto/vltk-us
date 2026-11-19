@@ -112,6 +112,7 @@ export const BO = [
   "schema-baseline",
   "boss-tg-jsonsafe",
   "deploy-giu-backup",
+  "go-release-proof",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",
