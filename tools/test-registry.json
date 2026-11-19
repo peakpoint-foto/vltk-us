@@ -1205,6 +1205,30 @@
     "uiwin-fill": {
       "label": "core"
     },
+    "ui-v5-auto-tabs": {
+      "label": "core"
+    },
+    "ui-v5-guards": {
+      "label": "core"
+    },
+    "ui-v5-hud": {
+      "label": "core"
+    },
+    "ui-v5-mobile": {
+      "label": "core"
+    },
+    "ui-v5-overlay": {
+      "label": "core"
+    },
+    "ui-v5-qa": {
+      "label": "core"
+    },
+    "ui-v5-states": {
+      "label": "core"
+    },
+    "ui-v5-windows": {
+      "label": "core"
+    },
     "ui-v5-entry": {
       "label": "core"
     },

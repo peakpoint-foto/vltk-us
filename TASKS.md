@@ -260,6 +260,7 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 - T020 (2 minor của reviewer): `a9a2d8e` — nhịp mang `travelEpoch` cũ bị từ chối 409 `travel-stale` trước mọi thay đổi; `ghiOnline` bỏ throttle khi zone/slot/bản quái đổi. QA staging (version `3de85b2d`): stale → 409, cờ và zone giữ nguyên; đổi bản quái → `online.c` 0→1 trong 3,5 giây. Test `nhom-a` 12 PASS.
 - T018 (icon) **done**: 492/495 đường dẫn có trong payload deploy; đã copy vào `assets/web/icon/` (gitignore). `drop-catalog` PASS, gate **112 đạt / 0 trượt**. Test bỏ kiểm icon khi kho media chưa checkout (CI). KNOWN_FAIL đã bỏ.
 - T021 (dọn runner): xoá 43 tên BO trỏ file không tồn tại; chạy thử 178 test chưa đăng ký, **đăng ký 128 test đang pass + 1 test ma-hoa** → BO **241**, ghost 0. Gate: **241 đạt / 0 trượt / 2 bỏ qua** (`phong`, `smoke` không có file). 50 test còn ngoài cờ ghi ở `claude/test-ngoai-cam-20261117.txt`: 27 cần `AUDIT_TOOL_MODULES` (miniflare), 5 lỗi path máy cá nhân, 18 cần dữ liệu ngoài repo.
+- T022 (mã hoá) **blocked, đã kiểm nguồn**: mọi bản main.js trên đĩa đều hỏng như nhau — repo (15.005), payload `BAO CAO/tai-san-lon/payload-static-20461b7/src/game/main.js` (15.013), `main.js.damaged` (19.239); bundle `BAO CAO/tai-san-lon/repo/web-version-all.bundle` có 46 revision của file, **tất cả ~15.048 U+FFFD** (kể cả branch `main` ea220a0, chỉ có trong bundle, GitHub không có main). U+FFFD = byte gốc đã mất, không thể khôi phục ngược. Đã tạo `tools/liet-ke-ma-hoa.mjs` + `claude/ma-hoa-main-20261117.txt` (957 dòng, 298 dòng code/string) để sửa khi có bản gốc; test `ma-hoa` chặn nợ tăng.
 - T022 (mã hoá) **đã sửa trên nhánh `fix/t022-ma-hoa` @ `e4dfcb8` (PR #27), chờ merge — chưa đóng trên `main`**: mọi bản `main.js` trong git đều hỏng (~15.000 U+FFFD, byte gốc đã mất — `main.js.damaged` 19.239 U+FFFD/354.493 byte, đã xoá ở GO-A9, khôi phục bằng `git show <sha>:src/game/main.js.damaged`). Cách đóng: bỏ/cắt **comment** chứa U+FFFD (660 dòng bỏ, 295 dòng cắt đuôi), giữ nguyên code (đối chiếu từng dòng sau khi bỏ comment: 9.636/9.636 dòng khớp `origin/main`). Test `ma-hoa` trên nhánh đó yêu cầu **0 U+FFFD**; trên `main` hiện vẫn cho phép comment hỏng (<= 16000) nên suite `main` vẫn xanh.
 - T004 (pilot): sửa chuỗi HUD ủy thác bị hỏng mã hoá (`b�n`/`m�n` → `bán`/`món`) tại `src/game/main.js:2243`. Còn ~15.007 ký tự U+FFFD trong main.js (659 dòng comment + 299 dòng code/string) → tách thành T022.
 - T015 v3 (theo review): `5ed80f9` chặn client ghi `viTri.c` qua PUT (giữ vị trí DB), xoá cờ bản quái khi rời bãi bằng nhịp; `a059e57` mọi autosave legacy đều qua `hopNhat`.
@@ -333,6 +334,38 @@ Lệnh mẫu từng bước:
 **4. Khác biệt số thứ tự**
 
 - `backend/staging-migrations/` có lịch sử riêng (0020–0027) đánh số khác `portal/migrations/` (0001–0027). **Không** copy số từ staging sang portal; portal đã có 0001–0019 của production.
+
+### T023 — UI V5 theo `uinew.pen`
+
+- **Mục tiêu**: áp thiết kế V5 vào web client, UI-only, có feature flag và rollback.
+- **Phạm vi file**: `src/game/ui-v5.css`, `uiwin.js`, `windows.js`, `hud.js`, `dienthoai.js`, `trothu.js`, `main.js`, `fonts.css`, `index.html`, `game.html`, `backend/test/ui-v5-*.mjs`, `tools/chay-tat-ca-test.mjs`.
+- **Không làm**: backend, economy, handler/API, `wrangler.toml`, Durable Object.
+- **Lệnh/kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `?ui=v5` + `?ui=v4` trên 1366×900, 1280×800, 390×844; ảnh `docs/qa/ui-v5/`.
+- **Acceptance criteria**:
+  - [x] Flag mặc định tắt; `?ui=v4` giữ nguyên bảng cửa sổ và CSS cũ.
+  - [x] 42/42 cửa sổ có `data-w5` + `PC_WINDOWS_V5`; S01/S02 cho túi/giao dịch.
+  - [x] Auto 7 tab, key `hero.auto` giữ nguyên.
+  - [x] Entry E01–E07 restyle, giữ `Net.login`/`Net.create`, chặn gửi trùng.
+  - [x] Test `ui-v5-*` (10 file) pass; reviewer routine + reviewer-strong approve.
+  - [ ] Bật mặc định production + runtime matrix trên server thật (ngoài đợt này).
+- **Dependency**: không.
+- **Rủi ro**: font serif ở nhãn nhỏ; asset quyền (đã xác minh); mobile thật chưa chụp runtime.
+- **Owner**: executor.
+- **Reviewer**: reviewer routine + reviewer-strong (entry/trade) — đã APPROVE tại `7d138fd`.
+- **Branch**: `feat/ui-v5`.
+
+### T024 — Khắc phục thẩm mỹ UI V5 (Q&A đã chốt)
+
+- **Mục tiêu**: xử lý backlog thẩm mỹ theo `docs/PLAN-UI-V5-AESTHETICS-REMEDIATION.md`, cổng tối thiểu trước khi bật mặc định.
+- **Quyết định đã chốt**: Q2 list-view trade 44px; Q3 ≤3 vai vàng/vùng (mỗi vai 1); Q4 staging-only webp map 37/53/380, 225 theo nhu cầu; Q8 sans cho <14px; Q10 cổng tối thiểu A0+A2+A4+A5-hotfix+A6+A7.
+- **Đã xong**: A1 token (`ffa9a9a`), A2 clamp + `#snh` (`b123d87`), A4 bàn phím 186×239 (`051dfce`), A6/A7 vàng + sans (`051dfce`), A0 harness `tools/ui-v5-matrix.mjs` + metrics.
+- **Đã xong thêm**: A5 list-view trade 44px (shenron, 2 reviewer APPROVE), A0 harness `tools/ui-v5-matrix.mjs`, A7 sans cho chữ ≤13px, xoay mật khẩu QA (không còn trong code).
+- **Đã xong**: A3 map webp staging-only 37/53/380/225 (`tools/ui-v5-map-build.mjs`), A8 metrics sạch 3 view (minFont 12, overlap/offscreen 0, serifSmall 0), A9 bật mặc định; QA char chạy zone 225 với map deploy.
+- **Review**: reviewer-strong APPROVE A5; reviewer routine **APPROVE cuối** (`50e7a79`) — boxes task/boss không giao, map deploy tự động, test 111/4 nền. Không còn blocker.
+- **Tồn tại nhỏ (không chặn)**: đo thêm giao khung nền `.dt-v5nv`/`#btg` ở mobile; mỗi lần deploy phải rebuild map staging (index revert HEAD).
+- **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
+- **Reviewer**: reviewer routine + reviewer-strong (A5 trade).
+- **Branch**: `feat/ui-v5`.
 
 ## 5. Mẫu task mới
 

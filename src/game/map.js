@@ -307,6 +307,7 @@ export class GameMap {
 
   // Ô đi được gần (x, y) nhất (tìm loang tối đa r ô)
   nearestCell(x, y, r = 12) {
+    if (!this.grid) return -1; // map tạm (QA) không có lưới vật cản
     let i = this.cellOf(x, y);
     if (i >= 0 && this.grid[i]) return i;
     const cx = Math.floor(x / this.cw), cy = Math.floor(y / this.ch);

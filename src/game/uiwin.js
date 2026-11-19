@@ -11,7 +11,60 @@
 
 const BASE = "assets/ui/win/";
 // Outer bounds in the 1600 × 900 Client_VLTK viewport.
-const PC_WINDOWS = {
+const PC_WINDOWS_V5 = {
+  // Nhóm 1 — lõi (đặt theo V5, đã cân trên 1366/1280)
+  status: { x: 33, y: 231, w: 318, h: 438, anchor: "left" },
+  items: { x: 1205, y: 213, w: 214, h: 474, anchor: "right" },
+  skills: { x: 613, y: 262, w: 205, h: 376 },
+  task: { x: 583, y: 230, w: 433, h: 440 },
+  system: { x: 700, y: 331, w: 213, h: 180 },
+  options: { x: 697, y: 324, w: 205, h: 252 },
+  // Nhóm 2 — nhân vật & đội
+  other: { x: 626, y: 106, w: 315, h: 438 },
+  itemex: { x: 543, y: 236, w: 214, h: 395 },
+  team: { x: 601, y: 320, w: 401, h: 252 },
+  friend: { x: 1148, y: 216, w: 124, h: 38 },
+  portrait: { x: 474, y: 166, w: 428, h: 376 },
+  loginprize: { x: 363, y: 141, w: 512, h: 261 },
+  // Nhóm 3 — giao dịch & xã hội
+  market: { x: 511, y: 188, w: 560, h: 476 },
+  cart: { x: 513, y: 96, w: 366, h: 508 },
+  faction: { x: 543, y: 218, w: 516, h: 476 },
+  chatroom: { x: 538, y: 166, w: 380, h: 400 },
+  exchange: { x: 578, y: 266, w: 428, h: 376 },
+  // Nhóm 4 — cửa hàng & tiện ích
+  shop: { x: 328, y: 211, w: 211, h: 430 },
+  store: { x: 328, y: 211, w: 214, h: 454 },
+  xephang: { x: 578, y: 286, w: 433, h: 300 },
+  datmk: { x: 604, y: 297, w: 180, h: 111 },
+  doimk: { x: 604, y: 297, w: 180, h: 111 },
+  banphim: { x: 760, y: 246, w: 186, h: 239 },
+  trade: { x: 0, y: 0, w: 122, h: 115, noPos: true },
+  money: { x: 0, y: 0, w: 122, h: 96, noPos: true },
+  soluong: { x: 0, y: 0, w: 122, h: 118, noPos: true },
+  // Nhóm 5 — túi mở rộng & khung phụ
+  tumau: { x: 626, y: 136, w: 214, h: 395 },
+  giao: { x: 658, y: 211, w: 214, h: 367 },
+  thuong: { x: 578, y: 216, w: 433, h: 286 },
+  giupdo: { x: 578, y: 266, w: 433, h: 300 },
+  giupdohinh: { x: 400, y: 150, w: 800, h: 600 },
+  tin: { x: 578, y: 206, w: 433, h: 300 },
+  sap: { x: 328, y: 211, w: 214, h: 430 },
+  chotroi: { x: 468, y: 116, w: 579, h: 524 },
+  nhapchu: { x: 0, y: 0, w: 122, h: 96, noPos: true },
+  dinhgia: { x: 0, y: 0, w: 122, h: 96, noPos: true },
+  loirao: { x: 0, y: 0, w: 122, h: 96, noPos: true },
+  tienDo: { x: 0, y: 0, w: 165, h: 39, noPos: true },
+  // Hộp thoại giữa màn (vị trí do code đặt)
+  hoi: { x: 0, y: 0, w: 433, h: 120, noPos: true },
+  info2: { x: 0, y: 0, w: 433, h: 120, noPos: true },
+  msgsel: { x: 0, y: 0, w: 433, h: 240, noPos: true },
+  describe: { x: 0, y: 0, w: 530, h: 233, noPos: true },
+  worldmap: { x: 423, y: 161, w: 752, h: 576 },
+  cavemap: { x: 423, y: 161, w: 752, h: 576 },
+};
+// V4 (mặc định): bảng cũ nguyên trạng — bật ?ui=v5 mới dùng PC_WINDOWS_V5 cho 42 cửa sổ.
+const PC_WINDOWS_V4 = {
   status: { x: 33, y: 231, w: 300, h: 447, anchor: "left" },
   items: { x: 1205, y: 213, w: 220, h: 419, anchor: "right" },
   skills: { x: 613, y: 262, w: 221, h: 353 },
@@ -22,6 +75,8 @@ const PC_WINDOWS = {
   worldmap: { x: 423, y: 161, w: 752, h: 576 },
   cavemap: { x: 423, y: 161, w: 752, h: 576 },
 };
+// Flag V5 chọn bảng; cửa sổ tạo sau khi main.js gắn body.ui-v5 (đầu module) nên đọc 1 lần là đủ.
+export const pcCua = (key) => (typeof document !== "undefined" && document.body.classList.contains("ui-v5") ? PC_WINDOWS_V5[key] : PC_WINDOWS_V4[key]);
 const PC_MAPS = { worldmap: "world", cavemap: "cave" };
 const SKIP = new Set(["Main", "Init", "Settings"]);
 const rgb = (c) => `rgb(${c.join(",")})`;
@@ -37,6 +92,18 @@ const ASF = { 12: 12, 13: 12, 14: 14, 16: 16 }; // fontsetting.ini: cỡ 13 dùn
 export const asfPx = (f) => ASF[f] || (f >= 16 ? 16 : f >= 14 ? 14 : 12);
 const asfFont = (f) => { const n = asfPx(f); return `${n}px/${n}px var(--font)`; };
 const ASF_BORDER = [0, 0, 0]; // TẠM: viền mặc định đen (ảnh client: viền tối; màu đúng chưa đo được qua nền trong suốt)
+
+const escTt = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Nội dung lớp trạng thái S01/S02 (tách khỏi DOM để test được logic thật).
+export const htmlTrangThai = (kind, title, body) => (title ? `<b>${escTt(title)}</b>` : "") + (body ? `<span>${escTt(body)}</span>` : "");
+// Vị trí lớp trạng thái: strip = dải 22px trên đỉnh vùng (không che vật phẩm); mặc định phủ đúng vùng.
+export const viTriTrangThai = (vung, opts = {}) => {
+  if (!vung) return { left: "6px", right: "6px", top: "36px", bottom: "44px", width: "", height: "", padding: "10px", borderRadius: "8px" };
+  const left = (parseInt(vung.style.left, 10) || 0) + "px", top = (parseInt(vung.style.top, 10) || 0) + "px", width = (vung.offsetWidth || 0) + "px";
+  // Dải trạng thái đặt trên đỉnh cửa sổ (dưới thanh tiêu đề, trên lưới ô: lưới bắt đầu ở y=53)
+  if (opts.strip) return { left: "8px", right: "8px", top: "32px", height: "18px", width: "", bottom: "", padding: "1px 6px", flexDirection: "row", gap: "6px", justifyContent: "center", borderRadius: "5px" };
+  return { left, top, width, height: (vung.offsetHeight || 0) + "px", right: "", bottom: "", padding: "10px", borderRadius: "8px" };
+};
 
 export class UiWins {
   static async load(base = BASE) {
@@ -87,8 +154,9 @@ export class UiWindow {
     const m = def.sec.Main;
     this.el = this._box(m, "jw");
     this.el.dataset.win = key;
+    this.el.dataset.w5 = key;
     this.el.setAttribute("role", "dialog"); this.el.setAttribute("aria-label", String(def.n || key)); // UI-5
-    const pc = PC_WINDOWS[key];
+    const pc = pcCua(key);
     if (pc) {
       this.el.dataset.pcWindow = "";
       const height = key === "system" ? 181 : m.h;
@@ -237,6 +305,19 @@ export class UiWindow {
   check(name, on, page) { const t = this.item(name, page); if (t) { t.on = !!on; this._paint(t); } return this; }
   disable(name, on, page) { const t = this.item(name, page); if (t) { t.dis = !!on; t.el.classList.toggle("dis", t.dis); this._paint(t); } return this; }
   hideItem(name, hide, page) { const t = this.item(name, page); if (t) t.el.style.display = hide ? "none" : ""; return this; }
+  // S01/S02 (V5): lớp trạng thái trong cửa sổ — empty / pending / locked / rejected / expired / done / error.
+  // trangThai(null) gỡ lớp. `vung` (tuỳ chọn) là node để phủ đúng vùng (vd ô giao dịch), mặc định phủ phần thân.
+  trangThai(kind, title, body, vung, opts = {}) {
+    if (!document.body.classList.contains("ui-v5")) return this;
+    if (kind == null) { if (this._tt5) { this._tt5.remove(); this._tt5 = null; } return this; }
+    if (!this._tt5) { const e = document.createElement("div"); e.className = "v5-s01"; this.el.appendChild(e); this._tt5 = e; }
+    const e = this._tt5;
+    e.dataset.kind = kind;
+    e.dataset.strip = opts.strip ? "1" : "";
+    e.innerHTML = htmlTrangThai(kind, title, body);
+    Object.assign(e.style, viTriTrangThai(vung || null, opts));
+    return this;
+  }
   page(p) { this.cur = p; for (const [k, v] of Object.entries(this.pages)) v.el.style.display = k === p ? "" : "none"; return this; }
   get visible() { return this.el.style.display !== "none"; }
   front() { this.z = ++this.mgr.z; this.el.style.zIndex = this.z; }
@@ -251,8 +332,8 @@ export class UiWindow {
     return this;
   }
   layoutPc() {
-    const pc = PC_WINDOWS[this.key];
-    if (!pc) return;
+    const pc = pcCua(this.key);
+    if (!pc || pc.noPos) return;
     if (document.body.classList.contains("dt") || innerWidth < 1024) {
       if (!this.pcPositioned) return;
       this.pcPositioned = false;

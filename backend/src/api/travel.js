@@ -49,7 +49,7 @@ export async function travel(c){
   const hero=JSON.parse(row.data),origin=savedMovementPosition(hero);
   const deny=(status,message,ma)=>json({...canonical(JSON.parse(row.data),row),loi:message,...(ma?{ma}:{})},status);
   if(!origin)return loi(409,'Hãy vào lại nhân vật để khôi phục vị trí');
-  const fingerprint=JSON.stringify([kind,body.z??null,body.u??null,body.phe??null,body.c??0,body.intent?.from,body.intent?.epoch]);
+  const fingerprint=JSON.stringify([kind,body.viec??null,body.z??null,body.u??null,body.phe??null,body.c??0,body.intent?.from,body.intent?.epoch]);
   const ticket=beginMovementIntent(hero,row.id,body.intent,fingerprint);
   if(!ticket.ok)return deny(409,'Yêu cầu chuyển bãi đã cũ hoặc không đúng thứ tự',ticket.reason);
   // A replay acknowledges the old action but reconciles to today's committed

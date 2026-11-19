@@ -30,13 +30,19 @@ export async function tanThu(c){
     return json({...view,da2:true,nv:hero,msg:'Nhận Túi hồi tân thủ và Thần Hành Phù'});
   }
   if(viec!=='nhan')return loi(400,'Việc chưa hỗ trợ');
-  if(srv.tanThu)return loi(409,'Đại hiệp đã nhận túi hỗ trợ rồi','da-nhan');
+  if(srv.tanThu&&srv.tanThu2)return loi(409,'Đại hiệp đã nhận túi hỗ trợ rồi','da-nhan');
+  const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]),them=[{k:TUI_HOI.k,n:1},{k:THAN_HANH.k,n:1}];
+  if(srv.tanThu){ // đã nhận vũ khí + Tiên Thảo Lộ ở bản cũ: nhận bù đúng một lần hai món còn lại
+    if(!them.every(item=>nhanMon(hero,item))){hero.bag=bagCu;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
+    srv.tanThu2=1;
+    try{await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));}catch{return loi(409,'Dữ liệu nhân vật đã thay đổi — thử lại','xung-dot');}
+    return json({...view,da:true,bu:false,nv:hero,msg:'Nhận bù: Tân Thủ Đan và Thần Hành Phù'});
+  }
   if(typeof body.vk!=='string'||!loai.includes(body.vk))return loi(400,'Loại vũ khí không hợp lệ với môn phái','sai-vu-khi');
-  const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]);
   const weapon=taoVuKhiTanThu(body.vk,Number(hero.series));
-  if(!weapon||!nhanMon(hero,weapon)||!nhanMon(hero,{...TIEN_THAO_LO})){hero.bag=bagCu;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
-  srv.tanThu=1;
+  if(!weapon||!nhanMon(hero,weapon)||!nhanMon(hero,{...TIEN_THAO_LO})||!them.every(item=>nhanMon(hero,item))){hero.bag=bagCu;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
+  srv.tanThu=1;srv.tanThu2=1;
   try{await chayNT(raw,activityWrite(raw,c.nd.id,slot,hero,row));}
   catch{return loi(409,'Dữ liệu nhân vật đã thay đổi — thử lại','xung-dot');}
-  return json({...view,da:true,nv:hero,msg:`Nhận túi hỗ trợ tân thủ: ${VU_KHI[body.vk][2]} cấp 1 và ${TIEN_THAO_LO.n} Tiên Thảo Lộ`});
+  return json({...view,da:true,nv:hero,msg:`Nhận túi hỗ trợ tân thủ: ${VU_KHI[body.vk][2]} cấp 1, ${TIEN_THAO_LO.n} Tiên Thảo Lộ, Tân Thủ Đan và Thần Hành Phù`});
 }

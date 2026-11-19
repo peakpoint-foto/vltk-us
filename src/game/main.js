@@ -237,9 +237,12 @@ async function boot() {
 
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
-    attackTicket: frame => {
-      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
-      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+    attackTicket: frame => {
+
+      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
+
+      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
+
     },
     qt: () => !!(Net.me && Net.me.admin), 
     taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, 
@@ -446,6 +449,7 @@ const SERIES_FLAVOR = [
   "Kiếm khí lợi đánh, nội lực hư thực huyền diệu, quyền pháp vô song.",
 ];
 const GAME_VER = "0.1.0";
+let dangTao = false; // chặn gửi trùng khi tạo nhân vật (đổi giới tính/hệ không mở lại nút)
 
 function taiAnhTaoNv() {
   for (const u of ["tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
@@ -455,6 +459,8 @@ function createScreen(server, slot) {
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
+  // Request cũ còn chạy (Hủy rồi mở lại) -> giữ nút khóa tới khi nó xong, không cho gửi chồng
+  $("#cc-ok").disabled = dangTao; $("#cc-ok").textContent = dangTao ? "Đang tạo…" : "Tạo nhân vật";
   $("#cc-series").innerHTML = SERIES.map((n, i) => `<button type="button" class="entry-btn cc-se" data-se="${i}" aria-label="Hệ ${n}" aria-pressed="false">${n}</button>`).join("");
   const sync = () => {
 
@@ -482,16 +488,20 @@ function createScreen(server, slot) {
   $$("#cc-series .cc-se").forEach((b) => (b.onclick = () => { st.s = +b.dataset.se; P.audio.ui("click"); sync(); }));
   $("#cc-cancel").onclick = () => { P.audio.ui("click"); selectScreen(); };
   const ok = async () => {
-    if ($("#cc-ok").disabled) return;
+    if (dangTao || $("#cc-ok").disabled) return;
     const name = $("#cc-name").value.trim().replace(/\s+/g, " ").slice(0, 14);
     if (name.length < 2) { $("#cc-err").textContent = "Tên nhân vật cần ít nhất 2 ký tự"; $("#cc-name").focus(); return; }
     const start = P.chr.start.find((s) => s.series === st.s && s.sex === (st.sex === "f" ? 1 : 0));
 
 
     const h = { v: 1, slot, name, server: 0, sex: st.sex, fac: null, facKey: null, series: st.s, lvl: 1, exp: 0, gold: 0, start, looks: {}, attr: { str: 0, dex: 0, vit: 0, eng: 0 }, pts: 0, skPts: 0, zone: null };
-    $("#cc-ok").disabled = true; $("#cc-err").textContent = "";
+    const nutCC = $("#cc-ok"), v5 = document.body.classList.contains("ui-v5");
+    dangTao = true;
+    nutCC.disabled = true; $("#cc-err").textContent = ""; if (v5) nutCC.textContent = "Đang tạo…";
+    const tra = () => { dangTao = false; nutCC.disabled = false; nutCC.textContent = "Tạo nhân vật"; };
     try { await Net.create(slot, h); }
-    catch (e) { if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-ok").disabled = false; $("#cc-name").focus(); } return; }
+    catch (e) { tra(); if (e.ma !== "het-phien") { $("#cc-err").textContent = e.message; $("#cc-name").focus(); } return; }
+    dangTao = false; // xong: nhả cờ (màn tạo đóng, không gửi lại)
     hero = loadSlot(slot);
     P.audio.ui("levelup"); enterGame().catch(fail);
   };

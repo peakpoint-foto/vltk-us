@@ -5,6 +5,7 @@
 - Sản phẩm: web client + backend game Võ Lâm Idle.
 - Stack: JavaScript ES modules (không TypeScript), Cloudflare Workers + D1 + Durable Object (`PHONG`), static assets HTML/JS.
 - Test: các file `backend/test/*.mjs`, chạy bằng `node tools/chay-tat-ca-test.mjs`.
+- Chưa có `package.json` ở root và chưa cài `wrangler` trên máy này.
 - `package.json` ở root có script `test`; `wrangler` chạy qua `npx wrangler@4.162.0` (không cài global).
 - `main` là nhánh đích cho PR (cập nhật 18/11/2026 — thông tin cũ "không có main" đã bỏ).
 - Remote: `https://github.com/peakpoint-foto/vltk-us.git`.

@@ -54,3 +54,6 @@ assets/*
 backend/test/*
 portal/test/*
 tools/*
+
+# server-offline.mjs ghi dữ liệu chơi offline
+save.json

@@ -132,5 +132,13 @@ export const BO = [
   "realm-hoi-sinh",
   "cho-mon-cam",
   "nhip-loai-quai",
-  "tongkim-kettran"
+  "tongkim-kettran",
+  "ui-v5-auto-tabs",
+  "ui-v5-guards",
+  "ui-v5-hud",
+  "ui-v5-mobile",
+  "ui-v5-overlay",
+  "ui-v5-qa",
+  "ui-v5-states",
+  "ui-v5-windows"
 ];

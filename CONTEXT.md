@@ -6,6 +6,8 @@
 
 - Đường dẫn: `/Volumes/JXSERVER FULL/ALL JX/vltk-us`
 - Remote: `https://github.com/peakpoint-foto/vltk-us.git`
+- Branch hiện tại: `chore/team-workflow` (worktree chính); nhánh làm việc candidate-4 ở worktree `../vltk-us-c4`
+- Nhánh mặc định trên GitHub: `codex/candidate-0-20261115` (không có `main`/`master`)
 - Branch hiện tại: `main` là nhánh đích (GitHub default); worktree `../vltk-us` đang ở `feat/ui-v5`, worktree `../vltk-us-c4` là bản sao cũ
 - Nhánh đích cho PR: `main` (cập nhật 18/11/2026 — thông tin "không có main" trước đây đã cũ)
 - Ngôn ngữ: JavaScript ES modules
@@ -16,6 +18,8 @@
 - Test: `backend/test/*.mjs`
 - Chạy test: `node tools/chay-tat-ca-test.mjs`
 - Node hiện tại: `v26.13.0`
+- `wrangler`: chưa cài trên máy này
+- `package.json`: chưa có ở root
 - `wrangler`: chạy qua `npx wrangler@4.162.0` (chưa cài global)
 - `package.json`: có ở root (script `test`)
 
@@ -28,6 +32,7 @@
 | Tài khoản | 22 user; `audit_ui_161111` = id 22 vẫn còn | `SELECT COUNT(*), ...  FROM users` |
 | Worker | version `33b41be6` (16/11 05:42Z), message "Candidate 854e429" | `wrangler deployments list` |
 | `/ws` | `426` khi thiếu header Upgrade; `401` khi gửi đủ `Connection/Upgrade/Sec-WebSocket-*` | `curl --http1.1` |
+| Nhánh mặc định GitHub | `codex/candidate-0-20261115` (không có `main`) | `git remote show origin` |
 | Nhánh mặc định GitHub | `main` (từ 18/11/2026) | `git remote show origin` |
 
 Kết luận: **không cần chạy migration trước khi deploy candidate-4**; việc còn lại của staging là dọn tài khoản audit và trả allowlist.
@@ -100,6 +105,7 @@ Agent files (global):
 - CI: đã có workflow `.github/workflows/test.yml` trên nhánh `chore/t003-ci`, chưa merge vào nhánh tích hợp.
 - `package.json` + script `test` đã có (T002), `.DS_Store` đã ignore (T001).
 - `wrangler` chưa cài local nhưng chạy được qua `npx wrangler@4`.
+- Không có nhánh `main`; nhánh mặc định GitHub là `codex/candidate-0-20261115` → cần chốt nhánh đích cho PR.
 - `main` là nhánh đích cho PR (đổi 18/11/2026). Các nhánh `codex/candidate-*` chỉ còn giá trị lịch sử.
 - 231 file test chưa nằm trong danh sách `BO` của runner (phần lớn là test runtime cần env) → backlog phân loại.
 - Test `phong`/`smoke` trong runner trỏ file không tồn tại ở mọi nhánh; nay được bỏ qua thay vì fail.
@@ -117,6 +123,25 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 
 ## 5. Câu hỏi mở
 
+- CI dùng GitHub Actions (đã chuẩn bị) — cần chốt nhánh đích vì repo không có `main`.
+- Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
+- Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?
+
+## 13. UI V5 (`uinew.pen`) — trạng thái 2026-11-17
+
+- Nhánh: `feat/ui-v5`. Flag: `?ui=v5` / `?ui=v4` / `localStorage.vl_uiV5`; **mặc định tắt**.
+- Quyết định: font Andada Pro self-host (OFL); giữ luồng entry hiện tại; mobile làm luôn V4-flat; asset client đã xác minh; nền “Nhân vật” thay bằng `x_45394681.png` + tiêu đề phủ.
+- Đã xong WP0–WP8: token/component, HUD PC (top frame + C11), 42 cửa sổ (`PC_WINDOWS_V5` + `pcCua` gate, V4 giữ bảng cũ), S01/S02, Auto 7 tab, HUD mobile + V4-flat, entry E01–E07, skin sự kiện, QA gate.
+- Test: 10 file `ui-v5-*` trong `tools/chay-tat-ca-test.mjs`; full suite 109 đạt / 4 trượt nền (KNOWN_FAIL) / 52 bỏ qua.
+- Review: reviewer routine APPROVE (`7d138fd`); reviewer-strong APPROVE phần entry/auth + trade/inventory (`7d138fd`).
+- Còn trước production: bật flag mặc định (đổi điều kiện trong `main.js`), chụp runtime matrix trên server thật cho mobile chat/map/settings/task/trade, và thêm timeout client cho `Net.create` nếu muốn.
+
+## 14. TM-14 — byte tải lần đầu (2026-11-18)
+
+- Đo có gzip ở 1366×768 (proxy `tools/kiem/asset-proxy.mjs`): wire **10,87 → 8,72 MB** (−19,8%), decoded 20,93 → 15,84 MB. JSON decoded 9,84 → 6,64 MB.
+- Ảnh Tạo nhân vật (10 chân dung hệ, ~2,9 MB) tải khi mở màn (`taiAnhTaoNv`), không tải lúc boot.
+- `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
+- **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` (~110 KB/bãi) **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước. Muốn chính xác thì truyền thêm phần byte này vào `L.part` ở `main.js` khi vào bãi.
 - CI dùng GitHub Actions, chạy trên PR vào `main`.
 - Có cần lint rule riêng (ESLint) hay giữ style hiện tại?
 - Production D1 hiện ở migration nào, đã có các bảng của 7 file DDL mới port chưa?

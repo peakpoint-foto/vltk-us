@@ -1,4 +1,5 @@
 ﻿import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -112,6 +113,20 @@ const server = http.createServer(async (req, res) => {
 
     if (apiPath === "dang-xuat" && req.method === "POST") {
       return sendJson(res, 200, { ok: true });
+    }
+
+    // QA UI V5: hợp đồng drink-stream hiện tại (v2 + character frame) để vào game offline.
+    if (apiPath === "drink-stream" && req.method === "POST") {
+      const b = await parseBody(req);
+      const slot = Number(b.o) | 0, h = db.nv[slot];
+      if (!h) return sendJson(res, 409, { loi: "Chưa có nhân vật ở ô này" });
+      const stream = db.__stream || (db.__stream = crypto.randomUUID());
+      return sendJson(res, 200, {
+        nv: h,
+        drinks: { v: 2, cid: 1, stream, acks: { [stream]: 0 }, rev: 0 },
+        character: { cid: 1, ver: 1, epoch: 0 },
+        travel: null
+      });
     }
 
     if (apiPath.startsWith("nv/") && req.method === "POST") {
@@ -401,12 +416,14 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME[ext] || "application/octet-stream";
 
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": contentType,
       "Content-Length": stats.size,
       "Cache-Control": "no-cache",
       "Access-Control-Allow-Origin": "*"
-    });
+    };
+    if (pathname.endsWith("/sw.js")) headers["Service-Worker-Allowed"] = "/"; // QA: SW phục vụ phạm vi gốc
+    res.writeHead(200, headers);
 
     const stream = fs.createReadStream(filePath);
     stream.pipe(res);
@@ -420,4 +437,16 @@ server.listen(PORT, () => {
   console.log(` Mở trình duyệt và truy cập link trên để chơi.`);
   console.log(` Dữ liệu nhân vật lưu tại: save.json`);
   console.log(`========================================`);
+});
+
+// QA offline: bắt tay WebSocket tối thiểu để client không báo lỗi kết nối.
+server.on("upgrade", (req, socket) => {
+  const key = req.headers["sec-websocket-key"];
+  if (!key) return socket.destroy();
+  const accept = crypto.createHash("sha1").update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+  socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
+  socket.on("error", () => {});
+  socket.on("data", () => {});
+  socket.on("close", () => {});
+  socket.on("end", () => socket.end());
 });
