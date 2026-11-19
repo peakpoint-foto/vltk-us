@@ -7,10 +7,73 @@
     "workerd": "Workerd/miniflare local, không chạy default",
     "staging": "Staging/manual với AUDIT_TOOL_MODULES",
     "manual-server": "Server loopback chạy tay",
-    "manual": "Ngoài BO/runtime; manual hoặc chờ phân loại",
+    "manual": "Cần PC/media/docs ngoài repo; manual",
+    "blocked": "Test tự động đang fail với lỗi cụ thể; không đưa vào gate đến khi fix",
     "portal": "Portal suite",
     "helper": "Helper loader",
     "special": "phong/smoke thiếu baseline, skip lịch sử"
+  },
+  "runtime": {
+    "workerd": [
+      "activity-runtime",
+      "activity-schema-runtime",
+      "activity-travel-runtime",
+      "actor-queue-runtime",
+      "character-write-cancel-runtime",
+      "character-write-runtime",
+      "ground-read-runtime",
+      "inventory-runtime",
+      "k1-ktc-runtime",
+      "lease-soak",
+      "mcv-restart-runtime",
+      "movement-bootstrap-runtime",
+      "movement-geometry-runtime",
+      "native-cpu-check",
+      "nho-phan2-runtime",
+      "online-write-runtime",
+      "phonghoa-load-runtime",
+      "phucduyen-identity-runtime",
+      "pld-replay-runtime",
+      "pld-transfer-runtime",
+      "presence-commit-runtime",
+      "presence-load-runtime",
+      "qc-enabled-runtime",
+      "realm-reward-runtime",
+      "revive-runtime",
+      "room-reward-retention-crash-runtime",
+      "room-reward-retention-pressure-runtime",
+      "room-reward-retention-runtime",
+      "room-reward-retention-scheduled-runtime",
+      "sn-crash-runtime",
+      "sn-quota-runtime",
+      "sn-restart-runtime",
+      "staging-access-runtime",
+      "taytuy-atomic-runtime",
+      "tongkim-runtime",
+      "travel-authority-runtime",
+      "weekly-progress-workerd",
+      "ws-runtime"
+    ],
+    "staging": [
+      "qc-staging-contributors",
+      "qc-staging-online"
+    ],
+    "manual-server": [
+      "final-game-server",
+      "travel-game-server"
+    ],
+    "manual": [
+      "city-service-source",
+      "lam-an-publishers",
+      "travel-carriage-source",
+      "travel-catalog"
+    ],
+    "blocked": [
+      "migration-security",
+      "online-write-batch",
+      "pulse-trace-check",
+      "put-position"
+    ]
   },
   "backend": {
     "activity-atomic": {
@@ -126,7 +189,7 @@
     },
     "city-service-source": {
       "label": "manual",
-      "reason": "Audit nguồn dịch vụ thành từ map index; manual"
+      "reason": "Cần assets/map/PC; assert null trên máy không có payload"
     },
     "city-service-sprites": {
       "label": "pc",
@@ -302,7 +365,7 @@
     },
     "lam-an-publishers": {
       "label": "manual",
-      "reason": "Gọi publisher ngoài, cần dữ liệu PC; manual"
+      "reason": "Cần tools/giai-ma-map + dữ liệu PC; exit 1"
     },
     "lam-an-services": {
       "label": "pc",
@@ -376,8 +439,8 @@
       "label": "core"
     },
     "migration-security": {
-      "label": "manual",
-      "reason": "Kiểm schema/migration thật trên D1 local; manual"
+      "label": "blocked",
+      "reason": "FAIL no such table: online trên schema fresh/legacy; cần fix schema/migration"
     },
     "missing-terrain-pulse": {
       "label": "core"
@@ -477,8 +540,8 @@
       "label": "core"
     },
     "online-write-batch": {
-      "label": "manual",
-      "reason": "Test batch online cũ, chưa đăng ký BO; cần rà"
+      "label": "blocked",
+      "reason": "FAIL 'zone' undefined trong nhánh throttle; cần fix"
     },
     "online-write-deadline": {
       "label": "core"
@@ -665,15 +728,15 @@
       "label": "core"
     },
     "pulse-trace-check": {
-      "label": "manual",
-      "reason": "Self-check trace helper, không phải test hành vi; manual"
+      "label": "blocked",
+      "reason": "ERR trong pulse-trace-build (traceSource); cần fix helper"
     },
     "pulse-trace": {
       "label": "core"
     },
     "put-position": {
-      "label": "manual",
-      "reason": "Test vị trí cũ dùng strict-db, chưa đăng ký BO; cần rà"
+      "label": "blocked",
+      "reason": "FAIL concurrent pulses/spent movement credit; cần fix"
     },
     "pve-action": {
       "label": "core"
@@ -738,11 +801,11 @@
     },
     "qc-staging-contributors": {
       "label": "staging",
-      "reason": "Cần AUDIT_TOOL_MODULES/workerd; nhóm staging"
+      "reason": "Cần AUDIT_TOOL_MODULES/workerd; staging/contributors"
     },
     "qc-staging-online": {
       "label": "staging",
-      "reason": "Cần AUDIT_TOOL_MODULES/workerd; nhóm staging"
+      "reason": "Cần AUDIT_TOOL_MODULES/workerd; staging/online"
     },
     "qc-storage": {
       "label": "core"
@@ -772,7 +835,8 @@
       "label": "core"
     },
     "quaicung": {
-      "label": "core"
+      "label": "core",
+      "note": "Chạy 12 lần 12/12 trên baseline; không tái hiện flake, không cần seed/reset"
     },
     "realm-gateway": {
       "label": "core"
@@ -952,8 +1016,8 @@
       "label": "core"
     },
     "staging-access-runtime": {
-      "label": "staging",
-      "reason": "Local Worker/auth/HTTP/WS; nhóm staging"
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
     "staging-legacy-guard": {
       "label": "core"
@@ -1032,11 +1096,11 @@
     },
     "travel-carriage-source": {
       "label": "manual",
-      "reason": "So dữ liệu nguồn xe ngựa với docs audit; manual/media"
+      "reason": "Cần docs audit + PC/media; assert undefined"
     },
     "travel-catalog": {
       "label": "manual",
-      "reason": "Đọc catalog map/PC, chưa đăng ký BO; manual/media"
+      "reason": "Cần map/index/PC; hash lệch trên checkout hiện tại"
     },
     "travel-client": {
       "label": "core"
@@ -1052,8 +1116,7 @@
       "label": "core"
     },
     "tui-phu": {
-      "label": "manual",
-      "reason": "Không có trong danh sách audit/BO; cần owner phân loại"
+      "label": "core"
     },
     "ui-v5-tokens": {
       "label": "core"

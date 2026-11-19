@@ -62,6 +62,7 @@ export const BO = [
   "lam-an-services",
   "chu-tien-services",
   "tieu-ky-nhi-receipt",
+  "tui-phu",
   "tieu-ky-nhi",
   "van-nhi",
   "van-nhi-api",
