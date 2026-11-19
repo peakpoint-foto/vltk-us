@@ -1,3 +1,5 @@
+import { snapPixel } from "./pixel-snap.js";
+
 // Bản đồ trong game: ảnh nền + lưới vật cản của kho bản đồ web (assets/web/map, ×0.75 — xem assets/web/README.md).
 //
 //   const map = await GameMap.load(MAPS, "140");   // MAPS = assets/web/map/map.json, "140" = khóa ảnh bản đồ
@@ -33,8 +35,6 @@ function layCoHan(url, cache) {
 }
 // anh 09/11 (người chơi mới báo "Không tải được ảnh bản đồ 140.jpg", kẹt ở màn đen): bản trước chỉ thử lại 1 lần sau 1 giây. Nay thử tới THU_LAI lần, cách 1, 2, 3, 4 giây — qua được
 // mạng chớp hoặc máy chủ khởi động lại; lỗi kiểu khựng đã tốn KHUNG_MS mỗi lần nên quá THU_MS thì thôi, màn chờ không kéo dài. f(lần thử: 0, 1, …)
-import { snapPixel } from "./pixel-snap.js";
-
 const THU_LAI = 5, THU_MS = 30000;
 const thuLai = async (f) => {
   const t0 = performance.now();
