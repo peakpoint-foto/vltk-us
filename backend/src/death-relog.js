@@ -29,7 +29,7 @@ export function reviveOnRelog(hero,now=Date.now()){
 }
 export async function reviveDeadOnLogin(env,userId){
   const raw=env.DB.raw;if(!raw)return;
-  const rows=await raw.prepare('SELECT id,slot,data,ver FROM characters WHERE user_id=?').bind(userId).all();
+  const rows=await env.DB.prepare('SELECT id,slot,data,ver FROM characters WHERE user_id=?').bind(userId).all();
   for(const row of rows.results||[]){
     let hero;try{hero=JSON.parse(row.data);}catch{continue;}
     try{if(reviveOnRelog(hero))await chayNT(raw,activityWrite(raw,userId,row.slot,hero,row));}
