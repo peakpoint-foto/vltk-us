@@ -16,18 +16,14 @@
 
 ## Các bước
 
-0. Trên máy có `../server clone/server1`, sau khi P0 đã merge:
+0. Trên máy có `../server clone/server1` và `../Client_VLTK`, sau khi P0 đã merge:
    ```bash
    SHA=$(git rev-parse HEAD)
-   TMP="$HOME/vltk-release-gate.tmp"
-   { echo "SHA=$SHA"; node tools/chay-tat-ca-test.mjs; } > "$TMP"
-   RC=$?
-   grep -Fq "Tổng: 252 đạt, 0 trượt" "$TMP" || RC=1
-   [ "$RC" = 0 ] || { echo "RELEASE GATE FAIL — không tạo marker"; exit 1; }
-   { echo "252/0/2"; cat "$TMP"; } > "$HOME/vltk-release-gate.txt"
-   rm -f "$TMP"
+   node tools/deploy/ghi-bang-chung-release.mjs --out "$HOME/vltk-release-gate.json"
    ```
-   - Marker `252/0/2` chỉ được ghi **sau khi** runner exit 0 và summary đúng.
+   - Generator chạy test trong snapshot `git archive <SHA>`, kiểm lại HEAD/tracked-clean, tự kiểm schema/SHA/registry/skip rồi ghi file tạm và đổi tên.
+   - Khóa HMAC nằm ở `$HOME/.vltk-release-gate.key` (regular file, thuộc user hiện tại, mode 600, không symlink; không commit); `RELEASE_GATE_KEY` đổi đường dẫn. Manifest không có proof hợp lệ sẽ bị cổng từ chối.
+   - Không dùng `~/vltk-release-gate.txt` cũ; marker `252/0/2` bị từ chối. Nếu generator lỗi, sửa môi trường rồi chạy lại; không tự viết manifest.
 1. `DRY=1 RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh`
    - Kiểm log: source SHA, release gate, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.
 2. Review `deployments-before.json` + `rollback-target.txt`.

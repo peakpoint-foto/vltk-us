@@ -28,7 +28,7 @@ say "1. Preconditions"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run inside the vltk-us checkout"
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/prod-candidate-5.sh tools/deploy/don-dep-deploy-cu.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh; do
+for f in tools/deploy/prod-candidate-5.sh tools/deploy/don-dep-deploy-cu.sh tools/deploy/kiem-config-prod.mjs tools/deploy/lay-version.mjs tools/deploy/dat-cong-tac-prod.mjs tools/deploy/http-check.sh tools/deploy/release-gate.sh tools/deploy/bang-chung-release-lib.mjs tools/deploy/ghi-bang-chung-release.mjs tools/deploy/kiem-bang-chung-release.mjs; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 git fetch origin main --quiet
@@ -37,7 +37,7 @@ if [ "${ALLOW_NON_MAIN:-0}" != "1" ]; then
 fi
 if [ -n "${P0_SHA:-}" ]; then git merge-base --is-ancestor "$P0_SHA" HEAD || die "HEAD does not contain P0_SHA=$P0_SHA"; fi
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
-GATE_FILE="${RELEASE_GATE_FILE:-$HOME/vltk-release-gate.txt}"
+GATE_FILE="${RELEASE_GATE_FILE:-$HOME/vltk-release-gate.json}"
 . tools/deploy/release-gate.sh
 kiemReleaseGate || die "release gate không hợp lệ"
 echo "release gate: $GATE_FILE"
