@@ -13,6 +13,7 @@ body.ui-v5 {
   --v5-r: 10px;
   --v5-gap: 8px;
   --v5-font: "Andada Pro", var(--font);
+  --v5-panel-solid: #12100c;
 }
 
 body.ui-v5 .v5-font { font-family: var(--v5-font); }
@@ -137,3 +138,9 @@ body.ui-v5 #s-select .entry-title,
 body.ui-v5 #s-server .entry-title,
 body.ui-v5 #s-create .entry-title,
 body.ui-v5 .entry-title { font-family: var(--v5-font); }
+
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-i { overflow: hidden; }
+body.ui-v5 #jxwin :is(.jw[data-w5="status"], .jw[data-w5="items"]) .jw-t {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+body.ui-v5 #jxwin [data-n="ClickHere"] .jw-t { display: none; }
