@@ -193,6 +193,12 @@ try {
   assert.match(r.stdout, /MISSING assets\/ui\/khong-co\.png/);
   fs.rmSync(path.join(tmp, "src/game/t.js"));
 
+  write(path.join(tmp, "src/game/dyn.js"), '// assets/web/item/items.json');
+  r = run();
+  assert.equal(r.status, 1, "asset động nối chuỗi vẫn phải được kiểm");
+  assert.match(r.stdout, /MISSING assets\/web\/item\/items\.json/);
+  fs.rmSync(path.join(tmp, "src/game/dyn.js"));
+
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/data/y.json)}");
   write(path.join(payload, "assets/data/y.json"), "{");
   r = run(["--payload", payload]);

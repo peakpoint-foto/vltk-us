@@ -156,6 +156,7 @@ const sources = [
 ];
 
 const ASSET_EXT = new RegExp(`\\.(${EXT})$`, "i");
+const THO_RE = new RegExp(`assets/[A-Za-z0-9_@.+~/-]+?\\.(?:${EXT})`, "gi");
 const TOKEN_RE = /url\(\s*["']?([^"')\s]+)["']?\s*\)|["'`]([^"'`\s]+)["'`]/gi;
 const refs = new Set();
 const invalid = [];
@@ -201,6 +202,22 @@ const quet = (text, srcRel) => {
     if (kq.external) external.push(kq.external);
     else if (kq.invalid) invalid.push(kq.invalid);
     else if (kq.p) refs.add(kq.p);
+  }
+  const scan = text.replace(/\\\//g, "/");
+  for (const m of scan.matchAll(THO_RE)) {
+    const p = m[0];
+    const truoc = scan[m.index - 1] || "";
+    if (/[A-Za-z0-9_]/.test(truoc)) continue;
+    const after = scan[m.index + p.length] || "";
+    if (/[A-Za-z0-9_.-]/.test(after)) continue;
+    const before = scan.slice(Math.max(0, m.index - 2000), m.index);
+    const tokenTho = (before + p).split(/[\s"'`()=,;:]/).pop() || "";
+    if (/^(?:https?:)?\/\//i.test(tokenTho)) continue;
+    if (p.includes("..")) {
+      invalid.push(p);
+      continue;
+    }
+    refs.add(p);
   }
 };
 
