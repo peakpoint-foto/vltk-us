@@ -9,6 +9,8 @@ assert.match(self.stdout, /self-test PASS/);
 
 const wait = spawnSync(process.execPath, [tool], { encoding: "utf8", env: { ...process.env, Q01_ARTIFACT_DIR: "" } });
 assert.equal(wait.status, 0);
-assert.match(wait.stdout, /WAIT/);
+assert.match(wait.stdout, /WAIT.*NOT PROVEN/);
+const req = spawnSync(process.execPath, [tool, "--require"], { encoding: "utf8", env: { ...process.env, Q01_ARTIFACT_DIR: "" } });
+assert.equal(req.status, 2, "WAIT + --require phải exit 2");
 
 console.log("q01-rollback: self-test PASS + artifact WAIT");
