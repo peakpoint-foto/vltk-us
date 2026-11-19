@@ -37,7 +37,7 @@
   body:not(.dt) #jxhud .jx-bar.life i { background-image: url("../../assets/ui/hud/pc/top-life.png") !important; }
   body:not(.dt) #jxhud .jx-bar.mana i { background-image: url("../../assets/ui/hud/pc/top-mana.png") !important; }
   body:not(.dt) #jxhud .jx-bar.exp i { background-image: url("../../assets/ui/hud/pc/top-exp.png") !important; }
-  body:not(.dt) #jxhud .jx-bar span { top: 13px; bottom: auto; }
+  body:not(.dt) #jxhud .jx-bar span { top: 10px; bottom: auto; }
 
   body:not(.dt) #jxhud .jx-bot::before {
     content: "";

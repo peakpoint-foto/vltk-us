@@ -681,12 +681,14 @@ export class Hud {
   // UI-3: màn lớn phóng khung HUD theo BẬC nguyên 1× / 1,5× / 2× (ô kỹ năng 38 px ở 2560x1440 quá nhỏ). Tự động: bậc lớn nhất mà cửa sổ còn
   // ≥ 1280 x 640 điểm cho mỗi 1× (1920x1080 -> 1,5; 2560x1440 -> 2; 1366x768 -> 1); vl_hudCo = auto | 1 | 1.5 | 2 chọn tay. Cửa sổ hẹp hơn khung vẫn thu nhỏ
   _hudCo() {
+    const MM = this.M.minimap, mmW = MM ? this.M.frame.w - Math.min(MM.x, MM.pos.x) : 0;
+    const canh = mmW ? innerWidth / (this.M.frame.w + 2 * mmW) : Infinity;
     const fit = Math.min(1, innerWidth / this.M.frame.w);
-    if (fit < 1) return fit;
+    if (fit < 1) return Math.min(fit, canh);
     let c = "auto"; try { c = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
     const r = Math.min(innerWidth / 1280, innerHeight / 640), tu = r >= 2 ? 2 : r >= 1.5 ? 1.5 : 1;
     const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
-    return Math.min(bac, innerWidth / this.M.frame.w);
+    return Math.min(bac, innerWidth / this.M.frame.w, canh);
   }
   layout() {
     const s = this._hudCo();
