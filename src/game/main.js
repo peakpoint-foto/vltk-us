@@ -4368,6 +4368,7 @@ const RS_NAC = 0.15, RS_MIN = 1, RS_THAP = 30;
 let rs = 1, rsXau = 0, rsCho = null;
 function resize() {
   dpr = Math.min(dprToiDa(), window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;   // M5: đồ họa thấp -> DPR 1
+  cv.classList.toggle("pixel", dpr < (window.devicePixelRatio || 1) - 0.001);
   const size = document.body.classList.contains("dt") ? null : SCENE_SIZES[sceneSize];
   if (size) {
     const fit = Math.min(1, vw / size[0], vh / size[1]);
