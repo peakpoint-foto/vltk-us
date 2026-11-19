@@ -31,6 +31,11 @@ assert.ok(!/vl-tn-1/.test(sw + tai + map), "không còn vl-tn-1");
 assert.match(map, /meta\.jmoFiles \|\| \[\]\)\.includes\(m\.jmo\)/, "map phải lazy jmoFiles");
 assert.match(map, /base \+ "full\/jmo\/" \+ m\.jmo \+ "\.json"/, "map phải tải jmo theo bãi");
 assert.match(map, /throw new Error\(`Không tải được lưới vật cản/, "fail jmo phải throw, không collision rỗng");
+assert.match(map, /const hopLeJmo = /, "thiếu kiểm hình dạng jmo");
+assert.match(map, /if \(!hopLeJmo\(j, m\)\) throw/, "jmo sai hình dạng phải throw để retry");
+assert.match(map, /lan \? `\?l=\$\{Date\.now\(\)\}` : ""/, "retry phải cache-bust");
+assert.match(map, /layCoHan\(u, lan \? "no-store" : ""\)/, "retry phải no-store");
+assert.match(map, /caches\.open\("vl-tn-2"\)\.then\(\(c\) => c\.delete/, "retry phải xoá cache jmo cũ");
 
 const main = read("src/game/main.js");
 assert.match(main, /function taiAnhTaoNv\(\)/, "thiếu taiAnhTaoNv");

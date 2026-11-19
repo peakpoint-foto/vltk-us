@@ -36,6 +36,7 @@ const mapIndex = () => {
       },
     },
     jmo: { c1: { w: 100, h: 100, gw: 10, gh: 10, cw: 10, ch: 10, regions: 1, blocked: 0, obs, an: obs } },
+    jmoFiles: ["c1"],
   };
 };
 
@@ -228,6 +229,7 @@ try {
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
   write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
+  write(path.join(tmp, "assets/web/map/full/jmo/c1.json"), JSON.stringify(mapIndex().jmo.c1));
   write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
   write(path.join(tmp, "assets/web/map/full/1/objects.json"), "{}");
   write(path.join(tmp, "assets/web/map/full/1/mini.jpg"), JPG);
@@ -283,6 +285,7 @@ try {
   write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
   const hongJmo = mapIndex();
   delete hongJmo.jmo.c1;
+  hongJmo.jmoFiles = [];
   write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(hongJmo));
   r = run();
   assert.equal(r.status, 1, "maps.jmo thiếu index.jmo phải đỏ");
@@ -300,6 +303,20 @@ try {
   assert.equal(r.status, 1, "thiếu tệp jmo trong jmoFiles phải đỏ");
   assert.match(r.stdout, /MAP-JMO-FILE c1/);
   write(path.join(tmp, "assets/web/map/full/jmo/c1.json"), JSON.stringify(mapIndex().jmo.c1));
+
+  const lechJmo = mapIndex();
+  lechJmo.jmoFiles = ["c1", "c2"];
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(lechJmo));
+  r = run();
+  assert.equal(r.status, 1, "jmoFiles lệch maps.jmo phải đỏ");
+  assert.match(r.stdout, /MAP-JMO-FILES không khớp/);
+  const unsafeJmo = mapIndex();
+  unsafeJmo.jmoFiles = ["../c1"];
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(unsafeJmo));
+  r = run();
+  assert.equal(r.status, 1, "jmoFiles sai tên phải đỏ");
+  assert.match(r.stdout, /MAP-JMO-FILE sai tên/);
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
 
   write(path.join(tmp, "assets/data/bad.json"), "{");
   r = run();

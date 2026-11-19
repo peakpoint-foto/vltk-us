@@ -58,7 +58,10 @@ const npcs = selected.map((n) => {
 const indexFile = path.join(root, "assets/web/map/full/index.json");
 const npcFile = path.join(root, "assets/data/npc-them.json");
 const index = JSON.parse(fs.readFileSync(indexFile, "utf8")), extra = JSON.parse(fs.readFileSync(npcFile, "utf8"));
-index.maps.c176 = meta; index.jmo.c176 = grid;
+index.maps.c176 = meta;
+const jmoFile = path.join(root, "assets/web/map/full/jmo/c176.json");
+index.jmoFiles = [...new Set([...(index.jmoFiles || []), "c176"])].sort();
+if (index.jmo) delete index.jmo.c176;
 index.zones = index.zones.filter((z) => z.id !== 176);
 index.zones.push({ id: 176, n: "Lâm An", map: "c176", jmo: "c176", kind: "thành" });
 // Giữ NPC do công cụ khác quản lý; thay đúng các bản ghi do công cụ này phát hành.
@@ -91,10 +94,12 @@ if(!drugRow?.STRING)throw Error('Thiếu lời thoại dược điếm '+drugId)
 extra.scripts['s1:lam-an-pharmacy']=menu(tcvn(drugRow.STRING),[['Giao dịch','yes']]);
 extra.scripts['s1:lam-an-pharmacy'].nodes.yes={t:'act',acts:[['Sale',99,1]]};
 if (process.argv.includes("--kiem")) {
+  if (!fs.existsSync(jmoFile) || fs.readFileSync(jmoFile, "utf8").trim() !== JSON.stringify(grid)) throw new Error("Lưới Lâm An phát hành lệch");
   if (!isDeepStrictEqual(JSON.parse(fs.readFileSync(indexFile, "utf8")), index) || !isDeepStrictEqual(JSON.parse(fs.readFileSync(npcFile, "utf8")), extra)) throw new Error("Dữ liệu phát hành đã lệch; chạy lại công cụ");
   for (const name of files) if (!fs.existsSync(path.join(target, name)) || !fs.readFileSync(path.join(target, name)).equals(fs.readFileSync(path.join(stage, name)))) throw new Error(`Tài sản phát hành lệch: ${name}`);
 } else {
   for (const name of files) { fs.mkdirSync(path.dirname(path.join(target, name)), { recursive: true }); fs.copyFileSync(path.join(stage, name), path.join(target, name)); }
+  fs.mkdirSync(path.dirname(jmoFile), { recursive: true }); fs.writeFileSync(jmoFile, JSON.stringify(grid));
   fs.writeFileSync(indexFile, JSON.stringify(index)); fs.writeFileSync(npcFile, JSON.stringify(extra));
 }
 console.log(`Lâm An176: ${meta.tiles.n}tile, ${objects.objs.length}vật thể, ${npcs.length}NPC; ${process.argv.includes("--kiem") ? "kiểm đạt" : "đã phát hành"}`);

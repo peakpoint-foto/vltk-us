@@ -181,7 +181,7 @@ async function boot() {
   addEventListener("pointerdown", () => P.audio.unlock(), { capture: true });
   addEventListener("keydown", () => P.audio.unlock(), { capture: true });
 
-  // Ảnh màn tạo nhân vật (10 chân dung hệ) chỉ tải khi mở màn: taiAnhTaoNv
+  for (const u of ["chon-may-chu/selectsever.webp", "entry-redesign/character-courtyard.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
   Net.onLost = kicked;
 
   Net.wsNghe("btg", (m) => BossTG.capNhat(m.b));

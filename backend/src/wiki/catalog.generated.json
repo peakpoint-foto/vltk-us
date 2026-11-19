@@ -26,7 +26,7 @@
     },
     {
       "path": "assets/web/map/full/index.json",
-      "sha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7"
+      "sha256": "87b9768cc1433c13586e2628542ead36bc098e31a30ae8c7c8ed2f40c20ef430"
     },
     {
       "path": "assets/web/map/map.json",
@@ -90,7 +90,7 @@
     },
     {
       "path": "src/game/map.js",
-      "sha256": "02e95769f4ca988351a269fe433b01b994f24dc33a529402a1631e31c64aad0f"
+      "sha256": "19dd6f0c83995f49f9397983a9dc353ce4658d1c439a114d8153b17e01022daa"
     },
     {
       "path": "src/game/world.js",

@@ -44,19 +44,50 @@ const thuLai = async (f) => {
   }
 };
 
+const hopLeJmo = (j, m) => {
+  if (!j || typeof j !== "object") return false;
+  for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {
+    if (!Number.isInteger(j[k]) || j[k] < 0) return false;
+  }
+  if (!(j.gw > 0 && j.gh > 0 && j.cw > 0 && j.ch > 0)) return false;
+  if (j.gw * j.cw !== j.w || j.gh * j.ch !== j.h) return false;
+  if (Number.isInteger(m.w) && j.w !== m.w) return false;
+  if (Number.isInteger(m.h) && j.h !== m.h) return false;
+  if (typeof j.obs !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(j.obs) || j.obs.length % 4 !== 0) return false;
+  let bytes;
+  try {
+    bytes = atob(j.obs).length;
+  } catch {
+    return false;
+  }
+  if (bytes < Math.ceil((j.gw * j.gh) / 8)) return false;
+  return true;
+};
+
 export class GameMap {
   // onp(daTai, tong): tiến độ tải ảnh bản đồ theo byte (thanh tải màn chờ — src/game/loading.js)
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
-    if (m.jmo && !meta.jmo[m.jmo] && (meta.jmoFiles || []).includes(m.jmo)) {
-      meta.jmo[m.jmo] = await thuLai(async () => {
-        const { r, keo } = await layCoHan(base + "full/jmo/" + m.jmo + ".json");
-        try {
-          if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
-          return await r.json();
-        } finally { keo(true); }
-      });
+    if (m.jmo) {
+      meta.jmo ||= {};
+      if (!meta.jmo[m.jmo]) {
+        if (!(meta.jmoFiles || []).includes(m.jmo)) {
+          throw new Error(`Không có lưới vật cản ${m.jmo} trong manifest`);
+        }
+        meta.jmo[m.jmo] = await thuLai(async (lan) => {
+          const p = base + "full/jmo/" + m.jmo + ".json";
+          const u = p + (lan ? `?l=${Date.now()}` : "");
+          if (lan === 1 && typeof self !== "undefined" && self.caches) caches.open("vl-tn-2").then((c) => c.delete(new URL(p, location.href).pathname)).catch(() => {});
+          const { r, keo } = await layCoHan(u, lan ? "no-store" : "");
+          try {
+            if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+            const j = await r.json();
+            if (!hopLeJmo(j, m)) throw new Error(`Lưới vật cản ${m.jmo} không hợp lệ`);
+            return j;
+          } finally { keo(true); }
+        });
+      }
     }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
