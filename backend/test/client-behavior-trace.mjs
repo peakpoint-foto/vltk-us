@@ -5,6 +5,7 @@ import { keyName, parseCmd, Hotkeys } from "../../src/game/hotkeys.js";
 import { UiWindow } from "../../src/game/uiwin.js";
 import { TravelQueue } from "../../src/game/travel-queue.js";
 import { sendTravel } from "../../src/game/travel-client.js";
+import { Net } from "../../src/game/net.js";
 
 const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -160,6 +161,39 @@ const dt = read("src/game/dienthoai.js");
 assert.match(dt, /body\.dt/, "mobile phải bật body.dt");
 assert.match(read("src/game/chamgiu.js"), /addEventListener\("touchstart"/, "mobile thiếu touchstart");
 trace.push(["contract", "boot", "reviveAck", "ui-v5", "minimap", "mobile"]);
+
+const wsUrls = [], wsSent = [], timers = [];
+class FakeWS {
+  constructor(url) { this.url = String(url); this.readyState = 0; wsUrls.push(this.url); }
+  send(d) { wsSent.push(d); }
+  close() { this.readyState = 3; }
+}
+globalThis.WebSocket = FakeWS;
+globalThis.location = { origin: "https://local.test" };
+const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
+globalThis.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+globalThis.clearTimeout = () => {};
+try {
+  Net.wsDong(); Net.me = { ten: "net" };
+  Net.wsMo({ t: "vao", o: 0, zone: 53 });
+  assert.equal(wsUrls.at(-1), "wss://local.test/api/ws?zone=53");
+  const ws1 = Net.ws; ws1.readyState = 1; ws1.onopen();
+  assert.equal(wsSent.at(-1), JSON.stringify({ t: "vao", o: 0, zone: 53 }));
+  assert.equal(Net.wsGui({ t: "danh" }), true);
+  ws1.onclose();
+  assert.equal(timers.at(-1).ms, 1000, "reconnect lần 1 sau 1s");
+  timers.at(-1).fn();
+  assert.equal(wsUrls.length, 2, "phải mở socket mới");
+  Net.ws.readyState = 0; Net.ws.onclose();
+  assert.equal(timers.at(-1).ms, 2000, "backoff 2s khi lỗi liên tiếp");
+  timers.at(-1).fn();
+  assert.equal(wsUrls.length, 3);
+  Net.wsDong();
+  trace.push(["net", "ws", "53", "reconnect 1s/2s"]);
+} finally {
+  globalThis.setTimeout = realSetTimeout;
+  globalThis.clearTimeout = realClearTimeout;
+}
 
 let fetchCalls = 0, wsCalls = 0;
 globalThis.fetch = () => { fetchCalls++; throw Error("client trace không được gọi remote"); };
