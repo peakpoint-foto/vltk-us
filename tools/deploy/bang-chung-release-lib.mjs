@@ -1,5 +1,18 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fchmodSync,
+  fstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { BO } from "../bo-core.mjs";
 import { PC_TESTS } from "../bo-pc.mjs";
@@ -32,24 +45,57 @@ export function dsPortal(root) {
     .map((f) => `portal/test/${f}`);
 }
 
+const MO_RD = constants.O_RDONLY | (constants.O_NOFOLLOW || 0);
+const MO_TAO = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW || 0);
+
 export function docKhoaManifest(file, { tao = false } = {}) {
-  if (existsSync(file)) {
-    const khoa = readFileSync(file, "utf8").trim();
+  let fd;
+  try {
+    fd = openSync(file, MO_RD);
+  } catch (e) {
+    if (e.code !== "ENOENT") {
+      throw new Error(`không đọc được khóa manifest ${file}: ${e.code || e.message}`);
+    }
+    if (!tao) {
+      throw new Error(`thiếu khóa manifest ${file}; chạy generator trên máy này hoặc đặt RELEASE_GATE_KEY`);
+    }
+    mkdirSync(dirname(file), { recursive: true });
+    const khoa = randomBytes(32).toString("hex");
+    let taoFd;
+    let daTao = false;
+    try {
+      taoFd = openSync(file, MO_TAO, 0o600);
+      daTao = true;
+      writeSync(taoFd, `${khoa}\n`);
+      fchmodSync(taoFd, 0o600);
+    } catch (e2) {
+      if (e2.code === "EEXIST") return docKhoaManifest(file);
+      if (daTao) {
+        try {
+          unlinkSync(file);
+        } catch {}
+      }
+      throw new Error(`không tạo được khóa manifest ${file}: ${e2.code || e2.message}`);
+    } finally {
+      if (taoFd !== undefined) closeSync(taoFd);
+    }
+    return docKhoaManifest(file);
+  }
+  try {
+    const st = fstatSync(fd);
+    if (!st.isFile()) throw new Error(`khóa manifest ${file} phải là regular file`);
+    if (typeof process.getuid === "function" && st.uid !== process.getuid()) {
+      throw new Error(`khóa manifest ${file} phải thuộc user hiện tại`);
+    }
+    if ((st.mode & 0o777) !== 0o600) {
+      throw new Error(`khóa manifest ${file} phải có quyền 600`);
+    }
+    const khoa = readFileSync(fd, "utf8").trim();
     if (!HASH_RE.test(khoa)) throw new Error(`khóa manifest ${file} không hợp lệ`);
     return khoa;
+  } finally {
+    closeSync(fd);
   }
-  if (!tao) {
-    throw new Error(`thiếu khóa manifest ${file}; chạy generator trên máy này hoặc đặt RELEASE_GATE_KEY`);
-  }
-  const khoa = randomBytes(32).toString("hex");
-  mkdirSync(dirname(file), { recursive: true });
-  try {
-    writeFileSync(file, `${khoa}\n`, { flag: "wx", mode: 0o600 });
-  } catch (e) {
-    if (e.code === "EEXIST") return docKhoaManifest(file);
-    throw e;
-  }
-  return khoa;
 }
 
 function chuanHoa(v) {

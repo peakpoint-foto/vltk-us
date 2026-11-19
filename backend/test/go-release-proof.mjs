@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -104,6 +104,9 @@ const proofSua = mau();
 proofSua.proof.value = "0".repeat(64);
 assert.ok(loi(proofSua).length > 0, "proof sửa tay phải bị từ chối");
 assert.ok(loi(raw()).length > 0, "manifest không có proof phải bị từ chối");
+const noiDungSua = mau();
+noiDungSua.suites.backend.pass = 250;
+assert.ok(loi(noiDungSua).length > 0, "sửa nội dung giữ proof cũ phải bị từ chối");
 assert.ok(loi(mau(), { key: "c".repeat(64) }).length > 0,
   "khóa khác phải bị từ chối");
 
@@ -129,12 +132,25 @@ assert.equal(tongKetPortalTap("# tests 1\n"), null);
 const thuMuc = mkdtempSync(join(tmpdir(), "vltk-gate-fixture-"));
 const keyFile = join(thuMuc, "key");
 writeFileSync(keyFile, `${KHOA}\n`, { mode: 0o600 });
+chmodSync(keyFile, 0o600);
 assert.equal(docKhoaManifest(keyFile), KHOA, "đọc lại đúng khóa");
 assert.throws(() => docKhoaManifest(join(thuMuc, "khong-co")), /thiếu khóa/);
+
+const key644 = join(thuMuc, "key-644");
+writeFileSync(key644, `${KHOA}\n`);
+chmodSync(key644, 0o644);
+assert.throws(() => docKhoaManifest(key644), /quyền 600/, "khóa 0644 phải bị từ chối");
+
+const keyLink = join(thuMuc, "key-link");
+symlinkSync(keyFile, keyLink);
+assert.throws(() => docKhoaManifest(keyLink), /không đọc được|regular file|quyền 600|khóa manifest/,
+  "khóa qua symlink phải bị từ chối");
+
 const keyMoi = join(thuMuc, "key-moi");
 const khoaMoi = docKhoaManifest(keyMoi, { tao: true });
 assert.match(khoaMoi, /^[0-9a-f]{64}$/, "khóa sinh mới phải 64 hex");
 assert.equal(docKhoaManifest(keyMoi), khoaMoi, "khóa sinh mới đọc lại ổn định");
+assert.equal(statSync(keyMoi).mode & 0o777, 0o600, "khóa sinh mới phải mode 600");
 
 const manifestFile = join(thuMuc, "manifest.json");
 ghiManifestNguyenTu(manifestFile, mau());

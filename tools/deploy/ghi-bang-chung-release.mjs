@@ -96,11 +96,16 @@ async function main() {
   const registry = taoRegistry(BO, PC_TESTS);
   const portalFiles = dsPortal(snap);
   if (!portalFiles.length) stop("không có portal/test/*.test.mjs trong snapshot; không ghi manifest");
-  const presence = { pcData: true, clientData: true, portal: true };
+  const presence = {
+    pcData: existsSync(join(pcGoc, "server1")),
+    clientData: existsSync(clientGoc),
+    portal: portalFiles.length > 0,
+  };
 
   const env = { ...process.env };
   delete env.KNOWN_FAIL;
   delete env.MIN_PASS;
+  delete env.RELEASE_GATE_KEY;
 
   console.log(`\n== backend: ${LENH.backend} (snapshot ${sha})`);
   const backendRun = chay("backend", ["tools/chay-tat-ca-test.mjs"], env, snap);

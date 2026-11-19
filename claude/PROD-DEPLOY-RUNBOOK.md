@@ -22,7 +22,7 @@
    node tools/deploy/ghi-bang-chung-release.mjs --out "$HOME/vltk-release-gate.json"
    ```
    - Generator chạy test trong snapshot `git archive <SHA>`, kiểm lại HEAD/tracked-clean, tự kiểm schema/SHA/registry/skip rồi ghi file tạm và đổi tên.
-   - Khóa HMAC nằm ở `$HOME/.vltk-release-gate.key` (mode 600, không commit); `RELEASE_GATE_KEY` đổi đường dẫn. Manifest không có proof hợp lệ sẽ bị cổng từ chối.
+   - Khóa HMAC nằm ở `$HOME/.vltk-release-gate.key` (regular file, thuộc user hiện tại, mode 600, không symlink; không commit); `RELEASE_GATE_KEY` đổi đường dẫn. Manifest không có proof hợp lệ sẽ bị cổng từ chối.
    - Không dùng `~/vltk-release-gate.txt` cũ; marker `252/0/2` bị từ chối. Nếu generator lỗi, sửa môi trường rồi chạy lại; không tự viết manifest.
 1. `DRY=1 RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh`
    - Kiểm log: source SHA, release gate, asset ≥22.993, 5 icon mẫu, `SESSION_KEY`, dry-run sạch, `rollback-target.txt`.

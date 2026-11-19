@@ -27,7 +27,7 @@
 
 - File mặc định `$HOME/vltk-release-gate.json`; `RELEASE_GATE_FILE` đổi đường dẫn.
 - Sinh bằng `node tools/deploy/ghi-bang-chung-release.mjs --out <file>` trên đúng HEAD, tracked clean, có `../server clone/server1` và `../Client_VLTK`. Generator chạy test trong snapshot `git archive <SHA>` (không chạy trên cây làm việc), kiểm lại HEAD/tracked-clean sau khi chạy, tự kiểm rồi mới ghi file tạm và đổi tên.
-- Khóa HMAC mặc định `$HOME/.vltk-release-gate.key` (mode 600, không commit, không đưa vào manifest); `RELEASE_GATE_KEY` đổi đường dẫn. Manifest có `proof` HMAC-SHA256 để marker tự viết không qua cổng.
+- Khóa HMAC mặc định `$HOME/.vltk-release-gate.key` (regular file, thuộc user hiện tại, mode 600, không symlink; `RELEASE_GATE_KEY` đổi đường dẫn; không commit, không đưa vào manifest). Manifest có `proof` HMAC-SHA256 để marker tự viết không qua cổng. HMAC chứng minh người giữ khóa đã ký, không phải attestation từ xa; bảo vệ quyền đọc khóa là trách nhiệm owner.
 - Schema version 1: `format`, `version`, `generatedAt`, `source{sha 40 hex, branch, trackedClean}`, `node vX.Y.Z`, `profile=release`, `presence{pcData, clientData, portal}`, `registry{bo{count,hash}, pc{count,hash}, core, extras}`, `suites{backend,portal}{command,exitCode,pass,fail,skipped,total}`, `proof{alg,value}`.
 - Cổng chỉ qua khi: SHA khớp HEAD; registry BO/PC khớp hash checkout; backend exit 0, fail 0, pass = BO, total = BO + 2, skip đúng `{phong, smoke}`; portal exit 0, fail 0, skip rỗng, pass ≥ 125, command khớp danh sách `portal/test`; presence đủ; proof HMAC đúng; không có khóa lạ.
 - Marker cũ `252/0/2` và file text cũ không được chấp nhận; không có fallback. File hỏng/thiếu/không đọc được hoặc thiếu khóa/verifier thì cổng dừng.
