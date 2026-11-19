@@ -113,6 +113,7 @@ export const BO = [
   "boss-tg-jsonsafe",
   "deploy-giu-backup",
   "go-release-proof",
+  "asset-gate",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",
