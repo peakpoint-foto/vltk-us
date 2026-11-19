@@ -26,7 +26,6 @@ export async function minhChu(c) {
     const ghiHeroVaMc = (nv, xong, thuong) => chayNT(raw, [lenhGhi(raw, nd.id, slot, hero, Number(row.ver) || 0), chanNT(raw), lenhMc(nv, xong, thuong)]);
     const docMc = () => raw.prepare("SELECT nv, xong, thuong FROM minh_chu WHERE user_id = ? AND slot = ? AND ngay = ?")
       .bind(nd.id, slot, ngay).first();
-    const ghiMc = (nv, xong, thuong) => lenhMc(nv, xong, thuong).run();
     const cayCua = (id) => MC_DATA.cay.find((c) => Number(c.id) === Number(id));
     const loaiCua = (loai) => MC_DATA.loaiCay.find((l) => Number(l.loai) === Number(loai));
     const docNv = async () => {
@@ -61,7 +60,7 @@ export async function minhChu(c) {
         if (!cay.includes(c.id)) cay.push(c.id);
       }
       const nv = { nguoi, daNoi: false, cay, cayXong: [], bat: {} };
-      await ghiMc(nv, 0, 0);
+      await ghiHeroVaMc(nv, 0, 0);
       const dsCay = cay.map((id) => { const c = cayCua(id); const l = loaiCua(c.loai);
         return `${l.ten} (bãi ${c.bai}, toạ độ ${c.x}, ${c.y})`; }).join(" · ");
       return json({ talk: [`Nhiệm vụ hôm nay: đến nói chuyện với ${nguoi}, rồi hái: ${dsCay}.`,
@@ -74,7 +73,7 @@ export async function minhChu(c) {
       const ai = String(body.ai || "");
       if (!q) return json({ talk: ["Ngươi chưa nhận nhiệm vụ Võ Lâm Minh Chủ."], nv: hero });
       if (q.nv.nguoi !== ai) return json({ talk: [`${ai} không phải người trong nhiệm vụ hôm nay của ngươi.`], nv: hero });
-      if (!q.nv.daNoi) { q.nv.daNoi = true; await ghiMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0); }
+      if (!q.nv.daNoi) { q.nv.daNoi = true; await ghiHeroVaMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0); }
       const n2 = MC_DATA.nguoiNhan.find((x) => x.ten === ai) || {};
       return json({ talk: [`${ai}: Ta đã nghe nói về ngươi. ${n2.noi ? "Hẹn gặp ở " + n2.noi + "." : ""}`,
                            "Ngươi hãy đi hái đủ cây rồi quay lại nhận thưởng."],
@@ -91,7 +90,7 @@ export async function minhChu(c) {
       const l = loaiCua(c.loai) || {};
       q.nv.bat = q.nv.bat || {};
       q.nv.bat[c.id] = Date.now();
-      await ghiMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0);
+      await ghiHeroVaMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0);
       return json({ haiGiay: 3, cay: { id: c.id, ten: l.ten, bai: c.bai, x: c.x, y: c.y }, nv: hero });
     }
 

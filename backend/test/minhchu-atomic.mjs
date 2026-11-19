@@ -156,5 +156,43 @@ await test('hai yeu cau song song chi cong mot lan', async () => {
   });
 });
 
+
+await test('hai song song haiBat khong ghi de cayXong', async () => {
+  const DB = moi(); const call = goi(DB);
+  const nv = await nhanViec(call);
+  await dungYen(async () => {
+    await Promise.allSettled([call({ viec: 'hai', cay: nv.cay[0] }), call({ viec: 'haiBat', cay: nv.cay[1] })]);
+    let mc = JSON.parse(hangMc(DB).nv);
+    if (!mc.cayXong.includes(nv.cay[0])) {
+      const lai = await call({ viec: 'hai', cay: nv.cay[0] });
+      assert.equal(lai.status, 200);
+      mc = JSON.parse(hangMc(DB).nv);
+    }
+    assert.ok(mc.cayXong.includes(nv.cay[0]), 'cayXong phải giữ cây đã hái');
+    const lai2 = await call({ viec: 'hai', cay: nv.cay[0] });
+    assert.equal(lai2.status, 409, 'hái lại phải bị chặn');
+    assert.equal(tongMon(heroCua(DB)), 1, 'không được nhân đôi món');
+  });
+});
+
+await test('hai song song nguoi khong ghi de cayXong', async () => {
+  const DB = moi(); const call = goi(DB);
+  const nhan = await call({ viec: 'nhan' });
+  assert.equal(nhan.status, 200);
+  for (const cay of nhan.nvMc.cay) assert.equal((await call({ viec: 'haiBat', cay })).status, 200);
+  await dungYen(async () => {
+    await Promise.allSettled([call({ viec: 'hai', cay: nhan.nvMc.cay[0] }), call({ viec: 'nguoi', ai: nhan.nvMc.nguoi })]);
+    let mc = JSON.parse(hangMc(DB).nv);
+    if (!mc.cayXong.includes(nhan.nvMc.cay[0])) {
+      const lai = await call({ viec: 'hai', cay: nhan.nvMc.cay[0] });
+      assert.equal(lai.status, 200);
+      mc = JSON.parse(hangMc(DB).nv);
+    }
+    assert.ok(mc.cayXong.includes(nhan.nvMc.cay[0]), 'cayXong phải giữ cây đã hái');
+    assert.equal((await call({ viec: 'hai', cay: nhan.nvMc.cay[0] })).status, 409);
+    assert.equal(tongMon(heroCua(DB)), 1);
+  });
+});
+
 console.log(`${passed} minhchu atomic checks passed; ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
