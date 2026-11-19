@@ -28,12 +28,19 @@ const OVERLAY = args.overlay ? gocAsset(args.overlay) : null;
 const PAYLOAD = args.payload ? gocAsset(args.payload) : null;
 const ALLOW_FILE = path.resolve(args.allow || path.join(ROOT, "tools/deploy/asset-allow.txt"));
 const STRICT = !!args.strict;
+const PACKAGED = !!args.packaged;
 const SCAN_JSON = !args["no-json"];
 const MEDIA = /\.(png|webp|jpe?g|gif|svg|spr|jmo|woff2?|ttf|mp3|wav|ogg)$/i;
 const EXT = "png|webp|jpe?g|gif|svg|spr|jmo|woff2?|ttf|json|mp3|wav|ogg";
 const RE = new RegExp(`assets/[A-Za-z0-9_@.+~/-]+?\\.(?:${EXT})`, "gi");
 
 if (!fs.existsSync(DIR)) stop(`--dir không tồn tại: ${DIR}`);
+if (!fs.existsSync(path.join(DIR, "src/game"))) stop("thiếu src/game");
+if (!fs.existsSync(path.join(DIR, "index.html")) && !fs.existsSync(path.join(DIR, "game.html"))) {
+  stop("thiếu index.html/game.html");
+}
+if (OVERLAY && !fs.existsSync(path.join(OVERLAY, "assets"))) stop(`overlay thiếu assets: ${OVERLAY}`);
+if (PAYLOAD && !fs.existsSync(path.join(PAYLOAD, "assets"))) stop(`payload thiếu assets: ${PAYLOAD}`);
 
 const allow = { missing: new Set(), conflict: new Set() };
 if (fs.existsSync(ALLOW_FILE)) {
@@ -61,6 +68,82 @@ const walk = (dir, out = []) => {
     else out.push(p);
   }
   return out;
+};
+
+const exactPath = (root, p) => {
+  if (!root) return null;
+  let cur = root;
+  for (const seg of p.split("/")) {
+    if (!seg) continue;
+    let ds;
+    try {
+      ds = fs.readdirSync(cur);
+    } catch {
+      return null;
+    }
+    if (!ds.includes(seg)) return null;
+    cur = path.join(cur, seg);
+  }
+  return cur;
+};
+const exactDir = (root, p) => {
+  const f = exactPath(root, p);
+  try {
+    return f && fs.statSync(f).isDirectory() ? f : null;
+  } catch {
+    return null;
+  }
+};
+const trongRoot = (root, f) => {
+  try {
+    const rr = fs.realpathSync(root);
+    const rf = fs.realpathSync(f);
+    return rf === rr || rf.startsWith(rr + path.sep);
+  } catch {
+    return false;
+  }
+};
+
+const SIGN = {
+  png: (b) => b.length >= 8 && b[0] === 0x89 && b.toString("latin1", 1, 4) === "PNG",
+  jpg: (b) => b.length >= 2 && b[0] === 0xff && b[1] === 0xd8,
+  jpeg: (b) => b.length >= 2 && b[0] === 0xff && b[1] === 0xd8,
+  gif: (b) => b.toString("latin1", 0, 3) === "GIF",
+  webp: (b) => b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP",
+  woff2: (b) => b.toString("latin1", 0, 4) === "wOF2",
+  woff: (b) => b.toString("latin1", 0, 4) === "wOFF",
+  ttf: (b) => (b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0) || b.toString("latin1", 0, 4) === "true" || b.toString("latin1", 0, 4) === "OTTO",
+  svg: (b) => {
+    const s = b.toString("utf8").replace(/^\uFEFF/, "").trimStart();
+    return s.startsWith("<svg") || s.startsWith("<?xml");
+  },
+  mp3: (b) => b.toString("latin1", 0, 3) === "ID3" || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0),
+  wav: (b) => b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WAVE",
+  ogg: (b) => b.toString("latin1", 0, 4) === "OggS",
+};
+const dinhDangOk = (f, p) => {
+  const fn = SIGN[path.extname(p).slice(1).toLowerCase()];
+  if (!fn) return true;
+  try {
+    return fn(fs.readFileSync(f));
+  } catch {
+    return false;
+  }
+};
+
+const stateOf = (root, p) => {
+  if (!root) return null;
+  const f = exactPath(root, p);
+  if (!f) return null;
+  try {
+    const s = fs.lstatSync(f);
+    if (s.isSymbolicLink() || !s.isFile() || s.size <= 0) return "bad";
+    if (!trongRoot(root, f)) return "bad";
+    if (!dinhDangOk(f, p)) return "bad";
+    return "ok";
+  } catch {
+    return null;
+  }
 };
 
 const rootHtml = fs.readdirSync(DIR, { withFileTypes: true })
@@ -93,14 +176,17 @@ for (const f of sources) {
       continue;
     }
   }
-  for (const m of txt.matchAll(RE)) {
+  const scan = txt.replace(/\\\//g, "/").replace(/%2e/gi, ".").replace(/%2f/gi, "/").replace(/%5c/gi, "/");
+  for (const m of scan.matchAll(RE)) {
     const p = m[0];
-    const truoc = txt[m.index - 1] || "";
+    const truoc = scan[m.index - 1] || "";
     if (/[A-Za-z0-9_]/.test(truoc)) continue;
-    const after = txt[m.index + p.length] || "";
+    const after = scan[m.index + p.length] || "";
     if (/[A-Za-z0-9_.-]/.test(after)) continue;
-    const before = txt.slice(Math.max(0, m.index - 2000), m.index);
-    if (/(?:https?:\/\/[^\s"')]+|\/\/)$/.test(before)) {
+    const tail = scan.slice(m.index + p.length, m.index + p.length + 16);
+    if (tail.startsWith("/") || tail.includes("${")) continue;
+    const token = scan.slice(Math.max(0, m.index - 2000), m.index).split(/[\s"'`()=,;:]/).pop() || "";
+    if (/^(?:https?:)?\/\//i.test(token)) {
       external.push(p);
       continue;
     }
@@ -112,29 +198,74 @@ for (const f of sources) {
   }
 }
 
-if (!refs.size) {
-  console.log("STOP: không tìm thấy tham chiếu assets/ trong bundle");
-  process.exit(2);
-}
+if (!refs.size) stop("không tìm thấy tham chiếu assets/ trong bundle");
 
-const stateOf = (root, p) => {
-  if (!root) return null;
-  const f = path.join(root, p);
-  try {
-    const s = fs.lstatSync(f);
-    if (!s.isFile()) return "bad";
-    return s.size > 0 ? "ok" : "bad";
-  } catch {
-    return null;
+const nguonFile = (p) => {
+  for (const r of PACKAGED ? [DIR] : [DIR, OVERLAY, PAYLOAD]) {
+    const f = exactPath(r, p);
+    try {
+      if (f && fs.statSync(f).isFile()) return f;
+    } catch {}
   }
+  return null;
 };
-const sha = (f) => {
+
+const mapErrors = [];
+const mapIndex = nguonFile("assets/web/map/full/index.json");
+if (mapIndex) {
+  let idx;
   try {
-    return crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+    idx = JSON.parse(fs.readFileSync(mapIndex, "utf8"));
   } catch {
-    return null;
+    idx = null;
   }
-};
+  if (idx) {
+    if (idx.format !== "vl-full-maps") mapErrors.push("MAP-INDEX format");
+    else if (!idx.maps || typeof idx.maps !== "object") mapErrors.push("MAP-INDEX maps");
+    else {
+      for (const [key, m] of Object.entries(idx.maps)) {
+        if (!m || typeof m !== "object") {
+          mapErrors.push(`MAP ${key} không phải object`);
+          continue;
+        }
+        if (m.jmo) {
+          const j = idx.jmo && idx.jmo[m.jmo];
+          if (!j) mapErrors.push(`MAP-JMO ${key} -> ${m.jmo} thiếu index.jmo`);
+          else {
+            for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {
+              if (!Number.isFinite(j[k])) mapErrors.push(`MAP-JMO ${key}.${k} thiếu/sai`);
+            }
+            if (typeof j.obs !== "string" || !j.obs.length) mapErrors.push(`MAP-JMO ${key}.obs thiếu`);
+            if (Number.isFinite(j.w) && Number.isFinite(j.gw) && Number.isFinite(j.cw) && j.gw * j.cw !== j.w) {
+              mapErrors.push(`MAP-JMO ${key} width lệch`);
+            }
+            if (Number.isFinite(j.h) && Number.isFinite(j.gh) && Number.isFinite(j.ch) && j.gh * j.ch !== j.h) {
+              mapErrors.push(`MAP-JMO ${key} height lệch`);
+            }
+          }
+        }
+        for (const rel of [m.objects, m.mini && m.mini.file]) {
+          if (!rel) continue;
+          if (!nguonFile("assets/web/map/" + String(rel).replace(/^\/+/, ""))) mapErrors.push(`MAP-FILE ${key} ${rel}`);
+        }
+        if (m.tiles && m.tiles.dir) {
+          const p = "assets/web/map/" + String(m.tiles.dir).replace(/^\/+/, "");
+          const roots = PACKAGED ? [DIR] : [DIR, OVERLAY, PAYLOAD];
+          const dirs = roots.map((r) => exactDir(r, p)).filter(Boolean);
+          if (!dirs.length) mapErrors.push(`MAP-TILES ${key} ${m.tiles.dir}`);
+          else {
+            const names = new Set();
+            for (const d of dirs) {
+              for (const x of fs.readdirSync(d)) if (/^\d+_\d+\.(webp|jpe?g|png)$/i.test(x)) names.add(x);
+            }
+            if (m.tiles.n && names.size < m.tiles.n) mapErrors.push(`MAP-TILES ${key} ${names.size}<${m.tiles.n}`);
+            if (names.size === 0) mapErrors.push(`MAP-TILES ${key} rỗng`);
+          }
+        }
+      }
+    }
+  }
+}
 
 const missing = [];
 const conflicts = [];
@@ -144,26 +275,26 @@ for (const p of [...refs].sort()) {
   const sDir = stateOf(DIR, p);
   const sOver = stateOf(OVERLAY, p);
   const sPay = stateOf(PAYLOAD, p);
-  if (sDir === "bad" || (!sDir && sOver === "bad")) {
+  if (sDir === "bad" || (!PACKAGED && !sDir && sOver === "bad")) {
     broken.push(p);
     continue;
   }
-  const base = sDir === "ok" ? path.join(DIR, p) : sOver === "ok" ? path.join(OVERLAY, p) : sPay === "ok" ? path.join(PAYLOAD, p) : null;
+  const base = sDir === "ok"
+    ? path.join(DIR, p)
+    : PACKAGED
+      ? null
+      : sOver === "ok"
+        ? path.join(OVERLAY, p)
+        : sPay === "ok"
+          ? path.join(PAYLOAD, p)
+          : null;
   if (!base) {
     if (!allow.missing.has(p)) missing.push(p);
     continue;
   }
   if (sPay !== "ok" || !PAYLOAD) continue;
-  const hBase = sha(base);
-  if (hBase === null) {
-    broken.push(p);
-    continue;
-  }
-  const hPay = sha(path.join(PAYLOAD, p));
-  if (hPay === null) {
-    broken.push(p);
-    continue;
-  }
+  const hBase = crypto.createHash("sha256").update(fs.readFileSync(base)).digest("hex");
+  const hPay = crypto.createHash("sha256").update(fs.readFileSync(path.join(PAYLOAD, p))).digest("hex");
   if (hBase === hPay) continue;
   const kind = MEDIA.test(p) ? "media" : "json";
   if (allow.conflict.has(p)) continue;
@@ -174,11 +305,13 @@ const out = {
   dir: DIR,
   overlay: OVERLAY,
   payload: PAYLOAD,
+  packaged: PACKAGED,
   refs: refs.size,
   allow: new Set([...allow.missing, ...allow.conflict]).size,
   missing,
   invalid: [...new Set(invalid)],
   badJson: [...new Set(badJson)],
+  mapErrors,
   broken,
   external: [...new Set(external)],
   conflicts,
@@ -187,13 +320,14 @@ const out = {
 if (args.json) {
   console.log(JSON.stringify(out, null, 2));
 } else {
-  console.log(`refs ${refs.size} | allow ${out.allow} | missing ${missing.length} | invalid ${out.invalid.length} | bad json ${out.badJson.length} | broken ${broken.length} | external ${out.external.length} | media conflicts ${conflicts.length} | json diffs ${jsonDiffs.length}`);
+  console.log(`refs ${refs.size} | allow ${out.allow} | missing ${missing.length} | invalid ${out.invalid.length} | bad json ${out.badJson.length} | map ${mapErrors.length} | broken ${broken.length} | external ${out.external.length} | media conflicts ${conflicts.length} | json diffs ${jsonDiffs.length}`);
   for (const p of out.invalid.slice(0, 10)) console.log("  INVALID " + p);
   for (const p of out.badJson.slice(0, 10)) console.log("  BAD-JSON " + p);
+  for (const p of mapErrors.slice(0, 10)) console.log("  MAP " + p);
   for (const p of broken.slice(0, 10)) console.log("  BROKEN " + p);
   for (const p of missing.slice(0, 20)) console.log("  MISSING " + p);
   for (const p of conflicts.slice(0, 20)) console.log("  CONFLICT " + p);
   for (const p of jsonDiffs.slice(0, 20)) console.log("  JSON-DIFF " + p);
   if (missing.length > 20) console.log(`  ... ${missing.length - 20} more missing`);
 }
-process.exit(missing.length || out.invalid.length || out.badJson.length || broken.length || conflicts.length || (STRICT && jsonDiffs.length) ? 1 : 0);
+process.exit(missing.length || out.invalid.length || out.badJson.length || mapErrors.length || broken.length || conflicts.length || (STRICT && jsonDiffs.length) ? 1 : 0);
