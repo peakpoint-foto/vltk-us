@@ -1,3 +1,5 @@
+import { snapPixel } from "./pixel-snap.js";
+
 // Bản đồ trong game: ảnh nền + lưới vật cản của kho bản đồ web (assets/web/map, ×0.75 — xem assets/web/README.md).
 //
 //   const map = await GameMap.load(MAPS, "140");   // MAPS = assets/web/map/map.json, "140" = khóa ảnh bản đồ
@@ -192,14 +194,15 @@ export class GameMap {
   drawObj(ctx, o) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, snapPixel(o.x), snapPixel(o.y));
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
   drawBg(ctx, cam, vw, vh) {
     if (!this.tiles) {
-      const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
-      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
+      const cx = snapPixel(cam.x), cy = snapPixel(cam.y);
+      const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
+      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
       return;
     }
     const T = this.tiles, S = T.size, C = T.cache;

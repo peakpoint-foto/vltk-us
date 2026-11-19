@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "012c3fd",
+  "generatedFrom": "2b8a652",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -1190,6 +1190,15 @@
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
     "zone-authority": {
+      "label": "core"
+    },
+    "tham-my-nguong": {
+      "label": "core"
+    },
+    "nhan-ten": {
+      "label": "core"
+    },
+    "pixel-snap": {
       "label": "core"
     }
   },
