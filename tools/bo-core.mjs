@@ -114,6 +114,7 @@ export const BO = [
   "deploy-giu-backup",
   "go-release-proof",
   "asset-gate",
+  "asset-hook-order",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",
