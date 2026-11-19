@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {isDeepStrictEqual} from "node:util";
 import path from 'node:path';
-import {docJson,bangPc,pcPath,WEB,docFull} from '../chuan-hoa/lib.mjs';
+import {docJson,bangPc,pcPath,WEB} from '../chuan-hoa/lib.mjs';import {docFull} from '../chuan-hoa/lib.mjs';
 import {GameMap} from '../../src/game/map.js';
 const data=docJson('backend/src/thai-cong-cong.json');
 const full=docFull();

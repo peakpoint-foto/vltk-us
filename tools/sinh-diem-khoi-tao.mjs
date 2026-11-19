@@ -17,5 +17,5 @@ for(const [lx,ly] of Object.values(revive.maps[image.client.id])){
 }
 if(!points.length)throw Error('No walkable canonical start');
 const sources=Object.fromEntries(paths.map(p=>[p,hash(buffers[p])]));sources['src/game/main.js#entry']=hash(start+'\n'+contract);
-writeFileSync(new URL('backend/src/movement-entry.json',root),JSON.stringify({sources,initial:points[0]},null,2)+'\n');
+writeFileSync(new URL('backend/src/movement-entry.json',root),JSON.stringify({sources,initial:points[0]},null,1));
 console.log(JSON.stringify({initial:points[0],revivePoints:points.length}));
