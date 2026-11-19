@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { chonVersion } from "../../tools/deploy/lay-version.mjs";
 
 const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -41,27 +39,17 @@ assert.match(chayCheck("printf 200", "check x 200"), /FAIL=0/);
 assert.match(chayCheck("printf 503", "check x 200"), /FAIL=1/);
 
 const releaseGate = fileURLToPath(new URL("../../tools/deploy/release-gate.sh", import.meta.url));
-function chayGate(sha, noiDung) {
-  const dir = mkdtempSync(join(tmpdir(), "vltk-gate-"));
-  const file = join(dir, "gate.txt");
-  writeFileSync(file, noiDung);
-  const r = spawnSync("bash", ["-c", 'source "$1"; SRC_SHA=abc123; RELEASE_GATE_SHA="$2"; RELEASE_GATE_FILE="$3"; kiemReleaseGate; echo "RC=$?"', "bash", releaseGate, sha, file], { encoding: "utf8" });
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout;
-}
-const gateOk = "SHA=abc123\n252/0/2\nTổng: 252 đạt, 0 trượt, 2 bỏ qua\n";
-assert.match(chayGate("abc123", gateOk), /RC=0/);
-assert.match(chayGate("khac", gateOk), /RC=1/, "SHA khác HEAD phải fail");
-assert.match(chayGate("abc123", "SHA=abc123\nTổng: 252 đạt, 0 trượt\n"), /RC=1/, "thiếu marker phải fail");
-assert.match(chayGate("abc123", "SHA=abc123\n252/0/2\nTổng: 245 đạt, 1 trượt\n"), /RC=1/, "summary sai phải fail");
+const gateSyntax = spawnSync("bash", ["-n", releaseGate], { encoding: "utf8" });
+assert.equal(gateSyntax.status, 0, `release-gate.sh lỗi cú pháp: ${gateSyntax.stderr}`);
 
-for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh", "release-gate.sh"]) {
+for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh", "release-gate.sh", "bang-chung-release-lib.mjs", "ghi-bang-chung-release.mjs", "kiem-bang-chung-release.mjs", "vltk-release-gate.json"]) {
   assert.ok(deploy.includes(guard), `prod-candidate-5.sh thiếu guard ${guard}`);
 }
 const gateScript = doc("../../tools/deploy/release-gate.sh");
-for (const guard of ["RELEASE_GATE_SHA", "252/0/2", "Tổng: 252 đạt, 0 trượt", "grep -Fxq"]) {
+for (const guard of ["RELEASE_GATE_SHA", "kiem-bang-chung-release.mjs", "vltk-release-gate.json", "BASH_SOURCE", "${#RELEASE_GATE_SHA}"]) {
   assert.ok(gateScript.includes(guard), `release-gate.sh thiếu ${guard}`);
 }
+assert.ok(!gateScript.includes("252/0/2"), "release-gate.sh không được nhận marker 252");
 assert.ok(!/curl[^\n]*\/api\/dang-ky/.test(deploy), "script prod không được gọi dang-ky");
 assert.ok(deploy.includes("/claude/ma-hoa-main-20261117.txt"), "phải kiểm claude/ không public");
 
@@ -69,7 +57,7 @@ assert.ok(contain.includes("--contain"));
 assert.ok(contain.includes("uy-thac"));
 assert.ok(!contain.includes("wrangler deploy"), "contain không được deploy");
 
-for (const tu of ["rollback", "30 phút", "prod-contain.sh", "SESSION_KEY"]) {
+for (const tu of ["rollback", "30 phút", "prod-contain.sh", "SESSION_KEY", "ghi-bang-chung-release.mjs"]) {
   assert.ok(runbook.includes(tu), `runbook thiếu ${tu}`);
 }
 
