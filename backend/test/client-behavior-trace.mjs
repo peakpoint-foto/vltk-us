@@ -168,6 +168,7 @@ class FakeWS {
   send(d) { wsSent.push(d); }
   close() { this.readyState = 3; }
 }
+const realWebSocket = globalThis.WebSocket, realLocation = globalThis.location;
 globalThis.WebSocket = FakeWS;
 globalThis.location = { origin: "https://local.test" };
 const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
@@ -188,9 +189,16 @@ try {
   assert.equal(timers.at(-1).ms, 2000, "backoff 2s khi lỗi liên tiếp");
   timers.at(-1).fn();
   assert.equal(wsUrls.length, 3);
-  Net.wsDong();
-  trace.push(["net", "ws", "53", "reconnect 1s/2s"]);
+  timers.at(-1).fn();
+  assert.equal(wsUrls.length, 3);
+  Net.ws.readyState = 0; Net.ws.onclose();
+  assert.equal(timers.at(-1).ms, 4000, "backoff 4s");
+  trace.push(["net", "ws", "53", "reconnect 1s/2s/4s"]);
 } finally {
+  Net.wsDong();
+  Net.me = null;
+  globalThis.WebSocket = realWebSocket;
+  globalThis.location = realLocation;
   globalThis.setTimeout = realSetTimeout;
   globalThis.clearTimeout = realClearTimeout;
 }
