@@ -1921,17 +1921,22 @@ export class World {
   // chữ giữa tại (x, y = đường chân chữ); trả về bề ngang chữ
   label(ctx, x, y, s, color) {
     ctx.textAlign = "center";
+    const fontCu = ctx.font;
     ctx.font = `13px Handjet, Inter, sans-serif`;
-    return jxText(ctx, s, clampNhan(x, ctx.measureText(String(s)).width, this._view), y, color, 13); // bề ngang chữ (jxText giữ sẵn — không đo lại mỗi khung)
+    const w = jxText(ctx, s, clampNhan(x, ctx.measureText(String(s)).width, this._view), y, color, 13);
+    ctx.font = fontCu;
+    return w;
   }
   // tên 2 màu (boss thế giới: tiền tố + tên), giữa theo x — [[chữ, màu], …] -> tổng bề rộng
   label2(ctx, x, y, ...phan) {
+    const fontCu = ctx.font;
     ctx.font = `13px Handjet, Inter, sans-serif`;
     const ws = phan.map(([s]) => ctx.measureText(s).width), w = ws.reduce((a, b) => a + b, 0);
     ctx.textAlign = "left";
     let x0 = clampNhan(x, w, this._view) - w / 2;
     phan.forEach(([s, c], i) => { jxText(ctx, s, x0, y, c, 13); x0 += ws[i]; });
     ctx.textAlign = "center";
+    ctx.font = fontCu;
     return w;
   }
 
