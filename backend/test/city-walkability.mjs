@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {GameMap} from '../../src/game/map.js';
-import {docJson} from '../../tools/chuan-hoa/lib.mjs';
-const full=docJson('assets/web/map/full/index.json'),source=docJson('docs/CHUAN-HOA/three-city-npc-region.json');
+import {docFull, docJson} from '../../tools/chuan-hoa/lib.mjs';
+const full=docFull(),source=docJson('docs/CHUAN-HOA/three-city-npc-region.json');
 for(const[id,tpl]of [[1,199],[78,203]]){
  const meta=full.maps['c'+id],map=new GameMap('c'+id,meta,full.jmo['c'+id],null,{});
  const n=source[id].find(n=>n.tpl===tpl&&/铁匠|药店/.test(n.script));

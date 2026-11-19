@@ -49,6 +49,15 @@ export class GameMap {
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
+    if (m.jmo && !meta.jmo[m.jmo] && (meta.jmoFiles || []).includes(m.jmo)) {
+      meta.jmo[m.jmo] = await thuLai(async () => {
+        const { r, keo } = await layCoHan(base + "full/jmo/" + m.jmo + ".json");
+        try {
+          if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+          return await r.json();
+        } finally { keo(true); }
+      });
+    }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
       if (m.objects) {
@@ -62,7 +71,7 @@ export class GameMap {
     // tải bằng fetch để đếm byte (máy chủ gửi Content-Length); trình duyệt không đọc được dòng byte thì gán thẳng như cũ. Cả tải lẫn đọc ảnh đều được thử lại; từ lần 2 đi thẳng máy chủ
     // (service worker không đụng file có "?", no-store bỏ qua đệm trình duyệt) và xóa bản đã cất — bản lưu trong máy hỏng thì lần sau không vấp lại. Thông báo ghi mã HTTP / "không đọc được" để biết lỗi ở đâu
     await thuLai(async (lan) => {
-      if (lan === 1 && self.caches) caches.open("vl-tn-1").then((c) => c.delete(new URL(url, location.href).pathname)).catch(() => {}); // KHO của src/sw.js
+      if (lan === 1 && self.caches) caches.open("vl-tn-2").then((c) => c.delete(new URL(url, location.href).pathname)).catch(() => {}); // KHO của src/sw.js
       const u = lan ? `${url}?l=${Date.now()}` : url;
       const blob = onp ? await layCoHan(u, lan ? "no-store" : "").then(async ({ r, keo }) => {
         try {

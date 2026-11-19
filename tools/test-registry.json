@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "822c5e5",
+  "generatedFrom": "13107d1",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -1211,6 +1211,9 @@
       "label": "core"
     },
     "hud-readout": {
+      "label": "core"
+    },
+    "jmo-split": {
       "label": "core"
     }
   },

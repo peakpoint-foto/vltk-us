@@ -293,13 +293,28 @@ if (mapIndex) {
     else if (!idx.maps || typeof idx.maps !== "object" || Array.isArray(idx.maps) || Object.keys(idx.maps).length === 0) {
       mapErrors.push("MAP-INDEX maps");
     } else {
+      if (Array.isArray(idx.jmoFiles)) {
+        for (const k of idx.jmoFiles) {
+          const p = `assets/web/map/full/jmo/${k}.json`;
+          refs.add(p);
+          if (!nguonFile(p)) mapErrors.push(`MAP-JMO-FILE ${k}`);
+        }
+      }
       for (const [key, m] of Object.entries(idx.maps)) {
         if (!m || typeof m !== "object") {
           mapErrors.push(`MAP ${key} không phải object`);
           continue;
         }
         if (m.jmo) {
-          const j = idx.jmo && idx.jmo[m.jmo];
+          let j = idx.jmo && idx.jmo[m.jmo];
+          if (!j && Array.isArray(idx.jmoFiles) && idx.jmoFiles.includes(m.jmo)) {
+            const f = nguonFile(`assets/web/map/full/jmo/${m.jmo}.json`);
+            if (f) {
+              try {
+                j = JSON.parse(fs.readFileSync(f, "utf8"));
+              } catch {}
+            }
+          }
           if (!j) mapErrors.push(`MAP-JMO ${key} -> ${m.jmo} thiếu index.jmo`);
           else {
             for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {

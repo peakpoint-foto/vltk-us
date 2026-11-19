@@ -131,3 +131,10 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 5. **`nhanThuong`** là viec mới của Mộ binh quan; client cũ không gọi cũng không sao vì thưởng được trao tự động khi mở menu.
 6. **Kho/rương cùng nhân vật** (`kho.js` act `cat`) không phải chuyển nhượng nên không áp `duocChuyenNhuong`; chợ, giao dịch tay và vứt xuống đất thì áp.
 7. **Mọi `het > 0` đều cấm chuyển nhượng**, kể cả đã quá hạn — không mở lại đường bán sau khi hết hạn.
+
+## 15. TM-14 — byte tải lần đầu (2026-11-18)
+
+- Đo có gzip ở 1366×768 (proxy `tools/kiem/asset-proxy.mjs`): wire **10,87 → 8,72 MB** (−19,8%), decoded 20,93 → 15,84 MB. JSON decoded 9,84 → 6,64 MB.
+- Ảnh Tạo nhân vật (10 chân dung hệ, ~2,9 MB) tải khi mở màn (`taiAnhTaoNv`), không tải lúc boot.
+- `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
+- **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` (~110 KB/bãi) **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước.

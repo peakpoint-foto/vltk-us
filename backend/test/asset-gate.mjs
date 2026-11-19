@@ -289,6 +289,18 @@ try {
   assert.match(r.stdout, /MAP-JMO c1 -> c1 thiếu index\.jmo/);
   write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
 
+  const jmoIdx = mapIndex();
+  jmoIdx.jmo = {};
+  jmoIdx.jmoFiles = ["c1"];
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(jmoIdx));
+  write(path.join(tmp, "assets/web/map/full/jmo/c1.json"), JSON.stringify(mapIndex().jmo.c1));
+  assert.equal(run().status, 0, "index jmoFiles + tệp jmo phải xanh");
+  fs.rmSync(path.join(tmp, "assets/web/map/full/jmo/c1.json"));
+  r = run();
+  assert.equal(r.status, 1, "thiếu tệp jmo trong jmoFiles phải đỏ");
+  assert.match(r.stdout, /MAP-JMO-FILE c1/);
+  write(path.join(tmp, "assets/web/map/full/jmo/c1.json"), JSON.stringify(mapIndex().jmo.c1));
+
   write(path.join(tmp, "assets/data/bad.json"), "{");
   r = run();
   assert.equal(r.status, 1, "JSON hỏng phải đỏ");
