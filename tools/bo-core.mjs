@@ -117,6 +117,7 @@ export const BO = [
   "asset-hook-order",
   "tham-my-nguong",
   "nhan-ten",
+  "pixel-snap",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",

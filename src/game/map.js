@@ -33,6 +33,8 @@ function layCoHan(url, cache) {
 }
 // anh 09/11 (người chơi mới báo "Không tải được ảnh bản đồ 140.jpg", kẹt ở màn đen): bản trước chỉ thử lại 1 lần sau 1 giây. Nay thử tới THU_LAI lần, cách 1, 2, 3, 4 giây — qua được
 // mạng chớp hoặc máy chủ khởi động lại; lỗi kiểu khựng đã tốn KHUNG_MS mỗi lần nên quá THU_MS thì thôi, màn chờ không kéo dài. f(lần thử: 0, 1, …)
+import { snapPixel } from "./pixel-snap.js";
+
 const THU_LAI = 5, THU_MS = 30000;
 const thuLai = async (f) => {
   const t0 = performance.now();
@@ -192,14 +194,15 @@ export class GameMap {
   drawObj(ctx, o) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, snapPixel(o.x), snapPixel(o.y));
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
   drawBg(ctx, cam, vw, vh) {
     if (!this.tiles) {
-      const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
-      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
+      const cx = snapPixel(cam.x), cy = snapPixel(cam.y);
+      const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
+      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
       return;
     }
     const T = this.tiles, S = T.size, C = T.cache;
