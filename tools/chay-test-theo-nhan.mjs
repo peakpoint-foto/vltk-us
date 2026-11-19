@@ -12,6 +12,7 @@ const RUNTIME_PIN = `node26+miniflare${MINIFLARE_PIN}+esbuild${ESBUILD_PIN}`;
 const registry = JSON.parse(readFileSync(join(ROOT, "tools/test-registry.json"), "utf8"));
 const args = {};
 const argv = process.argv.slice(2);
+const BOOL = new Set(["list", "require-env"]);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (!a.startsWith("--")) {
@@ -24,20 +25,29 @@ for (let i = 0; i < argv.length; i++) {
     const j = k.indexOf("=");
     v = k.slice(j + 1);
     k = k.slice(0, j);
-  } else if (argv[i + 1] && !argv[i + 1].startsWith("--")) {
-    v = argv[++i];
-  } else {
-    v = true;
+  }
+  if (v === undefined) {
+    if (BOOL.has(k)) v = true;
+    else if (argv[i + 1] && !argv[i + 1].startsWith("--")) v = argv[++i];
+    else v = true;
   }
   if (!["label", "profile", "list", "require-env"].includes(k)) {
     console.error(`FAIL: tham số lạ: --${k}`);
     process.exit(2);
   }
+  if (Object.prototype.hasOwnProperty.call(args, k)) {
+    console.error(`FAIL: tham số lặp: --${k}`);
+    process.exit(2);
+  }
   args[k] = v;
 }
-const label = String(args.label || "core");
-const profile = String(args.profile || "default");
-if (!["default", "release"].includes(profile)) {
+const label = args.label === undefined ? "core" : String(args.label);
+const profile = args.profile === undefined ? "default" : String(args.profile);
+if (!label || label === "true") {
+  console.error("FAIL: --label cần giá trị");
+  process.exit(2);
+}
+if (!profile || profile === "true" || !["default", "release"].includes(profile)) {
   console.error(`FAIL: profile không hợp lệ: ${profile}`);
   process.exit(2);
 }

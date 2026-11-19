@@ -130,6 +130,12 @@ assert.equal(info.portal, portalFiles.length, "runner portal khớp");
 
 const badProfile = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--profile", "khong-co"], { cwd: root, encoding: "utf8" });
 assert.equal(badProfile.status, 2, "profile lạ phải bị từ chối");
+const emptyProfile = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label=blocked", "--profile="], { cwd: root, encoding: "utf8" });
+assert.equal(emptyProfile.status, 2, "profile rỗng phải bị từ chối");
+const listExtra = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--list", "extra"], { cwd: root, encoding: "utf8" });
+assert.equal(listExtra.status, 2, "--list không được nuốt token");
+const dup = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--profile=release", "--profile=default"], { cwd: root, encoding: "utf8" });
+assert.equal(dup.status, 2, "tham số lặp phải bị từ chối");
 
 const noEnv = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "workerd", "--require-env"], {
   cwd: root, encoding: "utf8", env: { ...process.env, AUDIT_TOOL_MODULES: "" },
