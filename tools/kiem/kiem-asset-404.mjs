@@ -184,7 +184,7 @@ for (const f of sources) {
     const after = scan[m.index + p.length] || "";
     if (/[A-Za-z0-9_.-]/.test(after)) continue;
     const tail = scan.slice(m.index + p.length, m.index + p.length + 16);
-    if (tail.startsWith("/") || tail.includes("${")) continue;
+    if (tail.startsWith("/") || tail.startsWith("${")) continue;
     const token = scan.slice(Math.max(0, m.index - 2000), m.index).split(/[\s"'`()=,;:]/).pop() || "";
     if (/^(?:https?:)?\/\//i.test(token)) {
       external.push(p);
@@ -198,8 +198,6 @@ for (const f of sources) {
   }
 }
 
-if (!refs.size) stop("không tìm thấy tham chiếu assets/ trong bundle");
-
 const nguonFile = (p) => {
   for (const r of PACKAGED ? [DIR] : [DIR, OVERLAY, PAYLOAD]) {
     const f = exactPath(r, p);
@@ -210,16 +208,44 @@ const nguonFile = (p) => {
   return null;
 };
 
+const B64 = /^[A-Za-z0-9+/]*={0,2}$/;
+const popcount = (n) => {
+  let c = 0;
+  for (; n; n >>= 1) c += n & 1;
+  return c;
+};
+const kiemJmoChuoi = (j, f, loi) => {
+  const s = j[f];
+  if (typeof s !== "string" || !s.length || s.length % 4 !== 0 || !B64.test(s)) {
+    loi.push(`${f} base64 sai`);
+    return;
+  }
+  const b = Buffer.from(s, "base64");
+  const can = Math.ceil((j.gw * j.gh) / 8);
+  if (!Number.isFinite(can) || b.length < can) {
+    loi.push(`${f} bitmap ngắn`);
+    return;
+  }
+  if (f === "obs") {
+    let bits = 0;
+    for (const x of b) bits += popcount(x);
+    if (bits !== j.blocked) loi.push(`obs bits ${bits} != blocked ${j.blocked}`);
+  }
+};
+
 const mapErrors = [];
 const mapIndex = nguonFile("assets/web/map/full/index.json");
 if (mapIndex) {
+  refs.add("assets/web/map/full/index.json");
   let idx;
   try {
     idx = JSON.parse(fs.readFileSync(mapIndex, "utf8"));
   } catch {
-    idx = null;
+    idx = undefined;
   }
-  if (idx) {
+  if (!idx || typeof idx !== "object" || Array.isArray(idx)) {
+    mapErrors.push("MAP-INDEX JSON/object");
+  } else {
     if (idx.format !== "vl-full-maps") mapErrors.push("MAP-INDEX format");
     else if (!idx.maps || typeof idx.maps !== "object") mapErrors.push("MAP-INDEX maps");
     else {
@@ -235,18 +261,27 @@ if (mapIndex) {
             for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {
               if (!Number.isFinite(j[k])) mapErrors.push(`MAP-JMO ${key}.${k} thiếu/sai`);
             }
-            if (typeof j.obs !== "string" || !j.obs.length) mapErrors.push(`MAP-JMO ${key}.obs thiếu`);
+            if (!Number.isInteger(j.regions) || j.regions < 1) mapErrors.push(`MAP-JMO ${key}.regions sai`);
+            if (!Number.isInteger(j.blocked) || j.blocked < 0 || j.blocked > j.gw * j.gh) {
+              mapErrors.push(`MAP-JMO ${key}.blocked sai`);
+            }
             if (Number.isFinite(j.w) && Number.isFinite(j.gw) && Number.isFinite(j.cw) && j.gw * j.cw !== j.w) {
               mapErrors.push(`MAP-JMO ${key} width lệch`);
             }
             if (Number.isFinite(j.h) && Number.isFinite(j.gh) && Number.isFinite(j.ch) && j.gh * j.ch !== j.h) {
               mapErrors.push(`MAP-JMO ${key} height lệch`);
             }
+            const jLoi = [];
+            kiemJmoChuoi(j, "obs", jLoi);
+            if (typeof j.an === "string") kiemJmoChuoi(j, "an", jLoi);
+            for (const l of jLoi) mapErrors.push(`MAP-JMO ${key}.${l}`);
           }
         }
         for (const rel of [m.objects, m.mini && m.mini.file]) {
           if (!rel) continue;
-          if (!nguonFile("assets/web/map/" + String(rel).replace(/^\/+/, ""))) mapErrors.push(`MAP-FILE ${key} ${rel}`);
+          const p = "assets/web/map/" + String(rel).replace(/^\/+/, "");
+          refs.add(p);
+          if (!nguonFile(p)) mapErrors.push(`MAP-FILE ${key} ${rel}`);
         }
         if (m.tiles && m.tiles.dir) {
           const p = "assets/web/map/" + String(m.tiles.dir).replace(/^\/+/, "");
@@ -256,16 +291,45 @@ if (mapIndex) {
           else {
             const names = new Set();
             for (const d of dirs) {
-              for (const x of fs.readdirSync(d)) if (/^\d+_\d+\.(webp|jpe?g|png)$/i.test(x)) names.add(x);
+              for (const x of fs.readdirSync(d)) {
+                const mm = /^(\d+)_(\d+)\.(webp|jpe?g|png)$/i.exec(x);
+                if (!mm) continue;
+                const tx = Number(mm[1]);
+                const ty = Number(mm[2]);
+                if (Number.isInteger(m.tiles.nx) && Number.isInteger(m.tiles.ny)
+                  && (tx < 0 || tx >= m.tiles.nx || ty < 0 || ty >= m.tiles.ny)) {
+                  mapErrors.push(`MAP-TILE-RANGE ${key} ${x}`);
+                  continue;
+                }
+                names.add(x);
+              }
             }
-            if (m.tiles.n && names.size < m.tiles.n) mapErrors.push(`MAP-TILES ${key} ${names.size}<${m.tiles.n}`);
+            if (!Number.isInteger(m.tiles.n) || m.tiles.n < 1) mapErrors.push(`MAP-TILES ${key}.n sai`);
+            else if (names.size < m.tiles.n) mapErrors.push(`MAP-TILES ${key} ${names.size}<${m.tiles.n}`);
             if (names.size === 0) mapErrors.push(`MAP-TILES ${key} rỗng`);
+            if (PACKAGED && PAYLOAD) {
+              const pd = exactDir(PAYLOAD, p);
+              if (pd) {
+                for (const x of fs.readdirSync(pd)) {
+                  const mm = /^(\d+)_(\d+)\.(webp|jpe?g|png)$/i.exec(x);
+                  if (!mm) continue;
+                  const tx = Number(mm[1]);
+                  const ty = Number(mm[2]);
+                  if (Number.isInteger(m.tiles.nx) && Number.isInteger(m.tiles.ny)
+                    && (tx < 0 || tx >= m.tiles.nx || ty < 0 || ty >= m.tiles.ny)) continue;
+                  if (!names.has(x)) mapErrors.push(`MAP-TILE-THIẾU ${key} ${x}`);
+                }
+              }
+            }
+            for (const x of names) refs.add(p + x);
           }
         }
       }
     }
   }
 }
+
+if (!refs.size) stop("không tìm thấy tham chiếu assets/ trong bundle");
 
 const missing = [];
 const conflicts = [];
@@ -291,6 +355,13 @@ for (const p of [...refs].sort()) {
   if (!base) {
     if (!allow.missing.has(p)) missing.push(p);
     continue;
+  }
+  if (p.endsWith(".json")) {
+    try {
+      JSON.parse(fs.readFileSync(base, "utf8"));
+    } catch {
+      badJson.push(p);
+    }
   }
   if (sPay !== "ok" || !PAYLOAD) continue;
   const hBase = crypto.createHash("sha256").update(fs.readFileSync(base)).digest("hex");
