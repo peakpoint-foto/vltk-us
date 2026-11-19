@@ -28,7 +28,7 @@ jobs:
             case "$name" in register|phong|smoke|tongkim-runtime) continue ;; esac
             case "$name" in ui-v5-*) continue ;; esac
             [ -f "$f" ] || continue
-            grep -q "\"$name\"" tools/chay-tat-ca-test.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/chay-tat-ca-test.mjs"; exit 1; }
+            grep -q "\"$name\"" tools/bo-core.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/bo-core.mjs"; exit 1; }
           done
       - name: Chạy test backend (đã gồm portal suite, R8)
         run: npm test
