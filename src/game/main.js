@@ -41,8 +41,8 @@ import { TienIch } from "./tienich.js";
 import { SvChieu } from "./svchieu.js";import { fmtMoney } from "./money.js";
 import { chuanAuto, oTrong, coCho, hopLoc } from "./auto.js";
 import { TroThu } from "./trothu.js";
-import { HuongDan } from "./huongdan.js";
-import { NhomZalo } from "./nhomzalo.js";
+import { HuongDan } from "./huongdan.js"; 
+import { NhomZalo } from "./nhomzalo.js"; 
 
 import { VoCongPack, kindOf, isHeal, suaVoCong, auraGhep } from "./vocong.js";
 import { ZoneLoading } from "./loading.js";
@@ -55,11 +55,11 @@ import { BossTG } from "./bosstg.js";
 import { SanNhim } from "./sannhim.js";
 import { QuaiCanh } from "./quaicanh.js";
 import { VaDoi } from "./vadoi.js";
-import { ViemDe, VdDoi, laVd } from "./viemde.js";
+import { ViemDe, VdDoi, laVd } from "./viemde.js"; 
 import { QuaiChung } from "./quaichung.js";
 import { TuLam } from "./tulam.js";
 import { PhongHoa } from "./phonghoa.js";
-import { TongKim, laZoneTk } from "./tongkim.js";
+import { TongKim, laZoneTk } from "./tongkim.js"; 
 
 // V5 UI flag (D-c): MẶC ĐỊNH BẬT. Ghi đè: ?ui=v4 | ?ui=v5, localStorage.vl_uiV5 = "0" | "1".
 // Công tắc từ xa B2 (`sv.uiV5 === false` từ /api/toi) TẮT V5 ngay cả khi localStorage/query muốn bật,
@@ -82,7 +82,7 @@ window.__apDungUiV5 = apDungUiV5;
 document.addEventListener("vl:me", apDungUiV5);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const SLOT_N = 3, SLOT_PTR = "vlidle.slot";
+const SLOT_N = 3, SLOT_PTR = "vlidle.slot"; 
 
 
 
@@ -94,10 +94,10 @@ const SERVERS = [
   { id: 3, n: "Tất cả", d: "Mọi trang bị của client: Thanh Câu, Kim Đao, Bạch Hổ, Xích Lân…, ngựa mới." },
 ];
 const SERIES = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
-const SERIES_COL = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"];
-const ACTS = ["NormalStand1", "FightStand", "NormalRun", "FightRun", "Attack1", "Attack2", "Magic", "Wound", "Die", "SitDown"];
+const SERIES_COL = ["#f3d35b", "#6fd46a", "#5fb8ff", "#ff6a3a", "#c8965a"]; 
+const ACTS = ["NormalStand1", "FightStand", "NormalRun", "FightRun", "Attack1", "Attack2", "Magic", "Wound", "Die", "SitDown"]; 
 
-const P = {};
+const P = {}; 
 let world = null, hero = null, cam = { x: 0, y: 0 };
 let travelQueue=null,travelBusy=false;
 const characterView=new CharacterView();
@@ -110,7 +110,7 @@ function show(id) {
 }
 
 async function boot() {
-  dangKySW();
+  dangKySW(); 
   const msg = (s) => ($("#load-msg").textContent = s);
   const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 
@@ -120,31 +120,31 @@ async function boot() {
     const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData] = await Promise.all([
       JxChar.load("assets/web/jxchar/"), NpcPack.load("assets/web/npc/"), j("assets/web/map/map.json"),
       j("assets/data/monsters.json"), j("assets/data/char.json"), j("assets/web/skill/skills.json"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
-      j("assets/data/mobstats.json"),
-      FxPack.load(),
-      j("assets/data/revive.json"),
-      j("assets/data/maplist.json"),
-      j("assets/web/map/full/index.json").catch(() => null),
-      j("assets/data/npcdialog.json"),
-      j("assets/web/icon/skill-icons.json"),
-      j("assets/data/mapnpcs.json").catch(() => null),
-      j("assets/web/skill/tip.json").catch(() => null),
-      j("assets/server.json").catch(() => null),
-      ItemDB.load(),
-      RoiPack.load().catch(() => null),
-      VoCongPack.load().catch(() => null),
-      j("assets/data/vat-ban-do.json").catch(() => null),
-      j("assets/ui/trang-thai.json").catch(() => null),
-      j("assets/data/npc-them.json").catch(() => null),
-      j("assets/data/phong-lang-do.json").catch(() => null),
-      j("assets/data/sat-thu.json").catch(() => null),
-      j("assets/data/vuot-ai.json").catch(() => null),
-      j("assets/data/tay-tuy.json").catch(() => null),
-      j("assets/data/luyen-ky-nang.json").catch(() => null),
-      j("assets/data/tin-cap-nhat.json").catch(() => null),
-      j("assets/ui/bieu-cam.json").catch(() => null),
-      j("assets/data/boss-tg.json").catch(() => null),
-      j("assets/data/phong-hoa.json").catch(() => null),
+      j("assets/data/mobstats.json"), 
+      FxPack.load(), 
+      j("assets/data/revive.json"), 
+      j("assets/data/maplist.json"), 
+      j("assets/web/map/full/index.json").catch(() => null), 
+      j("assets/data/npcdialog.json"), 
+      j("assets/web/icon/skill-icons.json"), 
+      j("assets/data/mapnpcs.json").catch(() => null), 
+      j("assets/web/skill/tip.json").catch(() => null), 
+      j("assets/server.json").catch(() => null), 
+      ItemDB.load(), 
+      RoiPack.load().catch(() => null), 
+      VoCongPack.load().catch(() => null), 
+      j("assets/data/vat-ban-do.json").catch(() => null), 
+      j("assets/ui/trang-thai.json").catch(() => null), 
+      j("assets/data/npc-them.json").catch(() => null), 
+      j("assets/data/phong-lang-do.json").catch(() => null), 
+      j("assets/data/sat-thu.json").catch(() => null), 
+      j("assets/data/vuot-ai.json").catch(() => null), 
+      j("assets/data/tay-tuy.json").catch(() => null), 
+      j("assets/data/luyen-ky-nang.json").catch(() => null), 
+      j("assets/data/tin-cap-nhat.json").catch(() => null), 
+      j("assets/ui/bieu-cam.json").catch(() => null), 
+      j("assets/data/boss-tg.json").catch(() => null), 
+      j("assets/data/phong-hoa.json").catch(() => null), 
     ].map((p) => L.track(p, 1)));
     if (npcThem && npcDlg) Object.assign(npcDlg.scripts, npcThem.scripts || {});
     themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg);
@@ -153,7 +153,7 @@ async function boot() {
     P.phongHoa = phData; PhongHoa.D = phData;
     if (full) mergeFullMaps(maps, hud, full);
     alignZoneLevels(maps.zones, maplist);
-    if (skillTip) setTextColors(skillTip.colors);
+    if (skillTip) setTextColors(skillTip.colors); 
     Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb: suaVoCong(skills.skills), skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: (lkData && lkData.ky) || {}, tin: (tinData && tinData.tin) || [], audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     window.__P = P;                      // hook kiểm thử (dữ liệu bản đồ/vùng/quái) — không dùng trong gameplay
     // Bản web tự chủ: bảo đảm mỗi vùng có danh sách quái HỢP LỆ.
@@ -171,7 +171,7 @@ async function boot() {
         if (m.length) z.m = m;
       }
     } catch (e) { /* thiếu tệp: giữ nguyên dữ liệu gốc */ }
-    datLuyen(P.skillDb, P.factions);
+    datLuyen(P.skillDb, P.factions); 
     P.audio.setVolume("music", P.settings.music / 100); P.audio.setVolume("sfx", P.settings.sound / 100); if (P.settings.muted) P.audio.setMuted(true); applyBright();
 
     document.documentElement.style.setProperty("--jxcur", P.hud.cursorCss(0));
@@ -185,14 +185,14 @@ async function boot() {
   Net.onLost = kicked;
 
   Net.wsNghe("btg", (m) => BossTG.capNhat(m.b));
-  Net.wsNghe("rtb", (m) => ruongNhan(m.ds));
-  Net.wsNghe("snh", (m) => SanNhim.capNhat(m.s));
-  Net.wsNghe("mcv", (m) => QuaiCanh.capNhat(m.s));
+  Net.wsNghe("rtb", (m) => ruongNhan(m.ds)); 
+  Net.wsNghe("snh", (m) => SanNhim.capNhat(m.s)); 
+  Net.wsNghe("mcv", (m) => QuaiCanh.capNhat(m.s)); 
 
 
   Net.wsNghe("chieu", (m) => {
     const w = world; if (!w || P.settings.hieuUngNguoi === false || !hero || m.ten === hero.name) return;
-    const e = m.pt != null ? [...w.ptKhac.values()].find((c) => c.chu === m.ten && c.so === m.pt) : w.others.get(m.ten);
+    const e = m.pt != null ? [...w.ptKhac.values()].find((c) => c.chu === m.ten && c.so === m.pt) : w.others.get(m.ten); 
     if (!e || ldist(e.x, e.y, w.player.x, w.player.y) > 1200) return;
     w.chieuAo(m.id, m.lv, e, [m.px - m.x + e.x, m.py - m.y + e.y]);
   });
@@ -200,7 +200,7 @@ async function boot() {
   SanNhim.api = { msg: (t, k) => P.hud.msg(t, MAU_TIN[k]), canh: (t) => P.hud.canh(t), tenMon: (k) => (ItemDB.item(k) || {}).n || k, fmt: fmtSo };
 
   TuLam.api = { hero: () => hero, world: () => world, msg: (t) => P.hud.msg(t), canh: (t) => P.hud.canh(t),
-    boKet: () => { if (thanh && performance.now() - thanh.t0 > 20000) { thanh = null; if (world) { world.holdMove = false; world.resting = false; } } },
+    boKet: () => { if (thanh && performance.now() - thanh.t0 > 20000) { thanh = null; if (world) { world.holdMove = false; world.resting = false; } } }, 
     ban: () => !!(zoneLoad || thanh || diXe || bossDi || (world && world.bossGan(false))), veThanh, lamThanh: (why) => { thanh = { buoc: "di", t0: performance.now(), why }; },
     xe: (o) => { diXe = { z: o.thanh || o.bai || 0, t0: 0, c: !!o.c, ...(o.thanh ? { thanh: 1 } : {}), ...(o.sat ? { sat: 1 } : {}) }; },
     baiTreo, thanhVe: () => (shopTown() || townZone() || {}).id, laThanh: (z) => TOWN_KINDS.has(z.kind), laBai: (z) => FARM_KINDS.has(z.kind) && !z.chiThuyen, laQc: (id) => laQc({ id }), moBai: (id) => { const z = P.maps.zones.find((x) => x.id === id); return !!z && moBai(z); },
@@ -208,14 +208,14 @@ async function boot() {
     satBoss: (nv) => (P.satThu && P.satThu.boss[nv]) || null, applyServer, luu: save,
     veNha: (o) => { if (o.x != null) hero.diemCu = { z: o.z, x: o.x, y: o.y, ...(o.c ? { c: 1 } : {}) }; diXe = { z: o.z, t0: 0, c: !!o.c }; }, batAuto: () => { if (world && !world.auto) toggleAuto(); } };
 
-  Net.wsNghe("vt", (m) => { if (world) world.themMoc(m.ten, m.tr); });
+  Net.wsNghe("vt", (m) => { if (world) world.themMoc(m.ten, m.tr); }); 
   Net.wsNghe("va", (m) => VaDoi.capNhat(m.p));
   Net.wsNghe("vah", (m) => VaDoi.viTri(m.q));
   Net.wsNghe("vat", (m) => VaDoi.trangThai(m.st));
-  Net.wsNghe("vd", (m) => VdDoi.capNhat(m.p)); Net.wsNghe("vdh", (m) => VdDoi.viTri(m.q)); Net.wsNghe("vdt", (m) => VdDoi.trangThai(m.st)); Net.wsNghe("vdc", (m) => ViemDe.chieu(m));
+  Net.wsNghe("vd", (m) => VdDoi.capNhat(m.p)); Net.wsNghe("vdh", (m) => VdDoi.viTri(m.q)); Net.wsNghe("vdt", (m) => VdDoi.trangThai(m.st)); Net.wsNghe("vdc", (m) => ViemDe.chieu(m)); 
 
   Net.wsNghe("qc", (m) => QuaiChung.capNhat(m.p));
-  Net.wsNghe("qch", (m) => QuaiChung.viTri(m.q, m.ts, m.d));
+  Net.wsNghe("qch", (m) => QuaiChung.viTri(m.q, m.ts, m.d)); 
   Net.wsNghe("qct", (m) => QuaiChung.trangThai(m.st));
 
   Net.wsNghe("ph", (m) => PhongHoa.capNhat(m.p));
@@ -225,28 +225,25 @@ async function boot() {
 
   Net.wsNghe("tkMo", (m) => TongKim.moPhong(m));
   Net.wsNghe("tk", (m) => TongKim.capNhat(m.p));
-  Net.wsNghe("tkh", (m) => TongKim.viTri(m.q, m.ts, m.d));
+  Net.wsNghe("tkh", (m) => TongKim.viTri(m.q, m.ts, m.d)); 
   Net.wsNghe("tkc", (m) => TongKim.chieu(m.c));
   Net.wsNghe("tkt", (m) => TongKim.trungMinh(m));
   Net.wsNghe("tkst", (m) => TongKim.trangThai(m.st));
   Net.wsNghe("tkk", (m) => TongKim.giet(m.k));
-  Net.wsNghe("tkhn", (m) => TongKim.hoiTu(m));
-  Net.wsNghe("tkBuff", (m) => TongKim.nhanBuff(m));
-  Net.wsNghe("lichHd", () => { if (HD) HD.taiLich(); });
+  Net.wsNghe("tkhn", (m) => TongKim.hoiTu(m)); 
+  Net.wsNghe("tkBuff", (m) => TongKim.nhanBuff(m)); 
+  Net.wsNghe("lichHd", () => { if (HD) HD.taiLich(); }); 
   PhongHoa.api = { msg: (t, mau) => P.hud.msg(t, typeof mau === "string" && mau[0] === "#" ? [1, 3, 5].map((i) => parseInt(mau.slice(i, i + 2), 16)) : undefined), veThanh: () => phVeThanh(),
 
     duoiMM: () => { const mm = P.hud && P.hud.mm; let b = 0; if (mm) for (const e of mm.querySelectorAll("*")) { if (!e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; } return b; } };
   TongKim.api = { msg: PhongHoa.api.msg, duoiMM: PhongHoa.api.duoiMM, ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0), dt: () => !!(DT && DT.on), fps: () => fpsLast,
-    attackTicket: frame => {
-
-      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
-
-      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
-
+    attackTicket: frame => {
+      if(!hero||frame.cid!==travelQueue?.active?.cid||frame.epoch!==(hero.srv?.travelEpoch??0))throw Error('Phiên đánh đã thay đổi — hãy vào lại chiến trường');
+      return nextTkAttack(sessionStorage,frame,travelQueue.active.stream);
     },
-    qt: () => !!(Net.me && Net.me.admin),
-    taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); },
-    veBienKinh: (cau) => tkVeBienKinh(cau) };
+    qt: () => !!(Net.me && Net.me.admin), 
+    taiLai: () => { if (world && !zoneLoad) gotoZone(world.zone, { at: [world.player.x, world.player.y] }); }, 
+    veBienKinh: (cau) => tkVeBienKinh(cau) }; 
 
   Net.wsNghe("buaDoi", (m) => { if (world) world.buaTuDoi(m.id, m.lv); });
   VaDoi.api = { sinh: (w, s, vt) => { const B = VaDoi.p && P.vuotAi && P.vuotAi.cap.find((c) => c.cap === VaDoi.p.cap); if (!B) return null; const m = vaQuai(w, B, { id: s[1], lv: s[2], he: s[3], ten: s[4], hp: s[5], boss: s[8], at: vt ? [vt.x, vt.y] : [s[6], s[7]] }); if (m) m.home = [s[6], s[7]]; return m; } };
@@ -254,12 +251,12 @@ async function boot() {
   VdDoi.api = { sinh: (w, s, vt) => { const m = vaQuai(w, { dot: [] }, { id: s[1], lv: s[2], he: s[3], ten: s[4], hp: s[5], boss: s[8], at: vt ? [vt.x, vt.y] : ViemDe.diem(w, s[6], s[7]) }); if (m) { m.home = ViemDe.diem(w, s[6], s[7]); m.vd = 1; m.dmg = [s[9], s[10]]; m.ar = s[11]; m.def = s[12]; if (s[13] > 0) m.res = Object.fromEntries(Object.entries(m.res).map(([k, r]) => [k, Math.min(r, s[13])])); } return m; } };
   ViemDe.api = { P, hero: () => hero, world: () => world, NPCD: () => NPCD, GW: () => GW, applyServer, diPld, travel:travelAction, richText, pulsing: () => pulsing, zoneLoad: () => zoneLoad, giayMs, dungVat: (b, them) => dungVat(b, them), MAU_KN: MAU_TIN.kn };
   Net.onWarn = (t) => { if (world && hudMounted) P.hud.msg(t); };
-  startScreen().finally(() => L.end());
+  startScreen().finally(() => L.end()); 
 }
 
 function fail(e) {
   console.error(e); LOADING.giu = false; LOADING.end(); show("s-load"); $("#load-msg").textContent = "Lỗi: " + (e && e.message || e);
-  const b = $("#load-lai"); if (b) { b.style.display = ""; b.onclick = () => location.reload(); }
+  const b = $("#load-lai"); if (b) { b.style.display = ""; b.onclick = () => location.reload(); } 
 }
 
 
@@ -507,11 +504,11 @@ function createScreen(server, slot) {
 }
 
 
-const mainZones = () => P.maps.zones.filter((z) => z.kind === "chính" && !z.chiThuyen).sort((a, b) => a.lo - b.lo);
+const mainZones = () => P.maps.zones.filter((z) => z.kind === "chính" && !z.chiThuyen).sort((a, b) => a.lo - b.lo); 
 
 
 const capVao = (z) => (FARM_KINDS.has(z.kind) ? Math.max(1, (z.lo | 0) - (luat().thieuCap | 0)) : 1);
-const moBai = (z) => Net.server ? true : (hero.lvl || 1) >= capVao(z);
+const moBai = (z) => Net.server ? true : (hero.lvl || 1) >= capVao(z); 
 const chuaMo = (z) => `Cần đạt cấp ${capVao(z)} mới vào được ${z.n}`;
 
 
@@ -580,7 +577,7 @@ async function vaoGame() {
       return [...world.others.values()].slice(0, 4).map((e) => ({
         n: e.name, sex: e.sex, parts: e.look ? e.look.parts : null, riding: e.look ? e.look.riding : null,
       }));
-    };
+    }; 
   show("Đang vào game…"); $("#load-msg").textContent = "Đang vào game…";
   pending.kills.length = 0; pending.at.length = 0; pending.nhat.length = 0; pending.deaths = 0;
   travelQueue=null;
@@ -608,16 +605,16 @@ async function vaoGame() {
     portalView();
   }
   syncRanged(hero);
-  ptTheo = null;
+  ptTheo = null;   
   chuanAuto(hero, potHp); thanh = null; diXe = null;
-  thuongCho = []; thuongDau = true; thuongVe = -1; P.hud.datThuong(0);
-  ItemDB.vuKhi = luat().vuKhi || null;
-  if (hero.oChieu) delete hero.oChieu.phim;
+  thuongCho = []; thuongDau = true; thuongVe = -1; P.hud.datThuong(0); 
+  ItemDB.vuKhi = luat().vuKhi || null; 
+  if (hero.oChieu) delete hero.oChieu.phim; 
   const zs = mainZones(), v = hero.viTri, cu = v && P.maps.zones.find((z) => z.id === v.z && moBai(z) && vaoDuoc(z));
 
   const tkDi = v && P.maps.zones.some((z) => z.id === v.z && laTk(z)) ? await tkDangNhap() : null;
   const zone = (tkDi && tkDi.zone) || cu || P.maps.zones.find((z) => z.id === START_ZONE) || zs.find((z) => z.id === hero.farmZone) || [...zs].reverse().find((z) => z.lo <= hero.lvl) || zs[0];
-  await gotoZone(zone, tkDi ? (tkDi.at ? { at: tkDi.at } : {}) : { ...(cu && Number.isFinite(v.x) && Number.isFinite(v.y) ? { at: [v.x, v.y] } : {}), ...(cu && v.c ? { chung: true } : {}) });
+  await gotoZone(zone, tkDi ? (tkDi.at ? { at: tkDi.at } : {}) : { ...(cu && Number.isFinite(v.x) && Number.isFinite(v.y) ? { at: [v.x, v.y] } : {}), ...(cu && v.c ? { chung: true } : {}) }); 
   world.auto = false;
 
   { const p = world.player; p.goal = null; p.path = null; p.target = null; p.loot = null; p.talkTo = null; p.manual = false; }
@@ -626,14 +623,14 @@ async function vaoGame() {
   const tiepDanh = !!hero.tuDanh && FARM_KINDS.has(world.zone.kind) && world.player.hp > 0;
   if (tiepDanh) { world.auto = true; world.neo = [world.player.x, world.player.y]; }
   mountHud();
-  if (DT) DT.vaoGame();
-  P.hud.datBoCuc(hero.auto.boCuc);
+  if (DT) DT.vaoGame(); 
+  P.hud.datBoCuc(hero.auto.boCuc); 
   setHudMap();
 
 
   skillHud();
   P.hud.setAuto(world.auto);
-  P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff);
+  P.hud.setToggle("Horse", !!(hero.looks && hero.looks.horse) && !hero.rideOff); 
   show(null);
   daTau({viec:"ds"},true); // restore persisted daily task without opening a dialogue
   P.hud.msg(`${hero.name} vào ${world.zone.n}${world.chung ? ` (quái chung)` : ""}. Bấm đất để đi, bấm quái để đánh · Space: tự đánh · F1: giúp đỡ · đi bãi luyện công: nói chuyện với Xa phu, về thành: Thổ Địa Phù`);
@@ -664,11 +661,11 @@ function stopGame() {
   zoom = 1; fpsEl.textContent = "";
   if (dev) dev.toggle(false);
   qt.toggle(false);
-  Net.wsDong(); BossTG.thoat(); SanNhim.thoat(); QuaiCanh.thoat(); VaDoi.thoat(); VdDoi.thoat();
-  if (HD) { HD.dong(); HD.L = null; HD.api.chamDo(false); }
-  if (mocNhan) mocNhan.update(null);
-  P.hud.keoBang(false);
-  document.querySelector(".qt-loa")?.classList.remove("on");
+  Net.wsDong(); BossTG.thoat(); SanNhim.thoat(); QuaiCanh.thoat(); VaDoi.thoat(); VdDoi.thoat(); 
+  if (HD) { HD.dong(); HD.L = null; HD.api.chamDo(false); } 
+  if (mocNhan) mocNhan.update(null); 
+  P.hud.keoBang(false); 
+  document.querySelector(".qt-loa")?.classList.remove("on"); 
   if (GW) GW.closeAll();
   if (NPCD) NPCD.close();
   P.dev.speed = 1;
@@ -678,16 +675,16 @@ function stopGame() {
 
 
 const LOADING = new ZoneLoading();
-const MAP_EST = 2.5e6, ACT_EST = 60e3, TILE_EST = 1.5e6;
+const MAP_EST = 2.5e6, ACT_EST = 60e3, TILE_EST = 1.5e6; 
 
 
 
 
 
 
-let zoneLoad = null, zoneToi = null, chungToi = false;
+let zoneLoad = null, zoneToi = null, chungToi = false; 
 const TAI_PHAN = { quai: 30000, nguoi: 20000, o: 15000 };
-const DUNG_YEN = 10000;
+const DUNG_YEN = 10000; 
 
 
 const coHanP = (p, ms, ten, L) => {
@@ -785,10 +782,10 @@ async function loadZone(zone, opt, L) {
 
 
 
-  if (laTk(zone)) await coHanP(TongKim.napDuLieu(), 5000, "dữ liệu Tống Kim");
+  if (laTk(zone)) await coHanP(TongKim.napDuLieu(), 5000, "dữ liệu Tống Kim"); 
   const npcs = zoneNpcs(zone);
   const mobTypes = [...(zone.m || []), ...(zone.boss != null ? [zone.boss] : [])].map((id) => P.mons[id] && P.mons[id].anim).filter(Boolean);
-  const types = mobTypes.concat(npcs.map((n) => n.type).filter(Boolean));
+  const types = mobTypes.concat(npcs.map((n) => n.type).filter(Boolean)); 
   P.npc.retain(types);
   if (NPCD) NPCD.close();
 
@@ -801,7 +798,7 @@ async function loadZone(zone, opt, L) {
   const oDi = (a) => { if (!a) return null; if (map.walkable(a[0], a[1])) return a; const i = map.grid ? map.nearestCell(a[0], a[1], 12) : -1; return i >= 0 ? map.center(i) : null; };
   const oVao = oDi(diemVao(zone)), atVao = opt.revive ? null : oVao;
   let atOpt = oDi(opt.at);
-  if (atOpt && oVao && zone.bo && map.vung(atOpt[0], atOpt[1]) !== map.vung(oVao[0], oVao[1])) atOpt = null;
+  if (atOpt && oVao && zone.bo && map.vung(atOpt[0], atOpt[1]) !== map.vung(oVao[0], oVao[1])) atOpt = null; 
   const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, tuiHoi: luat().tuiHoi, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
   if(!Net.server){
@@ -809,18 +806,18 @@ async function loadZone(zone, opt, L) {
     const health=opt.health||(hero.srv?.chet||saved?{hp:hero.srv?.chet?0:saved.hp,hpMax:w.player.hpMax,mp:saved?.mp??0,mpMax:w.player.mpMax}:null);
     if (!(opt.revive && (!health || health.hp <= 0))) applyWorldHealth(w,health); // hồi sinh: giữ REVIVE_HP, không lấy lại sinh lực 0 của phiên vừa chết
   }
-  w.chung = chung;
-  w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null;
-  w.satDat = (luat().satThu || {}).dat || null;
-  w.baiTrain = FARM_KINDS.has(zone.kind); w.tangIch = luat().tangIchDoi || null;
+  w.chung = chung; 
+  w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; 
+  w.satDat = (luat().satThu || {}).dat || null; 
+  w.baiTrain = FARM_KINDS.has(zone.kind); w.tangIch = luat().tangIchDoi || null; 
 
 
   if (!w.chiaBuff()) { let bo = false; for (const [k, b] of w.player.buffs) if (b.tuDoi) { w.player.buffs.delete(k); bo = true; } if (bo) w.refreshStats(false); }
   initializeMana(hero,w,pending.uong.cid,world);
-  datMocNhan(w, zone, P);
-  if (laDao(zone)) datCocDao(w, zone, P);
-  if (world) { w.auto = world.auto; w.dev = world.dev; w.doiTen = world.doiTen; w.luyenDem = world.luyenDem; }
-  if (world && !opt.revive) { w.player.potHp = world.player.potHp; w.player.potMp = world.player.potMp; }
+  datMocNhan(w, zone, P); 
+  if (laDao(zone)) datCocDao(w, zone, P); 
+  if (world) { w.auto = world.auto; w.dev = world.dev; w.doiTen = world.doiTen; w.luyenDem = world.luyenDem; } 
+  if (world && !opt.revive) { w.player.potHp = world.player.potHp; w.player.potMp = world.player.potMp; } 
   w.onLevel = (lvl, n) => {
     const mo = mainZones().filter((z) => capVao(z) > lvl - n && capVao(z) <= lvl).map((z) => z.n);
     P.audio.ui("levelup"); P.hud.msg(`Lên cấp ${lvl}! +${n * 5} điểm tiềm năng, +${n} điểm kỹ năng${mo.length ? " — Đã mở bài " + mo.join(", ") : ""}`); save();
@@ -834,14 +831,14 @@ async function loadZone(zone, opt, L) {
 
   w.onTalk = (n) => {
     if (n.viec === "ruong") return Net.server || laPh(zone) || laTk(zone) ? GW && GW.openStore() : moKhoGoi(n);
-    if (n.tkHau) return tkQuanY(n);
+    if (n.tkHau) return tkQuanY(n); 
 
     { const bd = /[\\/](song|jin)_(signup|shop)\.lua$/.exec(n.script || ""); if (bd) return tongKimNpc(bd[2] === "shop" ? { viec: "qn" } : { viec: "mo", phe: bd[1] === "jin" ? 1 : 0 }, n); }
-    if (n.tk) return tongKimNpc({ viec: n.tk === "qn" ? "qn" : "mo" }, n);
-    if (n.ph) return phNpc(n);
-    if (n.name === "Vệ binh Thành môn" && zone.id === PH_THANH) return phongHoaVe(n);
-    if (n.sap) return GW && GW.cho.xemSap(n.sap);
-    if (n.script && /seasonnpc\.lua$/i.test(n.script)) return daTau({ viec: "mo" });
+    if (n.tk) return tongKimNpc({ viec: n.tk === "qn" ? "qn" : "mo" }, n); 
+    if (n.ph) return phNpc(n); 
+    if (n.name === "Vệ binh Thành môn" && zone.id === PH_THANH) return phongHoaVe(n); 
+    if (n.sap) return GW && GW.cho.xemSap(n.sap); 
+    if (n.script && /seasonnpc\.lua$/i.test(n.script)) return daTau({ viec: "mo" }); 
     const soNhapGuide = { "s1:passerby_liunanyun": "liunanyun", "s1:passerby_aoyunzong": "aoyunzong", "s1:passerby_tuoba": "tuoba" };
     if (soNhapGuide[n.script]) return soNhapGoi(soNhapGuide[n.script]);
     if ((zone.id === 80 && n.script === "s1:duong-chau-pharmacy") || (zone.id === 162 && n.script === "s1:dai-ly-pharmacy")) return duocDiemGoi();
@@ -853,31 +850,31 @@ async function loadZone(zone, opt, L) {
       if ([340, 350].includes(Number(hero.taskPc?.[1000]))) return soNhapGoi("truyennhan");
       return phucDuyen({ viec: "mo" });
     }
-    if (n.pld) return pld({ viec: "mo", bo: n.pld.bo, ben: n.pld.ben });
-    if (n.sat) return satThu({ viec: "mo" });
-    if (n.pq) return phuQuy({ viec: "mo" });
-    if (n.vd) return ViemDe.goi({ viec: "mo" });
-    if (n.rtb) return moRuongTb(n.rtb);
-    if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n);
-    if (n.tay) return tayTuy({ viec: "mo" });
+    if (n.pld) return pld({ viec: "mo", bo: n.pld.bo, ben: n.pld.ben }); 
+    if (n.sat) return satThu({ viec: "mo" }); 
+    if (n.pq) return phuQuy({ viec: "mo" }); 
+    if (n.vd) return ViemDe.goi({ viec: "mo" }); 
+    if (n.rtb) return moRuongTb(n.rtb); 
+    if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); 
+    if (n.tay) return tayTuy({ viec: "mo" }); 
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);
-  };
+  }; 
 
 
   w.onKill = (m) => { pending.kills.push([w.zone.id, m.id, m.lvl, m.va ? 4 : m.sat ? 3 : m.boss ? 1 : m.ta ? 2 : 0, m.series, Math.round(m.x), Math.round(m.y), m.ptGiet ? 1 : 0, Math.round(m.hpMax || 0), Math.max(0, Math.round((m.hpMax || 0) - (m.hp || 0))), m.lastSkill | 0, m.lastCrit ? 1 : 0]); pending.at.push([m.x, m.y, w]); };
-  w.onDeath = () => { if (!laAi(zone) && !laVd(zone) && !laPh(zone) && !laTk(zone) && !TongKim.laTo()) pending.deaths++; };
-  w.onTkChet = () => TongKim.chet();
-  w.onPick = (d) => pending.nhat.push(d.g);
-  w.onSkMsg = (t) => P.hud.canh(t);
-  w.potFull = () => potTotal() >= (luat().mang || 60);
-  w.laQt = !!(Net.me && Net.me.admin);
+  w.onDeath = () => { if (!laAi(zone) && !laVd(zone) && !laPh(zone) && !laTk(zone) && !TongKim.laTo()) pending.deaths++; }; 
+  w.onTkChet = () => TongKim.chet(); 
+  w.onPick = (d) => pending.nhat.push(d.g); 
+  w.onSkMsg = (t) => P.hud.canh(t); 
+  w.potFull = () => potTotal() >= (luat().mang || 60); 
+  w.laQt = !!(Net.me && Net.me.admin); 
 
 
   w.theo = () => (TuLam.chiem ? null : theoCua(w));
-  w.onBuaDoi = (ten, id, lv) => Net.wsGui({ t: "buaDoi", ten, id, lv });
-  w.onSkills = () => { skillHud(); save(); };
-  w.onSkillHud = () => skillHud();
-  baiMoi = zone.id;
+  w.onBuaDoi = (ten, id, lv) => Net.wsGui({ t: "buaDoi", ten, id, lv }); 
+  w.onSkills = () => { skillHud(); save(); }; 
+  w.onSkillHud = () => skillHud(); 
+  baiMoi = zone.id; 
 
   const town = townZone();
   if (town || Net.server) w.onRevive = () => deathBox(town);
@@ -885,7 +882,7 @@ async function loadZone(zone, opt, L) {
   w.onRested = () => {
 
     if (laPh(w.zone) && (!w.auto || phO())) { thanh = null; w.holdMove = false; return; }
-    if (thanh && thanh.buoc !== "nghi") return;
+    if (thanh && thanh.buoc !== "nghi") return; 
     const treo = !!thanh; thanh = null;
 
 
@@ -901,31 +898,31 @@ async function loadZone(zone, opt, L) {
     if(zoneLoad)zoneLoad.then(refresh,()=>{});else queueMicrotask(refresh);
   }
   await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true),preservePotion:()=>pending.uong.size>0});
-  if (ptTheo) w.datPhanThan(ptTheo);
+  if (ptTheo) w.datPhanThan(ptTheo); 
   datBossSat();
 
   w.onBtg = (m, v) => BossTG.trung(m, v);
-  w.onNhim = (m, v) => SanNhim.trung(m, v);
+  w.onNhim = (m, v) => SanNhim.trung(m, v); 
 
-  w.onVaDoi = (m, v, pt, sk) => (m.ph ? PhongHoa.trung(m, v) : m.qc ? QuaiChung.trung(m, v, pt) : m.vd ? VdDoi.trung(m, v, sk) : VaDoi.trung(m, v, sk));
+  w.onVaDoi = (m, v, pt, sk) => (m.ph ? PhongHoa.trung(m, v) : m.qc ? QuaiChung.trung(m, v, pt) : m.vd ? VdDoi.trung(m, v, sk) : VaDoi.trung(m, v, sk)); 
   w.onVaTT = (m) => (m.ph ? PhongHoa.ttMoi(m) : m.qc ? QuaiChung.ttMoi(m) : m.vd ? VdDoi.ttMoi(m) : VaDoi.ttMoi(m));
-  w.onNgoai = (m, dt) => (m.ph ? PhongHoa.ngoai(m, dt) : QuaiChung.ngoai(m, dt));
-  w.onDanhNpc = (m, p) => PhongHoa.danhNpc(m, p);
+  w.onNgoai = (m, dt) => (m.ph ? PhongHoa.ngoai(m, dt) : QuaiChung.ngoai(m, dt)); 
+  w.onDanhNpc = (m, p) => PhongHoa.danhNpc(m, p); 
 
-  w.onChieu = (id, lv, x, y, pt, so) => TongKim.laTo() && w.tk ? w.tk.guiChieu("", id, lv, x, y, pt[0], pt[1], "") : Net.wsGui({ t: "chieu", id, lv, x: Math.round(x), y: Math.round(y), px: Math.round(pt[0]), py: Math.round(pt[1]), ...(so != null ? { pt: so } : {}) });
+  w.onChieu = (id, lv, x, y, pt, so) => TongKim.laTo() && w.tk ? w.tk.guiChieu("", id, lv, x, y, pt[0], pt[1], "") : Net.wsGui({ t: "chieu", id, lv, x: Math.round(x), y: Math.round(y), px: Math.round(pt[0]), py: Math.round(pt[1]), ...(so != null ? { pt: so } : {}) }); 
   BossTG.ganWorld(w);
   SanNhim.ganWorld(w);
-  ruongDat();
-  w.onMcv = (m, v) => { if (window.__mcv) window.__mcv.world++; QuaiCanh.trung(m, v); };
+  ruongDat(); 
+  w.onMcv = (m, v) => { if (window.__mcv) window.__mcv.world++; QuaiCanh.trung(m, v); }; 
   QuaiCanh.ganWorld(w);
-  Net.wsMo({ t: "vao", o: hero.slot | 0, zone: zone.id, chung: chung ? 1 : 0, ten: hero.name });
+  Net.wsMo({ t: "vao", o: hero.slot | 0, zone: zone.id, chung: chung ? 1 : 0, ten: hero.name }); 
   VaDoi.ganWorld(laAi(zone) ? w : null);
   VdDoi.ganWorld(laVd(zone) ? w : null);
   QuaiChung.ganWorld(chung ? w : null);
   PhongHoa.ganWorld(laPh(zone) ? w : null);
-  TongKim.ganWorld(w);
+  TongKim.ganWorld(w); 
   if (chung && hudMounted) P.hud.msg(`${zone.n} — bãi quái chung: cùng đánh với người chơi khác, chia EXP theo sát thương`, MAU_TIN.kn);
-  if (w.auto) w.neo = [w.player.x, w.player.y];
+  if (w.auto) w.neo = [w.player.x, w.player.y]; 
 
 
 
@@ -937,7 +934,7 @@ async function loadZone(zone, opt, L) {
   hero.zone = zone.id; save();
   const look = world.player.look;
   let nAct = 0;
-  await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L);
+  await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L); 
   P.audio.playMapMusic(zone.map);
   snapCam();
   if (tilePart) { const tw = map.warm(cam, vw / zoom, vh / zoom); let n = 0; tilePart(tw.length ? 0 : 1); await coHanP(Promise.all(tw.map((p) => p.then(() => tilePart(++n / tw.length)))), TAI_PHAN.o, "ở ảnh bản đồ", L); }
@@ -972,7 +969,7 @@ Bấm Q W E để chọn chiêu khác` }; };
 function skillHud() {
   if (!hudMounted || !hero) return;
   const O = hero.oChieu || {}, one = (id) => { const s = id && P.skillDb[id]; return s ? { ic: P.skillIcon[id] || null, n: s.n } : null; };
-  P.hud.setSkills({ left: one(O.trai) || donO(), right: one(O.phai) });
+  P.hud.setSkills({ left: one(O.trai) || donO(), right: one(O.phai) }); 
   if (P.vc) for (const id of [O.trai, O.phai, ...quick().map((q) => q && q.s)]) if (id) P.vc.warm(id);
 }
 
@@ -984,7 +981,7 @@ function skillsUsable() {
 function setSkill(side, id) {
   const O = (hero.oChieu = hero.oChieu || {}), k = side === "left" ? "trai" : "phai";
   O[k] = id || 0;
-  if (world) { world.player.once = null; world.refreshStats(false); }
+  if (world) { world.player.once = null; world.refreshStats(false); } 
   skillHud(); save();
 }
 
@@ -1000,7 +997,7 @@ function skillPick(side, anchor) {
   const list = skillsUsable().filter((x) => side === "right" || ((x.kind === "attack" || x.kind === "curse") && (P.vc.sk(x.id) || {}).lr !== 2));
   const m = document.createElement("div"); m.className = "jx-skpick"; m.dataset.side = side;
   m.innerHTML = [{ id: 0, n: side === "left" ? "Đòn thường" : "Bỏ trống" }, ...list].map((x) => {
-    const ic = x.id ? P.skillIcon[x.id] : side === "left" && P.skillIcon[donThuong()];
+    const ic = x.id ? P.skillIcon[x.id] : side === "left" && P.skillIcon[donThuong()]; 
     return `<div data-id="${x.id}" class="${(cur || 0) === x.id ? "on" : ""}">${ic ? `<img src="assets/web/icon/${ic}" alt="" draggable="false">` : `<span>${x.n}</span>`}</div>`;
   }).join("") + `<p>${list.length ? "Bấm để chọn ô chiêu hay dùng: kéo từ bảng Võ công (F5) vào thanh dùng nhanh 1–9" : "Chưa học chiêu nào dùng được (F5 Võ công: cộng điểm)"}${vcOpen() ? "" : " — phái này đang soát võ công — đánh vẫn đòn thường"}</p>`;
   m.onclick = (e) => { const d = e.target.closest("[data-id]"); if (!d) return; P.audio.ui("click"); if (GW) GW._hideSkTip(); setSkill(side, +d.dataset.id); m.remove(); };
@@ -1058,7 +1055,7 @@ function skillSlotTip(side, e) {
 function mergeFullMaps(maps, hud, full) {
   for (const [k, m] of Object.entries(full.maps)) {
     maps.maps[k] = m;
-    if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" };
+    if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; 
   }
   if (full.jmoFiles) maps.jmoFiles = full.jmoFiles;
   Object.assign(maps.jmo, full.jmo || {});
@@ -1068,7 +1065,7 @@ const TOWN_KINDS = new Set(["thành", "thôn"]);
 
 
 const FARM_KINDS = new Set(["chính", "phụ"]);
-const REVIVE_HP = 0.1;
+const REVIVE_HP = 0.1; 
 
 
 
@@ -1085,9 +1082,9 @@ async function svHoiSinh() {
 let revivePending = false; // đang chờ hồi sinh: bấm OK lần nữa không mở thêm lượt về thành
 let reviveAck = false; // máy chủ chưa nhận nhịp hồi sinh: bỏ bản sinh lực 0 của phiên vừa chết
 function deathBox(town) {
-  if (TongKim.laTo() || revivePending) return;
+  if (TongKim.laTo() || revivePending) return; 
   reviveAck = false; // chết lần mới: đồng bộ lại sinh lực máy chủ, không chờ nhịp hồi sinh cũ
-  if (NPCD) NPCD.close();
+  if (NPCD) NPCD.close(); 
   const w = P.win.get("info2"), S = P.win.strings;
   w.sticky = true;
   w.set("Info", (S.G_MSG_RENASCENCE || "Bạn đã bị trọng thương!").trim()).set("OK", (S.G_MSG_BACK_TO_TOWN || "Về thành dưỡng sức").trim());
@@ -1165,12 +1162,12 @@ function haChieu() {
 function zoneNpcs(zone) {
   const m = P.maps.maps[zone.map], c = m && m.client, s = P.maps.scale, them0 = (c && P.npcThem && P.npcThem.maps[c.id]) || [];
 
-  if (laPh(zone)) return phNpcs();
-  if (laTk(zone)) return tkNpcs();
+  if (laPh(zone)) return phNpcs(); 
+  if (laTk(zone)) return tkNpcs(); 
   const L = c && c.region && ((P.mapNpcs && P.mapNpcs.maps[c.id]) || (them0.length ? { talk: [] } : null));
   if (!L) return [];
   const xy = (n) => ({ x: (n.x - c.region[0] * 512) * s, y: ((n.y - c.region[1] * 1024) / 2) * s });
-  const vat = (P.vatBanDo && P.vatBanDo.maps[c.id]) || [], them = (P.npcThem && P.npcThem.maps[c.id]) || [];
+  const vat = (P.vatBanDo && P.vatBanDo.maps[c.id]) || [], them = (P.npcThem && P.npcThem.maps[c.id]) || []; 
 
   return [...filterFunctionalNpcs([...L.talk, ...them],P.npcDlg,c.id).map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...xy(n) })),
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
@@ -1204,7 +1201,7 @@ function npcApi() {
     setCamp: (n) => { hero.camp = n; save(); },
     sale: (id) => !!GW && GW.openShop(id),
     fn: (id) => xaPhuFn(id) || chucNangFn(id),
-    anOpt: (id) => id === "BanDoSatThu" && !satNv(),
+    anOpt: (id) => id === "BanDoSatThu" && !satNv(), 
     setRank: (n) => { hero.rank = n; save(); },
 
     travel: (id) => { const m = P.maplist.maps[id]; P.hud.msg(`${m ? m.name : "Bản đồ " + id}: chưa có trong game`); },
@@ -1217,7 +1214,7 @@ function setHudMap() {
   const m = P.maps.maps[world.zone.map], c = m && m.client, reg = c && c.region ? c.region : [0, 0], s = P.maps.scale;
   const fromClient = (X, Y) => [((X + 0.5) * 256 - reg[0] * 512) * s, (((Y + 0.5) * 512 - reg[1] * 1024) / 2) * s];
   P.hud.setMap({ key: world.zone.map, name: world.zone.n + (world.chung ? " (chung)" : ""), toClient: (x, y) => [Math.floor((reg[0] * 512 + x / s) / 256), Math.floor((reg[1] * 1024 + (2 * y) / s) / 512)], fromClient });
-  world.fromClient = fromClient;
+  world.fromClient = fromClient; 
 }
 
 
@@ -1231,25 +1228,25 @@ function mountHud() {
   P.hud.mount($("#hud"), {
     onButton(k, on) {
       P.audio.ui("click");
-      if (GW.toggle(k)) return;
+      if (GW.toggle(k)) return; 
       if (k === "Horse") return toggleHorse(on);
       if (k === "Sit") {
-        if (on && world.riding()) { P.hud.setToggle("Sit", false); return P.hud.canh("Lúc cỡi ngựa không thể thiền tọa!"); }
+        if (on && world.riding()) { P.hud.setToggle("Sit", false); return P.hud.canh("Lúc cỡi ngựa không thể thiền tọa!"); } 
         if (!world.sit(on)) P.hud.setToggle("Sit", false);
         return;
       }
       if (k === "Auto") return toggleAuto();
       if (k === "TroThu") return TT && TT.toggle();
-      if (k === "HuongDan") return HD && HD.toggle();
-      if (k === "PhanThan") return;
-      if (k === "NhomZalo") return NZ && NZ.toggle();
+      if (k === "HuongDan") return HD && HD.toggle(); 
+      if (k === "PhanThan") return;   
+      if (k === "NhomZalo") return NZ && NZ.toggle(); 
       if (k === "NhanThuong") return nhanThuong();
       if (k === "XepHang") return GW.openXepHang();
       if (k === "SendBtn") return P.hud.send();
 
       if (k === "Face") { const inp = P.hud.bot.querySelector(".jx-input"); if (!BieuCam.mo(P.hud.bot.querySelector('[data-k="Face"]'), (ma) => { BieuCam.chen(inp, ma); inp.focus(); })) P.hud.msg("Biểu cảm: thiếu gói assets/ui/bieu-cam (node cong-cu/dung-bieu-cam.mjs)"); return; }
       if (k === "Exchange") return gdLam({ viec: "mo", on: on ? 1 : 0 });
-      if (k === "ChoTroi") return GW.cho.moBang();
+      if (k === "ChoTroi") return GW.cho.moBang(); 
       if (ONLINE[k]) return P.hud.msg(ONLINE[k] + ": cần máy chủ chơi nội bộ — làm khi dựng máy chủ");
     },
     display: {
@@ -1265,19 +1262,19 @@ function mountHud() {
     },
     onSend: sendChat,
     onMapClick: (x, y) => world && world.clickGround(x, y),
-    onMoi: moiTraLoi,
-    onGoto: diToaDo, onNhiemVu: bamNhiemVu, onDoi: () => { P.audio.ui("click"); P.win.get("team").show(); },
+    onMoi: moiTraLoi, 
+    onGoto: diToaDo, onNhiemVu: bamNhiemVu, onDoi: () => { P.audio.ui("click"); P.win.get("team").show(); }, 
     onSlot: quickClick, onSlotMenu: quickMenu, onSlotTip: quickTip,
     onSkillSlot: skillPick, onSkillTip: skillSlotTip, onSlotDown: quickDown,
-    onBoCuc: (k) => { P.audio.ui("click"); boCuc(k); },
+    onBoCuc: (k) => { P.audio.ui("click"); boCuc(k); }, 
   });
   GW = new GameWindows(P.win, {
 
     P, hero: () => hero, world: () => world, save, saveSettings, oThanh: () => !!world && TOWN_KINDS.has(world.zone.kind), doi: (b) => doiLam(b), msg: (t) => P.hud.msg(t), leaveGame, toggleAuto, toggleSound, get dev() { return devOn() ? dev : null; }, applyBright, doItem, thuongDN, xepHang: () => Net.xepHang(),
     applyLooks: () => world && world.applyLooks(), help: showHelp, baoLoi: () => moBaoLoi({ P, hero: () => hero, world: () => world }), drink, dungPhu: (b) => dungPhu(b), dungVat: (b) => dungVat(b), luat, bought: quickAdd, troThu: () => TT && TT.open(), nhiemVu: () => (hero && world ? nhiemVuDs() : []), bamNv: (k) => bamNhiemVu(k),
-    tin: () => P.tin || [], tinXem: () => (hero && hero.auto && hero.auto.tinXem) | 0, daXemTin, quanTri: () => !!(Net.me && Net.me.admin), qtBang: () => qt,
-    gd: (b) => gdLam(b),
-    cho: (b) => choLam(b), moSap: (on) => moSap(on),
+    tin: () => P.tin || [], tinXem: () => (hero && hero.auto && hero.auto.tinXem) | 0, daXemTin, quanTri: () => !!(Net.me && Net.me.admin), qtBang: () => qt, 
+    gd: (b) => gdLam(b), 
+    cho: (b) => choLam(b), moSap: (on) => moSap(on), 
     dragSkill: (e, id) => dragBegin(e, { s: id, ic: P.skillIcon[id] }),
     skillsChanged: (newId) => { if (world) world.refreshStats(false); skillHud(); if (newId && !(hero.oChieu || {}).trai) P.hud.msg(DT && DT.on ? "Chọn chiêu đánh: chạm nút khóa cạnh ô kỹ năng (mở khóa) rồi chạm ô T" : "Chọn chiêu đánh: bấm ô kỹ năng tay trái (T) ở thanh dưới"); },
   });
@@ -1290,7 +1287,7 @@ function mountHud() {
     bossTg: () => BossTG.b, phLich: () => PhongHoa.lich || null, coBai: (id) => P.maps.zones.some((z) => z.id === id), tl: () => hero && TuLam.tl(hero) && { ...TuLam.tl(hero), gia: (hero.tl && hero.tl.gia) || { dt: 10, st: 5 } },
 
     traCuu: () => (HD ? HD.TC : null), layTraCuu: () => HD && HD.layTc(), moTraCuu: (muc, q) => { if (!HD) return; HD.tim = q || ""; HD.open(1, muc); },
-    lichHd: () => (HD ? HD.L : null),
+    lichHd: () => (HD ? HD.L : null), 
     moTl: moKhoaTuLam, tlNut: (loai) => { TuLam.nut(loai); if (TT) TT.render(); }, tlChay: (loai) => TuLam.chay(loai), tlBatDau: () => { TuLam.batDau(); if (TT) TT.render(); }, tlDang: () => TuLam.dang || (TuLam.s.dtDung ? "Đã thôi Dã Tẩu: " + TuLam.s.dtDung : TuLam.s.stDung ? "Đã thôi Sát thủ: " + TuLam.s.stDung : "") });
   HD = new HuongDan(P.win, { P, net: Net, hero: () => hero, nguHanh: (h, lai) => TT.nguHanhDom(h, lai), openTin: () => GW.openTin(), dangMo: (on) => P.hud.setHuongDan(on), chamDo: (co) => P.hud.chamHuongDan(co),
     diBai: (id) => { const z = P.maps.zones.find((x) => x.id === id); if (z) xeToi(z); }, // M4: "Đến" trong tab Map luyện cấp = nhờ Xa phu (cùng đường với NPC)
@@ -1304,18 +1301,18 @@ function mountHud() {
   const dtChe = DienThoai.cheDo();
   if (dtChe) DT = new DienThoai({ P, cv, hero: () => hero, world: () => world, GW: () => GW, TT: () => TT, toggleAuto, facOf, tinMoi: tinChuaXem, thuongCho: () => thuongCho, help: showHelp, baoLoi: () => moBaoLoi({ P, hero: () => hero, world: () => world }), joy: joyMove, vut: () => throwHeld(true),
     fps: () => fpsLast, ping: () => Net.ping, online: () => Net.online, mt: dtChe === "mt" });
-  chamGiu(() => GW, () => !!(DT && DT.on), P.win);
+  chamGiu(() => GW, () => !!(DT && DT.on), P.win); 
 }
-let GW = null;
-let DT = null;
-let hangCap = null;
-let buffLuc = 0;
+let GW = null; 
+let DT = null; 
+let hangCap = null; 
+let buffLuc = 0; 
 
-const buffChiSo = (b) => Object.keys(b || {}).filter((k) => { const T = b[k] > 0 && ItemDB.buffDef(k); return !!(T && (T.khang || T.attrs)); }).sort().join();
+const buffChiSo = (b) => Object.keys(b || {}).filter((k) => { const T = b[k] > 0 && ItemDB.buffDef(k); return !!(T && (T.khang || T.attrs)); }).sort().join(); 
 let TT = null; // khung Trợ Thủ (src/game/trothu.js)
-let HD = null;
+let HD = null; 
 
-let NZ = null;
+let NZ = null; 
 
 let ptTheo = null;
 function phanThanTheo(tt) { ptTheo = tt; if (world && world.datPhanThan) world.datPhanThan(tt, hero); }
@@ -1344,13 +1341,13 @@ const SAMPLE_MS = 100, NHIP_CACH = 1000, BOSS_MS = 250;   // kiểm phát hành 
 // ONL.giayNhipToiDa = 10 s nên nhịp 3 s vẫn tính ĐỦ giờ online (thongke.js).
 const NHIP_CACH_AN = 3000;
 const trail = [];
-const ptTrail = new Map();
+const ptTrail = new Map(); 
 let pulsing = false, nhipLuc = -1e9, bossLuc = -1e9;
 henGio(async () => {
   if (!world || !hero || !Net.me) { trail.length = 0; return; }
   if(travelBusy||travelQueue?.pending)return;
   const bay = performance.now();
-  if (bay - bossLuc >= BOSS_MS) { bossLuc = bay; BossTG.tick(); SanNhim.tick(); QuaiCanh.tick(); }
+  if (bay - bossLuc >= BOSS_MS) { bossLuc = bay; BossTG.tick(); SanNhim.tick(); QuaiCanh.tick(); } 
   const w = world, p = w.player;
 
   const moc = [Math.round(bay), Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.dir, p.act, p.atkN || 0, p.attack === "Attack2" ? 2 : p.attack === "Magic" ? 3 : 1, p.target ? 1 : 0,
@@ -1370,7 +1367,7 @@ henGio(async () => {
   const pulseHero=hero,tr = trail.splice(0), bai = baiMoi, extra = takePending(bai);
   baiMoi = null;
   try {
-    const daNhan = Net.tinId != null;
+    const daNhan = Net.tinId != null; 
 
 
     const zn = zoneToi ?? w.zone.id, dv = datChung.w === w && datChung.z === zn ? datChung.v : -1, bst = BossTG.layNhip(), nst = SanNhim.layNhip(), mcv = QuaiCanh.layNhip(), vad = VaDoi.layNhip(), vdd = VdDoi.layNhip(), qcd = QuaiChung.layNhip(), phd = PhongHoa.layNhip();
@@ -1380,7 +1377,7 @@ henGio(async () => {
     const viTriNhip = zn === w.zone.id ? { x: Math.round(p.x), y: Math.round(p.y) } : {};
     const j = await Net.pulse(hero.slot | 0, { zone: zn, ...viTriNhip, ...((zoneToi != null ? chungToi : w.chung) ? { c: 1 } : {}), lvl: hero.lvl, look: looksOf(hero), tr: w.svTr ? w.svTr(tr) : tr, auto: w.auto ? 1 : 0,
       hp: Math.round((p.hp * 100) / p.hpMax), mp: Math.round((p.mp * 100) / p.mpMax), vs: w.vongPhat(), bl: w.buaPhat(),
-      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) });
+      ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.now()), nd: 1, ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); 
     if(hero===pulseHero)receivePulse(j,w,zn,daNhan,extra && extra.at);
   } catch (e) {
     Net.ping = null;
@@ -1405,14 +1402,14 @@ function receivePulse(j,w,zn,daNhan,at) {
     }
     // sát thương người khác / NPC gây lên quái trong tầm nhìn: chỉ cộng vào máu ước lượng (không bay số)
     if (world === w && j.dmgAll && w.svMobs) for (const [v, id] of j.dmgAll) { const m = w.svMobs.get(id); if (m && v > 0) w.svHit(m, v); }
-    if (j.gh) ghimNhan(j.gh);
+    if (j.gh) ghimNhan(j.gh); 
     ghimDau = false;
     if ("doi" in j) doiApply(j.doi);
     if ("gd" in j) gdApply(j.gd);
     if (j.dc && world === w && w.zone.id === zn) { w.datChung(j.dc.ds); Object.assign(datChung, { w, z: zn, v: j.dc.v }); }
     if (j.cho && world === w && w.zone.id === zn) { Object.assign(choV, { w, z: zn, v: j.cho.v }); sapNhan(w, j.cho.ds); }
     if (j.dat && world === w) for (const v of j.dat) if (v.z == null || v.z === w.zone.id) w.drop(v.x, v.y, { g: v.g, tuoi: v.tuoi || 0.01, ...(v.tien ? { gold: v.tien } : { item: v }) });
-    if (hudMounted) for (const m of j.tin) { P.hud.chat(m.ch, m.name, m.text); if (m.qt && daNhan) loaThongBao(m.text); }
+    if (hudMounted) for (const m of j.tin) { P.hud.chat(m.ch, m.name, m.text); if (m.qt && daNhan) loaThongBao(m.text); } 
     applyServer(j, at);
 }
 const pending = { kills: [], at: [], nhat: [], deaths: 0, uong: new Map() };
@@ -1435,7 +1432,7 @@ function takePending(bai) {
   if (lk) world.luyenDem.clear();
   const r = { k: pending.kills.splice(0, 200), chet: pending.deaths, uong: pending.uong.batch?pending.uong.batch():[...pending.uong], nhat: pending.nhat.splice(0), ...(hit ? { hit } : {}), ...(ph ? { ph } : {}), ...(bai != null ? { bai } : {}), ...(hao ? { hao } : {}), ...(lk ? { luyen: lk } : {}) };
   pending.deaths = 0; if(!pending.uong.batch)pending.uong.clear();
-  Object.defineProperty(r, "at", { value: pending.at.splice(0, r.k.length) });
+  Object.defineProperty(r, "at", { value: pending.at.splice(0, r.k.length) }); 
   return r;
 }
 
@@ -1457,9 +1454,9 @@ function ghimNhan(g) {
 
 
 const TEN_THUONG = { dn: "Đồng nhập nhận thưởng", cap: "Thưởng thăng cấp", onl: "Online nhận thưởng", pd: "Phúc duyên" };
-let thuongCho = [], thuongDau = true, thuongVe = -1;
+let thuongCho = [], thuongDau = true, thuongVe = -1; 
 function capNhatThuong(ds) {
-  if (!hudMounted) { thuongCho = ds; return; }
+  if (!hudMounted) { thuongCho = ds; return; } 
   const cu = thuongCho; thuongCho = ds;
   if (thuongVe !== ds.length) { thuongVe = ds.length; P.hud.datThuong(ds.length); }
   const moi = thuongDau ? ds : ds.filter((k) => !cu.includes(k) && k !== "onl");
@@ -1491,12 +1488,12 @@ function applyServer(j, at) {
   }
 
   if ("btg" in j) BossTG.capNhat(j.btg);
-  if (j.ntc) capNhatThuong(j.ntc);
-  if (j.rtb) ruongNhan(j.rtb);
+  if (j.ntc) capNhatThuong(j.ntc); 
+  if (j.rtb) ruongNhan(j.rtb); 
   if (j.btgThuong) BossTG.thuong(j.btgThuong);
 
   if ("snh" in j) SanNhim.capNhat(j.snh);
-  if ("mcv" in j) QuaiCanh.capNhat(j.mcv);
+  if ("mcv" in j) QuaiCanh.capNhat(j.mcv); 
   if (j.snThuong) { if (window.__snThuong !== undefined) window.__snThuong = j.snThuong; SanNhim.thuong(j.snThuong); }
 
 
@@ -1526,7 +1523,7 @@ function applyServer(j, at) {
     const r = j.phKq, kk = r.kn - (r.thang | 0);
     if (kk > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kk)} điểm kinh nghiệm.`, MAU_TIN.kn, true);
     for (const t of r.tin || []) P.hud.msg(t, r.thang ? MAU_TIN.kn : undefined);
-    if (world) for (const m of r.nhan || []) if (world.zone.id === m.z) world.drop(m.x, m.y, { g: m.g, item: m });
+    if (world) for (const m of r.nhan || []) if (world.zone.id === m.z) world.drop(m.x, m.y, { g: m.g, item: m }); 
   }
 
   if (j.luyen) {
@@ -1537,7 +1534,7 @@ function applyServer(j, at) {
   }
   for (const [id, cu, moi] of j.luyenLen || []) P.hud.msg(`${((P.skillDb[id] || {}).n || "Kỹ năng").trim()} luyện thành công: cấp ${cu} — ${moi}`, MAU_TIN.kn);
   const previousLevel=hero.lvl;
-  if (j.tui) { Object.assign(hero, j.tui); bagMinus(pending.uong); syncRanged(hero); if (world) world.applyLooks(); skillHud(); }
+  if (j.tui) { Object.assign(hero, j.tui); bagMinus(pending.uong); syncRanged(hero); if (world) world.applyLooks(); skillHud(); } 
   if (j.nv) {
     Object.assign(hero, j.nv);
     portalView();
@@ -1556,12 +1553,12 @@ function applyServer(j, at) {
     }
   }
   const kq = j.kq;
-  if (kq && kq.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kq.kn)} điểm kinh nghiệm.`, MAU_TIN.kn, true);
+  if (kq && kq.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(kq.kn)} điểm kinh nghiệm.`, MAU_TIN.kn, true); 
 
   if (j.chia && j.chia.kn > 0) P.hud.msg(`Bạn nhận được ${fmtSo(j.chia.kn)} điểm kinh nghiệm (từ tổ đội).`, MAU_TIN.kn, true);
   for (const t of (j.chia && j.chia.tin) || []) P.hud.msg(t);
-  for (const t of j.mcTin || []) P.hud.msg(t);
-  if (kq && kq.tin) for (const t of kq.tin) P.hud.msg(t);
+  for (const t of j.mcTin || []) P.hud.msg(t); 
+  if (kq && kq.tin) for (const t of kq.tin) P.hud.msg(t); 
   if (j.nv && world) datBossSat();
   if (kq) {
     const here = (i) => { const a = at && at[i]; return a && a[2] === world ? a : null; };
@@ -1570,7 +1567,7 @@ function applyServer(j, at) {
   }
   const n = j.nhat;
   if (n) {
-    if (world) for (const m of n.nhan) if (m.hoi) world.hoiNgay(m.hoi);
+    if (world) for (const m of n.nhan) if (m.hoi) world.hoiNgay(m.hoi); 
     for (const m of n.nhan) { if (m.tin) P.hud.msg(m.tin, MAU_TIN.do); else P.hud.msg([["Nhặt được "], [m.sl ? `${m.sl} ${m.n}` : m.n, mauMon(m)], [m.sl ? (m.con ? ` (còn ${m.con} bình trên đất)` : "") : m.d ? ` (${m.d} dùng)` : " (đồ trắng)"]]); if (world && !m.con) world.dropGone(m.g); }
     if (world) for (const g of n.du || []) world.dropBack(g);
     if ((n.du || []).length) P.hud.msg(`Đã mang đủ ${luat().mang || 60} bình thuốc (mọi loại) — thuốc còn lại vẫn nằm trên đất`);
@@ -1578,9 +1575,9 @@ function applyServer(j, at) {
     if (n.day.length) P.hud.msg("Hành trang đã đầy — đồ vẫn nằm trên đất, dọn túi rồi bấm vào đồ để nhặt", MAU_TIN.do);
     if (world) for (const g of n.vang) world.dropGone(g);
     if (n.tien && world) world.text(world.player, `+${n.tien} lượng`, "#ffe680");
-    if (n.tien) P.hud.msg(`Bạn nhận được ${fmtSo(n.tien)} lượng bạc!`, MAU_TIN.tien, true);
+    if (n.tien) P.hud.msg(`Bạn nhận được ${fmtSo(n.tien)} lượng bạc!`, MAU_TIN.tien, true); 
   }
-  if (j.vut && world) world.drop(j.vut.x, j.vut.y, { g: j.vut.g, chung: 1, item: j.vut });
+  if (j.vut && world) world.drop(j.vut.x, j.vut.y, { g: j.vut.g, chung: 1, item: j.vut }); 
 
   if (j.hao) {
     for (const n of j.hao.hong) P.hud.msg(`${n} — tổn hại, không thể tiếp tục sử dụng — sửa ở cửa hàng (nút Sửa)`);
@@ -1595,9 +1592,9 @@ function applyServer(j, at) {
     hero.skills = hero.skills || {}; for (const [id, m] of Object.entries(K.skMin)) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;
     hero.pts = null; hero.skPts = null; fixPoints(hero); if (world) world.refreshStats(false); skillHud(); save();
   }
-  if (j.buff) { const cu = buffChiSo(hero.buff); hero.buff = j.buff; buffLuc = performance.now(); if (world && buffChiSo(j.buff) !== cu) world.refreshStats(false); }
+  if (j.buff) { const cu = buffChiSo(hero.buff); hero.buff = j.buff; buffLuc = performance.now(); if (world && buffChiSo(j.buff) !== cu) world.refreshStats(false); } 
 
-  if (j.sap && !(hero.sap && (hero.sap.v | 0) > (j.sap.v | 0))) hero.sap = j.sap;
+  if (j.sap && !(hero.sap && (hero.sap.v | 0) > (j.sap.v | 0))) hero.sap = j.sap; 
   for (const t of j.choTin || []) baoChoTin(t);
   if (j.tui || j.nv || j.sap) { if (Net.me) Net.me.nv[hero.slot | 0] = JSON.parse(JSON.stringify(hero)); if (GW) { GW.refresh(true); if (j.sap) GW.cho.ve(); } }
 
@@ -1608,10 +1605,10 @@ function applyServer(j, at) {
 
   for (const t of j.qtTin || []) P.hud.msg(t, MAU_TIN.tien);
   if (j.qtDi) { P.hud.msg(j.qtDi.tin || "Quản trò — đưa bạn về Ba Lăng", MAU_TIN.tien); diPld({ z: j.qtDi.z }); }
-  for (const t of j.onlBao || []) P.hud.msg(t, MAU_TIN.tien);
+  for (const t of j.onlBao || []) P.hud.msg(t, MAU_TIN.tien); 
 
   for (const t of j.rxBao || []) P.hud.msg(t, MAU_TIN.tien);
-  if (j.pqBao) P.hud.msg(j.pqBao, MAU_TIN.tien);
+  if (j.pqBao) P.hud.msg(j.pqBao, MAU_TIN.tien); 
 
   // G0: bỏ xử lý j.pt — Phân Thân đã gỡ khỏi client
   for (const t of j.ptTin || []) P.hud.msg(t, MAU_TIN.tien);
@@ -1632,7 +1629,7 @@ function applyServer(j, at) {
 function nhanThuong() {
   if (!hero || !NPCD) return;
   if (GW && GW.W.get("loginprize") && GW.W.get("loginprize").visible) return GW.openLoginPrize();
-  const co = (k) => TEN_THUONG[k] + (thuongCho.includes(k) ? " <color=green>(có thể nhận)<color>" : "");
+  const co = (k) => TEN_THUONG[k] + (thuongCho.includes(k) ? " <color=green>(có thể nhận)<color>" : ""); 
   NPCD.choose("msgsel", "InfoText", richText("Đại hiệp, xin hãy chọn phần thưởng:", hero.name),
     [[co("dn"), () => GW.openLoginPrize()], [co("cap"), () => thuongCap({ viec: "mo" })], [co("onl"), () => thuongOnline({ viec: "mo" })], [co("pd"), () => phucDuyen({ viec: "mo" })], ["Kết thúc", null]]);
 }
@@ -1683,7 +1680,7 @@ function haiCay(n) {
   if (!hero || !world || haiDang || !GW) return;
   const id = n.mc.cay;
   haiDang = { id };
-  const p0 = world.player; p0.target = null; if (p0.act === "attack") world.setAct(p0, "stand");
+  const p0 = world.player; p0.target = null; if (p0.act === "attack") world.setAct(p0, "stand"); 
   Net.minhChu(hero.slot | 0, { viec: "haiBat", cay: id }).then((j) => {
     const w = world, p = w && w.player;
     if (!p) { haiDang = null; return; }
@@ -2307,7 +2304,7 @@ function baoUyThac(k) {
   L.push(`Hôm nay còn ${gioPhut(k.conGiay)} ủy thác — Bạch Câu Hoàn còn ${gioPhut(k.bch || 0)}${k.thieuBch && k.giay ? " (hết giữa chừng)" : ""}.`);
   P.hud.msg(`Ủy thác ${gioPhut(k.giay)} — ${k.bai}: +${fmtN(k.kn)} kinh nghiệm, +${tien}`);
   if (k.conTiep) P.hud.msg("Ủy thác còn phần dư — nhịp sau chốt tiếp.");
-  const DB = Object.entries(k.dacBiet || {});
+  const DB = Object.entries(k.dacBiet || {}); 
   if (DB.length) P.hud.msg(`Ủy thác nhặt được: ${DB.map(([n, c]) => `${c} ${n}`).join(", ")}`);
   if (k.giuN) P.hud.msg(`Đồ ủy thác giữ lại: ${k.giu.map((x) => `${x.n}${x.d ? ` (${x.d} dùng)` : ""}`).join(", ")}${k.giuN > k.giu.length ? ` — (${k.giuN} món)` : ""}`);
   if (k.ban + k.day || k.bo) P.hud.msg(`Ủy thác: bán ${fmtN(k.ban + k.day)} món được ${fmtMoney(k.banTien)}${k.day ? ` (${k.day} món vì túi đầy)` : ""}${k.bo ? ` — bỏ qua ${fmtN(k.bo)} món (bị lọc nhặt)` : ""}`);
@@ -2321,11 +2318,11 @@ function baoUyThac(k) {
 
 
 const laThuyen = (z) => !!z && z.kind === "thuyền";
-const laAi = (z) => !!z && z.kind === "ải";
-const laDao = (z) => !!z && z.kind === "đảo";
-const laTk = (z) => laZoneTk(z);
+const laAi = (z) => !!z && z.kind === "ải"; 
+const laDao = (z) => !!z && z.kind === "đảo"; 
+const laTk = (z) => laZoneTk(z); 
 const vaoDuoc = (z) => Net.server ? true : (laTk(z) ? false : laVd(z) ? !!(hero.vd && hero.vd.dang && !hero.vd.dang.ket) : laAi(z) ? !!(hero.va && hero.va.dang && P.maps.zones.some((x) => x.id === z.id && x.cap === hero.va.dang.cap)) : laPh(z)||z.chiThuyen||laThuyen(z) ? hero.viTri?.z===z.id&&Number.isFinite(hero.viTri.x)&&Number.isFinite(hero.viTri.y) : true);
-const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone)));
+const camPhu = () => !!(hero.pld && (hero.pld.bac || hero.pld.chuyen)) || (!!world && (laThuyen(world.zone) || !!world.zone.chiThuyen || laAi(world.zone) || laVd(world.zone) || laDao(world.zone) || laTk(world.zone))); 
 
 function diemVao(z) {
   if (laAi(z)) return P.vuotAi ? P.vuotAi.vao : null;
@@ -2366,7 +2363,7 @@ function diemQuai(zone) {
   DIEM.set(zone.id, out && out.length ? out : null);
   return DIEM.get(zone.id);
 }
-let pldLich = null;
+let pldLich = null; 
 let pldTrip=null;
 const datLich = (L) => { pldLich = { ...L, lech: L.gio - Date.now() };if(Object.hasOwn(L,'trip'))pldTrip=L.trip; };
 function pld(b) {
@@ -2406,7 +2403,7 @@ function diPld(di) {
 
   if (!z) { P.hud.canh("Trình duyệt chưa có bản đồ này — tải lại trang (F5) rồi nói chuyện lại với NPC"); return; }
   if (NPCD) NPCD.close();
-  const at = Array.isArray(di.at) ? di.at : null, di1 = () => gotoZone(z, di.hoiSinh ? { revive: true, at } : { ...(at ? { at } : {}), ...(di.chung ? { chung: true } : {}) }).catch(fail);
+  const at = Array.isArray(di.at) ? di.at : null, di1 = () => gotoZone(z, di.hoiSinh ? { revive: true, at } : { ...(at ? { at } : {}), ...(di.chung ? { chung: true } : {}) }).catch(fail); 
   if (zoneLoad) zoneLoad.catch(() => {}).finally(di1); else di1();
 }
 
@@ -2414,14 +2411,14 @@ function pldTick() {
   const w = world; if (!w || !laThuyen(w.zone) || !pldLich || zoneLoad) { if (P.hud && P.hud.thuyenOn && !(w && (laAi(w.zone) || laVd(w.zone)))) P.hud.setThuyen(null); return; }
   const L = pldLich, t = (Date.now() + L.lech - L.chuyen) / 60000, phut = Math.floor(t), S = w._pld || (w._pld = { bao: new Set(), chay: false, ra: 0, cap: 0 });
   const bao = (k, txt) => { if (!S.bao.has(k)) { S.bao.add(k); P.hud.msg(txt); } };
-  if (performance.now() - (S.hoi || (S.hoi = performance.now())) > 30000) { S.hoi = performance.now(); pld({ viec: "lich" }); }
+  if (performance.now() - (S.hoi || (S.hoi = performance.now())) > 30000) { S.hoi = performance.now(); pld({ viec: "lich" }); } 
   const dot = L.dotThuyTac || [L.baoDanh], ra = L.dauLinh.filter((m) => t >= m).length, keDl = L.dauLinh.find((m) => t < m), keDot = dot.find((m) => t < m);
 
   const mmss = (m) => { const s = Math.max(0, Math.ceil(m * 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   P.hud.setThuyen(t < L.baoDanh ? `Thuyền rời bến sau ${mmss(L.baoDanh - t)}` : [`Đến bờ Bắc sau ${mmss(L.capBo - t)}`,
     keDl != null ? `Đầu lĩnh ${ra + 1}/${L.dauLinh.length} sau ${mmss(keDl - t)}` : `Đầu lĩnh — ra đủ ${L.dauLinh.length}`,
     keDot != null ? `Thủy tặc đợt ${dot.length - dot.filter((m) => m > t).length + 1}/${dot.length} sau ${mmss(keDot - t)}` : `Thủy tặc — ra đủ ${dot.length} đợt`].join("  ·  "));
-  if (t < L.baoDanh) { if (phut > 0 && phut % 3 === 0) bao("r" + phut, `còn ${L.baoDanh - phut} phút rời bến`); return; }
+  if (t < L.baoDanh) { if (phut > 0 && phut % 3 === 0) bao("r" + phut, `còn ${L.baoDanh - phut} phút rời bến`); return; } 
   if (!S.chay) { S.chay = true; S.dot = 0; P.hud.msg("Thuyền đi rồi! 30 phút sau sẽ đến bờ Bắc Phong Lăng Độ."); }
 
   const dotDen = dot.filter((m) => t >= m).length;
@@ -2435,15 +2432,15 @@ function pldTick() {
   if (phut < L.capBo && (phut % 5 === 0 || phut === L.capBo - 1)) bao("c" + phut, `còn ${L.capBo - phut} phút sẽ đến bờ Bắc Phong Lăng Độ`);
   const daHa = (hero.pld && hero.pld.dl) | 0;
   while (S.ra < ra) { S.ra++; if (S.ra > daHa && w.spawnMob(true, 150)) P.hud.msg("Thủy tặc đầu lĩnh đã xuất hiện."); }
-  if (t >= L.capBo && performance.now() - S.cap > 5000) { S.cap = performance.now(); pld({ viec: "cap" }); }
+  if (t >= L.capBo && performance.now() - S.cap > 5000) { S.cap = performance.now(); pld({ viec: "cap" }); } 
 }
 
 
 
 
 
-const laPh = (z) => !!z && z.kind === "chiến" && !laTk(z);
-const PH_THANH = 37;
+const laPh = (z) => !!z && z.kind === "chiến" && !laTk(z); 
+const PH_THANH = 37; 
 const phO = () => !!(hero && hero.auto && hero.auto.ph && hero.auto.ph.o);
 const phHoiSinh = () => { const L = (P.phongHoa && P.phongHoa.hoiSinh) || []; return L.length ? L[Math.floor(Math.random() * L.length)] : null; };
 function phNpcs() {
@@ -2620,7 +2617,7 @@ function xuLySatThu(j) {
 function datBossSat() {
   const w = world; if (!w || !hero) return;
   const S = hero.satThu, b = S && S.nv && P.satThu ? P.satThu.boss[S.nv] : null;
-  const cu = w.mobs.find((m) => m.sat && m.alive && !m.vaDoi);
+  const cu = w.mobs.find((m) => m.sat && m.alive && !m.vaDoi); 
   if (cu && (!b || cu.sat !== S.nv)) w.mobs.splice(w.mobs.indexOf(cu), 1);
 
   if (!b || b.bai !== w.zone.id || laQc(w.zone) || (cu && cu.sat === S.nv) || w.mobs.some((m) => m.sat === S.nv && !m.alive && !m.vaDoi)) return;
@@ -2644,8 +2641,8 @@ function themXaPhuTayTuy(D) {
     const o = s.nodes && s.nodes.main && s.nodes.main.opts;
     if (o && !o.some((x) => x[1] === "GotoClearSkillMap")) o.splice(Math.max(0, o.length - 1), 0, ["Đi đảo Tẩy Tủy", "GotoClearSkillMap"]);
     if (o && !o.some((x) => x[1] === "KhuLuyenCong")) o.unshift(["Khu vực luyện công", "KhuLuyenCong"]);
-    if (o && !o.some((x) => x[1] === "TkBaoDanh")) o.unshift(["Điểm báo danh Tống Kim", "TkBaoDanh"]);
-    if (o && !o.some((x) => x[1] === "BanDoSatThu")) o.unshift(["Đưa ta đến bản đồ nhiệm vụ sát thủ", "BanDoSatThu"]);
+    if (o && !o.some((x) => x[1] === "TkBaoDanh")) o.unshift(["Điểm báo danh Tống Kim", "TkBaoDanh"]); 
+    if (o && !o.some((x) => x[1] === "BanDoSatThu")) o.unshift(["Đưa ta đến bản đồ nhiệm vụ sát thủ", "BanDoSatThu"]); 
   }
 }
 
@@ -2782,7 +2779,7 @@ function sinhDot(w, D) {
     if (g.tenNguoi) return giua(MD.boss, (D.dot - 4) / Math.max(1, soDot - 5));
     return MD.boss[1];
   };
-  let tb = B.dot.slice(0, D.dot - 1).reduce((a, x) => a + x.ds.filter((g) => g.tenNguoi).length, 0), n = 0;
+  let tb = B.dot.slice(0, D.dot - 1).reduce((a, x) => a + x.ds.filter((g) => g.tenNguoi).length, 0), n = 0; 
   for (const [gi, g] of d.ds.entries()) {
     for (let i = D.giet[gi] | 0; i < g.n; i++) {
       const id = g.tpl || (() => { const [a, b] = g.tieuBoss[hero.sex === "f" ? 1 : 0]; return a + Math.floor(Math.random() * (b - a + 1)); })(); // nam / nữ theo người chơi
@@ -2807,7 +2804,7 @@ function vaQuai(w, B, o) {
   if (!m) return null;
   const V = hero.va || {};
   m.va = 1; if (o.ten) m.name = o.ten;
-  if (V.nhin > 0) m.vision = V.nhin;
+  if (V.nhin > 0) m.vision = V.nhin; 
   m.keo = V.keo || 0;
   if (o.boss) { m.vaBoss = 1; m.dacBiet = true; }
   const nhomTB = B.dot.flatMap((x) => x.ds).find((x) => x.tieuBoss), tbId = nhomTB ? nhomTB.tieuBoss[0][0] : null;
@@ -2828,7 +2825,7 @@ function vaTick() {
   if (hero.va && hero.va.dang && hero.va.dang.phong) return vaTickDoi(w, hero.va.dang);
   const V = hero.va, D = V && V.dang, B = D && P.vuotAi.cap.find((c) => c.cap === D.cap), bay = performance.now();
   const S = w._va || (w._va = { dot: 0, sinh: 0, ra: -1e9, phut: -1, ket: 0 });
-  if (S.vaObj !== V) { S.vaObj = V; S.lech = V ? V.gio - Date.now() : 0; }
+  if (S.vaObj !== V) { S.vaObj = V; S.lech = V ? V.gio - Date.now() : 0; } 
   const hoiRa = () => { if (bay - S.ra > 5000 && !pending.kills.length && !pulsing) { S.ra = bay; vuotAi({ viec: "ra" }); } };
   if (!D || !B || D.cap !== w.zone.cap) { P.hud.setThuyen("Thách thức thời gian — kết thúc"); return hoiRa(); }
   const now = Date.now() + S.lech, con = D.han - (now - D.bd) / 1000, song = w.mobs.filter((m) => m.va && m.alive).length;
@@ -2840,13 +2837,13 @@ function vaTick() {
     if (sau <= 0) hoiRa();
     return;
   }
-  if (now < D.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((D.bd - now) / 1000)}`);
+  if (now < D.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((D.bd - now) / 1000)}`); 
   if (con <= 0) { P.hud.setThuyen("Hết giờ — khiêu chiến thất bại"); return hoiRa(); }
-  if (S.dot !== D.dot) {
+  if (S.dot !== D.dot) { 
     if (S.dot && !S.choDen) S.choDen = bay + VA_NGHI * 1000;
     if (S.choDen && bay < S.choDen) return P.hud.setThuyen(`${ten}  ·  Đã hạ đợt ${S.dot} — đợt ${D.dot} xuất hiện sau ${Math.ceil((S.choDen - bay) / 1000)} giây  ·  ${giayMs(con)}`);
     S.choDen = 0;
-    for (const m of w.mobs) if (m.va && m.alive) { m.alive = false; if (w.player.target === m) w.player.target = null; }
+    for (const m of w.mobs) if (m.va && m.alive) { m.alive = false; if (w.player.target === m) w.player.target = null; } 
     w.mobs = w.mobs.filter((m) => !m.va || m.hp <= 0);
     S.dot = D.dot; S.sinh = bay;
     const n = sinhDot(w, D); if (n) P.hud.msg(`Xuất hiện ${n} con quái!`);
@@ -2875,7 +2872,7 @@ function vaTickDoi(w, D) {
   VaDoi.tick();
   const p = VaDoi.p && VaDoi.p.id === D.phong && VaDoi.p.bai === w.zone.id ? VaDoi.p : null;
   if (!p) {
-    if (D.ket || VaDoi.het) { P.hud.setThuyen("Thách thức thời gian — kết thúc"); return hoiRa(); }
+    if (D.ket || VaDoi.het) { P.hud.setThuyen("Thách thức thời gian — kết thúc"); return hoiRa(); } 
     VaDoi.xin();
     return P.hud.setThuyen("Thách thức thời gian (tổ đội) — đang nối máy chủ…");
   }
@@ -2889,7 +2886,7 @@ function vaTickDoi(w, D) {
     return;
   }
   if (p.ket || con <= 0) { P.hud.setThuyen("Hết giờ — khiêu chiến thất bại"); return hoiRa(); }
-  if (now < p.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((p.bd - now) / 1000)}`);
+  if (now < p.bd) return P.hud.setThuyen(`${ten}  ·  Chuẩn bị — quái xuất hiện sau ${giayMs((p.bd - now) / 1000)}`); 
   if (now < p.sinh) return P.hud.setThuyen(`${ten}  ·  Đã hạ đợt ${p.dot - 1} — đợt ${p.dot} xuất hiện sau ${Math.ceil((p.sinh - now) / 1000)} giây  ·  ${giayMs(con)}`);
   if (S.dot !== p.dot) { S.dot = p.dot; P.hud.msg(`Xuất hiện ${song} con quái!`); }
   const phut = Math.floor((p.han - con) / 60);
@@ -2953,7 +2950,7 @@ function thanHanhChon(b, di, trang) {
   NPCD.choose("msgsel", "InfoText", richText(di.loai === "luyen" ? "Chọn bản đồ luyện công cần đến:" : "Chọn thành thị / thôn trấn cần đến:", hero.name), [...mo, ["Rời khỏi", null]]);
 }
 async function dungVat(b, them = {}) {
-  if (!hero || !b) return;
+  if (!hero || !b) return; 
   const usingHero = hero;
   const D = (ItemDB.item(b.k) || {}).dung;
   if (D && D.loai === "thanHanh") return thanHanhMo(b);
@@ -2971,7 +2968,7 @@ async function dungVat(b, them = {}) {
   if (j.tkDoi) TongKim.dungDoi(j.tkDoi);
   if (j.tkHoi) TongKim.dungHoi(j.tkHoi);
 
-  if (j.vdBao && !them.chon && NPCD) ViemDe.moBao(j.vdBao, b);
+  if (j.vdBao && !them.chon && NPCD) ViemDe.moBao(j.vdBao, b); 
   if (j.tuMau !== undefined && !them.chon && NPCD) {
     const d = j.tuMau > Date.now() ? new Date(j.tuMau + 7 * 3600e3) : null, p = (n) => String(n).padStart(2, "0");
     NPCD.choose("msgsel", "InfoText", richText(`Tài tử mẫu có thời hạn sử dụng là: <color=yellow>${d ? `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} ngày ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}` : j.tuMau ? "Đã hết hạn" : "Chưa khởi động"}<color>`, hero.name),
@@ -3022,7 +3019,7 @@ function trangThaiHud() {
   if (lucky && luckyIcon) L.push({ img: "../web/icon/" + luckyIcon, t: lucky.remaining, n: "Thiên Sơn Bảo Lộ", d: `May mắn +${lucky.value}; thời hạn tính theo giờ online.`, xau: 0 });
   const au = hero.oChieu && hero.oChieu.phai, a = au && world.skLv(au) > 0 && P.skillDb[au];
   if (a && a.aura && !a.target.enemy) { them(iconVong(au), null); for (const [id] of auraGhep(a, world.skLv(au), hero.skills || {})) them(iconVong(id), null); }
-  for (const id of world.vongHan ? world.vongHan.keys() : []) them(iconVong(id), null);
+  for (const id of world.vongHan ? world.vongHan.keys() : []) them(iconVong(id), null); 
 
   for (const [id, , ten] of world.vongDoiDs || []) { const k = iconVong(id), e = k && T[k]; if (e && !co.has(k)) { co.add(k); L.push({ img: e[2], t: null, n: `${e[0]} (${ten})`, d: e[1], xau: e[3] }); } }
 
@@ -3035,7 +3032,7 @@ function trangThaiHud() {
   const TD = world.tangIchDoi(), TI = luat().tangIchDoi;
   if (TD.toc || TD.hoi) L.push({ img: "trang-thai/to-doi.png", t: null, n: "Tướng ích tụ đội", xau: 0,
     d: `${TD.n} người trong đội đứng cùng bãi quái chung: tốc độ di chuyển +${TD.toc}%, tốc độ đánh +${TD.toc}%\n` + (TD.hoi ? `Hồi sinh lực, nội lực +${TD.hoi} mỗi giây\n` : "")
-      + `Kinh nghiệm +${TD.kn}%\nChỉ có ở bản quái chung` });
+      + `Kinh nghiệm +${TD.kn}%\nChỉ có ở bản quái chung` }); 
   for (const b of world.player.buffs.values()) {
     const con = Math.max(0, b.until - world.time), s = P.skillDb[b.id], ic = P.skillIcon[b.id];
     if (T[b.id]) them(b.id, con);
@@ -3071,7 +3068,7 @@ function doiHud() {
   if (!doiTt || !world) return P.hud.setDoi([]);
   const p = world.player, pc = (v) => Math.max(0, Math.min(100, Math.round(v)));
   P.hud.setDoi(doiTt.tv.map((x) => {
-    const toi = x.ten === hero.name, e = !toi && world.others.get(x.ten), cung = toi || (!!x.on && x.zone === world.zone.id && !x.c === !world.chung);
+    const toi = x.ten === hero.name, e = !toi && world.others.get(x.ten), cung = toi || (!!x.on && x.zone === world.zone.id && !x.c === !world.chung); 
     const hp = toi ? (p.hp * 100) / p.hpMax : e ? e.hp : x.hp ?? 100, mp = toi ? (p.mp * 100) / p.mpMax : e ? e.mp : x.mp ?? 100;
     const bai = ((P.maps.zones.find((z) => z.id === x.zone) || {}).n || "bãi") + (x.c ? " (quái chung)" : ""), fac = x.fac == null ? "Vô Môn Phái" : (P.factions.find((f) => f.id === x.fac) || {}).n || "";
     const tip = `<color=Yellow>${x.ten}<color>${x.ten === doiTt.truong ? " (đội trưởng)" : ""}\nCấp ${x.lvl || "?"} — ${fac}\n${x.on ? bai : "Rời mạng"}${cung ? `\nSinh lực ${pc(hp)}% — Nội lực ${pc(mp)}%` : ""}`;
@@ -3095,7 +3092,7 @@ function nhiemVuHud() {
   nvAt = performance.now();
   const ngay = nhiemVuDs();
   P.hud.setNhiemVu([{ ten: "Sơ nhập", muc: ngay.filter(n=>n.k==="sonhap") }, ...(ngay.some(n=>n.k!=="sonhap") ? [{ ten: "Hằng ngày", muc: ngay.filter(n=>n.k!=="sonhap") }] : [])]);
-  if (GW && GW.taskVe) GW.taskVe();
+  if (GW && GW.taskVe) GW.taskVe(); 
 }
 
 
@@ -3135,7 +3132,7 @@ function nhiemVuDs() {
     dong.push([[`Hôm nay ${D.xongNgay}/${D.gioiHan}${D.mocNgay ? ` — mốc ngày ${D.mocNgay}` : ""}`, XAM]]);
     dong.push([[`Tổng ${D.tong}${D.mocTong ? ` — mốc kế ${D.mocTong}` : ""}${D.bac ? ` — bậc ${D.bac}` : ""}`, XAM]]);
     if (D.no) dong.push([["Còn quá mức chưa nhận — gặp ", DO_], ["Dã Tẩu", XANH, "npc:daTau"]]);
-    if (TuLam.dang && TuLam.loai === "dt") dong.push([[`Trợ Thủ: ${TuLam.dang}`, CAM]]);
+    if (TuLam.dang && TuLam.loai === "dt") dong.push([[`Trợ Thủ: ${TuLam.dang}`, CAM]]); 
     const du = D.buoc === 1 && D.tienDo && D.tienDo[0] >= D.tienDo[1];
     ngay.push({ k: "dt", ten: "Dã Tẩu", phu: D.thu ? `nhiệm vụ thứ ${D.thu}` : "", dong, icon: "ms:206", hom: [D.xongNgay | 0, D.gioiHan || 40], td: D.buoc === 1 && D.tienDo ? D.tienDo : null,
       trang: D.buoc === 1 && !du ? "lam" : "tra" });
@@ -3153,7 +3150,7 @@ function nhiemVuDs() {
   const V = hero.va, VP = V && V.dang && V.dang.phong && VaDoi.p && VaDoi.p.id === V.dang.phong ? VaDoi.p : null;
   const VD = VP ? { ...V.dang, bd: VP.bd, dot: VP.dot, tong: VP.tong, han: VP.han, ket: VP.ket } : V && V.dang;
   if (VD && !VD.ket && laAi(world.zone)) {
-    const vt = (Date.now() + (VP ? VaDoi.lech : (world._va && world._va.lech) || 0) - VD.bd) / 1000;
+    const vt = (Date.now() + (VP ? VaDoi.lech : (world._va && world._va.lech) || 0) - VD.bd) / 1000; 
     const dong = [vt < 0 ? [["Chuẩn bị", CAM], [` — quái xuất hiện sau ${giayMs(-vt)}`]] : [[`Đợt ${VD.dot}/${VD.tong}`, CAM], [` — còn ${giayMs(VD.han - vt)}`]], [[`Hôm nay ${V.luot}/${V.toiDa}`, XAM]]];
 
     ngay.push({ k: "va", ten: "Vượt Ải", phu: VD.cap === 2 ? "cao cấp" : "sơ cấp", dong, icon: "ms:400:90", hom: [V.luot | 0, V.toiDa | 0], td: VD.tong ? [Math.max(0, VD.dot - 1), VD.tong] : null, trang: "lam" });
@@ -3172,7 +3169,7 @@ function nhiemVuDs() {
     if (th) dong.push(th.da ? [["Giao thư: đã trao — về gặp "], sg] : [["Giao thư: "], [th.ai, CAM], [` (${th.noi})`]]);
     if (hi) {
       dong.push([["Thu thập: "], [hi.ten, XANH, `cay:${hi.loai}:${hi.bai}`], [` ngoài ${hi.tenBai} `], [`${co}/${hi.can}`, co >= hi.can ? XANH : null], ...(co >= hi.can ? [["  — về gặp "], sg] : [])]);
-      if (co < hi.can) dong.push([[`hạ 2 ${(QuaiCanh.s && QuaiCanh.s.ten) || "quái"} canh giữ rồi mới hồi`, XAM]]);
+      if (co < hi.can) dong.push([[`hạ 2 ${(QuaiCanh.s && QuaiCanh.s.ten) || "quái"} canh giữ rồi mới hồi`, XAM]]); 
     }
     const nx = ["giet", "thu", "hai"].filter((k) => xg[k]).length, tra = (gk && gk.n >= gk.can) || (th && th.da) || (hi && co >= hi.can);
     ngay.push({ k: "mc", ten: "Võ Lâm Minh Chủ", phu: `xong ${nx}/3`, dong, icon: "ms:2571", hom: [nx, 3], td: gk ? [gk.n, gk.can] : hi ? [co, hi.can] : null, trang: tra ? "tra" : "lam" });
@@ -3201,7 +3198,7 @@ function bamNhiemVu(k) {
       P.hud.msg((j && j.msg) || "Đã nhận thưởng nhiệm vụ");
     }).catch((e) => P.hud.msg((e && e.message) || "Không nhận được thưởng nhiệm vụ"));
   }
-  if (loai === "vd") return ViemDe.bamRoi();
+  if (loai === "vd") return ViemDe.bamRoi(); 
   if (loai === "npc") {
     const ten = a === "sat" ? "Nhiếp Thí Trần" : "Dã Tẩu";
     const n = world.npcs.find((v) => (a === "sat" ? v.sat : v.script && /seasonnpc\.lua$/i.test(v.script)));
@@ -3219,7 +3216,7 @@ function bamNhiemVu(k) {
 
 function throwHeld(hoiLuon) {
   const H = GW.hand; if (!H || !world) return Promise.resolve(false);
-  if (H.from !== "bag" && H.from !== "giao") { P.hud.msg("Tháo món này vào túi trước rồi mới vứt ra đất được"); return Promise.resolve(false); }
+  if (H.from !== "bag" && H.from !== "giao") { P.hud.msg("Tháo món này vào túi trước rồi mới vứt ra đất được"); return Promise.resolve(false); } 
 
   if (H.it.kbh) {
     P.hud.msg("Nhằm bảo vệ tài sản cho bạn! Vật phẩm khóa bảo hiểm không được tùy ý vứt ra ngoài — không cần nữa thì đến Lệ quân (Ba Lăng) hủy vật phẩm.");
@@ -3232,7 +3229,7 @@ function throwHeld(hoiLuon) {
     const p = world.player, a = Math.random() * Math.PI * 2;
     doItem({ act: "vut", u: H.it.u, z: world.zone.id, x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 13 }).then((ok) => { if (ok && GW.hand === H) GW.drop(); });
   };
-  const quy = n >= 4 && hero.auto && hero.auto.baoVe;
+  const quy = n >= 4 && hero.auto && hero.auto.baoVe; 
   if (!quy && !hoiLuon) { vut(); return Promise.resolve(true); }
 
   const S = P.win.strings, cam = (S.G_STR_FORBIT_THROWITEM || "Nhằm bảo vệ tài sản cho bạn! Vật phẩm quý không được tùy ý vứt ra ngoài!").trim();
@@ -3253,7 +3250,7 @@ function bagMinus(m) {
 let drinkWarnAt=-Infinity;
 function drink(it) {
   const x = it && ItemDB.item(it.k);
-  if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false;
+  if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false; 
   if(pending.uong.add){
     if(world.player.hp<=0||(!x.hp&&!x.mp&&!x.giaiDoc))return false;
     if(!pending.uong.add(it.u)){if(performance.now()-drinkWarnAt>5000){drinkWarnAt=performance.now();P.hud.msg('Chưa đồng bộ được thuốc. Hãy tải lại trò chơi trước khi uống tiếp.');}return false;}
@@ -3278,13 +3275,13 @@ function drink(it) {
 
 
 const quick = () => (hero.nhanh = Array.isArray(hero.nhanh) && hero.nhanh.length === 9 ? hero.nhanh : Array(9).fill(null));
-const potTotal = () => (hero.bag || []).reduce((t, b) => t + (isPotion(b) ? b.n || 0 : 0), 0);
+const potTotal = () => (hero.bag || []).reduce((t, b) => t + (isPotion(b) ? b.n || 0 : 0), 0); 
 const potCount = (k) => (hero.bag || []).reduce((t, b) => t + (b.k === k ? b.n || 0 : 0), 0);
 const potHp = (k, hp) => { const x = ItemDB.item(k); return !!(x && x.thuoc && (hp ? x.hp : x.mp && !x.hp)); }; // thuốc sinh lực / chỉ nội lực
-const laPhu = (k) => !!(ItemDB.item(k) || {}).phu;
-const chongIt = (k) => (hero.bag || []).filter((b) => b.k === k && b.n > 0).sort((a, b) => a.n - b.n)[0];
-const thuocHoi = (k, hp) => { const x = ItemDB.item(k); return !!(x && x.thuoc && (hp ? x.hp : x.mp)); };
-const caHai = (k) => { const x = ItemDB.item(k); return x && x.hp && x.mp ? 1 : 0; };
+const laPhu = (k) => !!(ItemDB.item(k) || {}).phu; 
+const chongIt = (k) => (hero.bag || []).filter((b) => b.k === k && b.n > 0).sort((a, b) => a.n - b.n)[0]; 
+const thuocHoi = (k, hp) => { const x = ItemDB.item(k); return !!(x && x.thuoc && (hp ? x.hp : x.mp)); }; 
+const caHai = (k) => { const x = ItemDB.item(k); return x && x.hp && x.mp ? 1 : 0; }; 
 function quickUse(i, auto, byKey) {
   const q = quick()[i];
   if (!q) { if (!auto) P.hud.msg(`Ô ${i + 1} trống — bấm thuốc / Thổ Địa Phù trong túi rồi bấm ô này, hoặc kéo chiêu từ bảng Võ công (F5) vào`); return false; }
@@ -3301,7 +3298,7 @@ function quickUse(i, auto, byKey) {
 }
 
 function quickAdd(k) {
-  if (!isPotion({ k })) return;
+  if (!isPotion({ k })) return; 
   const L = quick(); if (L.some((q) => q && q.k === k)) return;
   let i = L.indexOf(null);
   if (i < 0) i = L.findIndex((q) => q && q.k && isPotion({ k: q.k }) && !potCount(q.k) && potHp(q.k, true) === potHp(k, true));
@@ -3330,7 +3327,7 @@ function quickSkill(id, byKey) {
   }
   const m = p.target && p.target.alive ? p.target : world.nearestMob();
   if (!m) { P.hud.msg("Không có mục tiêu gần"); return false; }
-  if (k === "move") return world.castAt(id, m, m.x, m.y);
+  if (k === "move") return world.castAt(id, m, m.x, m.y); 
   world.clickMob(m); p.once = id;
   return true;
 }
@@ -3421,7 +3418,7 @@ function quickClick(i, e) {
     if (!DT.oKhoa) return quickPick(i, e && e.target && e.target.closest(".jx-slot"));
     return quick()[i] ? quickUse(i) : P.hud.msg(`Ô ${i + 1} trống — chạm nút khóa cạnh ô (mở khóa) rồi chạm ô để gắn chiêu / thuốc`);
   }
-  if (!it && !quick()[i]) return quickPick(i, e && e.target && e.target.closest(".jx-slot"));
+  if (!it && !quick()[i]) return quickPick(i, e && e.target && e.target.closest(".jx-slot")); 
   if (!it) return quickUse(i);
   if (!isPotion(it) && !laPhu(it.k)) return P.hud.msg("Ô phím tắt chỉ đặt được thuốc và Thổ Địa Phù");
   const L = quick(), was = L.findIndex((q) => q && q.k === it.k);
@@ -3491,7 +3488,7 @@ function autoDrink() {
 
 
 
-let thanh = null;
+let thanh = null;                     
 const treoNghi = { tui: false, thuoc: false, nl: false, phu: false, sua: false };
 
 const doSap = (pct) => Object.values(hero.equip || {}).some((it) => { const mx = benMax(it.k); return mx > 0 && benCua(it) <= Math.max(1, Math.floor((mx * pct) / 100)); });
@@ -3499,7 +3496,7 @@ const doSap = (pct) => Object.values(hero.equip || {}).some((it) => { const mx =
 const kimTeTui = () => (hero.bag || []).find((b) => ((ItemDB.item(b.k) || {}).dung || {}).loai === "kimTe");
 let kimTeLuc = -1e9;
 const hpPotions = () => (hero.bag || []).reduce((t, b) => t + (potHp(b.k, true) ? b.n || 0 : 0), 0);
-const mpPotions = () => (hero.bag || []).reduce((t, b) => { const x = ItemDB.item(b.k); return t + (x && x.thuoc && x.mp ? b.n || 0 : 0); }, 0);
+const mpPotions = () => (hero.bag || []).reduce((t, b) => { const x = ItemDB.item(b.k); return t + (x && x.thuoc && x.mp ? b.n || 0 : 0); }, 0); 
 const freeCells = () => oTrong(hero.bag, (b) => (ItemDB.item(b.k) || {}).c || [1, 1]);
 
 const conChoMon = (T) => coCho(hero.bag, (b) => (ItemDB.item(b.k) || {}).c || [1, 1], 2, T.oMon === 8 ? 4 : 3);
@@ -3520,7 +3517,7 @@ const phuTrongTui = () => (hero.bag || []).find((b) => b.n > 0 && isPhu(b)) || n
 
 function dungPhu(b, opt = {}) {
   if (!world || !b || zoneLoad || travelBusy) return Promise.resolve(false);
-  if (camPhu()) { P.hud.canh("Không thể sử dụng Thổ Địa Phù ở đây"); return Promise.resolve(false); }
+  if (camPhu()) { P.hud.canh("Không thể sử dụng Thổ Địa Phù ở đây"); return Promise.resolve(false); } 
   if (!FARM_KINDS.has(world.zone.kind)) { P.hud.msg("Đang ở thành — Thổ Địa Phù dùng để bãi luyện công"); return Promise.resolve(false); }
   const { thanh: tz, ...o } = opt, town = tz || shopTown() || townZone(), p = world.player, cu = { z: world.zone.id, x: Math.round(p.x), y: Math.round(p.y), ...(world.chung ? { c: 1 } : {}) };
   if (!town) return Promise.resolve(false);
@@ -3598,15 +3595,15 @@ function xaPhuFn(id) {
     return { text: "Xin lựa chọn: ", opts: [...g.map((z) => [`${z.n} (cấp ${z.lo}–${z.hi})`, xeChon(z)]), ["Chọn cấp khác", "KhuLuyenCong"], ["Không đi đâu cả ", null]] };
   }
   if (id === "StationFun") {
-    const zs = P.maps.zones.filter((z) => TOWN_KINDS.has(z.kind) && !z.tkBd && (!world || z.id !== world.zone.id));
+    const zs = P.maps.zones.filter((z) => TOWN_KINDS.has(z.kind) && !z.tkBd && (!world || z.id !== world.zone.id)); 
     if (!zs.length) return { text: XE_KHONG, opts: [] };
     return { text: "Xin lựa chọn: ", opts: [...zs.map((z) => [z.n, () => xeThanh(z)]), ["Không đi đâu cả ", null]] };
   }
-  if (id === "GotoClearSkillMap") { tayTuy({ viec: "xaPhu" }); return { close: true }; }
+  if (id === "GotoClearSkillMap") { tayTuy({ viec: "xaPhu" }); return { close: true }; } 
   if (id === "TownPortalFun") {
     const d = hero.diemCu, z = d && P.maps.zones.find((x) => x.id === d.z);
     if (!z) return { text: "Ngươi chưa dùng Thổ Địa Phù — không có địa điểm cũ để trở lại.", opts: [] };
-    xeToi(z, [d.x, d.y], !!d.c);
+    xeToi(z, [d.x, d.y], !!d.c); 
     return { close: true };
   }
   return null;
@@ -3645,8 +3642,8 @@ function chucNangFn(id) {
   if (id === "npcCotCo") { cotCoMo(); return { close: true }; } // cụm 3: Cột Cờ (Chào/Hạ Cờ)
   if (id.startsWith("npcVang|")) { npcVangMo(id.slice(8)); return { close: true }; } // cụm 1: trang bị vàng (vo-danh / truyen-thuyet / vo-song)
   if (id === "NhapMaKichHoat") { nhapMaKichHoat(); return { close: true }; } // Lễ quan Ba Lăng (anh 29/10)
-  if (id === "HuyVatPham") { huyVatPham(); return { close: true }; }
-  if (/^MoPassRuong(:|$)/.test(id)) return moPassRuong(id);
+  if (id === "HuyVatPham") { huyVatPham(); return { close: true }; } 
+  if (/^MoPassRuong(:|$)/.test(id)) return moPassRuong(id); 
   if (id === "buy_addibox") {
     const gia = (L.ruong || {}).moRong || [], n = hero.ruongMo | 0;
     if (n >= gia.length) return { text: `Thẩm Cửu: Ngươi đã có đủ ${gia.length} rương mở rộng rồi, ta không còn chiếc nào nữa.`, opts: [["Đa tạ", null]] };
@@ -3749,7 +3746,7 @@ function xeToi(z, at, chung) {
   if (zoneLoad || travelBusy) return;
   const tr = banTruong(z), c = tr != null ? tr : !!chung && laQc(z);
   if(!Net.server){hero.farmZone=z.id;hero.farmChung=c?1:0;return travelAction(at?{kind:'return'}:dichTh({kind:'farm',z:z.id,c:c?1:0})).catch(fail);}
-  P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`);
+  P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`); 
   if (tr != null && laQc(z)) P.hud.msg(`Đồi trưởng ${doiTt.truong} đang ở ${z.n} bản ${tr ? "quái chung" : "quái riêng"} — vào cùng bản`);
   if (at) delete hero.diemCu;
   hero.farmZone = z.id; hero.farmChung = c ? 1 : 0;
@@ -3772,7 +3769,7 @@ function xeThanh(z) {
 }
 
 
-let diXe = null;
+let diXe = null; 
 const xaPhuNpc = (w) => { const p=w.player;return w.npcs.filter(n=>Object.values(P.npcDlg?.scripts[n.script]?.nodes||{}).some(node=>node.opts?.some(option=>['WayPointFun','StationFun','TownPortalFun'].includes(option[1])))).sort((a,b)=>ldist(a.x,a.y,p.x,p.y)-ldist(b.x,b.y,p.x,p.y))[0]||null; };
 function xeTick() {
   const w = world, p = w.player, d = diXe;
@@ -3803,7 +3800,7 @@ function treoTick() {
   if (!w.auto || p.hp <= 0) return;
   if (treoNghi.phu && phuTrongTui()) treoNghi.phu = false;
   if (FARM_KINDS.has(w.zone.kind) && !thanh) {
-    if (T.boss && w.bossGan(false)) return;
+    if (T.boss && w.bossGan(false)) return; 
     if (A.veThanh.on && p.hp * 100 < p.hpMax * A.veThanh.pct) return veThanh("sinh lực thấp");
 
     const conCho = conChoMon(T), kieu = A.nhat.kieu, camMap = kieu === "train", pots = hpPotions(), mpots = mpPotions();
@@ -3839,11 +3836,11 @@ function treoTick() {
     if (chayToi(shopNpc(w), thanh.t0)) return;
     thanh.buoc = "mua";
     thanh.truoc = { tui: freeCells(), thuoc: hpPotions(), nl: mpPotions() };
-    const giu = A.nhat.kieu === "rac" ? giuRac(A.nhat) : null;
+    const giu = A.nhat.kieu === "rac" ? giuRac(A.nhat) : null; 
     const owner=hero,prep=thanh;
     doItem({ act: "thanh", ban: T.ban || !!giu, ...(giu ? { giu } : {}), sua: T.sua.thanh, mua: T.mua.filter((m) => m.on).map((m) => [m.k, m.n]), ...(T.cat.on ? { cat: T.cat.giu } : {}) }).then(() => {
       if(hero!==owner||world!==w||thanh!==prep)return;
-      for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k);
+      for (const m of T.mua) if (m.on && potCount(m.k)) quickAdd(m.k); 
       if (!thanh) return;
 
       if(T.phu?.on&&tapHoaNpc(w)){thanh.buoc='tapHoa';thanh.t1=performance.now();thanh.giu=giu;return;}
@@ -3867,7 +3864,7 @@ function veBai(w = world, treo = true, dau = "Đã hồi phục") {
 
   const oLai = () => { w.holdMove = false; if (treo && world === w && w.auto) toggleAuto(); };
   const T = hero.auto.treo, theoT = T.on && T.bai != null, back = P.maps.zones.find((z) => z.id === (theoT ? T.bai : hero.farmZone));
-  const bc = !!back && laQc(back) && (theoT ? !!T.chung : !!hero.farmChung), tenB = back ? back.n + (bc ? " (quái chung)" : "") : "";
+  const bc = !!back && laQc(back) && (theoT ? !!T.chung : !!hero.farmChung), tenB = back ? back.n + (bc ? " (quái chung)" : "") : ""; 
   if (back && !moBai(back)) { P.hud.msg(`${dau} — ${chuaMo(back)}`); oLai(); }
 
 
@@ -3901,7 +3898,7 @@ function nghiThanh(T) {
   if (!conChoMon(T) && freeCells() <= t.tui) treoNghi.tui = true;
   if (hpPotions() <= T.thuoc && hpPotions() <= t.thuoc) treoNghi.thuoc = true;
   if (mpPotions() <= T.nl && mpPotions() <= t.nl) treoNghi.nl = true;
-  if (T.sua.on && doSap(T.sua.pct)) treoNghi.sua = true;
+  if (T.sua.on && doSap(T.sua.pct)) treoNghi.sua = true; 
   thanh.buoc = "nghi"; world.resting = true;
 }
 
@@ -3954,7 +3951,7 @@ function bossTick() {
   const B = hero.auto.boss, b = bossSong(), p = w.player;
   if (!w.auto) { bossDi = null; return; }
   if (b && w.bossGan(false)) bossTheo = b.u;
-  if (!b) {
+  if (!b) { 
     bossTheo = 0; bossDi = null;
     if (bossVe && B.veBai && TOWN_KINDS.has(w.zone.kind) && !thanh && !diXe && !zoneLoad) { bossVe = 0; P.hud.msg("Trợ Thủ: boss thế giới đã hết — bán / mua rồi về bãi treo máy"); thanh = { buoc: "di", t0: performance.now(), why: "boss thế giới đã hết" }; }
     else if (bossVe && !TOWN_KINDS.has(w.zone.kind)) bossVe = 0;
@@ -3983,7 +3980,7 @@ function bossTick() {
 }
 
 function treoStart() {
-  const T = hero.auto.treo, z = P.maps.zones.find((x) => x.id === T.bai), tc = !!z && laQc(z) && !!T.chung;
+  const T = hero.auto.treo, z = P.maps.zones.find((x) => x.id === T.bai), tc = !!z && laQc(z) && !!T.chung; 
   if (z && !moBai(z)) return P.hud.msg("Trợ Thủ: " + chuaMo(z));
   if (!world.auto) toggleAuto();
   if (!z || (z.id === world.zone.id && tc === !!world.chung)) return P.hud.msg("Trợ Thủ: treo máy ở " + world.zone.n + (world.chung ? " (quái chung)" : ""));
@@ -3995,7 +3992,7 @@ function treoStart() {
   if (TOWN_KINDS.has(world.zone.kind)) { thanh = { buoc: "di", t0: performance.now(), why: "chuẩn bị treo máy" }; return P.hud.msg(`Trợ Thủ: bán / mua ở ${world.zone.n} rồi đi Xa phu tới ${ten}`); }
   const b = phuTrongTui();
   if (!b) return P.hud.msg("Trợ Thủ: hết Thổ Địa Phù — không về thành đi bãi được (Tạp hóa Ba Lăng bán)");
-  thanh = { buoc: "di", t0: performance.now(), why: "đổi bãi treo máy" };
+  thanh = { buoc: "di", t0: performance.now(), why: "đổi bãi treo máy" }; 
   dungPhu(b).then((ok) => { if (!ok) thanh = null; else P.hud.msg(`Trợ Thủ: về thành bán / mua rồi đi Xa phu tới ${ten}`); });
 }
 
@@ -4057,7 +4054,7 @@ function tuDungTick() {
 
   for (const r of A.ds || []) {
     const D = r.on && (ItemDB.item(r.k) || {}).dung; if (!D || D.loai !== "trangThai" || conBuff(D.buff)) continue;
-    if (laVatTk(r.k) && !TongKim.laTo()) continue;
+    if (laVatTk(r.k) && !TongKim.laTo()) continue; 
     const it = (hero.bag || []).find((x) => x.k === r.k && x.n > 0);
     if (it && thu(r.k, () => dungVat(it), () => conBuff(D.buff))) return;
   }
@@ -4077,9 +4074,9 @@ let doiTt = null, doiLuc = 0;
 const moiDaHoi = new Set(), moiLuc = new Map(), moiTuVao = new Set();
 function doiApply(d) {
   doiTt = d && d.tv ? d : null;
-  if (world) world.coDoi = !!(doiTt && doiTt.mo && doiTt.truong === hero.name);
-  if (world) world.doiTen = doiTt ? new Set(doiTt.tv.map((x) => x.ten).filter((n) => n !== hero.name)) : null;
-  for (const t of (d && d.bao) || []) P.hud.msg(t);
+  if (world) world.coDoi = !!(doiTt && doiTt.mo && doiTt.truong === hero.name); 
+  if (world) world.doiTen = doiTt ? new Set(doiTt.tv.map((x) => x.ten).filter((n) => n !== hero.name)) : null; 
+  for (const t of (d && d.bao) || []) P.hud.msg(t); 
   const cho = [];
   for (const m of (d && d.moi) || []) {
     if (!hero) break;
@@ -4088,8 +4085,8 @@ function doiApply(d) {
       const D = hero.auto.doi;
 
 
-      if (D.tuVao && !D.truong && world && world.auto && !(world.pk && world.pk()) && (!doiTt || doiTt.tv.length < 2)) { moiTuVao.add(m.id); doiLam({ viec: "nhan", id: m.id }); continue; }
-      if (document.body.classList.contains("dt") && !(doiTt && doiTt.tv.length > 1)) P.hud.msg(`${m.tu} mời bạn gia nhập nhóm của họ`);
+      if (D.tuVao && !D.truong && world && world.auto && !(world.pk && world.pk()) && (!doiTt || doiTt.tv.length < 2)) { moiTuVao.add(m.id); doiLam({ viec: "nhan", id: m.id }); continue; } 
+      if (document.body.classList.contains("dt") && !(doiTt && doiTt.tv.length > 1)) P.hud.msg(`${m.tu} mời bạn gia nhập nhóm của họ`); 
     }
     if (!moiTuVao.has(m.id)) cho.push(m);
   }
@@ -4135,12 +4132,12 @@ function menuNguoi(o, cx, cy) {
   document.querySelector(".jx-menu")?.remove();
   const m = document.createElement("div");
   m.className = "jx-menu jx-nguoi";
-  const sap = sapCuaTen(o.name);
+  const sap = sapCuaTen(o.name); 
   m.innerHTML = `<div class="dau">${esc(o.name)}${o.lvl ? ` — cấp ${o.lvl}` : ""}</div>${sap ? `<div data-v="sap">Xem sạp</div>` : ""}<div data-v="gd">Giao dịch${o.gd === 1 ? "" : o.gd === 2 ? " <small>(đang giao dịch)</small>" : " <small>(chưa mở giao dịch)</small>"}</div><div data-v="doi">Tổ đội</div><div data-v="xem">Xem trang bị</div>`;
   m.onclick = (e) => {
     const d = e.target.closest("[data-v]"); if (!d) return;
     m.remove(); P.audio.ui("click");
-    if (o.tkb) return menuBot(o, d.dataset.v);
+    if (o.tkb) return menuBot(o, d.dataset.v); 
     if (d.dataset.v === "sap") GW.cho.xemSap(sap.k);
     else if (d.dataset.v === "xem") xemTrangBi(o.name);
     else if (d.dataset.v === "gd") gdLam({ viec: "xin", ten: o.name }); else doiLam({ viec: "moi", ten: o.name });
@@ -4167,7 +4164,7 @@ function xemTrangBi(ten) {
 
 
 
-const SAP_HINH = ["passerby063_3", "passerby072_2", "passerby074_4"];
+const SAP_HINH = ["passerby063_3", "passerby072_2", "passerby074_4"]; 
 
 function baoChoTin(t, lan = 0) { if (P.hud.el) P.hud.msg(t, MAU_TIN.tien); else if (lan < 60) setTimeout(() => baoChoTin(t, lan + 1), 500); }
 const SAP_GAN = 40;
@@ -4188,7 +4185,7 @@ function moSap(on) {
   const p = w.player;
   return choLam({ viec: "mo", on: on ? 1 : 0, bai: w.zone.id, x: Math.round(p.x), y: Math.round(p.y) }).then((j) => {
     if (j && on && world === w) { p.path = null; p.goal = null; w.sit(true); }
-    if (j) { choV.v = 0; sapLuc = 0; }
+    if (j) { choV.v = 0; sapLuc = 0; } 
     return j;
   });
 }
@@ -4255,9 +4252,9 @@ function sapTick(ngay) {
 }
 function doiTick() {
   const w = world, D = hero.auto.doi, t = performance.now();
-  if (!w || !w.auto || !D.tuMoi || t - doiLuc < 3000 || (w.pk && w.pk())) return;
+  if (!w || !w.auto || !D.tuMoi || t - doiLuc < 3000 || (w.pk && w.pk())) return; 
   doiLuc = t;
-  if (doiTt && (doiTt.truong !== hero.name || doiTt.tv.length >= (doiTt.toiDa || 8))) return;
+  if (doiTt && (doiTt.truong !== hero.name || doiTt.tv.length >= (doiTt.toiDa || 8))) return; 
 
 
   const thanh = TOWN_KINDS.has(w.zone.kind);
@@ -4266,14 +4263,14 @@ function doiTick() {
   const o = [...w.others.values()].filter((e) => !trong.has(e.name) && xa(e) <= DOI_GAN && t - (moiLuc.get(e.name) ?? -1e9) > 60000 && !(thanh && w.map.an(e.x, e.y))).sort((a, b) => xa(a) - xa(b))[0];
   if (!o) return;
   moiLuc.set(o.name, t);
-  doiLam({ viec: "moi", ten: o.name, tu: 1 }, true);
+  doiLam({ viec: "moi", ten: o.name, tu: 1 }, true); 
 }
 
 
 
 function theoCua(w) {
   const D = hero && hero.auto && hero.auto.doi;
-  if (!D || !w.auto || !(D.theo.on || D.cungMuc) || (w.pk && w.pk())) return null;
+  if (!D || !w.auto || !(D.theo.on || D.cungMuc) || (w.pk && w.pk())) return null; 
   const truong = doiTt && doiTt.truong !== hero.name ? doiTt.truong : null;
   const o = D.theo.on ? w.others.get(D.theo.ten || truong || "") : null, L = D.cungMuc && truong ? w.others.get(truong) : null;
   if (!o && !L) return null;
@@ -4306,10 +4303,10 @@ const dev = new DevTool({
 
 
   tongKim: (b) => Net.tongKimQt(b), tkTt: () => TongKim.tomTat(),
-  tkVao: () => tongKimNpc({ viec: "mo" }, { name: "Mộ binh quan" }),
+  tkVao: () => tongKimNpc({ viec: "mo" }, { name: "Mộ binh quan" }), 
   tkMo: (o) => {
     const w = world; if (!w) return Promise.reject(new Error("Chưa vào game"));
-    const trai = TongKim.chonDoanh(w);
+    const trai = TongKim.chonDoanh(w); 
     if (!trai) return Promise.reject(new Error("Bãi này không đủ chỗ đặt 2 doanh trại — sang bãi rộng hơn"));
     return Net.tongKimQt({ viec: "mo", bai: w.zone.id, trai, ...o });
   },
@@ -4369,13 +4366,13 @@ const keyAct = {
   open(n, key) {
     if (n === "options") return P.win.get("options").toggle();
     if (n === "help") return showHelp();
-    if (n === "map") return P.hud._mmButton("SwitchBtn");
+    if (n === "map") return P.hud._mmButton("SwitchBtn"); 
     if (n === "FullScreen") return toggleFullscreen();
     if (OPEN_BTN[n]) return GW.toggle(OPEN_BTN[n]);
     todoMsg(key, `${key}: ${OPEN_VI[n] || n} — chưa có`);
   },
   toggle(n, key) {
-    if (SWITCH_BTN[n]) return $(`#jxhud [data-k="${SWITCH_BTN[n]}"]`).click();
+    if (SWITCH_BTN[n]) return $(`#jxhud [data-k="${SWITCH_BTN[n]}"]`).click(); 
     if (n === "showplayername" || n === "showplayerlife") {
       const k = n === "showplayername" ? "showName" : "showLife";
       P.settings[k] = !P.settings[k]; saveSettings();
@@ -4386,7 +4383,7 @@ const keyAct = {
   },
   focusChat: () => $("#jxhud .jx-input").focus(),
   clearChat: () => P.hud.clearChat(),
-  skill() {},
+  skill() {}, 
   useItem: (i) => quickUse(i, false, true),
   phrase(i) { const t = (P.hud.M.phrases || [])[i]; if (t) P.hud.chat(P.hud.channel, hero.name, t, true); },
 
@@ -4406,15 +4403,15 @@ function toggleAuto() { world.auto = !world.auto; if (world.auto) { world.neo = 
 
 function toggleSound() { const m = !P.audio.muted; P.audio.setMuted(m); P.settings.muted = m; saveSettings(); P.hud.msg("Âm thanh: " + (m ? "Tắt" : "Bật")); }
 addEventListener("keydown", (e) => {
-  if (LOADING.on) { e.preventDefault(); return; }
+  if (LOADING.on) { e.preventDefault(); return; } 
   if (!world || !keys || document.activeElement.matches("input, select, .jx-display *")) return;
   const plain = !e.ctrlKey && !e.altKey && !e.shiftKey;
   if (e.code === "Space" && plain) { e.preventDefault(); return toggleAuto(); }
   if (e.code === "KeyM" && e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); return toggleSound(); }
   if (e.code === "Backquote" && plain && devOn()) { e.preventDefault(); return dev.toggle(); }
-  if (e.code === "F10" && plain && Net.me && Net.me.admin) { e.preventDefault(); return qt.toggle(); }
-  if (e.code === "KeyK" && plain && TT) { e.preventDefault(); return TT.toggle(); }
-  if (e.code === "Escape" && plain && GW) { e.preventDefault(); return GW.esc(); }
+  if (e.code === "F10" && plain && Net.me && Net.me.admin) { e.preventDefault(); return qt.toggle(); } 
+  if (e.code === "KeyK" && plain && TT) { e.preventDefault(); return TT.toggle(); } 
+  if (e.code === "Escape" && plain && GW) { e.preventDefault(); return GW.esc(); } 
   if (e.code === "PrintScreen") return; // Windows chỉ gửi keyup cho PrintScreen
   keys.handle(e);
 });
@@ -4452,12 +4449,12 @@ function resize() {
   cv.width = Math.round(vw * dpr * rs); cv.height = Math.round(vh * dpr * rs);
 }
 function rsTick(f, jsMs) {
-  const tk = !!(world && TongKim.laTo()), han = khungNenNay() || (DT && DT.on && DT.khung && DT.khung <= RS_THAP);
+  const tk = !!(world && TongKim.laTo()), han = khungNenNay() || (DT && DT.on && DT.khung && DT.khung <= RS_THAP); 
   let moi = rs;
   if (!tk) { moi = 1; rsXau = 0; }
   else if (!han && f < RS_THAP && jsMs < 500 / f) { if (++rsXau >= 6) { rsXau = 0; moi = Math.max(RS_MIN, Math.round((rs - RS_NAC) * 100) / 100); } }
   else rsXau = 0;
-  if (moi !== rs) rsCho = moi;
+  if (moi !== rs) rsCho = moi; 
 }
 addEventListener("resize", resize); resize();
 
@@ -4466,7 +4463,7 @@ addEventListener("resize", resize); resize();
 function camTarget() {
   const p = world.player, m = world.map, W = vw / zoom, H = vh / zoom, px = Math.round(p.x), py = Math.round(p.y);
   const cx = m.w <= W ? (m.w - W) / 2 : Math.max(0, Math.min(m.w - W, px - W / 2));
-  const cy = m.h <= H ? (m.h - H) / 2 : Math.max(0, Math.min(m.h - H, py - H * (DT ? DT.neoY() : 0.55)));
+  const cy = m.h <= H ? (m.h - H) / 2 : Math.max(0, Math.min(m.h - H, py - H * (DT ? DT.neoY() : 0.55))); 
   return [Math.round(cx), Math.round(cy)];
 }
 function snapCam() { [cam.x, cam.y] = camTarget(); }
@@ -4494,7 +4491,7 @@ function mouseAct(e) {
   const [x, y] = mouseAt(e), n = chamDt ? null : world.npcAt(x, y), m = n ? null : world.mobAt(x, y), d = n || m || chamDt ? null : world.dropAt(x, y);
 
   const tay = DT && DT.on && e.pointerType === "touch" && e.button === 0 && !d && /^Mouse_Action/.test(cmd);
-  const o = tay ? (!m ? world.otherAt(x, y) || world.botAt(x, y) : m.tkb && !m.tkq ? m : null) : null;
+  const o = tay ? (!m ? world.otherAt(x, y) || world.botAt(x, y) : m.tkb && !m.tkq ? m : null) : null; 
   if (o) {
     if (chamNguoi) clearTimeout(chamNguoi.t);
 
@@ -4508,8 +4505,8 @@ function mouseAct(e) {
   const sapO = /^Mouse_Action/.test(cmd) && !n && !m && !d && !chamDt && world.bangHieu && world.bangHieu.size ? world.otherAt(x, y) : null, sapK = sapO && world.bangHieu.has(sapO.name) && sapCuaTen(sapO.name);
   if (sapK) return GW.cho.xemSap(sapK.k);
   if (/^Mouse_Action/.test(cmd)) { if (n) world.clickNpc(n); else if (m) world.clickMob(m); else if (d) world.clickDrop(d); else { world.clickGround(x, y); world.clickFx = { x, y, at: world.time }; holdStart(e); } }
-  else if (/^Mouse_Force1/.test(cmd)) { if (!world.useRight(m, x, y) && m) world.clickMob(m); }
-  else if (/^Mouse_Force0/.test(cmd)) world.useLeft(m, x, y);
+  else if (/^Mouse_Force1/.test(cmd)) { if (!world.useRight(m, x, y) && m) world.clickMob(m); } 
+  else if (/^Mouse_Force0/.test(cmd)) world.useLeft(m, x, y); 
   else if (/^Mouse_Force/.test(cmd)) { if (m) world.clickMob(m); }
   else if (/^Mouse_Menu/.test(cmd)) { const k = world.otherAt(x, y) || world.botAt(x, y); if (k) menuNguoi(k, e.clientX, e.clientY); } // + bot Tống Kim (anh 06/11)
   else if (cmd) todoMsg(name, `${name}: ${{ Mouse_Say: "mật đàm", Mouse_PartnerAction: "đồng hành", Mouse_Emote_Menu: "biểu cảm" }[cmd.replace(/\(.*$/, "")] || cmd} — chưa có`);
@@ -4520,8 +4517,8 @@ function chamNguoiXong(e, keo) {
   if (keo && Math.hypot(e.clientX - c.cx, e.clientY - c.cy) <= 10) return true;
   clearTimeout(c.t); chamNguoi = null;
   if (e.type === "pointercancel") return true;
-  if (c.danh && !keo) return true;
-  if (c.o.tkb && c.o.alive && world.mobs.includes(c.o) && !keo) { world.clickMob(c.o); return true; }
+  if (c.danh && !keo) return true; 
+  if (c.o.tkb && c.o.alive && world.mobs.includes(c.o) && !keo) { world.clickMob(c.o); return true; } 
   world.clickGround(c.x, c.y); world.clickFx = { x: c.x, y: c.y, at: world.time };
   if (keo) holdStart({ button: 0, pointerId: c.id, clientX: e.clientX, clientY: e.clientY });
   return true;
@@ -4550,11 +4547,11 @@ function holdEnd() {
   if (world.auto) { const p = world.player; p.goal = null; p.path = null; p.manual = false; world.neo = [p.x, p.y]; }
 }
 function holdTick(now) {
-  if (!hold || now - hold.at < HOLD_T * 1000 || hold.thang) return;
-  hold.at = now; world.holdMove = true;
+  if (!hold || now - hold.at < HOLD_T * 1000 || hold.thang) return; 
+  hold.at = now; world.holdMove = true; 
   const p = world.player; if (p.hp <= 0 || p.dash || p.sit || (p.once && p.target && p.target.alive) || p.cast || p.queueSelf) return;
   const x = hold.cx / zoom + cam.x, y = hold.cy / zoom + cam.y;
-  if (ldist(p.x, p.y, x, y) < HOLD_MIN) return;
+  if (ldist(p.x, p.y, x, y) < HOLD_MIN) return; 
   if (p.goal && ldist(p.goal[0], p.goal[1], x, y) < 6 && p.path && p.path.length) return;
   world.clickGround(x, y);
 }
@@ -4581,7 +4578,7 @@ function joyMove(d) {
   if (p.hp > 0) { p.talkTo = null; p.target = null; p.loot = null; }
   if (p.hp <= 0 || p.dash || p.sit || p.cast || p.queueSelf) return;
   for (const f of JOY_DOAN) for (const a of JOY_GOC) {
-    if (f < 1 && Math.abs(a) > 1.06) continue;
+    if (f < 1 && Math.abs(a) > 1.06) continue; 
     const c = Math.cos(a), s = Math.sin(a), ux = d[0] * c - d[1] * s, uy = d[0] * s + d[1] * c, k = (JOY_DI * f) / (Math.hypot(ux, 2 * uy) || 1), x = p.x + ux * k, y = p.y + uy * k;
     if (M.walkable(x, y) && M.clear(p.x, p.y, x, y)) { p.talkTo = null; p.target = null; p.loot = null; p.goal = [x, y]; p.path = [[x, y]]; p.manual = true; hold.thang = true; return; }
   }
@@ -4591,17 +4588,17 @@ cv.addEventListener("pointercancel", (e) => { if (chamNguoiXong(e)) return; if (
 cv.addEventListener("lostpointercapture", (e) => { if (hold && e.pointerId === hold.id) holdEnd(); });
 addEventListener("blur", holdEnd);
 
-let curMob = null, mouseC = null;
+let curMob = null, mouseC = null; 
 cv.addEventListener("pointermove", (e) => {
   mouseC = scenePoint(e);
   if (!world) return;
   if (chamNguoi && chamNguoiXong(e, true)) return;
   if (hold && e.pointerId === hold.id) {
     [hold.cx, hold.cy] = mouseC;
-    if (e.button === 2 && e.buttons & 2) mouseAct(e);
-    if (!(e.buttons & 1)) holdEnd();
+    if (e.button === 2 && e.buttons & 2) mouseAct(e); 
+    if (!(e.buttons & 1)) holdEnd(); 
   }
-  const [x, y] = mouseAt(e), nn = world.npcAt(x, y), on = nn ? (nn.obj ? 8 : 2) : world.mobAt(x, y) ? 1 : world.dropAt(x, y) ? 3 : 0;
+  const [x, y] = mouseAt(e), nn = world.npcAt(x, y), on = nn ? (nn.obj ? 8 : 2) : world.mobAt(x, y) ? 1 : world.dropAt(x, y) ? 3 : 0; 
   if (on !== curMob) { curMob = on; cv.style.setProperty("--jxcur", P.hud.cursorCss(on)); }
 });
 
@@ -4616,7 +4613,7 @@ let simAt = 0, rafAt = 0;
 function simulate(now) {
   if (!simAt) simAt = now;
   const gap = (now - simAt) / 1000, vang = (luat().uyThac || {}).vangGiay || 90;
-  let el = (gap > vang ? 0 : Math.min(CATCHUP, gap)) * P.dev.speed;
+  let el = (gap > vang ? 0 : Math.min(CATCHUP, gap)) * P.dev.speed; 
   simAt = now;
   if(travelBusy||travelQueue?.pending)return;
 
@@ -4645,23 +4642,23 @@ function loop(now) {
   if (now - rafMoc >= 1000) { if (now - rafMoc < 2000) rafHz = Math.round((rafDem * 1000) / (now - rafMoc)); rafDem = 0; rafMoc = now; }
 
 
-  const kDt = DT && DT.on && DT.khung ? DT.khung : 0, kNen = khungNenNay(), kh = kNen && (!kDt || kNen < kDt) ? kNen : kDt;
+  const kDt = DT && DT.on && DT.khung ? DT.khung : 0, kNen = khungNenNay(), kh = kNen && (!kDt || kNen < kDt) ? kNen : kDt; 
   if (kh && now - veLuc < 1000 / kh - 3) { requestAnimationFrame(loop); return; }
   veLuc = now;
   rafAt = now;
   holdTick(now);
   const tL = performance.now();
   simulate(now);
-  fps.logic += performance.now() - tL;
+  fps.logic += performance.now() - tL; 
   snapCam();
-  if (rsCho != null) { rs = rsCho; rsCho = null; resize(); }
+  if (rsCho != null) { rs = rsCho; rsCho = null; resize(); } 
   ctx.setTransform(dpr * rs * zoom, 0, 0, dpr * rs * zoom, 0, 0);
   const t0 = performance.now();
   world.draw(ctx, cam, vw / zoom, vh / zoom);
   fpsTick(now, performance.now() - t0);
   hud();
   const p = world.player;
-  P.hud.drawMinimap({ player: p, mobs: world.mobs, others: world.others.values(), path: p.path, dong: world.dongMinh, tk: TongKim.laTo() && TongKim.st ? { phe: TongKim.st.phe, pheNguoi: TongKim.pheNguoi } : null });
+  P.hud.drawMinimap({ player: p, mobs: world.mobs, others: world.others.values(), path: p.path, dong: world.dongMinh, tk: TongKim.laTo() && TongKim.st ? { phe: TongKim.st.phe, pheNguoi: TongKim.pheNguoi } : null }); 
   if (DT) DT.tick();
   requestAnimationFrame(loop);
 }
@@ -4676,7 +4673,7 @@ function fpsTick(now, drawMs) {
   if (!fps.at) fps.at = now;
   if (now - fps.at < 500) return;
   const f = (fps.n * 1000) / (now - fps.at);
-  fpsLast = Math.round(f);
+  fpsLast = Math.round(f); 
 
   rsTick(f, (fps.logic + fps.draw) / fps.n);
   fpsEl.textContent = `FPS ${Math.round(f)} · ${(1000 / f).toFixed(1)} ms · logic ${(fps.logic / fps.n).toFixed(1)} ms · vẽ ${(fps.draw / fps.n).toFixed(1)} ms · quái ${world.mobs.filter((m) => m.alive).length}`
@@ -4706,20 +4703,20 @@ henGio(() => {
 
 let mocNhan = null;
 function hud() {
-  if (!hudMounted) return;
+  if (!hudMounted) return; 
   if (GW) GW.refresh();
   P.hud.tickInfo(performance.now());
 
   if (!!P.hud.toggles.Sit !== !!world.player.sit) P.hud.setToggle("Sit", !!world.player.sit);
-  const riding = world.riding();
+  const riding = world.riding(); 
   if (!!P.hud.toggles.Horse !== riding) P.hud.setToggle("Horse", riding);
   autoDrink(); quickHud(); if (!TongKim.laTo()) treoTick(); if (!laPh(world.zone) && !TongKim.laTo()) { bossTick(); TuLam.tick(); } nguaThanh(); tuDungTick(); doiTick(); sapTick(); cooldownHud(); trangThaiHud(); nhiemVuHud(); pldTick(); vaTick(); ViemDe.tick(); if (QuaiChung.w && QuaiChung.w === world) QuaiChung.tick();
-  world.phTuDanh = laPh(world.zone) && phO();
+  world.phTuDanh = laPh(world.zone) && phO(); 
   if (PhongHoa.w && PhongHoa.w === world) { PhongHoa.tick(); phMuaTick(); } PhongHoa.ve(world);
-  TongKim.tick();
+  TongKim.tick(); 
 
   if (GW && GW.storeOpen) { const p0 = world.player; if (!world.npcs.some((n) => n.viec === "ruong" && ldist(p0.x, p0.y, n.x, n.y) <= 220)) GW.W.get("store").hide(); }
-  (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible));
+  (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible)); 
   const p = world.player, need = P.chr.exp[hero.lvl - 1] || 1;
   P.hud.update({ lvl: hero.lvl, life: p.hp, lifeMax: p.hpMax, mana: p.mp, manaMax: p.mpMax, stamina: p.st, staminaMax: p.stMax, exp: hero.exp || 0, expMax: need, rank: hangCap ?? "?" });
 }
@@ -4747,8 +4744,8 @@ function boCuc(viec) {
 function save() {
   if (!hero) return;
   hero.last = Date.now();
-  if (world && !zoneLoad) hero.tuDanh = world.auto ? 1 : 0;
-  if (world && world.player && !zoneLoad) hero.viTri = { z: world.zone.id, x: Math.round(world.player.x), y: Math.round(world.player.y), ...(world.chung ? { c: 1 } : {}) };
+  if (world && !zoneLoad) hero.tuDanh = world.auto ? 1 : 0; 
+  if (world && world.player && !zoneLoad) hero.viTri = { z: world.zone.id, x: Math.round(world.player.x), y: Math.round(world.player.y), ...(world.chung ? { c: 1 } : {}) }; 
   Net.save(hero);
 }
 function loadSlot(i) { const h = Net.me && Net.me.nv[i]; return h && h.v === 1 && h.name ? fixLooks(JSON.parse(JSON.stringify({ ...h, slot: i }))) : null; }
