@@ -50,6 +50,7 @@ async function run() {
   crypto.randomUUID = () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, "0")}`;
   crypto.getRandomValues = (arr) => { for (let i = 0; i < arr.length; i++) arr[i] = (++uuid) & 255; return arr; };
   try {
+    const phong = [];
     const db = makeDB(fileURLToPath(new URL("../schema.sql", import.meta.url)));
     const env = {
       REALM_COMPAT: "1",
@@ -57,9 +58,9 @@ async function run() {
       SESSION_KEY: "k",
       SESSION_TTL: "604800",
       TEST_MODE: "1",
+      PVE_ACTOR_PREVIEW: "1",
       ASSETS: { fetch: async () => new Response("", { status: 404 }) },
-      PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) },
-    };
+      PHONG: { idFromName: (n) => n, get: () => ({ fetch: async (url, opts) => { phong.push({ url: String(url), method: String(opts && opts.method || "GET"), body: opts && opts.body != null ? String(opts.body) : null }); return new Response(JSON.stringify({ online: 1 }), { status: 200, headers: { "Content-Type": "application/json" } }); } }) },    };
     const ses = { a: {}, b: {} };
     const calls = [];
     async function goi(method, path, body, session = ses.a) {
@@ -90,6 +91,10 @@ async function run() {
     hero.srv.vt = { z: 53, x: 7548, y: 3966, t: Date.now() + 3600000, credit: 400 };
     await goi("PUT", "/api/nv/0", { hero });
     await goi("POST", "/api/nhip", { o: 0, s: { z: 53, x: 7548, y: 3966 }, hit: [], k: [] });
+    await goi("POST", "/api/sat-thu", { o: 0, viec: "mo" });
+    await goi("POST", "/api/sat-thu", { o: 0, viec: "nhan" });
+    await goi("POST", "/api/da-tau", { o: 0, viec: "mo" });
+    await goi("POST", "/api/pve-claim", { o: 0 });
 
     await goi("POST", "/api/dang-ky", { ten: "golden_friend", mk: "secret123" }, ses.b);
     await goi("POST", "/api/nv/0", { hero: { ...HERO, name: "Friend" } }, ses.b);
@@ -110,8 +115,9 @@ async function run() {
     dead.srv.mau = { hp: 10, mp: 0, t: Date.now() };
     save(dead);
     await goi("POST", "/api/nhip", { o: 0, s: { z: 53, x: 7548, y: 3966, hp: 0, mp: 0 }, hit: [], k: [] });
+    await goi("POST", "/api/travel", { o: 0, kind: "revive-info" });
 
-    return norm({ version: 1, clock: CLOCK, seed: SEED, calls, db: screenshot(db) });
+    return norm({ version: 1, clock: CLOCK, seed: SEED, calls, phong, db: screenshot(db) });
   } finally {
     globalThis.Date = RealDate;
     crypto.randomUUID = realUuid;

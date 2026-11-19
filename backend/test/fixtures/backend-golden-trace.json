@@ -1731,6 +1731,394 @@
     },
     {
       "method": "POST",
+      "path": "/api/sat-thu",
+      "status": 200,
+      "body": {
+        "say": {
+          "text": "Ta là Nhiếp Thí Trần. Ngươi muốn nhận nhiệm vụ săn boss sát thủ?",
+          "opts": [
+            [
+              "Nhận nhiệm vụ bậc 30",
+              "nhan"
+            ],
+            [
+              "Xem cách chơi",
+              "about"
+            ],
+            [
+              "Thôi",
+              null
+            ]
+          ]
+        },
+        "talk": [
+          "Bậc 30: boss cấp 35, bãi 92, 90, 193, 74.",
+          "Mỗi lần hạ boss được 8 lượt rơi theo bảng PC."
+        ],
+        "nv": {
+          "attr": {
+            "str": 0,
+            "dex": 0,
+            "vit": 0,
+            "eng": 0
+          },
+          "last": 1700000072000,
+          "viTri": {
+            "z": 53,
+            "x": 7548,
+            "y": 3966
+          },
+          "gold": 118,
+          "xu": 0,
+          "bag": [],
+          "equip": {},
+          "dat": [],
+          "datSeq": 0,
+          "lvl": 30,
+          "exp": 390,
+          "srv": {
+            "nk": 1700000081000,
+            "kb": 200,
+            "vt": {
+              "z": 53,
+              "x": 7548,
+              "y": 3966,
+              "t": 1700000083000,
+              "credit": 400,
+              "c": 0
+            },
+            "dmg": {
+              "11": 600
+            },
+            "hd": 94905,
+            "totalOnlineSeconds": 30,
+            "onl": {
+              "ng": 20231115,
+              "s": 30,
+              "nhan": 0,
+              "da": 0
+            },
+            "fy": {
+              "s": 30,
+              "ng": 0,
+              "ln": 0
+            },
+            "pt": {
+              "bd": 1700000021000,
+              "s": 30,
+              "kill": 2,
+              "exp": 390,
+              "vang": 118,
+              "roi": 0,
+              "chet": 0,
+              "t": 1700000081000
+            },
+            "tk": [
+              {
+                "ng": 20231115,
+                "s": 30,
+                "kill": 2,
+                "exp": 390,
+                "vang": 118
+              }
+            ]
+          },
+          "nvDaily": {
+            "ngay": "<date>",
+            "dem": 2,
+            "nhan": 0
+          },
+          "skills": {},
+          "name": "Golden",
+          "series": 0,
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15
+          },
+          "slot": 0,
+          "created": 1700000008000,
+          "v": 1,
+          "sex": "m",
+          "pts": 145,
+          "skPts": 29
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sat-thu",
+      "status": 200,
+      "body": {
+        "talk": [
+          "Nhiệm vụ bậc 30: hạ Khí Cầm Sĩ ở bãi 92.",
+          "Toạ độ: 612, 1890. Đi tới đó rồi giết nó."
+        ],
+        "tin": [
+          "Sát thủ: nhận nhiệm vụ Khí Cầm Sĩ (bãi 92)"
+        ],
+        "di": {
+          "z": 92,
+          "at": [
+            612,
+            1890
+          ]
+        },
+        "satThu": {
+          "nv": 27,
+          "cap": 30,
+          "xong": false
+        },
+        "nv": {
+          "attr": {
+            "str": 0,
+            "dex": 0,
+            "vit": 0,
+            "eng": 0
+          },
+          "last": 1700000072000,
+          "viTri": {
+            "z": 53,
+            "x": 7548,
+            "y": 3966
+          },
+          "gold": 118,
+          "xu": 0,
+          "bag": [],
+          "equip": {},
+          "dat": [],
+          "datSeq": 0,
+          "lvl": 30,
+          "exp": 390,
+          "srv": {
+            "nk": 1700000081000,
+            "kb": 200,
+            "vt": {
+              "z": 53,
+              "x": 7548,
+              "y": 3966,
+              "t": 1700000083000,
+              "credit": 400,
+              "c": 0
+            },
+            "dmg": {
+              "11": 600
+            },
+            "hd": 94905,
+            "totalOnlineSeconds": 30,
+            "onl": {
+              "ng": 20231115,
+              "s": 30,
+              "nhan": 0,
+              "da": 0
+            },
+            "fy": {
+              "s": 30,
+              "ng": 0,
+              "ln": 0
+            },
+            "pt": {
+              "bd": 1700000021000,
+              "s": 30,
+              "kill": 2,
+              "exp": 390,
+              "vang": 118,
+              "roi": 0,
+              "chet": 0,
+              "t": 1700000081000
+            },
+            "tk": [
+              {
+                "ng": 20231115,
+                "s": 30,
+                "kill": 2,
+                "exp": 390,
+                "vang": 118
+              }
+            ]
+          },
+          "nvDaily": {
+            "ngay": "<date>",
+            "dem": 2,
+            "nhan": 0
+          },
+          "skills": {},
+          "name": "Golden",
+          "series": 0,
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15
+          },
+          "slot": 0,
+          "created": 1700000008000,
+          "v": 1,
+          "sex": "m",
+          "pts": 145,
+          "skPts": 29,
+          "satThu": {
+            "nv": 27,
+            "cap": 30,
+            "luc": 1700000104000
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/da-tau",
+      "status": 200,
+      "body": {
+        "ds": [],
+        "homNay": {
+          "nhan": 0,
+          "tra": 0
+        },
+        "tong": 0,
+        "goiY": [
+          {
+            "id": 1012,
+            "loai": 1,
+            "ten": "horse:22",
+            "s": 2,
+            "link": 3
+          },
+          {
+            "id": 1025,
+            "loai": 1,
+            "ten": "meleeweapon:11",
+            "s": 3,
+            "link": 3
+          },
+          {
+            "id": 1027,
+            "loai": 1,
+            "ten": "meleeweapon:11",
+            "s": 3,
+            "link": 3
+          }
+        ],
+        "gioiHan": 50,
+        "nv": {
+          "attr": {
+            "str": 0,
+            "dex": 0,
+            "vit": 0,
+            "eng": 0
+          },
+          "last": 1700000072000,
+          "viTri": {
+            "z": 53,
+            "x": 7548,
+            "y": 3966
+          },
+          "gold": 118,
+          "xu": 0,
+          "bag": [],
+          "equip": {},
+          "dat": [],
+          "datSeq": 0,
+          "lvl": 30,
+          "exp": 390,
+          "srv": {
+            "nk": 1700000081000,
+            "kb": 200,
+            "vt": {
+              "z": 53,
+              "x": 7548,
+              "y": 3966,
+              "t": 1700000083000,
+              "credit": 400,
+              "c": 0
+            },
+            "dmg": {
+              "11": 600
+            },
+            "hd": 94905,
+            "totalOnlineSeconds": 30,
+            "onl": {
+              "ng": 20231115,
+              "s": 30,
+              "nhan": 0,
+              "da": 0
+            },
+            "fy": {
+              "s": 30,
+              "ng": 0,
+              "ln": 0
+            },
+            "pt": {
+              "bd": 1700000021000,
+              "s": 30,
+              "kill": 2,
+              "exp": 390,
+              "vang": 118,
+              "roi": 0,
+              "chet": 0,
+              "t": 1700000081000
+            },
+            "tk": [
+              {
+                "ng": 20231115,
+                "s": 30,
+                "kill": 2,
+                "exp": 390,
+                "vang": 118
+              }
+            ]
+          },
+          "nvDaily": {
+            "ngay": "<date>",
+            "dem": 2,
+            "nhan": 0
+          },
+          "skills": {},
+          "name": "Golden",
+          "series": 0,
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15
+          },
+          "slot": 0,
+          "created": 1700000008000,
+          "v": 1,
+          "sex": "m",
+          "pts": 145,
+          "skPts": 29,
+          "satThu": {
+            "nv": 27,
+            "cap": 30,
+            "luc": 1700000104000
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/pve-claim",
+      "status": 200,
+      "body": {
+        "claim": {
+          "count": 0,
+          "kn": 0,
+          "ids": []
+        },
+        "character": {
+          "cid": 1,
+          "ver": 5
+        },
+        "tui": {
+          "exp": 390,
+          "lvl": 30
+        }
+      }
+    },
+    {
+      "method": "POST",
       "path": "/api/dang-ky",
       "status": 200,
       "body": {
@@ -2516,8 +2904,8 @@
           },
           "v": 1,
           "slot": 0,
-          "created": 1700000107000,
-          "last": 1700000108000
+          "created": 1700000117000,
+          "last": 1700000118000
         }
       }
     },
@@ -3156,7 +3544,7 @@
         },
         "character": {
           "cid": 1,
-          "ver": 7,
+          "ver": 8,
           "epoch": 0
         },
         "drinks": {
@@ -3201,6 +3589,190 @@
           }
         }
       }
+    },
+    {
+      "method": "POST",
+      "path": "/api/travel",
+      "status": 200,
+      "body": {
+        "nv": {
+          "attr": {
+            "str": 0,
+            "dex": 0,
+            "vit": 0,
+            "eng": 0
+          },
+          "last": 1700000072000,
+          "viTri": {
+            "z": 53,
+            "x": 7548,
+            "y": 3966
+          },
+          "gold": 1118,
+          "xu": 0,
+          "bag": [
+            {
+              "k": "potion:1",
+              "u": 1000000,
+              "n": 3,
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "equip": {},
+          "dat": [],
+          "datSeq": 0,
+          "lvl": 30,
+          "exp": 0,
+          "srv": {
+            "nk": 1700000155000,
+            "kb": 200,
+            "vt": {
+              "z": 53,
+              "x": 7548,
+              "y": 3966,
+              "t": 1700000157000,
+              "credit": 400,
+              "c": 0
+            },
+            "dmg": {
+              "11": 600
+            },
+            "hd": 94905,
+            "totalOnlineSeconds": 40,
+            "onl": {
+              "ng": 20231115,
+              "s": 40,
+              "nhan": 0,
+              "da": 0
+            },
+            "fy": {
+              "s": 40,
+              "ng": 0,
+              "ln": 0
+            },
+            "pt": {
+              "bd": 1700000021000,
+              "s": 40,
+              "kill": 2,
+              "exp": 390,
+              "vang": 118,
+              "roi": 0,
+              "chet": 1,
+              "t": 1700000155000
+            },
+            "tk": [
+              {
+                "ng": 20231115,
+                "s": 40,
+                "kill": 2,
+                "exp": 390,
+                "vang": 118
+              }
+            ],
+            "mau": {
+              "hp": 0,
+              "mp": 0,
+              "t": 1700000159000
+            },
+            "chet": {
+              "id": "00000000-0000-4000-8000-000000000033",
+              "luc": 1700000159000
+            }
+          },
+          "nvDaily": {
+            "ngay": "<date>",
+            "dem": 2,
+            "nhan": 0
+          },
+          "skills": {},
+          "name": "Golden",
+          "series": 0,
+          "start": {
+            "str": 35,
+            "dex": 25,
+            "vit": 25,
+            "eng": 15
+          },
+          "slot": 0,
+          "created": 1700000008000,
+          "v": 1,
+          "sex": "m",
+          "pts": 145,
+          "skPts": 29,
+          "satThu": {
+            "nv": 27,
+            "cap": 30,
+            "luc": 1700000104000
+          },
+          "uMax": 1000000
+        },
+        "drinks": {
+          "v": 2,
+          "cid": 1,
+          "rev": 0,
+          "acks": {}
+        },
+        "character": {
+          "cid": 1,
+          "ver": 8,
+          "epoch": 0
+        },
+        "health": {
+          "hp": 0,
+          "hpMax": 320,
+          "mp": 0,
+          "mpMax": 45
+        },
+        "death": {
+          "dead": true,
+          "id": "00000000-0000-4000-8000-000000000033"
+        },
+        "activity": null,
+        "recover": null
+      }
+    }
+  ],
+  "phong": [
+    {
+      "url": "https://phong/nhip",
+      "method": "POST",
+      "body": "{\"ten\":\"golden_user\",\"tk\":\"golden_user\",\"uid\":1,\"characterId\":1,\"o\":0,\"zone\":19,\"lvl\":30,\"mcv\":null,\"ph\":null,\"chiso\":[8,9],\"tb\":[]}"
+    },
+    {
+      "url": "https://phong/hien-dien",
+      "method": "POST",
+      "body": "{\"uid\":1,\"o\":0,\"characterId\":1,\"ver\":1,\"ten\":\"Golden\",\"zone\":19,\"s\":{\"z\":19,\"x\":100,\"y\":100,\"dir\":0,\"act\":\"stand\",\"tr\":[[1700000038000,100,100,0,\"stand\",0,1,0]]}}"
+    },
+    {
+      "url": "https://phong/nhip",
+      "method": "POST",
+      "body": "{\"ten\":\"golden_user\",\"tk\":\"golden_user\",\"uid\":1,\"characterId\":1,\"o\":0,\"zone\":19,\"lvl\":30,\"mcv\":null,\"ph\":null,\"chiso\":[8,9],\"tb\":[]}"
+    },
+    {
+      "url": "https://phong/hien-dien",
+      "method": "POST",
+      "body": "{\"uid\":1,\"o\":0,\"characterId\":1,\"ver\":2,\"ten\":\"Golden\",\"zone\":19,\"s\":{\"z\":19,\"x\":100,\"y\":100,\"dir\":0,\"act\":\"stand\",\"tr\":[[1700000065000,100,100,0,\"stand\",0,1,0]]}}"
+    },
+    {
+      "url": "https://phong/nhip",
+      "method": "POST",
+      "body": "{\"ten\":\"golden_user\",\"tk\":\"golden_user\",\"uid\":1,\"characterId\":1,\"o\":0,\"zone\":53,\"lvl\":30,\"mcv\":null,\"ph\":null,\"chiso\":[8,9],\"tb\":[]}"
+    },
+    {
+      "url": "https://phong/hien-dien",
+      "method": "POST",
+      "body": "{\"uid\":1,\"o\":0,\"characterId\":1,\"ver\":4,\"ten\":\"Golden\",\"zone\":53,\"s\":{\"z\":53,\"x\":7548,\"y\":3966,\"dir\":0,\"act\":\"stand\",\"tr\":[[1700000096000,7548,3966,0,\"stand\",0,1,0]]}}"
+    },
+    {
+      "url": "https://phong/nhip",
+      "method": "POST",
+      "body": "{\"ten\":\"golden_user\",\"tk\":\"golden_user\",\"uid\":1,\"characterId\":1,\"o\":0,\"zone\":53,\"lvl\":30,\"mcv\":null,\"ph\":null,\"chiso\":[8,9],\"tb\":[]}"
+    },
+    {
+      "url": "https://phong/hien-dien",
+      "method": "POST",
+      "body": "{\"uid\":1,\"o\":0,\"characterId\":1,\"ver\":8,\"ten\":\"Golden\",\"zone\":53,\"s\":{\"hp\":0,\"mp\":0,\"z\":53,\"x\":7548,\"y\":3966,\"dir\":0,\"act\":\"stand\",\"tr\":[[1700000173000,7548,3966,0,\"stand\",0,1,0]]}}"
     }
   ],
   "db": {
@@ -3236,15 +3808,15 @@
         "id": 1,
         "user_id": 1,
         "slot": 0,
-        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000072000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":1118,\"xu\":0,\"bag\":[{\"k\":\"potion:1\",\"u\":1000000,\"n\":3,\"x\":0,\"y\":0}],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000145000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000147000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000021000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000145000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000149000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000033\",\"luc\":1700000149000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000008000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29,\"uMax\":1000000}",
+        "data": "{\"attr\":{\"str\":0,\"dex\":0,\"vit\":0,\"eng\":0},\"last\":1700000072000,\"viTri\":{\"z\":53,\"x\":7548,\"y\":3966},\"gold\":1118,\"xu\":0,\"bag\":[{\"k\":\"potion:1\",\"u\":1000000,\"n\":3,\"x\":0,\"y\":0}],\"equip\":{},\"dat\":[],\"datSeq\":0,\"lvl\":30,\"exp\":0,\"srv\":{\"nk\":1700000155000,\"kb\":200,\"vt\":{\"z\":53,\"x\":7548,\"y\":3966,\"t\":1700000157000,\"credit\":400,\"c\":0},\"dmg\":{\"11\":600},\"hd\":94905,\"totalOnlineSeconds\":40,\"onl\":{\"ng\":20231115,\"s\":40,\"nhan\":0,\"da\":0},\"fy\":{\"s\":40,\"ng\":0,\"ln\":0},\"pt\":{\"bd\":1700000021000,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118,\"roi\":0,\"chet\":1,\"t\":1700000155000},\"tk\":[{\"ng\":20231115,\"s\":40,\"kill\":2,\"exp\":390,\"vang\":118}],\"mau\":{\"hp\":0,\"mp\":0,\"t\":1700000159000},\"chet\":{\"id\":\"00000000-0000-4000-8000-000000000033\",\"luc\":1700000159000}},\"nvDaily\":{\"ngay\":\"2023-11-15\",\"dem\":2,\"nhan\":0},\"skills\":{},\"name\":\"Golden\",\"series\":0,\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"slot\":0,\"created\":1700000008000,\"v\":1,\"sex\":\"m\",\"pts\":145,\"skPts\":29,\"satThu\":{\"nv\":27,\"cap\":30,\"luc\":1700000104000},\"uMax\":1000000}",
         "sua_luc": "<time>",
-        "ver": 7
+        "ver": 8
       },
       {
         "id": 2,
         "user_id": 2,
         "slot": 0,
-        "data": "{\"name\":\"Friend\",\"lvl\":30,\"exp\":0,\"series\":0,\"sex\":\"m\",\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"gold\":0,\"xu\":0,\"bag\":[],\"equip\":{},\"skills\":{},\"attr\":{},\"viTri\":{\"z\":19,\"x\":100,\"y\":100},\"v\":1,\"slot\":0,\"created\":1700000107000,\"last\":1700000108000}",
+        "data": "{\"name\":\"Friend\",\"lvl\":30,\"exp\":0,\"series\":0,\"sex\":\"m\",\"start\":{\"str\":35,\"dex\":25,\"vit\":25,\"eng\":15},\"gold\":0,\"xu\":0,\"bag\":[],\"equip\":{},\"skills\":{},\"attr\":{},\"viTri\":{\"z\":19,\"x\":100,\"y\":100},\"v\":1,\"slot\":0,\"created\":1700000117000,\"last\":1700000118000}",
         "sua_luc": "<time>",
         "ver": 0
       }
@@ -3252,6 +3824,8 @@
     "chat": [],
     "cho": [],
     "cong_thanh_tt": [],
+    "da_tau": [],
+    "da_tau_thuong": [],
     "diem_danh": [
       {
         "user_id": 1,
@@ -3402,11 +3976,11 @@
       {
         "id": 4,
         "ngay": "<date>",
-        "phut": 28333335,
+        "phut": 28333336,
         "user_id": 1,
         "ten": "golden_user",
         "zone": 53,
-        "giay": 64,
+        "giay": 74,
         "kill": 0,
         "cat": 0,
         "cap": 30,
