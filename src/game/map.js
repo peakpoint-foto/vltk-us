@@ -47,6 +47,15 @@ export class GameMap {
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
+    if (m.jmo && !meta.jmo[m.jmo] && (meta.jmoFiles || []).includes(m.jmo)) {
+      meta.jmo[m.jmo] = await thuLai(async () => {
+        const { r, keo } = await layCoHan(base + "full/jmo/" + m.jmo + ".json");
+        try {
+          if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+          return await r.json();
+        } finally { keo(true); }
+      });
+    }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
       if (m.objects) {
@@ -192,14 +201,15 @@ export class GameMap {
   drawObj(ctx, o) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, Math.round(o.x), Math.round(o.y));
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
   drawBg(ctx, cam, vw, vh) {
     if (!this.tiles) {
-      const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
-      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
+      const cx = Math.round(cam.x), cy = Math.round(cam.y);
+      const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
+      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
       return;
     }
     const T = this.tiles, S = T.size, C = T.cache;

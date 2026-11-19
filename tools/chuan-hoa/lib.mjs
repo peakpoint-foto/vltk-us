@@ -54,6 +54,12 @@ export function iniPc(p, enc = "latin1") {
   return o;
 }
 export function docJson(rel) { const f = path.join(WEB, rel); return JSON.parse(fs.readFileSync(f, "utf8").replace(/^﻿/, "")); }
+export function docFull() {
+  const meta = docJson("assets/web/map/full/index.json");
+  if (!meta.jmo) meta.jmo = {};
+  for (const k of meta.jmoFiles || []) if (!meta.jmo[k]) meta.jmo[k] = docJson(`assets/web/map/full/jmo/${k}.json`);
+  return meta;
+}
 export function coTep(rel) { return fs.existsSync(path.join(WEB, rel)); }
 export function docWeb(rel) { return fs.readFileSync(path.join(WEB, rel), "utf8"); }
 // ghi dữ liệu sinh: kèm _nguon / _ngay; chỉ khi --sinh

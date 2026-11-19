@@ -167,7 +167,7 @@ async function boot() {
   addEventListener("pointerdown", () => P.audio.unlock(), { capture: true });
   addEventListener("keydown", () => P.audio.unlock(), { capture: true });
   // tải sẵn ảnh m�n chọn m�y chủ / chọn nh�n vật / tạo nh�n vật ���� hi��n ngay
-  for (const u of ["chon-may-chu/selectsever.webp", "entry-redesign/character-courtyard.webp", "tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+  // anh man tao nhan vat (10 chan dung he) chi tai khi mo man: taiAnhTaoNv
   Net.onLost = kicked;
   // boss thế gi��i (bosstg.js ��� anh 31/10): trạng th�i qua k�nh tức thời; c�u b�o thư��ng như tin kinh nghi��m / tiền + khung kết quả (windows.js ketQuaBoss)
   Net.wsNghe("btg", (m) => BossTG.capNhat(m.b));
@@ -434,7 +434,11 @@ const SERIES_FLAVOR = [
 const GAME_VER = "0.1.0";
 let dangTao = false; // chặn gửi trùng khi tạo nhân vật (đổi giới tính/hệ không mở lại nút)
 
+function taiAnhTaoNv() {
+  for (const u of ["tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+}
 function createScreen(server, slot) {
+  taiAnhTaoNv();
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
@@ -1046,7 +1050,8 @@ function mergeFullMaps(maps, hud, full) {
     maps.maps[k] = m;
     if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; // t�nh từ assets/ui/hud/
   }
-  Object.assign(maps.jmo, full.jmo);
+  if (full.jmoFiles) maps.jmoFiles = full.jmoFiles;
+  Object.assign(maps.jmo, full.jmo || {});
   for (const z of full.zones) if (!maps.zones.some((x) => x.map === z.map)) maps.zones.push(z);
 }
 const TOWN_KINDS = new Set(["thành", "thôn"]);
@@ -4368,6 +4373,7 @@ const RS_NAC = 0.15, RS_MIN = 1, RS_THAP = 30;
 let rs = 1, rsXau = 0, rsCho = null;
 function resize() {
   dpr = Math.min(dprToiDa(), window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;   // M5: đồ họa thấp -> DPR 1
+  cv.classList.toggle("pixel", dpr < (window.devicePixelRatio || 1) - 0.001);
   const size = document.body.classList.contains("dt") ? null : SCENE_SIZES[sceneSize];
   if (size) {
     const fit = Math.min(1, vw / size[0], vh / size[1]);
@@ -4701,7 +4707,7 @@ function fixLooks(h) {
 }
 
 // trang ki��m / tr�nh duy��t ��iều khi��n ��ọc trạng th�i khi chạy �� m�y dev
-if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.VL = { P, get world() { return world; }, get hero() { return hero; }, get cam() { return cam; }, get zoom() { return zoom; }, get npcd() { return NPCD; }, get gw() { return GW; }, get dev() { return dev; }, get dt() { return DT; }, get tt() { return TT; }, get va() { return VaDoi; }, get vdd() { return VdDoi; }, get vde() { return ViemDe; }, get sn() { return SanNhim; }, get net() { return Net; }, get tl() { return TuLam; }, get bt() { return BossTG; }, get bd() { return { bossDi, bossTheo, bossVe, bossDaDi, thanh, diXe }; }, satThu: (b) => satThu(b), tayTuy: (b) => tayTuy(b), doi: (b) => doiLam(b), get ph() { return PhongHoa; }, get tk() { return TongKim; }, phVao: () => phVao(), phongHoaVe: (n) => phongHoaVe(n), phVeThanh: () => phVeThanh(), diBai: (id, at, chung) => gotoZone(P.maps.zones.find((z) => z.id === id), { at, ...(chung ? { chung: true } : {}) }) }; // chung: bản qu�i chung (c�ng cụ thử)
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.VL = { P, taiAnhTaoNv, get world() { return world; }, get hero() { return hero; }, get cam() { return cam; }, get zoom() { return zoom; }, get npcd() { return NPCD; }, get gw() { return GW; }, get dev() { return dev; }, get dt() { return DT; }, get tt() { return TT; }, get va() { return VaDoi; }, get vdd() { return VdDoi; }, get vde() { return ViemDe; }, get sn() { return SanNhim; }, get net() { return Net; }, get tl() { return TuLam; }, get bt() { return BossTG; }, get bd() { return { bossDi, bossTheo, bossVe, bossDaDi, thanh, diXe }; }, satThu: (b) => satThu(b), tayTuy: (b) => tayTuy(b), doi: (b) => doiLam(b), get ph() { return PhongHoa; }, get tk() { return TongKim; }, phVao: () => phVao(), phongHoaVe: (n) => phongHoaVe(n), phVeThanh: () => phVeThanh(), diBai: (id, at, chung) => gotoZone(P.maps.zones.find((z) => z.id === id), { at, ...(chung ? { chung: true } : {}) }) }; // chung: bản qu�i chung (c�ng cụ thử)
 
 boot();
 

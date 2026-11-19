@@ -1,0 +1,11 @@
+# Đường dẫn miễn trừ khỏi cổng asset (mỗi dòng 1 path, tương đối từ gốc deploy).
+#   missing <path>   : file không có ở mọi nguồn (phải ghi lý do trong PR)
+#   conflict <path>  : file khác payload nhưng cố ý giữ bản trong git
+# Không có tiền tố = miễn cả hai loại.
+
+# JSON dữ liệu do git quản lý, bản trong payload đã cũ; rsync --ignore-existing giữ bản git.
+conflict assets/data/ky-tran-cac.json
+conflict assets/data/maplist.json
+conflict assets/data/npc-them.json
+conflict assets/data/vat-ban-do.json
+conflict assets/web/map/full/index.json
