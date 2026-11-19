@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "payloadMinFiles": 22993,
+  "gateSha256": "8ac3930eede710307b150c324f67b6e147e1bf87fff5762f8ab27d6de5fea474",
+  "allowlistSha256": "596b59ecba58d7e6101f50003f709082237733b92d40d2224ec35ed6895a053a"
+}
