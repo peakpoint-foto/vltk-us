@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "584bd19",
+  "generatedFrom": "567dca8",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -1215,6 +1215,9 @@
       "label": "core"
     },
     "jmo-load": {
+      "label": "core"
+    },
+    "backend-golden-trace": {
       "label": "core"
     }
   },
