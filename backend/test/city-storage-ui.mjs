@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {docJson} from '../../tools/chuan-hoa/lib.mjs';
+import {docFull, docJson} from '../../tools/chuan-hoa/lib.mjs';
 const main=fs.readFileSync('src/game/main.js','utf8'),guard=main.split('\n').find(s=>s.includes('if (GW && GW.storeOpen)'));
-assert.ok(guard);const full=docJson('assets/web/map/full/index.json'),data=docJson('assets/data/vat-ban-do.json');
+assert.ok(guard);const full=docFull(),data=docJson('assets/data/vat-ban-do.json');
 const ldist=(x,y,a,b)=>Math.hypot(x-a,(y-b)*2);
 let count=0;
 for(const[id,rows]of Object.entries(data.maps)){

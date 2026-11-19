@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {docJson,docPc} from '../../tools/chuan-hoa/lib.mjs';
+import {docFull, docJson,docPc} from '../../tools/chuan-hoa/lib.mjs';
 import {Lua} from '../../tools/chuan-hoa/lua.mjs';
 import {GameMap} from '../../src/game/map.js';
-const source=docJson('docs/CHUAN-HOA/city-storage-region.json'),published=docJson('assets/data/vat-ban-do.json'),full=docJson('assets/web/map/full/index.json');
+const source=docJson('docs/CHUAN-HOA/city-storage-region.json'),published=docJson('assets/data/vat-ban-do.json'),full=docFull();
 const extra=docJson('assets/data/npc-them.json'),base=docJson('assets/data/mapnpcs.json');
 let total=0;
 for(const[id,count]of [[1,5],[11,5],[37,4],[53,1],[78,5],[80,5],[100,2],[162,2],[176,3]]){

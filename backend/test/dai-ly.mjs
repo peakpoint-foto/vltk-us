@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { docJson, iniPc, pcPath } from "../../tools/chuan-hoa/lib.mjs";
+import { docFull, docJson, iniPc, pcPath } from "../../tools/chuan-hoa/lib.mjs";
 import { GameMap } from "../../src/game/map.js";
-const full = docJson("assets/web/map/full/index.json"), meta = full.maps.c162;
+const full = docFull(), meta = full.maps.c162;
 assert.ok(meta, "Đại Lý162 phải có bản đồ sử dụng được trong web");
 assert.equal(meta.client.id, 162); assert.equal(meta.name, "Đại Lý");
 assert.equal(meta.client.path, iniPc("settings/maplist.ini", "gbk").List[162]);
