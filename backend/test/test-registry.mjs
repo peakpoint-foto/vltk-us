@@ -136,6 +136,10 @@ const listExtra = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", 
 assert.equal(listExtra.status, 2, "--list không được nuốt token");
 const dup = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--profile=release", "--profile=default"], { cwd: root, encoding: "utf8" });
 assert.equal(dup.status, 2, "tham số lặp phải bị từ chối");
+const emptyBool = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label=workerd", "--require-env="], { cwd: root, encoding: "utf8" });
+assert.equal(emptyBool.status, 2, "boolean rỗng phải bị từ chối");
+const emptyList = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--list="], { cwd: root, encoding: "utf8" });
+assert.equal(emptyList.status, 2, "--list= rỗng phải bị từ chối");
 
 const noEnv = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "workerd", "--require-env"], {
   cwd: root, encoding: "utf8", env: { ...process.env, AUDIT_TOOL_MODULES: "" },

@@ -41,6 +41,13 @@ for (let i = 0; i < argv.length; i++) {
   }
   args[k] = v;
 }
+for (const k of BOOL) {
+  if (Object.prototype.hasOwnProperty.call(args, k)
+    && args[k] !== true && args[k] !== "1" && args[k] !== "true") {
+    console.error(`FAIL: --${k} chỉ nhận true/1`);
+    process.exit(2);
+  }
+}
 const label = args.label === undefined ? "core" : String(args.label);
 const profile = args.profile === undefined ? "default" : String(args.profile);
 if (!label || label === "true") {
