@@ -11,6 +11,7 @@ const fonts = read("src/game/fonts.css");
 const game = read("game.html");
 const index = read("index.html");
 const main = read("src/game/main.js");
+const uiwin = read("src/game/uiwin.js");
 const hud = read("src/game/hud.js");
 
 for (const t of ["--v5-bg", "--v5-text", "--v5-gold", "--v5-line", "--v5-font"]) assert.ok(css.includes(t), "thiếu token " + t);
@@ -54,3 +55,8 @@ assert.match(hud, /_nvV5/, "hud.js thiếu renderer V5");
 assert.match(hud, /ui-v5/, "hud.js chưa nhánh flag V5");
 
 console.log("V5 tokens: palette, C01–C06, task C11, Andada Pro self-host và flag ?ui=v5 đạt");
+
+// Nền cửa sổ: token nền đục + chỉ áp cho cửa sổ client vẽ đục (trans=0) + ẩn chữ placeholder ClickHere
+assert.ok(css.includes("--v5-panel-solid"), "thiếu token --v5-panel-solid");
+assert.match(uiwin, /s\.trans === 0/, "chỉ cửa sổ trans=0 mới được phủ nền đục");
+assert.match(css, /\[data-n="ClickHere"\] \.jw-t/, "phải ẩn chữ placeholder ClickHere");

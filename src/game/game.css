@@ -560,7 +560,7 @@ body.jxcur input, body.jxcur textarea { cursor: text !important; }
 #jxwin .nvx { position: absolute; left: 18px; top: 44px; width: 382px; height: 368px; font: 13px/17px var(--jx); color: rgb(254,255,195); text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000; }
 #jxwin .nvx .bam { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 #jxwin .nvx small { color: rgb(201,191,165); margin-left: 6px; font-size: 12px; }
-#jxwin .nvx em { font-style: normal; font-size: 11px; line-height: 15px; padding: 0 5px; border: 1px solid; margin-left: 8px; white-space: nowrap; }
+#jxwin .nvx em { font-style: normal; font-size: 12px; line-height: 16px; padding: 0 5px; border: 1px solid; margin-left: 8px; white-space: nowrap; }
 #jxwin .nvx-d { margin: 1px 0; }
 #jxwin .nvx-th { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 12px; line-height: 14px; color: rgb(201,191,165); }
 #jxwin .nvx-th span { width: 52px; flex: none; }
