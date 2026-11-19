@@ -56,7 +56,7 @@ export async function dangNhap(c) {
     }
     const cookie = await ky(env, { u: row.id, t: Date.now() + Number(env.SESSION_TTL || 604800) * 1000, v: row.phien_version });
     await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm (chỉ khi bật `luu_ip`)
-    return json({ ten: row.ten, admin: !!row.admin, nv: (await reviveDeadOnLogin(env, row.id), await danhSachNv(env, row.id)), sv: svInfo(env) },
+    return json({ ten: row.ten, admin: !!row.admin, nv: (await reviveDeadOnLogin(env, row.id), await danhSachNv(env, row.id)), sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } },
                 200, { "Set-Cookie": docCookie(cookie) });
 }
 
@@ -79,7 +79,7 @@ export async function dangKy(c) {
     const row = await env.DB.prepare("SELECT id, ten, admin FROM users WHERE ten = ?").bind(String(ten)).first();
     const cookie = await ky(env, { u: row.id, t: Date.now() + 604800000 });
     await ghiIp(env, row.ten, ipCua(request));   // G6: IP băm khi đăng ký (nếu bật)
-    return json({ ten: row.ten, admin: false, nv: [null, null, null], sv: svInfo(env) }, 200, { "Set-Cookie": docCookie(cookie) });
+    return json({ ten: row.ten, admin: false, nv: [null, null, null], sv: { ...svInfo(env), uiV5: await uiV5Bat(env) } }, 200, { "Set-Cookie": docCookie(cookie) });
 }
 
 export async function taiNguyen(c) {
