@@ -18,23 +18,26 @@ const write = (p, s) => {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, s);
 };
-const mapIndex = () => ({
-  format: "vl-full-maps",
-  version: 1,
-  scale: 0.75,
-  maps: {
-    c1: {
-      name: "test",
-      w: 100,
-      h: 100,
-      tiles: { dir: "full/1/", size: 10, nx: 1, ny: 1, n: 1 },
-      objects: "full/1/objects.json",
-      jmo: "c1",
-      mini: { file: "full/1/mini.jpg" },
+const mapIndex = () => {
+  const obs = Buffer.alloc(13).toString("base64");
+  return {
+    format: "vl-full-maps",
+    version: 1,
+    scale: 0.75,
+    maps: {
+      c1: {
+        name: "test",
+        w: 100,
+        h: 100,
+        tiles: { dir: "full/1/", size: 10, nx: 1, ny: 1, n: 1 },
+        objects: "full/1/objects.json",
+        jmo: "c1",
+        mini: { file: "full/1/mini.jpg" },
+      },
     },
-  },
-  jmo: { c1: { w: 100, h: 100, gw: 10, gh: 10, cw: 10, ch: 10, regions: 1, blocked: 0, obs: "/" } },
-});
+    jmo: { c1: { w: 100, h: 100, gw: 10, gh: 10, cw: 10, ch: 10, regions: 1, blocked: 0, obs, an: obs } },
+  };
+};
 
 try {
   write(path.join(tmp, "index.html"), "<html></html>");
@@ -180,11 +183,59 @@ try {
   fs.rmSync(path.join(payload, "assets/ui/only-payload.png"));
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
+  write(path.join(tmp, "src/game/t.js"), 'const a="assets/ui/khong-co.png";const b=`${id}`;');
+  r = run();
+  assert.equal(r.status, 1, "literal trước template vẫn phải kiểm");
+  assert.match(r.stdout, /MISSING assets\/ui\/khong-co\.png/);
+  write(path.join(tmp, "src/game/t.js"), 'const a="assets/ui/khong-co.png?v=${id}";');
+  r = run();
+  assert.equal(r.status, 1, "query string không được che pathname thiếu");
+  assert.match(r.stdout, /MISSING assets\/ui\/khong-co\.png/);
+  fs.rmSync(path.join(tmp, "src/game/t.js"));
+
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/data/y.json)}");
+  write(path.join(payload, "assets/data/y.json"), "{");
+  r = run(["--payload", payload]);
+  assert.equal(r.status, 1, "JSON chỉ trong payload vẫn phải parse");
+  assert.match(r.stdout, /BAD-JSON assets\/data\/y\.json/);
+  fs.rmSync(path.join(payload, "assets/data/y.json"));
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
+
   write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
   write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
   write(path.join(tmp, "assets/web/map/full/1/objects.json"), "{}");
   write(path.join(tmp, "assets/web/map/full/1/mini.jpg"), JPG);
   assert.equal(run().status, 0, "index map hợp lệ phải xanh");
+  write(path.join(tmp, "assets/web/map/full/index.json"), "null");
+  r = run();
+  assert.equal(r.status, 1, "index null phải đỏ");
+  assert.match(r.stdout, /MAP-INDEX JSON\/object/);
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
+  write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), "");
+  r = run();
+  assert.equal(r.status, 1, "tile rỗng phải đỏ");
+  assert.match(r.stdout, /BROKEN assets\/web\/map\/full\/1\/0_0\.webp/);
+  write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
+  fs.rmSync(path.join(tmp, "assets/web/map/full/1/0_0.webp"));
+  write(path.join(tmp, "assets/web/map/full/1/99999_99999.webp"), WEBP);
+  r = run();
+  assert.equal(r.status, 1, "tile ngoài nx/ny phải đỏ");
+  assert.match(r.stdout, /MAP-TILE-RANGE c1 99999_99999\.webp/);
+  fs.rmSync(path.join(tmp, "assets/web/map/full/1/99999_99999.webp"));
+  write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
+  const hongObs = mapIndex();
+  hongObs.jmo.c1.obs = "!";
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(hongObs));
+  r = run();
+  assert.equal(r.status, 1, "obs không phải base64 phải đỏ");
+  assert.match(r.stdout, /MAP-JMO c1\.obs base64 sai/);
+  const hongBits = mapIndex();
+  hongBits.jmo.c1.blocked = 1;
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(hongBits));
+  r = run();
+  assert.equal(r.status, 1, "obs bitcount lệch blocked phải đỏ");
+  assert.match(r.stdout, /MAP-JMO c1\.obs bits 0 != blocked 1/);
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
   fs.rmSync(path.join(tmp, "assets/web/map/full/1/0_0.webp"));
   r = run();
   assert.equal(r.status, 1, "index khai jmo thiếu tile phải đỏ");
