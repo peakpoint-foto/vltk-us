@@ -10,12 +10,23 @@ const json = (p) => JSON.parse(read(p));
 const sha = (p) => createHash("sha256").update(readFileSync(new URL(p, root))).digest("hex");
 
 const PROFILES = ["pc1366", "pc1920", "pc2560", "pc1366d3", "mb390", "tab768"];
+const CONDITIONS = {
+  pc1366: ["1366x768", 1], pc1920: ["1920x1080", 1], pc2560: ["2560x1440", 1],
+  pc1366d3: ["1366x768", 3], mb390: ["390x844", 2], tab768: ["768x1024", 2],
+};
 
-function validate({ metrics, manifest, index, sw, tai, map }) {
+function validate({ metrics, manifest, index, sw, tai, map, hero }) {
   const bad = [];
   const ids = metrics.results.map((r) => r.id).sort();
   if (JSON.stringify(ids) !== JSON.stringify([...PROFILES].sort())) bad.push("thiếu/cấu hình lạ: " + ids.join(","));
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(String(metrics.when || ""))) bad.push("thiếu when");
+  if (!/^https?:\/\//.test(String(metrics.base || ""))) bad.push("thiếu base");
+  if (!/^[0-9a-f]{7,40}$/i.test(String(metrics.repoSha || ""))) bad.push("thiếu repoSha");
+  if (!metrics.hero || metrics.hero !== hero.nv?.[0]?.name) bad.push("hero không khớp fixture");
   for (const r of metrics.results) {
+    const want = CONDITIONS[r.id];
+    if (!want || r.viewport !== want[0] || r.dpr !== want[1]) bad.push(`${r.id}: điều kiện đo lệch`);
+    if (!r.ref) bad.push(`${r.id}: thiếu ref`);
     if (r.ui !== "v5") bad.push(`${r.id}: không phải V5`);
     if (!String(r.body || "").includes("ui-v5")) bad.push(`${r.id}: body thiếu ui-v5`);
     if (r.clip.length) bad.push(`${r.id}: cắt chữ`);
@@ -63,6 +74,7 @@ const input = {
   manifest: json("tools/deploy/asset-manifest.json"),
   index: json("assets/web/map/full/index.json"),
   sw: read("src/sw.js"), tai: read("src/game/tai-truoc.js"), map: read("src/game/map.js"),
+  hero: json("docs/qa/ui-v5/tham-my/hero-fixture.json"),
 };
 const bad = validate(input);
 assert.deepEqual(bad, [], "asset/SW/visual gate phải xanh: " + bad.join("; "));
@@ -76,6 +88,8 @@ const mutants = [
   ["gate hash sai", (x) => { x.manifest.gateSha256 = "0".repeat(64); }],
   ["thiếu jmo", (x) => { x.index.jmoFiles = x.index.jmoFiles.filter((k) => k !== "c37"); }],
   ["SW generation cũ", (x) => { x.sw = x.sw.replace('const KHO = "vl-tn-2"', 'const KHO = "vl-tn-1"'); }],
+  ["map generation cũ", (x) => { x.map = x.map.replace('caches.open("vl-tn-2")', 'caches.open("vl-tn-1")'); }],
+  ["preloader generation cũ", (x) => { x.tai = x.tai.replace('const KHO = "vl-tn-2"', 'const KHO = "vl-tn-1"'); }],
 ];
 for (const [ten, mutate] of mutants) {
   const copy = structuredClone(input);
@@ -83,4 +97,4 @@ for (const [ten, mutate] of mutants) {
   assert.ok(validate(copy).length, "đột biến phải đỏ: " + ten);
 }
 
-console.log(`asset-sw-visual: ${PROFILES.length} profile, 17 jmo, 4 mutant đỏ`);
+console.log(`asset-sw-visual: ${PROFILES.length} profile, 17 jmo, ${mutants.length} mutant đỏ`);
