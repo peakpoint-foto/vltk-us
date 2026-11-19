@@ -110,6 +110,7 @@ export const BO = [
   "ui-v5-tokens",
   "ui-v5-entry",
   "ui-v5-events",
+  "hud-readout",
   "json-tham-chieu",
   "tongkim-npc-guard",
   "schema-baseline",

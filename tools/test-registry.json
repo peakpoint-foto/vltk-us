@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "f5a71ba",
+  "generatedFrom": "822c5e5",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -1208,6 +1208,9 @@
       "label": "core"
     },
     "ui-v5-events": {
+      "label": "core"
+    },
+    "hud-readout": {
       "label": "core"
     }
   },
