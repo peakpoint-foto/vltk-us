@@ -90,7 +90,7 @@
     },
     {
       "path": "src/game/map.js",
-      "sha256": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32"
+      "sha256": "3ae61c605e94c17be5f2bc54497894034078039b4012640339fd72921cd5ae6b"
     },
     {
       "path": "src/game/world.js",
