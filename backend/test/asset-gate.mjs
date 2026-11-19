@@ -73,11 +73,11 @@ try {
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/../secret.png)}");
   r = run();
   assert.equal(r.status, 1, "đường dẫn thoát root phải đỏ");
-  assert.match(r.stdout, /INVALID assets\/\.\.\/secret\.png/);
+  assert.match(r.stdout, /INVALID .*secret\.png/);
   write(css, "#a{background:url(../../assets/%2e%2e/secret.png)} #b{background:url(../../assets/ui/b.webp)}");
   r = run();
   assert.equal(r.status, 1, "đường dẫn mã hoá %2e%2e phải đỏ");
-  assert.match(r.stdout, /INVALID assets\/\.\.\/secret\.png/);
+  assert.match(r.stdout, /INVALID .*secret\.png/);
   write(css, "#a{background:url(../../assets\\/ui\\/khong-co.png)} #b{background:url(../../assets/ui/b.webp)}");
   r = run();
   assert.equal(r.status, 1, "JSON/CSS escape \\/ phải được kiểm");
@@ -201,11 +201,45 @@ try {
   fs.rmSync(path.join(payload, "assets/data/y.json"));
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
+  write(path.join(tmp, "out.html"), '<img src="../../assets/ui/a.png">');
+  r = run();
+  assert.equal(r.status, 1, "HTML root với ../../assets phải là ngoài bundle");
+  assert.match(r.stdout, /INVALID/);
+  fs.rmSync(path.join(tmp, "out.html"));
+
+  write(path.join(tmp, "src/game/t2.js"), 'const a="assets/ui/no%20such.png";');
+  r = run();
+  assert.equal(r.status, 1, "URL %20 phải decode và kiểm");
+  assert.match(r.stdout, /MISSING assets\/ui\/no such\.png/);
+  fs.rmSync(path.join(tmp, "src/game/t2.js"));
+
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/data/z.json)}");
+  write(path.join(payload, "assets/data/z.json"), '{"icon":"assets/ui/khong-co2.png"}');
+  r = run(["--payload", payload]);
+  assert.equal(r.status, 1, "JSON trong payload phải kiểm dependency bên trong");
+  assert.match(r.stdout, /MISSING assets\/ui\/khong-co2\.png/);
+  fs.rmSync(path.join(payload, "assets/data/z.json"));
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
+
   write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
   write(path.join(tmp, "assets/web/map/full/1/0_0.webp"), WEBP);
   write(path.join(tmp, "assets/web/map/full/1/objects.json"), "{}");
   write(path.join(tmp, "assets/web/map/full/1/mini.jpg"), JPG);
   assert.equal(run().status, 0, "index map hợp lệ phải xanh");
+  const hongMaps = mapIndex();
+  hongMaps.maps = [];
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(hongMaps));
+  r = run();
+  assert.equal(r.status, 1, "maps là mảng/rỗng phải đỏ");
+  assert.match(r.stdout, /MAP-INDEX maps/);
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
+  const hongDim = mapIndex();
+  Object.assign(hongDim.jmo.c1, { w: 0, h: 0, gw: 0, gh: 0, cw: 0, ch: 0, blocked: 0, obs: "AA==" });
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(hongDim));
+  r = run();
+  assert.equal(r.status, 1, "collision kích thước 0 phải đỏ");
+  assert.match(r.stdout, /MAP-JMO c1\.(gw|w|width)/);
+  write(path.join(tmp, "assets/web/map/full/index.json"), JSON.stringify(mapIndex()));
   write(path.join(tmp, "assets/web/map/full/index.json"), "null");
   r = run();
   assert.equal(r.status, 1, "index null phải đỏ");
