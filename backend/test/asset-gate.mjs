@@ -60,6 +60,7 @@ try {
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/ui/${ten}.png)}");
   r = run();
   assert.equal(r.status, 0, "URL động không được tạo missing giả: " + r.stdout);
+  assert.doesNotMatch(r.stdout, /MISSING/, "URL động không được sinh MISSING");
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
   write(allow, "missing assets/ui/*.webp\n");
@@ -111,6 +112,12 @@ try {
   fs.rmSync(path.join(payload, "assets/ui/b.webp"));
   write(path.join(tmp, "assets/ui/b.webp"), "BBB");
 
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)} #c{background:url(../../assets/ui/only-payload.png)}");
+  write(path.join(payload, "assets/ui/only-payload.png"), "ONLY");
+  assert.equal(run(["--payload", payload]).status, 0, "file chỉ có trong payload phải xanh");
+  fs.rmSync(path.join(payload, "assets/ui/only-payload.png"));
+  write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
+
   write(path.join(tmp, "assets/web/map/full/index.json"), '{"files":["assets/web/map/full/jmo/a.jmo"]}');
   write(path.join(tmp, "assets/web/map/full/jmo/a.jmo"), "JMO");
   assert.equal(run().status, 0, "index khai jmo có tệp phải xanh");
@@ -124,6 +131,12 @@ try {
   assert.equal(r.status, 1, "JSON hỏng phải đỏ");
   assert.match(r.stdout, /BAD-JSON assets\/data\/bad\.json/);
   fs.rmSync(path.join(tmp, "assets/data/bad.json"));
+
+  const empty = path.join(tmp, "empty-bundle");
+  write(path.join(empty, "index.html"), "<html></html>");
+  const rEmpty = spawnSync(process.execPath, [script, "--dir", empty], { encoding: "utf8" });
+  assert.equal(rEmpty.status, 2, "bundle không có refs phải dừng, không được xanh rỗng");
+  assert.match(rEmpty.stdout, /STOP: không tìm thấy tham chiếu assets\//);
 
   const bad = spawnSync(process.execPath, [script, "--dir", path.join(tmp, "khong-co")], { encoding: "utf8" });
   assert.equal(bad.status, 2, "root không tồn tại phải dừng, không được xanh rỗng");

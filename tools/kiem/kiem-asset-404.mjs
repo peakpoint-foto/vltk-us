@@ -99,7 +99,7 @@ for (const f of sources) {
     if (/[A-Za-z0-9_]/.test(truoc)) continue;
     const after = txt[m.index + p.length] || "";
     if (/[A-Za-z0-9_.-]/.test(after)) continue;
-    const before = txt.slice(Math.max(0, m.index - 200), m.index);
+    const before = txt.slice(Math.max(0, m.index - 2000), m.index);
     if (/(?:https?:\/\/[^\s"')]+|\/\/)$/.test(before)) {
       external.push(p);
       continue;
@@ -108,9 +108,13 @@ for (const f of sources) {
       invalid.push(p);
       continue;
     }
-    if (p.includes("${")) continue;
     refs.add(p);
   }
+}
+
+if (!refs.size) {
+  console.log("STOP: không tìm thấy tham chiếu assets/ trong bundle");
+  process.exit(2);
 }
 
 const stateOf = (root, p) => {
