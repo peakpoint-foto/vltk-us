@@ -166,12 +166,12 @@ if (isMain) {
     if (at >= 0 && !args[at + 1]) { console.error("FAIL: --dir cần đường dẫn"); process.exit(2); }
     const dir = at >= 0 ? resolve(args[at + 1]) : process.env.Q01_ARTIFACT_DIR;
     if (!dir) {
-      console.log("q01-rollback: WAIT — Q01 NOT PROVEN (chưa có Q01_ARTIFACT_DIR/--dir)");
+      console.log("q01-rollback: WAIT — Q01 NOT PROVEN (chưa có Q01_ARTIFACT_DIR/--dir; xem docs/qa/Q01-ARTIFACT-MAP.md)");
       if (args.includes("--require")) process.exit(2);
     } else {
       const file = join(dir, "q01-artifact.json");
       if (!existsSync(file)) {
-        console.log(`q01-rollback: WAIT — Q01 NOT PROVEN (thiếu ${file})`);
+        console.log(`q01-rollback: WAIT — Q01 NOT PROVEN (thiếu ${file}; xem docs/qa/Q01-ARTIFACT-MAP.md)`);
         if (args.includes("--require")) process.exit(2);
       } else {
         const bad = validate(JSON.parse(readFileSync(file, "utf8")));
