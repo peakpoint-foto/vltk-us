@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -117,6 +117,8 @@ assert.match(ci, /const KNOWN = "";/, "KNOWN_FAIL mặc định phải rỗng");
 assert.equal(kiemRelease({ pcData: true, clientData: true, label: "core" }), true);
 assert.throws(() => kiemRelease({ pcData: false, clientData: true, label: "core" }), /server clone/);
 assert.throws(() => kiemRelease({ pcData: true, clientData: false, label: "pc" }), /Client_VLTK/);
+assert.throws(() => kiemRelease({ pcData: true, clientData: true, label: "blocked" }), /blocked/);
+assert.throws(() => kiemRelease({ pcData: true, clientData: true, label: "manual" }), /manual/);
 assert.equal(kiemRelease({ pcData: false, clientData: false, label: "workerd" }), true);
 
 assert.ok(bo.has("asset-gate") && bo.has("asset-hook-order") && bo.has("go-release-proof") && bo.has("test-registry"), "BO thiếu test công cụ mới");
@@ -133,6 +135,21 @@ const noEnv = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--l
   cwd: root, encoding: "utf8", env: { ...process.env, AUDIT_TOOL_MODULES: "" },
 });
 assert.equal(noEnv.status, 1, "workerd --require-env thiếu env phải fail");
+const noEnvEq = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label=workerd", "--require-env=1"], {
+  cwd: root, encoding: "utf8", env: { ...process.env, AUDIT_TOOL_MODULES: "" },
+});
+assert.equal(noEnvEq.status, 1, "--flag=value phải được parse");
+const la = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--khong-co"], { cwd: root, encoding: "utf8" });
+assert.equal(la.status, 2, "tham số lạ phải bị từ chối");
+const blockedRelease = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label=blocked", "--profile=release"], { cwd: root, encoding: "utf8" });
+assert.equal(blockedRelease.status, 1, "release không được bỏ qua blocked");
+
+const wf = doc("../../.github/workflows/test.yml");
+const runnerDoc = doc("../../tools/chay-test-theo-nhan.mjs");
+assert.match(wf, /miniflare@3\.20241106\.2/, "workflow pin miniflare");
+assert.match(wf, /esbuild@0\.24\.0/, "workflow pin esbuild");
+assert.match(runnerDoc, /MINIFLARE_PIN = "3\.20241106\.2"/, "runner pin miniflare");
+assert.match(runnerDoc, /ESBUILD_PIN = "0\.24\.0"/, "runner pin esbuild");
 
 const manualRun = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "manual"], { cwd: root, encoding: "utf8" });
 assert.equal(manualRun.status, 0, "manual phải SKIP");
@@ -153,5 +170,27 @@ fake = spawnSync(process.execPath, [runner, "--label", "core", "--profile", "rel
 assert.equal(fake.status, 1, "release thiếu Client phải fail");
 assert.match(fake.stderr, /Client_VLTK/);
 rmSync(khu, { recursive: true, force: true });
+
+const khu2 = mkdtempSync(join(tmpdir(), "s02-release-ok-"));
+const repo2 = join(khu2, "repo");
+mkdirSync(join(repo2, "tools"), { recursive: true });
+mkdirSync(join(repo2, "backend/test"), { recursive: true });
+copyFileSync(new URL("../../tools/chay-test-theo-nhan.mjs", import.meta.url), join(repo2, "tools/chay-test-theo-nhan.mjs"));
+copyFileSync(new URL("../../tools/test-registry-lib.mjs", import.meta.url), join(repo2, "tools/test-registry-lib.mjs"));
+copyFileSync(new URL("./register.mjs", import.meta.url), join(repo2, "backend/test/register.mjs"));
+copyFileSync(new URL("./loader.mjs", import.meta.url), join(repo2, "backend/test/loader.mjs"));
+writeFileSync(join(repo2, "tools/test-registry.json"), JSON.stringify({
+  version: 1,
+  labels: { core: "core" },
+  backend: { dummy: { label: "core" } },
+  portal: {},
+}));
+writeFileSync(join(repo2, "backend/test/dummy.mjs"), 'console.log("dummy ok");\n');
+mkdirSync(join(khu2, "server clone", "server1"), { recursive: true });
+mkdirSync(join(khu2, "Client_VLTK"), { recursive: true });
+const fakeOk = spawnSync(process.execPath, [join(repo2, "tools/chay-test-theo-nhan.mjs"), "--label=core", "--profile=release"], { cwd: repo2, encoding: "utf8" });
+assert.equal(fakeOk.status, 0, "release đủ fixture + dummy core phải pass: " + fakeOk.stdout + fakeOk.stderr);
+assert.match(fakeOk.stdout, /PASS dummy/);
+rmSync(khu2, { recursive: true, force: true });
 
 console.log(`test-registry: PASS (BO ${BO.length}, core ${counts.core}, PC ${counts.pc}, workerd ${counts.workerd}, staging ${counts.staging}, manual-server ${counts["manual-server"]}, manual ${counts.manual}, blocked ${counts.blocked}, portal ${portalFiles.length})`);

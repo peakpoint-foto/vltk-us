@@ -6,12 +6,35 @@ import { fileURLToPath } from "node:url";
 import { kiemRelease } from "./test-registry-lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const RUNTIME_PIN = "node26+miniflare3.20241105.0+esbuild0.24.0";
+const MINIFLARE_PIN = "3.20241106.2";
+const ESBUILD_PIN = "0.24.0";
+const RUNTIME_PIN = `node26+miniflare${MINIFLARE_PIN}+esbuild${ESBUILD_PIN}`;
 const registry = JSON.parse(readFileSync(join(ROOT, "tools/test-registry.json"), "utf8"));
-const args = process.argv.slice(2).reduce((a, v, i, arr) => {
-  if (v.startsWith("--")) a[v.slice(2)] = arr[i + 1] && !arr[i + 1].startsWith("--") ? arr[i + 1] : true;
-  return a;
-}, {});
+const args = {};
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (!a.startsWith("--")) {
+    console.error(`FAIL: token lạ: ${a}`);
+    process.exit(2);
+  }
+  let k = a.slice(2);
+  let v;
+  if (k.includes("=")) {
+    const j = k.indexOf("=");
+    v = k.slice(j + 1);
+    k = k.slice(0, j);
+  } else if (argv[i + 1] && !argv[i + 1].startsWith("--")) {
+    v = argv[++i];
+  } else {
+    v = true;
+  }
+  if (!["label", "profile", "list", "require-env"].includes(k)) {
+    console.error(`FAIL: tham số lạ: --${k}`);
+    process.exit(2);
+  }
+  args[k] = v;
+}
 const label = String(args.label || "core");
 const profile = String(args.profile || "default");
 if (!["default", "release"].includes(profile)) {
@@ -65,6 +88,21 @@ if (label === "workerd") {
     for (const ten of names) console.log(`SKIP ${ten} | thiếu AUDIT_TOOL_MODULES`);
     process.exit(0);
   }
+  const docVersion = (ten) => {
+    for (const p of [join(env.AUDIT_TOOL_MODULES, "node_modules", ten, "package.json"), join(env.AUDIT_TOOL_MODULES, ten, "package.json")]) {
+      try {
+        return JSON.parse(readFileSync(p, "utf8")).version;
+      } catch {}
+    }
+    return null;
+  };
+  const mf = docVersion("miniflare");
+  const es = docVersion("esbuild");
+  if (mf !== MINIFLARE_PIN || es !== ESBUILD_PIN) {
+    console.error(`FAIL: runtime lệch pin: miniflare=${mf || "-"} (cần ${MINIFLARE_PIN}), esbuild=${es || "-"} (cần ${ESBUILD_PIN})`);
+    process.exit(1);
+  }
+  console.log(`runtime pin ${RUNTIME_PIN} OK (miniflare ${mf}, esbuild ${es})`);
 }
 
 const lyDo = (r) => [

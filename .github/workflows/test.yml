@@ -48,7 +48,7 @@ jobs:
       - name: Cài miniflare/esbuild cho test runtime (không chặn PR)
         run: |
           mkdir -p "$RUNNER_TEMP/audit"
-          npm install --prefix "$RUNNER_TEMP/audit" --no-save miniflare@3.20241105.0 esbuild@0.24.0
+          npm install --prefix "$RUNNER_TEMP/audit" --no-save miniflare@3.20241106.2 esbuild@0.24.0
           echo "module.exports = {};" > "$RUNNER_TEMP/audit/_audit.cjs"
       - name: Chạy workerd label (registry, 38 test, runtime pin)
         env:
