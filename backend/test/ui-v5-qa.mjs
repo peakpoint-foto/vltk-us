@@ -10,7 +10,7 @@ const css = read("src/game/ui-v5.css");
 const main = read("src/game/main.js");
 const game = read("game.html");
 const index = read("index.html");
-const registry = read("tools/chay-tat-ca-test.mjs");
+const registry = read("tools/bo-core.mjs");
 
 const rules = css.replace(/\/\*[\s\S]*?\*\//g, "").split("}");
 for (const rule of rules) {
@@ -34,7 +34,9 @@ assert.match(css, /\.v5-tab \{[\s\S]*?min-height: 48px/, "C04 phải 48px");
 assert.match(css, /:is\(#s-login, #s-select, #s-server, #s-create\) \.entry-btn \{[\s\S]*?min-height: 48px/, "entry button phải 48px");
 assert.match(css, /body\.dt\.ui-v5 #dt \.dt-tudanh[\s\S]*?height: 44px/, "mobile action phải 44px");
 
-assert.match(main, /mode === "v5" \|\| \(mode == null && localStorage\.getItem\("vl_uiV5"\) !== "0"\)/, "flag phải bật mặc định, ?ui=v4 tắt");
+assert.match(main, /if \(mode === "v4"\)[^\n]*classList\.remove\("ui-v5"\)/, "?ui=v4 phải tắt V5");
+assert.match(main, /getItem\("vl_uiV5"\) === "0"[^\n]*classList\.remove\("ui-v5"\)/, "vl_uiV5=0 tắt V5");
+assert.match(main, /classList\.add\("ui-v5"\);\n  \} catch/, "flag phải bật mặc định");
 assert.match(main, /mode === "v4"[\s\S]*?classList\.remove\("ui-v5"\)/, "phải có đường tắt ?ui=v4");
 
 for (const [name, html] of [["game.html", game], ["index.html", index]]) {
