@@ -6,6 +6,7 @@ import { UiWindow } from "../../src/game/uiwin.js";
 import { TravelQueue } from "../../src/game/travel-queue.js";
 import { sendTravel } from "../../src/game/travel-client.js";
 import { Net } from "../../src/game/net.js";
+import { Hud } from "../../src/game/hud.js";
 
 const root = new URL("../../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -13,7 +14,7 @@ const trace = [];
 
 function el(tag = "div") {
   const e = {
-    tag, children: [], style: {}, dataset: {}, textContent: "", title: "", className: "", isConnected: true,
+    tag, nodeType: 1, children: [], style: {}, dataset: {}, textContent: "", title: "", className: "", isConnected: true, scrollWidth: 0,
     listeners: {}, offsetLeft: 0, offsetTop: 0,
     classList: {
       _s: new Set(),
@@ -31,6 +32,7 @@ function el(tag = "div") {
     closest() { return null; },
     querySelector() { return null; },
     querySelectorAll() { return []; },
+    matches() { return false; },
   };
   e.style = new Proxy({}, { get: (o, k) => (k === "setProperty" ? (a, b) => { o[a] = b; } : o[k]), set: (o, k, v) => ((o[k] = v), true) });
   return e;
@@ -39,7 +41,13 @@ function el(tag = "div") {
 const body = el("body");
 body.classList.add("ui-v5");
 body.classList.contains = (c) => c === "ui-v5";
-globalThis.document = { body, createElement: el, elementFromPoint: () => el() };
+globalThis.MutationObserver = class { observe() {} };
+globalThis.requestAnimationFrame = (f) => f();
+globalThis.document = { body, createElement: el, elementFromPoint: () => el(), addEventListener() {}, documentElement: { classList: { add() {} } }, querySelector: () => null };
+globalThis.window = globalThis;
+globalThis.location = { search: "?dt=0", hostname: "local.test", origin: "https://local.test", reload() {} };
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+const { chamGiu } = await import("../../src/game/chamgiu.js");
 const winListeners = {};
 globalThis.addEventListener = (t, f) => { (winListeners[t] ||= []).push(f); };
 globalThis.removeEventListener = (t, f) => { winListeners[t] = (winListeners[t] || []).filter((x) => x !== f); };
@@ -161,6 +169,53 @@ const dt = read("src/game/dienthoai.js");
 assert.match(dt, /body\.dt/, "mobile phải bật body.dt");
 assert.match(read("src/game/chamgiu.js"), /addEventListener\("touchstart"/, "mobile thiếu touchstart");
 trace.push(["contract", "boot", "reviveAck", "ui-v5", "minimap", "mobile"]);
+
+const touchTarget = el("div");
+touchTarget.closest = (sel) => (sel.includes("#jxwin") || sel.includes("#jxhud") ? touchTarget : null);
+const touchEvents = [];
+touchTarget.dispatchEvent = (e) => { touchEvents.push(e.type); return true; };
+const touchTimers = [];
+const realTimeout = globalThis.setTimeout, realInterval = globalThis.setInterval, realClearInterval = globalThis.clearInterval, realClearTimeout2 = globalThis.clearTimeout;
+globalThis.setTimeout = (fn, ms) => { touchTimers.push({ fn, ms }); return touchTimers.length; };
+globalThis.clearTimeout = () => {};
+globalThis.setInterval = () => 0;
+globalThis.clearInterval = () => {};
+try {
+  const G = { itTip: { style: { display: "none" }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }) }, skTip: { style: { display: "none" } }, tipHint: "", _hideTip() {}, _hideSkTip() {} };
+  const W = { base: "assets/ui/", M: { market: { sec: { MarketGoods_Buy: { img: { w: 53, h: 20, n: 1, file: "x.png" } } } }, faction: { pages: { base: { sec: { BtnPrevPage: { img: { w: 70, h: 20, n: 1, file: "y.png" } } } }, workshop: { sec: { BtnLearnWorkshop: { img: { w: 98, h: 20, n: 1, file: "z.png" } } } } } } } };
+  chamGiu(() => G, () => false, W);
+  const start = winListeners.touchstart.at(-1);
+  start({ target: touchTarget, touches: [{ clientX: 10, clientY: 10 }], preventDefault() {} });
+  touchTimers.at(-1).fn();
+  assert.deepEqual(touchEvents, ["mouseover", "mousemove"], "đè giữ phải phát mouseover/mousemove");
+  G.itTip.style.display = "block"; G.tipHint = "Bấm: Dùng";
+  start({ target: touchTarget, touches: [{ clientX: 20, clientY: 20 }], preventDefault() {} });
+  touchTimers.at(-1).fn();
+  const hang = document.body.children.at(-1);
+  assert.ok(hang && hang.children.length >= 1, "ô xem mở phải dựng hàng nút");
+  trace.push(["mobile", "touch", "hold", "buttons"]);
+} finally {
+  globalThis.setTimeout = realTimeout;
+  globalThis.clearTimeout = realClearTimeout2;
+  globalThis.setInterval = realInterval;
+  globalThis.clearInterval = realClearInterval;
+}
+
+const mm = JSON.parse(read("assets/ui/hud/hud.json")).minimap;
+const mmCalls = [];
+const ctx = {
+  fillRect: (...a) => mmCalls.push(["fillRect", ...a]), drawImage: (...a) => mmCalls.push(["drawImage", ...a]),
+  beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillStyle: "", strokeStyle: "", lineWidth: 1,
+};
+const fakeHud = {
+  el: {}, mmMap: { key: "c1", toClient: (x, y) => [x, y] }, M: { minimap: mm }, mmImg: { width: 1024, height: 1024 },
+  mmCv: { width: mm.rect.w, height: mm.rect.h, getContext: () => ctx }, mmFree: null, mmView: null, mm: { querySelector: () => ({ textContent: "" }) },
+};
+Hud.prototype.drawMinimap.call(fakeHud, { player: { x: 500, y: 500 }, mobs: [{ alive: true, x: 100, y: 100 }], others: [{ x: 200, y: 200 }], path: [] });
+assert.ok(mmCalls.some((c) => c[0] === "drawImage"), "minimap phải vẽ ảnh nền");
+assert.ok(mmCalls.filter((c) => c[0] === "fillRect").length >= 3, "minimap phải vẽ nền + mob + other");
+assert.ok(Number.isFinite(fakeHud.mmView.x) && Number.isFinite(fakeHud.mmView.y), "minimap phải tính view");
+trace.push(["minimap", "canvas", "draw"]);
 
 const wsUrls = [], wsSent = [], timers = [];
 class FakeWS {

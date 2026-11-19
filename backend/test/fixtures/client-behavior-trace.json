@@ -60,6 +60,17 @@
       "mobile"
     ],
     [
+      "mobile",
+      "touch",
+      "hold",
+      "buttons"
+    ],
+    [
+      "minimap",
+      "canvas",
+      "draw"
+    ],
+    [
       "net",
       "ws",
       "53",
