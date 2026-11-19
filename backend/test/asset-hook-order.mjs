@@ -11,6 +11,7 @@ const helper = join(root, "tools/deploy/asset-gate.sh");
 const manifestFile = join(root, "tools/deploy/asset-manifest.json");
 const gateFile = join(root, "tools/kiem/kiem-asset-404.mjs");
 const allowFile = join(root, "tools/deploy/asset-allow.txt");
+const hashPayload = join(root, "tools/deploy/hash-payload.mjs");
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const WEBP = Buffer.from("RIFF\0\0\0\0WEBP\0\0\0\0");
 const scripts = [
@@ -30,6 +31,7 @@ const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
 assert.equal(manifest.version, 1, "manifest version");
 assert.equal(manifest.payloadMinFiles, 22993, "manifest payloadMinFiles");
+assert.match(manifest.payloadSha256, /^[0-9a-f]{64}$/, "manifest payloadSha256");
 assert.equal(manifest.gateSha256, sha(gateFile), "manifest phải pin gate sha");
 assert.equal(manifest.allowlistSha256, sha(allowFile), "manifest phải pin allowlist sha");
 
@@ -39,6 +41,7 @@ assert.match(helperText, /ASSET_GATE_DIR=/, "helper phải giữ root tuyệt đ
 assert.match(helperText, /kiem-asset-404\.mjs/, "helper phải gọi gate G03");
 assert.match(helperText, /asset-allow\.txt/, "helper phải dùng allowlist G03");
 assert.match(helperText, /asset-manifest\.json/, "helper phải dùng manifest G04");
+assert.match(helperText, /hash-payload\.mjs/, "helper phải pin payload hash");
 assert.match(helperText, /--packaged/, "helper phải kiểm packaged tree");
 
 for (const f of scripts) {
@@ -55,6 +58,7 @@ for (const f of scripts) {
   assert.match(text, /kiemAssetTruocDeploy[^\n]*\|\| die/, `${f} phải dừng khi gate fail`);
   assert.match(text, /asset-gate\.sh/, `${f} phải source helper dùng chung`);
   assert.match(text, /asset-manifest\.json/, `${f} phải guard manifest`);
+  assert.match(text, /hash-payload\.mjs/, `${f} phải guard hash-payload`);
 }
 
 const khu = mkdtempSync(join(tmpdir(), "asset-hook-"));
@@ -73,35 +77,61 @@ write(join(dir, "assets/data/x.json"), '{"a":"assets/ui/a.png"}');
 write(join(payload, "assets/ui/a.png"), PNG);
 write(join(payload, "assets/data/x.json"), '{"a":"assets/ui/a.png"}');
 
-const run = (d = dir, o = overlay, p = payload, allow = "", min = "1") =>
-  spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4" "$5" "$6"; echo "RC=$?"', "bash", helper, d, o, p, allow, min], { encoding: "utf8" });
+const testRoot = join(khu, "test-root");
+mkdirSync(join(testRoot, "tools/deploy"), { recursive: true });
+mkdirSync(join(testRoot, "tools/kiem"), { recursive: true });
+const helperTest = join(testRoot, "tools/deploy/asset-gate.sh");
+const gateTest = join(testRoot, "tools/kiem/kiem-asset-404.mjs");
+const allowTest = join(testRoot, "tools/deploy/asset-allow.txt");
+const hashTest = join(testRoot, "tools/deploy/hash-payload.mjs");
+copyFileSync(helper, helperTest);
+copyFileSync(gateFile, gateTest);
+copyFileSync(allowFile, allowTest);
+copyFileSync(hashPayload, hashTest);
+const payloadHash = spawnSync(process.execPath, [hashPayload, payload], { encoding: "utf8" }).stdout.trim();
+assert.match(payloadHash, /^[0-9a-f]{64}$/, "fixture payload hash");
+const testManifest = join(testRoot, "tools/deploy/asset-manifest.json");
+const payloadDigest = (p = payload) => spawnSync(process.execPath, [hashPayload, p], { encoding: "utf8" }).stdout.trim();
+const setPayloadHash = () => write(testManifest, JSON.stringify({
+  version: 1,
+  payloadMinFiles: 1,
+  payloadSha256: payloadDigest(),
+  gateSha256: sha(gateTest),
+  allowlistSha256: sha(allowTest),
+}));
+setPayloadHash();
+
+const run = (d = dir, o = overlay, p = payload, allow = "") =>
+  spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4" "$5"; echo "RC=$?"', "bash", helperTest, d, o, p, allow], { encoding: "utf8" });
 
 let r = run();
 assert.match(r.stdout, /asset gate version 1/, "helper phải in version");
 assert.match(r.stdout, /RC=0/, "bundle đủ phải qua: " + r.stdout + r.stderr);
 
-const cwdLech = spawnSync("bash", ["-c", 'source "$1"; cd /; kiemAssetTruocDeploy "$2" "$3" "$4" "" "1"; echo "RC=$?"', "bash", helper, dir, overlay, payload], { encoding: "utf8" });
+const cwdLech = spawnSync("bash", ["-c", 'source "$1"; cd /; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
 assert.match(cwdLech.stdout, /RC=0/, "helper phải độc lập cwd sau khi source: " + cwdLech.stdout + cwdLech.stderr);
 
 rmSync(join(dir, "assets/ui/a.png"));
-rmSync(join(payload, "assets/ui/a.png"));
 r = run();
 assert.match(r.stdout + r.stderr, /RC=1/, "thiếu asset phải dừng");
 assert.match(r.stdout, /MISSING assets\/ui\/a\.png/);
 write(join(dir, "assets/ui/a.png"), PNG);
-write(join(payload, "assets/ui/a.png"), PNG);
 
 write(join(payload, "assets/ui/a.png"), Buffer.concat([PNG, Buffer.from([1])]));
+setPayloadHash();
 r = run();
 assert.match(r.stdout + r.stderr, /RC=1/, "payload lệch sha phải dừng");
 assert.match(r.stdout, /CONFLICT assets\/ui\/a\.png/);
 write(join(payload, "assets/ui/a.png"), PNG);
+setPayloadHash();
 
 write(join(payload, "assets/data/x.json"), '{"a":"assets/ui/a.png","x":1}');
+setPayloadHash();
 r = run();
 assert.match(r.stdout + r.stderr, /RC=1/, "JSON lệch strict phải dừng");
 assert.match(r.stdout, /JSON-DIFF assets\/data\/x\.json/);
 write(join(payload, "assets/data/x.json"), '{"a":"assets/ui/a.png"}');
+setPayloadHash();
 
 r = run(dir, overlay, join(khu, "khong-co-payload"));
 assert.match(r.stdout + r.stderr, /RC=1/, "thiếu payload phải dừng");
@@ -117,8 +147,15 @@ r = run(dir, overlay, payloadRong);
 assert.match(r.stdout + r.stderr, /RC=1/, "payload rỗng phải dừng");
 assert.match(r.stdout, /payload quá ít/);
 
+const filler = join(khu, "payload-filler");
+mkdirSync(join(filler, "assets"), { recursive: true });
+for (let i = 0; i < 22993; i++) write(join(filler, `assets/f${i}.bin`), "x");
+r = run(dir, overlay, filler);
+assert.match(r.stdout + r.stderr, /RC=1/, "payload đủ số file nhưng sai nội dung phải dừng");
+assert.match(r.stdout, /payload sha không khớp/);
+
 rmSync(join(dir, "assets/ui/a.png"));
-const caller = spawnSync("bash", ["-c", 'set -euo pipefail; source "$1"; die(){ echo "DIED"; exit 9; }; kiemAssetTruocDeploy "$2" "$3" "$4" "" "1" || die; echo "AFTER"', "bash", helper, dir, overlay, payload], { encoding: "utf8" });
+const caller = spawnSync("bash", ["-c", 'set -euo pipefail; source "$1"; die(){ echo "DIED"; exit 9; }; kiemAssetTruocDeploy "$2" "$3" "$4" || die; echo "AFTER"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
 assert.equal(caller.status, 9, "caller pattern phải dừng qua || die");
 assert.match(caller.stdout, /DIED/);
 assert.doesNotMatch(caller.stdout, /AFTER/);
@@ -128,7 +165,7 @@ const khu2 = mkdtempSync(join(tmpdir(), "asset-hook-copy-"));
 mkdirSync(join(khu2, "tools/deploy"), { recursive: true });
 const helperCopy = join(khu2, "tools/deploy/asset-gate.sh");
 copyFileSync(helper, helperCopy);
-r = spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4" "" "1"; echo "RC=$?"', "bash", helperCopy, dir, overlay, payload], { encoding: "utf8" });
+r = spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperCopy, dir, overlay, payload], { encoding: "utf8" });
 assert.match(r.stdout + r.stderr, /RC=1/, "thiếu tool/manifest phải dừng");
 assert.match(r.stdout, /thiếu tools\/kiem\/kiem-asset-404\.mjs|thiếu manifest/);
 

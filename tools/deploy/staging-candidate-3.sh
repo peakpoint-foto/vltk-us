@@ -25,7 +25,7 @@ cd "$(git rev-parse --show-toplevel)"
 B="$(git branch --show-current)"; [ "$B" = "codex/candidate-3-20261116" ] || [ "$B" = "test/ui-tren-candidate-3-20261116" ] || die "checkout codex/candidate-3-20261116 (hoặc test/ui-tren-candidate-3-20261116) first"
 git merge-base --is-ancestor "$MIN_SHA" HEAD || die "HEAD does not contain $MIN_SHA (pull the branch)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files are modified; commit or stash first"
-for f in tools/deploy/staging-candidate-3.sh tools/deploy/asset-gate.sh tools/deploy/asset-allow.txt tools/deploy/asset-manifest.json tools/kiem/kiem-asset-404.mjs; do
+for f in tools/deploy/staging-candidate-3.sh tools/deploy/asset-gate.sh tools/deploy/asset-allow.txt tools/deploy/asset-manifest.json tools/deploy/hash-payload.mjs tools/kiem/kiem-asset-404.mjs; do
   git ls-files --error-unmatch "$f" >/dev/null || die "$f chưa được track (git add -f)"
 done
 SRC_SHA=$(git rev-parse HEAD); echo "source SHA: $SRC_SHA"
