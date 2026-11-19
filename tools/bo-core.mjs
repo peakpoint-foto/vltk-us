@@ -120,6 +120,7 @@ export const BO = [
   "tham-my-nguong",
   "nhan-ten",
   "pixel-snap",
+  "uiwin-fill",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",

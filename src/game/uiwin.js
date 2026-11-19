@@ -134,6 +134,7 @@ export class UiWindow {
     const w = s.w || (s.img && s.img.w) || 0, h = s.h || (s.img && s.img.h) || 0;
     Object.assign(el.style, { left: (s.x || 0) + "px", top: (s.y || 0) + "px", width: w + "px", height: h + "px" });
     if (s.img) this._img(el, s.img, 0);
+    if (s.trans === 0 && document.body.classList.contains("ui-v5")) el.style.backgroundColor = "var(--v5-panel-solid)";
     return el;
   }
   _img(el, im, f) {
@@ -157,6 +158,7 @@ export class UiWindow {
       el.dataset.n = name;
       Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", font: this.asf ? asfFont(s.font || 12) : font(s.font || 12) });
       if (s.tip) el.title = s.tip;
+      else if (name === "ClickHere") el.title = String(s.text || s.label || "");
       const text = s.label ?? s.text;
       const lab = document.createElement("span");
       lab.className = "jw-t";
