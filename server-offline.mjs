@@ -80,7 +80,9 @@ function sendJson(res, statusCode, data) {
 
 const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
-  let pathname = decodeURIComponent(parsedUrl.pathname);
+  let pathname;
+  try { pathname = decodeURIComponent(parsedUrl.pathname); }
+  catch { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("400 URL hỏng"); }
 
   // CORS preflight
   if (req.method === "OPTIONS") {

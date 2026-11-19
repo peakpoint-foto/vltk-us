@@ -115,6 +115,7 @@ export const BO = [
   "go-release-proof",
   "asset-gate",
   "asset-hook-order",
+  "tham-my-nguong",
   "congtac-cas",
   "boss-reward-uid",
   "realm-hoi-sinh",
