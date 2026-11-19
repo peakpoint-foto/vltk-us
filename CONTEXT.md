@@ -129,3 +129,10 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - Test: 10 file `ui-v5-*` trong `tools/chay-tat-ca-test.mjs`; full suite 109 đạt / 4 trượt nền (KNOWN_FAIL) / 52 bỏ qua.
 - Review: reviewer routine APPROVE (`7d138fd`); reviewer-strong APPROVE phần entry/auth + trade/inventory (`7d138fd`).
 - Còn trước production: bật flag mặc định (đổi điều kiện trong `main.js`), chụp runtime matrix trên server thật cho mobile chat/map/settings/task/trade, và thêm timeout client cho `Net.create` nếu muốn.
+
+## 14. TM-14 — byte tải lần đầu (2026-11-18)
+
+- Đo có gzip ở 1366×768 (proxy `tools/kiem/asset-proxy.mjs`): wire **10,87 → 8,72 MB** (−19,8%), decoded 20,93 → 15,84 MB. JSON decoded 9,84 → 6,64 MB.
+- Ảnh Tạo nhân vật (10 chân dung hệ, ~2,9 MB) tải khi mở màn (`taiAnhTaoNv`), không tải lúc boot.
+- `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
+- **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` (~110 KB/bãi) **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước. Muốn chính xác thì truyền thêm phần byte này vào `L.part` ở `main.js` khi vào bãi.
