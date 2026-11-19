@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "87badf0",
+  "generatedFrom": "e6bac52",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -1221,6 +1221,9 @@
       "label": "core"
     },
     "client-behavior-trace": {
+      "label": "core"
+    },
+    "asset-sw-visual": {
       "label": "core"
     }
   },

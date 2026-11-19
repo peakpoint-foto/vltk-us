@@ -121,6 +121,7 @@ export const BO = [
   "go-release-proof",
   "asset-gate",
   "asset-hook-order",
+  "asset-sw-visual",
   "test-registry",
   "tham-my-nguong",
   "nhan-ten",
