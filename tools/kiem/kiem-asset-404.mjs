@@ -32,7 +32,6 @@ const PACKAGED = !!args.packaged;
 const SCAN_JSON = !args["no-json"];
 const MEDIA = /\.(png|webp|jpe?g|gif|svg|spr|jmo|woff2?|ttf|mp3|wav|ogg)$/i;
 const EXT = "png|webp|jpe?g|gif|svg|spr|jmo|woff2?|ttf|json|mp3|wav|ogg";
-const RE = new RegExp(`assets/[A-Za-z0-9_@.+~/-]+?\\.(?:${EXT})`, "gi");
 
 if (!fs.existsSync(DIR)) stop(`--dir không tồn tại: ${DIR}`);
 if (!fs.existsSync(path.join(DIR, "src/game"))) stop("thiếu src/game");
@@ -156,10 +155,55 @@ const sources = [
   ...jsonFiles,
 ];
 
+const ASSET_EXT = new RegExp(`\\.(${EXT})$`, "i");
+const TOKEN_RE = /url\(\s*["']?([^"')\s]+)["']?\s*\)|["'`]([^"'`\s]+)["'`]/gi;
 const refs = new Set();
 const invalid = [];
 const external = [];
 const badJson = [];
+
+const giaiToken = (token, srcRel) => {
+  let raw = token.replace(/\\\//g, "/").trim();
+  if (!raw) return null;
+  if (/^(?:https?:)?\/\//i.test(raw)) return { external: raw };
+  raw = raw.split(/[?#]/)[0];
+  let t;
+  try {
+    t = decodeURIComponent(raw);
+  } catch {
+    t = raw;
+  }
+  if (t.includes("${")) return { dynamic: true };
+  if (t.startsWith("/")) t = t.slice(1);
+  else if (/^\.{1,2}\//.test(t)) {
+    t = path.posix.normalize(path.posix.join(path.posix.dirname(srcRel), t));
+  }
+  if (t.includes("..") || t === ".." || path.isAbsolute(t)) {
+    if (t.includes("..") && !raw.split("/").includes("assets") && !/^\.{1,2}\//.test(raw) && !raw.startsWith("assets")) {
+      return null;
+    }
+    return { invalid: raw };
+  }
+  if (!t.startsWith("assets/")) {
+    if (raw.split("/").includes("assets")) return { invalid: raw };
+    return null;
+  }
+  if (!ASSET_EXT.test(t)) return null;
+  return { p: t };
+};
+
+const quet = (text, srcRel) => {
+  for (const m of text.matchAll(TOKEN_RE)) {
+    const token = m[1] || m[2];
+    if (!token) continue;
+    const kq = giaiToken(token, srcRel);
+    if (!kq) continue;
+    if (kq.external) external.push(kq.external);
+    else if (kq.invalid) invalid.push(kq.invalid);
+    else if (kq.p) refs.add(kq.p);
+  }
+};
+
 for (const f of sources) {
   if (!fs.existsSync(f)) continue;
   let txt;
@@ -168,34 +212,16 @@ for (const f of sources) {
   } catch {
     continue;
   }
+  const rel = path.relative(DIR, f).split(path.sep).join("/");
   if (f.endsWith(".json")) {
     try {
       JSON.parse(txt);
     } catch {
-      badJson.push(path.relative(DIR, f));
+      badJson.push(rel);
       continue;
     }
   }
-  const scan = txt.replace(/\\\//g, "/").replace(/%2e/gi, ".").replace(/%2f/gi, "/").replace(/%5c/gi, "/");
-  for (const m of scan.matchAll(RE)) {
-    const p = m[0];
-    const truoc = scan[m.index - 1] || "";
-    if (/[A-Za-z0-9_]/.test(truoc)) continue;
-    const after = scan[m.index + p.length] || "";
-    if (/[A-Za-z0-9_.-]/.test(after)) continue;
-    const tail = scan.slice(m.index + p.length, m.index + p.length + 16);
-    if (tail.startsWith("/") || tail.startsWith("${")) continue;
-    const token = scan.slice(Math.max(0, m.index - 2000), m.index).split(/[\s"'`()=,;:]/).pop() || "";
-    if (/^(?:https?:)?\/\//i.test(token)) {
-      external.push(p);
-      continue;
-    }
-    if (p.includes("..")) {
-      invalid.push(p);
-      continue;
-    }
-    refs.add(p);
-  }
+  quet(txt, rel);
 }
 
 const nguonFile = (p) => {
@@ -247,8 +273,9 @@ if (mapIndex) {
     mapErrors.push("MAP-INDEX JSON/object");
   } else {
     if (idx.format !== "vl-full-maps") mapErrors.push("MAP-INDEX format");
-    else if (!idx.maps || typeof idx.maps !== "object") mapErrors.push("MAP-INDEX maps");
-    else {
+    else if (!idx.maps || typeof idx.maps !== "object" || Array.isArray(idx.maps) || Object.keys(idx.maps).length === 0) {
+      mapErrors.push("MAP-INDEX maps");
+    } else {
       for (const [key, m] of Object.entries(idx.maps)) {
         if (!m || typeof m !== "object") {
           mapErrors.push(`MAP ${key} không phải object`);
@@ -259,12 +286,20 @@ if (mapIndex) {
           if (!j) mapErrors.push(`MAP-JMO ${key} -> ${m.jmo} thiếu index.jmo`);
           else {
             for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {
-              if (!Number.isFinite(j[k])) mapErrors.push(`MAP-JMO ${key}.${k} thiếu/sai`);
+              if (!Number.isInteger(j[k]) || j[k] < 0) mapErrors.push(`MAP-JMO ${key}.${k} thiếu/sai`);
             }
+            if (!Number.isInteger(j.w) || j.w < 1) mapErrors.push(`MAP-JMO ${key}.w sai`);
+            if (!Number.isInteger(j.h) || j.h < 1) mapErrors.push(`MAP-JMO ${key}.h sai`);
+            if (!Number.isInteger(j.gw) || j.gw < 1) mapErrors.push(`MAP-JMO ${key}.gw sai`);
+            if (!Number.isInteger(j.gh) || j.gh < 1) mapErrors.push(`MAP-JMO ${key}.gh sai`);
+            if (!Number.isInteger(j.cw) || j.cw < 1) mapErrors.push(`MAP-JMO ${key}.cw sai`);
+            if (!Number.isInteger(j.ch) || j.ch < 1) mapErrors.push(`MAP-JMO ${key}.ch sai`);
             if (!Number.isInteger(j.regions) || j.regions < 1) mapErrors.push(`MAP-JMO ${key}.regions sai`);
             if (!Number.isInteger(j.blocked) || j.blocked < 0 || j.blocked > j.gw * j.gh) {
               mapErrors.push(`MAP-JMO ${key}.blocked sai`);
             }
+            if (Number.isInteger(m.w) && j.w !== m.w) mapErrors.push(`MAP-JMO ${key}.w != map.w`);
+            if (Number.isInteger(m.h) && j.h !== m.h) mapErrors.push(`MAP-JMO ${key}.h != map.h`);
             if (Number.isFinite(j.w) && Number.isFinite(j.gw) && Number.isFinite(j.cw) && j.gw * j.cw !== j.w) {
               mapErrors.push(`MAP-JMO ${key} width lệch`);
             }
@@ -285,6 +320,12 @@ if (mapIndex) {
         }
         if (m.tiles && m.tiles.dir) {
           const p = "assets/web/map/" + String(m.tiles.dir).replace(/^\/+/, "");
+          if (!Number.isInteger(m.tiles.nx) || m.tiles.nx < 1) mapErrors.push(`MAP-TILES ${key}.nx sai`);
+          if (!Number.isInteger(m.tiles.ny) || m.tiles.ny < 1) mapErrors.push(`MAP-TILES ${key}.ny sai`);
+          if (Number.isInteger(m.tiles.nx) && Number.isInteger(m.tiles.ny)
+            && Number.isInteger(m.tiles.n) && m.tiles.n > m.tiles.nx * m.tiles.ny) {
+            mapErrors.push(`MAP-TILES ${key}.n > nx*ny`);
+          }
           const roots = PACKAGED ? [DIR] : [DIR, OVERLAY, PAYLOAD];
           const dirs = roots.map((r) => exactDir(r, p)).filter(Boolean);
           if (!dirs.length) mapErrors.push(`MAP-TILES ${key} ${m.tiles.dir}`);
@@ -335,7 +376,12 @@ const missing = [];
 const conflicts = [];
 const jsonDiffs = [];
 const broken = [];
-for (const p of [...refs].sort()) {
+const queue = [...refs].sort();
+const visited = new Set();
+while (queue.length) {
+  const p = queue.shift();
+  if (visited.has(p)) continue;
+  visited.add(p);
   const sDir = stateOf(DIR, p);
   const sOver = stateOf(OVERLAY, p);
   const sPay = stateOf(PAYLOAD, p);
@@ -357,11 +403,17 @@ for (const p of [...refs].sort()) {
     continue;
   }
   if (p.endsWith(".json")) {
+    let txt;
     try {
-      JSON.parse(fs.readFileSync(base, "utf8"));
+      txt = fs.readFileSync(base, "utf8");
+      JSON.parse(txt);
     } catch {
       badJson.push(p);
+      continue;
     }
+    const truoc = new Set(refs);
+    quet(txt, p);
+    for (const q of refs) if (!truoc.has(q)) queue.push(q);
   }
   if (sPay !== "ok" || !PAYLOAD) continue;
   const hBase = crypto.createHash("sha256").update(fs.readFileSync(base)).digest("hex");
