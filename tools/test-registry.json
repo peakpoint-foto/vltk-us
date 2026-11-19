@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "822c5e5",
+  "generatedFrom": "584bd19",
   "labels": {
     "core": "BO core, chạy mặc định",
     "pc": "PC+Client, cần dữ liệu ngoài git",
@@ -65,8 +65,7 @@
     "manual": [
       "city-service-source",
       "lam-an-publishers",
-      "travel-carriage-source",
-      "travel-catalog"
+      "travel-carriage-source"
     ],
     "blocked": [
       "migration-security",
@@ -1099,8 +1098,7 @@
       "reason": "Cần docs audit + PC/media; assert undefined"
     },
     "travel-catalog": {
-      "label": "manual",
-      "reason": "Cần map/index/PC; hash lệch trên checkout hiện tại"
+      "label": "core"
     },
     "travel-client": {
       "label": "core"
@@ -1211,6 +1209,12 @@
       "label": "core"
     },
     "hud-readout": {
+      "label": "core"
+    },
+    "jmo-split": {
+      "label": "core"
+    },
+    "jmo-load": {
       "label": "core"
     }
   },

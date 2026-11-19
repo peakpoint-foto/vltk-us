@@ -2,11 +2,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GameMap } from '../src/game/map.js';
+import { docFull } from './chuan-hoa/lib.mjs';
 const source = readFileSync(new URL('../assets/web/map/map.json', import.meta.url));
 const base = JSON.parse(source);
 const fullSource = readFileSync(new URL('../assets/web/map/full/index.json', import.meta.url));
 // Same image override order as the client's mergeFullMaps.
-const full = JSON.parse(fullSource);
+const full = docFull();
 const images = { ...base.maps, ...full.maps };
 const obstacles = { ...base.jmo, ...full.jmo };
 const walkableSource = readFileSync(new URL('../src/game/map.js', import.meta.url));

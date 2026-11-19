@@ -3,6 +3,7 @@ import {filterFunctionalNpcs} from '../src/game/npc-functions.js';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {GameMap} from '../src/game/map.js';
+import {docFull} from './chuan-hoa/lib.mjs';
 import {movementTerrain,movementLanding} from '../backend/src/movement-terrain.js';
 import {validQcSpawn} from '../backend/src/quai-chung-spawn.js';
 
@@ -12,7 +13,7 @@ const main=read('src/game/main.js').toString();
 const contracts=['zoneNpcs','revivePoints'].map(name=>main.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))?.[0]);
 contracts.push(main.match(/const TK_BD = .*;/)?.[0],main.match(/const capVao = .*;/)?.[0]);
 if(contracts.some(c=>!c))throw Error('travel-client-contract');
-const base=json(paths[0]),full=json(paths[1]),maps={...base,maps:{...base.maps,...full.maps}},grids={...base.jmo,...full.jmo};
+const base=json(paths[0]),full=docFull(),maps={...base,maps:{...base.maps,...full.maps}},grids={...base.jmo,...full.jmo};
 const P={maps,revive:json(paths[2]),mapNpcs:json(paths[3]),npcThem:json(paths[4])},scripts={...json(paths[5]).scripts,...P.npcThem.scripts},pld=json(paths[6]);
 P.npcDlg={...json(paths[5]),scripts};
 const zoneNpcs=Function('P','zone','laPh','laTk','filterFunctionalNpcs',contracts[0]+';return zoneNpcs(zone);');

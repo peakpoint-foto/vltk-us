@@ -2,10 +2,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {GameMap} from '../src/game/map.js';
+import {docFull} from './chuan-hoa/lib.mjs';
 const root=new URL('../',import.meta.url),read=path=>readFileSync(new URL(path,root)),hash=data=>createHash('sha256').update(data).digest('hex');
 const paths=['assets/web/map/map.json','assets/web/map/full/index.json','src/game/map.js','backend/src/quai-chung-config.json'];
 const buffers=Object.fromEntries(paths.map(path=>[path,read(path)]));
-const base=JSON.parse(buffers[paths[0]]),full=JSON.parse(buffers[paths[1]]),qc=JSON.parse(buffers[paths[3]]);
+const base=JSON.parse(buffers[paths[0]]),full=docFull(),qc=JSON.parse(buffers[paths[3]]);
 const merge=read('src/game/main.js').toString().match(/function mergeFullMaps\(maps, hud, full\) \{[\s\S]*?\n\}/)?.[0];
 if(!merge)throw Error('Missing client mergeFullMaps contract');
 const images={...base.maps,...full.maps},obstacles={...base.jmo,...full.jmo},zones=[...base.zones];

@@ -293,13 +293,36 @@ if (mapIndex) {
     else if (!idx.maps || typeof idx.maps !== "object" || Array.isArray(idx.maps) || Object.keys(idx.maps).length === 0) {
       mapErrors.push("MAP-INDEX maps");
     } else {
+      const jmoUsed = [...new Set(Object.values(idx.maps).map((m) => m && m.jmo).filter(Boolean))].sort();
+      if (Array.isArray(idx.jmoFiles)) {
+        const jmoList = [...idx.jmoFiles].sort();
+        if (JSON.stringify(jmoList) !== JSON.stringify(jmoUsed)) {
+          mapErrors.push(`MAP-JMO-FILES không khớp maps.jmo (${jmoList.length} vs ${jmoUsed.length})`);
+        }
+        for (const k of jmoList) {
+          if (!/^[A-Za-z0-9_-]+$/.test(k)) mapErrors.push(`MAP-JMO-FILE sai tên ${k}`);
+          const p = `assets/web/map/full/jmo/${k}.json`;
+          refs.add(p);
+          if (!nguonFile(p)) mapErrors.push(`MAP-JMO-FILE ${k}`);
+        }
+      } else if (jmoUsed.length) {
+        mapErrors.push("MAP-JMO-FILES thiếu jmoFiles");
+      }
       for (const [key, m] of Object.entries(idx.maps)) {
         if (!m || typeof m !== "object") {
           mapErrors.push(`MAP ${key} không phải object`);
           continue;
         }
         if (m.jmo) {
-          const j = idx.jmo && idx.jmo[m.jmo];
+          let j = idx.jmo && idx.jmo[m.jmo];
+          if (!j && Array.isArray(idx.jmoFiles) && idx.jmoFiles.includes(m.jmo)) {
+            const f = nguonFile(`assets/web/map/full/jmo/${m.jmo}.json`);
+            if (f) {
+              try {
+                j = JSON.parse(fs.readFileSync(f, "utf8"));
+              } catch {}
+            }
+          }
           if (!j) mapErrors.push(`MAP-JMO ${key} -> ${m.jmo} thiếu index.jmo`);
           else {
             for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {

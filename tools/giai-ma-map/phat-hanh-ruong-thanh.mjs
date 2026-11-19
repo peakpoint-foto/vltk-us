@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {docJson,docPc,WEB} from '../chuan-hoa/lib.mjs';
+import {docJson,docPc,WEB,docFull} from '../chuan-hoa/lib.mjs';
 import {Lua} from '../chuan-hoa/lua.mjs';
 import {GameMap} from '../../src/game/map.js';
-const source=docJson('docs/CHUAN-HOA/city-storage-region.json'),full=docJson('assets/web/map/full/index.json'),data=docJson('assets/data/vat-ban-do.json');
+const source=docJson('docs/CHUAN-HOA/city-storage-region.json'),full=docFull(),data=docJson('assets/data/vat-ban-do.json');
 for(const[id,count]of [[1,5],[11,5],[37,4],[53,1],[78,5],[80,5],[100,2],[162,2],[176,3]]){
  if(source[id]?.length!==count)throw Error('Unexpected native storage count '+id);
  const meta=full.maps['c'+id],map=new GameMap('c'+id,meta,full.jmo['c'+id],null,{});

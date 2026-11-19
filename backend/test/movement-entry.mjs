@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {GameMap} from '../../src/game/map.js';
+import {docFull} from '../../tools/chuan-hoa/lib.mjs';
 import {initializeMovementAnchor,previousMovementAnchor,savedMovementPosition} from '../src/movement-anchor.js';
 import {selectRevivalPoints} from '../../src/game/revival.js';
 import {GH} from '../src/gioihan.js';
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root)),hash=b=>createHash('sha256').update(b).digest('hex');
 const entry=JSON.parse(read('backend/src/movement-entry.json')),main=read('src/game/main.js').toString(),contract=main.match(/function revivePoints\(zone, map\) \{[\s\S]*?\n\}/)?.[0],start=main.match(/const START_ZONE = (\d+);/)?.[0];
 for(const [path,expected] of Object.entries(entry.sources))assert.equal(hash(path==='src/game/main.js#entry'?start+'\n'+contract:read(path)),expected,'source drift '+path);
-const base=JSON.parse(read('assets/web/map/map.json')),full=JSON.parse(read('assets/web/map/full/index.json')),revive=JSON.parse(read('assets/data/revive.json'));
+const base=JSON.parse(read('assets/web/map/map.json')),full=docFull(),revive=JSON.parse(read('assets/data/revive.json'));
 const maps={...base,maps:{...base.maps,...full.maps}},z=[...base.zones,...full.zones].find(z=>z.id===entry.initial.z),image=maps.maps[z.map],grid={...base.jmo,...full.jmo}[image.jmo],map=new GameMap(z.map,image,grid,null,base);
 // main.js's revivePoints now delegates to the imported selectRevivalPoints; pass it into the sandbox.
 const points=Function('P','zone','map','selectRevivalPoints','hero',contract+';return revivePoints(zone,map);')({maps,revive},z,map,selectRevivalPoints,{viTri:{...entry.initial,c:1},srv:{}});

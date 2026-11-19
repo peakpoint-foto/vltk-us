@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {docJson,docPc,bangPc,WEB} from '../chuan-hoa/lib.mjs';
+import {docJson,docPc,bangPc,WEB,docFull} from '../chuan-hoa/lib.mjs';
 import {Lua} from '../chuan-hoa/lua.mjs';
 import {GameMap} from '../../src/game/map.js';
 import {nativeText,menu} from './thanh-publisher.mjs';
-const full=docJson('assets/web/map/full/index.json'),extra=docJson('assets/data/npc-them.json'),rows=bangPc('settings/npcs.txt').rows,types=docJson('assets/web/npc/npc.json').types;
+const full=docFull(),extra=docJson('assets/data/npc-them.json'),rows=bangPc('settings/npcs.txt').rows,types=docJson('assets/web/npc/npc.json').types;
 for(const[id,sale,count]of [[1,49,1],[11,47,1],[78,46,1],[80,44,1],[162,48,1],[176,43,2]]){
  const region=docJson(`_giai-ma-map/ra/${id}/npc-region.json`),source=region.filter(n=>/马贩/.test(n.script));
  if(source.length!==count)throw Error('Unexpected horse NPC source count '+id);

@@ -181,7 +181,7 @@ async function boot() {
   addEventListener("pointerdown", () => P.audio.unlock(), { capture: true });
   addEventListener("keydown", () => P.audio.unlock(), { capture: true });
 
-  for (const u of ["chon-may-chu/selectsever.webp", "entry-redesign/character-courtyard.webp", "tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+  for (const u of ["chon-may-chu/selectsever.webp", "entry-redesign/character-courtyard.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
   Net.onLost = kicked;
 
   Net.wsNghe("btg", (m) => BossTG.capNhat(m.b));
@@ -447,7 +447,11 @@ const SERIES_FLAVOR = [
 ];
 const GAME_VER = "0.1.0";
 
+function taiAnhTaoNv() {
+  for (const u of ["tao_nv/newchar.webp", ...Object.values(P.ui.focus).map((x) => x.file)]) new Image().src = "assets/ui/" + u;
+}
 function createScreen(server, slot) {
+  taiAnhTaoNv();
   const st = { sex: "m", s: 0 };
   $("#cc-ver").textContent = "Ver. " + GAME_VER;
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
@@ -1053,7 +1057,8 @@ function mergeFullMaps(maps, hud, full) {
     maps.maps[k] = m;
     if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; 
   }
-  Object.assign(maps.jmo, full.jmo);
+  if (full.jmoFiles) maps.jmoFiles = full.jmoFiles;
+  Object.assign(maps.jmo, full.jmo || {});
   for (const z of full.zones) if (!maps.zones.some((x) => x.map === z.map)) maps.zones.push(z);
 }
 const TOWN_KINDS = new Set(["thành", "thôn"]);
@@ -4762,7 +4767,7 @@ function fixLooks(h) {
 }
 
 
-if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.VL = { P, get world() { return world; }, get hero() { return hero; }, get cam() { return cam; }, get zoom() { return zoom; }, get npcd() { return NPCD; }, get gw() { return GW; }, get dev() { return dev; }, get dt() { return DT; }, get tt() { return TT; }, get va() { return VaDoi; }, get vdd() { return VdDoi; }, get vde() { return ViemDe; }, get sn() { return SanNhim; }, get net() { return Net; }, get tl() { return TuLam; }, get bt() { return BossTG; }, get bd() { return { bossDi, bossTheo, bossVe, bossDaDi, thanh, diXe }; }, satThu: (b) => satThu(b), tayTuy: (b) => tayTuy(b), doi: (b) => doiLam(b), get ph() { return PhongHoa; }, get tk() { return TongKim; }, phVao: () => phVao(), phongHoaVe: (n) => phongHoaVe(n), phVeThanh: () => phVeThanh(), diBai: (id, at, chung) => gotoZone(P.maps.zones.find((z) => z.id === id), { at, ...(chung ? { chung: true } : {}) }) }; 
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.VL = { P, taiAnhTaoNv, get world() { return world; }, get hero() { return hero; }, get cam() { return cam; }, get zoom() { return zoom; }, get npcd() { return NPCD; }, get gw() { return GW; }, get dev() { return dev; }, get dt() { return DT; }, get tt() { return TT; }, get va() { return VaDoi; }, get vdd() { return VdDoi; }, get vde() { return ViemDe; }, get sn() { return SanNhim; }, get net() { return Net; }, get tl() { return TuLam; }, get bt() { return BossTG; }, get bd() { return { bossDi, bossTheo, bossVe, bossDaDi, thanh, diXe }; }, satThu: (b) => satThu(b), tayTuy: (b) => tayTuy(b), doi: (b) => doiLam(b), get ph() { return PhongHoa; }, get tk() { return TongKim; }, phVao: () => phVao(), phongHoaVe: (n) => phongHoaVe(n), phVeThanh: () => phVeThanh(), diBai: (id, at, chung) => gotoZone(P.maps.zones.find((z) => z.id === id), { at, ...(chung ? { chung: true } : {}) }) };
 
 boot();
 
