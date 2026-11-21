@@ -1255,6 +1255,9 @@
     },
     "q01-rollback": {
       "label": "core"
+    },
+    "qc-storage-row-guard": {
+      "label": "core"
     }
   },
   "helpers": {
