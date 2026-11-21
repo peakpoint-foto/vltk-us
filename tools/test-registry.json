@@ -1229,6 +1229,9 @@
     "ui-v5-windows": {
       "label": "core"
     },
+    "migration-0027-idempotent": {
+      "label": "core"
+    },
     "ui-v5-entry": {
       "label": "core"
     },
