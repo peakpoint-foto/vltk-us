@@ -100,3 +100,16 @@ await batUiV5(env2);
 const loginOn = await goi("POST", "/api/dang-nhap", { ten: "luoi_at", mk: "secret123" });
 assert.equal(loginOn.j.sv.uiV5, true, "bật lại: đăng nhập trả V5");
 console.log("PASS login/register//api/toi cùng sv.uiV5: OFF thắng localStorage/query");
+
+// 5) /media/<mã hoá hỏng> là 404, không được để URIError thành 500 (prod có binding MEDIA).
+// "/media/%" không có dấu chấm nên portal trả trang 404 trước; muốn chạm nhánh media phải có phần mở rộng.
+{
+  const envMedia = { ...env2, MEDIA: { get: async () => null } };
+  for (const path of ["/media/%x.png", "/media/%zz.webp", "/media/%2e%2e%2fetc%2fpasswd.png", "/media/hop-le.png"]) {
+    const r = await mod.default.fetch(new Request("https://t" + path), envMedia);
+    assert.equal(r.status, 404, path + " phải 404");
+  }
+  const r = await mod.default.fetch(new Request("https://t/media/%"), envMedia);
+  assert.equal(r.status, 404, "portal chặn trước: vẫn 404");
+}
+console.log("PASS /media: mã hoá hỏng trả 404 thay vì 500");
