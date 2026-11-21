@@ -129,6 +129,7 @@ export const BO = [
   "uiwin-fill",
   "congtac-cas",
   "boss-reward-uid",
+  "cho-ds-moi-nguoi-ban",
   "realm-hoi-sinh",
   "cho-mon-cam",
   "nhip-loai-quai",

@@ -165,6 +165,9 @@
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
+    "cho-ds-moi-nguoi-ban": {
+      "label": "core"
+    },
     "cho-gia-nguyen": {
       "label": "core"
     },

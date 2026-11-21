@@ -10,6 +10,7 @@ import { nhanMon } from "../tui.js";
 import { marketSchema } from "../cho-schema.js";
 import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 
+export const CHO_MOI_NGUOI_BAN = 10;
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Chợ trời (net.js cho(o, b): viec = toi | ds | dinhGia | thuHoi | mua | mo | xem).
@@ -24,9 +25,14 @@ export async function choTroi(c) {
     const hero = JSON.parse(row.data);
     const bag = Array.isArray(hero.bag) ? hero.bag : [];
     const dsBan = async (loc) => {
-      const st = await env.DB.prepare(
-        "SELECT id, ten, u, n, k, gia, luc FROM cho " + (loc ? "WHERE user_id = ? " : "") + "ORDER BY gia ASC LIMIT 50")
-        .bind(...(loc ? [nd.id] : [])).all();
+      // Public list: at most CHO_MOI_NGUOI_BAN rows per seller inside the 50-row window, so one account
+      // listing 50+ items at price 1 cannot push every other seller out of the list. The seller's own
+      // view ("toi") is unrestricted.
+      const st = loc
+        ? await env.DB.prepare("SELECT id, ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC LIMIT 50").bind(nd.id).all()
+        : await env.DB.prepare(
+          "SELECT id, ten, u, n, k, gia, luc FROM (SELECT id, ten, u, n, k, gia, luc, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) " +
+          "WHERE hang <= ? ORDER BY gia ASC, id ASC LIMIT 50").bind(CHO_MOI_NGUOI_BAN).all();
       return st.results || [];
     };
 
