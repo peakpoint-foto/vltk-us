@@ -11,7 +11,6 @@ import {knownDead} from '../revive-state.js';
 import {clearNpcLuck} from '../npc-luck.js';
 import {staleTkPulse} from '../tongkim-revive.js';
 import {characterStateView} from '../character-state-view.js';
-import {tuiHoiMoiGiay} from '../tui-phu.js';
 import {activityKind,activityZone} from '../activity-exit.js';
 import { tradeSnapshot } from "../trade-contract.js";
 import {claimRoomRewards} from '../room-rewards.js';
