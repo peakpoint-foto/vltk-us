@@ -447,6 +447,9 @@
     "missing-terrain-pulse": {
       "label": "core"
     },
+    "mokho-du-lieu-hong": {
+      "label": "core"
+    },
     "movement-bootstrap-runtime": {
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
