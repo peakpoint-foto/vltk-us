@@ -133,6 +133,7 @@ export const BO = [
   "cho-mon-cam",
   "nhip-loai-quai",
   "tongkim-kettran",
+  "kho-khong-doi-xu",
   "ui-v5-auto-tabs",
   "ui-v5-guards",
   "ui-v5-hud",
