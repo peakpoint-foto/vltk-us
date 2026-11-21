@@ -3203,7 +3203,10 @@ function bamNhiemVu(k) {
   }
   if (loai === "nv") {
     return Net.call("POST", "nhiem-vu?o=" + (hero.slot | 0), { o: hero.slot | 0, viec: "nhan" }).then((j) => {
-      if (j && j.hero && hero) { hero.exp = j.hero.exp; hero.lvl = j.hero.lvl; }
+      // M4: `j.nv` của endpoint này là TRẠNG THÁI NHIỆM VỤ (ten/can/dem/daNhan/thuong),
+      // không phải bản vá nhân vật — gộp thẳng vào hero sẽ bẩn dữ liệu. Chỉ đưa `j.hero`
+      // vào đường áp trạng thái chuẩn để mọi trường máy chủ trả (không chỉ exp/lvl) đều được áp.
+      if (j && j.hero && hero) applyServer({ nv: j.hero });
       nvSvAt = 0; nvSvLam();
       P.hud.msg((j && j.msg) || "Đã nhận thưởng nhiệm vụ");
     }).catch((e) => P.hud.msg((e && e.message) || "Không nhận được thưởng nhiệm vụ"));

@@ -1255,6 +1255,9 @@
     },
     "q01-rollback": {
       "label": "core"
+    },
+    "reward-claim-guard": {
+      "label": "core"
     }
   },
   "helpers": {
