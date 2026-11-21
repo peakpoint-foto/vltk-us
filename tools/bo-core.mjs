@@ -133,6 +133,7 @@ export const BO = [
   "cho-mon-cam",
   "nhip-loai-quai",
   "tongkim-kettran",
+  "toi-chi-doc",
   "ui-v5-auto-tabs",
   "ui-v5-guards",
   "ui-v5-hud",
@@ -140,6 +141,5 @@ export const BO = [
   "ui-v5-overlay",
   "ui-v5-qa",
   "ui-v5-states",
-  "ui-v5-windows",
-  "toi-chi-doc"
+  "ui-v5-windows"
 ];
