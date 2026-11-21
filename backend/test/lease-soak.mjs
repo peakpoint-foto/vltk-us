@@ -21,6 +21,13 @@ const options={cf:false,workers:[{name:'lease-soak',modules:true,script:bundle.o
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options),sockets=[],closed=new Map();
 const report={scope:'one account, three rooms, one active and two idle sockets; local workerd/D1/DO only',requestedDuration,status:'running',bundleSha256:createHash('sha256').update(bundle.outputFiles[0].contents).digest('hex'),samples:[],pulseMs:[],wsMs:[]};
 const save=()=>writeFileSync(output,JSON.stringify(report,null,2)+'\n');
+// Miniflare 3 trên Windows ném ECONNRESET từ client ws nội bộ khi dispose() đóng socket còn mở;
+// lỗi tới SAU khi mọi assertion đã qua nên chỉ bỏ qua đúng lỗi đó khi report.status === 'passed'.
+// Mọi lỗi khác (và mọi lỗi trước khi PASS) vẫn ném như cũ.
+process.on('uncaughtException',error=>{
+  if(report.status==='passed'&&(error?.code==='ECONNRESET'||error?.errno===-4077))return;
+  throw error;
+});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(fn)=>{const end=Date.now()+5000;while(!(await fn())){if(Date.now()>end)throw new Error('lease cleanup timeout');await wait(50);}};
 function accept(response){assert.equal(response.status,101);const ws=response.webSocket;ws.accept();sockets.push(ws);ws.addEventListener('close',event=>closed.set(ws,event.code));return ws;}
@@ -62,4 +69,10 @@ try{
   report.pulseStats=stats(report.pulseMs);report.wsStats=stats(report.wsMs);report.status='passed';report.finalLeaseCount=0;save();
   console.log('PASS post-soak revocation closes active/idle sockets and releases all leases');console.log('SUMMARY',JSON.stringify({elapsedMs:report.elapsedMs,revocationMs:report.revocationMs,pulseStats:report.pulseStats,wsStats:report.wsStats}));
 }catch(error){report.status='failed';report.error=error.message;save();throw error;}
-finally{for(const ws of sockets)try{ws.close();}catch{}await mf.dispose();}
+finally{
+  // Đóng proxy socket trước rồi chờ một nhịp: dispose() ngay sẽ làm client ws bên trong
+  // miniflare nhận ECONNRESET sau khi test đã PASS (unhandled 'error' → exit 1).
+  for(const ws of sockets)try{ws.close(1000,'ket thuc');}catch{}
+  await wait(500);
+  try{await mf.dispose();}catch{}
+}

@@ -22,6 +22,9 @@ const files = readdirSync(new URL("./", import.meta.url))
   .filter((f) => f.endsWith(".mjs") && f !== "register.mjs")
   .map((f) => f.slice(0, -4));
 const fileSet = new Set(files);
+// Helper thuần (không phải test) khai trong registry.helpers, ví dụ loader hoặc wrapper miniflare.
+const helperNames = new Set(Object.keys(registry.helpers || {})
+  .map((p) => p.replace(/^backend\/test\//, "").replace(/\.mjs$/, "")));
 const bo = new Set(BO);
 const pc = new Set(PC_TESTS);
 const labels = new Set(["core", "pc", "workerd", "staging", "manual-server", "manual", "blocked"]);
@@ -35,7 +38,7 @@ for (const [ten, e] of Object.entries(registry.backend)) {
   }
   if (e.label === "pc") assert.deepEqual(e.requires, ["server clone/server1"], `${ten} thiếu requires`);
 }
-for (const ten of files) assert.ok(registry.backend[ten], `file chưa được phân loại: ${ten}`);
+for (const ten of files) assert.ok(registry.backend[ten] || helperNames.has(ten), `file chưa được phân loại: ${ten}`);
 
 for (const ten of bo) {
   const e = registry.backend[ten];
@@ -53,7 +56,9 @@ const audit = doc("../../claude/test-ngoai-cam-20261117.txt")
   .filter((t) => t && !t.startsWith("#") && t.includes("-"));
 const runtime = audit.filter((t) => {
   try {
-    return readFileSync(new URL(`./${t}.mjs`, import.meta.url), "utf8").includes("AUDIT_TOOL_MODULES");
+    const src = readFileSync(new URL(`./${t}.mjs`, import.meta.url), "utf8");
+    // 5 test chuyển sang `miniflare-runtime.mjs` nên không còn chuỗi AUDIT_TOOL_MODULES trong file.
+    return src.includes("AUDIT_TOOL_MODULES") || src.includes("miniflare-runtime.mjs");
   } catch {
     return false;
   }
@@ -71,7 +76,7 @@ for (const [label, names] of Object.entries(registry.runtime)) {
   for (const ten of names) assert.equal(registry.backend[ten]?.label, label, `${ten} sai label ${label}`);
 }
 const auditFiles = files.filter((f) => {
-  if (f === "test-registry") return false;
+  if (f === "test-registry" || helperNames.has(f)) return false;
   try {
     return readFileSync(new URL(`./${f}.mjs`, import.meta.url), "utf8").includes("AUDIT_TOOL_MODULES");
   } catch {
