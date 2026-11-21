@@ -54,6 +54,11 @@ export async function giaoDich(c) {
       const u = candidates.results[0];
       if (!u) return loi(409, "Không thấy người chơi " + ten);
       if (u.id === nd.id) return loi(409, "Không giao dịch với chính mình");
+      // `viec:'mo'` without a name toggles srv.tradeOpen. A player who explicitly closed
+      // invitations (false on every character) must not be lockable by strangers; an unset
+      // flag stays open so existing characters keep their behaviour.
+      const moi = await raw.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN json_extract(data,'$.srv.tradeOpen') = 0 THEN 0 ELSE 1 END),0) AS mo FROM characters WHERE user_id = ?").bind(u.id).first();
+      if (moi && Number(moi.total) > 0 && !Number(moi.mo)) return loi(409, "Người chơi đó đã đóng lời mời giao dịch");
       if (await env.DB.prepare("SELECT id FROM giao_dich WHERE a_user = ? OR b_user = ?").bind(u.id, u.id).first()) return loi(409, "Người chơi đó đang trong giao dịch khác");
       try {
         await env.DB.prepare("INSERT INTO giao_dich (a_user, a_ten, b_user, b_ten, a_slot) VALUES (?,?,?,?,?)")

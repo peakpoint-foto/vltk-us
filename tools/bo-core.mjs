@@ -131,6 +131,7 @@ export const BO = [
   "boss-reward-uid",
   "realm-hoi-sinh",
   "cho-mon-cam",
+  "giao-dich-dong-loi-moi",
   "nhip-loai-quai",
   "tongkim-kettran",
   "ui-v5-auto-tabs",
