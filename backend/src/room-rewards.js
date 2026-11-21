@@ -43,6 +43,9 @@ export async function roomRewardSchema(db) {
   }
   await ready;
 }
+function parseReceiptPayload(text){
+  try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}
+}
 async function quarantine(db,grant,reason) {
   await db.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,reason,JSON.stringify(grant)).run();
 }
@@ -113,7 +116,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
       const existing=await db.prepare('SELECT user_id,slot,character_id,zone,exp,payload FROM room_rewards WHERE id = ?').bind(grant.id).first();
       if(existing) {
         if((grant.uid&&existing.user_id!==grant.uid)||existing.slot!==grant.slot||existing.exp!==grant.kn) throw new Error('room-reward-receipt-mismatch');
-        if(grant.kind===TIEU_KY_NHI_REWARD&&(existing.character_id!==grant.characterId||existing.zone!==grant.zone||JSON.parse(existing.payload).kind!==grant.kind))throw Error('room-reward-receipt-mismatch');
+        if(grant.kind===TIEU_KY_NHI_REWARD&&(existing.character_id!==grant.characterId||existing.zone!==grant.zone||parseReceiptPayload(existing.payload)?.kind!==grant.kind))throw Error('room-reward-receipt-mismatch');
         await checkPosition(db,grant,true);
         acknowledged.add(grant.id);
         continue;
@@ -168,7 +171,18 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   outer:while(page.results.length){
     for(const grant of page.results){
       cursor=grant.id;scanned++;
-      const payload=JSON.parse(grant.payload),key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,privateDeath=key===PRIVATE_DEATH_KIND,loot=key===QC_LOOT.kind||privateDeath;
+      // A receipt whose payload cannot be parsed has no verifiable kind or
+      // value. Quarantine it (evidence kept, never granted) instead of throwing:
+      // an uncaught parse error would re-run on every pulse and block every
+      // later receipt of this character.
+      const payload=parseReceiptPayload(grant.payload);
+      if(!payload){
+        commands.push(raw.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,'payload-corrupt',JSON.stringify({id:grant.id,zone:grant.zone,exp:grant.exp,raw:String(grant.payload).slice(0,2000)})));
+        commands.push(raw.prepare('UPDATE room_rewards SET claimed = 2 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id));
+        if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;
+        continue;
+      }
+      const key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,privateDeath=key===PRIVATE_DEATH_KIND,loot=key===QC_LOOT.kind||privateDeath;
       if(!validRoomRewardExp({kind:key,zone:grant.zone,kn:grant.exp}))throw Error(quest?'invalid-room-quest-reward':'invalid-room-reward-value');
       let tin=payload.tin||[],lootResult;
       if(loot){
