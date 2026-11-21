@@ -140,5 +140,6 @@ export const BO = [
   "ui-v5-overlay",
   "ui-v5-qa",
   "ui-v5-states",
+  "dai-thanh-skmin",
   "ui-v5-windows"
 ];
