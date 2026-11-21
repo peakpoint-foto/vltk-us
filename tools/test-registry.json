@@ -1255,6 +1255,9 @@
     },
     "q01-rollback": {
       "label": "core"
+    },
+    "chat-zone": {
+      "label": "core"
     }
   },
   "helpers": {

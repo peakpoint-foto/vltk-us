@@ -140,5 +140,6 @@ export const BO = [
   "ui-v5-overlay",
   "ui-v5-qa",
   "ui-v5-states",
-  "ui-v5-windows"
+  "ui-v5-windows",
+  "chat-zone"
 ];
