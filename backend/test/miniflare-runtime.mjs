@@ -26,6 +26,14 @@ if (Number(phienBan.split(".")[0]) >= 4)
   throw new Error(`miniflare ${phienBan} không nhận options kiểu cũ; bộ test runtime ghim miniflare 3.x`);
 
 export const Miniflare = mf.Miniflare;
-// 3.x nhận thẳng options; nếu bản miniflare có hàm chuyển đổi riêng thì dùng nó.
+// 3.x nhận thẳng options, trừ `resourcePersistencePath` (kiểu miniflare 4): bản 3 bỏ qua tuỳ chọn này nên D1/DO không được
+// lưu ra đĩa và mọi test "khởi động lại workerd trên cùng đĩa" mất sạch bảng ("no such table"). Ánh xạ sang tuỳ chọn từng loại tài nguyên của 3.x.
+// Nếu bản miniflare có hàm chuyển đổi riêng thì dùng nó.
+const sangBan3 = (options) => {
+  const { resourcePersistencePath: goc, ...con } = options || {};
+  if (!goc) return options;
+  const g = String(goc);
+  return { ...con, kvPersist: join(g, "kv"), d1Persist: join(g, "d1"), r2Persist: join(g, "r2"), cachePersist: join(g, "cache"), durableObjectsPersist: join(g, "do") };
+};
 export const convertV4MiniflareOptions =
-  typeof mf.convertV4MiniflareOptions === "function" ? mf.convertV4MiniflareOptions : (options) => options;
+  typeof mf.convertV4MiniflareOptions === "function" ? mf.convertV4MiniflareOptions : sangBan3;
