@@ -3234,6 +3234,8 @@ function throwHeld(hoiLuon) {
     return Promise.resolve(false);
   }
   const x = ItemDB.item(H.it.k), n = (H.it.d || []).length;
+  // Khoá lạ/không có trong ItemDB: vẫn hiển thị được mã món thay vì ném TypeError.
+  const tenMon = (x && x.n) || H.it.k;
   const vut = () => {
     if (!world || GW.hand !== H) return;
     const p = world.player, a = Math.random() * Math.PI * 2;
@@ -3243,7 +3245,7 @@ function throwHeld(hoiLuon) {
   if (!quy && !hoiLuon) { vut(); return Promise.resolve(true); }
 
   const S = P.win.strings, cam = (S.G_STR_FORBIT_THROWITEM || "Nhằm bảo vệ tài sản cho bạn! Vật phẩm quý không được tùy ý vứt ra ngoài!").trim();
-  return GW.hoi(quy ? `${cam}<enter>Vẫn vứt <color=yellow>${x.n} (${n} dùng)<color> ra đất?` : `Vứt <color=yellow>${x.n}<color> ra đất?<enter>Ai cùng bản đồ cũng nhặt được, khoảng 2 phút thì mất.`, "Vứt ra đất", "Hủy bỏ")
+  return GW.hoi(quy ? `${cam}<enter>Vẫn vứt <color=yellow>${tenMon} (${n} dùng)<color> ra đất?` : `Vứt <color=yellow>${tenMon}<color> ra đất?<enter>Ai cùng bản đồ cũng nhặt được, khoảng 2 phút thì mất.`, "Vứt ra đất", "Hủy bỏ")
     .then((ok) => { if (ok) vut(); else if (hoiLuon && GW.hand === H) GW.drop(); return ok; });
 }
 
