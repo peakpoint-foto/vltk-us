@@ -31,7 +31,7 @@ export async function tanThu(c){
   }
   if(viec!=='nhan')return loi(400,'Việc chưa hỗ trợ');
   if(srv.tanThu&&srv.tanThu2)return loi(409,'Đại hiệp đã nhận túi hỗ trợ rồi','da-nhan');
-  const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]),them=[{k:TUI_HOI.k,n:1},{k:THAN_HANH.k,n:1}];
+  const bagCu=structuredClone(Array.isArray(hero.bag)?hero.bag:[]),them=srv.tanThu2?[]:[{k:TUI_HOI.khoa,n:1},{k:THAN_HANH.khoa,n:1}]; // tanThu2: đã nhận Túi hồi + Thần Hành Phù qua nhan2 — không cấp trùng
   if(srv.tanThu){ // đã nhận vũ khí + Tiên Thảo Lộ ở bản cũ: nhận bù đúng một lần hai món còn lại
     if(!them.every(item=>nhanMon(hero,item))){hero.bag=bagCu;return loi(409,'Hành trang không đủ chỗ trống','het-o');}
     srv.tanThu2=1;
