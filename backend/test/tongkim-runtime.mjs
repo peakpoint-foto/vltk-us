@@ -8,7 +8,8 @@ import { DatabaseSync } from 'node:sqlite';
 const camp=JSON.parse(readFileSync(new URL('../src/tong-kim.json',import.meta.url),'utf8')).phe[0].hau.diem[0];
 if(!process.env.AUDIT_TOOL_MODULES) throw new Error('Set AUDIT_TOOL_MODULES to local tooling node_modules');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
-const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
+const {Miniflare}=require('miniflare'),{build}=require('esbuild');
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
 const options={cf:false,workers:[{name:'tk-audit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',

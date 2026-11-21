@@ -1,13 +1,11 @@
 // Compare independent CTC/PHLT databases using real local workerd D1 receipts.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pathToFileURL} from 'node:url';
 import {queueRoomReward,queueRoomRewards,flushRoomRewards,claimRoomRewards} from '../src/room-rewards.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {tongExp} from '../src/thuong.js';
 import {periodKeyVN} from '../src/realm-policy.js';
-const runtimePath=process.env.AUDIT_MINIFLARE||(process.env.AUDIT_TOOL_MODULES?process.env.AUDIT_TOOL_MODULES+'/miniflare/dist/src/index.js':'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/miniflare/dist/src/index.js');
-const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(runtimePath));
+const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const runtime=new Miniflare(convertV4MiniflareOptions({name:'realm-reward-local',modules:true,
   script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'ctc-reward-local',PHLT:'phlt-reward-local'},compatibilityDate:'2026-11-01'}));
 try {
