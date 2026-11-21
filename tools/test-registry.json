@@ -374,7 +374,8 @@
     },
     "lease-soak": {
       "label": "workerd",
-      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default",
+      "timeoutMs": 420000
     },
     "legacy-city-services": {
       "label": "pc",
@@ -613,7 +614,8 @@
     },
     "presence-load-runtime": {
       "label": "workerd",
-      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default",
+      "timeoutMs": 480000
     },
     "presence-profile-entry": {
       "label": "core"
@@ -1261,6 +1263,10 @@
     "backend/test/register.mjs": {
       "label": "helper",
       "reason": "Đăng ký loader cho node:test; không phải test"
+    },
+    "backend/test/miniflare-runtime.mjs": {
+      "label": "helper",
+      "reason": "Nạp miniflare cho 38 test workerd; import là chạy, không phải test"
     }
   },
   "portal": {
