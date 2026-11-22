@@ -10,6 +10,18 @@ import {canonicalAttributes} from '../character-attributes.js';
 import {privateFarmEnrolled} from '../private-farm-legacy.js';
 import {privateManaEnabled} from '../private-mana.js';
 import {privatePositionEnabled} from '../private-position.js';
+
+// Audit 22/11/2026 (F08): mỗi autosave (30 giây/người) từng chạy COUNT(*) toàn bảng users và gọi đó là "online".
+// Nay đếm người thật sự trực tuyến (bảng online, cùng cửa sổ 3 phút như CAU_ONLINE), cache 60 giây mỗi isolate.
+const onlineCache = new WeakMap();
+async function demTrucTuyen(db) {
+  const hit = onlineCache.get(db);
+  if (hit && Date.now() - hit.at < 60000) return hit.n;
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM online WHERE luc > datetime('now','-3 minutes')").first().catch(() => null);
+  const n = Number(row?.n) || 0;
+  onlineCache.set(db, { at: Date.now(), n });
+  return n;
+}
 const serverPositionOwned=hero=>privateFarmEnrolled(hero)||privateManaEnabled(hero)||privatePositionEnabled(hero);
 
 // Kiểm "nhân vật tự khai" khi lưu (11/11/2026): trước đây client gửi attr/skills/diemTk… sao lưu vậy.
@@ -174,9 +186,10 @@ export async function nhanVat(c) {
       // retain server-owned private ledgers even for an administrator account.
       // Admin tools write directly; ordinary autosaves must still merge server-owned
       // fields and the live PvE run. Only the test fixture may replace a character.
-      const cu = !nd.admin ? saved : env.REALM_ID
-        ? (env.TEST_MODE==='1' ? null : saved)
-        : ((!savedHero||!serverPositionOwned(savedHero)) ? null : saved);
+      // Audit 22/11/2026 (F03): realm-compat used to let admin autosaves write gold/xu/lvl verbatim;
+      // the merge now applies in every mode, so only TEST_MODE fixtures (staging/local) bypass it,
+      // and never for a character whose position the server already manages.
+      const cu = nd.admin && env.TEST_MODE === '1' && (!savedHero || !serverPositionOwned(savedHero)) ? null : saved;
       let ghi = hero;
       if (cu) {
         const truoc=savedHero;
@@ -208,8 +221,8 @@ export async function nhanVat(c) {
       if(!cu&&savedHero)kiemNhanVat(env, nd.ten, ghi, savedHero);
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
         .bind(JSON.stringify(ghi), nd.id, slot).run();
-      const online = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-      return json({ ok: true, online: online ? online.n : 0, ...(kep ? { kep } : {}) });
+      const online = await demTrucTuyen(env.DB.raw || env.DB);
+      return json({ ok: true, online: Math.max(1, online), ...(kep ? { kep } : {}) });
     }
     if (phuong === "DELETE") {
       await tradeSchema(env.DB.raw);

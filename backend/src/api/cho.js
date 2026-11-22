@@ -36,7 +36,11 @@ export async function choTroi(c) {
       const u = Number(body.u) | 0;
       const n = Math.max(1, Math.min(99, Number(body.n) || 1));
       if (!Number.isSafeInteger(n)) return loi(400, "Số lượng phải là số nguyên");
-      const gia = Math.max(1, Math.min(1000000000, Number(body.gia ?? body.g) || 0));
+      const giaVao = Number(body.gia ?? body.g);
+      // Audit 22/11/2026 (F13): giá lẻ (1.5) từng lọt qua và sinh vàng thập phân khi mua/bán.
+      // Thiếu giá cũng từng bị Math.max(1, …) biến thành tin bán 1 vàng.
+      if (!Number.isSafeInteger(giaVao) || giaVao < 1) return loi(400, "Giá phải là số nguyên dương");
+      const gia = Math.min(1000000000, giaVao);
       if (!u || !gia) return loi(400, "Thiếu vật phẩm hoặc giá");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
