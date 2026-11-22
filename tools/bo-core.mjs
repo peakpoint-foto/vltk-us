@@ -132,6 +132,7 @@ export const BO = [
   "realm-hoi-sinh",
   "cho-mon-cam",
   "nhip-loai-quai",
+  "room-reward-corrupt-payload",
   "tongkim-kettran",
   "ui-v5-auto-tabs",
   "ui-v5-guards",

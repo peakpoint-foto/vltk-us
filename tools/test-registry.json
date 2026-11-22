@@ -902,6 +902,9 @@
     "room-reward-checkpoint": {
       "label": "core"
     },
+    "room-reward-corrupt-payload": {
+      "label": "core"
+    },
     "room-reward-retention-crash-runtime": {
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
