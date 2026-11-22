@@ -161,5 +161,7 @@ export const BO = [
   "throwheld-guard",
   "reward-claim-guard",
   "ws-close-presence",
-  "qc-storage-row-guard"
+  "qc-storage-row-guard",
+  "dai-thanh-skmin",
+  "ui-v5-windows"
 ];

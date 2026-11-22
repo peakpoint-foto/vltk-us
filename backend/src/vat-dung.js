@@ -95,6 +95,11 @@ const H = {
     if (!muon) return { bot: 0, msg: "", them: { chon: chon.map((id) => [id, ten(id), Number(hero.skills[String(id)]) || 0]) } };
     if (!chon.includes(muon)) return tuChoi("Kỹ năng này không nâng được bằng bí kíp này.");
     hero.skills[String(muon)] = 20;
+    // Item-granted level: record it in skMin (like class entry / hocChieu). skMin costs no skill points for LUYEN
+    // skills, but it lifts the lvl-req+1 per-level cap that the PUT /api/nv validator applies; without it every
+    // autosave of a low-level character raised a false 'nv-so-ao' anti-cheat alert.
+    hero.skMin = hero.skMin && typeof hero.skMin === "object" ? hero.skMin : {};
+    hero.skMin[String(muon)] = Math.max(Number(hero.skMin[String(muon)]) || 0, 20);
     return ok(`${ten(muon)} đạt cấp 20.`);
   },
   sach120(hero, d) {

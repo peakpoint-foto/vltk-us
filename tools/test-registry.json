@@ -252,6 +252,9 @@
         "server clone/server1"
       ]
     },
+    "dai-thanh-skmin": {
+      "label": "core"
+    },
     "death-relog": {
       "label": "core"
     },
