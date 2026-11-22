@@ -253,6 +253,9 @@
     "death-relog": {
       "label": "core"
     },
+    "toi-chi-doc": {
+      "label": "core"
+    },
     "deploy-giu-backup": {
       "label": "core"
     },

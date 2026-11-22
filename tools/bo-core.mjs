@@ -138,6 +138,7 @@ export const BO = [
   "room-reward-corrupt-payload",
   "tongkim-kettran",
   "kho-khong-doi-xu",
+  "toi-chi-doc",
   "ui-v5-auto-tabs",
   "ui-v5-guards",
   "ui-v5-hud",
