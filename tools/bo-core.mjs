@@ -130,6 +130,7 @@ export const BO = [
   "congtac-cas",
   "mokho-du-lieu-hong",
   "boss-reward-uid",
+  "cho-ds-moi-nguoi-ban",
   "realm-hoi-sinh",
   "cho-mon-cam",
   "giao-dich-dong-loi-moi",
