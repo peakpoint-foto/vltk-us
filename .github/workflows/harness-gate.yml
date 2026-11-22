@@ -1,0 +1,29 @@
+name: harness-gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Cấu hình harness hợp lệ
+        run: node tools/harness-gate.mjs config
+      - name: Phân tầng diff và kiểm quy ước (chế độ cảnh báo)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          set -o pipefail
+          node tools/harness-gate.mjs check "origin/$BASE_REF" 2>&1 | tee gate.txt || echo "::warning title=harness-gate::gate báo lỗi (chế độ cảnh báo, không chặn merge); xem log"
+          { echo '### harness-gate'; echo '```'; cat gate.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

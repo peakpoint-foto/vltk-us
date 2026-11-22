@@ -1295,6 +1295,9 @@
     "cho-market": {
       "label": "core"
     },
+    "harness-gate": {
+      "label": "core"
+    },
     "audit-regressions": {
       "label": "core"
     },

@@ -60,3 +60,6 @@ save.json
 
 # Bản sao hỏng của file nguồn (audit F15)
 *.damaged
+
+# Harness run log
+logs/

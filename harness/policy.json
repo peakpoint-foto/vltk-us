@@ -1,0 +1,94 @@
+{
+  "branchPattern": "^(feat|fix|refactor|test|docs|chore)/[a-z0-9][a-z0-9-]*$",
+  "protectedBranches": [
+    "main"
+  ],
+  "sensitivePaths": [
+    "backend/src/economy.js",
+    "backend/src/wallet-reconciliation.js",
+    "backend/src/private-cast-payment.js",
+    "backend/src/chuyen-nhuong.js",
+    "backend/src/api/giaodich.js",
+    "backend/src/api/exchange.js",
+    "backend/src/phong/",
+    "backend/schema.sql",
+    "backend/migrations/",
+    "backend/staging-migrations/",
+    "backend/src/api/taikhoan.js",
+    "backend/src/api/quantri.js",
+    "backend/src/ws-session.js",
+    "backend/src/staging-access.js",
+    "backend/src/realm-policy.js",
+    "portal/src/server.js",
+    "portal/migrations/",
+    "backend/src/index.js",
+    "backend/src/util.js"
+  ],
+  "confirmFirstPaths": [
+    "backend/wrangler.toml",
+    "_headers"
+  ],
+  "forbiddenPathPatterns": [
+    "(^|/)\\.env($|\\.(?!example$))",
+    "\\.dev\\.vars",
+    "(^|/)\\.npmrc$",
+    "\\.pem$",
+    "\\.key$",
+    "\\.DS_Store$",
+    "(^|/)node_modules/"
+  ],
+  "trivialOnly": [
+    "\\.md$",
+    "\\.txt$"
+  ],
+  "tiers": {
+    "T0": {
+      "when": "chỉ md/txt (trừ AGENTS.md, harness/, .omp/, .github/), hoặc không có thay đổi",
+      "plan": null,
+      "planVerifiers": [],
+      "diffVerifiers": []
+    },
+    "T1": {
+      "when": "1-3 file, không nhạy cảm",
+      "plan": null,
+      "planVerifiers": [],
+      "diffVerifiers": [
+        "verifier-a"
+      ]
+    },
+    "T2": {
+      "when": ">=4 file, không nhạy cảm",
+      "plan": "planner-lite",
+      "planVerifiers": [
+        "verifier-a",
+        "verifier-b"
+      ],
+      "diffVerifiers": [
+        "verifier-a",
+        "verifier-b"
+      ]
+    },
+    "T3": {
+      "when": "chạm sensitivePaths",
+      "plan": "planner",
+      "planVerifiers": [
+        "verifier-a",
+        "verifier-b"
+      ],
+      "diffVerifiers": [
+        "verifier-a",
+        "verifier-b"
+      ]
+    }
+  },
+  "context": {
+    "compactAtTokens": 400000,
+    "note": "Áp dụng cho mọi session/subagent qua omp setting compaction.thresholdTokens (đã lưu toàn cục). Nhỏ hơn context của mọi model trong models.json (thấp nhất 500K: gpt-6.2-sol, gpt-6.1-sol)."
+  },
+  "trivialExclude": [
+    "^AGENTS\\.md$",
+    "^harness/",
+    "^\\.omp/",
+    "^\\.github/"
+  ]
+}

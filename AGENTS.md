@@ -1,106 +1,80 @@
-# AGENTS.md — Quy ước đội AI cho vltk-us
+# AGENTS.md — Harness cho vltk-us
 
-## 1. Bối cảnh repo
+Luật bất biến. Định tuyến model ở `harness/models.json`, chính sách đường dẫn ở `harness/policy.json`. Không chép bảng model vào đây. Xem model thực tế: `node tools/harness-gate.mjs config`.
 
-- Sản phẩm: web client + backend game Võ Lâm Idle.
-- Stack: JavaScript ES modules (không TypeScript), Cloudflare Workers + D1 + Durable Object (`PHONG`), static assets HTML/JS.
-- Test: các file `backend/test/*.mjs`, chạy bằng `node tools/chay-tat-ca-test.mjs`.
-- Chưa có `package.json` ở root và chưa cài `wrangler` trên máy này.
-- `package.json` ở root có script `test`; `wrangler` chạy qua `npx wrangler@4.162.0` (không cài global).
-- `main` là nhánh đích cho PR (cập nhật 18/11/2026 — thông tin cũ "không có main" đã bỏ).
-- Remote: `https://github.com/peakpoint-foto/vltk-us.git`.
+## 1. Repo
 
-## 2. Đội hình model (phương án B — cân bằng chi phí)
+- Web client + backend game Võ Lâm Idle. JavaScript ES modules (không TypeScript).
+- Cloudflare Workers + D1 + Durable Object (`PHONG`), static assets HTML/JS.
+- Test: `npm test` (= `node tools/chay-tat-ca-test.mjs`). Test mới đặt ở `backend/test/<ten>.mjs`, dùng `node:assert/strict`, phải được đăng ký trong BO (CI kiểm).
+- `wrangler` chạy qua `npx wrangler@4.162.0`, không cài global.
+- Remote `https://github.com/peakpoint-foto/vltk-us.git`; `main` là nhánh đích.
 
-| Vai trò | Model | Variant |
-|---|---|---|
-| Planner / Architect | `claude-agent/sonnet` (Sonnet 5.5) | `high` |
-| Executor (chính) | `opencode-go/deepseek-v4.1-flash` | `high` cho task khó, `low` cho boilerplate |
-| Reviewer routine | `opencode-go/claude-haiku-5-5` | `low` |
-| Reviewer tăng cường | `openai/gpt-6.1-sol` (GPT-6.1 Sol) | `medium` |
+## 2. Vai trò
 
-Quy tắc gọi model:
-
-- Task rõ ràng, pattern có sẵn (1–3 file): **Executor** làm luôn, không cần Planner.
-- Task 4–10 file hoặc logic mới: **Planner** viết spec + acceptance criteria trước.
-- Mọi task phải qua **Reviewer routine**. Reviewer không được là chính Executor.
-- Task chạm economy / payment / permission / auth / Durable Object state: bắt buộc **Reviewer tăng cường**.
-- Không dùng model mạnh cho boilerplate, JSON data, rename, format.
-
-### 2.1 Tự động điều phối (bắt buộc từ 2026-11-17)
-
-Root session (`opencode-go/deepseek-v4.1-flash#high`) là orchestrator. Tự gọi subagent khi cần, không hỏi lại từng lần:
-
-| Tình huống | Agent | Model |
-|---|---|---|
-| Task mới 4–10 file, cần spec/kiến trúc | `planner` | `claude-agent/sonnet#high` |
-| Cần explore repo nhanh, nhiều nhánh | `explore` | `opencode-go/deepseek-v4.1-flash#high` |
-| Code task bình thường | root tự làm | `opencode-go/deepseek-v4.1-flash#high` |
-| Task dài, tách được phần độc lập | `shenron` | `opencode-go/deepseek-v4.1-flash#high` |
-| Review diff thường | `reviewer` | `opencode-go/claude-haiku-5-5#low` |
-| Economy/payment/permission/auth/Durable Object | `reviewer-strong` | `openai/gpt-6.1-sol#medium` |
-| Cần phản biện plan trước khi làm | `vegeta` | `opencode-go/deepseek-v4.1-flash#high` |
+| Vai trò | Nhiệm vụ |
+|---|---|
+| `planner` | Kế hoạch cho task nhạy cảm (T3) hoặc kiến trúc mới: spec, phạm vi file, acceptance, rủi ro → `TASKS.md` |
+| `planner-lite` | Kế hoạch cho task thường từ 4 file (T2), cùng định dạng |
+| `orchestrator` | Điều phối: chia task, giao `executor`, chạy verifier song song, tổng hợp, quyết định vòng sửa. Không tự viết code lớn |
+| `executor` | Viết code theo spec; mặc định mọi task. **TẠM từ 2026-11-23: Sonnet 5.5** (opencode-go chậm/401); khôi phục DeepSeek theo `roles.executor.temporary.restore` trong `harness/models.json` |
+| `verifier-a` | Đồng kiểm họ openai (gpt-6.2-sol, fallback gpt-6.1-sol) |
+| `verifier-b` | Đồng kiểm song song với `verifier-a`: **TẠM gpt-6.1-sol** (fallback gpt-6.2-sol) vì Sonnet đang là executor; khôi phục Sonnet khi executor về DeepSeek |
 
 Quy tắc:
+- Verifier khác họ với executor và với nhau, kể cả fallback (`config` kiểm).
+- Không tự review: verifier không kiểm artifact do cùng model tạo ra (gate tự loại, ví dụ plan T2 do Sonnet viết thì chỉ `verifier-a` kiểm).
+- Verifier làm độc lập, không thấy ý kiến của nhau; `orchestrator` tổng hợp (blocker/concern/nit).
+- Opus chỉ cho T3/kiến trúc mới (hoặc làm fallback khi Sonnet lỗi) để giữ hạn mức.
+- Khi model thực tế viết artifact khác model mặc định của role (do fallback), truyền `--author-model=<id>` cho `check`/`verify` (diff) và `--plan-author-model=<id>` cho `check` (plan) để gate loại đúng verifier. `verify` chỉ kiểm diff, thoát lỗi khi có blocker hoặc khi T3 thiếu verifier độc lập; T1/T2 thiếu verifier thì chỉ cảnh báo (vd diff do Sonnet viết thì verifier-b không tự kiểm). Verdict `changes` chỉ có concern/nit không chặn nhưng orchestrator phải xử lý hoặc ghi lý do bỏ qua.
+- Không dùng planner cho boilerplate, rename, format; việc này để `executor` làm.
+- Task 1–3 file rõ ràng: `orchestrator` giao thẳng `executor`, không spawn thêm agent; `orchestrator` tự gọi subagent theo bảng tầng mà không hỏi lại từng lần.
+- `planner` (và `planner-lite`) đọc `CONTEXT.md` trước, không dump toàn bộ repo.
+- Khi giao việc, ghi rõ role + model trong cập nhật tiến độ.
 
-- Task nhỏ, rõ ràng (1–3 file): không spawn subagent, root làm luôn.
-- Reviewer luôn khác executor.
-- Task nhạy cảm bắt buộc `reviewer-strong`, không dùng `reviewer` thường.
-- Khi spawn, ghi rõ agent + model đang dùng trong cập nhật tiến độ.
+### Tầng task (`node tools/harness-gate.mjs check` in ra tầng và model)
+
+| Tầng | Điều kiện | Plan | Kiểm plan | Kiểm diff |
+|---|---|---|---|---|
+| T0 | chỉ md/txt (trừ `AGENTS.md`, `harness/`, `.omp/`, `.github/`) | không | không | không |
+| T1 | 1–3 file (gồm JSON dữ liệu, `AGENTS.md`, `harness/`), không nhạy cảm | không | không | verifier-a |
+| T2 | ≥4 file, không nhạy cảm | planner-lite | verifier-a | verifier-a ∥ verifier-b |
+| T3 | chạm `sensitivePaths` | planner (Opus) | verifier-a ∥ verifier-b | verifier-a ∥ verifier-b |
 
 ## 3. Quy trình một task
 
-1. **Planner** (nếu cần): đọc `CONTEXT.md` + file liên quan, ghi task vào `TASKS.md` gồm:
-   - mục tiêu, phạm vi file, acceptance criteria, rủi ro.
-2. **Executor**: tạo branch, implement, chạy test local, commit nhỏ.
-3. **Reviewer routine**: review diff + kết quả test, comment lỗi/edge case.
-4. **Reviewer tăng cường** (nếu task nhạy cảm): review độc lập.
-5. **Executor** fix comment.
-6. Test pass → merge → cập nhật `CONTEXT.md` / `TASKS.md`.
+1. **Plan** (T2/T3): người lập plan ghi vào `TASKS.md` (mục tiêu, phạm vi file, acceptance, rủi ro).
+2. **Kiểm plan:** verifier theo tầng nộp danh sách vấn đề độc lập; `orchestrator` tổng hợp, blocker phải giải quyết.
+3. **Code:** branch `feat|fix|refactor|test|docs|chore/<slug>` (nên có task-id đầu slug; không commit trực tiếp `main`); `executor` commit nhỏ theo conventional commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Không force-push nhánh đã có comment review.
+4. **Gate:** `node tools/harness-gate.mjs check` + `npm test`. Diff chưa qua gate/test thì chưa gọi verifier.
+5. **Kiểm diff:** verifier theo tầng, chỉ nhận diff + output test.
+6. `executor` sửa theo comment; blocker còn mở thì không merge. PR squash merge; cập nhật `CONTEXT.md` / `TASKS.md`.
+7. **Ghi log:** `node tools/harness-gate.mjs log <role> <task-id> <ok|fix|fail> [tokens] [usd]` (ghi `logs/runs.jsonl`, không commit); `report` tổng hợp theo role/model để chỉnh tầng sau ~20 task.
 
-## 4. Git workflow
+## 4. Cần người xác nhận trước
 
-- `main` là nhánh ổn định, không commit trực tiếp.
-- Branch: `feat/<task-id>-<slug>`, `fix/<task-id>-<slug>`, `refactor/<task-id>-<slug>`.
-- Commit nhỏ, conventional commits:
-  - `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
-- PR bắt buộc review trước merge; squash merge.
-- Không force-push lên branch đã có reviewer comment.
+Sửa `backend/wrangler.toml`, `_headers`; chạy migration lên production; đổi public API/route; force-push; thêm dependency.
 
-## 5. Definition of Done (DoD)
+## 5. Definition of Done
 
-Một task chỉ được coi là xong khi:
+- Đúng acceptance criteria; `npm test` pass (subset thì ghi lý do).
+- Gate không báo lỗi; verifier đúng tầng đã approve (không còn blocker); task T3 cần cả hai verifier approve. PR luôn phải có review trước merge, trừ T0.
+- Không thêm dependency mới nếu không cần; không sửa file ngoài phạm vi (nếu bắt buộc thì ghi chú trong PR).
+- Không secret/.env/build artifact; không sửa file ngoài phạm vi.
+- `CONTEXT.md` / `TASKS.md` cập nhật.
 
-- [ ] Đúng acceptance criteria trong `TASKS.md`.
-- [ ] `node tools/chay-tat-ca-test.mjs` pass (hoặc test liên quan pass và ghi rõ lý do nếu chạy subset).
-- [ ] Không thêm dependency mới nếu không cần.
-- [ ] Không sửa file ngoài phạm vi task (trừ khi có ghi chú).
-- [ ] Không commit secret, `.env`, file build, `.DS_Store`.
-- [ ] Reviewer routine đã approve.
-- [ ] Task nhạy cảm: Reviewer tăng cường đã approve.
-- [ ] `CONTEXT.md` / `TASKS.md` được cập nhật.
+## 6. Quy ước
 
-## 6. Quy ước code
+- Giữ style file đang sửa; không thêm comment nếu không được yêu cầu.
+- Không đổi key schema JSON lớn.
+- Kết quả quan trọng ghi vào file, không để trong chat. Handoff: cập nhật `claude/HANDOFF-LATEST.md` (tạo nếu chưa có), không tạo thêm file bàn giao theo ngày.
+- Context: chỉ đọc file liên quan. Tự compact khi ~400k token (`harness/policy.json` → `context.compactAtTokens`, omp `compaction.thresholdTokens=400000`); trước khi compact phải ghi trạng thái task/quyết định vào `TASKS.md`/`CONTEXT.md`, không để chỉ trong chat.
 
-- Dùng ES modules, giữ style hiện có của file đang sửa.
-- Không thêm comment nếu không được yêu cầu.
-- Test đặt trong `backend/test/<ten>.mjs`, dùng `node:assert/strict`.
-- JSON data lớn giữ đúng schema hiện có; không tự đổi key.
-- Không đổi public API/route nếu chưa có yêu cầu.
-- Không sửa `wrangler.toml` production khi chưa xác nhận.
+## 7. Anti-patterns
 
-## 7. Quản lý context (tiết kiệm token)
-
-- Chỉ đọc/gửi file liên quan trực tiếp đến task.
-- Planner đọc `CONTEXT.md` trước, không dump toàn bộ repo.
-- Reviewer chỉ nhận diff + test output, không nhận toàn bộ file nếu không cần.
-- Kết quả quan trọng phải ghi vào file, không dựa vào chat history.
-
-## 8. Anti-patterns
-
-- Hai provider cùng sửa một file trong cùng thời điểm.
-- Reviewer review code của chính mình.
-- Merge khi test chưa chạy.
+- Hai agent/provider cùng sửa một file cùng lúc.
+- Verifier review artifact do chính model đó tạo ra.
+- Merge khi test hoặc gate chưa chạy.
 - Để state/quyết định chỉ nằm trong chat.
-- Dùng model mạnh cho task trivial.
-- Tự ý refactor ngoài phạm vi task.
+- Dùng model mạnh cho việc trivial; tự ý refactor ngoài phạm vi.
+- Chạy `log`/để file nội bộ (`logs/`, `harness/`) vào thư mục được Wrangler phục vụ: `.assetsignore` đã loại, không được gỡ.

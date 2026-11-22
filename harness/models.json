@@ -1,0 +1,139 @@
+{
+  "$comment": "Nguồn duy nhất cho định tuyến model. Selector omp = id:variant. listed=true nghĩa là id có trong `omp models` (2026-11-22), chưa phải đã gọi thử.",
+  "providers": {
+    "anthropic": {
+      "status": "connected"
+    },
+    "openai-codex": {
+      "status": "connected"
+    },
+    "opencode-go": {
+      "status": "connected",
+      "note": "2026-11-22: deepseek-v4.1-flash và deepseek-v4-pro đều 401 Invalid credential; 2026-11-23: còn chậm. Executor tạm dùng Sonnet (roles.executor.temporary). Chạy `node tools/harness-gate.mjs ping` sau khi sửa credential rồi khôi phục executor.",
+      "health": "failing"
+    },
+    "antigravity-cli": {
+      "status": "disconnected",
+      "note": "Tài khoản mới login OK, nc OK, nhưng gemini-4-neon/3.8-flash/4-argon đều trả 429 RESOURCE_EXHAUSTED (2026-11-22). Tài khoản cũ bị ToS-disabled. Đổi connected khi gọi thử trả lời được."
+    }
+  },
+  "models": {
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "id": "anthropic/claude-opus-5-5",
+      "variant": "high",
+      "family": "claude",
+      "listed": true
+    },
+    "claude-sonnet-5-5": {
+      "provider": "anthropic",
+      "id": "anthropic/claude-sonnet-5-5",
+      "variant": "high",
+      "family": "claude",
+      "listed": true
+    },
+    "gpt-6-2-sol": {
+      "provider": "openai-codex",
+      "id": "openai-codex/gpt-6.2-sol",
+      "variant": "high",
+      "family": "openai",
+      "listed": true
+    },
+    "deepseek-v4-1-flash": {
+      "provider": "opencode-go",
+      "id": "opencode-go/deepseek-v4.1-flash",
+      "variant": "high",
+      "family": "deepseek",
+      "listed": true
+    },
+    "gemini-4-neon": {
+      "provider": "antigravity-cli",
+      "id": "antigravity-cli/gemini-4-neon",
+      "variant": "high",
+      "family": "gemini",
+      "listed": true
+    },
+    "gpt-6-1-sol": {
+      "provider": "openai-codex",
+      "id": "openai-codex/gpt-6.1-sol",
+      "variant": "high",
+      "family": "openai",
+      "listed": true
+    },
+    "deepseek-v4-pro": {
+      "provider": "opencode-go",
+      "id": "opencode-go/deepseek-v4-pro",
+      "variant": "high",
+      "family": "deepseek",
+      "listed": true
+    }
+  },
+  "roles": {
+    "planner": {
+      "use": "claude-opus-5-5",
+      "fallback": [
+        "claude-sonnet-5-5"
+      ],
+      "purpose": "Kế hoạch cho task khó/nhạy cảm (T3) hoặc kiến trúc mới"
+    },
+    "planner-lite": {
+      "use": "claude-sonnet-5-5",
+      "fallback": [
+        "claude-opus-5-5"
+      ],
+      "purpose": "Kế hoạch cho task thường 4+ file (T2)"
+    },
+    "orchestrator": {
+      "use": "claude-sonnet-5-5",
+      "fallback": [
+        "claude-opus-5-5"
+      ],
+      "purpose": "Điều phối: chia task, giao executor, tổng hợp verifier, quyết định vòng sửa"
+    },
+    "executor": {
+      "use": "claude-sonnet-5-5",
+      "fallback": [
+        "claude-opus-5-5"
+      ],
+      "purpose": "Viết code theo spec (TẠM: Sonnet vì opencode-go chậm/401)",
+      "temporary": {
+        "since": "2026-11-23",
+        "reason": "opencode-go chậm và 401 Invalid credential",
+        "restore": {
+          "use": "deepseek-v4-1-flash",
+          "fallback": [
+            "deepseek-v4-pro"
+          ]
+        }
+      }
+    },
+    "verifier-a": {
+      "use": "gpt-6-2-sol",
+      "fallback": [
+        "gpt-6-1-sol"
+      ],
+      "purpose": "Đồng kiểm (openai): gpt-6.2-sol, fallback gpt-6.1-sol"
+    },
+    "verifier-b": {
+      "use": "gpt-6-1-sol",
+      "fallback": [
+        "gpt-6-2-sol"
+      ],
+      "purpose": "Đồng kiểm song song (openai): gpt-6.1-sol, fallback gpt-6.2-sol. TẠM thay Sonnet vì Sonnet đang là executor",
+      "temporary": {
+        "since": "2026-11-23",
+        "reason": "executor tạm là Sonnet nên Sonnet không được tự kiểm",
+        "restore": {
+          "use": "claude-sonnet-5-5",
+          "fallback": []
+        }
+      }
+    }
+  },
+  "independence": {
+    "verifiersMustDifferFromExecutorFamily": true,
+    "verifiersMustDifferFromEachOtherFamily": false,
+    "noSelfReview": "Verifier không review artifact do chính model đó (cùng id) tạo ra; gate loại verifier đó khỏi danh sách.",
+    "note": "TẠM (2026-11-23): verifier-a/b cùng họ openai vì executor tạm là Sonnet (claude). Khôi phục executor=deepseek thì đặt lại verifier-b=sonnet và bật verifiersMustDifferFromEachOtherFamily."
+  }
+}

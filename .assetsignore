@@ -62,3 +62,8 @@ uinew-assets/
 .assetsignore
 .github/
 package.json
+
+# Harness đa model: cấu hình nội bộ + log chạy, không phục vụ công khai
+harness/
+.omp/
+logs/

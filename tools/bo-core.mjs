@@ -152,6 +152,7 @@ export const BO = [
   "migration-ledger",
   "schema-coverage",
   "cho-market",
+  "harness-gate",
   "audit-regressions",
   "chat-zone",
   "throwheld-guard",
