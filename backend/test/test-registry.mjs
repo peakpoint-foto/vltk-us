@@ -81,11 +81,12 @@ const knownAudit = new Set([
   ...registry.runtime.workerd,
   ...registry.runtime.staging,
   ...registry.runtime["manual-server"],
+  ...registry.runtime.manual,
 ]);
 for (const f of auditFiles) assert.ok(knownAudit.has(f), `file AUDIT mới chưa phân loại: ${f}`);
 
 const manual = Object.entries(registry.backend).filter(([, e]) => e.label === "manual").map(([k]) => k);
-assert.equal(manual.length, 3, "manual phải giữ 3 mục cần PC/media/docs");
+assert.equal(manual.length, 5, "manual phải giữ 3 mục cần PC/media/docs + 2 fixture Playwright toi-two-tab");
 for (const ten of manual) assert.ok(registry.backend[ten].reason, `${ten} thiếu lý do manual`);
 assert.equal(registry.backend["tui-phu"]?.label, "core", "tui-phu đã pass nên phải core");
 assert.ok(registry.backend.quaicung?.note?.includes("12/12"), "quaicung phải ghi chú 12/12");
@@ -163,7 +164,7 @@ assert.match(runnerDoc, /ESBUILD_PIN = "0\.24\.0"/, "runner pin esbuild");
 
 const manualRun = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "manual"], { cwd: root, encoding: "utf8" });
 assert.equal(manualRun.status, 0, "manual phải SKIP");
-assert.equal((manualRun.stdout.match(/^SKIP /gm) || []).length, 3, "manual phải 3 SKIP");
+assert.equal((manualRun.stdout.match(/^SKIP /gm) || []).length, 5, "manual phải 5 SKIP");
 
 const khu = mkdtempSync(join(tmpdir(), "s02-release-"));
 const repo = join(khu, "repo");

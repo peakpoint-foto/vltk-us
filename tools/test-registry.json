@@ -65,7 +65,9 @@
     "manual": [
       "city-service-source",
       "lam-an-publishers",
-      "travel-carriage-source"
+      "travel-carriage-source",
+      "toi-two-tab-entry",
+      "toi-two-tab-server"
     ],
     "blocked": [
       "migration-security",
@@ -1291,6 +1293,14 @@
     },
     "audit-regressions": {
       "label": "core"
+    },
+    "toi-two-tab-entry": {
+      "label": "manual",
+      "reason": "Fixture cho test Playwright toi-two-tab-browser.py (cần trình duyệt); không chạy trong gate mặc định"
+    },
+    "toi-two-tab-server": {
+      "label": "manual",
+      "reason": "Server loopback cho test Playwright toi-two-tab-browser.py (cần AUDIT_TOOL_MODULES); chạy tay"
     }
   },
   "helpers": {
