@@ -30,6 +30,7 @@ for (const file of files) {
   const cfg = parse(readFileSync(new URL(file, dir), 'utf8'));
   const name = cfg.top.name;
   const realm = cfg.vars.REALM_ID, compat = cfg.vars.REALM_COMPAT;
+  assert.equal(cfg.top.minify, 'true', `${file}: cần minify = true (F16: bundle lớn làm chậm khởi động)`);
   assert.ok((['ctc', 'phlt'].includes(realm) && compat !== '1') || (!realm && compat === '1'),
     `${file}: cần đúng một trong REALM_ID ("ctc"|"phlt") hoặc REALM_COMPAT="1"; nếu không mọi API ghi + /ws trả 503 realm-config`);
   for (const [binding, cls] of [['PHONG', 'Phong'], ['PVE_WORLDS', 'PveWorld']]) {
