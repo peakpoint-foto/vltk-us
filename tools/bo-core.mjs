@@ -155,5 +155,6 @@ export const BO = [
   "audit-regressions",
   "thoat-roi",
   "chat-zone",
-  "ws-single-session"
+  "ws-single-session",
+  "phien-game"
 ];

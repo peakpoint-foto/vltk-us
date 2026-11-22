@@ -1310,6 +1310,9 @@
     },
     "ws-single-session": {
       "label": "core"
+    },
+    "phien-game": {
+      "label": "core"
     }
   },
   "helpers": {
