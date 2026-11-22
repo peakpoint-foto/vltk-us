@@ -470,6 +470,6 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 | A-F14/F15/F17 | Lọc màu richText, `.assetsignore` file cấu hình, CSP WebSocket đúng host | review |
 | A-F16 | `minify = true` cho 3 Worker | review |
 | A-T | 5 test chặn tái diễn: wrangler-config, migration-ledger, schema-coverage, cho-market, audit-regressions | review |
-| A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | todo |
+| A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | review (đã sửa + test chặn) |
 | A-F23 | Cột thừa `category/tags/pinned` + index `portal_posts_event` trên prod D1 | blocked (chủ dự án quyết giữ/gỡ) |
 | A-F10/F11/F18 | Bản quyền asset, `docs/` 125.8 MB, tách module client | todo (quyết định nhóm) |

@@ -6,12 +6,12 @@ const files = readdirSync(dir).filter(f => /^wrangler.*\.toml$/.test(f));
 assert.ok(files.includes('wrangler.toml'), 'thiếu backend/wrangler.toml');
 const strip = s => s.replace(/^﻿/, '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+#.*$/, '').replace(/^\s*#.*$/, '')).join('\n');
 function parse(text) {
-  const cfg = { top: {}, vars: {}, bindings: [], migrations: [] };
+  const cfg = { top: {}, vars: {}, bindings: [], migrations: [], d1: [] };
   let section = 'top', cur = null;
   for (const line of strip(text).split('\n')) {
     const t = line.trim(); if (!t) continue;
     let m;
-    if ((m = t.match(/^\[\[(.+)\]\]$/))) { section = m[1]; cur = {}; if (section === 'durable_objects.bindings') cfg.bindings.push(cur); else if (section === 'migrations') cfg.migrations.push(cur); continue; }
+    if ((m = t.match(/^\[\[(.+)\]\]$/))) { section = m[1]; cur = {}; if (section === 'durable_objects.bindings') cfg.bindings.push(cur); else if (section === 'migrations') cfg.migrations.push(cur); else if (section === 'd1_databases') cfg.d1.push(cur); continue; }
     if ((m = t.match(/^\[(.+)\]$/))) { section = m[1]; cur = null; continue; }
     if ((m = t.match(/^([A-Za-z0-9_]+)\s*=\s*(.+)$/))) {
       const value = m[2].trim().replace(/^"(.*)"$/, '$1');
@@ -25,7 +25,7 @@ function parse(text) {
 const index = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const exported = [...index.matchAll(/export \{ (\w+) \} from/g)].map(m => m[1]);
 assert.ok(exported.includes('Phong') && exported.includes('PveWorld'), 'index.js phải export Phong và PveWorld');
-const byName = new Map();
+const byName = new Map(), byDb = new Map();
 for (const file of files) {
   const cfg = parse(readFileSync(new URL(file, dir), 'utf8'));
   const name = cfg.top.name;
@@ -45,6 +45,13 @@ for (const file of files) {
   } else if (!/staging/.test(name)) {
     assert.equal(cfg.vars.TEST_MODE, undefined, `${file}: TEST_MODE không được đặt ở production`);
     assert.equal(cfg.vars.STAGING_SAFE_MODE, undefined, `${file}: production không dùng cổng staging`);
+  }
+  // F22: cùng một D1 thì phải cùng chuỗi migration, nếu không wrangler áp nhầm chuỗi production lên staging.
+  for (const db of cfg.d1) {
+    if (db.migrations_dir === '../portal/migrations') assert.ok(!/staging/.test(db.database_name || ''), `${file}: DB staging "${db.database_name}" không được dùng chuỗi migration production`);
+    const seen = byDb.get(db.database_id);
+    if (seen) assert.equal(db.migrations_dir, seen[1], `${file} và ${seen[0]} cùng D1 ${db.database_name} nhưng khác migrations_dir`);
+    else byDb.set(db.database_id, [file, db.migrations_dir]);
   }
   if (byName.has(name)) {
     const [other, ocfg] = byName.get(name);
