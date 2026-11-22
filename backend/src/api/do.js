@@ -1,10 +1,12 @@
 // Endpoint /api/do  (tách từ index.js)
 import { GIA_BAN_NGUON } from "../gia-ban-nguon.js";
+import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 import { giaMuaNguon,coCuaHangNguon,cuaHangNguonGan,giaMuaChuanBi } from "../gia-mua-nguon.js";
 import IX from "../tb-index.json";
 import { SO_O, json, loi } from "../util.js";
 import TK_SHOP from "../tong-kim-shop.json";
 import GIA from "../gia-mon.json";
+import { giaBanMon } from "../gia-ban-mon.js";
 import GIA_THUOC from "../gia-thuoc.json";
 import HANG_BAN from "../hang-ban.json";
 import { GH, canhBao } from "../gioihan.js";
@@ -24,13 +26,10 @@ import {consumeDrinks} from '../drink.js';
 import {exchangeFromInventory} from './exchange.js';
 import {privateManaEnabled,settlePrivateMana,privateManaSnapshot} from '../private-mana.js';
 import {drinkSnapshot} from '../drink-stream.js';
+import {dungVatPham,chieuBuff} from '../vat-dung.js';
 
-// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có.
-export const giaBan = (k) => {
-  if (Object.hasOwn(GIA_BAN_NGUON, k)) return GIA_BAN_NGUON[k];
-  const pc = Number((GIA.gia || {})[String(k)]) || 0;
-  return pc > 0 ? Math.max(1, Math.round(pc * GH.ban.heSo)) : GH.ban.macDinh;
-};
+// Giá bán native đã đối chiếu dùng giá riêng; món còn lại giữ cấu hình hiện có (gia-ban-mon.js, dùng chung với ủy thác).
+export const giaBan = giaBanMon;
 
 // NÂNG CHIÊU (11/11/2026): máy chủ kiểm trần + quỹ điểm rồi tăng 1 cấp. Client gọi `act:"nang", k` khi
 // bấm nâng chiêu — từ nay cấp chiêu không đi qua `PUT /api/nv` nữa.
@@ -198,6 +197,8 @@ export async function doVat(c) {
       // (5 phút), ai nhặt trước thì mất.
       const b = timTrongTui();
       if (!b) return loi(409, "Không có vật phẩm trong túi");
+      // R3: vứt xuống đất cũng là chuyển nhượng (người cùng bãi nhặt được) → chặn món cấm.
+      if (!duocChuyenNhuong(b)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       const z = Number(body.z ?? (hero.viTri || {}).z ?? 0) | 0;
       if (z <= 0) return loi(409, "Bãi vứt vật phẩm không hợp lệ");
       const g = "u" + crypto.randomUUID();
@@ -239,7 +240,19 @@ export async function doVat(c) {
         bot1(b);
         msg = "Đã khai mở túi tử mẫu vĩnh viễn";
       } else {
-        return loi(409,'Vật phẩm này chưa có cách sử dụng trên máy chủ — vật phẩm được giữ lại');
+        // K1 (16/11/2026): công dụng theo script server1 — backend/src/vat-dung.js
+        const kq = dungVatPham(hero, b, body);
+        if (!kq) return loi(409,'Vật phẩm này chưa có cách sử dụng trên máy chủ — vật phẩm được giữ lại');
+        if (kq.loi) return loi(409, kq.loi);
+        bag = hero.bag;   // nhanMon thay mảng túi
+        if (kq.bot) {
+          const conB = bag.find((x) => x && Number(x.u) === u && x.k === b.k) || b;
+          bot1(conB);
+          if (kq.conLai > 0 && !nhanMon(hero, { k: b.k, n: 1, con: kq.conLai })) return loi(409, "Hành trang đã đầy — dọn túi rồi thử lại");
+          bag = hero.bag;
+        }
+        msg = kq.msg || "";
+        them = kq.them || null;
       }
     } else {
       return loi(400, "act chưa hỗ trợ: " + act);
@@ -256,5 +269,6 @@ export async function doVat(c) {
           .bind(vut.g, vut.z, JSON.stringify(vut), vut.t + 300000),
       ]);
     } else await chayNT(raw,[...activityWrite(raw,nd.id,slot,hero,row),...sql]);
+    chieuBuff(hero);
     return json({ nv: hero, msg, character:{cid:row.id,ver:row.ver+1,epoch:hero.srv?.travelEpoch??0}, drinks:drinkSnapshot(hero,row.id), ...(consumed.health||privateManaEnabled(hero)?{nhipBo:{uong:consumed.count,hp:consumed.health,...(privateManaEnabled(hero)?{mana:privateManaSnapshot(hero,row.id)}:{})}}:{}), ...(vut ? { vut } : {}), ...(them || {}) });
 }

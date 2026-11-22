@@ -1,10 +1,10 @@
 {
  "sources": {
   "assets/web/map/map.json": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
-  "assets/web/map/full/index.json": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7",
+  "assets/web/map/full/index.json": "87b9768cc1433c13586e2628542ead36bc098e31a30ae8c7c8ed2f40c20ef430",
   "assets/data/revive.json": "0ad84b4b447c52774411f7751bdbb6905091786a2f2bcd65a42e86296e95395f",
-  "src/game/map.js": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32",
-  "src/game/main.js#entry": "b5a321cdd066193eb6450b3c90aff28033b9c27bef08586579070655c86e98a7"
+  "src/game/map.js": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e",
+  "src/game/main.js#entry": "50745ebdb8db1537963f342a9adbb65a150bc7714537b89e460c62725acbe85c"
  },
  "initial": {
   "z": 53,

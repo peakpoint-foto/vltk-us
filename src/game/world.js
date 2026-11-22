@@ -27,6 +27,7 @@
 // vòng sáng (ô tay phải) cộng vào chỉ số (refreshStats); quái mang choáng / chậm / độc / bùa hại (mobTick, mobSpeedK, mobAtkK).
 
 import { ldist } from "./map.js";
+import { clampNhan } from "./nhan-ten.js";
 import { pickRecordLevel } from "./spawn-levels.js";
 import { pickNativeSpawn } from "./native-spawn.js";
 import { doHoaThap } from "./dohoa.js";   // M5: chế độ đồ họa thấp
@@ -192,7 +193,7 @@ const pick = (a) => a[Math.floor(rand() * a.length)];
 const BANG_W = 2048, BANG_H = 1024, VIEN = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]], DEM = 4;
 let BANG = null, NHAP = null; // BANG: { c, g, x, y, h (cao hàng đang xếp), m: Map(khóa -> { c, sx, sy, w, h, ox, oy, tw }) }; NHAP: { c, g } canvas nháp CPU
 const NAP = new Set(); // chữ đã nhờ document.fonts.load (phần font chưa nạp) — nhờ 1 lần
-const chuFont = (px) => `${px}px Inter, sans-serif`;
+const chuFont = (px) => `${px}px Handjet, Inter, sans-serif`;
 function veChu(g, s, x, y, color) { g.fillStyle = "#000"; for (const [dx, dy] of VIEN) g.fillText(s, x + dx, y + dy); g.fillStyle = color; g.fillText(s, x, y); }
 function bangChu() {
   if (BANG && BANG.g.isContextLost && BANG.g.isContextLost()) BANG = null;
@@ -319,6 +320,7 @@ export class World {
     const mm = P.maps.maps[zone.map], cid = mm && mm.client ? mm.client.id : zone.jmo;
     this.mapInfo = (P.maplist && P.maplist.maps[cid]) || null;
     this.canBang = opt.canBang || null; // hệ số cân bằng theo bãi + luật trùm (spawnMob)
+    this.tuiHoi = opt.tuiHoi || null; // Túi hồi tân thủ (cau-hinh tuiHoi — tuiHoiBat): luôn bật khi nằm trong túi, dưới capDuoi cấp
     this.tanThu = opt.tanThu || null; // vòng sáng tân thủ (cau-hinh.json tanThu — tanThuCong, vocong.js vcStateList)
     this.tanThuCong(this.player);
     this.noiCong = +opt.noiCong || 0; // luật riêng S1 (anh 29/10): % sát thương chiêu nội công mỗi điểm Nội công (cau-hinh.json noiCong — vocong.js noiK)
@@ -832,6 +834,7 @@ export class World {
       if (p.act !== "sit") this.setAct(p, "sit");
       return;
     }
+    if(this.privateFarmView&&p.privateCastWait)return;
     // xong động tác trong vòng này thì đi tiếp luôn (ra đòn / chiêu kế ngay, không lóe 1 khung đứng giữa 2 chiêu)
     if (p.act === "attack" && !this.heroAttacking(p, dt)) return;
     if (p.dash) return; // đang lướt tới mục tiêu (võ công MisslesForm 11 — vocong.js vcUpdate di chuyển)
@@ -1471,9 +1474,14 @@ export class World {
   // tính lại chỉ số từ nhân vật (giữ tỉ lệ máu hiện tại, full = hồi đầy)
   // vòng sáng tân thủ (anh 02/11): dưới capDuoi cấp hồi sinh lực / nội lực mỗi giây (lifeRegen / manaRegen cộng mỗi nửa giây -> / 2) + tốc độ chạy %.
   // Gọi sau mỗi lần đặt chỉ số (dựng World — this.player lấy thẳng heroStats, refreshStats)
+  // Túi hồi (ms:5131, server1 item/tanthudan.lua — số hồi do chủ dự án chốt 17/11/2026): trong túi và dưới capDuoi cấp -> hồi sinh lực + nội lực mỗi giây, không tiêu hao
+  tuiHoiBat() { const T = this.tuiHoi; return !!(T && T.khoa && (this.hero.lvl || 1) < (T.capDuoi | 0) && (this.hero.bag || []).some((b) => b && b.k === T.khoa)); }
+  // vòng sáng tân thủ có tác dụng mọi nơi trừ PK / chiến trường (luat.tanThu.khongO: bản đồ Battlefield + Phong Hỏa; đang trong trận Tống Kim)
+  khongVongTanThu() { const T = this.tanThu; return !!this.tk || !!(T && (T.khongO || []).includes(this.zone && this.zone.id)); }
   tanThuCong(p) {
+    if (this.tuiHoiBat()) { const T = this.tuiHoi; p.lifeRegen = (p.lifeRegen || 0) + (T.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (T.hoiNoiLuc || 0) / 2; }
     const TT = this.tanThu;
-    if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0)) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
+    if (TT && (this.hero.lvl || 1) < (TT.capDuoi | 0) && !this.khongVongTanThu()) { p.lifeRegen = (p.lifeRegen || 0) + (TT.hoiSinhLuc || 0) / 2; p.manaRegen = (p.manaRegen || 0) + (TT.hoiNoiLuc || 0) / 2; p.moveSpeed = (p.moveSpeed || 0) + (TT.tocChay || 0); }
   }
   refreshStats(full) {
     this.wk = weaponKind(this.hero);
@@ -1648,6 +1656,8 @@ export class World {
   }
   // ---------- vẽ ----------
   draw(ctx, cam, vw, vh) {
+    this._view = { l: cam.x, r: cam.x + vw };
+    if(this.privateFarmView)this.privateFarmViewport={x:cam.x-200,y:cam.y-60,w:vw+400,h:vh+310};
     const P = this.P, map = this.map;
     // nền: chỉ phần ảnh trong khung nhìn (1 ảnh, hoặc ô ảnh của bản đồ dựng nguyên từ client)
     ctx.fillStyle = "#0b0d0e"; ctx.fillRect(0, 0, vw, vh);
@@ -1778,7 +1788,7 @@ export class World {
     if (!this.soNoi.length) return;
     const keep = [];
     ctx.save();
-    ctx.font = 'bold 15px Inter, sans-serif';
+    ctx.font = 'bold 15px Handjet, Inter, sans-serif';
     ctx.textAlign = "center";
     for (const s of this.soNoi) {
       const age = this.time - s.t;
@@ -1841,7 +1851,7 @@ export class World {
   // bảng hiệu bày bán (chân bảng ở yDay): 3 mảnh hình client, chữ giữa
   veBangHieu(ctx, x, yDay, s) {
     const B = bhAnh(this.P); if (!B) return;
-    ctx.font = `13px Inter, sans-serif`;
+    ctx.font = `13px Handjet, Inter, sans-serif`;
     const w = Math.max(40, Math.ceil(ctx.measureText(s).width) + 10), x0 = Math.round(x - w / 2), y0 = Math.round(yDay - 20);
     ctx.drawImage(B.L, x0 - B.L.width, y0);
     ctx.drawImage(B.M, x0, y0, w, B.M.height);
@@ -1911,16 +1921,22 @@ export class World {
   // chữ giữa tại (x, y = đường chân chữ); trả về bề ngang chữ
   label(ctx, x, y, s, color) {
     ctx.textAlign = "center";
-    return jxText(ctx, s, x, y, color, 13); // bề ngang chữ (jxText giữ sẵn — không đo lại mỗi khung)
+    const fontCu = ctx.font;
+    ctx.font = `13px Handjet, Inter, sans-serif`;
+    const w = jxText(ctx, s, clampNhan(x, ctx.measureText(String(s)).width, this._view), y, color, 13);
+    ctx.font = fontCu;
+    return w;
   }
   // tên 2 màu (boss thế giới: tiền tố + tên), giữa theo x — [[chữ, màu], …] -> tổng bề rộng
   label2(ctx, x, y, ...phan) {
-    ctx.font = `13px Inter, sans-serif`;
+    const fontCu = ctx.font;
+    ctx.font = `13px Handjet, Inter, sans-serif`;
     const ws = phan.map(([s]) => ctx.measureText(s).width), w = ws.reduce((a, b) => a + b, 0);
     ctx.textAlign = "left";
-    let x0 = x - w / 2;
+    let x0 = clampNhan(x, w, this._view) - w / 2;
     phan.forEach(([s, c], i) => { jxText(ctx, s, x0, y, c, 13); x0 += ws[i]; });
     ctx.textAlign = "center";
+    ctx.font = fontCu;
     return w;
   }
 
@@ -1930,7 +1946,7 @@ export class World {
   bonus(buffs) {
     const eq = equipStats(this.hero, this.riding()), db = this.P.skillDb, au = this.hero.oChieu && this.hero.oChieu.phai;
     this.vongDoiDs = this.vongDoi(); const vm = this.vongMinh(), TD = this.tangIchDoi(); // vm: vòng của mình còn tác dụng (vừa đổi / xoay); TD: tăng ích tổ đội
-    this._vdKey = khoaVong([...this.vongDoiDs, ...vm]) + "|" + TD.toc + "/" + TD.hoi;
+    this._vdKey = khoaVong([...this.vongDoiDs, ...vm]) + "|" + TD.toc + "/" + TD.hoi + "|" + this.tuiHoiBat();
     const B = !db || !this.P.vc || !this.vcOpen ? eq : mergeB(eq, skillB(this.hero, db, this.wk, buffs, au && db[au] && db[au].aura ? au : null, [...this.vongDoiDs, ...vm]));
     // Tống Kim (anh 06/11 — đặc tả đợt 2): trạng thái vật phẩm Tống Kim (khóa tk… — hoàn 3 phút) chỉ có tác dụng trong trận (this.tk), ngoài trận bỏ qua
     const tk = !!this.tk, coTac = (k) => tk || !laBuffTk(k);
@@ -2026,7 +2042,7 @@ export class World {
   // đội đổi -> tính lại chỉ số; vòng người khác đang được hưởng (vongNguoiKhac)
   vongKiem() {
     const TD = this.tangIchDoi();
-    if (khoaVong([...this.vongDoi(), ...this.vongMinh()]) + "|" + TD.toc + "/" + TD.hoi !== (this._vdKey || "")) this.refreshStats(false);
+    if (khoaVong([...this.vongDoi(), ...this.vongMinh()]) + "|" + TD.toc + "/" + TD.hoi + "|" + this.tuiHoiBat() !== (this._vdKey || "")) this.refreshStats(false);
     if (this.others && this.others.size) this.vongNguoiKhac();
   }
   // vòng sáng người khác đang được hưởng (anh 03/11 "chưa thấy vòng sáng hiển thị cho đồng đội"): engine phát trạng thái chiêu con lên mọi người

@@ -18,11 +18,11 @@ import { LOC_DONG, chuanNhat } from "./auto.js";
 // máy, tổ đội; thẻ con Boss Hoàng Kim — anh 03/11) · Nhặt đồ · Về thành (mọi điều kiện tự về thành, việc ở thành) · Tiện ích (anh 03/11 — thẻ con
 // Ngũ hành: cách mặc đồ ngũ hành; Nhiệm vụ ngày: tự làm Dã Tẩu / Boss Sát thủ) · Khác (hiển thị). Giải thích dài ở chữ hiện khi rê chuột (title)
 // anh 06/11: thẻ PK (hàng 2 ô 4) — cài đặt riêng cho trận Tống Kim (auto.js pk)
-const TABS = ["Thuốc", "Kỹ năng", "Đánh quái", "Nhặt đồ", "Về thành", "Tiện ích", "Khác", "PK"];
+const TABS = ["Phục Hồi", "Chiến Đấu", "Hậu Cần", "Luyện Công", "Nhật Đồ", "Tổ Đội", "Auto PK"];
 // thẻ xếp nhiều hàng (anh 03/11: 7 thẻ 1 hàng phải hạ chữ xuống cỡ 11 — "em có thể làm thành 2 hàng vì mình sẽ còn mở thêm các tab khác nữa"): mỗi hàng
 // TAB_HANG nút rộng bằng nhau 312 / 4 = 78 điểm (gần đúng hình nút thẻ 77 của client, chữ 12 như client), đủ 4 thì xuống hàng — thêm thẻ chỉ cần thêm
 // tên vào TABS; ô nội dung lùi xuống theo số hàng (constructor)
-const TAB_HANG = 4, TAB_W = Math.round(312 / TAB_HANG), TAB_SO_HANG = Math.ceil(TABS.length / TAB_HANG), TAB_NHAT = TABS.indexOf("Nhặt đồ");
+const TAB_HANG = 4, TAB_W = Math.round(312 / TAB_HANG), TAB_SO_HANG = Math.ceil(TABS.length / TAB_HANG), TAB_NHAT = TABS.indexOf("Nhật Đồ");
 const TAB_X = TABS.map((_, i) => 2 + (i % TAB_HANG) * TAB_W);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -161,19 +161,23 @@ export class TroThu {
     const h = this.api.hero(); if (!h || !h.auto) return;
     this._dongXo();
     TABS.forEach((_, i) => this.w.check("Tab" + i, i === this.tab));
-    const top = this.box.scrollTop, khoa = this.tab + ":" + (this.con[this.tab] | 0), cu = khoa === this._tabVe;
+    const top = this.box.scrollTop;
+    this._conKey = null;
     this.box.textContent = "";
-    this.box.append(...[this._thuoc, this._ky, this._danh, this._nhat, this._ve, this._tienIch, this._khac, this._pk][this.tab].call(this, h.auto, h));
+    this.box.append(...[this._thuoc, this._chienDau, this._hauCan, this._quai, this._nhat, this._doi, this._pk][this.tab].call(this, h.auto, h));
+    // khóa giữ chỗ cuộn phải theo thẻ con đang mở (Chiến Đấu/Hậu Cần lưu ở key riêng, không phải số thẻ)
+    const khoa = this.tab + ":" + (this.con[this._conKey ?? this.tab] | 0), cu = khoa === this._tabVe;
     this.box.scrollTop = cu ? top : 0; // vẽ lại cùng thẻ (bấm Xóa, Thêm…): giữ chỗ đang cuộn
     this._tabVe = khoa;
   }
   // thanh thẻ con trong 1 thẻ (anh 03/11: Đánh quái chia Quái thường / Boss Hoàng Kim; Tiện ích chia Ngũ hành / Nhiệm vụ ngày) -> [thanh, chỉ số đang mở]
-  _con(ds) {
-    const i = Math.min(ds.length - 1, this.con[this.tab] | 0), d = document.createElement("div");
+  _con(ds, key = this.tab) {
+    this._conKey = key;
+    const i = Math.min(ds.length - 1, this.con[key] | 0), d = document.createElement("div");
     d.className = "tt-con";
     ds.forEach((t, j) => {
       const b = document.createElement("span"); b.textContent = t; b.dataset.click = 1; if (j === i) b.className = "on";
-      b.onclick = () => { if (j === i) return; this.con[this.tab] = j; this.api.P.audio.ui("click"); this.render(); };
+      b.onclick = () => { if (j === i) return; this.con[key] = j; this.api.P.audio.ui("click"); this.render(); };
       d.append(b);
     });
     return [d, i];
@@ -299,9 +303,15 @@ export class TroThu {
   _ngaMy() { const h = this.api.hero && this.api.hero(); return !!h && h.fac != null && ((this.api.P.factions || []).find((f) => f.id === +h.fac) || {}).key === "emei"; }
 
   // ---------- Đánh quái: thẻ con Quái thường (tự đánh + bãi treo máy + tổ đội) / Boss Hoàng Kim / Phong Hỏa ----------
-  _danh(A, h) {
-    const [con, i] = this._con(["Quái thường", "Boss Hoàng Kim", "Phong Hỏa"]);
-    return [con, ...(i === 2 ? this._ph(A, h) : i ? this._boss(A, h) : this._quai(A, h))];
+  // A02 Chiến Đấu: Kỹ năng / Boss Hoàng Kim / Phong Hỏa
+  _chienDau(A, h) {
+    const [con, i] = this._con(["Kỹ năng", "Boss Hoàng Kim", "Phong Hỏa"], "chienDau");
+    return [con, ...(i === 0 ? this._ky(A) : i === 1 ? this._boss(A) : this._ph(A, h))];
+  }
+  // A03 Hậu Cần: Về thành / Tiện ích / Khác
+  _hauCan(A, h) {
+    const [con, i] = this._con(["Về thành", "Tiện ích", "Khác"], "hauCan");
+    return [con, ...(i === 0 ? this._ve(A, h) : i === 1 ? this._tienIch(A, h) : this._khac(A))];
   }
   // Phong Hỏa Liên Thành (anh 04/11 — "có thể cho 1 tùy chọn để auto train k bị ảnh hưởng đến quá trình phong hỏa liên thành"; Trợ Thủ không tự đi,
   // người chơi tự vào ở Vệ binh thành môn Biện Kinh): ở lại trận (ph.o — main.js onRested / phMuaTick)
@@ -346,7 +356,7 @@ export class TroThu {
     out.push(this._row("Đổi mục tiêu sau", this._n(D, "doi", 2, 60, 28), "giây kẹt"));
     // anh 27/10: ô "Chạy sát quái rồi mới ra chiêu" -> Tiếp cận người chơi tự điền, mặc định 75 (đơn vị client — đánh tay không 75)
     out.push(this._tip(this._row("Tiếp cận", this._n(D, "tiep", 0, 2000, 40)), "Chạy tới cách quái chừng này rồi mới ra chiêu (đơn vị như tầm chiêu, đánh tay không là 75). Tầm chiêu ngắn hơn thì theo tầm chiêu; 0 = đứng ở tầm chiêu mà đánh"));
-    out.push(...this._bai(A, h), ...this._doi(A, h));
+    out.push(...this._bai(A, h));
     return out;
   }
   // Boss Hoàng Kim (anh 03/11 "đánh quái chia ra thêm 1 tab dùng để đánh boss hoàng kim, đang đánh hết máu xong nó về mua rồi lên lại bãi, rất là bất
@@ -530,7 +540,7 @@ export class TroThu {
 
   // ---------- Tiện ích (anh 03/11 "thêm 1 tab mới tiện ích, trong đó chia làm 2"): Ngũ hành / Nhiệm vụ ngày ----------
   _tienIch(A, h) {
-    const [con, i] = this._con(["Nhiệm vụ ngày", "Tra cứu"]); // Ngũ hành chuyển sang Hướng dẫn hoạt động (anh 08/11 — nguHanhDom)
+    const [con, i] = this._con(["Nhiệm vụ ngày", "Tra cứu"], "tienIch"); // Ngũ hành chuyển sang Hướng dẫn hoạt động (anh 08/11 — nguHanhDom)
     return [con, ...(i ? this._traCuu() : this._nvNgay(A, h))];
   }
   // Tra cứu (anh 05/11 — "tab tiện ích: làm 1 phần đầy đủ chi tiết về các hoạt động, rơi gì, tỉ lệ bao nhiêu; rương mở ra gì, tỉ lệ ntn, kiếm ở đâu"):
@@ -637,13 +647,20 @@ export class TroThu {
       // anh 30/10 lần 3: "giao diện nhỏ hơn như kiểu zoom, bé hơn 10–20%" — cả màn (nút, cửa sổ, cảnh) nhỏ đều; dọc và ngang (dienthoai.js datCo).
       // Máy tính kéo cửa sổ hẹp (D.mt): không có — trình duyệt máy tính bỏ qua viewport, cỡ theo phóng to của trình duyệt (Ctrl + / −)
       if (!D.mt) {
-        out.push(this._h("Cỡ giao diện", "Nhỏ hơn: thấy cảnh rộng hơn, nút và chữ nhỏ lại. Nhớ ở máy này"));
+        out.push(this._h("Cỡ giao diện", "Nhỏ hơn: thấy cảnh rộng hơn, nút và chữ nhỏ lại. Lớn hơn (115%): nút và chữ to dễ chạm, cảnh hẹp lại. Nhớ ở máy này"));
         const co = (v, chu) => {
           const el = document.createElement("i"); el.className = "tt-o" + (D.co === v ? " on" : ""); el.dataset.click = 1;
           el.onclick = () => { D.datCo(v); P.audio.ui("click"); this.render(); };
           return this._row(el, chu);
         };
-        out.push(co(1, "100% (như cũ)"), co(0.9, "90%"), co(0.85, "85%"), co(0.8, "80%"));
+        out.push(co(1.15, "115% (lớn)"), co(1, "100% (như cũ)"), co(0.9, "90%"), co(0.85, "85%"), co(0.8, "80%"));
+      }
+      // UI-4: đổi giao diện điện thoại / máy tính (máy tính bảng, màn rộng cảm ứng) — nhớ ở máy, tải lại trang
+      out.push(this._h("Giao diện", "Điện thoại: nút to, cần điều khiển, dựng dọc. Máy tính: bàn phím + chuột. Đổi sẽ tải lại trang. Nhớ ở máy này"));
+      for (const [v, chu] of [["1", "Điện thoại"], ["0", "Máy tính"]]) {
+        const el = document.createElement("i"); el.className = "tt-o" + ((v === "1") === !D.mt ? " on" : ""); el.dataset.click = 1;
+        el.onclick = () => D.constructor.doiGiaoDien(v);
+        out.push(this._row(el, chu));
       }
       // anh 30/10 lần 2: "black shark cũ thấy game trên web mobile khá hao pin và nóng máy"; 31/10: "máy mạnh thì không giới hạn, mặc định 60"
       // (dienthoai.js datKhung, main.js loop)

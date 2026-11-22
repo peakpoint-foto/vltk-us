@@ -1,0 +1,101 @@
+{
+  "ten": "NguoiChoi",
+  "admin": 1,
+  "nv": [
+    {
+      "v": 1,
+      "slot": 0,
+      "name": "QA Tham My",
+      "server": 0,
+      "sex": "m",
+      "fac": null,
+      "facKey": null,
+      "series": 0,
+      "lvl": 20,
+      "exp": 123456789,
+      "gold": 1234567890,
+      "start": {
+        "str": 35,
+        "dex": 25,
+        "vit": 25,
+        "eng": 15,
+        "life": 204,
+        "mana": 16,
+        "stamina": 100,
+        "sex": 0,
+        "series": 0
+      },
+      "looks": {},
+      "attr": {
+        "str": 0,
+        "dex": 0,
+        "vit": 0,
+        "eng": 0
+      },
+      "pts": 0,
+      "skPts": 0,
+      "zone": 53,
+      "bag": [
+        {
+          "u": 1,
+          "n": 1,
+          "k": "1"
+        },
+        {
+          "u": 2,
+          "n": 99,
+          "k": "2"
+        },
+        {
+          "u": 3,
+          "n": 5,
+          "k": "3"
+        },
+        {
+          "u": 4,
+          "n": 1,
+          "k": "4"
+        },
+        {
+          "u": 5,
+          "n": 1,
+          "k": "5"
+        },
+        {
+          "u": 6,
+          "n": 1,
+          "k": "6"
+        }
+      ],
+      "auto": {
+        "thuoc": [
+          {
+            "on": 1,
+            "loai": "hp",
+            "pct": 50,
+            "k": ""
+          },
+          {
+            "on": 0,
+            "loai": "hp",
+            "pct": 25,
+            "k": ""
+          },
+          {
+            "on": 1,
+            "loai": "mp",
+            "pct": 30,
+            "k": ""
+          }
+        ],
+        "dung": {
+          "ds": []
+        }
+      }
+    },
+    null,
+    null
+  ],
+  "sv": 1,
+  "__stream": "0eef3b17-fef5-4ad0-bb88-c9a9ee8d38ff"
+}

@@ -1,9 +1,11 @@
-﻿_round2_lab/
+_round2_lab/
 _giai-ma-map/
 _bak_truoc_sua/
 test-results/
 backend/
 docs/
+claude/
+.github/
 node_modules/
 *.vhdx
 _to_delete/
@@ -49,11 +51,13 @@ node_modules
 *.sqlite-shm
 *.sqlite-wal
 
+# file thiết kế: không phục vụ công khai
+uinew.pen
+uinew-assets/
+
 # Audit 22/11/2026 (F15): file cấu hình git không cần phục vụ công khai (lộ tên thư mục nội bộ).
 .gitignore
 .gitattributes
 .assetsignore
-# Audit 22/11/2026: công cụ phát triển ở gốc repo không phục vụ công khai.
-scripts/
-package.json
 .github/
+package.json

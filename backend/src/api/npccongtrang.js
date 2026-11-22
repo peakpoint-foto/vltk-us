@@ -7,8 +7,9 @@
 //            Chưa làm: 5 Dã Tẩu Chi Bảo (web chưa có vật phẩm này), Bách Chân Đơn Tiêu Dao (hệ chưa có).
 // Mọi con số do MÁY CHỦ quyết; hero.tinSu / hero.cotCo là trường máy chủ giữ (nv.js bỏ qua giá trị client gửi lên).
 import { SO_O, json, loi } from "../util.js";
-import { conCho } from "../luoi.js";
-import { themMon } from "../tui.js";
+import { nhanMon } from "../tui.js";
+import { chayNT } from "../nguyentu.js";
+import { activityOwner, activityWrite } from "../activity-schema.js";
 import { congExp } from "../thuong.js";
 import { ymdVN, gioVN } from "../gio.js";
 import { coMon, truMon } from "./npchang.js";
@@ -36,9 +37,6 @@ export const CO = {
     ["Nước non Việt Nam ta", "", ["vững bền", "bền vững", "vững vàng", "muôn năm"]],
   ],
 };
-const luu = (env, nd, slot, hero) => env.DB.prepare(
-  "UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?"
-).bind(JSON.stringify(hero), nd.id, slot).run();
 const nf = (n) => Number(n || 0).toLocaleString("vi-VN");
 
 // Năng Động hôm nay: đặt lại khi sang ngày (giờ VN). Trả hero.cotCo đã chuẩn hoá.
@@ -54,14 +52,16 @@ export function congNangDong(hero, n, ngay = ymdVN()) { const c = cotCoHomNay(he
 export async function npcCongTrang(c) {
   const { request, env, nd } = c;
   const body = await request.json().catch(() => ({}));
-  const slot = Number(body.o) | 0;
-  if (slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
-  const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+  const slot = Number(body.o ?? 0);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SO_O) return loi(400, "Ô nhân vật 0..2");
+  const raw = env.DB.raw;
+  const row = await raw.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
   if (!row) return loi(409, "Chưa có nhân vật ở ô này");
+  if (!activityOwner(c, row, slot)) return loi(409, "Nhân vật đã thay đổi — hãy mở lại giao dịch");
   let hero; try { hero = JSON.parse(row.data); } catch { return loi(500, "Dữ liệu nhân vật lỗi"); }
+  const luu = () => chayNT(raw, activityWrite(raw, nd.id, slot, hero, row));
   const npcK = String(body.npc || "");
   const viec = String(body.viec || "ds");
-  const bag = () => hero.bag || (hero.bag = []);
   const diemTS = () => Math.max(0, Number(hero.tinSu) || 0);
 
   // ================= Công Trạng Quan =================
@@ -76,26 +76,27 @@ export async function npcCongTrang(c) {
     }
     if (viec === "mua") {
       const h = TIN_SU.hang.find((x) => x.id === String(body.id || ""));
-      const n = Number(body.n) | 0;
+      const n = Number(body.n);
       if (!h) return loi(400, "NPC không bán món này");
       if (n !== 1 && n !== 2) return loi(400, "Mỗi lần đổi 1 hoặc 2 cái");
       const tong = h.gia * n;
       if (diemTS() < tong) return loi(409, `Ngươi không đủ điểm Tín Sứ! Cần ${nf(tong)} điểm để đổi ${n} ${h.ten}.`, "thieu-diem");
-      if (!conCho(bag(), h.k) && !coMon(hero, h.k)) return loi(409, `Hành trang của ngươi cần tối thiểu 1 ô trống!`, "het-o");
+      if (!nhanMon(hero, {k: h.k, n})) return loi(409, "Hành trang không đủ ô cho toàn bộ vật phẩm!", "het-o");
       hero.tinSu = diemTS() - tong;
-      themMon(hero, h.k, n);
-      await luu(env, nd, slot, hero);
+      await luu();
       return tra(`Đổi thành công ${n} ${h.ten}!`, { nhan: { k: h.k, ten: h.ten, n } });
     }
     if (viec === "doi-vat") {   // đổi vật phẩm lấy điểm: body.k = khoá, body.n = số lượng (0/thiếu = tất cả)
       const k = String(body.k || "");
       if (!TIN_SU.nhan[k]) return loi(409, "Vật phẩm không hợp lệ! Ta chỉ nhận Võ Lâm Mật Tịch, Tẩy Tủy Kinh, Cống Nguyệt Phù Dung và Phụng Nguyệt Quả Dung.");
       const co = coMon(hero, k);
-      const n = Math.min(co, Number(body.n) > 0 ? Number(body.n) | 0 : co);
+      const requested = Number(body.n ?? 0);
+      if (!Number.isSafeInteger(requested) || requested < 0) return loi(400, "Số lượng không hợp lệ");
+      const n = Math.min(co, requested > 0 ? requested : co);
       if (n < 1) return loi(409, "Trong hành trang không có vật phẩm này", "khong-co-mon");
       truMon(hero, k, n);
       hero.tinSu = diemTS() + n * TIN_SU.moiVatPham;
-      await luu(env, nd, slot, hero);
+      await luu();
       return tra(`Giao dịch thành công! Bạn nhận được ${nf(n * TIN_SU.moiVatPham)} điểm Tín Sứ.`);
     }
     if (viec === "ban-co") {
@@ -104,8 +105,8 @@ export async function npcCongTrang(c) {
         return loi(409, `Số lượng không đúng! Cần ${b.nhatThach} Càn Khôn Nhất Thạch (đang có ${coMon(hero, nt)}) và ${b.lienHoa} Càn Khôn Liên Hoa (đang có ${coMon(hero, lh)}).`, "thieu-nguyen-lieu");
       }
       truMon(hero, nt, b.nhatThach); truMon(hero, lh, b.lienHoa);
-      themMon(hero, b.k, 1);
-      await luu(env, nd, slot, hero);
+      if (!nhanMon(hero, {k: b.k, n: 1})) return loi(409, "Hành trang không đủ ô cho thành phẩm!", "het-o");
+      await luu();
       return tra("Chế tạo thành công 1 Bàn Cổ Thạch!", { nhan: { k: b.k, ten: b.ten, n: 1 } });
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);
@@ -141,7 +142,7 @@ export async function npcCongTrang(c) {
       if (e) return loi(409, e);
       co.quiz = { loai, n: 1, dap: 0 };
       const q = hoi();
-      await luu(env, nd, slot, hero);
+      await luu();
       return json({ ok: true, hoi: q, ...trangThai() });
     }
     if (viec === "tra-loi") {
@@ -150,29 +151,29 @@ export async function npcCongTrang(c) {
       const k = Number(body.k) | 0;
       if (k !== q.dap) {
         delete co.quiz;
-        await luu(env, nd, slot, hero);
+        await luu();
         return json({ ok: true, sai: true, msg: `Sai rồi! Ngươi đã trả lời sai câu ${q.n}/${CO.cau.length}. Nghi thức ${q.loai === 2 ? "Hạ Cờ" : "Chào Cờ"} thất bại, phải làm lại từ câu 1.`, ...trangThai() });
       }
       if (q.n < CO.cau.length) {
         q.n += 1;
         const h = hoi();
-        await luu(env, nd, slot, hero);
+        await luu();
         return json({ ok: true, dung: true, hoi: h, ...trangThai() });
       }
       // đủ 5 câu -> trao thưởng (kiểm lại điều kiện giờ/ngày như PC cc_hoan_thanh)
       const loai = q.loai;
       delete co.quiz;
       const e = dieuKien(loai);
-      if (e) { await luu(env, nd, slot, hero); return loi(409, e); }
+      if (e) { await luu(); return loi(409, e); }
       co.diem += 20;
       let dayCount = co.tich;
       if (co.chao === 0 && co.ha === 0) { dayCount += 1; if (dayCount > 7) dayCount = 1; co.tich = dayCount; }
       congExp(hero, CO.exp);
       if (loai === 2) co.ha = 1; else co.chao = 1;
-      await luu(env, nd, slot, hero);
+      await luu();
       return tra(`Ngươi đã trả lời đúng cả ${CO.cau.length} câu, hoàn thành nghi thức ${loai === 2 ? "Hạ Cờ" : "Chào Cờ"}! Năng động +20. Ngày tham gia công dồn thứ ${dayCount}. Nhận ${nf(CO.exp)} EXP.`, { xong: true, loai });
     }
-    if (viec === "bo-do") { delete co.quiz; await luu(env, nd, slot, hero); return json({ ok: true, ...trangThai() }); }
+    if (viec === "bo-do") { delete co.quiz; await luu(); return json({ ok: true, ...trangThai() }); }
     if (viec === "nhan-moc") {
       const moc = Number(body.moc) | 0, cf = CO.moc[moc];
       if (!cf) return loi(400, "Mốc không có");
@@ -182,7 +183,7 @@ export async function npcCongTrang(c) {
       co[cuaMoc] = 1;
       congExp(hero, cf.exp);
       hero.xu = Math.max(0, Number(hero.xu) || 0) + cf.xu;
-      await luu(env, nd, slot, hero);
+      await luu();
       return tra(`Nhận thưởng Năng Động thành công! Bạn nhận được ${nf(cf.exp)} EXP và ${cf.xu} Tiền Đồng.`);
     }
     return loi(400, "việc chưa hỗ trợ: " + viec);

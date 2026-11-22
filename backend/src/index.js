@@ -68,6 +68,8 @@ import { traCuu, xepHang } from "./api/tracuu.js";
 import { xemDo } from "./api/xemdo.js";
 import { thuongOnline } from "./api/thuongonline.js";
 import { thuongCap } from "./api/thuongcap.js";
+import { tanThu } from "./api/tan-thu.js";
+import { thanHanh } from "./api/than-hanh.js";
 import { phucDuyen } from "./api/phucduyen.js";
 import { lichSu } from "./api/lichsu.js";
 import { tomTatPhien, thongKe, nhacHoatDong } from "./api/tienich.js";
@@ -102,11 +104,12 @@ const TINH_NANG = {
   "thuong-dn:POST": "thuong-dn",
   "thuong-online:POST": "thuong-online",
   "thuong-cap:POST": "thuong-cap",
+  "tan-thu:POST": "tan-thu",
   "phuc-duyen:POST": "phuc-duyen",
   "xem-do:POST": "xem-do",
   "lich-su:POST": "lich-su",
-  "thong-bao-hen:POST": "thong-bao-hen",
-  "gian-lan:POST": "gian-lan",
+  "quan-tri/thong-bao-hen:POST": "thong-bao-hen",
+  "quan-tri/gian-lan:POST": "gian-lan",
   "tom-tat-phien:POST": "tom-tat-phien",
   "thong-ke:POST": "thong-ke",
   "nhac-hoat-dong:POST": "nhac-hoat-dong",
@@ -214,6 +217,8 @@ const RIENG = {
   "xem-do:POST": xemDo,
   "thuong-online:POST": thuongOnline,
   "thuong-cap:POST": thuongCap,
+  "tan-thu:POST": tanThu,
+  "than-hanh:POST": thanHanh,
   "phuc-duyen:POST": phucDuyen,
   "lich-su:POST": lichSu,
   "tom-tat-phien:POST": tomTatPhien,
@@ -265,7 +270,8 @@ const worker = {
     }
     if (p === '/play') return Response.redirect(url.origin + '/play/', 308);    if (p === '/play/') {
       const response = await env.ASSETS.fetch(new Request(url.origin + '/game', request));
-      const html = (await response.text()).replace('<head>', '<head><base href="/">').replaceAll('Võ Lâm Idle', 'Huyền Thiết Khai Phong').replace('Chưa có tài khoản? Nhờ quản trị máy chủ tạo cho.', 'Chưa có tài khoản? <a href="/dang-ky/">Đăng ký tại đây</a>.');
+      let html = (await response.text()).replace('<head>', '<head><base href="/">').replaceAll('Võ Lâm Idle', 'Huyền Thiết Khai Phong');
+      if (env.PUBLIC_REGISTRATION !== '0') html = html.replace('Chưa có tài khoản? Nhờ quản trị máy chủ tạo cho.', 'Chưa có tài khoản? <a href="/dang-ky/">Đăng ký tại đây</a>.');
       return baoMat(new Response(request.method === 'HEAD' ? null : html, {status:response.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}));
     }
 
@@ -314,7 +320,7 @@ const worker = {
         c.nd = await nguoiDung(request, env);
         if (!c.nd) return loi(401, "Chưa đăng nhập", "het-phien");
         const stagingDenied=stagingAccess(env,c.nd);if(stagingDenied)return stagingDenied;
-        if (!c.nd.admin) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
+        if (!c.nd.admin && !(goc === 'dang-xuat' && phuong === 'POST')) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
 
         // F1: công tắc tính năng (mặc định bật; quản trị tắt qua /api/quan-tri/cong-tac)
         const tn = TINH_NANG[goc + ":" + phuong];

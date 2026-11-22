@@ -18,8 +18,9 @@ const seller = await player('nguoiban', 0, [sword]);
 const buyerA = await player('nguoimuaa', 1_000_000);
 const buyerB = await player('nguoimuab', 1_000_000);
 
-// F13: giá lẻ, thiếu giá, giá âm đều bị từ chối và món vẫn còn trong túi.
-for (const gia of [1.5, undefined, -5, '12abc']) {
+// F13: thiếu giá, giá 0/âm, chuỗi không phải số đều bị từ chối và món vẫn còn trong túi
+// (giá lẻ được làm tròn xuống theo F6, xem cho-gia-nguyen.mjs).
+for (const gia of [undefined, 0, 0.5, -5, '12abc']) {
   const r = await cho(seller, { viec: 'dinhGia', u: sword.u, ...(gia === undefined ? {} : { gia }) });
   assert.equal(r.status, 400, `giá ${gia} phải bị từ chối`);
 }

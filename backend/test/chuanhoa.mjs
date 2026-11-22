@@ -14,6 +14,13 @@ const env = {REALM_COMPAT:'1', DB: db, SESSION_KEY: "k", SESSION_TTL: "604800", 
 const jar = {};
 async function goi(ai, ph, duong, body) {
   if(body?.uong?.length){const opened=await goi(ai,'POST','/api/drink-stream',{o:body.o});assert.equal(opened.status,200);body={...body,uong:body.uong.map(([u,n],i)=>[u,n,opened.j.drinks.stream,i+1,opened.j.drinks.cid])};}
+  // Candidate-2 (F1): k[9] tự khai không còn là bằng chứng sát thương. Các khối test ở đây kiểm bảng thưởng/EXP/rơi, không kiểm chứng cứ,
+  // nên kèm đòn đánh THẬT (qua sổ máy chủ) cho mọi mã quái có kill mà nhịp chưa tự mang `hit`.
+  if (duong === "/api/nhip" && Array.isArray(body?.k) && body.k.length && !body.hit) {
+    // sổ máy chủ chỉ đầy dần (tối đa 300 đòn/nhịp): gửi 4 nhịp đòn riêng (không kill) rồi mới báo kill — đúng như client thật
+    const ids = [...new Set(body.k.map((k) => Number(k[1])))];
+    for (let i = 0; i < 4; i++) await goi(ai, ph, duong, { o: body.o, s: body.s, hit: ids.flatMap((m) => Array.from({ length: Math.floor(300 / ids.length) }, () => [m, 1, 0])) });
+  }
   const res = await mod.default.fetch(new Request("https://t" + duong, { method: ph, headers: { "Content-Type": "application/json", ...(jar[ai] ? { Cookie: jar[ai] } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
   const sc = res.headers.get("Set-Cookie"); if (sc) jar[ai] = sc.split(";")[0];
   return { status: res.status, j: await res.json().catch(() => null) };
@@ -53,7 +60,7 @@ await kiem("Treasure=0: không tự đổi thành một lượt rơi vật phẩ
   assert.ok(tiLeTrangBi(19, 11) > 0, "quái có lượt rơi vẫn giữ xác suất");
 });
 
-await kiem("tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộng bảng thường", async () => {
+await kiem("tinh anh client khai trên bãi công khai bị ép kind 0: không dùng bảng Hoàng Kim", async () => {
   const u = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
   const original = (await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(u.id).first()).data;
   const r0 = Math.random;
@@ -65,8 +72,10 @@ await kiem("tinh anh map19 chỉ chọn9 lượt bảng Hoàng Kim, không cộn
     const r = await goi("a", "POST", "/api/nhip", { o: 0, s: h.viTri, hit: Array.from({ length: 120 }, () => [11, 0, 0]), k: [[19, 11, 25, 2, 0, 100, 100]] });
     assert.equal(r.status, 200);
     assert.equal(r.j.nhipBo.mau, 0);
-    assert.equal(r.j.dat.length, 9);
-    assert.ok(r.j.dat.every((d) => d.k === "ms:213" && d.n === 1));
+    // R2/D1: bãi công khai không có nguồn sinh quái đặc biệt -> kind 2 bị ép về 0,
+    // không rơi bảng Hoàng Kim (elite) và không sinh món đặc biệt.
+    assert.equal((r.j.dat || []).length, 0);
+    assert.ok((r.j.dat || []).every((d) => d.k !== "ms:213"));
   } finally {
     Math.random = r0;
     await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(original, u.id).run();
@@ -311,7 +320,11 @@ await kiem("PvE: máy chủ tính ngân sách sát thương — kill quái 18.00
   const duoc = Math.floor(nganSach / 18000);
   assert.ok(duoc >= 1 && duoc < 20, "ngân sách " + nganSach + " -> " + duoc);
   const k = () => K(2, 588, 15, 0, 0, 1, 1);
-  const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, k: Array.from({ length: 20 }, k) });
+  // F1: bằng chứng sát thương phải từ sổ máy chủ — đặt sẵn sổ rất lớn để phép thử chỉ đo NGÂN SÁCH THỜI GIAN (đối tượng của test này)
+  { const uu = await db.prepare("SELECT id FROM users WHERE ten = 'chuanhoa1'").first();
+    const hh = JSON.parse((await db.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = 0").bind(uu.id).first()).data); hh.srv = { ...(hh.srv || {}), dmg: { 588: 5_000_000 } };
+    await db.prepare("UPDATE characters SET data = ? WHERE user_id = ? AND slot = 0").bind(JSON.stringify(hh), uu.id).run(); }
+  const r = await goi("a", "POST", "/api/nhip", { o: 0, s: { z: 2, x: 1, y: 1 }, hit: [[588, 1, 0]], k: Array.from({ length: 20 }, k) });
   assert.equal(r.j.nhipBo.mau, 20 - duoc, `${20 - duoc} kill vượt ngân sách phải bị bỏ`);
   assert.ok(r.j.tui.exp > 0);
 });

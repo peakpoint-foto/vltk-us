@@ -5,7 +5,7 @@
 // Không đụng: code (src/, game.html — F5 là có bản mới như cũ), /api/, file có ?…, yêu cầu Range (nhạc), yêu cầu gắn x-tai-truoc (trang
 // tự tải gói lần đầu và tự cất). Mỗi lần mở / F5 trang: hỏi lại bảng phiên bản -> file vừa dựng lại có ngay. Chỉ chạy ở https / localhost
 // (trình duyệt chỉ cho service worker ở đó — đường hầm Cloudflare là https); vào bằng http qua mạng LAN thì như trước.
-const KHO = "vl-tn-1";
+const KHO = "vl-tn-2";
 let thu = null, luc = 0, dangHoi = null;
 // Bảng phiên bản: trình duyệt tắt service worker khi rảnh (~30 giây) -> mất bảng trong bộ nhớ. Bản đầu khi đó MỌI file assets/ chờ hỏi lại máy
 // chủ, không có hạn: mạng / đường hầm khựng là màn chờ đổi bản đồ treo mãi (anh 28/10 "thanh loading kiểm tra kĩ"). Nay: hỏi máy chủ có hạn

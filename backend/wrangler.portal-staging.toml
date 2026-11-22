@@ -1,0 +1,55 @@
+﻿# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
+name = "vltk-web-portal-staging"
+main = "src/portal-staging-entry.js"
+compatibility_date = "2026-01-01"
+# Audit 22/11/2026 (F16): bundle nhỏ hơn, khởi động nhanh hơn.
+minify = true
+preview_urls = false   # tắt URL xem trước (chỉ dùng workers.dev chính)
+
+# Static client (thư mục WEB VERSION, trừ backend/)
+[assets]
+directory = "../"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+# Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
+# (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
+run_worker_first = ["/api/*","/src/sw.js","/","/play","/play/*","/media/*","/tin-tuc","/tin-tuc/*","/su-kien","/su-kien/*","/wiki","/wiki/*","/huong-dan","/huong-dan/*","/dang-nhap","/dang-nhap/*","/dang-ky","/dang-ky/*","/tai-khoan","/tai-khoan/*","/admin","/admin/*","/portal/*","/sitemap.xml","/robots.txt","/dieu-khoan/*","/chinh-sach/*","/game","/game/","/game.html","/index","/index/","/index.html"]
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "vltk-media-staging"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vltk-web-staging"
+migrations_dir = "../portal/migrations"
+database_id = "cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
+
+[[durable_objects.bindings]]
+name = "PHONG"
+class_name = "Phong"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Phong"]
+
+# Native shared-world preview remains disabled unless PVE_ACTOR_PREVIEW=1.
+[[durable_objects.bindings]]
+name = "PVE_WORLDS"
+class_name = "PveWorld"
+
+[[migrations]]
+tag = "v2-pve-world"
+new_sqlite_classes = ["PveWorld"]
+
+[vars]
+PORTAL_HTML_CACHE_ENABLED = "1"
+PORTAL_V2_ENABLED = "1"
+PORTAL_WIKI_ENABLED = "1"
+PORTAL_CMS_V2_ENABLED = "1"
+PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
+SESSION_TTL = "604800"
+
+
+
+# TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.

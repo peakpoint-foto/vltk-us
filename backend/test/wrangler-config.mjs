@@ -31,16 +31,18 @@ for (const file of files) {
   const name = cfg.top.name;
   const realm = cfg.vars.REALM_ID, compat = cfg.vars.REALM_COMPAT;
   assert.equal(cfg.top.minify, 'true', `${file}: cần minify = true (F16: bundle lớn làm chậm khởi động)`);
-  assert.ok((['ctc', 'phlt'].includes(realm) && compat !== '1') || (!realm && compat === '1'),
+  // Worker chỉ-portal (entry riêng chặn mọi API ghi của game và /ws) không cần realm/cổng staging của game.
+  const gameEntry = cfg.top.main === 'src/index.js';
+  if (gameEntry) assert.ok((['ctc', 'phlt'].includes(realm) && compat !== '1') || (!realm && compat === '1'),
     `${file}: cần đúng một trong REALM_ID ("ctc"|"phlt") hoặc REALM_COMPAT="1"; nếu không mọi API ghi + /ws trả 503 realm-config`);
   for (const [binding, cls] of [['PHONG', 'Phong'], ['PVE_WORLDS', 'PveWorld']]) {
     assert.ok(cfg.bindings.some(b => b.name === binding && b.class_name === cls), `${file}: thiếu binding Durable Object ${binding} → ${cls}`);
     assert.ok(cfg.migrations.some(m => (m.new_sqlite_classes || m.new_classes || '').includes(`"${cls}"`)), `${file}: thiếu [[migrations]] tạo lớp ${cls}`);
   }
-  if (/staging/.test(name)) {
+  if (gameEntry && /staging/.test(name)) {
     assert.equal(cfg.vars.STAGING_SAFE_MODE, '1', `${file}: Worker staging phải có STAGING_SAFE_MODE="1"`);
     assert.ok((cfg.vars.STAGING_ALLOWED_ACCOUNTS || cfg.vars.STAGING_COMBAT_QA_ACCOUNT || '').trim(), `${file}: staging cần danh sách tài khoản được phép`);
-  } else {
+  } else if (!/staging/.test(name)) {
     assert.equal(cfg.vars.TEST_MODE, undefined, `${file}: TEST_MODE không được đặt ở production`);
     assert.equal(cfg.vars.STAGING_SAFE_MODE, undefined, `${file}: production không dùng cổng staging`);
   }

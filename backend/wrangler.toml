@@ -1,4 +1,4 @@
-﻿# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
+# Cloudflare Worker + D1 + Durable Object cho web client Võ Lâm Idle
 name = "vltk-web"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
@@ -13,7 +13,7 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 # Mặc định Workers Assets phục vụ file tĩnh TRƯỚC Worker, nên các header/tham số thêm trong Worker
 # (ví dụ Service-Worker-Allowed cho /src/sw.js) không được áp. Chỉ định rõ những đường dẫn phải qua Worker.
-run_worker_first = ["/api/*", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
+run_worker_first = ["/api/*", "/ws", "/src/sw.js", "/", "/play", "/play/*", "/media/*", "/tin-tuc", "/tin-tuc/*", "/su-kien", "/su-kien/*", "/wiki", "/wiki/*", "/huong-dan", "/huong-dan/*", "/dang-nhap", "/dang-nhap/*", "/dang-ky", "/dang-ky/*", "/tai-khoan", "/tai-khoan/*", "/admin", "/admin/*", "/portal/*", "/sitemap.xml", "/robots.txt", "/dieu-khoan/*", "/chinh-sach/*"]
 
 [[r2_buckets]]
 binding = "MEDIA"
@@ -37,24 +37,20 @@ class_name = "PveWorld"
 tag = "v1"
 new_sqlite_classes = ["Phong"]
 
-[triggers]
-crons = ["*/10 * * * *"]
+[[migrations]]
+tag = "v2-pve-world"
+new_sqlite_classes = ["PveWorld"]
 
 [vars]
-# BẮT BUỘC: thiếu cả REALM_ID lẫn REALM_COMPAT thì mọi POST /api/* của game và /ws trả 503 "realm-config".
-# `wrangler deploy` GHI ĐÈ biến đặt trên dashboard, nên giá trị phải nằm ở đây.
-# Production chưa có dữ liệu realm (economy_receipts/pve_runs rỗng, kiểm 22/11/2026) => giữ chế độ một realm cũ.
-# Chuyển sang REALM_ID = "ctc" | "phlt" là quyết định sản phẩm (đổi luật kinh tế): bỏ REALM_COMPAT khi đặt REALM_ID.
-REALM_COMPAT = "1"
 SESSION_TTL = "604800"
-ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates
+REALM_COMPAT = "1"
+PUBLIC_REGISTRATION = "0"
+PORTAL_CMS_V2_ENABLED = "1"
+PORTAL_HTML_CACHE_ENABLED = "1"
+PORTAL_V2_ENABLED = "1"
+PORTAL_WIKI_ENABLED = "1"
+PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
 
 
 
 # TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
-
-
-# DO PveWorld (world PvE dùng chung): api/pve-world.js, pve-stream.js, pve-action.js cần binding PVE_WORLDS.
-[[migrations]]
-tag = "v2"
-new_sqlite_classes = ["PveWorld"]

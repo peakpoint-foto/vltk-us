@@ -16,4 +16,4 @@ for (const f of files) assert.ok(LEDGER.includes(f) || PENDING_LEDGER.includes(f
   `${f}: số ${f.slice(0, 4)} ≤ ${last} nhưng tên không có trong d1_migrations của production — đổi số mới hơn ${last}`);
 const missing = LEDGER.filter(n => !files.includes(n) && n !== '0014_cms_revisions.sql');
 assert.deepEqual(missing, [], 'Sổ production có migration không còn trong repo: ' + missing.join(', '));
-console.log(`PASS migration ledger: ${files.length} file khớp sổ production (đến ${String(last).padStart(4, '0')}), ${PENDING_LEDGER.length} chờ ghi sổ`);
+console.log(`PASS migration ledger: ${files.length} file khớp sổ production (đến ${String(last).padStart(4, '0')}), ${PENDING_LEDGER.filter(n => files.includes(n)).length} chờ ghi sổ`);

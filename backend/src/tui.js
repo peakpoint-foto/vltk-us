@@ -10,7 +10,7 @@ export function nhanMon(hero, item) {
   const n = Number(item.n);
   if (!Number.isSafeInteger(n) || n <= 0 || !item.k) return false;
   const bag = structuredClone(Array.isArray(hero.bag) ? hero.bag : []);
-  chuanO(bag);
+  if (chuanO(bag) > 0) return false;
   const attrs = it => itemData(it,true);
   const data = attrs(item), identity = JSON.stringify(data);
   let left = n;
@@ -25,6 +25,7 @@ export function nhanMon(hero, item) {
   while (left > 0) {
     const take = chongDuoc(item) ? Math.min(99, left) : 1;
     const received = { ...structuredClone(data), u: uMoi({ ...hero, bag }), n: take };
+    hero.uMax = Math.max(Number(hero.uMax) || 0, received.u);
     if (!dat(bag, received)) return false;
     left -= take;
   }
@@ -34,11 +35,12 @@ export function nhanMon(hero, item) {
 export const khoaMon = (x) => (typeof x === "string" ? x : "ms:" + (Number(x) | 0));
 // mã món u duy nhất trong nhân vật (túi + trang bị); từ 1.000.000 để không đụng các u cũ (= mã vật phẩm)
 export function uMoi(hero) {
-  let m = 999999;
+  let m = Math.max(999999, Number(hero.uMax) || 0);
   const quet = (ds) => { for (const b of Array.isArray(ds) ? ds : []) if (b && Number(b.u) > m) m = Number(b.u); };
   quet(hero.bag); quet(hero.ruong); quet(hero.tuiTM);
   for (const r of Array.isArray(hero.ruongPhu) ? hero.ruongPhu : []) quet(r);
   quet(Object.values(hero.equip && typeof hero.equip === "object" ? hero.equip : {}));
+  hero.uMax = m + 1;
   return m + 1;
 }
 // cộng n món khoá k vào túi (chồng theo khoá); trả về món trong túi

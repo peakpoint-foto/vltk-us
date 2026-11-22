@@ -2,6 +2,7 @@
 import { json, loi, mo } from "../util.js";
 import EXP_TABLE from "../exp-table.json";
 import { congExp } from "../thuong.js";
+import { chayNT, chanNT, lenhGhi } from "../nguyentu.js";
 import MC_DATA from "../minh-chu.json";
 
 export async function minhChu(c) {
@@ -12,19 +13,19 @@ export async function minhChu(c) {
     const body = await request.json().catch(() => ({}));
     const viec = String(body.viec || "mo");
     const slot = Number(body.o) | 0;
-    const row = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+    const raw = typeof env.DB.raw?.batch === "function" ? env.DB.raw : env.DB;
+    const row = await raw.prepare("SELECT data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
     if (!row) return loi(409, "Chưa có nhân vật ở ô này");
     const hero = JSON.parse(row.data);
     const ngay = new Date().toISOString().slice(0, 10);
-    const luuHero = () => env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
-      .bind(JSON.stringify(hero), nd.id, slot).run();
-    const docMc = () => env.DB.prepare("SELECT nv, xong, thuong FROM minh_chu WHERE user_id = ? AND slot = ? AND ngay = ?")
-      .bind(nd.id, slot, ngay).first();
-    const ghiMc = (nv, xong, thuong) => env.DB.prepare(
+    const lenhMc = (nv, xong, thuong) => raw.prepare(
       "INSERT INTO minh_chu (user_id, slot, ngay, nv, xong, thuong, luc) VALUES (?,?,?,?,?,?,datetime('now')) " +
       "ON CONFLICT(user_id, slot) DO UPDATE SET ngay = excluded.ngay, nv = excluded.nv, xong = excluded.xong, " +
       "thuong = excluded.thuong, luc = datetime('now')")
-      .bind(nd.id, slot, ngay, JSON.stringify(nv), xong, thuong).run();
+      .bind(nd.id, slot, ngay, JSON.stringify(nv), xong, thuong);
+    const ghiHeroVaMc = (nv, xong, thuong) => chayNT(raw, [lenhGhi(raw, nd.id, slot, hero, Number(row.ver) || 0), chanNT(raw), lenhMc(nv, xong, thuong)]);
+    const docMc = () => raw.prepare("SELECT nv, xong, thuong FROM minh_chu WHERE user_id = ? AND slot = ? AND ngay = ?")
+      .bind(nd.id, slot, ngay).first();
     const cayCua = (id) => MC_DATA.cay.find((c) => Number(c.id) === Number(id));
     const loaiCua = (loai) => MC_DATA.loaiCay.find((l) => Number(l.loai) === Number(loai));
     const docNv = async () => {
@@ -59,7 +60,7 @@ export async function minhChu(c) {
         if (!cay.includes(c.id)) cay.push(c.id);
       }
       const nv = { nguoi, daNoi: false, cay, cayXong: [], bat: {} };
-      await ghiMc(nv, 0, 0);
+      await ghiHeroVaMc(nv, 0, 0);
       const dsCay = cay.map((id) => { const c = cayCua(id); const l = loaiCua(c.loai);
         return `${l.ten} (bãi ${c.bai}, toạ độ ${c.x}, ${c.y})`; }).join(" · ");
       return json({ talk: [`Nhiệm vụ hôm nay: đến nói chuyện với ${nguoi}, rồi hái: ${dsCay}.`,
@@ -72,7 +73,7 @@ export async function minhChu(c) {
       const ai = String(body.ai || "");
       if (!q) return json({ talk: ["Ngươi chưa nhận nhiệm vụ Võ Lâm Minh Chủ."], nv: hero });
       if (q.nv.nguoi !== ai) return json({ talk: [`${ai} không phải người trong nhiệm vụ hôm nay của ngươi.`], nv: hero });
-      if (!q.nv.daNoi) { q.nv.daNoi = true; await ghiMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0); }
+      if (!q.nv.daNoi) { q.nv.daNoi = true; await ghiHeroVaMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0); }
       const n2 = MC_DATA.nguoiNhan.find((x) => x.ten === ai) || {};
       return json({ talk: [`${ai}: Ta đã nghe nói về ngươi. ${n2.noi ? "Hẹn gặp ở " + n2.noi + "." : ""}`,
                            "Ngươi hãy đi hái đủ cây rồi quay lại nhận thưởng."],
@@ -89,7 +90,7 @@ export async function minhChu(c) {
       const l = loaiCua(c.loai) || {};
       q.nv.bat = q.nv.bat || {};
       q.nv.bat[c.id] = Date.now();
-      await ghiMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0);
+      await ghiHeroVaMc(q.nv, q.xong ? 1 : 0, q.thuong ? 1 : 0);
       return json({ haiGiay: 3, cay: { id: c.id, ten: l.ten, bai: c.bai, x: c.x, y: c.y }, nv: hero });
     }
 
@@ -114,8 +115,7 @@ export async function minhChu(c) {
       const need = EXP_TABLE[Math.min(Math.max((Number(hero.lvl) || 1) - 1, 0), EXP_TABLE.length - 1)] || 1e9;
       const exp = Math.max(1, Math.round(need * 0.005));
       congExp(hero, exp);   // F0: một quy tắc lên cấp duy nhất (thuong.js)
-      await luuHero();
-      await ghiMc(q.nv, 0, 0);
+      await ghiHeroVaMc(q.nv, 0, 0);
       return json({ nv: hero, msg: `Hái ${l.ten}: +1 ${l.mon} (id ${iid}), +${exp} điểm kinh nghiệm`, cd: 60, nvMc: q.nv });
     }
 
@@ -132,8 +132,7 @@ export async function minhChu(c) {
       const gold = 20000;
       hero.gold = (Number(hero.gold) || 0) + gold;
       congExp(hero, exp);   // F0: một quy tắc lên cấp duy nhất (thuong.js)
-      await luuHero();
-      await ghiMc(q.nv, 1, 1);
+      await ghiHeroVaMc(q.nv, 1, 1);
       return json({ talk: [`Xứng đáng là anh hùng. Nhận ${exp} điểm kinh nghiệm và ${gold} vàng.`],
                     tin: [`Võ Lâm Minh Chủ: +${exp} điểm kinh nghiệm, +${gold} vàng`], nv: hero, nvMc: q.nv });
     }

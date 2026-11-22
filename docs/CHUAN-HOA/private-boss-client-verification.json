@@ -1,0 +1,36 @@
+{
+  "scope": "Local opt-in earned-boss client checkpoint only; no candidate or deployment",
+  "suite": {
+    "pass": 98,
+    "missingHistorical": 46,
+    "failed": 0
+  },
+  "coverage": {
+    "node": "25.9.0",
+    "files": {
+      "src/game/private-farm-density.js": {
+        "line": 100,
+        "branch": 98.33,
+        "functions": 100
+      },
+      "src/game/private-farm-lifecycle.js": {
+        "line": 100,
+        "branch": 89.53,
+        "functions": 100
+      }
+    },
+    "transcript": "private-boss-client-coverage.txt",
+    "exit": 0
+  },
+  "build": {
+    "wrangler": "4.162.0",
+    "config": "backend/wrangler.phase-deploy.toml",
+    "dryRun": true,
+    "exit": 0,
+    "uploadKiB": 5065.09,
+    "gzipKiB": 642.57
+  },
+  "review": "JavaScript reviewer: no actionable findings in earned-boss client checkpoint",
+  "activation": "PRIVATE_FARM_V2 remains absent; controller never auto-installed",
+  "policy": "every250/roster/native-baseHPx6 are existing web encounter policy, not native server scheduling"
+}

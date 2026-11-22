@@ -6,12 +6,9 @@ import {readFileSync, readdirSync} from "node:fs";
 const root = new URL("../../", import.meta.url);
 const read = name => readFileSync(new URL(name, root), "utf8");
 
-// Portal v2: the three pages are server-rendered routes of the account hub (portal/src/server.js);
-// the old luc-chien.html / supporter.html / weekly.html now 301 to them.
-const server = read("portal/src/server.js");
-for (const [page, mod] of [["/tai-khoan/luc-chien/", "src/power-page.js"], ["/tai-khoan/huy-hieu/", "src/supporter-page.js"], ["/tai-khoan/hanh-trinh-tuan/", "src/weekly-page.js"]]) {
-  const js = read(mod);
-  assert.ok(new RegExp(`'${page}': \\[[^\\]]*'/${mod}'\\]`).test(server), `${page} loads ${mod}`);
+for (const [page, mod] of [["luc-chien.html", "src/power-page.js"], ["supporter.html", "src/supporter-page.js"], ["weekly.html", "src/weekly-page.js"]]) {
+  const html = read(page), js = read(mod);
+  assert.ok(html.includes(`src="/${mod}"`), `${page} loads ${mod}`);
   assert.ok(js.length > 500, `${mod} is not empty`);
   assert.ok(js.includes("/api/"), `${mod} talks to the API`);
   assert.ok(!/C:\\Users\\|localhost:8787/.test(js), `${mod} has no machine-specific endpoint`);
@@ -33,4 +30,4 @@ for (const name of ["0014_two_realms_economy.sql", "0015_supporter_entitlements.
   assert.ok(migrations.includes(name), `missing ${name}`);
   assert.ok(read("portal/migrations/" + name).length > 100, `${name} is not empty`);
 }
-console.log("PASS c4 pages: account routes luc-chien/huy-hieu/hanh-trinh-tuan load their modules and portal migrations 0014-0019 are present and ordered");
+console.log("PASS c4 pages: luc-chien/supporter/weekly load their modules and portal migrations 0014-0019 are present and ordered");

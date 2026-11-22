@@ -2,7 +2,7 @@
   "source": "assets/web/map/map.json",
   "sha256": "fb8aa283ee1bc16ed22fa7b9e437d4c7a4b169bafa26cb184e5000584a7b94ac",
   "fullSource": "assets/web/map/full/index.json",
-  "fullSha256": "677a63623598b99a476ae7f65dc37bbdafb2fdb6ef71c226f3f1d03371ac74b7",
+  "fullSha256": "87b9768cc1433c13586e2628542ead36bc098e31a30ae8c7c8ed2f40c20ef430",
   "zones": {
     "2": {
       "bounds": {
@@ -1032,5 +1032,5 @@
     }
   },
   "walkableSource": "src/game/map.js",
-  "walkableSha256": "27e3c44355a622e59e68669067b42469778385052e5ee8a9233560dafb351a32"
+  "walkableSha256": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e"
 }

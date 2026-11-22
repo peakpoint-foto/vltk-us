@@ -9,6 +9,7 @@ import { docCauHinh, datCauHinh, baoTriDangMo, cauBaoTri } from "../cauhinh.js";
 import { CONG_TAC, datCongTac, dsCongTac } from "../congtac.js";
 import { GH } from "../gioihan.js";
 import { henLuc } from "../hengio.js";
+import { chot as chotUyThac, gioConLai, laBaiUyThac, UT } from "../uy-thac.js";
 
 export async function quanTri(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
@@ -17,6 +18,7 @@ export async function quanTri(c) {
     const viec = goc.slice("quan-tri/".length);
     const body = await request.json().catch(() => ({}));
     if (!nd.admin) return loi(403, "Chỉ tài khoản quản trị", "khong-quyen");
+    if (viec === "uy-thac" && env.QUAN_TRI_DEVTOOL !== "1") return loi(403, "Devtool ủy thác đã tắt trên môi trường này", "devtool-off");
     const ghiNk = (v, chiTiet) => env.DB.prepare(
       "INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
       .bind(nd.ten, v, String(chiTiet || "").slice(0, 300)).run();
@@ -325,7 +327,14 @@ export async function quanTri(c) {
         const ten = String(body.ten);
         if (!(ten in CONG_TAC)) return loi(400, "Không có công tắc này: " + ten);
         const bat = body.bat !== false;
-        await datCongTac(env, ten, bat);
+        try {
+          await datCongTac(env, ten, bat);
+        } catch (e) {
+          // R9: khoá công tắc hỏng hoặc xung đột liên tục → không ghi đè, báo quản trị đọc lại.
+          if (e && e.ma === "cong-tac-hong") return loi(409, "Khoá công tắc trong D1 bị hỏng — không ghi đè. Hãy kiểm tra bảng cau_hinh (khoá cong_tac) trước.", "cong-tac-hong");
+          if (e && e.ma === "cong-tac-cas") return loi(409, "Công tắc vừa bị người khác đổi — tải lại rồi thử lại", "cong-tac-cas");
+          throw e;
+        }
         await ghiNk("cong-tac", `${ten} = ${bat ? "bật" : "tắt"}`);
         return json({ ok: true, msg: `${CONG_TAC[ten]}: ${bat ? "bật" : "tắt"}`, ...(await dsCongTac(env)) });
       }
@@ -594,6 +603,31 @@ export async function quanTri(c) {
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
         .bind(JSON.stringify(body.hero), nd.id, slot).run();
       return json({ ok: true });
+    }
+
+    if (viec === "uy-thac") {
+      // devtool (công cụ thử): {o, xem:1} -> trạng thái giờ ủy thác hôm nay; {o, gio, bai, boCap} -> như vừa vắng `gio` giờ rồi vào lại
+      // (chạy đúng uy-thac.js chot như /api/nhip, lưu nhân vật có kiểm phiên bản). Bất kể công tắc "uy-thac" (công tắc chỉ khoá đường tự chốt).
+      const slot = Number(body.o) | 0;
+      const row = await env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+      if (!row) return loi(404, "Không có nhân vật ở ô này");
+      const hero = JSON.parse(row.data), now = Date.now();
+      const trangThai = () => { const g = gioConLai(hero, now); return { dung: g.fr + g.bu, gioNgay: UT.gioNgay, mienPhi: g.fr, bch: g.bch, conGiay: g.duoc }; };
+      if (body.xem) return json({ ok: true, trangThai: trangThai() });
+      const bai = Number(body.bai) | 0;
+      if (!laBaiUyThac(bai)) return loi(400, "Bãi không phải bãi luyện công");
+      const gio = Math.max(0.05, Math.min(48, Number(body.gio) || 1));
+      const srv = hero.srv && typeof hero.srv === "object" ? hero.srv : (hero.srv = {});
+      const ut = srv.ut && typeof srv.ut === "object" ? srv.ut : (srv.ut = {});
+      if (body.boCap) { ut.fr = 0; ut.bu = 0; ut.ngay = null; }
+      ut.dang = 1; ut.z = bai; ut.t = now - Math.round(gio * 3600e3);
+      const uyThac = chotUyThac(hero, { now });
+      const r = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND id = ? AND ver = ?")
+        .bind(JSON.stringify(hero), nd.id, slot, row.id, row.ver).run();
+      // D1 đếm cả dòng do trigger characters_ver sinh ra -> changes có thể là 2; chỉ 0 mới là không ghi được.
+      if (!r.meta || Number(r.meta.changes) < 1) return loi(409, "Nhân vật vừa thay đổi — thử lại", "nhan-vat-da-thay-doi");
+      await ghiNk("uy-thac", `thử ${gio} giờ ở bãi ${bai} (${nd.ten} ô ${slot})`);
+      return json({ ok: true, uyThac, trangThai: trangThai(), tui: { exp: hero.exp, lvl: hero.lvl, gold: hero.gold, bag: hero.bag } });
     }
 
     return loi(400, "nhóm quản trị chưa hỗ trợ: " + viec);

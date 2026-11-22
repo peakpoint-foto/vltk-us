@@ -1,176 +1,173 @@
-// Test portal v2: node --import ./backend/test/register.mjs --test portal/test/portal.test.mjs
-import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { makeEnv, request, addUser, cookieFor, addPost, ROOT } from './harness.mjs';
-import { renderContent, plainText } from '../src/content.js';
-import { html, raw, safeUrl } from '../src/html.js';
-import { normalizeSettings } from '../src/views/site.js';
+import worker from '../../backend/src/index.js';
 
-const text = async res => ({ status: res.status, body: await res.text(), headers: res.headers });
-async function setup(schemaLevel = 'v2') {
-  const env = await makeEnv({ schemaLevel });
-  const admin = await cookieFor(env, await addUser(env, 'quantri', { admin: true }));
-  const player = await cookieFor(env, await addUser(env, 'tieudao'));
-  return { env, admin, player };
-}
-
-test('html`` tự escape, raw() và html lồng nhau giữ nguyên', () => {
-  assert.equal(String(html`<p>${'<b>"x"</b>'}</p>`), '<p>&lt;b&gt;&quot;x&quot;&lt;/b&gt;</p>');
-  assert.equal(String(html`<p>${html`<b>${'&'}</b>`}${raw('<i>')}${null}${false}${['a', 'b']}</p>`), '<p><b>&amp;</b><i>ab</p>');
-  assert.equal(safeUrl('javascript:alert(1)'), '');
-  assert.equal(safeUrl('//evil.com/x'), '');
-  assert.equal(safeUrl('http://x.com'), '');
-  assert.equal(safeUrl('/media/a.webp'), '/media/a.webp');
-  assert.equal(safeUrl('https://x.com/a'), 'https://x.com/a');
-});
-
-test('renderContent: cú pháp mới, mục lục, tương thích bài cũ và chặn link nguy hiểm', () => {
-  const { html: out, toc } = renderContent('## Một\n\nĐoạn **đậm** và *nghiêng*.\nDòng hai\n\n## Một\n\n- a\n- [b](/huong-dan/x/)\n\n1. x\n2. y\n\n> ghi chú\n\n---\n\n![Ảnh](/media/a.webp)\n\n### Nhỏ\nnối tiếp');
-  assert.deepEqual(toc.map(t => t.id), ['mot', 'mot-2']);
-  assert.match(out, /<h2 id="mot">Một<\/h2><p>Đoạn <strong>đậm<\/strong> và <em>nghiêng<\/em>.<br>Dòng hai<\/p>/);
-  assert.match(out, /<ul><li>a<\/li><li><a href="\/huong-dan\/x\/">b<\/a><\/li><\/ul><ol><li>x<\/li><li>y<\/li><\/ol>/);
-  assert.match(out, /<blockquote>ghi chú<\/blockquote><hr><figure><img src="\/media\/a.webp" alt="Ảnh"/);
-  assert.match(out, /<h3 id="nho">Nhỏ<\/h3><p>nối tiếp<\/p>/);
-  const evil = renderContent('[x](javascript:alert(1)) <script>alert(1)</script>\n\n![x](data:image/png;base64,AAA)\n\n[ext](https://a.vn/b)').html;
-  assert.doesNotMatch(evil, /<script|href="javascript|src="data:/);
-  assert.match(evil, /&lt;script&gt;/);
-  assert.match(evil, /<a href="https:\/\/a.vn\/b" target="_blank" rel="noopener">ext<\/a>/);
-  assert.equal(plainText('## A\n\n**b** [c](/d)'), 'A b c');
-});
-
-test('normalizeSettings bỏ ảnh tham chiếu cũ và màu nhấn mặc định cũ', () => {
-  const s = normalizeSettings({ hero: '/portal/public/reference/hero-v3.png', accent: '#b88a42', logo: 'javascript:x' });
-  assert.equal(s.hero, ''); assert.equal(s.logo, ''); assert.equal(s.accent, '#c9a45c');
-  assert.equal(normalizeSettings({ hero: '/media/posts/a.webp', accent: '#123456' }).hero, '/media/posts/a.webp');
-});
-
-for (const level of ['v1', 'v2']) {
-  test(`trang công khai hiển thị trên DB ${level}`, async () => {
-    const { env } = await setup(level);
-    await addPost(env, { title: 'Tin <script>x</script>', slug: 'tin-a', content: '## A\n\nB\n\n## C\n\nD\n\n## E\n\nF' });
-    await addPost(env, { type: 'event', title: 'Sự kiện A', slug: 'su-kien-a' });
-    await addPost(env, { type: 'guide', title: 'Cẩm nang A', slug: 'cam-nang-a' });
-    await addPost(env, { title: 'Nháp', slug: 'nhap', status: 'draft' });
-    await addPost(env, { title: 'Hẹn giờ', slug: 'hen-gio', published_at: '2099-01-01 00:00:00' });
-    for (const path of ['/', '/tin-tuc/', '/su-kien/', '/huong-dan/', '/tin-tuc/tin-a/', '/su-kien/su-kien-a/', '/dang-nhap/', '/dang-ky/', '/dieu-khoan/', '/chinh-sach/']) {
-      const r = await text(await request(env, path));
-      assert.equal(r.status, 200, path);
-      assert.doesNotMatch(r.body, /<script>x<\/script>/, path);
-      assert.doesNotMatch(r.body, /portal\/public\/reference|characters\/skill-effects/, path);
-      assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
-    }
-    const home = await text(await request(env, '/'));
-    assert.match(home.body, /Tin &lt;script&gt;x&lt;\/script&gt;/);
-    assert.doesNotMatch(home.body, /Nháp|Hẹn giờ/);
-    const article = await text(await request(env, '/tin-tuc/tin-a/'));
-    assert.match(article.body, /class="toc"/);
-    assert.match(article.body, /application\/ld\+json/);
-    assert.equal((await request(env, '/tin-tuc/nhap/')).status, 404);
-    assert.equal((await request(env, '/tin-tuc/hen-gio/')).status, 404);
-    const sitemap = await text(await request(env, '/sitemap.xml'));
-    assert.match(sitemap.body, /\/tin-tuc\/tin-a\//); assert.doesNotMatch(sitemap.body, /nhap|hen-gio/);
-  });
-}
-
-test('chuyển hướng: dấu gạch chéo cuối và trang cũ .html', async () => {
-  const { env } = await setup();
-  for (const [from, to] of [['/tin-tuc', '/tin-tuc/'], ['/admin', '/admin/'], ['/tin-tuc/abc', '/tin-tuc/abc/'], ['/weekly.html', '/tai-khoan/hanh-trinh-tuan/'], ['/luc-chien.html', '/tai-khoan/luc-chien/'], ['/supporter.html', '/tai-khoan/huy-hieu/'], ['/weekly', '/tai-khoan/hanh-trinh-tuan/']]) {
-    const r = await request(env, from);
-    assert.equal(r.status, 301, from); assert.equal(new URL(r.headers.get('location'), 'https://portal.test').pathname, to, from);
-  }
-  assert.equal((await request(env, '/khong-ton-tai/')).status, 404);
-  assert.equal((await request(env, '/portal/public/reference/hero.webp')).status, 404);
-  assert.equal((await request(env, '/portal/public/fonts/lora-latin-wght-normal.woff2')).status, 200);
-  assert.equal((await request(env, '/portal/public/img/hero.svg')).status, 200);
-});
-
-test('trang tài khoản: cần đăng nhập, giữ id phần tử cho script cũ', async () => {
-  const { env, player } = await setup();
-  const r = await request(env, '/tai-khoan/luc-chien/');
-  assert.equal(r.status, 303); assert.equal(r.headers.get('location'), '/dang-nhap/?tiep=%2Ftai-khoan%2Fluc-chien%2F');
-  const login = await text(await request(env, '/dang-nhap/?tiep=/tai-khoan/luc-chien/'));
-  assert.match(login.body, /name="tiep" value="\/tai-khoan\/luc-chien\/"/);
-  const evil = await text(await request(env, '/dang-nhap/?tiep=https://evil.com'));
-  assert.doesNotMatch(evil.body, /evil\.com/);
-  const ids = {
-    '/tai-khoan/hanh-trinh-tuan/': ['weekly-progress', 'weekly-detail', 'weekly-character', 'weekly-status', '/src/weekly-page.js', 'data-action="claim-pve"'],
-    '/tai-khoan/luc-chien/': ['power-character', 'power-total', 'power-rank', 'power-status', 'power-items', 'power-leaderboard', 'power-refresh', 'power-realm', '/src/power-page.js'],
-    '/tai-khoan/huy-hieu/': ['badge-form', 'badge-character', 'badge-buy', 'badge-status', 'badge-price', '/src/supporter-page.js'],
-    '/tai-khoan/': ['data-logout'], '/tai-khoan/bao-mat/': ['data-password'],
+// Use an actual SQLite schema without schema-healing so missing migrations fail.
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(readFileSync(new URL('../../backend/schema.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('../migrations/0001_portal.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('../migrations/0005_cms_seo.sql',import.meta.url),'utf8'));
+function statement(sql,args=[]) {
+  return {
+    bind:(...values)=>statement(sql,values),
+    first:async()=>sqlite.prepare(sql).get(...args)||null,
+    all:async()=>({results:sqlite.prepare(sql).all(...args)}),
+    run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),
   };
-  for (const [path, needles] of Object.entries(ids)) {
-    const page = await text(await request(env, path, { cookie: player }));
-    assert.equal(page.status, 200, path);
-    for (const n of needles) assert.ok(page.body.includes(n), `${path} thiếu ${n}`);
-  }
-  assert.equal((await request(env, '/dang-nhap/', { cookie: player })).status, 303);
-  assert.equal((await request(env, '/tai-khoan/khong-co/', { cookie: player })).status, 404);
-});
-
-for (const level of ['v1', 'v2']) {
-  test(`quản trị trên DB ${level}: quyền, mọi trang con, lưu bài`, async () => {
-    const { env, admin, player } = await setup(level);
-    assert.equal((await request(env, '/admin/', { cookie: player })).status, 403);
-    assert.equal((await request(env, '/admin/')).status, 303);
-    const id = await addPost(env, { title: 'Bài <b>', slug: 'bai-b' });
-    for (const path of ['/admin/', '/admin/bai-viet/', '/admin/bai-viet/?trang-thai=draft&loai=news&q=b', '/admin/bai-viet/moi/', `/admin/bai-viet/${id}/`, '/admin/thu-vien/', '/admin/giao-dien/', '/admin/tai-khoan/', '/admin/tai-khoan/?q=tieu', '/admin/nhat-ky/', `/admin/preview/${id}/`]) {
-      const r = await text(await request(env, path, { cookie: admin }));
-      assert.equal(r.status, 200, path); assert.doesNotMatch(r.body, /Bài <b>/, path);
-      assert.match(r.body, /admin\.js\?v=/);
-      if (/^\/admin\/(bai-viet\/|$)/.test(path)) assert.equal(r.body.includes('0021_portal_v2.sql'), level === 'v1', path);
-    }
-    assert.equal((await request(env, '/admin/khong-co/', { cookie: admin })).status, 404);
-    assert.equal((await request(env, '/admin/bai-viet/99999/', { cookie: admin })).status, 404);
-    const body = { title: 'Sự kiện mới', slug: 'su-kien-moi', type: 'event', status: 'published', content: 'Nội dung', published_at: '2026-01-01T00:00:00Z', tags: 'Tống Kim, PvP', pinned: true, starts_at: '2026-01-01T00:00:00Z', ends_at: '2099-01-01T00:00:00Z' };
-    const saved = await request(env, '/api/portal/admin/posts', { method: 'POST', cookie: admin, body });
-    assert.equal(saved.status, 200, await saved.clone().text());
-    const row = await env.DB.prepare('SELECT * FROM portal_posts WHERE slug=?').bind('su-kien-moi').first();
-    if (level === 'v2') {
-      assert.equal(row.tags, 'Tống Kim,PvP'); assert.equal(row.pinned, 1); assert.equal(row.starts_at, '2026-01-01 00:00:00');
-      const live = await text(await request(env, '/su-kien/?trang-thai=dang-dien-ra'));
-      assert.match(live.body, /Sự kiện mới/); assert.match(live.body, /Đang diễn ra/);
-      assert.doesNotMatch((await text(await request(env, '/su-kien/?trang-thai=sap-toi'))).body, /Sự kiện mới/);
-      assert.match((await text(await request(env, '/su-kien/?tag=PvP'))).body, /Sự kiện mới/);
-      assert.match((await text(await request(env, '/'))).body, /events-title/);
-      const bad1 = await request(env, '/api/portal/admin/posts', { method: 'POST', cookie: admin, body: { ...body, slug: 'x1', ends_at: '2025-01-01T00:00:00Z' } });
-      assert.equal(bad1.status, 400);
-      const bad2 = await request(env, '/api/portal/admin/posts', { method: 'POST', cookie: admin, body: { ...body, slug: 'x2', tags: 'a,b,c,d,e,f,g' } });
-      assert.equal(bad2.status, 400);
-    } else {
-      assert.equal(row.title, 'Sự kiện mới'); assert.equal('tags' in row, false);
-    }
-    const dup = await request(env, '/api/portal/admin/posts', { method: 'POST', cookie: admin, body: { ...body, ends_at: '' } });
-    assert.equal(dup.status, 409);
-    const preview = await (await request(env, '/api/portal/admin/preview', { method: 'POST', cookie: admin, body: { content: '## Hi\n\n<x>' } })).json();
-    assert.equal(preview.html, '<h2 id="hi">Hi</h2><p>&lt;x&gt;</p>');
-    assert.equal((await request(env, '/api/portal/admin/preview', { method: 'POST', cookie: player, body: { content: 'x' } })).status, 403);
-  });
 }
-
-test('cấu hình: hero được để trống, URL lạ bị từ chối, màu sai bị từ chối', async () => {
-  const { env, admin } = await setup();
-  const base = { title: 'Huyền Thiết Khai Phong', hero: '', accent: '#c9a45c', popup: 'Xin chào', popup_enabled: true, announcement: 'A' };
-  assert.equal((await request(env, '/api/portal/admin/settings', { method: 'POST', cookie: admin, body: base })).status, 200);
-  assert.match((await text(await request(env, '/'))).body, /id="event-popup"/);
-  assert.equal((await request(env, '/api/portal/admin/settings', { method: 'POST', cookie: admin, body: { ...base, hero: 'javascript:x' } })).status, 400);
-  assert.equal((await request(env, '/api/portal/admin/settings', { method: 'POST', cookie: admin, body: { ...base, accent: 'red' } })).status, 400);
-  await request(env, '/api/portal/admin/settings', { method: 'POST', cookie: admin, body: { ...base, hero: '/media/posts/h.webp' } });
-  assert.match((await text(await request(env, '/'))).body, /hero-custom[\s\S]*--hero-image:url\('\/media\/posts\/h.webp'\)/);
-  await env.DB.prepare("UPDATE portal_settings SET value=? WHERE key='site'").bind(JSON.stringify({ ...base, hero: '/portal/public/reference/hero-v3.png' })).run();
-  assert.doesNotMatch((await text(await request(env, '/'))).body, /reference/);
+const DB={prepare:statement,batch:async statements=>{
+  sqlite.exec('BEGIN');
+  try { const results=[];for(const query of statements)results.push(await query.run());sqlite.exec('COMMIT');return results; }
+  catch(e){sqlite.exec('ROLLBACK');throw e;}
+}};
+const mediaStore = new Map();
+const MEDIA = {
+  put: async (key, value, options) => { mediaStore.set(key, { value, options }); },
+  get: async key => {
+    const item = mediaStore.get(key);
+    if (!item) return null;
+    return {
+      body: new Response(item.value).body,
+      httpEtag: '"test"',
+      writeHttpMetadata: headers => headers.set('Content-Type', item.options?.httpMetadata?.contentType || 'application/octet-stream'),
+    };
+  },
+};
+const env={DB,SESSION_KEY:'test-only-secret-not-a-production-key',SESSION_TTL:'604800',LOGIN_FAIL_MAX:'3',MEDIA,ASSETS:{fetch:async()=>new Response('<html><head></head><body>Võ Lâm Idle</body></html>',{headers:{'Content-Type':'text/html'}})}};
+const origin='https://portal.test';
+async function call(path,{body,cookie,method,from=origin}={}) {
+  return worker.fetch(new Request(origin+path,{method:method||(body?'POST':'GET'),headers:{...(body?{'Content-Type':'application/json',Origin:from}:{}),...(cookie?{Cookie:cookie}:{})},body:body?JSON.stringify(body):undefined}),env);
+}
+let passed=0;
+async function check(name,run){await run();passed++;console.log('PASS',name);}
+let playerCookie,adminCookie,postId;
+await check('SSR homepage and brand',async()=>{const r=await call('/');assert.equal(r.status,200);assert.match(await r.text(),/Huyền Thiết/);});
+await check('play route keeps root asset base',async()=>{const r=await call('/play/');assert.equal(r.status,200);assert.match(await r.text(),/<base href="\/">/);});
+await check('source files cannot be requested',async()=>assert.equal((await call('/portal/src/server.js')).status,404));
+await check('asset-first visual pack is available', async () => {
+  const paths = [
+    '/portal/public/reference/hero-v3.png', '/portal/public/reference/hero-mobile-v3.png',
+    '/portal/public/reference/hero-logo-v3.png', '/portal/public/reference/hero-mobile-v3.png',
+    ...['button-primary','button-secondary','tab-normal','tab-active','action-frame','news-frame','header-frame','section-heading'].map(n => `/portal/public/reference/ui-${n}-v4.png`),
+    '/portal/public/reference/ui-character-circle-v4.webp',
+    '/portal/public/reference/button-primary-v3.svg', '/portal/public/reference/button-secondary-v3.svg', '/portal/public/reference/tab-inactive-v3.svg',
+    ...['kim','moc','thuy','hoa','tho'].map(e => `/portal/public/reference/element-${e}-v3.webp`),    ...['kim','moc','thuy','hoa','tho'].map(e => `/portal/public/reference/element-effect-${e}.webp`),
+    ...['action-frame','action-top','btn1-frame','btn2-frame','btn2-top','btn2-bot','head-frame','head-top','head-bot','news-frame','news-top','news-bot','tabA-frame','tabA-top','tabN-frame'].map(n => `/portal/public/reference/ns/${n}.webp`),
+    '/portal/public/reference/ns/meta.json',
+  ];
+  const first = new URL('..' + paths[0].slice('/portal'.length), import.meta.url);
+  if (!existsSync(first)) { console.log('SKIP asset pack (media ngoài git)'); return; }
+  for (const path of paths) { assert.ok(existsSync(new URL('..' + path.slice('/portal'.length), import.meta.url)), path); assert.equal((await call(path)).status, 200, path); }
+  assert.doesNotMatch(readFileSync(new URL('../public/reference.css', import.meta.url), 'utf8'), /(?:linear|radial|repeating)-gradient/);
+  assert.match(readFileSync(new URL('../public/asset-overrides.css', import.meta.url), 'utf8'), /border-image-slice/);
+  assert.doesNotMatch(readFileSync(new URL('../public/asset-overrides.css', import.meta.url), 'utf8'), /background-size\s*:\s*100%\s+100%/);
 });
-
-test('thư viện ảnh liệt kê ảnh đã tải lên', async () => {
-  const { env, admin } = await setup();
-  const form = new FormData();
-  form.append('file', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])], { type: 'image/png' }), 'a.png');
-  const up = await request(env, '/api/portal/admin/upload', { method: 'POST', cookie: admin, body: form });
-  assert.equal(up.status, 200);
-  const { url } = await up.json();
-  assert.ok((await text(await request(env, '/admin/thu-vien/', { cookie: admin }))).body.includes(url));
+await check('homepage references all 22 available character portraits', async () => {
+  if (!existsSync(new URL('../public/characters', import.meta.url))) { console.log('SKIP portraits (media ngoài git)'); return; }
+  const html = await (await call('/')).text();
+  const portraits = [...new Set(html.match(/\/portal\/public\/characters\/skill-effects\/[a-z0-9-]+\.webp/g))];
+  assert.equal(portraits.length, 22);
+  for (const path of portraits) {
+    assert.ok(existsSync(new URL('..' + path.slice('/portal'.length), import.meta.url)), path);
+    assert.equal((await call(path)).status, 200, path);
+  }
+  assert.equal((await call('/portal/public/reference/character-circle-v2.svg')).status, 200);
+  assert.equal((await call('/portal/public/characters/skill-effects/private.js')).status, 404);
 });
-
-test('asset-version.js khớp nội dung CSS/JS hiện tại', () => {
-  execFileSync(process.execPath, ['portal/tools/build-assets.mjs', '--check'], { cwd: ROOT, stdio: 'pipe' });
+await check('cross-origin registration rejected',async()=>assert.equal((await call('/api/dang-ky',{body:{ten:'intruder',mk:'password123'},from:'https://other.test'})).status,403));
+await check('register returns HttpOnly Secure game cookie',async()=>{
+  const r=await call('/api/dang-ky',{body:{ten:'player_test',mk:'initial-password123'}});assert.equal(r.status,200);const c=r.headers.get('set-cookie');assert.match(c,/HttpOnly/);assert.match(c,/Secure/);playerCookie=c.split(';')[0];
 });
+await check('shared game identity works',async()=>{const r=await call('/api/toi',{cookie:playerCookie});assert.equal(r.status,200);assert.equal((await r.json()).ten,'player_test');});
+await check('ordinary user blocked from CMS',async()=>{assert.equal((await call('/admin/',{cookie:playerCookie})).status,403);assert.equal((await call('/api/portal/admin/posts',{cookie:playerCookie,body:{title:'abuse'}})).status,403);});
+await check('CMS authenticated admin access',async()=>{
+  const r=await call('/api/dang-ky',{body:{ten:'editor_test',mk:'initial-password123'}});adminCookie=r.headers.get('set-cookie').split(';')[0];sqlite.exec("UPDATE users SET admin=1 WHERE ten='editor_test'");assert.equal((await call('/admin/',{cookie:adminCookie})).status,200);
+});
+await check('tải ảnh lên kho và phục vụ lại qua /media/',async()=>{
+  const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0));
+  const form=new FormData();form.append('file',new Blob([png],{type:'image/png'}),'a.png');
+  const r=await worker.fetch(new Request(origin+'/api/portal/admin/upload',{method:'POST',headers:{Origin:origin,Cookie:adminCookie},body:form}),env);
+  assert.equal(r.status,200);
+  const {url}=await r.json();
+  assert.match(url,/^\/media\/posts\/\d{4}-\d{2}\/[a-f0-9]{16}\.png$/);
+  const served=await worker.fetch(new Request(origin+url),env);
+  assert.equal(served.status,200);
+  assert.equal(served.headers.get('content-type'),'image/png');
+  assert.match(served.headers.get('cache-control')||'',/immutable/);
+});
+await check('chỉ quản trị mới được tải ảnh',async()=>{
+  const form=new FormData();form.append('file',new Blob([new Uint8Array([0xff,0xd8,0xff,0x00])],{type:'image/jpeg'}),'a.jpg');
+  const r=await worker.fetch(new Request(origin+'/api/portal/admin/upload',{method:'POST',headers:{Origin:origin,Cookie:playerCookie},body:form}),env);
+  assert.equal(r.status,403);
+});
+await check('tệp giả dạng ảnh bị từ chối',async()=>{
+  const form=new FormData();form.append('file',new Blob([new TextEncoder().encode('<svg onload=alert(1)>')],{type:'image/png'}),'x.png');
+  const r=await worker.fetch(new Request(origin+'/api/portal/admin/upload',{method:'POST',headers:{Origin:origin,Cookie:adminCookie},body:form}),env);
+  assert.equal(r.status,415);
+});
+const post={type:'news',title:'Bài kiểm tra <script>alert(1)</script>',slug:'bai-kiem-tra',excerpt:'Tin mới',content:'## Tiêu đề\n\n<script>alert(1)</script>',image:'',status:'draft',published_at:new Date(Date.now()-60000).toISOString()};await check('draft hidden from public',async()=>{
+  const r=await call('/api/portal/admin/posts',{cookie:adminCookie,body:post});assert.equal(r.status,200);postId=(await r.json()).id;assert.equal((await call('/tin-tuc/bai-kiem-tra/')).status,404);
+});
+await check('xem trước bản nháp chỉ dành cho quản trị',async()=>{
+  assert.equal((await call('/admin/preview/'+postId)).status,303);
+  assert.equal((await call('/admin/preview/'+postId,{cookie:playerCookie})).status,403);
+  const r=await call('/admin/preview/'+postId,{cookie:adminCookie});
+  assert.equal(r.status,200);
+  const html=await r.text();
+  assert.match(html,/XEM TRƯỚC/);
+  assert.match(html,/content="noindex"/);
+  assert.match(html,/bài kiểm tra/i);
+});
+await check('trường SEO ghi đè thẻ meta bài viết',async()=>{
+  const body={...post,id:postId,status:'published',seo_title:'Tiêu đề SEO riêng',seo_description:'Mô tả SEO riêng',og_image:'/portal/public/og-cover.jpg'};
+  assert.equal((await call('/api/portal/admin/posts',{cookie:adminCookie,body})).status,200);
+  const html=await (await call('/tin-tuc/bai-kiem-tra/')).text();
+  assert.match(html,/<title>Tiêu đề SEO riêng \|/);
+  assert.match(html,/og:description" content="Mô tả SEO riêng"/);
+  assert.match(html,/og:image" content="https:\/\/portal\.test\/portal\/public\/og-cover\.jpg"/);
+  assert.match(html,/article:published_time/);
+});
+await check('published article SSR escapes scripts',async()=>{
+  assert.equal((await call('/api/portal/admin/posts',{cookie:adminCookie,body:{...post,id:postId,status:'published'}})).status,200);
+  const r=await call('/tin-tuc/bai-kiem-tra/');assert.equal(r.status,200);const text=await r.text();assert.ok(text.includes('&lt;script&gt;'));assert.ok(!text.includes('<script>alert(1)</script>'));
+});
+await check('future article remains unpublished',async()=>{
+  const future={...post,slug:'lich-dang',status:'published',published_at:new Date(Date.now()+86400000).toISOString()};assert.equal((await call('/api/portal/admin/posts',{cookie:adminCookie,body:future})).status,200);assert.equal((await call('/tin-tuc/lich-dang/')).status,404);
+});
+await check('settings reject javascript URLs',async()=>assert.equal((await call('/api/portal/admin/settings',{cookie:adminCookie,body:{hero:'javascript:alert(1)'}})).status,400));
+await check('password change revokes prior game session',async()=>{
+  const r=await call('/api/portal/password',{cookie:playerCookie,body:{current:'initial-password123',password:'changed-password456'}});assert.equal(r.status,200);assert.equal((await call('/api/toi',{cookie:playerCookie})).status,401);const next=r.headers.get('set-cookie').split(';')[0];assert.equal((await call('/api/toi',{cookie:next})).status,200);playerCookie=next;
+});
+await check('new password logs in, old password fails',async()=>{
+  assert.equal((await call('/api/dang-nhap',{body:{ten:'player_test',mk:'initial-password123'}})).status,401);
+  const r=await call('/api/dang-nhap',{body:{ten:'player_test',mk:'changed-password456'}});assert.equal(r.status,200);assert.equal((await call('/api/toi',{cookie:r.headers.get('set-cookie').split(';')[0]})).status,200);
+});
+await check('tìm không dấu vẫn ra bài (khớp slug)',async()=>{
+  const html=await (await call('/tin-tuc/?q=bai%20kiem%20tra')).text();
+  assert.match(html,/bai-kiem-tra/);
+});
+await check('ký tự đại diện của LIKE không lọt vào tìm kiếm',async()=>{
+  const html=await (await call('/tin-tuc/?q=%25')).text();
+  assert.match(html,/Các thông báo mới sẽ được cập nhật/);
+});
+await check('nhập sai nhiều lần bị chặn theo tài khoản',async()=>{
+  sqlite.prepare("DELETE FROM portal_rate_limits WHERE key LIKE 'loginfail:%'").run();
+  for(let i=0;i<3;i++) assert.equal((await call('/api/dang-nhap',{body:{ten:'player_test',mk:'sai-mat-khau'}})).status,401);
+  assert.equal((await call('/api/dang-nhap',{body:{ten:'player_test',mk:'changed-password456'}})).status,429);
+  sqlite.prepare("DELETE FROM portal_rate_limits WHERE key LIKE 'loginfail:%'").run();
+});
+await check('account lock blocks portal and login',async()=>{
+  sqlite.prepare("INSERT INTO khoa_tk(user_id,ly_do) SELECT id,'test' FROM users WHERE ten='player_test'").run();assert.equal((await call('/tai-khoan/',{cookie:playerCookie})).status,303);assert.equal((await call('/api/dang-nhap',{body:{ten:'player_test',mk:'changed-password456'}})).status,403);
+});
+await check('admin unlock uses existing account and invalidates sessions',async()=>{
+  assert.equal((await call('/api/portal/admin/users',{cookie:adminCookie,body:{username:'player_test',action:'unlock'}})).status,200);
+  assert.equal((await call('/api/toi',{cookie:playerCookie})).status,401);
+  assert.equal((await call('/api/dang-nhap',{body:{ten:'player_test',mk:'changed-password456'}})).status,200);
+  assert.equal((await call('/api/portal/admin/users',{cookie:adminCookie,body:{username:'editor_test',action:'lock'}})).status,409);
+});
+await check('hide removes article from sitemap',async()=>{
+  assert.equal((await call('/api/portal/admin/hide',{cookie:adminCookie,body:{id:postId}})).status,200);assert.equal((await call('/tin-tuc/bai-kiem-tra/')).status,404);assert.ok(!(await (await call('/sitemap.xml')).text()).includes('bai-kiem-tra'));
+});
+console.log(`${passed} checks passed`);
+sqlite.close();

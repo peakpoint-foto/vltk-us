@@ -63,26 +63,31 @@ export const Net = {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const e = Object.assign(new Error(j.loi || `Máy chủ báo lỗi ${r.status}`), { status: r.status, ma: j.ma, response:j });
-      if (MAT_PHIEN.has(e.ma) && this.me) { this.me = null; this._dirty.clear(); if (this.onLost) this.onLost(e.message); }
+      if (MAT_PHIEN.has(e.ma) && this.me && !opt.preserveIdentityOnError) { this.me = null; this._dirty.clear(); if (this.onLost) this.onLost(e.message); }
       if (MAT_PHIEN.has(e.ma)) e.ma = "het-phien"; // nơi gọi chỉ cần biết "mất phiên" (câu báo đã qua onLost)
       throw e;
     }
     return j;
   },
   async check() {
-    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } return true; }
+    try { this.me = await this.call("GET", "toi"); if (this.server) { window.__p1me = this.me; const nv = this.me && this.me.nv; for (const h of (nv || [])) if (h && h.vatPham) window.__p1items = Object.assign(window.__p1items || {}, h.vatPham); } try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return true; }
     catch (e) { if (e.ma === "het-phien") return false; throw e; }
   },
   quanTri(viec, b = {}) { return this.call("POST", "quan-tri/" + viec, b); },
-  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); return this.me; },
-  async logout() { await this.flush(); try { await this.call("POST", "dang-xuat"); } catch {} this.me = null; },
+  async login(ten, mk) { this.me = await this.call("POST", "dang-nhap", { ten, mk }); try { document.dispatchEvent(new CustomEvent("vl:me")); } catch {} return this.me; },
+  async logout() {
+    await this.flush();
+    try { await this.call("POST", "dang-xuat", {}, { preserveIdentityOnError: true }); }
+    catch (e) { if (e.status !== 401) { this.onWarn?.("Chưa đăng xuất: " + e.message); throw e; } }
+    this.me = null;
+  },
   async create(o, hero) { const j = await this.call("POST", "nv/" + o, { hero }); this.me.nv[o] = j.hero; return j.hero; },
   async remove(o) { await this.call("DELETE", "nv/" + o); this.me.nv[o] = null; this._dirty.delete(o); },
 
   usePrivatePosition(ticket,slot){this._privatePosition=ticket?new PositionCursor(ticket,slot):null;return this._privatePosition;},
   async pulse(o, s, extra, opt={}) {
     const cursor=this._privatePosition,position=cursor?.next(o);
-    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra,...(position?{position}:{}) },opt);
+    const t0 = performance.now(), j = await this.call("POST", "nhip", { o, s, epoch: this.me?.nv?.[o]?.srv?.travelEpoch ?? 0, tradeId:this._tradeViews.get(o)?.id, tin: this.tinId, gh: this.ghId || 0, ...extra,...(position?{position}:{}) },opt);
     if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))throw Object.assign(Error("private-position-stale-response"),{status:409,ma:"private-position"});
     if ('gd' in j) this.rememberTrade(o,j.gd);
     this.ping = performance.now() - t0; this.tinId = j.tinId; this.online = j.online;
@@ -92,7 +97,7 @@ export const Net = {
   leave(o, keepalive, extra) {
     if(!this.me)return Promise.resolve(null);
     const cursor=this._privatePosition,position=cursor?.next(o);
-    return this.call("POST","nhip",{o,s:null,tin:this.tinId,...extra,...(position?{position}:{})},{keepalive}).then(j=>{
+    return this.call("POST","nhip",{o,s:null,epoch:this.me?.nv?.[o]?.srv?.travelEpoch??0,tin:this.tinId,...extra,...(position?{position}:{})},{keepalive}).then(j=>{
       if(this._privatePosition!==cursor||cursor&&!cursor.accept(j.position,position.seq))return null;
       return j;
     }).catch(()=>null);
@@ -110,6 +115,8 @@ export const Net = {
   daTau(o, b) { return this.call("POST", "da-tau", { o, ...b }); }, // Dã Tẩu (may-chu/da-tau.js): { viec, … }
   thuongOnline(o, b) { return this.call("POST", "thuong-online", { o, ...b }); },
   thuongCap(o, b) { return this.call("POST", "thuong-cap", { o, ...b }); }, // Thưởng thăng cấp (may-chu/thuong-cap.js): { viec: "mo" | "xem" | "nhan" } // Online nhận thưởng (may-chu/online.js): { viec: "mo" | "xem" | "nhan" }
+  thanHanh(o, b) { return this.call("POST", "than-hanh", { o, ...b }); }, // Thần Hành Phù: đặt điểm hồi sinh (backend/src/api/than-hanh.js)
+  tanThu(o, b) { return this.call("POST", "tan-thu", { o, ...b }); }, // Túi hỗ trợ tân thủ (backend/src/api/tan-thu.js): { viec: "mo" | "nhan", vk }
   // G0: Phân Thân đã gỡ khỏi client (không còn phương thức phanThan). // Phân Thân (may-chu/phan-than.js — anh 05/11): { viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg?, tui?, nv? }
   phucDuyen(o, b) { return this.call("POST", "phuc-duyen", { o, ...b }); }, // phúc duyên (may-chu/phuc-duyen.js): { viec: "mo" | "nhan" | "xem" | "about" | "shop" }
   pld(o, b, opt={}) { return this.call("POST", "pld", { o, ...b },opt); }, // Ferry queries; mutations use durable travel.
@@ -230,7 +237,7 @@ export const Net = {
 
 // B5: dong phien game phia may chu khi roi trang (doi trang / dong tab).
 // Khong co buoc nay may chu chi nha nhan vat sau khi het han ping (~73 s).
-addEventListener("pagehide", () => {
+if (typeof addEventListener === "function") addEventListener("pagehide", () => {
   try { navigator.sendBeacon("api/thoat"); } catch (e) { /* trinh duyet cu: bo qua */ }
 });
 

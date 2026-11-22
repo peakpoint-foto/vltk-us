@@ -1,0 +1,97 @@
+{
+  "when": "2026-11-18T04:44:15.228Z",
+  "base": "https://staging.vltk.us",
+  "views": [
+    {
+      "view": "desktop-1366",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-desktop-1366.png",
+      "vw": 1366,
+      "vh": 900,
+      "sw": 1366,
+      "sh": 900,
+      "offscreen": [],
+      "overlap": [],
+      "boxes": {
+        "task": null,
+        "boss": [
+          553,
+          46,
+          813,
+          108
+        ]
+      },
+      "minFont": 12,
+      "serifSmall": 0,
+      "clip": 9,
+      "asset404": 95,
+      "consoleErrors": 199,
+      "badErrors": 1,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    },
+    {
+      "view": "mobile-390",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-mobile-390.png",
+      "vw": 487,
+      "vh": 1054,
+      "sw": 487,
+      "sh": 1055,
+      "offscreen": [],
+      "overlap": [],
+      "boxes": {
+        "task": [
+          4,
+          88,
+          158,
+          115
+        ],
+        "boss": [
+          100,
+          116,
+          387,
+          158
+        ]
+      },
+      "minFont": 12,
+      "serifSmall": 0,
+      "clip": 7,
+      "asset404": 91,
+      "consoleErrors": 173,
+      "badErrors": 2,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "PAGEERROR InvalidStateError: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The HTMLImageElement provided is in the 'broken' state."
+      ]
+    },
+    {
+      "view": "landscape-1000",
+      "screenshot": "docs/qa/ui-v5/runtime/matrix-landscape-1000.png",
+      "vw": 1250,
+      "vh": 625,
+      "sw": 1250,
+      "sh": 625,
+      "offscreen": [],
+      "overlap": [],
+      "boxes": {
+        "task": null,
+        "boss": [
+          465,
+          70,
+          785,
+          112
+        ]
+      },
+      "minFont": 12,
+      "serifSmall": 0,
+      "clip": 5,
+      "asset404": 94,
+      "consoleErrors": 204,
+      "badErrors": 2,
+      "bad": [
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+        "Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked."
+      ]
+    }
+  ]
+}

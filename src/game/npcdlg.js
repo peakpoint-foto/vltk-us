@@ -23,8 +23,7 @@ export function richText(s, name, npcName = "") {
   let out = "", open = false;
   for (const part of s.split(/(<color(?:=[^>]*)?>|<enter>)/i)) {
     const m = /^<color(?:=([^>]*))?>$/i.exec(part);
-    // Audit 22/11/2026 (F14): màu lạ không còn được chèn nguyên văn vào thuộc tính style.
-    if (m) { if (open) { out += "</span>"; open = false; } const mau = m[1] && (COLOR[m[1].toLowerCase()] || (/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(m[1]) ? m[1] : "")); if (mau) { out += `<span style="color:${mau}">`; open = true; } continue; }
+    if (m) { if (open) { out += "</span>"; open = false; } const mau = m[1] && (COLOR[m[1].toLowerCase()] || (/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(m[1]) ? m[1] : "")); if (mau) { out += `<span style="color:${mau}">`; open = true; } continue; } // Audit F14: màu lạ không chèn nguyên văn vào style
     if (/^<enter>$/i.test(part)) { out += "<br>"; continue; }
     out += esc(part);
   }

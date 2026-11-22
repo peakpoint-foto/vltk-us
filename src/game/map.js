@@ -1,3 +1,5 @@
+import { snapPixel } from "./pixel-snap.js";
+
 // Bản đồ trong game: ảnh nền + lưới vật cản của kho bản đồ web (assets/web/map, ×0.75 — xem assets/web/README.md).
 //
 //   const map = await GameMap.load(MAPS, "140");   // MAPS = assets/web/map/map.json, "140" = khóa ảnh bản đồ
@@ -42,11 +44,54 @@ const thuLai = async (f) => {
   }
 };
 
+const hopLeJmo = (j, m) => {
+  if (!j || typeof j !== "object") return false;
+  for (const k of ["w", "h", "gw", "gh", "cw", "ch", "regions", "blocked"]) {
+    if (!Number.isInteger(j[k]) || j[k] < 0) return false;
+  }
+  if (!(j.gw > 0 && j.gh > 0 && j.cw > 0 && j.ch > 0)) return false;
+  if (j.gw * j.cw !== j.w || j.gh * j.ch !== j.h) return false;
+  if (Number.isInteger(m.w) && j.w !== m.w) return false;
+  if (Number.isInteger(m.h) && j.h !== m.h) return false;
+  if (typeof j.obs !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(j.obs) || j.obs.length % 4 !== 0) return false;
+  const can = Math.ceil((j.gw * j.gh) / 8);
+  try {
+    if (atob(j.obs).length < can) return false;
+    if (j.an !== undefined) {
+      if (typeof j.an !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(j.an) || j.an.length % 4 !== 0) return false;
+      if (atob(j.an).length < can) return false;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+};
+
 export class GameMap {
   // onp(daTai, tong): tiến độ tải ảnh bản đồ theo byte (thanh tải màn chờ — src/game/loading.js)
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
+    if (m.jmo) {
+      meta.jmo ||= {};
+      if (!meta.jmo[m.jmo]) {
+        if (!(meta.jmoFiles || []).includes(m.jmo)) {
+          throw new Error(`Không có lưới vật cản ${m.jmo} trong manifest`);
+        }
+        meta.jmo[m.jmo] = await thuLai(async (lan) => {
+          const p = base + "full/jmo/" + m.jmo + ".json";
+          const u = p + (lan ? `?l=${Date.now()}` : "");
+          if (lan === 1 && typeof self !== "undefined" && self.caches) caches.open("vl-tn-2").then((c) => c.delete(new URL(p, location.href).pathname)).catch(() => {});
+          const { r, keo } = await layCoHan(u, lan ? "no-store" : "");
+          try {
+            if (!r.ok) throw new Error(`Không tải được lưới vật cản ${m.jmo} (mã ${r.status})`);
+            const j = await r.json();
+            if (!hopLeJmo(j, m)) throw new Error(`Lưới vật cản ${m.jmo} không hợp lệ`);
+            return j;
+          } finally { keo(true); }
+        });
+      }
+    }
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
       if (m.objects) {
@@ -60,7 +105,7 @@ export class GameMap {
     // tải bằng fetch để đếm byte (máy chủ gửi Content-Length); trình duyệt không đọc được dòng byte thì gán thẳng như cũ. Cả tải lẫn đọc ảnh đều được thử lại; từ lần 2 đi thẳng máy chủ
     // (service worker không đụng file có "?", no-store bỏ qua đệm trình duyệt) và xóa bản đã cất — bản lưu trong máy hỏng thì lần sau không vấp lại. Thông báo ghi mã HTTP / "không đọc được" để biết lỗi ở đâu
     await thuLai(async (lan) => {
-      if (lan === 1 && self.caches) caches.open("vl-tn-1").then((c) => c.delete(new URL(url, location.href).pathname)).catch(() => {}); // KHO của src/sw.js
+      if (lan === 1 && self.caches) caches.open("vl-tn-2").then((c) => c.delete(new URL(url, location.href).pathname)).catch(() => {}); // KHO của src/sw.js
       const u = lan ? `${url}?l=${Date.now()}` : url;
       const blob = onp ? await layCoHan(u, lan ? "no-store" : "").then(async ({ r, keo }) => {
         try {
@@ -192,14 +237,15 @@ export class GameMap {
   drawObj(ctx, o) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, snapPixel(o.x), snapPixel(o.y));
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
   drawBg(ctx, cam, vw, vh) {
     if (!this.tiles) {
-      const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
-      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
+      const cx = snapPixel(cam.x), cy = snapPixel(cam.y);
+      const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
+      if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
       return;
     }
     const T = this.tiles, S = T.size, C = T.cache;
@@ -261,6 +307,7 @@ export class GameMap {
 
   // Ô đi được gần (x, y) nhất (tìm loang tối đa r ô)
   nearestCell(x, y, r = 12) {
+    if (!this.grid) return -1; // map tạm (QA) không có lưới vật cản
     let i = this.cellOf(x, y);
     if (i >= 0 && this.grid[i]) return i;
     const cx = Math.floor(x / this.cw), cy = Math.floor(y / this.ch);

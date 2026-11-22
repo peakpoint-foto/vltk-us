@@ -1,3 +1,7 @@
+# macOS junk
+.DS_Store
+**/.DS_Store
+
 # Credentials and local services
 .env*
 .dev.vars*
@@ -50,12 +54,9 @@ assets/*
 backend/test/*
 portal/test/*
 tools/*
-portal/test/.cookies.json
 
-# Portal v2: font và hình ảnh thương hiệu tự dựng được versioned (nhỏ, cần để clone mới hiển thị đủ).
-!portal/public/fonts/*.woff2
-!portal/public/img/*.png
-!portal/public/img/*.jpg
+# server-offline.mjs ghi dữ liệu chơi offline
+save.json
 
 # Bản sao hỏng của file nguồn (audit F15)
 *.damaged

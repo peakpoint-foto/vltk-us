@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {stagingAccess} from '../src/staging-access.js';
+import {bamMatKhau,b64u} from '../src/util.js';
 import {phienWsHopLe} from '../src/ws-session.js';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_stage_guard.cjs'));
@@ -22,7 +23,10 @@ try{
  try{for(const f of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,f),'utf8'));for(const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all())await db.prepare(row.sql).run();}finally{schema.close();}
  const call=(path,body,cookie='',method='POST')=>mf.dispatchFetch('https://stage-guard.test'+path,{method,headers:{'Content-Type':'application/json',Cookie:cookie},...(method==='GET'?{}:{body:JSON.stringify(body)})});
  const cookies={};
- for(const ten of ['stage_owner','stage_outside']){assert.equal((await call('/api/dang-ky',{ten,mk:'local-stage-guard-only'})).status,200);const logged=await call('/api/dang-nhap',{ten,mk:'local-stage-guard-only'});assert.equal(logged.status,200);cookies[ten]=logged.headers.get('Set-Cookie').split(';')[0];}
+ // F4 (candidate-2): public registration is closed under STAGING_SAFE_MODE — a stranger cannot create an account;
+ // the outsider fixture is inserted directly (it models an account that pre-existed, e.g. registered before the gate).
+ {const refused=await call('/api/dang-ky',{ten:'stage_outside',mk:'local-stage-guard-only'});assert.equal(refused.status,403);assert.equal((await refused.json()).ma,'staging-private');assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM users WHERE ten='stage_outside'").first()).n,0);console.log('PASS outsider cannot register under staging safe mode');}
+ for(const ten of ['stage_owner','stage_outside']){if(ten==='stage_owner')assert.equal((await call('/api/dang-ky',{ten,mk:'local-stage-guard-only'})).status,200);else{const muoi=crypto.getRandomValues(new Uint8Array(16));await db.prepare('INSERT INTO users (ten, muoi, bam, admin) VALUES (?,?,?,0)').bind(ten,b64u(muoi),await bamMatKhau('local-stage-guard-only',muoi)).run();}const logged=await call('/api/dang-nhap',{ten,mk:'local-stage-guard-only'});assert.equal(logged.status,200);cookies[ten]=logged.headers.get('Set-Cookie').split(';')[0];}
  assert.equal((await call('/api/nv/0',{hero:{name:'StageQA',sex:'m',series:0}},cookies['stage_owner'])).status,200);
  assert.equal((await call('/api/toi',null,cookies['stage_owner'],'GET')).status,200);
  const before=(await db.prepare('SELECT id,data,ver FROM characters ORDER BY id').all()).results;

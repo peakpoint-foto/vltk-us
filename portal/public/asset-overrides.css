@@ -1,0 +1,188 @@
+/*
+ * Asset-first visual layer — nine-slice (border-image) cho mọi khung/nút/tab.
+ *
+ * Quy tắc để không bị kéo dãn khi responsive:
+ *  1. Ảnh trong /reference/ns/*-frame.webp đã được tách ornament giữa (chùa, mây, ổ khóa...)
+ *     ra file riêng (*-top.webp, *-bot.webp). Phần viền còn lại chỉ là thanh gỗ/đồng thuần,
+ *     kéo dãn theo chiều ngang không lộ méo.
+ *  2. Mỗi thành phần có MỘT hệ số tỉ lệ --s dùng chung cho cả slice, độ dày vẽ và ornament,
+ *     nên góc/ornament luôn giữ đúng tỉ lệ gốc. Chỉ đổi --s theo breakpoint, không đổi từng cạnh.
+ *  3. border-image-slice = vùng góc trong ảnh nguồn (px của file ns, đã thu 50%).
+ *     border-image-width = slice × --s. Độ dày layout (border) chỉ 1px, chỗ chứa nội dung
+ *     do padding quyết định — vẽ khung và bố cục tách rời nhau.
+ *  4. Chiều cao tối thiểu = chiều cao ảnh × --s để dải góc hai bên (cuộn trục, dấu ấn)
+ *     không bị kéo dọc.
+ * Ảnh gốc 2–3 MB (ui-*-v4.png) giữ nguyên làm nguồn; bản dùng cho web nặng ~40–110 KB.
+ * Tái tạo bằng tools/make-nine-slice.py.
+ */
+:is(.play-button,.outline-button,.character-choices button,.reference-slider>button,.reference-actions,.reference-news,body:has(.reference-home) .header){
+  box-sizing:border-box;
+  border:1px solid transparent!important;
+  border-image-source:var(--src)!important;
+  border-image-slice:var(--t) var(--r) var(--b) var(--l) fill!important;
+  border-image-width:calc(var(--t)*var(--s)*1px) calc(var(--r)*var(--s)*1px) calc(var(--b)*var(--s)*1px) calc(var(--l)*var(--s)*1px)!important;
+  border-image-outset:0!important;
+  border-image-repeat:stretch!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+
+/* ---- Nút chính (đỏ sơn mài) : ảnh 1076×227, góc + mây chìm nằm trọn trong slice ---- */
+.play-button,.reference-slider>button{
+  --src:url('/portal/public/reference/ns/btn1-frame.webp');
+  --t:70;--r:215;--b:70;--l:215;--s:.23;
+  position:relative;min-height:calc(227px*var(--s));
+}
+.play-button:hover{filter:brightness(1.08)}
+.reference-actions .play-button{--s:.33;outline:0!important}
+.reference-slider>button{--r:130;--l:130;--s:.11;min-width:50px;min-height:50px;padding:0!important;display:grid;place-items:center}
+
+/* ---- Nút phụ (giấy cổ) : ảnh 1074×281 + mây trên + khấc dưới ---- */
+.outline-button{
+  --src:url('/portal/public/reference/ns/btn2-frame.webp');
+  --t:95;--r:130;--b:85;--l:130;--s:.15;
+  position:relative;min-height:calc(281px*var(--s));
+}
+.outline-button::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:
+    url('/portal/public/reference/ns/btn2-top.webp') 50% 0/calc(240px*var(--s)) auto no-repeat,
+    url('/portal/public/reference/ns/btn2-bot.webp') 50% 100%/calc(115px*var(--s)) auto no-repeat;
+}
+.outline-button:hover{filter:brightness(1.04)}
+
+/* ---- Tab môn phái : thường 1057×244, chọn 1032×255 + mỏm mây trên ---- */
+.character-choices button{
+  --src:url('/portal/public/reference/ns/tabN-frame.webp');
+  --t:95;--r:132;--b:95;--l:132;--s:.17;
+  position:relative;min-height:calc(244px*var(--s));
+}
+.character-choices button[aria-pressed="true"]{
+  --src:url('/portal/public/reference/ns/tabA-frame.webp');
+  --t:105;--r:110;--b:105;--l:110;--s:.165;
+  box-shadow:none!important;
+}
+.character-choices button[aria-pressed="true"]::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:url('/portal/public/reference/ns/tabA-top.webp') 50% 0/calc(295px*var(--s)) auto no-repeat;
+}
+
+/* ---- Khung CTA (cuộn trục rồng) : 1086×252 + mây trên ---- */
+.reference-actions{
+  --src:url('/portal/public/reference/ns/action-frame.webp');
+  --t:100;--r:138;--b:82;--l:138;--s:.5;
+  position:relative;
+  width:650px!important;max-width:94%!important;
+  min-height:calc(252px*var(--s))!important;
+  padding:0 calc(var(--l)*var(--s)*1px)!important;
+}
+.reference-actions::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:url('/portal/public/reference/ns/action-top.webp') 50% 0/calc(396px*var(--s)) auto no-repeat;
+}
+
+/* ---- Khung tin (cuộn trục tua) : 1086×352 + chùa trên + ornament dưới ---- */
+.reference-news{
+  --src:url('/portal/public/reference/ns/news-frame.webp');
+  --t:92;--r:115;--b:92;--l:115;--s:1;
+  position:relative;
+  min-height:calc(352px*var(--s))!important;
+  padding:calc(76px*var(--s)) calc(112px*var(--s)) calc(86px*var(--s))!important;
+  outline:0!important;
+}
+.reference-news::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:
+    url('/portal/public/reference/ns/news-top.webp') 50% 0/calc(396px*var(--s)) auto no-repeat,
+    url('/portal/public/reference/ns/news-bot.webp') 50% calc(100% - 24px*var(--s))/calc(217px*var(--s)) auto no-repeat;
+}
+
+/* ---- Header (thanh đồng + mây hai đầu) : 1086×95 + 2 ornament giữa ---- */
+body:has(.reference-home) .header{
+  --src:url('/portal/public/reference/ns/head-frame.webp');
+  --t:25;--r:175;--b:25;--l:175;--s:.6;
+  min-height:calc(95px*var(--s));
+  padding:0 calc(var(--l)*var(--s)*1px + 12px)!important;
+}
+body:has(.reference-home) .header::before{
+  display:block!important;content:''!important;position:absolute!important;inset:-1px!important;z-index:auto!important;pointer-events:none;
+  background:
+    url('/portal/public/reference/ns/head-top.webp') 50% 0/calc(128px*var(--s)) auto no-repeat,
+    url('/portal/public/reference/ns/head-bot.webp') 50% 100%/calc(128px*var(--s)) auto no-repeat!important;
+}
+
+body:has(.reference-home) .header .account-link,body:has(.reference-home) .header .brand{white-space:nowrap}
+
+/* ---- Vòng tròn nhân vật + biển tiêu đề: giữ tỉ lệ, không kéo ---- */
+.character-arena{background-image:url('/portal/public/reference/ui-character-circle-v4.webp')!important;background-size:auto 94%!important}
+
+/* ---- Tablet ---- */
+@media(max-width:1100px){
+  .reference-news{--s:.62}
+}
+/* ---- Điện thoại ---- */
+@media(max-width:680px){
+  .reference-actions{--s:.34;width:365px!important}
+  .reference-actions .play-button{--s:.26}
+  .reference-actions .outline-button{--s:.125}
+  body:has(.reference-home) .header{--l:100;--r:100;--s:.45;gap:4px!important;padding:0 calc(var(--l)*var(--s)*1px + 6px)!important}
+  body:has(.reference-home) .header .menu-toggle{padding:0;min-width:28px;width:28px}
+  .character-choices button{--s:.15}
+  .character-choices button[aria-pressed="true"]{--s:.145}
+  /* Khung tin trên mobile: tấm giấy phẳng (nine-slice dạng cuộn trục không co được dưới ~500px) */
+  .reference-home .reference-content .reference-news{
+    border:2px solid #a47b34!important;border-image:none!important;
+    background:#f9e6a8!important;outline:1px solid #edcc75!important;outline-offset:4px;
+    min-height:0!important;padding:23px 23px 28px!important;
+  }
+  .reference-news::before{display:none}
+  .reference-asset-heading{width:90%!important}
+  .reference-asset-heading .reference-section-title{width:100%!important}
+  .character-arena{background-size:auto 100%!important}
+}
+
+body:has(.reference-home) .header :is(.brand,.account-link,.menu-toggle,nav a){
+  color:#fff1cb;
+  text-shadow:0 1px 3px #170804;
+}
+body:has(.reference-home) .header nav a[aria-current]{color:#ffda83;text-decoration:underline;text-underline-offset:4px}
+.reference-actions .play-button:focus-visible{outline:3px solid #fff0bd!important;outline-offset:3px}
+.reference-home{
+  --campaign-desktop-mask:linear-gradient(#000 87.2%,transparent 100%);
+  --phoenix-hero-mask:linear-gradient(#000 76%,#000c 83%,#0005 93%,transparent 100%);
+  --phoenix-landscape-mask:linear-gradient(transparent,#0008 110px,#000 220px,#000 32%,transparent 72%);
+  --phoenix-landscape-glow:radial-gradient(ellipse at 50% 0%,#ed7d292e,transparent 65%);
+  --phoenix-hero-glow:radial-gradient(ellipse at 48% 22%,#ff982a36,transparent 48%);
+}
+.reference-landscape>.reference-actions{
+  position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 24px;
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  align-items:stretch;gap:12px;padding:22px clamp(24px,5vw,68px)!important;
+}
+.reference-landscape>.reference-actions :is(.play-button,.outline-button){min-width:0;text-align:center;justify-content:center}
+.reference-landscape>.reference-actions .outline-button{--s:.18;color:#572714}
+.reference-news .tabs button{
+  border:1px solid transparent!important;
+  background:none!important;
+  border-image:url('/portal/public/reference/ns/tabN-frame.webp') 95 132 fill / 15px 21px stretch!important;
+  min-height:44px;
+  padding-inline:6px;
+}
+.reference-news .tabs button.active{
+  background:none;
+  border-image:url('/portal/public/reference/ns/tabA-frame.webp') 105 110 fill / 17px 18px stretch!important;
+}
+#news-status:empty{margin:0}
+#news-status{color:#572714;font-weight:600;margin:8px 0}
+
+@media(max-width:680px){
+  body:has(.reference-home) .header{--s:.34;min-height:50px}
+  body:has(.reference-home) .header .menu-toggle{min-width:44px!important;min-height:44px!important}
+  body:has(.reference-home) .header .account-link{display:flex;align-items:center;min-height:44px;font-size:11px}
+  body:has(.reference-home) .header nav a,
+  body:has(.reference-home) .header nav a[aria-current]{color:#572714;text-shadow:none}
+  .reference-home .reference-hero{height:clamp(455px, calc(100svh - 16px), 660px)!important}
+  .reference-landscape>.reference-actions{--s:.29;gap:8px}
+  .reference-landscape>.reference-actions .play-button{min-width:0;padding-inline:10px;white-space:nowrap}
+  .reference-landscape>.reference-actions .outline-button{min-height:44px}
+}

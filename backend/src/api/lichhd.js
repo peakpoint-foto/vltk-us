@@ -1,16 +1,17 @@
 // /api/lich-hd — Lịch hoạt động (net.js lichHd): đọc bảng lich_hd do quản trị đặt (mặc định 4 hoạt động).
 // Trả {ds:[{id, ten, gio, toi, dang}], homNay, ngay, luc}; giờ tính theo giờ VN (UTC+7).
 // Logic đọc/tính nằm ở backend/src/lich.js (dùng chung với F11 nhắc hoạt động).
-import { json } from "../util.js";
+import { json, loi } from "../util.js";
 import { dsLich } from "../lich.js";
 
 export async function lichHd(c) {
   const { env, nd } = c;
-  const body = await c.request.json().catch(() => ({}));
+  const body = c.request ? await c.request.json().catch(() => ({})) : {};
   const slot = Number(body.o ?? 0);
   const r = await dsLich(env);
+  if (r.source === 'unavailable') return loi(503, "Lịch hoạt động chưa sẵn sàng");
   const homNay = nd ? await usage(env, nd.id, slot, r.ngay) : unknownUsage();
-  return json({ ds: r.ds, homNay, ngay: r.ngay, luc: r.luc, t: r.t, tcv: r.tcv });
+  return json({ ds: r.ds, homNay, source: r.source, ngay: r.ngay, luc: r.luc, t: r.t, tcv: r.tcv });
 }
 
 // Quota is only reported when the server can prove its source. Anything else is

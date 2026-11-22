@@ -37,6 +37,8 @@ import { fmtMoney } from "./money.js";
 import { ItemDB } from "./itemdb.js";
 import { BieuCam } from "./bieucam.js";
 import { kindOf } from "./vocong.js";
+import { batTruyCap } from "./truycap.js"; // UI-5: role / tabindex / aria-label + Enter, Space cho nút div
+batTruyCap();
 
 const A = "assets/";
 const TREN = 68, TAB = 58; // cao thanh trên / dải thẻ dưới
@@ -47,7 +49,15 @@ const NHAT_R = 300; // nút Nhặt: vật trên đất trong tầm này (đo nh�
 const TIN_HIEN = 6000; // dòng tin trên cảnh (trên nút Chat) hiện chừng này ms kể từ tin mới nhất rồi mờ đi
 const LECH = 40; // món đang kéo nổi trên ngón tay chừng này điểm (ngón khỏi che món + ô sẽ thả)
 const NGANG_CAO = 500; // xoay ngang mà bề cao ≤ chừng này = điện thoại -> màn ngang; máy tính bảng / màn to: giao diện máy tính
-const MT_RONG = 800; // máy tính: cửa sổ dựng dọc hẹp hơn chừng này -> giao diện điện thoại (giao diện máy tính 1024 phải thu dưới ~78%)
+// UI-5/landscape: điện thoại xoay ngang -> chặn, hiện nhắc xoay dọc (quyết định 16/11). Code màn ngang (dt-ngang, _vong, O_VONG …) GIỮ NGUYÊN sau cờ
+// này: đặt CHAN_NGANG = false (hoặc localStorage vl_dtNgang = "1" ở máy đó) để mở lại màn ngang
+const CHAN_NGANG = true;
+// quyết định thuần (test backend/test/ui-chan-xoay-ngang.mjs): ngang = điện thoại xoay ngang (bề cao thật ≤ NGANG_CAO); chan = ngang và đang chặn
+function chanNgang(w, h, mt, co, mo) {
+  const ngang = !mt && h <= w && h * co <= NGANG_CAO; // h <= w: không phải dọc (innerHeight > innerWidth là dọc)
+  return { ngang, chan: ngang && CHAN_NGANG && !mo };
+}
+const MT_RONG = 600; // máy tính (chuột): cửa sổ dựng dọc hẹp hơn chừng này -> giao diện điện thoại. UI-4: trước 800 — màn 768 có chuột bị ép sang giao diện điện thoại; nay chọn theo CẢM ỨNG (laDienThoai), bề rộng chỉ còn lo cửa sổ rất hẹp
 const RAY = 72; // màn ngang: cột thẻ bên trái của trang chức năng
 // màn ngang — vòng kỹ năng góc phải dưới (tâm cách góc 62 điểm): [chọn ô, cỡ, vòng (0 giữa · 1 trong · 2 ngoài), góc (180 = bên trái tâm, 90 = trên)]
 const O_VONG = [['.jx-skill[data-skill="left"]', 70, 0, 0], ['.jx-skill[data-skill="right"]', 52, 1, 180], ['.jx-slot[data-slot="2"]', 46, 1, 135],
@@ -59,7 +69,7 @@ const OK_VONG = [36, 2, 194]; // nút khóa ô kỹ năng (datOKhoa): vòng ngo�
 const KHOA_SVG = '<svg viewBox="0 0 20 20" width="20" height="20"><path class="k" d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/><path class="m" d="M13.5 9V4.5a3.5 3.5 0 0 0-7 0V6"/><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><rect class="lo" x="9" y="11.5" width="2" height="3.5" rx="1"/></svg>';
 // cỡ giao diện điện thoại (Trợ Thủ → Khác — nhớ ở máy): 1 = như cũ; CO_MD = mặc định khi chưa chọn (anh 30/10 chọn 80% — ảnh so
 // mau-dien-thoai/co-giao-dien.png)
-const CO = [1, 0.9, 0.85, 0.8], CO_MD = 0.8;
+const CO = [1.15, 1, 0.9, 0.85, 0.8], CO_MD = 0.8; // UI-2: 1.15 = giao diện LỚN hơn (chữ, nút to), vẫn khóa chụm 2 ngón (lỗi iPhone 01/11). 130% bỏ: ở 360 điểm trang chỉ còn 277, cụm ô + nút khóa chiếm 226 -> cần (85 vật lý) hết chỗ
 const KHUNG = [30, 60, 0], KHUNG_MD = 60; // khung hình / giây tối đa (Trợ Thủ → Khác — datKhung); 0 = không giới hạn (anh 31/10: "máy mạnh thì max luôn, mặc định 60")
 // khung hỏi, hội thoại NPC, chọn số lượng…: giữa màn hình, đè lên cảnh; cửa sổ khác vào bảng dưới
 const GIUA = new Set(["hoi", "info2", "msgsel", "describe", "soluong", "nhapchu", "datmk", "doimk", "banphim", "money", "trade", "thuong", "loginprize", "giupdohinh", "xephang", "btgkq",
@@ -164,12 +174,31 @@ function datZoom(z) {
 
 // máy là điện thoại: trình duyệt di động (Android … Mobile, iPhone) hoặc màn cảm ứng có cạnh ngắn < 600 điểm; máy tính bảng lớn (cạnh ngắn ≥ 600)
 // giữ giao diện máy tính như trước (màn ngang thấp ≤ 500 vẫn theo _datMode)
+// UI-4: chọn theo CẢM ỨNG, không theo cạnh ngắn màn hình — máy tính bảng (iPad, Android tablet) cảm ứng cũng nhận giao diện điện thoại lúc dựng dọc
+// (nút to, cần điều khiển); lần đầu hỏi lại (hoiLanDau). Chuột (pointer: fine) vẫn giao diện máy tính.
 function laDienThoai() {
-  const ua = navigator.userAgent || "", nho = Math.min(screen.width, screen.height) < 600;
-  return nho && (/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Safari/i.test(ua) || (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches));
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Safari/i.test(ua) || (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+}
+// máy cảm ứng màn rộng (cạnh ngắn ≥ 600: iPad, tablet) chưa chọn giao diện bao giờ -> hỏi 1 lần "Điện thoại / Máy tính"; chọn xong nhớ ở máy (vl_dt, như ?dt=)
+function hoiLanDau() {
+  let da = true;
+  try { da = localStorage.getItem("vl_dtHoi") === "1" || localStorage.getItem("vl_dt") != null; } catch { return; }
+  if (da || Math.min(screen.width, screen.height) < 600 || !laDienThoai() || document.getElementById("dt-hoi")) return;
+  const chon = (v) => { try { localStorage.setItem("vl_dtHoi", "1"); localStorage.setItem("vl_dt", v); } catch {} if (v === "0") location.reload(); else el.remove(); };
+  const el = document.createElement("div"); el.id = "dt-hoi";
+  el.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;font:16px/1.5 var(--font,sans-serif);color:#f4e9c8";
+  el.innerHTML = '<div style="max-width:360px;margin:16px;padding:20px;background:#1a1610;border:2px solid #6a5a35;text-align:center"><div style="font-size:18px;margin-bottom:6px">Chọn giao diện</div>'
+    + '<div style="opacity:.8;margin-bottom:16px">Máy cảm ứng màn rộng: nút to + cần điều khiển, hay giao diện máy tính (cần bàn phím, chuột). Đổi sau: thêm ?dt=1 hoặc ?dt=0 vào địa chỉ</div>'
+    + '<button data-v="1" style="display:block;width:100%;min-height:48px;margin-bottom:10px;font:inherit;color:inherit;background:#3a2f18;border:1px solid #c9a44c">Điện thoại (cảm ứng)</button>'
+    + '<button data-v="0" style="display:block;width:100%;min-height:48px;font:inherit;color:inherit;background:#2a2a2a;border:1px solid #777">Máy tính</button></div>';
+  el.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) chon(b.dataset.v); });
+  document.body.appendChild(el);
 }
 
 export class DienThoai {
+  // UI-4: người chơi đổi giao diện (Trợ Thủ → Khác): "1" điện thoại, "0" máy tính — nhớ ở máy rồi tải lại trang
+  static doiGiaoDien(v) { try { localStorage.setItem("vl_dtHoi", "1"); localStorage.setItem("vl_dt", v === "0" ? "0" : "1"); } catch {} location.reload(); }
   static datZoom(z) { datZoom(z); } // công cụ thử: giả lúc toàn màn hình (tỉ lệ trang 1 + zoom)
   static bat() {
     const q = new URLSearchParams(location.search).get("dt");
@@ -182,6 +211,7 @@ export class DienThoai {
   // "dt": điện thoại / link ?dt=1 (như trước); "mt": máy tính dùng chuột chưa tắt bằng ?dt=0 — chỉ bật khi cửa sổ dọc hẹp; "": không dựng (đã tắt,
   // máy tính bảng lớn giữ giao diện máy tính như trước)
   static cheDo() {
+    hoiLanDau();
     if (DienThoai.bat()) return "dt";
     let tat = false; try { tat = localStorage.getItem("vl_dt") === "0"; } catch { /* không đọc được: coi như chưa tắt */ }
     return !tat && matchMedia("(pointer: fine)").matches ? "mt" : "";
@@ -209,6 +239,7 @@ export class DienThoai {
 </div>
 <div class="dt-bd"><span></span><em></em></div>
 <div class="dt-mang"><b class="dt-fps"></b><b class="dt-ping"></b><b class="dt-onl"></b></div>
+<div class="dt-v5nv" data-a="v5nv" style="display:none"></div>
 <div class="dt-mm" data-a="mm"><canvas></canvas></div>
 <div class="dt-tudanh" data-a="tudanh"></div>
 <div class="dt-baoloi" data-a="baoloi">Báo lỗi</div>
@@ -246,6 +277,11 @@ export class DienThoai {
     dc.id = "dt-dich";
     document.body.appendChild(dc);
     this.mmCv = el.querySelector(".dt-mm canvas");
+    // WP2: thẻ nhiệm vụ gọn trên HUD mobile khi bật V5 (dùng chung dữ liệu hud.setNhiemVu) — chạm mở Giang hồ.
+    if (document.body.classList.contains("ui-v5") && !H._nvV5Goc) {
+      H._nvV5Goc = H.setNhiemVu.bind(H);
+      H.setNhiemVu = (nhom) => { H._nvV5Goc(nhom); this._nvV5(nhom); };
+    }
     el.addEventListener("click", (e) => this._bam(e));
     el.querySelector(".dt-cgo").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); this._gui(); } });
     if (!document.fullscreenEnabled) el.querySelector('[data-a="toan"]').style.display = "none"; // iPhone: trình duyệt không cho toàn màn hình
@@ -308,14 +344,18 @@ export class DienThoai {
   // đều; khóa phóng bằng tay (min = max)
   _datCo(s) {
     this.coHien = s;
-    const c = `width=device-width, initial-scale=${s}, minimum-scale=${s}, maximum-scale=${s}, viewport-fit=cover`;
+    document.documentElement.style.setProperty("--dt-co", String(s)); // game.css: cỡ chạm tối thiểu 44 px VẬT LÝ = 44 / cỡ điểm CSS (UI-1)
+    // UI-2: cỡ LỚN (> 1) không đi qua viewport — Safari / Chrome giữ bề ngang trang = device-width khi initial-scale > 1 nên trang tràn ngang; phóng
+    // bằng <html> zoom = cỡ (_zoomToan) ở tỉ lệ trang 1
+    const t = Math.min(s, 1);
+    const c = `width=device-width, initial-scale=${t}, minimum-scale=${t}, maximum-scale=${t}, viewport-fit=cover`;
     if (this.vp && this.vp.content !== c) this.vp.content = c;
     this._zoomToan();
   }
   // đang toàn màn hình: Chromium ép tỉ lệ trang = 1 (visualViewport.scale 1 — lúc thường = cỡ) -> html zoom = cỡ / tỉ lệ trang (datZoom) cho giao
   // diện giữ nguyên cỡ; trình duyệt nào vẫn giữ tỉ lệ thì ra 1 (không thu 2 lần). Thoát / giao diện máy tính: 1. Gọi lại khi tỉ lệ trang đổi (vv resize)
   _zoomToan() {
-    const vv = window.visualViewport, z = this.on && document.fullscreenElement && vv ? Math.min(1, Math.max(0.5, this.coHien / vv.scale)) : 1;
+    const vv = window.visualViewport, z = this.on && this.coHien > 1 ? this.coHien : this.on && document.fullscreenElement && vv ? Math.min(1, Math.max(0.5, this.coHien / vv.scale)) : 1;
     datZoom(Math.round(z * 1000) / 1000);
   }
   // vào game (main.js vaoGame): thu gọn — dọc: bảng Giang hồ, ngang: hàng icon (anh 30/10 "vào game mặc định thu gọn, người chơi cần thì mở")
@@ -355,6 +395,7 @@ export class DienThoai {
     if (k === "bieucam") { const a = this.el.querySelector(".dt-cgo"); BieuCam.mo(this.el.querySelector(".dt-cbtn.bieucam"), (ma) => BieuCam.chen(a, ma)); return; }
     if (k === "hx") { P.audio.ui("click"); if (GW) GW._hideTip(); return; }
     if (k === "bo") { P.audio.ui("click"); if (GW) GW.drop(); return; }
+    if (k === "v5nv") { P.audio.ui("click"); this.gon = false; this.mode = this.mode === "chat" ? "luoi" : this.mode; if (this.chat) this.chat = false; return this.tick(); }
     if (k === "noi") return this._noi();
     if (k === "nhat") return this._nhat();
     if (k[0] === "v") return this._viec(k.slice(1));
@@ -565,7 +606,11 @@ export class DienThoai {
   }
   neoY() { return this.on && this.neo != null ? this.neo / innerHeight : 0.55; } // giao diện máy tính: 0.55 như cũ (main.js camTarget)
   tick() {
-    const doc = innerHeight > innerWidth, ngang = !this.mt && !doc && innerHeight * this.coHien <= NGANG_CAO; // bề cao thật (cỡ giao diện làm trang cao ra)
+    const doc = innerHeight > innerWidth;
+    let mo = false; try { mo = localStorage.getItem("vl_dtNgang") === "1"; } catch { /* không đọc được: giữ chặn */ }
+    const cn = chanNgang(innerWidth, innerHeight, this.mt, this.coHien, mo), ngang = cn.ngang && !cn.chan; // bề cao thật (cỡ giao diện làm trang cao ra)
+    this._nhacXoay(cn.chan);
+    if (cn.chan) { if (!this.on) this._apDung(true, false); return; } // xoay ngang: màn nhắc phủ lên, không xếp bố cục (chiều dọc cũ giữ nguyên)
     const bat = this.mt ? doc && innerWidth < MT_RONG : doc || ngang;
     if (bat) { if (!this.on || ngang !== this.ngang) this._apDung(true, ngang); } else if (this.on) this._apDung(false, false);
     if (!this.on) return;
@@ -620,7 +665,10 @@ export class DienThoai {
   // tách riêng (hở HO), nút khóa bên trái hàng vật phẩm; màn hẹp thì ô nhỏ lại cho cần còn chỗ. Mỗi ô: --dt-r (cách mép phải), --dt-y (đỉnh ô cách
   // đáy cảnh), --dt-s (cỡ); nút khóa: --dt-okr / --dt-okt; --dt-cum = bề rộng cụm tính từ mép phải (vùng cần dừng trước đó — game.css)
   _xepO(W) {
-    const S = W >= 440 ? 56 : W >= 400 ? 52 : 48, I = W >= 400 ? 46 : 44, GS = 6, GI = 8, LE = 8, K = 34, DAY = 14, HO = 16;
+    // UI-1: ô chạm tối thiểu 44 px vật lý; cỡ giao diện co 0,8 thì 1 điểm CSS = 0,8 px vật lý nên cần ≥ 44 / cỡ điểm CSS (55 ở 0,8)
+    const T = Math.ceil(44 / (this.coHien || 1));
+    const S = Math.max(W >= 440 ? 56 : W >= 400 ? 52 : W >= 340 ? 48 : 40, T), I = Math.max(W >= 400 ? 46 : W >= 340 ? 44 : 38, T), // W < 340: cỡ LỚN (115 / 130%) trang hẹp lại -> ô nhỏ bớt cho cần còn chỗ
+      GS = 6, GI = 8, LE = 8, K = Math.max(34, T), DAY = 14, HO = 16;
     for (const [sel, , cot, hang] of O_NHANH) {
       const o = this.H.bot.querySelector(sel); if (!o) continue;
       const s = hang ? S : I;
@@ -630,6 +678,18 @@ export class DienThoai {
     const vat = 4 * I + 3 * GI, B = document.body.style;
     B.setProperty("--dt-okr", LE + vat + GI + "px"); B.setProperty("--dt-okt", DAY + (I + K) / 2 + "px");
     B.setProperty("--dt-cum", LE + Math.max(4 * S + 3 * GS, vat + GI + K) + "px");
+  }
+  // màn nhắc xoay dọc (CHAN_NGANG): phủ cả màn hình, chặn chạm xuống cảnh; hiện khi điện thoại xoay ngang, ẩn khi xoay dọc lại
+  _nhacXoay(hien) {
+    let el = document.getElementById("dt-xoay");
+    if (!hien) { if (el) el.style.display = "none"; return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "dt-xoay"; el.setAttribute("role", "alert");
+      el.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0b0906;color:#f4e9c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:16px/1.5 var(--font,sans-serif);text-align:center;touch-action:none";
+      el.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#c9a44c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M12 42a16 16 0 0 0 24 0M36 38l1 5-5-1"/></svg><div>Xoay điện thoại về chiều dọc để chơi</div>';
+      document.body.appendChild(el);
+    }
+    el.style.display = "flex";
   }
   // màn ngang: chỗ các ô của vòng kỹ năng (--ng-r / --ng-b = cách mép phải / mép dưới, --ng-s = cỡ) quanh tâm cách góc phải dưới 62 điểm; vòng
   // ngoài co lại khi màn thấp (thanh trình duyệt) cho khỏi đè tên bãi dưới bản đồ nhỏ
@@ -670,6 +730,16 @@ export class DienThoai {
       if (!on) this._moBdl(false); // về giao diện máy tính: đóng bản đồ lớn (dọc <-> ngang: giữ, tự vẽ lại theo khung mới)
     }
     dispatchEvent(new Event("resize"));
+  }
+  // thẻ nhiệm vụ gọn (V5): tên nhiệm vụ + thanh tiến độ + số, ẩn khi không có.
+  _nvV5(nhom) {
+    const b = this.el && this.el.querySelector(".dt-v5nv"); if (!b) return;
+    const g = nhom && nhom[0], m = g && g.muc && g.muc[0];
+    if (!m) { b.style.display = "none"; return; }
+    const td = m.td && m.td[1] > 0 ? m.td : null;
+    const pct = td ? Math.max(0, Math.min(100, Math.round((td[0] / td[1]) * 100))) : 0;
+    b.innerHTML = `<b>${esc(m.ten)}</b>` + (td ? `<i><u style="width:${pct}%"></u></i><em>${td[0]}/${td[1]}</em>` : `<em>${esc(m.phu || "")}</em>`);
+    b.style.display = "";
   }
   _chu(sel, t) { const e = this.el.querySelector(sel); if (e && e.textContent !== t) e.textContent = t; }
   // cửa sổ trong bảng dưới: 2 cửa sổ trên cùng cạnh nhau theo thứ tự mở (mở trước bên trái — bấm vào cửa sổ đưa nó lên trên cùng mà không
@@ -780,8 +850,9 @@ export class DienThoai {
       const wpc = (r * 100).toFixed(1) + "%"; if (b.firstChild.style.width !== wpc) b.firstChild.style.width = wpc;
       if (b.lastChild.textContent !== chu(r)) b.lastChild.textContent = chu(r);
     };
-    thanh(".dt-hp", s.life, s.lifeMax, () => `${Math.ceil(s.life || 0)}/${s.lifeMax || 0}`);
-    thanh(".dt-mp", s.mana, s.manaMax, () => `${Math.ceil(s.mana || 0)}/${s.manaMax || 0}`);
+    const kep = (v, mx) => Math.min(Math.max(0, Number(v) || 0), Number(mx) || 0);
+    thanh(".dt-hp", s.life, s.lifeMax, () => `${Math.ceil(kep(s.life, s.lifeMax))}/${s.lifeMax || 0}`);
+    thanh(".dt-mp", s.mana, s.manaMax, () => `${Math.ceil(kep(s.mana, s.manaMax))}/${s.manaMax || 0}`);
     thanh(".dt-ex", s.exp, s.expMax, (r) => `Kinh nghiệm ${(r * 100).toFixed(1).replace(".", ",")}%`);
     this._chu(".dt-tien span", fmtMoney(h.gold || 0).replace(/ lượng$/, ""));
   }
@@ -1018,7 +1089,10 @@ export class DienThoai {
     const monKeo = (el) => {
       const G = GW(), sh = G && G.W.get("shop"); if (!G || (sh && sh.visible && (G.shopMode === "sell" || G.shopMode === "repair"))) return null;
       const s = el.closest("#jxwin .jw-slot");
-      return el.closest("#jxwin .jw-box .jw-it") || (s && s.querySelector("img.jw-icon") ? s : null);
+      // danh sách hàng của khung giao dịch (windows.js _gdList — V5 điện thoại dọc): chạm hàng = cầm / đặt, không kéo món
+      const it = el.closest("#jxwin .jw-box .jw-it");
+      if (it && !el.closest("#jxwin .gd-list")) return it;
+      return s && s.querySelector("img.jw-icon") ? s : null;
     };
     // nhấc món: bấm món ở chỗ đặt ngón -> món dính theo ngón (túi vẽ lại ngay: nhớ lưới gốc trước)
     const nhac = (c) => {

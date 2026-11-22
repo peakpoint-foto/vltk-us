@@ -1,0 +1,26 @@
+{
+  "scope": "Local opt-in private farm density checkpoint only; no candidate integration or cloud deployment",
+  "tests": {
+    "availablePass": 97,
+    "historicalMissing": 46,
+    "failed": 0
+  },
+  "targetedCoverage": {
+    "file": "src/game/private-farm-density.js",
+    "command": "node --import ./backend/test/register.mjs --experimental-test-coverage --test --test-coverage-include=src/game/private-farm-density.js backend/test/private-farm-density.mjs",
+    "exit": 0,
+    "line": 100,
+    "branch": 97.67,
+    "functions": 100,
+    "node": "25.9.0"
+  },
+  "build": {
+    "command": "wrangler deploy --dry-run --config backend/wrangler.phase-deploy.toml",
+    "version": "4.162.0",
+    "exit": 0,
+    "uploadKiB": 5065.09,
+    "gzipKiB": 642.57,
+    "flag": "PRIVATE_FARM_V2 absent"
+  },
+  "review": "Existing JavaScript reviewer approved revised cutoff and viewport guard, no actionable findings within this checkpoint"
+}

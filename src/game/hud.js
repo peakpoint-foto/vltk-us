@@ -32,7 +32,7 @@
 //   hud.setMap({ key, name, toClient(x, y) -> [X, Y], fromClient(X, Y) -> [x, y] }); hud.drawMinimap({ player, mobs, others, path, goal })
 import { BieuCam } from "./bieucam.js";
 
-const BASE = "assets/ui/hud/";
+const BASE = new URL("../../assets/ui/hud/", import.meta.url).href;
 const PC_BUTTON_FRAMES = {
   Status: 3, Items: 3, ItemEx: 3, Skills: 3, Task: 3, Friend: 3, ChatRoom: 3,
   Faction: 3, Team: 3, Options: 3, Face: 2,
@@ -73,8 +73,8 @@ export class Hud {
     // Load the local Latin and Vietnamese faces before drawing canvas labels.
     const sample = "Võ Lâm Truyền Kỳ — Đường Môn, Nguyễn Ánh, 100 ₫";
     await Promise.allSettled([
-      document.fonts.load("400 13px Inter", sample),
-      document.fonts.load("700 15px Inter", sample),
+      document.fonts.load("400 13px Handjet", sample),
+      document.fonts.load("700 15px Handjet", sample),
     ]);
     const hud = new Hud(meta);
     // biểu tượng ngũ hành cạnh tên quái (vẽ trên canvas nên nạp sẵn)
@@ -101,8 +101,11 @@ export class Hud {
     // ---- dải trên + bản đồ nhỏ ----
     const top = document.createElement("div");
     top.className = "jx-top";
-    top.style.cssText = css({ width: F.w, height: M.top.h, "background-image": `url(${BASE}${M.top.file})` });
+    // UI-8: nền dải trên cắt slice (không kéo dẹt chữ "Cấp" / "Hạng"): 2 đầu giữ nguyên điểm ảnh, chỉ 4 thanh giãn theo bề rộng (_topXep)
+    top.style.cssText = css({ width: F.w, height: M.top.h });
+    top.dataset.nen = BASE + M.top.file;
     top.innerHTML =
+      '<div class="jx-tn"></div>'.repeat(2 + 4 * 3) +
       at({ x: M.logo.x, y: M.logo.y, w: M.level.x - M.logo.x - 50, h: 13 }, "jx-logo", M.logo.text) +
       at(M.level, "jx-lv") +
       M.bars.map((b) => at(b, `jx-bar ${b.key}`, `<i style="${css({ background: grad(b.color) })}"></i><span></span>`)).join("") +
@@ -146,6 +149,7 @@ export class Hud {
           <strong>Tùy chọn hiển thị</strong>
           <label>Zoom cảnh <select data-display="zoom"></select></label>
           <label>Kích thước cảnh <select data-display="size"></select></label>
+          <label>Cỡ khung HUD <select data-display="hudco"><option value="auto">Tự động</option><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
           <label><input type="checkbox" data-display="low"> Đồ họa thấp (máy yếu)</label>
           <button type="button" data-display="baoloi">Báo lỗi…</button>
           <button type="button" data-display="fullscreen">Toàn màn hình</button>
@@ -213,7 +217,7 @@ export class Hud {
       const pcFrames = PC_BUTTON_FRAMES[key];
       if (pcFrames) {
         el.classList.add("jx-pc-sprite");
-        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", location.href)})`);
+        el.style.setProperty("--pc-button-image", `url(${new URL(BASE + "pc/button-" + key.toLowerCase() + ".png", document.baseURI)})`);
         el.style.setProperty("--pc-button-size", `${b.w * pcFrames}px ${b.h}px`);
       }
       const frame = (f) => {
@@ -336,6 +340,11 @@ export class Hud {
       for (const n of cb.display.zooms) zoom.add(new Option(Math.round(n * 100) + "%", n));
       for (const [value, label] of cb.display.sizes) size.add(new Option(label, value));
       zoom.onchange = () => cb.display.setZoom(Number(zoom.value));
+      // UI-3: cỡ khung HUD máy tính theo bậc 1× / 1,5× / 2× (Tự động theo cỡ cửa sổ — _hudCo), nhớ ở máy
+      const hudco = displayMenu.querySelector('[data-display="hudco"]');
+      try { hudco.value = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+      if (!hudco.value) hudco.value = "auto";
+      hudco.onchange = () => { try { localStorage.setItem("vl_hudCo", hudco.value); } catch {} this.layout(); };
       size.onchange = () => cb.display.setSize(size.value);
       const fullscreen = displayMenu.querySelector('[data-display="fullscreen"]');
       fullscreen.disabled = !document.fullscreenEnabled;
@@ -465,7 +474,7 @@ export class Hud {
 
   // con trỏ chuột của client (ui\ui3\公共.ini CursorList: 0 thường, 1 tấn công, 2 nói chuyện NPC, 3 nhặt đồ…) -> giá trị CSS cursor
   // đường dẫn đầy đủ: url() trong biến CSS được tính theo file CSS dùng biến đó (src/game/game.css), không theo trang
-  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, location.href).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
+  cursorCss(i) { const c = (this.M.cursors || [])[i] || (this.M.cursors || [])[0]; return c ? `url("${new URL(BASE + c.file, document.baseURI).href}") ${c.hx} ${c.hy}, auto` : "auto"; }
   // phím Del của client (ClearMessage): xóa tin trong khung chat
   clearChat() { this.msgs = []; this._renderChat(); }
 
@@ -517,11 +526,29 @@ export class Hud {
     const sig = JSON.stringify(nhom);
     if (sig === this._nvSig) return this._nvCao();
     this._nvSig = sig;
+    if (document.body.classList.contains("ui-v5")) return this._nvV5(nhom);
     const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
     this.nvBang.querySelector(".jx-nv-than").innerHTML = nhom.length ? nhom.map((g) => `<div class="jx-nv-nhom">${esc(g.ten)}</div>` + g.muc.map((m) =>
       `<div class="jx-nv-muc"><div class="jx-nv-ten">${esc(m.ten)}${m.phu ? ` <span>${esc(m.phu)}</span>` : ""}</div>` +
       m.dong.map((d) => `<div class="jx-nv-dong">${d.map(doan).join("")}</div>`).join("") + "</div>").join("")).join("")
       : `<div class="jx-nv-dong trong">Chưa nhận nhiệm vụ nào</div>`;
+    this._nvCao();
+  }
+  // V5 (C11): thẻ nhiệm vụ gọn — tên + trạng thái, tiến độ từ td, mô tả + link.
+  _nvV5(nhom) {
+    const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
+    const html = nhom.length ? nhom.map((g) => g.muc.map((m) => {
+      const td = m.td && m.td[1] > 0 ? m.td : null;
+      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)(?=$|[\s:])/.test(d[0][0])));
+      const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0][0])) ? "Thịt tươi" : "Tiến độ";
+      const pct = td ? Math.round(Math.min(1, td[0] / td[1]) * 100) : 0;
+      const trang = m.trang === "tra" ? "tra" : "lam";
+      return `<div class="v5-nv"><div class="v5-nv-top"><b>${esc(m.ten)}</b><em class="${trang}">${trang === "tra" ? "Về trả" : "Đang làm"}</em></div>` +
+        (m.phu ? `<div class="v5-nv-sub">${esc(m.phu)}</div>` : "") +
+        (td ? `<div class="v5-progress"><span>${ten}</span><i><u style="width:${pct}%"></u></i><b>${td[0]}/${td[1]}</b></div>` : "") +
+        `<div class="v5-nv-lines">${lines.map((d) => `<div>${d.map(doan).join("")}</div>`).join("")}</div></div>`;
+    }).join("")).join("") : `<div class="v5-nv-empty">Chưa nhận nhiệm vụ nào</div>`;
+    this.nvBang.querySelector(".jx-nv-than").innerHTML = html;
     this._nvCao();
   }
   setTroThu(open) { this.ttOpen = !!open; if (this.ttBtn) this.ttBtn.style.backgroundPosition = open ? "-23px 0" : "0 0"; }
@@ -585,7 +612,7 @@ export class Hud {
   // Bảng kéo được: nhiệm vụ, đội ngũ, biểu tượng trạng thái, mộc nhân luyện công. bc = { khóa: [x, y, neo phải] } theo đơn vị khung 1024 (chia
   // tỉ lệ thu nhỏ s): x tính từ mép trái, hoặc từ mép phải khi bảng nằm nửa phải màn hình (đổi cỡ cửa sổ vẫn bám đúng mép); y từ mép trên.
   // Bảng không có trong bc xếp như cũ (_nvCao). Lưu theo nhân vật ở máy chủ: main.js boCuc -> hero.auto.boCuc
-  _tiLe() { return Math.min(1, innerWidth / this.M.frame.w); }
+  _tiLe() { return this._hudCo(); } // UI-3: cùng tỉ lệ với layout()
   _bangKeo() {
     return [["nv", "Nhiệm vụ", this.nvBang], ["doi", "Đội ngũ", this.doiBang], ["st", "Biểu tượng trạng thái", this.stBar], ["mn", "Mộc nhân luyện công", document.querySelector(".mn")]].filter((b) => b[2]);
   }
@@ -651,12 +678,48 @@ export class Hud {
     el.appendChild(v);
   }
   // cửa sổ hẹp hơn 1024 px: thu nhỏ cho vừa (2 dải căn giữa; bản đồ nhỏ dán góc phải trên, khung chat dán góc trái dưới)
+  // UI-3: màn lớn phóng khung HUD theo BẬC nguyên 1× / 1,5× / 2× (ô kỹ năng 38 px ở 2560x1440 quá nhỏ). Tự động: bậc lớn nhất mà cửa sổ còn
+  // ≥ 1280 x 640 điểm cho mỗi 1× (1920x1080 -> 1,5; 2560x1440 -> 2; 1366x768 -> 1); vl_hudCo = auto | 1 | 1.5 | 2 chọn tay. Cửa sổ hẹp hơn khung vẫn thu nhỏ
+  _hudCo() {
+    const MM = this.M.minimap, mmW = MM ? this.M.frame.w - Math.min(MM.x, MM.pos.x) : 0;
+    const canh = mmW ? innerWidth / (this.M.frame.w + 2 * mmW) : Infinity;
+    const fit = Math.min(1, innerWidth / this.M.frame.w);
+    if (fit < 1) return Math.min(fit, canh);
+    let c = "auto"; try { c = localStorage.getItem("vl_hudCo") || "auto"; } catch {}
+    const r = Math.min(innerWidth / 1280, innerHeight / 640), tu = r >= 2 ? 2 : r >= 1.5 ? 1.5 : 1;
+    const bac = c === "1" || c === "1.5" || c === "2" ? +c : tu;
+    return Math.min(bac, innerWidth / this.M.frame.w, canh);
+  }
   layout() {
-    const s = Math.min(1, innerWidth / this.M.frame.w);
-    this.top.style.transform = `translateX(-50%) scale(${s})`;
+    const s = this._hudCo();
+    this._topXep(s);
+    this.top.style.transform = `translateX(-50%) scale(${Math.min(1, s)})`;
     this.bot.style.transform = `translateX(-50%) scale(${s})`;
     this.mm.style.transform = this.chatBox.style.transform = this.stBar.style.transform = this.nvBang.style.transform = this.doiBang.style.transform = `scale(${s})`;
     this._nvCao();
+  }
+
+  // dải trên: khối nền nằm ở x 253..805 của ảnh 1024 (đầu trái 58 = "Cấp", 4 ô thanh × 110, đầu phải 54 = "Hạng"); s >= 1 -> bề rộng khối = 552 × s,
+  // 2 đầu giữ 1×, mỗi ô thanh cắt 3 + giữa + 3 (giữa giãn); s < 1 (cửa sổ hẹp) -> thu cả dải như trước
+  _topXep(s) {
+    const M = this.M, k = Math.max(1, s), W0 = 1024, X0 = 253, WC = 552, LC = 58, RC = 54, CE = 110, H = M.top.h;
+    const Wt = Math.round(W0 * k), x0 = Math.round(X0 * k), wc = Math.round(WC * k), bw = wc - LC - RC, ce = Math.floor(bw / 4), url = this.top.dataset.nen;
+    this.top.style.width = Wt + "px";
+    const segs = this.top.querySelectorAll(":scope > .jx-tn"), seg = (i, sx, sw, dx, dw) => {
+      const e = segs[i]; e.style.cssText = `left:${dx}px;top:0;width:${dw}px;height:${H}px;background:url(${url}) ${-sx * dw / sw}px 0/${W0 * dw / sw}px ${H}px no-repeat`;
+    };
+    seg(0, X0, LC, x0, LC);
+    seg(1, X0 + LC + 4 * CE, RC, x0 + wc - RC, RC);
+    const bars = this.top.querySelectorAll(".jx-bar");
+    for (let b = 0; b < 4; b++) {
+      const dx = x0 + LC + b * ce, dw = b === 3 ? bw - 3 * ce : ce, sx = X0 + LC + b * CE, E = 3;
+      seg(2 + b * 3, sx, E, dx, E);
+      seg(3 + b * 3, sx + E, CE - 2 * E, dx + E, dw - 2 * E);
+      seg(4 + b * 3, sx + CE - E, E, dx + dw - E, E);
+      Object.assign(bars[b].style, { left: dx + "px", width: dw - 4 + "px" });
+    }
+    const lv = this.top.querySelector(".jx-lv"), rk = this.top.querySelector(".jx-rank");
+    lv.style.left = x0 + (M.level.x - X0) + "px"; rk.style.left = x0 + wc - (805 - M.rank.x) + "px";
   }
 
   update(s) {
@@ -669,9 +732,10 @@ export class Hud {
     const vals = { stamina: [s.stamina, s.staminaMax], life: [s.life, s.lifeMax], mana: [s.mana, s.manaMax], exp: [s.exp, s.expMax] };
     this.top.querySelectorAll(".jx-bar").forEach((el, i) => {
       const k = M.bars[i].key, [v, mx] = vals[k], r = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
-      el.firstChild.style.width = Math.round(r * M.bars[i].w) + "px";
+      el.firstChild.style.width = (r * 100).toFixed(2) + "%";
       el.firstChild.style.setProperty("--pc-fill", (r * 100) + "%");
-      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(v)}/${mx}`;
+      const cv = Math.max(0, Math.min(Number(v) || 0, Number(mx) || 0));
+      el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(cv)}/${mx}`;
     });
   }
 
@@ -916,7 +980,7 @@ export class Hud {
     this.mmView = { x: iw > W ? vx : (iw - W) / 2, y: ih > H ? vy : (ih - H) / 2 };
     if (F) { F.x = this.mmView.x; F.y = this.mmView.y; } // kéo quá mép: dừng ở mép (kéo ngược lại là đi ngay)
     const ox = -this.mmView.x, oy = -this.mmView.y;
-    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#14201a"; g.fillRect(0, 0, W, H);
     if (im) g.drawImage(im, Math.round(ox), Math.round(oy));
     if (s.path && s.path.length) {
       g.strokeStyle = rgb(MM.line); g.lineWidth = 1; g.beginPath(); g.moveTo(ox + p.x * k, oy + p.y * k);

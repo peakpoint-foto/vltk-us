@@ -45,3 +45,5 @@ for(const [id,g]of Object.entries(limits.chieu))if(pack.sk(id))for(let level=1;l
 assert.ok(compile(14,1).perTarget>1);assert.equal(compile(10,1).total,1);assert.equal(compile(75,1).total,0);assert.ok(compile(363,16).perTarget>compile(363,15).perTarget);assert.equal(LAP_LAI[363](16),2);
 const p=privateSkillPolicy({lvl:200,skills:{10:1}},10);p.envelope.total=999;assert.equal(privateSkillPolicy({lvl:200,skills:{10:1}},10).envelope.total,1);
 assert.ok(emissions>1000);console.log(`Private source cast envelopes: ${checked} level snapshots and actual client emitter windows, basic/grid/pulses/trap chains/multi-swing/depth/event/repeat boundaries checked; collision geometry uses explicit conservative bounds, poison/triggered/aura producer still separate.`);
+
+assert.ok(compile(10,1).windowMs>=5834,'payment before castStart must cover max engine windup at -90 speed plus source projectile lifetime');assert.equal(compile(10,1).total,1,'windup allowance must not mint extra hit quota');

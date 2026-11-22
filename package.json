@@ -2,13 +2,8 @@
   "name": "vltk-us",
   "private": true,
   "type": "module",
-  "description": "Huyền Thiết Khai Phong / Võ Lâm Idle — Cloudflare Worker + client trình duyệt.",
-  "engines": { "node": ">=22.5" },
   "scripts": {
-    "test": "node scripts/run-tests.mjs",
-    "test:portal": "node --import ./backend/test/register.mjs --test portal/test/portal.test.mjs",
-    "test:config": "node backend/test/wrangler-config.mjs && node backend/test/migration-ledger.mjs && node --import ./backend/test/register.mjs backend/test/schema-coverage.mjs",
-    "build:portal": "node portal/tools/build-assets.mjs",
-    "portal:serve": "node --import ./backend/test/register.mjs portal/test/serve.mjs 8787"
+    "test": "node tools/chay-tat-ca-test.mjs",
+    "test:gate": "node tools/chay-test-ci.mjs"
   }
 }

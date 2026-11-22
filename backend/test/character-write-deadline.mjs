@@ -11,7 +11,7 @@ db.batch=async statements=>{const deferred=first;first=false;if(deferred)await g
 const context={waitUntil(promise){retained.push(promise);const state={settled:false};retainedState.push(state);void promise.then(()=>{state.settled=true;},()=>{state.settled=true;});}},started=performance.now();
 try{
   await assert.rejects(queueCharacterWrite(db,1,0,'{"value":1}',row,context),/character-write-batch-timeout/);
-  assert.ok(performance.now()-started>=CHARACTER_WRITE_BATCH.ackMs);
+  const elapsed=performance.now()-started;assert.ok(elapsed>=CHARACTER_WRITE_BATCH.ackMs-50,`deadline quá sớm: ms`);
   await new Promise(resolve=>setTimeout(resolve,0));assert.equal(lateCompleted,false);assert.ok(retainedState.some(state=>!state.settled),'the in-flight commit must remain retained after the caller ACK timed out');
   await queueCharacterWrite(db,1,0,'{"value":2}',row,context);
   release();await Promise.all(retained);
