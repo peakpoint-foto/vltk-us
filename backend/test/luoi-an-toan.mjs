@@ -36,9 +36,16 @@ assert.equal(danhGia({ tong: 1000, loi5xx: 10, play: 200 }).dat, true, "đúng 1
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 503 }).dat, false, "/play/ khác 200 phải vượt");
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 200, dangNhapLoi: 4, nenDangNhap: 1 }).dat, false, "login > 3× nền");
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 200, dangNhapLoi: 3, nenDangNhap: 1 }).dat, true, "đúng 3× chưa vượt");
-const kq = danhGia({ tong: 10, loi5xx: 1, play: 200 });
-assert.equal(kq.lyDo.length, 1);
-console.log("PASS canary: ngưỡng 5xx 1%, /play 200, đăng nhập 3× nền");
+const nho = danhGia({ tong: 10, loi5xx: 1, play: 200 });
+assert.equal(nho.dat, true, "mẫu nhỏ: 1 lỗi chưa đủ kết luận (trước đây báo sai vì 10% > 1%)");
+const nhoVuot = danhGia({ tong: 3, loi5xx: 3, play: 200 });
+assert.equal(nhoVuot.dat, false, "mẫu nhỏ: mất toàn bộ request phải báo");
+assert.ok(nhoVuot.lyDo[0].includes("mẫu 3"), nhoVuot.lyDo[0]);
+assert.equal(NGUONG.toiThieuMau, 100);
+assert.equal(NGUONG.loi5xxTuyetDoi, 3);
+assert.equal(danhGia({ tong: 99, loi5xx: 2, play: 200 }).dat, true, "99 mẫu: 2 lỗi dưới ngưỡng tuyệt đối");
+assert.equal(danhGia({ tong: 99, loi5xx: 3, play: 200 }).dat, false, "99 mẫu: 3 lỗi đạt ngưỡng tuyệt đối");
+console.log("PASS canary: 5xx 1% khi ≥100 mẫu, ≥3 lỗi khi mẫu nhỏ, /play 200, đăng nhập 3× nền");
 
 // 3) Công tắc từ xa UI V5: mặc định bật, tắt/bật được, cấu hình lỗi thì bật (an toàn khi rollback).
 const { uiV5Bat, tatUiV5, batUiV5 } = await import("../src/ui-v5-switch.js");
@@ -100,3 +107,16 @@ await batUiV5(env2);
 const loginOn = await goi("POST", "/api/dang-nhap", { ten: "luoi_at", mk: "secret123" });
 assert.equal(loginOn.j.sv.uiV5, true, "bật lại: đăng nhập trả V5");
 console.log("PASS login/register//api/toi cùng sv.uiV5: OFF thắng localStorage/query");
+
+// 5) /media/<mã hoá hỏng> là 404, không được để URIError thành 500 (prod có binding MEDIA).
+// "/media/%" không có dấu chấm nên portal trả trang 404 trước; muốn chạm nhánh media phải có phần mở rộng.
+{
+  const envMedia = { ...env2, MEDIA: { get: async () => null } };
+  for (const path of ["/media/%x.png", "/media/%zz.webp", "/media/%2e%2e%2fetc%2fpasswd.png", "/media/hop-le.png"]) {
+    const r = await mod.default.fetch(new Request("https://t" + path), envMedia);
+    assert.equal(r.status, 404, path + " phải 404");
+  }
+  const r = await mod.default.fetch(new Request("https://t/media/%"), envMedia);
+  assert.equal(r.status, 404, "portal chặn trước: vẫn 404");
+}
+console.log("PASS /media: mã hoá hỏng trả 404 thay vì 500");

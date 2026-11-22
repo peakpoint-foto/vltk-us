@@ -116,7 +116,11 @@ async function save(ph){
   else delete ph.qcRetry;
   const rows=rowsOf(ph),known=ph.qcStored||new Map(),changed=[];
   for(const [key,value] of rows){
-    const encoded=JSON.stringify(value);if(new TextEncoder().encode(encoded).byteLength>96*1024)throw Error('qc-storage-row-too-large');
+    const encoded=JSON.stringify(value),bytes=new TextEncoder().encode(encoded).byteLength;
+    // Q2: 96 KB là trần cứng cho mỗi value của Durable Object. Khi vượt, nêu rõ key + số
+    // byte để tìm được quái gây phình; KHÔNG tự cắt dmg/rewardOwners (sẽ làm mất phần
+    // thưởng của người đóng góp — cần quyết định thiết kế riêng).
+    if(bytes>96*1024)throw Error('qc-storage-row-too-large '+key+' bytes='+bytes);
     if(known.get(key)!==encoded)changed.push([key,value,encoded]);
   }
   const removed=[...known.keys()].filter(key=>!rows.has(key));
@@ -142,7 +146,9 @@ async function blockReceiptSource(ph,conflict){
 }
 export function sendQc(ph,sock,message){
   if(ph.qcOutbox){ph.qcOutbox.push([sock,message]);return;}
-  sock.ws.send(message);
+  // Q1: socket có thể vừa đóng; lỗi gửi không được làm hỏng caller. Mọi caller hiện đã
+  // bọc try/catch, nhưng chặn tại đây để caller mới không phải nhớ.
+  try{sock.ws.send(message);}catch{/* kết nối đã đóng */}
 }
 export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
   const work=(ph.qcQueue||Promise.resolve()).catch(()=>{}).then(async()=>{

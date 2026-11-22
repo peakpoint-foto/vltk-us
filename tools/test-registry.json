@@ -165,6 +165,9 @@
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
+    "cho-ds-moi-nguoi-ban": {
+      "label": "core"
+    },
     "cho-gia-nguyen": {
       "label": "core"
     },
@@ -247,7 +250,13 @@
         "server clone/server1"
       ]
     },
+    "dai-thanh-skmin": {
+      "label": "core"
+    },
     "death-relog": {
+      "label": "core"
+    },
+    "toi-chi-doc": {
       "label": "core"
     },
     "deploy-giu-backup": {
@@ -314,6 +323,9 @@
     "gear-power": {
       "label": "core"
     },
+    "giao-dich-dong-loi-moi": {
+      "label": "core"
+    },
     "go-release-proof": {
       "label": "core"
     },
@@ -360,6 +372,9 @@
       "label": "core"
     },
     "k1-vat-dung": {
+      "label": "core"
+    },
+    "kho-khong-doi-xu": {
       "label": "core"
     },
     "lam-an-publishers": {
@@ -445,6 +460,9 @@
       "reason": "FAIL no such table: online trên schema fresh/legacy; cần fix schema/migration"
     },
     "missing-terrain-pulse": {
+      "label": "core"
+    },
+    "mokho-du-lieu-hong": {
       "label": "core"
     },
     "movement-bootstrap-runtime": {
@@ -902,6 +920,9 @@
     "room-reward-checkpoint": {
       "label": "core"
     },
+    "room-reward-corrupt-payload": {
+      "label": "core"
+    },
     "room-reward-retention-crash-runtime": {
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
@@ -1031,6 +1052,9 @@
       "label": "core"
     },
     "tan-thu-chain": {
+      "label": "core"
+    },
+    "tan-thu-nhan": {
       "label": "core"
     },
     "tan-thu": {
@@ -1229,6 +1253,9 @@
     "ui-v5-windows": {
       "label": "core"
     },
+    "migration-0027-idempotent": {
+      "label": "core"
+    },
     "ui-v5-entry": {
       "label": "core"
     },
@@ -1269,6 +1296,18 @@
       "label": "core"
     },
     "audit-regressions": {
+      "label": "core"
+    },
+    "chat-zone": {
+      "label": "core"
+    },
+    "throwheld-guard": {
+      "label": "core"
+    },
+    "reward-claim-guard": {
+      "label": "core"
+    },
+    "qc-storage-row-guard": {
       "label": "core"
     }
   },

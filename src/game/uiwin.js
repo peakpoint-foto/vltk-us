@@ -63,7 +63,8 @@ const PC_WINDOWS_V5 = {
   worldmap: { x: 423, y: 161, w: 752, h: 576 },
   cavemap: { x: 423, y: 161, w: 752, h: 576 },
 };
-// V4 (mặc định): bảng cũ nguyên trạng — bật ?ui=v5 mới dùng PC_WINDOWS_V5 cho 42 cửa sổ.
+// V4 (chỉ khi chọn ?ui=v4 hoặc localStorage vl_uiV5=0): bảng cũ nguyên trạng.
+// Mặc định là V5 — `apDungUiV5()` trong main.js bật `body.ui-v5` rồi dùng PC_WINDOWS_V5 cho 42 cửa sổ.
 const PC_WINDOWS_V4 = {
   status: { x: 33, y: 231, w: 300, h: 447, anchor: "left" },
   items: { x: 1205, y: 213, w: 220, h: 419, anchor: "right" },

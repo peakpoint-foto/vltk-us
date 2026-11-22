@@ -76,7 +76,7 @@ const toaDo = (b) => [b.x == null ? null : Number(b.x), b.y == null ? null : Num
 const timU = (list, u) => list.find((b) => b && u32(b.u) === u && (Number(b.n) || 0) > 0);
 
 // ---- hành động ----
-export const KHO_ACTS = new Set(["dat", "cat", "lay", "datR", "chuyenR", "xep", "tach", "khoa", "moKhoa", "datMk", "doiMk", "xoaMk", "moRuong", "gui", "rut", "loc", "doiXu", "huy"]);
+export const KHO_ACTS = new Set(["dat", "cat", "lay", "datR", "chuyenR", "xep", "tach", "khoa", "moKhoa", "datMk", "doiMk", "xoaMk", "moRuong", "gui", "rut", "loc", "huy"]);
 
 export async function xuLyKho(c) {
   const { env, nd, slot, hero, bag, body } = c, act = c.act, u = u32(body.u);
@@ -237,13 +237,8 @@ export async function xuLyKho(c) {
   }
   // ---- bộ lọc tự bán + Tiền trang ----
   if (act === "loc") { hero.locDo = Math.max(0, Math.min(4, u32(body.n))); return { msg: "" }; }
-  if (act === "doiXu") {
-    const n = u32(body.n); if (n <= 0) return { loi: "Số Xu không hợp lệ" };
-    const can = n * LUONG_MOT_XU;
-    if (!Number.isSafeInteger(can) || (Number(hero.gold) || 0) < can) return { loi: "Ngân lượng mang theo chưa đủ" };
-    hero.gold = (Number(hero.gold) || 0) - can; hero.xu = (Number(hero.xu) || 0) + n;
-    return { msg: `Đổi ${n} Xu — ${can} lượng` };
-  }
+  // doiXu (gold -> Xu) is NOT handled here: /api/do routes it to economy.js (receipt, quota, realm policy).
+  // Keeping a second, unmetered mint path in this module would bypass those rules if routing ever changed.
   return { loi: "act chưa hỗ trợ: " + act };
 }
 export { chuanO };

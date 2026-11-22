@@ -3203,7 +3203,10 @@ function bamNhiemVu(k) {
   }
   if (loai === "nv") {
     return Net.call("POST", "nhiem-vu?o=" + (hero.slot | 0), { o: hero.slot | 0, viec: "nhan" }).then((j) => {
-      if (j && j.hero && hero) { hero.exp = j.hero.exp; hero.lvl = j.hero.lvl; }
+      // M4: `j.nv` của endpoint này là TRẠNG THÁI NHIỆM VỤ (ten/can/dem/daNhan/thuong),
+      // không phải bản vá nhân vật — gộp thẳng vào hero sẽ bẩn dữ liệu. Chỉ đưa `j.hero`
+      // vào đường áp trạng thái chuẩn để mọi trường máy chủ trả (không chỉ exp/lvl) đều được áp.
+      if (j && j.hero && hero) applyServer({ nv: j.hero });
       nvSvAt = 0; nvSvLam();
       P.hud.msg((j && j.msg) || "Đã nhận thưởng nhiệm vụ");
     }).catch((e) => P.hud.msg((e && e.message) || "Không nhận được thưởng nhiệm vụ"));
@@ -3234,6 +3237,8 @@ function throwHeld(hoiLuon) {
     return Promise.resolve(false);
   }
   const x = ItemDB.item(H.it.k), n = (H.it.d || []).length;
+  // Khoá lạ/không có trong ItemDB: vẫn hiển thị được mã món thay vì ném TypeError.
+  const tenMon = (x && x.n) || H.it.k;
   const vut = () => {
     if (!world || GW.hand !== H) return;
     const p = world.player, a = Math.random() * Math.PI * 2;
@@ -3243,7 +3248,7 @@ function throwHeld(hoiLuon) {
   if (!quy && !hoiLuon) { vut(); return Promise.resolve(true); }
 
   const S = P.win.strings, cam = (S.G_STR_FORBIT_THROWITEM || "Nhằm bảo vệ tài sản cho bạn! Vật phẩm quý không được tùy ý vứt ra ngoài!").trim();
-  return GW.hoi(quy ? `${cam}<enter>Vẫn vứt <color=yellow>${x.n} (${n} dùng)<color> ra đất?` : `Vứt <color=yellow>${x.n}<color> ra đất?<enter>Ai cùng bản đồ cũng nhặt được, khoảng 2 phút thì mất.`, "Vứt ra đất", "Hủy bỏ")
+  return GW.hoi(quy ? `${cam}<enter>Vẫn vứt <color=yellow>${tenMon} (${n} dùng)<color> ra đất?` : `Vứt <color=yellow>${tenMon}<color> ra đất?<enter>Ai cùng bản đồ cũng nhặt được, khoảng 2 phút thì mất.`, "Vứt ra đất", "Hủy bỏ")
     .then((ok) => { if (ok) vut(); else if (hoiLuon && GW.hand === H) GW.drop(); return ok; });
 }
 
