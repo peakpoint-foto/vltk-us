@@ -172,4 +172,4 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - #65 (pin nguồn map.js) đã squash vào `main`; sau đó full suite 263/263 đạt.
 - PR #91 thêm F07/F08/F12–F17/F22 + 5 test; migration production mới nhất là 0028, không có migration chờ áp.
 - F23: đã gỡ `portal_posts.category/tags/pinned` + index `portal_posts_event` trên prod (22/11).
-- Deploy đang hoãn theo chủ dự án.
+- Deploy: **đã chạy 22/11/2026 16:20 (UTC+7)**, production `vltk-web` version `56199fdc-e35f-4848-bf6f-dfd5b37930df` từ `main` commit `b0805e0`. Rollback về `ac140d57-ea59-44dc-a54d-c63d41a33c5f` (18/11) nếu cần. Staging: `vltk-web-staging` `4e331761`, `vltk-web-portal-staging` `c0065c22`.
