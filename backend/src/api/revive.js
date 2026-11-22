@@ -85,6 +85,10 @@ export async function revive(c,body){
   // become regeneration after the authorized revival changes health.
   const nativeStats=managedRevive?settlePrivateMana(hero,row.id,resourceTime):null;
   const di=reviving?applyReviveState(hero,destination,resourceTime,nativeStats).di:serverTransfer(hero,destination.z,destination.x,destination.y);
+  // Second settle is intentional, not a duplicate: the first ran while dead
+  // (regen rate 0). After applyReviveState the hero is alive, so this refreshes
+  // privateMana.rate/max/rev for the revived state at the same timestamp (dt=0,
+  // no extra regeneration). Merging the calls would persist the dead-state rate.
   if(managedRevive)settlePrivateMana(hero,row.id,resourceTime);
   commitMovementIntent(hero,ticket,{...di,...(reviving?{death:body.death}:{}),...(body.activity?{activity:body.activity,run:body.run}:{}),epoch:hero.srv.travelEpoch});
   await chayNT(raw,[...guards,...activityWrite(raw,c.nd.id,slot,hero,row),...after]);
