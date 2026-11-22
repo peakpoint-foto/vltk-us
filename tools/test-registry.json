@@ -1304,6 +1304,9 @@
     },
     "thoat-roi": {
       "label": "core"
+    },
+    "chat-zone": {
+      "label": "core"
     }
   },
   "helpers": {

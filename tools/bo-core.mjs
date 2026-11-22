@@ -153,5 +153,6 @@ export const BO = [
   "schema-coverage",
   "cho-market",
   "audit-regressions",
-  "thoat-roi"
+  "thoat-roi",
+  "chat-zone"
 ];

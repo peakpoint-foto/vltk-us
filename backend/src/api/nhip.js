@@ -56,6 +56,7 @@ import { bossDangLam } from "../satthu-luat.js";
 import VA_DATA from "../vuot-ai.json";
 import RUONG from "../ruong.json";
 import { ZONE_RIENG, zoneNhanVat, hopLeZone } from "../zone.js";
+import { chanViec } from "../gioihan-viec.js";
 import CATALOG from "../travel-catalog.json";
 
 // R5: chỉ bãi thành/thôn mới được dùng nhịp báo máu > 0 để hồi sinh (realm không có revive riêng).
@@ -713,13 +714,28 @@ export async function nhip(c) {
 }
 
 export async function chat(c) {
-  const { request, env, url, p, goc, phuong, nd } = c;
+  const { request, env, nd } = c;
     const body = await request.json().catch(() => ({}));
-    const zone = Number(body.zone ?? 0) | 0;
+    // Bãi do máy chủ quyết theo nhân vật trong D1, KHÔNG lấy body.zone: client (net.js:105)
+    // không gửi zone nên trước đây mọi tin rơi vào "zone-0" (không ai đọc) và ai biết zone
+    // cũng mở được DO tuỳ ý. Tin chỉ đi vào phòng của bãi nhân vật đang đứng.
+    const slot = Number(body.o ?? 0);
+    if (!Number.isInteger(slot) || slot < 0 || slot > 2) return loi(400, "Ô nhân vật không hợp lệ");
+    const raw = env.DB.raw ?? env.DB;
+    const rowNv = await raw.prepare("SELECT id, data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
+    if (!rowNv) return loi(409, "Chưa có nhân vật ở ô này");
+    let hero;
+    try { hero = JSON.parse(rowNv.data); } catch { return loi(409, "Nhân vật chưa sẵn sàng — hãy vào lại"); }
+    const zone = zoneNhanVat(hero);
+    if (!Number.isInteger(zone) || !hopLeZone(zone)) return loi(400, "Bãi không hợp lệ", "bai-la");
+    const chan = await chanViec(env, nd, "chat", { toiDa: 20, cuaMs: 10000 });
+    if (chan) return chan;
+    const chu = String(body.t ?? "").slice(0, 200);
+    if (!chu.trim()) return loi(400, "Tin nhắn rỗng");
     const phong = env.PHONG.get(env.PHONG.idFromName("zone-" + zone));
     const r = await phong.fetch("https://phong/chat", {
       method: "POST",
-      body: JSON.stringify({ ten: nd.ten, ch: String(body.ch || "").slice(0, 20), chu: String(body.t || "").slice(0, 200), zone }),
+      body: JSON.stringify({ ten: nd.ten, ch: String(body.ch ?? "chung").slice(0, 20), chu, zone }),
     });
     return json(await r.json());
 }
