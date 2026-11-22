@@ -7,19 +7,19 @@
     "assets/data/npc-them.json": "73dde336ecb59895185453ae853d3ac7315e0e85910f3fd272321b83fd3843f7",
     "assets/data/npcdialog.json": "c83b3ac8fd46fc75b2de361f66b9862515b69579c5bc93f0dff0f02a92205ac3",
     "backend/src/phong-lang-do.json": "2ae21fe739c85e8ac1db0d6745dc815d9327f88ed9aee9fa9e3f927df194e311",
-    "src/game/map.js": "dd467de659b84159e9d25b895794c5d6e61b5713adaaaa6bd26230ae198a2a1e",
+    "src/game/map.js": "dfb5a1f61919b80c16cc8b4913b5b733f90a77eeec86b286e111e8f34d24c0c0",
     "src/game/revival.js": "6c4329f26751e3f0500c816a3be71d9d850567653ce598c93b708b0fd7c1def3",
     "src/game/npc-functions.js": "30284a574694383e68ebc247dba6a072b9b766654104e7d8d5d477aa0c4d2b39",
     "backend/src/movement-terrain.js": "eddd66d64eff9a2ffb60d97b41ad90cb44a6c2736dbd41660576de978a1d2342",
-    "backend/src/movement-terrain-extra.json": "ee6a644873bccd13f0726636533b978444c7406a9b9b51ece3b199b38e049cc6",
-    "backend/src/quai-chung-config.json": "3fa9b9cb414c6ec988e0d600a351bcdf1254c4106ddc191ce633d329dc06fb73",
+    "backend/src/movement-terrain-extra.json": "134fbc81c88b4d54306a49ed2ffa66ce6f357f824c5ba9f9a010389d73fc3c9d",
+    "backend/src/quai-chung-config.json": "3a8f7b76966e8aac40321f6da02a37f9be6edcf7b8217851c0152bde01a624d6",
     "backend/src/quai-chung-spawn.js": "0e385cad9e90aedf3ca104c5e07ae8ea7268a922f2f40e57fd8cc96492b45a3f",
     "tools/sinh-travel-catalog.mjs": "2bd3f522a1f44aead2effb9af785541f88f8d8583493ef2cda04c7d21d0f2e3e",
     "tools/bo-sung-xa-phu.mjs": "f8c06116477d6830545a5196b8e5b1d302d5c143faaeb96c15013eb629d23ab0",
     "docs/FINAL-INTEGRATION-20261114/group3-carriage-source.json": "e0d2db884fa9d5f28929a0e0696a843c3183b57dc877a1f86e42c3a248e4a239",
     "docs/AUDIT-ONLINE-20261113-2237/xa-phu-source.json": "604db3486dea88c2d5d0d79c88bc17cc49ac13428f4f6a6e7355bd35a2e1dad6",
     "docs/AUDIT-ONLINE-20261113-2237/xa-phu-lam-an-source.json": "2037e2c2f87bc429f4c99d16e90bc83d5ad46959261f5f6a8c86dca6f0b1ef1d",
-    "src/game/main.js#travel": "c536b090675fb94c2ea6dbbab0114026767449c00f2ec251978d35059e8b242d"
+    "src/game/main.js#travel": "3d3651ca733191490f700818aa17aaf52b6f2a29af0b0cbd6d72492823a3cc3d"
   },
   "signup": {
     "z": 325,
