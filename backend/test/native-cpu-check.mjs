@@ -12,7 +12,8 @@ try{
   await assert.rejects(startNativeCpu({getInspectorURL:async()=>new URL('ws://127.0.0.1:'+server.address().port)},'blocked'),error=>['TimeoutError','AbortError'].includes(error.name));
 }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_cpu.cjs'));
-const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
+const {Miniflare}=require('miniflare');
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,inspectorPort:0,workers:[{name:'cpu-check',modules:true,script:'function burn(){let x=0;for(let i=0;i<3000000;i++)x+=Math.sqrt(i);return x;}export default{fetch(){return new Response(String(burn()));}}',compatibilityDate:'2026-01-01'}]}));
 let cpu;
 try{await mf.ready;cpu=await startNativeCpu(mf,'cpu-check');for(let i=0;i<4;i++)await(await mf.dispatchFetch('https://cpu.test')).arrayBuffer();const profile=await cpu.stop(),summary=summarizeCpu(profile);assert.ok(summary.samples>0);assert.ok(profile.nodes.some(n=>n.callFrame.functionName==='burn'));assert.ok(summary.self.some(r=>r.selfUs>0));console.log('PASS native profiler enable/start/stop, worker samples and CPU summary');}finally{await cpu?.stop();await mf.dispose();}

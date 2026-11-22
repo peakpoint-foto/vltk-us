@@ -69,6 +69,10 @@ if (args.list) {
 const names = label === "portal"
   ? Object.keys(registry.portal)
   : Object.entries(registry.backend).filter(([, e]) => e.label === label).map(([k]) => k);
+// Test soak chạy thật theo đồng hồ (lease 5,5 phút; presence 3 pha × 60 giây) nên cần timeout riêng,
+// khai báo bằng `timeoutMs` trong tools/test-registry.json. Mặc định giữ 180 giây.
+const TIMEOUT_MAC_DINH = 180000;
+const timeoutCua = (ten) => Number(registry.backend[ten]?.timeoutMs) || TIMEOUT_MAC_DINH;
 if (!names.length) {
   console.error(`FAIL: label không có mục: ${label}`);
   process.exit(2);
@@ -152,14 +156,14 @@ for (const ten of names) {
     continue;
   }
   const r = spawnSync(process.execPath, ["--import", "./backend/test/register.mjs", file], {
-    cwd: ROOT, encoding: "utf8", timeout: 180000, maxBuffer: 64 << 20, env,
+    cwd: ROOT, encoding: "utf8", timeout: timeoutCua(ten), maxBuffer: 64 << 20, env,
   });
   if (r.status === 0) {
     ok++;
     console.log(`PASS ${ten}`);
   } else {
     bad++;
-    console.log(`FAIL ${ten} | ${lyDo(r)}`);
+    console.log(`FAIL ${ten} | ${lyDo(r)} | timeout=${Math.round(timeoutCua(ten) / 1000)}s`);
     console.log(((r.stdout || "") + (r.stderr || "")).trim().split("\n").slice(-4).join("\n"));
   }
 }

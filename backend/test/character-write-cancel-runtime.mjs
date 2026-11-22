@@ -3,7 +3,8 @@ import {createRequire} from 'node:module';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
-const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
+const {Miniflare}=require('miniflare'),{build}=require('esbuild');
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const bundle=await build({entryPoints:[join(root,'backend/test/character-write-cancel-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser'});
 async function scenario(mode){
