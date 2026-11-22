@@ -159,5 +159,6 @@ export const BO = [
   "phien-game",
   "pagehide-thoat",
   "throwheld-guard",
-  "reward-claim-guard"
+  "reward-claim-guard",
+  "ws-close-presence"
 ];

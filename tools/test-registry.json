@@ -1322,6 +1322,9 @@
     },
     "reward-claim-guard": {
       "label": "core"
+    },
+    "ws-close-presence": {
+      "label": "core"
     }
   },
   "helpers": {

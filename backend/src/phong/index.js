@@ -173,6 +173,8 @@ export class Phong {
         clearInterval(timer);
         this.socks.delete(sock);
         detach();
+        // P2: dọn hiện diện ngay khi socket đóng (trước đây chỉ donRac sau 120 s).
+        this.roiNguoi(sock);
         const released = dongWs(this.env, sock.uid, sock.wsId);
         if (this.state.waitUntil) this.state.waitUntil(released);
       };
@@ -374,6 +376,19 @@ export class Phong {
       this.tbMax = id;
       this.guiTin({ zone: 0, ch: "CH_SYSTEM", ten: "", t: chu, qt: 1 });
     }
+  }
+
+  // P2: xoá bản ghi hiện diện của một socket vừa đóng. Chỉ xoá khi bản ghi còn đúng là
+  // của socket này (uid/ô/characterId khớp) và không còn socket sống nào khác cùng
+  // nhân vật + bãi — nếu không sẽ xoá oan hiện diện của nhân vật mới hoặc của kết nối
+  // thứ hai hợp lệ. Trả 1 nếu có xoá.
+  roiNguoi(sock) {
+    if (!sock || !sock.ten) return 0;
+    const entry = this.nguoi.get(sock.ten);
+    if (!entry || entry.uid !== sock.uid || entry.o !== sock.o || entry.characterId !== sock.characterId) return 0;
+    if ([...this.socks].some(s => s !== sock && !s.closed && s.ten === sock.ten && (s.zone | 0) === (sock.zone | 0))) return 0;
+    this.nguoi.delete(sock.ten);
+    return 1;
   }
 
   donRac() {
