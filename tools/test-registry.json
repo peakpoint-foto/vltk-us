@@ -1226,6 +1226,9 @@
     "ui-v5-states": {
       "label": "core"
     },
+    "wrangler-config": {
+      "label": "core"
+    },
     "ui-v5-windows": {
       "label": "core"
     },
