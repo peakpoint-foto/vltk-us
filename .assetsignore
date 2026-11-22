@@ -54,3 +54,10 @@ node_modules
 # file thiết kế: không phục vụ công khai
 uinew.pen
 uinew-assets/
+
+# Audit 22/11/2026 (F15): file cấu hình git không cần phục vụ công khai (lộ tên thư mục nội bộ).
+.gitignore
+.gitattributes
+.assetsignore
+.github/
+package.json

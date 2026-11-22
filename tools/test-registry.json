@@ -1255,6 +1255,21 @@
     },
     "q01-rollback": {
       "label": "core"
+    },
+    "wrangler-config": {
+      "label": "core"
+    },
+    "migration-ledger": {
+      "label": "core"
+    },
+    "schema-coverage": {
+      "label": "core"
+    },
+    "cho-market": {
+      "label": "core"
+    },
+    "audit-regressions": {
+      "label": "core"
     }
   },
   "helpers": {

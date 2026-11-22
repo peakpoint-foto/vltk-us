@@ -458,3 +458,18 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 
 - Gate node-only hiện phủ: 6 profile fixture, V5/DPR/mobile/tablet, contrast/clip/font/goldTop, manifest gate hash, 17 jmo, SW/preloader generation, 4 mutant đỏ.
 - Chưa chạy Playwright/Chromium thật: ảnh V4/V5/kill switch, ảnh bãi quái/phó bản, lạnh/ấm, đổi map, ảnh offline. Cần browser harness `tools/ui-v5-matrix.mjs` + `docs/qa/ui-v5/tham-my/metrics.json` tái tạo trên môi trường có Playwright.
+
+## Audit 22/11/2026 — PR #91 (`claude/practical-ritchie-xm83xa`)
+
+| ID | Việc | Trạng thái |
+|---|---|---|
+| A-F07 | `server-offline.mjs` chỉ nghe 127.0.0.1, chặn Host/Origin lạ, bỏ CORS, chặn traversal/dotfile/save.json | review |
+| A-F08 | Autosave đếm `online` (cache) thay vì quét bảng tài khoản | review |
+| A-F12 | Giới hạn đăng nhập 2 tầng (tên+IP, tên), luôn băm để không lộ tài khoản | review (cần reviewer-strong) |
+| A-F13 | Chợ từ chối giá thiếu/0/âm | review (cần reviewer-strong) |
+| A-F14/F15/F17 | Lọc màu richText, `.assetsignore` file cấu hình, CSP WebSocket đúng host | review |
+| A-F16 | `minify = true` cho 3 Worker | review |
+| A-T | 5 test chặn tái diễn: wrangler-config, migration-ledger, schema-coverage, cho-market, audit-regressions | review |
+| A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | review (đã sửa + test chặn) |
+| A-F23 | Cột thừa `category/tags/pinned` + index `portal_posts_event` trên prod D1 | done (gỡ 22/11, 24 bài giữ nguyên) |
+| A-F10/F11/F18 | Bản quyền asset, `docs/` 125.8 MB, tách module client | todo (quyết định nhóm) |

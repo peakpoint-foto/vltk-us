@@ -2,6 +2,8 @@
 name = "vltk-web-portal-staging"
 main = "src/portal-staging-entry.js"
 compatibility_date = "2026-01-01"
+# Audit 22/11/2026 (F16): bundle nhỏ hơn, khởi động nhanh hơn.
+minify = true
 preview_urls = false   # tắt URL xem trước (chỉ dùng workers.dev chính)
 
 # Static client (thư mục WEB VERSION, trừ backend/)
@@ -20,7 +22,7 @@ bucket_name = "vltk-media-staging"
 [[d1_databases]]
 binding = "DB"
 database_name = "vltk-web-staging"
-migrations_dir = "../portal/migrations"
+migrations_dir = "staging-migrations"
 database_id = "cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
 
 [[durable_objects.bindings]]

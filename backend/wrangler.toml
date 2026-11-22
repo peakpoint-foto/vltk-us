@@ -2,6 +2,8 @@
 name = "vltk-web"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
+# Audit 22/11/2026 (F16): bundle 8,3 → 7,0 MB, nạp module nhanh hơn ~23%. wrangler giữ tên hàm/lớp (keep_names mặc định).
+minify = true
 preview_urls = false   # tắt URL xem trước (chỉ dùng workers.dev chính)
 
 # Static client (thư mục WEB VERSION, trừ backend/)
