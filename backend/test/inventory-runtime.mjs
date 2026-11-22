@@ -5,7 +5,7 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-const modules=process.env.AUDIT_TOOL_MODULES||'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules';
+const modules=process.env.AUDIT_TOOL_MODULES||(()=>{throw Error('Set AUDIT_TOOL_MODULES (or AUDIT_MINIFLARE) to a local miniflare install')})();
 const require=createRequire(join(resolve(modules),'_inventory_audit.cjs'));
 const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url));

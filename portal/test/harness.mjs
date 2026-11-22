@@ -11,7 +11,8 @@ export const ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
 class Statement {
   constructor(db, sql, args = []) { this.db = db; this.sql = sql; this.args = args; }
-  bind(...args) { return new Statement(this.db, this.sql, args.map(v => typeof v === 'boolean' ? Number(v) : v)); }
+  // Như D1: số nguyên JS gắn kiểu INTEGER (node:sqlite mặc định gắn REAL, làm trigger json_type='integer' báo sai).
+  bind(...args) { return new Statement(this.db, this.sql, args.map(v => typeof v === 'boolean' ? Number(v) : Number.isSafeInteger(v) ? BigInt(v) : v)); }
   _run() {
     const stmt = this.db.prepare(this.sql);
     if (/^\s*(select|with|pragma)|\breturning\b/i.test(this.sql)) return { rows: stmt.all(...this.args), changes: 0 };

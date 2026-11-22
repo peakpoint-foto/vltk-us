@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('FINAL_GAME_URL','http://127.0.0.1:59937/')
 assert urlparse(BASE).scheme=='http' and urlparse(BASE).hostname=='127.0.0.1', 'local fixture only'
-OUT = Path('C:/Users/Admin/.codex/visualizations/2026/11/14/01a1da56-27f9-7333-877f-d9dd7fc4dbe3')
-ROOT = Path('C:/Users/Admin/.codex/worktrees/jx1-final-integration/WEB VERSION')
+OUT = Path(os.environ.get('SONHAP_OUT', 'test-results/final-sonhap'))
+ROOT = Path(__file__).resolve().parents[2]
 errors = []
 results = []
 loaded = {}
