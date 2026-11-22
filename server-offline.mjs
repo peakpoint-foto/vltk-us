@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
+// Chỉ nghe trên máy này (trước đây nghe mọi giao diện mạng: máy khác trong LAN vào được và sửa save.json).
+const HOST = process.env.HOST || "127.0.0.1";
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const SAVE_FILE = path.join(__dirname, "save.json");
 
 const MIME = {
@@ -73,8 +77,7 @@ function parseBody(req) {
 
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*"
+    "Content-Type": "application/json; charset=utf-8"
   });
   res.end(JSON.stringify(data));
 }
@@ -85,15 +88,16 @@ const server = http.createServer(async (req, res) => {
   try { pathname = decodeURIComponent(parsedUrl.pathname); }
   catch { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("400 URL hỏng"); }
 
-  // CORS preflight
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, x-tai-truoc"
-    });
-    return res.end();
+  // Audit 22/11/2026 (F07): chỉ phục vụ chính trang game ở máy này.
+  // Không CORS; chặn DNS rebinding (Host lạ) và request ghi từ website khác (Origin lạ).
+  if (!LOCAL_HOST.test(String(req.headers.host || ""))) {
+    res.writeHead(403); return res.end("Forbidden");
   }
+  const origin = req.headers.origin;
+  if (req.method !== "GET" && req.method !== "HEAD" && origin && !LOCAL_ORIGIN.test(origin)) {
+    res.writeHead(403); return res.end("Forbidden");
+  }
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
 
   // API MOCK FOR OFFLINE PLAY
   if (pathname.startsWith("/api/")) {
@@ -401,8 +405,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === "/" || pathname === "") pathname = "/index.html";
   const filePath = path.join(__dirname, pathname.replace(/\//g, path.sep));
 
-  // Security: prevent path traversal
-  if (!filePath.startsWith(__dirname)) {
+  // Security: prevent path traversal (so bằng path.relative, không so tiền tố chuỗi) và không lộ file lưu / file ẩn.
+  const rel = path.relative(__dirname, filePath);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^save\.json$/i.test(rel)) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
@@ -419,8 +424,7 @@ const server = http.createServer(async (req, res) => {
     const headers = {
       "Content-Type": contentType,
       "Content-Length": stats.size,
-      "Cache-Control": "no-cache",
-      "Access-Control-Allow-Origin": "*"
+      "Cache-Control": "no-cache"
     };
     if (pathname.endsWith("/sw.js")) headers["Service-Worker-Allowed"] = "/"; // QA: SW phục vụ phạm vi gốc
     res.writeHead(200, headers);
@@ -430,7 +434,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
   console.log(`========================================`);
   console.log(` VÕ LÂM IDLE (OFFLINE SERVER)`);
   console.log(` Server đang chạy tại: http://localhost:${PORT}`);

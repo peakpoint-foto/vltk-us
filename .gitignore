@@ -57,3 +57,6 @@ tools/*
 
 # server-offline.mjs ghi dữ liệu chơi offline
 save.json
+
+# Bản sao hỏng của file nguồn (audit F15)
+*.damaged
