@@ -164,3 +164,11 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - `assets/web/map/full/index.json` tách thành index 7 KB + `full/jmo/<map>.json` (17 file); `GameMap.load` tải theo bãi, có retry qua `thuLai`; SW bump `vl-tn-2`.
 - **Budget hiện tại (head V41)**: `index.json` 7,3 KB; 17 file `jmo` tổng 3,16 MB, trung bình 190,2 KB/bãi, lớn nhất `c37.json` 620,9 KB; chỉ tải bãi đang vào.
 - **Ngoại lệ đã biết**: byte của `full/jmo/<map>.json` **không** đi qua `onp` nên không cộng vào thanh tải màn chờ; thanh tải dùng `MAP_EST` như trước.
+
+## 16. Audit toàn diện 22/11/2026
+
+- Báo cáo đầy đủ: `AUDIT-2026-11-22.md` (mục 12 đối chiếu với `main`).
+- `main` là nhánh production thật; nhánh mặc định GitHub (`codex/candidate-0-20261115`) đã cũ — nên đổi default sang `main`.
+- #65 (pin nguồn map.js) đã squash vào `main`; sau đó full suite 263/263 đạt.
+- PR #91 thêm F07/F08/F12–F17 + 5 test; migration production mới nhất là 0028, `0029_portal_v2.sql` đang chờ áp.
+- Deploy đang hoãn theo chủ dự án.
