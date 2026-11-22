@@ -1,0 +1,45 @@
+// Hồi quy cho các lỗi audit 22/11/2026 (Worker thật qua portal/test/harness.mjs).
+// F01: thiếu realm → 503; F03: autosave admin không ghi được tài sản; F12: giới hạn đăng nhập hai tầng; F17: CSP connect-src.
+import assert from 'node:assert/strict';
+import { makeEnv, request, addUser, cookieFor } from '../../portal/test/harness.mjs';
+
+// F03 — ở cả chế độ REALM_COMPAT lẫn REALM_ID, autosave của admin giữ vàng/xu/cấp trong DB.
+for (const realm of [undefined, 'ctc']) {
+  const env = await makeEnv(); if (realm) { env.REALM_ID = realm; delete env.REALM_COMPAT; }
+  const uid = await addUser(env, 'admin_' + (realm || 'compat'), { admin: true });
+  const hero = { v: 1, name: 'QT' + (realm || 'C'), slot: 0, lvl: 10, gold: 100, xu: 0, bag: [], attr: {} };
+  await env.DB.prepare('INSERT INTO characters (user_id, slot, data) VALUES (?,0,?)').bind(uid, JSON.stringify(hero)).run();
+  const res = await request(env, '/api/nv/0', { method: 'PUT', cookie: await cookieFor(env, uid), body: { hero: { ...hero, gold: 99999999, xu: 99999999, lvl: 150 } } });
+  assert.equal(res.status, 200);
+  const saved = JSON.parse((await env.DB.prepare('SELECT data FROM characters WHERE user_id=?').bind(uid).first()).data);
+  assert.deepEqual([saved.gold, saved.xu, saved.lvl], [100, 0, 10], `admin autosave (${realm || 'compat'}) không được ghi tài sản`);
+}
+
+// F01 — cấu hình thiếu cả REALM_ID lẫn REALM_COMPAT: API ghi đóng 503 (đã có wrangler-config.mjs chặn trước khi deploy).
+{
+  const env = await makeEnv(); delete env.REALM_COMPAT;
+  const r = await request(env, '/api/nhip', { method: 'POST', body: {} });
+  assert.equal(r.status, 503); assert.equal((await r.json()).ma, 'realm-config');
+}
+
+// F12 — sai mật khẩu: khoá theo (tên, IP) sau 10 lần, IP khác vẫn đăng nhập được; trần theo tên chặn ở 50.
+{
+  const env = await makeEnv(); env.LOGIN_FAIL_USER_MAX = '15';
+  const login = (mk, ip) => request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'nannhan', mk }, headers: { 'CF-Connecting-IP': ip } });
+  assert.equal((await request(env, '/api/dang-ky', { method: 'POST', body: { ten: 'nannhan', mk: 'matkhau-dung-1' }, headers: { 'CF-Connecting-IP': '10.0.0.9' } })).status, 200);
+  for (let i = 0; i < 10; i++) assert.equal((await login('sai', '10.0.0.1')).status, 401);
+  assert.equal((await login('matkhau-dung-1', '10.0.0.1')).status, 429, 'IP dò mật khẩu bị khoá với tài khoản này');
+  assert.equal((await login('matkhau-dung-1', '10.0.0.2')).status, 200, 'chủ tài khoản ở IP khác vẫn vào được');
+  for (let i = 0; i < 5; i++) await login('sai', '10.0.0.' + (20 + i));
+  assert.equal((await login('matkhau-dung-1', '10.0.0.3')).status, 429, 'trần theo tên chặn dò phân tán');
+  // Tên không tồn tại vẫn trả 401 (không lộ), không 500.
+  assert.equal((await request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'khongco', mk: 'x' }, headers: { 'CF-Connecting-IP': '10.0.0.4' } })).status, 401);
+}
+
+// F17 — CSP chỉ cho WebSocket tới đúng host.
+{
+  const env = await makeEnv();
+  const csp = (await request(env, '/play/')).headers.get('content-security-policy');
+  assert.match(csp, /connect-src 'self' wss:\/\/portal\.test(;|$)/); assert.doesNotMatch(csp, / ws: wss:/);
+}
+console.log('PASS audit regressions: F01 realm-config, F03 admin autosave, F12 login limits, F17 CSP');

@@ -140,5 +140,11 @@ export const BO = [
   "ui-v5-overlay",
   "ui-v5-qa",
   "ui-v5-states",
-  "ui-v5-windows"
+  "ui-v5-windows",
+  // Audit 22/11/2026: cấu hình deploy, sổ migration production, độ phủ schema, chợ, hồi quy bảo mật
+  "wrangler-config",
+  "migration-ledger",
+  "schema-coverage",
+  "cho-market",
+  "audit-regressions"
 ];
