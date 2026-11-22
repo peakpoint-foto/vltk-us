@@ -48,3 +48,12 @@ node_modules
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Audit 22/11/2026 (F15): file cấu hình git không cần phục vụ công khai (lộ tên thư mục nội bộ).
+.gitignore
+.gitattributes
+.assetsignore
+# Audit 22/11/2026: công cụ phát triển ở gốc repo không phục vụ công khai.
+scripts/
+package.json
+.github/

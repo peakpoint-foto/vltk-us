@@ -11,20 +11,25 @@ export async function dangNhap(c) {
     if (!ten || !mk) return loi(400, "Thiếu tên hoặc mật khẩu");
     // Chặn dò mật khẩu theo từng tài khoản (IP đã bị giới hạn riêng ở authRateLimit).
     // Khoá băm tên tài khoản để bảng giới hạn không lưu tên dạng đọc được.
-    const maxFail = Number(env.LOGIN_FAIL_MAX || 10);
-    const nowSec = Math.floor(Date.now() / 1000);
-    const failKey = 'loginfail:' + b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(ten).toLowerCase())))
-      + ':' + Math.floor(nowSec / 900);
-    const fail = await env.DB.prepare('SELECT count FROM portal_rate_limits WHERE key=?').bind(failKey).first();
-    if (fail && Number(fail.count) >= maxFail) return loi(429, 'Nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.', 'qua-nhieu-lan');
+    // Audit 22/11/2026 (F12): hai tầng giới hạn. Theo (tên, IP) chặn dò từ một nơi; trần theo tên cao hơn
+    // nên kẻ xấu không khoá được tài khoản người khác chỉ với vài lần nhập sai.
+    const maxFail = Number(env.LOGIN_FAIL_MAX || 10), maxFailUser = Number(env.LOGIN_FAIL_USER_MAX || 50);
+    const nowSec = Math.floor(Date.now() / 1000), window = Math.floor(nowSec / 900);
+    const digest = async (s) => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+    const nameHash = await digest(String(ten).toLowerCase());
+    const failKey = 'loginfail:' + nameHash + ':' + (await digest(request.headers.get('CF-Connecting-IP') || 'local')).slice(0, 16) + ':' + window;
+    const userKey = 'loginfail-user:' + nameHash + ':' + window;
+    const fails = await env.DB.prepare('SELECT key, count FROM portal_rate_limits WHERE key IN (?,?)').bind(failKey, userKey).all();
+    const dem = (k) => Number((fails.results || []).find((r) => r.key === k)?.count) || 0;
+    if (dem(failKey) >= maxFail || dem(userKey) >= maxFailUser) return loi(429, 'Nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.', 'qua-nhieu-lan');
     // Snapshot credentials and version together so a concurrent password reset
     // cannot lend its new session version to a login using the old password.
     const row = await env.DB.prepare("SELECT u.id, u.ten, u.admin, u.muoi, u.bam, COALESCE(v.version,0) AS phien_version FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id WHERE u.ten = ?").bind(String(ten)).first();
-    if (!row) return loi(401, "Sai tên hoặc mật khẩu");
-    const bam = await bamMatKhau(String(mk), unb64u(row.muoi));
-    if (bam !== row.bam) {
-      await env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1')
-        .bind(failKey, nowSec + 900).run().catch(() => {});
+    // Sai tên vẫn băm một lần để thời gian phản hồi không lộ tài khoản nào tồn tại.
+    const bam = await bamMatKhau(String(mk), row ? unb64u(row.muoi) : new Uint8Array(16));
+    if (!row || bam !== row.bam) {
+      await env.DB.batch([failKey, userKey].map((k) => env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1')
+        .bind(k, nowSec + 900))).catch(() => {});
       return loi(401, "Sai tên hoặc mật khẩu");
     }
     await env.DB.prepare('DELETE FROM portal_rate_limits WHERE key=?').bind(failKey).run().catch(() => {});

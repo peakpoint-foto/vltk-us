@@ -130,6 +130,17 @@ const CSP = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ance
   "img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; " +
   "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; object-src 'none'";
 
+// Audit 22/11/2026 (F17): "connect-src ws: wss:" cho phép mở WebSocket tới MỌI host (kênh rò dữ liệu nếu có XSS).
+// Thu về đúng host đang phục vụ; ghi rõ wss://host vì Safari cũ không coi wss cùng host là khớp 'self'.
+function cspCungHost(res, request) {
+  const csp = res.headers.get("Content-Security-Policy");
+  if (!csp || !csp.includes(" ws: wss:")) return res;
+  const u = new URL(request.url);
+  const h = new Headers(res.headers);
+  h.set("Content-Security-Policy", csp.replace(" ws: wss:", ` wss://${u.host}` + (u.protocol === "http:" ? ` ws://${u.host}` : "")));
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 // G6: tiêu đề bảo mật cho mọi phản hồi do Worker phục vụ (HTML/tĩnh/API). Không ghi đè nếu nơi khác đã đặt.
 function baoMat(res) {
   const h = new Headers(res.headers);
@@ -363,6 +374,6 @@ export default {
       }
     }
     const response = await worker.fetch(request, env, ctx);
-    return response.status === 101 ? response : baoMat(response);
+    return response.status === 101 ? response : cspCungHost(baoMat(response), request);
   },
 };

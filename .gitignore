@@ -56,3 +56,6 @@ portal/test/.cookies.json
 !portal/public/fonts/*.woff2
 !portal/public/img/*.png
 !portal/public/img/*.jpg
+
+# Bản sao hỏng của file nguồn (audit F15)
+*.damaged
