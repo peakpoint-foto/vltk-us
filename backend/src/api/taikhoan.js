@@ -31,22 +31,40 @@ export async function dangNhap(c) {
     const nowSec = Math.floor(Date.now() / 1000), window = Math.floor(nowSec / 900);
     const digest = async (s) => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
     const nameHash = await digest(String(ten).toLowerCase());
-    const failKey = 'loginfail:' + nameHash + ':' + (await digest(request.headers.get('CF-Connecting-IP') || 'local')).slice(0, 16) + ':' + window;
+    const ipHash = (await digest(request.headers.get('CF-Connecting-IP') || 'local')).slice(0, 16);
+    const failKey = 'loginfail:' + nameHash + ':' + ipHash + ':' + window;
     const userKey = 'loginfail-user:' + nameHash + ':' + window;
-    const fails = await env.DB.prepare('SELECT key, count FROM portal_rate_limits WHERE key IN (?,?)').bind(failKey, userKey).all();
-    const dem = (k) => Number((fails.results || []).find((r) => r.key === k)?.count) || 0;
-    if (dem(failKey) >= maxFail || dem(userKey) >= maxFailUser) return loi(429, 'Nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.', 'qua-nhieu-lan');
+    const okKey = 'loginok:' + nameHash + ':' + ipHash;
+    const okTtl = Number(env.LOGIN_OK_TTL || 7 * 86400);
+    // Giữ chỗ nguyên tử trước khi so mật khẩu: mỗi lượt thử tăng bộ đếm bằng một câu UPSERT ... RETURNING,
+    // nên N request song song chỉ có tối đa maxFail lượt được so. Không ghi được bộ đếm → từ chối (fail closed).
+    const tang = (k) => env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count')
+      .bind(k, nowSec + 900).first().then((r) => r?.count);
+    const tuChoi = () => loi(429, 'Nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.', 'qua-nhieu-lan');
+    try {
+      if (Number(await tang(failKey)) > maxFail) return tuChoi();
+      if (Number(await tang(userKey)) > maxFailUser) {
+        // Chỉ vượt trần theo tên (dò phân tán): vẫn cho (tên, IP) từng đăng nhập thành công gần đây, vẫn chịu trần theo (tên, IP).
+        const ok = await env.DB.prepare('SELECT 1 AS ok FROM portal_rate_limits WHERE key=? AND expires_at>?').bind(okKey, nowSec).first();
+        if (!ok) return tuChoi();
+      }
+    } catch (e) {
+      console.error('login rate limit write failed', e);
+      return loi(503, 'Tạm thời chưa đăng nhập được. Vui lòng thử lại sau.', 'gioi-han-loi');
+    }
     // Snapshot credentials and version together so a concurrent password reset
     // cannot lend its new session version to a login using the old password.
     const row = await env.DB.prepare("SELECT u.id, u.ten, u.admin, u.muoi, u.bam, COALESCE(v.version,0) AS phien_version FROM users u LEFT JOIN portal_account_versions v ON v.user_id=u.id WHERE u.ten = ?").bind(String(ten)).first();
     // Sai tên vẫn băm một lần để thời gian phản hồi không lộ tài khoản nào tồn tại.
     const bam = await bamMatKhau(String(mk), row ? unb64u(row.muoi) : new Uint8Array(16));
-    if (!row || bam !== row.bam) {
-      await env.DB.batch([failKey, userKey].map((k) => env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1')
-        .bind(k, nowSec + 900))).catch(() => {});
-      return loi(401, "Sai tên hoặc mật khẩu");
-    }
-    await env.DB.prepare('DELETE FROM portal_rate_limits WHERE key=?').bind(failKey).run().catch(() => {});
+    if (!row || bam !== row.bam) return loi(401, "Sai tên hoặc mật khẩu");
+    try {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM portal_rate_limits WHERE key=?').bind(failKey),
+        env.DB.prepare('UPDATE portal_rate_limits SET count=MAX(count-1,0) WHERE key=?').bind(userKey),
+        env.DB.prepare('INSERT INTO portal_rate_limits(key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET expires_at=excluded.expires_at').bind(okKey, nowSec + okTtl),
+      ]);
+    } catch (e) { console.error('login rate limit reset failed', e); }
     // bảo trì: chỉ tài khoản quản trị vào được
     if (!row.admin) { const bt = await baoTriDangMo(env); if (bt) return loi(503, bt.cau, "bao-tri"); }
     // tài khoản bị khoá (bảng khoa_tk do quản trị đặt)

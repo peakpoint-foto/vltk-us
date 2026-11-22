@@ -36,10 +36,43 @@ for (const realm of [undefined, 'ctc']) {
   assert.equal((await request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'khongco', mk: 'x' }, headers: { 'CF-Connecting-IP': '10.0.0.4' } })).status, 401);
 }
 
+// F12b — dò phân tán 5 IP × 10 lần đẩy trần theo tên lên 50: chủ ở IP từng đăng nhập thành công vẫn vào (200), IP lạ vẫn 429.
+{
+  const env = await makeEnv();
+  const login = (mk, ip) => request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'chutk', mk }, headers: { 'CF-Connecting-IP': ip } });
+  assert.equal((await request(env, '/api/dang-ky', { method: 'POST', body: { ten: 'chutk', mk: 'matkhau-dung-2' }, headers: { 'CF-Connecting-IP': '10.1.0.9' } })).status, 200);
+  assert.equal((await login('matkhau-dung-2', '10.1.0.1')).status, 200);
+  for (let ip = 0; ip < 5; ip++) for (let i = 0; i < 10; i++) assert.equal((await login('sai', '10.2.0.' + ip)).status, 401);
+  assert.equal((await login('matkhau-dung-2', '10.1.0.1')).status, 200, 'IP từng đăng nhập thành công không bị khoá bởi dò phân tán');
+  assert.equal((await login('matkhau-dung-2', '10.3.0.1')).status, 429, 'IP lạ vẫn bị trần theo tên chặn');
+  for (let i = 0; i < 10; i++) assert.equal((await login('sai', '10.1.0.1')).status, 401);
+  assert.equal((await login('matkhau-dung-2', '10.1.0.1')).status, 429, 'IP quen vẫn chịu trần theo (tên, IP)');
+}
+
+// F12c — 20 request sai song song từ một IP: số lượt được so mật khẩu (401) không vượt LOGIN_FAIL_MAX.
+{
+  const env = await makeEnv();
+  assert.equal((await request(env, '/api/dang-ky', { method: 'POST', body: { ten: 'songsong', mk: 'matkhau-dung-3' }, headers: { 'CF-Connecting-IP': '10.4.0.9' } })).status, 200);
+  const st = (await Promise.all(Array.from({ length: 20 }, () => request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'songsong', mk: 'sai' }, headers: { 'CF-Connecting-IP': '10.4.0.1' } })))).map((r) => r.status);
+  assert.ok(st.every((s) => s === 401 || s === 429), String(st));
+  assert.ok(st.filter((s) => s === 401).length <= 10, 'race: ' + st.filter((s) => s === 401).length + ' lượt lọt');
+}
+
+// F12d — không ghi được bộ đếm → từ chối (fail closed), không so mật khẩu.
+{
+  const env = await makeEnv();
+  assert.equal((await request(env, '/api/dang-ky', { method: 'POST', body: { ten: 'failclosed', mk: 'matkhau-dung-4' } })).status, 200);
+  const prep = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => { const st = prep(sql); const bind = st.bind.bind(st); st.bind = (...a) => (String(a[0]).startsWith('loginfail') ? { first: async () => { throw new Error('D1 down'); } } : bind(...a)); return st; };
+  const err = console.error; console.error = () => {};
+  try { assert.equal((await request(env, '/api/dang-nhap', { method: 'POST', body: { ten: 'failclosed', mk: 'matkhau-dung-4' } })).status, 503); }
+  finally { console.error = err; env.DB.prepare = prep; }
+}
+
 // F17 — CSP chỉ cho WebSocket tới đúng host.
 {
   const env = await makeEnv();
   const csp = (await request(env, '/play/')).headers.get('content-security-policy');
   assert.match(csp, /connect-src 'self' wss:\/\/portal\.test(;|$)/); assert.doesNotMatch(csp, / ws: wss:/);
 }
-console.log('PASS audit regressions: F01 realm-config, F03 admin autosave, F12 login limits, F17 CSP');
+console.log('PASS audit regressions: F01 realm-config, F03 admin autosave, F12 login limits/lockout/race/fail-closed, F17 CSP');
