@@ -136,6 +136,7 @@ export const BO = [
   "nhip-loai-quai",
   "room-reward-corrupt-payload",
   "tongkim-kettran",
+  "kho-khong-doi-xu",
   "ui-v5-auto-tabs",
   "ui-v5-guards",
   "ui-v5-hud",

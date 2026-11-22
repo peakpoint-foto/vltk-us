@@ -365,6 +365,9 @@
     "k1-vat-dung": {
       "label": "core"
     },
+    "kho-khong-doi-xu": {
+      "label": "core"
+    },
     "lam-an-publishers": {
       "label": "manual",
       "reason": "Cần tools/giai-ma-map + dữ liệu PC; exit 1"
