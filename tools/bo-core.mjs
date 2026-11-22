@@ -163,5 +163,6 @@ export const BO = [
   "ws-close-presence",
   "qc-storage-row-guard",
   "dai-thanh-skmin",
-  "ui-v5-windows"
+  "ui-v5-windows",
+  "migration-0027-idempotent"
 ];
