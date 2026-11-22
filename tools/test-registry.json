@@ -1325,6 +1325,9 @@
     },
     "ws-close-presence": {
       "label": "core"
+    },
+    "qc-storage-row-guard": {
+      "label": "core"
     }
   },
   "helpers": {

@@ -160,5 +160,6 @@ export const BO = [
   "pagehide-thoat",
   "throwheld-guard",
   "reward-claim-guard",
-  "ws-close-presence"
+  "ws-close-presence",
+  "qc-storage-row-guard"
 ];
