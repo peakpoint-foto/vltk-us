@@ -2,6 +2,7 @@ _round2_lab/
 _giai-ma-map/
 _bak_truoc_sua/
 test-results/
+.audit-release/
 backend/
 docs/
 claude/
