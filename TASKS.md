@@ -463,13 +463,13 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 
 | ID | Việc | Trạng thái |
 |---|---|---|
-| A-F07 | `server-offline.mjs` chỉ nghe 127.0.0.1, chặn Host/Origin lạ, bỏ CORS, chặn traversal/dotfile/save.json | review |
-| A-F08 | Autosave đếm `online` (cache) thay vì quét bảng tài khoản | review |
-| A-F12 | Giới hạn đăng nhập 2 tầng (tên+IP, tên), luôn băm để không lộ tài khoản | review (cần reviewer-strong) |
-| A-F13 | Chợ từ chối giá thiếu/0/âm | review (cần reviewer-strong) |
-| A-F14/F15/F17 | Lọc màu richText, `.assetsignore` file cấu hình, CSP WebSocket đúng host | review |
-| A-F16 | `minify = true` cho 3 Worker | review |
-| A-T | 5 test chặn tái diễn: wrangler-config, migration-ledger, schema-coverage, cho-market, audit-regressions | review |
-| A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | review (đã sửa + test chặn) |
+| A-F07 | `server-offline.mjs` chỉ nghe 127.0.0.1, chặn Host/Origin lạ, bỏ CORS, chặn traversal/dotfile/save.json | done (deploy 22/11 16:20, 56199fdc) |
+| A-F08 | Autosave đếm `online` (cache) thay vì quét bảng tài khoản | done (deploy 22/11 16:20, 56199fdc) |
+| A-F12 | Giới hạn đăng nhập 2 tầng (tên+IP, tên), luôn băm để không lộ tài khoản | done, đã deploy 22/11; **còn nợ reviewer-strong hậu kiểm** |
+| A-F13 | Chợ từ chối giá thiếu/0/âm | done, đã deploy 22/11; **còn nợ reviewer-strong hậu kiểm** |
+| A-F14/F15/F17 | Lọc màu richText, `.assetsignore` file cấu hình, CSP WebSocket đúng host | done (deploy 22/11 16:20, 56199fdc; CSP kiểm `wss://vltk.us`) |
+| A-F16 | `minify = true` cho 3 Worker | done (deploy 22/11, bundle 7,47 MB, start 91 ms) |
+| A-T | 5 test chặn tái diễn: wrangler-config, migration-ledger, schema-coverage, cho-market, audit-regressions | done (5/5 OK local) |
+| A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | done (deploy 22/11, c0065c22) |
 | A-F23 | Cột thừa `category/tags/pinned` + index `portal_posts_event` trên prod D1 | done (gỡ 22/11, 24 bài giữ nguyên) |
 | A-F10/F11/F18 | Bản quyền asset, `docs/` 125.8 MB, tách module client | todo (quyết định nhóm) |
