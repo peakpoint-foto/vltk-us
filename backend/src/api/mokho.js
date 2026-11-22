@@ -7,7 +7,9 @@ export async function moKho(c){
  if(!Number.isInteger(slot)||slot<0||slot>2)return loi(400,'Ô nhân vật không hợp lệ');
  const raw=c.env.DB.raw,row=await raw.prepare('SELECT id,data,ver FROM characters WHERE user_id=? AND slot=?').bind(c.nd.id,slot).first();
  if(!row||!activityOwner(c,row,slot))return loi(409,'Nhân vật đã thay đổi');
- const hero=JSON.parse(row.data),site=cityStorageSite(hero,body.script);
+ let hero;try{hero=JSON.parse(row.data);}catch{return loi(500,'Dữ liệu nhân vật lỗi');}
+ if(!hero||typeof hero!=='object')return loi(500,'Dữ liệu nhân vật lỗi');
+ const site=cityStorageSite(hero,body.script);
  if(!site)return loi(409,'Hãy đứng gần đúng rương chứa đồ để mở kho','qua-xa-kho');
  if(hero.srv?.chet||(Number(hero.srv?.mau?.t)>0&&Number(hero.srv.mau.hp)<=0))return loi(409,'Hãy hồi sinh trước khi mở rương');
  hero.revival={...site.revival};

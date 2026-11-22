@@ -128,6 +128,7 @@ export const BO = [
   "pixel-snap",
   "uiwin-fill",
   "congtac-cas",
+  "mokho-du-lieu-hong",
   "boss-reward-uid",
   "realm-hoi-sinh",
   "cho-mon-cam",
