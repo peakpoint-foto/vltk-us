@@ -36,9 +36,16 @@ assert.equal(danhGia({ tong: 1000, loi5xx: 10, play: 200 }).dat, true, "đúng 1
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 503 }).dat, false, "/play/ khác 200 phải vượt");
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 200, dangNhapLoi: 4, nenDangNhap: 1 }).dat, false, "login > 3× nền");
 assert.equal(danhGia({ tong: 100, loi5xx: 0, play: 200, dangNhapLoi: 3, nenDangNhap: 1 }).dat, true, "đúng 3× chưa vượt");
-const kq = danhGia({ tong: 10, loi5xx: 1, play: 200 });
-assert.equal(kq.lyDo.length, 1);
-console.log("PASS canary: ngưỡng 5xx 1%, /play 200, đăng nhập 3× nền");
+const nho = danhGia({ tong: 10, loi5xx: 1, play: 200 });
+assert.equal(nho.dat, true, "mẫu nhỏ: 1 lỗi chưa đủ kết luận (trước đây báo sai vì 10% > 1%)");
+const nhoVuot = danhGia({ tong: 3, loi5xx: 3, play: 200 });
+assert.equal(nhoVuot.dat, false, "mẫu nhỏ: mất toàn bộ request phải báo");
+assert.ok(nhoVuot.lyDo[0].includes("mẫu 3"), nhoVuot.lyDo[0]);
+assert.equal(NGUONG.toiThieuMau, 100);
+assert.equal(NGUONG.loi5xxTuyetDoi, 3);
+assert.equal(danhGia({ tong: 99, loi5xx: 2, play: 200 }).dat, true, "99 mẫu: 2 lỗi dưới ngưỡng tuyệt đối");
+assert.equal(danhGia({ tong: 99, loi5xx: 3, play: 200 }).dat, false, "99 mẫu: 3 lỗi đạt ngưỡng tuyệt đối");
+console.log("PASS canary: 5xx 1% khi ≥100 mẫu, ≥3 lỗi khi mẫu nhỏ, /play 200, đăng nhập 3× nền");
 
 // 3) Công tắc từ xa UI V5: mặc định bật, tắt/bật được, cấu hình lỗi thì bật (an toàn khi rollback).
 const { uiV5Bat, tatUiV5, batUiV5 } = await import("../src/ui-v5-switch.js");

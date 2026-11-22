@@ -6,17 +6,28 @@
 //   node tools/deploy/canary.mjs --url=https://vltk-web.khoa-vnd92.workers.dev --phut=15
 //   node tools/deploy/canary.mjs --auto --baseline-login=3      # tự tắt nhanh khi vượt ngưỡng
 //
-// Ngưỡng (kế hoạch mục 6): 5xx > 1% request /api/*, đăng nhập lỗi > 3× nền 24h, /play/ khác 200.
+// Ngưỡng (kế hoạch mục 6): 5xx > 1% request /api/* khi đã có ≥100 mẫu; mẫu nhỏ hơn thì cần ≥3 lỗi
+// (một lỗi trên vài request không đủ kết luận). Đăng nhập lỗi > 3× nền 24h, /play/ khác 200.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { spawnSync } from "node:child_process";
 
-export const NGUONG = Object.freeze({ tiLe5xx: 0.01, heSoDangNhap: 3, play: 200, cuaSoPhut: 15 });
+export const NGUONG = Object.freeze({
+  tiLe5xx: 0.01,      // chỉ áp dụng khi tổng request ≥ toiThieuMau
+  toiThieuMau: 100,   // dưới ngưỡng này chưa đủ mẫu để nói 1% (1 lỗi / 5 request = 20%)
+  loi5xxTuyetDoi: 3,  // mẫu nhỏ: cần ít nhất 3 lỗi 5xx (mất toàn bộ lượt dò) mới báo
+  heSoDangNhap: 3, play: 200, cuaSoPhut: 15,
+});
 
 export function danhGia({ tong = 0, loi5xx = 0, play = 0, dangNhapLoi = 0, nenDangNhap = null }, nguong = NGUONG) {
   const tiLe = tong > 0 ? loi5xx / tong : 0;
   const lyDo = [];
   if (play !== nguong.play) lyDo.push(`/play/ trả ${play} (cần ${nguong.play})`);
-  if (tiLe > nguong.tiLe5xx) lyDo.push(`5xx ${(tiLe * 100).toFixed(2)}% > ${nguong.tiLe5xx * 100}%`);
+  const duMau = tong >= nguong.toiThieuMau;
+  if (duMau ? tiLe > nguong.tiLe5xx : loi5xx >= nguong.loi5xxTuyetDoi)
+    lyDo.push(duMau
+      ? `5xx ${(tiLe * 100).toFixed(2)}% > ${nguong.tiLe5xx * 100}% (mẫu ${tong})`
+      : `5xx ${loi5xx} ≥ ${nguong.loi5xxTuyetDoi} (mẫu ${tong} < ${nguong.toiThieuMau}, chưa dùng tỉ lệ)`);
   if (nenDangNhap !== null && nenDangNhap > 0 && dangNhapLoi > nenDangNhap * nguong.heSoDangNhap)
     lyDo.push(`đăng nhập lỗi ${dangNhapLoi} > ${nguong.heSoDangNhap}× nền ${nenDangNhap}`);
   return { dat: lyDo.length === 0, tiLe, lyDo };
@@ -29,8 +40,8 @@ const thamSo = Object.fromEntries(process.argv.slice(2).map((a) => {
 if (process.argv[1] && process.argv[1].endsWith("canary.mjs")) {
   const url = String(thamSo.url || process.env.PROD_URL || "https://vltk-web.khoa-vnd92.workers.dev").replace(/\/$/, "");
   const phut = Math.max(1, Math.min(60, Number(thamSo.phut) || NGUONG.cuaSoPhut));
-  const moc = Date.now(), log = `${process.env.HOME}/vltk-canary-${new Date(moc).toISOString().replace(/[:.]/g, "-")}.jsonl`;
-  const nenFile = `${process.env.HOME}/vltk-canary-baseline.json`;
+  const moc = Date.now(), gocNha = homedir(), log = `${gocNha}/vltk-canary-${new Date(moc).toISOString().replace(/[:.]/g, "-")}.jsonl`;
+  const nenFile = `${gocNha}/vltk-canary-baseline.json`;
   let nenDangNhap = thamSo["baseline-login"] != null ? Number(thamSo["baseline-login"]) : null;
   if (nenDangNhap === null && existsSync(nenFile)) {
     try { nenDangNhap = Number(JSON.parse(readFileSync(nenFile, "utf8")).dangNhapLoi24h) || null; } catch { /* bỏ */ }

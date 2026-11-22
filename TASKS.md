@@ -287,7 +287,7 @@ Kết luận T010: báo cáo handoff sai ở chỗ "các nhánh UI chưa nằm t
 
 ## 4b. Runbook production — D1 migrations 0020–0027
 
-> Chỉ chạy trên **production D1** khi chủ dự án duyệt. Thứ tự dưới đây suy ra từ phụ thuộc bảng; tất cả DDL đều `IF NOT EXISTS` trừ `0027` (ALTER).
+> Chỉ chạy trên **production D1** khi chủ dự án duyệt. Thứ tự dưới đây suy ra từ phụ thuộc bảng. **Không phải mọi DDL đều idempotent:** `0002`/`0005` là `ALTER TABLE … ADD COLUMN`; `0016`–`0019` và `0028` có `CREATE TABLE/INDEX/TRIGGER` (0019 còn `DROP TABLE` + `RENAME`); `0027` là `ALTER TABLE online ADD COLUMN c`. Vì vậy chỉ chạy mỗi file **một lần** theo ledger, không chạy lại file đã áp dụng (preflight 0 cho thấy ledger đang lệch).
 
 **0. KẾT QUẢ PREFLIGHT 17/11 (đọc thật trên prod `vltk-web`): ledger lệch — xem `claude/prod-preflight-20261117.md`. Tóm tắt: 20 file bị coi là “chờ” (0007, 0009–0027); `d1_migrations` chứa tên lạ `0014_cms_revisions.sql`; thiếu 5 bảng + 1 trigger + 4 index; `online` chưa có cột `c`; `ruong_tb`/`phu_quy`/`phong_hoa` không có nhóm trùng. ⇒ KHÔNG chạy `d1 migrations apply`; áp từng file `--file` rồi `INSERT OR IGNORE` vào `d1_migrations`.**
 
