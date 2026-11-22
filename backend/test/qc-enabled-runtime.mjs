@@ -8,8 +8,7 @@ import {createHash} from 'node:crypto';
 import {validQcSpawn} from '../src/quai-chung-spawn.js';
 assert.ok(process.env.AUDIT_TOOL_MODULES,'AUDIT_TOOL_MODULES is required');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_qc-enabled.cjs'));
-const {Miniflare}=require('miniflare'),{build}=require('esbuild');
-const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url)),origin='https://qc-enabled.test';
 const bundle=await build({entryPoints:[join(root,'backend/test/qc-enabled-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser'});
 const options={cf:false,port:0,workers:[{name:'qc-enabled',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',

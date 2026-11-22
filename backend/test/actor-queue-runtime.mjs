@@ -9,8 +9,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 assert.ok(process.env.AUDIT_TOOL_MODULES,'AUDIT_TOOL_MODULES is required');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_actor-queue.cjs'));
-const {Miniflare}=require('miniflare'),{build}=require('esbuild');
-const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url)),origin='https://actor-queue.test',baseline=process.env.ACTOR_BASELINE_REF;
 const plugins=[];
 if(baseline){

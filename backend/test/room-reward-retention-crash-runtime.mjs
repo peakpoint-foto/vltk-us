@@ -13,8 +13,7 @@ if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const windows = process.platform === 'win32';
 const root=fileURLToPath(new URL('../../',import.meta.url)),self=fileURLToPath(import.meta.url);
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
-const {Miniflare}=require('miniflare');
-const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 async function bounded(promise,ms,label){let timer;try{return await Promise.race([promise,new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error(label+' timeout')),ms);})]);}finally{clearTimeout(timer);}}
 const digest=data=>createHash('sha256').update(data).digest('hex');

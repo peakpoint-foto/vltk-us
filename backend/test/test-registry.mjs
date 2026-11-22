@@ -21,9 +21,6 @@ const files = readdirSync(new URL("./", import.meta.url))
   .filter((f) => f.endsWith(".mjs") && f !== "register.mjs")
   .map((f) => f.slice(0, -4));
 const fileSet = new Set(files);
-// Helper thuần (không phải test) khai trong registry.helpers, ví dụ loader hoặc wrapper miniflare.
-const helperNames = new Set(Object.keys(registry.helpers || {})
-  .map((p) => p.replace(/^backend\/test\//, "").replace(/\.mjs$/, "")));
 const bo = new Set(BO);
 const pc = new Set(PC_TESTS);
 const labels = new Set(["core", "pc", "workerd", "staging", "manual-server", "manual", "blocked"]);
@@ -37,7 +34,7 @@ for (const [ten, e] of Object.entries(registry.backend)) {
   }
   if (e.label === "pc") assert.deepEqual(e.requires, ["server clone/server1"], `${ten} thiếu requires`);
 }
-for (const ten of files) assert.ok(registry.backend[ten] || helperNames.has(ten), `file chưa được phân loại: ${ten}`);
+for (const ten of files) assert.ok(registry.backend[ten], `file chưa được phân loại: ${ten}`);
 
 for (const ten of bo) {
   const e = registry.backend[ten];
@@ -55,9 +52,7 @@ const audit = doc("../../claude/test-ngoai-cam-20261117.txt")
   .filter((t) => t && !t.startsWith("#") && t.includes("-"));
 const runtime = audit.filter((t) => {
   try {
-    const src = readFileSync(new URL(`./${t}.mjs`, import.meta.url), "utf8");
-    // 5 test chuyển sang `miniflare-runtime.mjs` nên không còn chuỗi AUDIT_TOOL_MODULES trong file.
-    return src.includes("AUDIT_TOOL_MODULES") || src.includes("miniflare-runtime.mjs");
+    return readFileSync(new URL(`./${t}.mjs`, import.meta.url), "utf8").includes("AUDIT_TOOL_MODULES");
   } catch {
     return false;
   }
@@ -75,7 +70,7 @@ for (const [label, names] of Object.entries(registry.runtime)) {
   for (const ten of names) assert.equal(registry.backend[ten]?.label, label, `${ten} sai label ${label}`);
 }
 const auditFiles = files.filter((f) => {
-  if (f === "test-registry" || helperNames.has(f)) return false;
+  if (f === "test-registry") return false;
   try {
     return readFileSync(new URL(`./${f}.mjs`, import.meta.url), "utf8").includes("AUDIT_TOOL_MODULES");
   } catch {
@@ -86,12 +81,11 @@ const knownAudit = new Set([
   ...registry.runtime.workerd,
   ...registry.runtime.staging,
   ...registry.runtime["manual-server"],
-  ...registry.runtime.manual,
 ]);
 for (const f of auditFiles) assert.ok(knownAudit.has(f), `file AUDIT mới chưa phân loại: ${f}`);
 
 const manual = Object.entries(registry.backend).filter(([, e]) => e.label === "manual").map(([k]) => k);
-assert.equal(manual.length, 5, "manual phải giữ 3 mục cần PC/media/docs + 2 fixture Playwright toi-two-tab");
+assert.equal(manual.length, 3, "manual phải giữ 3 mục cần PC/media/docs");
 for (const ten of manual) assert.ok(registry.backend[ten].reason, `${ten} thiếu lý do manual`);
 assert.equal(registry.backend["tui-phu"]?.label, "core", "tui-phu đã pass nên phải core");
 assert.ok(registry.backend.quaicung?.note?.includes("12/12"), "quaicung phải ghi chú 12/12");
@@ -169,7 +163,7 @@ assert.match(runnerDoc, /ESBUILD_PIN = "0\.24\.0"/, "runner pin esbuild");
 
 const manualRun = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "manual"], { cwd: root, encoding: "utf8" });
 assert.equal(manualRun.status, 0, "manual phải SKIP");
-assert.equal((manualRun.stdout.match(/^SKIP /gm) || []).length, 5, "manual phải 5 SKIP");
+assert.equal((manualRun.stdout.match(/^SKIP /gm) || []).length, 3, "manual phải 3 SKIP");
 
 const khu = mkdtempSync(join(tmpdir(), "s02-release-"));
 const repo = join(khu, "repo");

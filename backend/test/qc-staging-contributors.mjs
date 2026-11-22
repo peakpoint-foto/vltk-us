@@ -85,10 +85,6 @@ async function createPlayer({account, password}, strength) {
   player.name = 'Q' + randomBytes(5).toString('hex');
   await api(player, characterPath, {hero:{name:player.name, series:0, sex:'m'}});
   player.created = true;
-  // Receipts of earlier runs stay in room_rewards (the character is deleted, the receipts are not), so every query below
-  // identifies this run's fixture by its character id; characters.id is AUTOINCREMENT, so an id is never reused.
-  player.characterId = Number(query(`SELECT id FROM characters WHERE user_id=(SELECT id FROM users WHERE ten='${account}') AND slot=${slot}`)[0]?.id);
-  assert.ok(Number.isInteger(player.characterId) && player.characterId > 0, 'Fixture character id not found');
   query(`UPDATE characters SET data=json_set(data,'$.viTri',json('{"z":319,"x":100,"y":100}'),'$.attr.str',${strength},'$.lvl',75) WHERE user_id=(SELECT id FROM users WHERE ten='${player.account}') AND slot=${slot}`);
   await verifyMovement(player);
   player.ws = new WebSocket(origin.replace('https:', 'wss:') + '/api/ws?zone=319',
@@ -121,7 +117,7 @@ try {
   // The next request on this socket waits for publication from the preceding kill.
   const state = await exchange(final, {t:'qcVao'});
   assert.ok(!state.q.some(row => row[0] === mob[0]));
-  const receipts = query(`SELECT u.ten,r.exp,r.claimed FROM room_rewards r JOIN users u ON u.id=r.user_id WHERE r.character_id IN (${quiet.characterId},${final.characterId}) AND r.slot=${slot} ORDER BY u.ten`);
+  const receipts = query(`SELECT u.ten,r.exp,r.claimed FROM room_rewards r JOIN users u ON u.id=r.user_id WHERE u.ten IN ('${quiet.account}','${final.account}') AND r.slot=${slot} ORDER BY u.ten`);
   assert.equal(receipts.length, 2);
   assert.ok(receipts.every(row => row.exp > 0 && row.claimed === 0));
   for (const player of players) {

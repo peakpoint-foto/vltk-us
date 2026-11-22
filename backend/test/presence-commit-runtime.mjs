@@ -7,8 +7,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 assert.ok(process.env.AUDIT_TOOL_MODULES,'AUDIT_TOOL_MODULES is required');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_presence-commit.cjs'));
-const {Miniflare}=require('miniflare'),{build}=require('esbuild');
-const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild');
 const root=fileURLToPath(new URL('../../',import.meta.url)),origin='https://presence-commit.test';
 const bundle=await build({entryPoints:[join(root,'backend/src/index.js')],bundle:true,write:false,format:'esm',platform:'browser'});
 const options={cf:false,port:0,workers:[{name:'presence-commit',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',

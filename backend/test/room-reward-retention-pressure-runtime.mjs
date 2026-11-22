@@ -12,8 +12,7 @@ import {runRoomRewardRetention,ROOM_REWARD_RETENTION_JOB} from '../src/room-rewa
 import {ROOM_REWARD_RETENTION} from '../src/room-reward-retention.js';
 if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_audit.cjs'));
-const {Miniflare}=require('miniflare');
-const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const {Miniflare,convertV4MiniflareOptions}=require('miniflare');
 const root=fileURLToPath(new URL('../../',import.meta.url)),temp=mkdtempSync(join(tmpdir(),'vltk-retention-pressure-'));
 const options={cf:false,resourcePersistencePath:temp,workers:[{name:'retention-pressure',modules:true,script:'export default {fetch(){return new Response("local fixture");}}',compatibilityDate:'2026-01-01',d1Databases:{DB:'retention-pressure-local'}}]};
 const mf=new Miniflare(convertV4MiniflareOptions?convertV4MiniflareOptions(options):options);

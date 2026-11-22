@@ -65,9 +65,7 @@
     "manual": [
       "city-service-source",
       "lam-an-publishers",
-      "travel-carriage-source",
-      "toi-two-tab-entry",
-      "toi-two-tab-server"
+      "travel-carriage-source"
     ],
     "blocked": [
       "migration-security",
@@ -391,8 +389,7 @@
     },
     "lease-soak": {
       "label": "workerd",
-      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default",
-      "timeoutMs": 420000
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
     "legacy-city-services": {
       "label": "pc",
@@ -634,8 +631,7 @@
     },
     "presence-load-runtime": {
       "label": "workerd",
-      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default",
-      "timeoutMs": 480000
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
     },
     "presence-profile-entry": {
       "label": "core"
@@ -1302,14 +1298,6 @@
     "audit-regressions": {
       "label": "core"
     },
-    "toi-two-tab-entry": {
-      "label": "manual",
-      "reason": "Fixture cho test Playwright toi-two-tab-browser.py (cần trình duyệt); không chạy trong gate mặc định"
-    },
-    "toi-two-tab-server": {
-      "label": "manual",
-      "reason": "Server loopback cho test Playwright toi-two-tab-browser.py (cần AUDIT_TOOL_MODULES); chạy tay"
-    },
     "chat-zone": {
       "label": "core"
     },
@@ -1327,10 +1315,6 @@
     "backend/test/register.mjs": {
       "label": "helper",
       "reason": "Đăng ký loader cho node:test; không phải test"
-    },
-    "backend/test/miniflare-runtime.mjs": {
-      "label": "helper",
-      "reason": "Nạp miniflare cho 38 test workerd; import là chạy, không phải test"
     }
   },
   "portal": {

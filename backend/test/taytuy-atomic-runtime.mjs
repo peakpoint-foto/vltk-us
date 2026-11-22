@@ -1,8 +1,10 @@
 // Host handler plus actual local workerd D1; not authenticated HTTP or edge proof.
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
 import {chayCoThu} from '../src/nguyentu.js';
 import {tayTuy} from '../src/api/taytuy.js';
-const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const runtimePath=process.env.AUDIT_MINIFLARE||(process.env.AUDIT_TOOL_MODULES?process.env.AUDIT_TOOL_MODULES+'/miniflare/dist/src/index.js':'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/miniflare/dist/src/index.js');
+const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(runtimePath));
 const runtime=new Miniflare(convertV4MiniflareOptions({name:'reset-atomic-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-reset'},compatibilityDate:'2026-11-01'}));
 try{
  const actual=await runtime.getD1Database('DB');let hook=null,passed=0;
