@@ -9,7 +9,7 @@ const LEDGER = ['0001_portal', '0002_nguyen_tu', '0003_kho_ruong', '0004_tinh_na
   '0012_room_reward_retention', '0013_room_reward_retention_job', '0014_two_realms_economy', '0015_supporter_entitlements', '0016_wallet_journal',
   '0017_weekly_progress', '0018_pve_runs', '0019_weekly_pve', '0028_cms_revisions'].map(n => n + '.sql');
 // Đã áp tay trên production nhưng chưa ghi sổ: xem chú thích đầu file (lệnh INSERT INTO d1_migrations).
-const PENDING_LEDGER = ['0029_portal_v2.sql'];
+const PENDING_LEDGER = [];
 const last = Math.max(...LEDGER.map(n => Number(n.slice(0, 4))));
 const files = readdirSync(new URL('../../portal/migrations/', import.meta.url)).filter(f => f.endsWith('.sql'));
 for (const f of files) assert.ok(LEDGER.includes(f) || PENDING_LEDGER.includes(f) || Number(f.slice(0, 4)) > last,

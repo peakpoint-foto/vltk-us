@@ -170,5 +170,6 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - Báo cáo đầy đủ: `AUDIT-2026-11-22.md` (mục 12 đối chiếu với `main`).
 - `main` là nhánh production thật; nhánh mặc định GitHub (`codex/candidate-0-20261115`) đã cũ — nên đổi default sang `main`.
 - #65 (pin nguồn map.js) đã squash vào `main`; sau đó full suite 263/263 đạt.
-- PR #91 thêm F07/F08/F12–F17 + 5 test; migration production mới nhất là 0028, `0029_portal_v2.sql` đang chờ áp.
+- PR #91 thêm F07/F08/F12–F17/F22 + 5 test; migration production mới nhất là 0028, không có migration chờ áp.
+- F23: đã gỡ `portal_posts.category/tags/pinned` + index `portal_posts_event` trên prod (22/11).
 - Deploy đang hoãn theo chủ dự án.
