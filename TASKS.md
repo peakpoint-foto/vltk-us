@@ -36,6 +36,7 @@
 | T020 | Chặn nhịp epoch cũ trước khi ghi + presence ghi ngay khi đổi bãi/bản quái | Executor | Reviewer tăng cường | done | `codex/candidate-5-20261117` | — |
 | T021 | Dọn runner: xoá 43 tên BO không có file, đăng ký 128 test pass (BO 240), ghi 50 test ngoài cờ | Executor | Reviewer routine | done | `codex/candidate-5-20261117` | — |
 | T022 | Sửa lỗi mã hoá chuỗi HUD (main.js 15.005 U+FFFD / 957 dòng) | Executor | Reviewer routine | blocked | — | cần bản gốc trước chuyển mã |
+| T025 | F12b: chống khoá tài khoản người khác + UPSERT nguyên tử bộ đếm đăng nhập (fail closed) | Executor | Reviewer tăng cường | review (chờ reviewer-strong) | `claude/vibrant-bohr-t0srle` | — |
 
 ## 2. Chi tiết task
 
@@ -366,6 +367,23 @@ Lệnh mẫu từng bước:
 - **Kiểm tra**: `node tools/chay-tat-ca-test.mjs`; `node tools/ui-v5-matrix.mjs` (staging).
 - **Reviewer**: reviewer routine + reviewer-strong (A5 trade).
 - **Branch**: `feat/ui-v5`.
+
+### T025 — F12b: khoá tài khoản người khác + race bộ đếm đăng nhập
+
+- **Nguồn**: review bảo mật 22/11/2026 (mức trung bình) cho `b0805e0` (F12).
+- **Phạm vi file**: `backend/src/api/taikhoan.js`, `backend/test/audit-regressions.mjs`.
+- **Thay đổi**:
+  - Mỗi lượt thử giữ chỗ bằng `INSERT ... ON CONFLICT DO UPDATE SET count=count+1 RETURNING count` cho `loginfail:<tên>:<IP16>:<window>` rồi `loginfail-user:<tên>:<window>` **trước** khi so mật khẩu; vượt trần → 429.
+  - Ghi bộ đếm lỗi → 503 + `console.error` (fail closed), không nuốt lỗi.
+  - Đăng nhập đúng: xoá bộ đếm (tên, IP), trả lại 1 lượt ở bộ đếm theo tên, ghi `loginok:<tên>:<IP16>` (TTL `LOGIN_OK_TTL`, mặc định 7 ngày).
+  - Chỉ vượt trần theo tên: (tên, IP) có `loginok` còn hạn vẫn được so mật khẩu; vẫn chịu trần theo (tên, IP). IP lạ vẫn 429.
+  - Giữ "Sai tên hoặc mật khẩu" và luôn băm khi tài khoản không tồn tại.
+- **Acceptance criteria**:
+  - [x] 5 IP × 10 lần sai → chủ ở IP từng thành công 200; IP lạ 429.
+  - [x] 20 request sai song song cùng IP → ≤ LOGIN_FAIL_MAX lượt 401.
+  - [x] Lỗi ghi bộ đếm → 503.
+  - [x] `node tools/chay-tat-ca-test.mjs`: 263 đạt, 0 trượt.
+  - [ ] `reviewer-strong` duyệt trước merge (task chạm auth).
 
 ## 5. Mẫu task mới
 
