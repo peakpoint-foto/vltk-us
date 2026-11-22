@@ -64,11 +64,16 @@ thì các tính năng tương ứng tự tắt (admin hiện thông báo). Deplo
 | File | Production `vltk-web` | Staging `vltk-web-staging` |
 |---|---|---|
 | `0020_portal_event_window.sql` (`starts_at`, `ends_at`) | Đã có sẵn, **không chạy** | Đã có sẵn, **không chạy** |
-| `0021_portal_v2.sql` (`category`, `tags`, `pinned` + chỉ mục) | **Cần chạy một lần** (lệnh dưới) | Đã áp ngày 21/11/2026 dưới tên `backend/staging-migrations/0028_portal_v2.sql` |
+| `0021_portal_v2.sql` (`category`, `tags`, `pinned` + chỉ mục) | Đã áp 21/11/2026 (thiếu chỉ mục `portal_posts_pinned`, xem dưới) | Đã áp ngày 21/11/2026 dưới tên `backend/staging-migrations/0028_portal_v2.sql` |
+| `0022_missing_tables.sql` (`lich_hd`, `minh_chu`, `nhat_chia_se`, `tk_score_writes`, `tu_lam`) | Đã có sẵn, `IF NOT EXISTS` nên chạy lại vô hại | Đã có sẵn; bản staging là `0029_missing_tables.sql` |
+
+Production còn thiếu một chỉ mục tăng tốc của 0021 (không ảnh hưởng tính năng):
 
 ```bash
-cd backend && npx wrangler d1 execute vltk-web --remote --file=../portal/migrations/0021_portal_v2.sql
+cd backend && npx wrangler d1 execute vltk-web --remote --command="CREATE INDEX IF NOT EXISTS portal_posts_pinned ON portal_posts(type, status, pinned, published_at)"
 ```
+
+`backend/test/schema-coverage.mjs` chặn việc code dùng bảng mà repo không tạo; `backend/test/wrangler-config.mjs` chặn cấu hình deploy thiếu realm, binding hoặc cổng staging. Cả hai chạy bằng `npm run test:config` và trong CI.
 
 ## Bảo mật
 
