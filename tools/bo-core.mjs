@@ -157,5 +157,6 @@ export const BO = [
   "chat-zone",
   "ws-single-session",
   "phien-game",
-  "pagehide-thoat"
+  "pagehide-thoat",
+  "throwheld-guard"
 ];

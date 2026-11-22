@@ -1316,6 +1316,9 @@
     },
     "pagehide-thoat": {
       "label": "core"
+    },
+    "throwheld-guard": {
+      "label": "core"
     }
   },
   "helpers": {
