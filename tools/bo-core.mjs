@@ -152,5 +152,6 @@ export const BO = [
   "migration-ledger",
   "schema-coverage",
   "cho-market",
-  "audit-regressions"
+  "audit-regressions",
+  "thoat-roi"
 ];

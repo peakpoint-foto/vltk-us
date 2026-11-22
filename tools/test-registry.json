@@ -1301,6 +1301,9 @@
     "toi-two-tab-server": {
       "label": "manual",
       "reason": "Server loopback cho test Playwright toi-two-tab-browser.py (cần AUDIT_TOOL_MODULES); chạy tay"
+    },
+    "thoat-roi": {
+      "label": "core"
     }
   },
   "helpers": {
