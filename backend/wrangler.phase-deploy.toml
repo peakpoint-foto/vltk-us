@@ -27,13 +27,29 @@ database_id = "cd2055f2-e56a-44ef-b6d4-a8a48ff16a36"
 name = "PHONG"
 class_name = "Phong"
 
+[[durable_objects.bindings]]
+name = "PVE_WORLDS"
+class_name = "PveWorld"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phong"]
 
 [vars]
+# Cùng Worker/DB với wrangler.staging.toml: các khoá dưới đây phải giữ khớp file đó
+# (backend/test/wrangler-config.mjs kiểm). Thiếu STAGING_SAFE_MODE là staging mở cho mọi tài khoản.
+REALM_COMPAT = "1"
 SESSION_TTL = "604800"
+STAGING_SAFE_MODE = "1"
+STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
+STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114"
 
 
 
 # TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
+
+
+# DO PveWorld (world PvE dùng chung): api/pve-world.js, pve-stream.js, pve-action.js cần binding PVE_WORLDS.
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PveWorld"]

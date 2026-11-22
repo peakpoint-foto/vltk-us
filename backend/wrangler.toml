@@ -27,6 +27,10 @@ database_id = "ca20f8e0-e28e-4c02-aaf9-d4f0be0703da"
 name = "PHONG"
 class_name = "Phong"
 
+[[durable_objects.bindings]]
+name = "PVE_WORLDS"
+class_name = "PveWorld"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phong"]
@@ -35,9 +39,20 @@ new_sqlite_classes = ["Phong"]
 crons = ["*/10 * * * *"]
 
 [vars]
+# BẮT BUỘC: thiếu cả REALM_ID lẫn REALM_COMPAT thì mọi POST /api/* của game và /ws trả 503 "realm-config".
+# `wrangler deploy` GHI ĐÈ biến đặt trên dashboard, nên giá trị phải nằm ở đây.
+# Production chưa có dữ liệu realm (economy_receipts/pve_runs rỗng, kiểm 22/11/2026) => giữ chế độ một realm cũ.
+# Chuyển sang REALM_ID = "ctc" | "phlt" là quyết định sản phẩm (đổi luật kinh tế): bỏ REALM_COMPAT khi đặt REALM_ID.
+REALM_COMPAT = "1"
 SESSION_TTL = "604800"
 ROOM_REWARD_RETENTION_ENABLED = "0" # only enable after retention/cutover gates
 
 
 
 # TEST_MODE="1" chỉ đặt ở staging/local (wrangler dev --var TEST_MODE:1). KHÔNG đặt ở production: nó mở cổng thử Viêm Đế/Tống Kim/Phong Hỏa/Vượt Ải.
+
+
+# DO PveWorld (world PvE dùng chung): api/pve-world.js, pve-stream.js, pve-action.js cần binding PVE_WORLDS.
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PveWorld"]
