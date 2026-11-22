@@ -89,7 +89,6 @@ import { loiNhan } from "./api/loinnhan.js";
 import { diemDanh } from "./api/diemdanh.js";
 import { satThu } from "./api/satthu.js";
 import { pld } from "./api/pld.js";
-import { thoat } from "./api/thoat.js";
 import { portal, sameOriginWrite, authRateLimit } from "../../portal/src/server.js";
 import { dangMo } from "./congtac.js";
 import { demViec } from "./gioihan-viec.js";
@@ -241,7 +240,6 @@ const RIENG = {
   "diem-danh:POST": diemDanh,
   "sat-thu:POST": satThu,
   "pld:POST": pld,
-  "thoat:POST": thoat,
 };
 
 const worker = {

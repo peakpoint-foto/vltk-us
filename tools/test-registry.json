@@ -1310,28 +1310,13 @@
       "label": "manual",
       "reason": "Server loopback cho test Playwright toi-two-tab-browser.py (cần AUDIT_TOOL_MODULES); chạy tay"
     },
-    "thoat-roi": {
-      "label": "core"
-    },
     "chat-zone": {
-      "label": "core"
-    },
-    "ws-single-session": {
-      "label": "core"
-    },
-    "phien-game": {
-      "label": "core"
-    },
-    "pagehide-thoat": {
       "label": "core"
     },
     "throwheld-guard": {
       "label": "core"
     },
     "reward-claim-guard": {
-      "label": "core"
-    },
-    "ws-close-presence": {
       "label": "core"
     },
     "qc-storage-row-guard": {
