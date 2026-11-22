@@ -1307,6 +1307,9 @@
     },
     "chat-zone": {
       "label": "core"
+    },
+    "ws-single-session": {
+      "label": "core"
     }
   },
   "helpers": {

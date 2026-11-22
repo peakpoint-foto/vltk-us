@@ -154,5 +154,6 @@ export const BO = [
   "cho-market",
   "audit-regressions",
   "thoat-roi",
-  "chat-zone"
+  "chat-zone",
+  "ws-single-session"
 ];
