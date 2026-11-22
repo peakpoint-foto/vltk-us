@@ -158,5 +158,6 @@ export const BO = [
   "ws-single-session",
   "phien-game",
   "pagehide-thoat",
-  "throwheld-guard"
+  "throwheld-guard",
+  "reward-claim-guard"
 ];

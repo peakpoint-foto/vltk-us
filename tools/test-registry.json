@@ -1319,6 +1319,9 @@
     },
     "throwheld-guard": {
       "label": "core"
+    },
+    "reward-claim-guard": {
+      "label": "core"
     }
   },
   "helpers": {
