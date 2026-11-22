@@ -58,22 +58,28 @@ node portal/tools/build-art.mjs                                                 
 
 ## Migration D1
 
+Production (`vltk-web`) áp migration bằng `wrangler d1 migrations apply` từ `portal/migrations/` (bảng `d1_migrations`,
+kiểm ngày 22/11/2026: 28 dòng, đến `0028_cms_revisions.sql`). Các file `0020`–`0028` trong repo được lấy nguyên văn
+từ nhánh `chore/go-release-proof` để khớp đúng tên trong sổ đó. Staging dùng chuỗi riêng `backend/staging-migrations/`.
+
 Code tự đọc `PRAGMA table_info(portal_posts)`: nếu DB chưa có `category`, `tags`, `pinned`, `starts_at`, `ends_at`
-thì các tính năng tương ứng tự tắt (admin hiện thông báo). Deploy code trước hay chạy migration trước đều an toàn.
+thì các tính năng tương ứng tự tắt (admin hiện thông báo).
 
 | File | Production `vltk-web` | Staging `vltk-web-staging` |
 |---|---|---|
-| `0020_portal_event_window.sql` (`starts_at`, `ends_at`) | Đã có sẵn, **không chạy** | Đã có sẵn, **không chạy** |
-| `0021_portal_v2.sql` (`category`, `tags`, `pinned` + chỉ mục) | Đã áp 21/11/2026 (thiếu chỉ mục `portal_posts_pinned`, xem dưới) | Đã áp ngày 21/11/2026 dưới tên `backend/staging-migrations/0028_portal_v2.sql` |
-| `0022_missing_tables.sql` (`lich_hd`, `minh_chu`, `nhat_chia_se`, `tk_score_writes`, `tu_lam`) | Đã có sẵn, `IF NOT EXISTS` nên chạy lại vô hại | Đã có sẵn; bản staging là `0029_missing_tables.sql` |
+| `0028_cms_revisions.sql` (thêm `starts_at`, `ends_at` + bảng CMS) | Đã áp, có trong sổ | — |
+| `0029_portal_v2.sql` (`category`, `tags`, `pinned` + chỉ mục) | Cột đã thêm tay 21/11, **chưa ghi sổ**, thiếu chỉ mục `portal_posts_pinned` | Đã áp dưới tên `backend/staging-migrations/0028_portal_v2.sql` |
 
-Production còn thiếu một chỉ mục tăng tốc của 0021 (không ảnh hưởng tính năng):
+**Bắt buộc trước lần `migrations apply` tới trên production** (nếu không lệnh sẽ dừng ở ALTER trùng cột), từ thư mục `backend/`:
 
 ```bash
-cd backend && npx wrangler d1 execute vltk-web --remote --command="CREATE INDEX IF NOT EXISTS portal_posts_pinned ON portal_posts(type, status, pinned, published_at)"
+npx wrangler d1 execute vltk-web --remote --command="CREATE INDEX IF NOT EXISTS portal_posts_pinned ON portal_posts(type, status, pinned, published_at); INSERT INTO d1_migrations(name) VALUES ('0029_portal_v2.sql')"
 ```
 
-`backend/test/schema-coverage.mjs` chặn việc code dùng bảng mà repo không tạo; `backend/test/wrangler-config.mjs` chặn cấu hình deploy thiếu realm, binding hoặc cổng staging. Cả hai chạy bằng `npm run test:config` và trong CI.
+Các test chặn tái diễn (chạy bằng `npm run test:config`, `npm test` và trong CI):
+- `backend/test/migration-ledger.mjs`: file mới phải có số lớn hơn số cuối trong sổ production.
+- `backend/test/schema-coverage.mjs`: code không được dùng bảng mà repo không tạo.
+- `backend/test/wrangler-config.mjs`: cấu hình deploy phải có realm, binding, cổng staging và `minify`.
 
 ## Bảo mật
 

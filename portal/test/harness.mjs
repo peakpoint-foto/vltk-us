@@ -47,7 +47,7 @@ function statements(sql) {
 export function createDb({ schemaLevel = 'v2' } = {}) {
   const env = d1();
   const files = [join(ROOT, 'backend/schema.sql'), ...readdirSync(join(ROOT, 'portal/migrations')).sort().map(f => join(ROOT, 'portal/migrations', f))]
-    .filter(f => schemaLevel === 'v2' || !/0021_portal_v2/.test(f));
+    .filter(f => schemaLevel === 'v2' || !/0029_portal_v2/.test(f));
   for (const file of files) for (const sql of statements(readFileSync(file, 'utf8'))) {
     try { env._db.exec(sql); } catch (e) { if (!/duplicate column|already exists/i.test(e.message)) { /* các bảng game không dùng trong portal: bỏ qua */ } }
   }

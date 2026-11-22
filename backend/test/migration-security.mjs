@@ -20,6 +20,8 @@ for (const mode of ['fresh', 'legacy']) {
       // 0002 is the documented legacy-only ALTER. Fresh schema already has ver.
       const path = mode === 'fresh' && name === '0002_nguyen_tu.sql'
         ? new URL('../staging-migrations/' + name, import.meta.url) : new URL(name, migrations);
+      // 0027 alters the runtime-created `online` table (backend/src/schema.js); real DBs already have it.
+      if (name === '0027_online_mode.sql') db.exec(readFileSync(new URL('../src/schema.js', import.meta.url), 'utf8').match(/"(CREATE TABLE IF NOT EXISTS online [^"]+)"/)[1]);
       db.exec(readFileSync(path, 'utf8'));
     }
     assert.equal(db.prepare('SELECT data FROM characters WHERE user_id=1').get().data, '{"gold":123}');

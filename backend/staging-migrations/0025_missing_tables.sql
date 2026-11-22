@@ -1,6 +1,7 @@
--- Bản staging của portal/migrations/0022_missing_tables.sql. Staging đã có các bảng này (từ 0025_missing_tables.sql,
--- file chưa từng được commit), IF NOT EXISTS nên chạy lại vô hại. Từ thư mục backend/:
---   npx wrangler d1 migrations apply vltk-web-staging --remote -c wrangler.staging.toml
+-- F5: DDL cho 5 bảng mà code đã dùng nhưng chưa có migration nào tạo.
+-- Cột suy ra từ câu SQL trong: lich.js, api/quantri.js (lich-hd), api/minhchu.js,
+-- api/nhatchiase.js, tongkim-score.js, api/tulam.js. Chỉ THÊM bảng (IF NOT EXISTS), không đụng dữ liệu cũ.
+
 CREATE TABLE IF NOT EXISTS lich_hd (
   id      INTEGER PRIMARY KEY,
   ten     TEXT NOT NULL,
@@ -12,6 +13,7 @@ CREATE TABLE IF NOT EXISTS lich_hd (
   sua_ai  TEXT,
   sua_luc TEXT
 );
+
 CREATE TABLE IF NOT EXISTS minh_chu (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   slot    INTEGER NOT NULL,
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS minh_chu (
   luc     TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, slot)
 );
+
 CREATE TABLE IF NOT EXISTS nhat_chia_se (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   ten     TEXT NOT NULL,
@@ -31,6 +34,7 @@ CREATE TABLE IF NOT EXISTS nhat_chia_se (
   luc     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS nhat_chia_se_luc ON nhat_chia_se(luc);
+
 CREATE TABLE IF NOT EXISTS tk_score_writes (
   id      TEXT PRIMARY KEY,
   tran_id INTEGER NOT NULL,
@@ -38,6 +42,7 @@ CREATE TABLE IF NOT EXISTS tk_score_writes (
   kim     INTEGER NOT NULL,
   luc     INTEGER NOT NULL
 );
+
 CREATE TABLE IF NOT EXISTS tu_lam (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   slot    INTEGER NOT NULL,
