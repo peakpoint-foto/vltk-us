@@ -156,5 +156,6 @@ export const BO = [
   "thoat-roi",
   "chat-zone",
   "ws-single-session",
-  "phien-game"
+  "phien-game",
+  "pagehide-thoat"
 ];

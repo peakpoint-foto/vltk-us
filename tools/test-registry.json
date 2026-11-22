@@ -1313,6 +1313,9 @@
     },
     "phien-game": {
       "label": "core"
+    },
+    "pagehide-thoat": {
+      "label": "core"
     }
   },
   "helpers": {

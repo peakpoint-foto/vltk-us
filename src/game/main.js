@@ -4036,7 +4036,10 @@ addEventListener("keydown", (e) => {
 });
 window.GW_TIENICH = TIENICH;
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (world && hero) save(); Net.flush(); });
-addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, takePending()); } Net.flush(true); });
+// M2: chỉ một đường dọn hiện diện khi rời trang — beacon "api/thoat" (net.js:240) → DO /roi.
+// Nhịp keepalive ở đây có thể tới sau beacon và đăng ký lại hiện diện; trạng thái nhân vật
+// vẫn được save() + flush(true) lưu lại.
+addEventListener("pagehide", () => { if (world && hero) save(); Net.flush(true); });
 
 
 function toggleHorse(on) {
