@@ -5,6 +5,13 @@ import { decodePNG, regionStats, contrast } from "./tham-my-lib.mjs";
 const require = createRequire(import.meta.url);
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : d; };
 
+// ensureHero GHI ĐÈ ô nhân vật 0 trên server --api mà không sao lưu: chỉ cho máy này và phải xác nhận.
+const API = arg("api", "http://localhost:3100");
+let apiHost = "";
+try { apiHost = new URL(API).hostname; } catch {}
+if (!/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(apiHost)) { console.error(`--api ${API} không phải localhost: từ chối (script ghi đè ô nhân vật 0)`); process.exit(2); }
+if (!process.argv.includes("--xac-nhan")) { console.error(`Script ghi đè ô nhân vật 0 của ${API} bằng hero-fixture, không sao lưu. Thêm --xac-nhan để chạy.`); process.exit(2); }
+
 let puppeteer = null;
 for (const p of [process.env.PUPPETEER_PATH, "puppeteer-core", "/tmp/proto-tools/node_modules/puppeteer-core"].filter(Boolean)) { try { puppeteer = require(p); break; } catch {} }
 if (!puppeteer) { console.error("Thiếu puppeteer-core: npm i puppeteer-core (hoặc đặt ở /tmp/proto-tools)"); process.exit(2); }
@@ -21,7 +28,7 @@ const HERO = JSON.parse(fs.readFileSync(HERO_FILE, "utf8")).nv[0];
 const only = arg("only", null) ? JSON.parse(arg("only")) : null;
 
 async function ensureHero() {
-  await fetch(arg("api", "http://localhost:3100") + "/api/nv/0", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hero: HERO }) });
+  await fetch(API + "/api/nv/0", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hero: HERO }) });
 }
 
 const CONFIGS = [
