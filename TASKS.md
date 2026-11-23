@@ -499,4 +499,6 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 - T09 room rewards: thay đổi chưa commit trong worktree `E:/ALL JX/NEWEST/vltk-us-wt/t09`; chưa tích hợp. Review xác nhận rollback về publisher cũ có thể xóa grant trong outbox sau pin hoặc quarantine; cần thiết kế shadow bền vững và reconcile, đánh giá rollback/rolling deploy, kiểm thử Durable Object thực và hai reviewer trước khi xét tích hợp.
 - Mã quà: chưa sửa `ma_qua_ct.het=0` vì không phân biệt được giá trị mặc định legacy với việc admin chủ động bỏ hạn. Cần đối chiếu dữ liệu production hoặc quyết định nghiệp vụ trước khi thay đổi.
 - GO-C3: `than-hanh.js` cho phép 341/342 theo quyết định 17/11, `tui-phu.js` cấm; route cũ còn được client dùng. Không thay đổi route/công dụng trước khi được duyệt; 3360 và khác biệt `hero.revival` / `srv.portal` cần quyết định rõ.
+- Weekly-page: chưa sửa xử lý pending hỏng; không xóa `requestId` vì retry bằng ID mới có thể cộng dấu hoặc trừ vật tư hai lần. Cần thiết kế fail-closed và đối soát idempotency.
+- HUD/devtool: đã tích hợp xử lý dòng nhiệm vụ rỗng và cho phép thử tải lại sau lỗi mạng/HTTP (`93b17fd`); test hẹp pass, chưa kiểm giao diện bằng trình duyệt.
 - Các mục audit khác chưa hoàn thành; không coi toàn repo đã được sửa hoặc các kiểm thử workerd/staging là đã chạy. QA staging cần tài khoản cho #68, #89, #87, #88, #64, #81.
