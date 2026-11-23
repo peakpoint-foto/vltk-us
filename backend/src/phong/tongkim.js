@@ -6,7 +6,7 @@ import { gioiHanSatThuong, GH, canhBao } from "../gioihan.js";
 import { tinhChiso } from "../chiso.js";
 import { satThuongPvp, satThuongSauHapThu, canhBaoLech, boDonLech, chieuChuaHoc } from "../pvp.js";
 import {tkPacketAllowed,tkSkillRef,tkActorAlive,projectTkActor,syncTkHealthCache} from '../tongkim-actor.js';
-import {commitTkPvp,TAM_DANH_TK,khoangCachTK} from '../tongkim-pvp.js';
+import {commitTkPvp} from '../tongkim-pvp.js';
 import {healthState} from '../health-state.js';
 import {saveTkScore,finishTkScore} from '../tongkim-score.js';
 
@@ -24,31 +24,29 @@ export function heSoDiemThoiGian(giay, han) {
   return 1 + 2 * k * k;
 }
 
-// GO-C1: kiểm một đòn vào NPC / bot Tống Kim — phe địch + trong tầm vị trí máy chủ.
-export const TAM_DANH_NPC = TAM_DANH_TK;
-function kiemTraDonMuc(sock, pheCua, pheDich, x, y, tam) {
-  if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
-  if (pheDich === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
-  // Vị trí phải là snapshot D1 mỗi thông điệp (dungBaiWS). Cache ph.vt/tkActor là dữ liệu cũ,
-  // có thể lách bằng cách nối lại socket gần mục tiêu — không dùng làm fallback (fail-closed).
-  const pos = sock.viTri && Number.isFinite(Number(sock.viTri.x)) && Number.isFinite(Number(sock.viTri.y)) ? sock.viTri : null;
-  if (!pos) return { ok: false, lyDo: "khong-vi-tri" };
-  const dd = khoangCachTK(pos, x, y);
-  if (!(dd <= tam)) return { ok: false, lyDo: `ngoai-tam ${Math.round(dd)} > ${tam}`, dd };
-  return { ok: true, pheDich, dd };
-}
-// NPC Tống Kim (id < 9000): ph.bi = [id, phe, bậc, …, x, y]
+// GO-C1: kiểm một đòn vào NPC Tống Kim (id < 9000) — phe địch + trong tầm vị trí máy chủ.
+export const TAM_DANH_NPC = 1200;
 export function kiemTraDonNpc(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
   const rowDich = (ph && ph.bi ? ph.bi : []).find((x) => (x[0] | 0) === (Number(id) | 0));
   if (!rowDich) return { ok: false, lyDo: "khong-co-npc" };
-  return kiemTraDonMuc(sock, pheCua, rowDich[1] | 0, Number(rowDich[10] || 0), Number(rowDich[11] || 0), tam);
+  const pheDich = rowDich[1] | 0;
+  if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
+  if (pheDich === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
+  // Vị trí phải là snapshot D1 mỗi thông điệp (dungBaiWS). Cache ph.vt/tkActor là dữ liệu cũ,
+  // có thể lách bằng cách nối lại socket gần NPC — không dùng làm fallback (fail-closed).
+  const pos = sock.viTri && Number.isFinite(Number(sock.viTri.x)) && Number.isFinite(Number(sock.viTri.y)) ? sock.viTri : null;
+  if (!pos) return { ok: false, lyDo: "khong-vi-tri" };
+  const dd = Math.hypot(Number(pos.x) - Number(rowDich[10] || 0), (Number(pos.y) - Number(rowDich[11] || 0)) * 2);
+  if (!(dd <= tam)) return { ok: false, lyDo: `ngoai-tam ${Math.round(dd)} > ${tam}`, dd };
+  return { ok: true, pheDich, dd };
 }
-// Bot "người" (id >= 9000): ph.bot = [id, tên, phe, …], vị trí sống ở ph.botVT (chỉ bot còn sống có mặt trong cả hai)
-export function kiemTraDonBot(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
+// Đòn vào bot "người" (id >= 9000): phải biết phe người đánh và bot phải là phe địch.
+export function kiemTraPheBot(ph, id, pheCua) {
   const rowDich = (ph && ph.bot ? ph.bot : []).find((x) => (x[0] | 0) === (Number(id) | 0));
-  const vt = rowDich && ph.botVT ? ph.botVT.get(rowDich[0]) : null;
-  if (!rowDich || !vt) return { ok: false, lyDo: "khong-co-bot" };
-  return kiemTraDonMuc(sock, pheCua, rowDich[2] | 0, Number(vt.x), Number(vt.y), tam);
+  if (!rowDich) return { ok: false, lyDo: "khong-co-bot" };
+  if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
+  if ((rowDich[2] | 0) === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
+  return { ok: true, pheDich: rowDich[2] | 0 };
 }
 
 export const TONGKIM = {
@@ -246,22 +244,30 @@ export const TONGKIM = {
     if(!tkPacketAllowed(sock,m))return;
     const pheCua = ph.phe.get(sock.ten) | 0;
     // Trạng thái THẬT người chơi gây cho bot: client gửi tkd.st = [[id, choángGiây, chậmGiây], …]
-    // (tkbot.js tkTT). Chỉ ghi nhận ở đây; áp thật sau khi đòn vào đúng bot đó được máy chủ chấp nhận.
-    const stKhai = new Map();
-    for (const s of (Array.isArray(m.st) ? m.st.slice(0, 24) : [])) {
-      if (!Array.isArray(s)) continue;
-      const id = Number(s[0]) | 0;
-      if (id >= 9000) stKhai.set(id, s);
+    // (tkbot.js tkTT). Trước đây máy chủ chỉ suy từ cỡ đòn; nay ưu tiên số client gửi, có trần chống lạm dụng.
+    {
+      const tg = Date.now();
+      for (const s of (Array.isArray(m.st) ? m.st.slice(0, 24) : [])) {
+        const id = Number(s[0]) | 0;
+        if (id < 9000 || !ph.botHP || !ph.botHP.has(id)) continue;
+        const cg = Number(s[1]) || 0, cm = Number(s[2]) || 0;
+        if (cg > 0) ph.botChoang.set(id, Math.max(ph.botChoang.get(id) || 0, tg + Math.min(5000, Math.round(cg * 1000))));
+        if (cm > 0) ph.botCham.set(id, Math.max(ph.botCham.get(id) || 0, tg + Math.min(8000, Math.round(cm * 1000))));
+      }
     }
     for (const r of (Array.isArray(m.d) ? m.d.slice(0, GH.phong.donMoiThongDiep) : [])) {
       if(ph.finishing)break;
       const ref=tkSkillRef({ref:r?.[2]});if(ref===null)continue;
       const id = Number(r[0]) | 0;
-      // GO-C1: đòn vào NPC / bot phe địch phải đúng phe và trong tầm — chặn đứng ở doanh mình
-      // rồi bắn Nguyên Soái địch hoặc giết bot đồng minh từ xa (client sửa gửi tkd.d tuỳ ý).
-      {
-        const kt = id < 9000 ? kiemTraDonNpc(ph, sock, id, pheCua) : kiemTraDonBot(ph, sock, id, pheCua);
-        if (!kt.ok) { canhBao(this.env, sock.ten, id < 9000 ? "tk-npc" : "tk-bot", kt.lyDo); continue; }
+      // GO-C1: đòn vào NPC phe địch phải đúng phe và trong tầm — chặn đứng ở doanh mình
+      // rồi bắn Nguyên Soái địch từ xa (client sửa gửi tkd.d tuỳ ý).
+      if (id < 9000) {
+        const kt = kiemTraDonNpc(ph, sock, id, pheCua);
+        if (!kt.ok) { canhBao(this.env, sock.ten, "tk-npc", kt.lyDo); continue; }
+      } else {
+        // Bot "người": chỉ kiểm PHE (không kiểm tầm — bẫy/chiêu đặt trước vẫn trúng sau khi người đặt đã đi xa).
+        const kt = kiemTraPheBot(ph, id, ph.phe.get(sock.ten));
+        if (!kt.ok) { canhBao(this.env, sock.ten, "tk-bot", kt.lyDo); continue; }
       }
       const rowMuc = id >= 9000 ? ph.bot.find((x) => x[0] === id) : null;
       // sát thương do MÁY CHỦ tính (sock.chiso + mã chiêu + crit); số client gửi chỉ để so cảnh báo
@@ -281,13 +287,6 @@ export const TONGKIM = {
           const ti = dmg / BOT_MAU, tg = Date.now();
           if (ti >= BOT_CHOANG_NGUONG) ph.botChoang.set(id, tg + BOT_CHOANG_MS);
           else if (ti >= BOT_CHAM_NGUONG) ph.botCham.set(id, tg + BOT_CHAM_MS);
-          // trạng thái client khai chỉ có hiệu lực với bot vừa nhận đòn hợp lệ ngay trong gói này
-          const s = stKhai.get(id);
-          if (s) {
-            const cg = Number(s[1]) || 0, cm = Number(s[2]) || 0;
-            if (cg > 0) ph.botChoang.set(id, Math.max(ph.botChoang.get(id) || 0, tg + Math.min(5000, Math.round(cg * 1000))));
-            if (cm > 0) ph.botCham.set(id, Math.max(ph.botCham.get(id) || 0, tg + Math.min(8000, Math.round(cm * 1000))));
-          }
           continue;
         }
         const ib = ph.bot.findIndex((x) => x[0] === id);

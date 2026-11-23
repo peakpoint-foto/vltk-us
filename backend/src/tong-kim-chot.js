@@ -70,7 +70,7 @@ export async function chotTran(db, tranId) {
       const soMon = (thangPhe >= 0 && (r0.phe | 0) === thangPhe) ? (hang === 1 ? 2 : 1) : (hang === 1 ? 1 : 0);
       for (let k = 0; k < soMon; k++) {
         const [iid0] = TK_SHOP[(hang + k) % TK_SHOP.length];
-        mon.push({ n: 1, k: "srv:" + iid0 });
+        mon.push({ u: iid0, n: 1, k: "srv:" + iid0 });
       }
       await raw.prepare(
         "INSERT OR IGNORE INTO tk_thuong (khoa, user_id, slot, tran_id, ten, phe, ha, chet, hang, exp, gold, diem, mon, da_nhan, cho_nhan, luc) " +
