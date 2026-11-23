@@ -29,8 +29,9 @@ const hong = prod.replace('PUBLIC_REGISTRATION = "0"', 'PUBLIC_REGISTRATION = "1
 assert.ok(kiemConfig(hong).length > 0, "guard phải bắt đăng ký mở");
 assert.ok(kiemConfig(prod.replace('class_name = "PveWorld"', 'class_name = "Khac"')).length > 0, "guard phải bắt sai class PvE");
 assert.ok(kiemConfig(prod.replace('new_sqlite_classes = ["PveWorld"]', 'new_sqlite_classes = ["Khac"]')).length > 0, "guard phải bắt sai migration PvE");
+assert.ok(kiemConfig(prod + "\n[vars]\nQUAN_TRI_DEVTOOL = \"1\"\n").some((l) => l.includes("QUAN_TRI_DEVTOOL")), "guard phải bắt QUAN_TRI_DEVTOOL");
 
-for (const cam of ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "[triggers]"]) {
+for (const cam of ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "QUAN_TRI_DEVTOOL", "[triggers]"]) {
   assert.ok(!prodCode.includes(cam), `prod config không được chứa ${cam}`);
 }
 
