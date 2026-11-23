@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chonVersion } from "../../tools/deploy/lay-version.mjs";
+import { timBash } from "../../tools/tim-bash.mjs";
+
+const bash = timBash();
 
 const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -22,13 +25,13 @@ assert.throws(() => chonVersion([{ id: "bad", created_on: "not-a-date", versions
 for (const [ten, text] of [["prod-candidate-5", deploy], ["prod-contain", contain]]) {
   const file = fileURLToPath(new URL(`../../tools/deploy/${ten}.sh`, import.meta.url));
   assert.ok(text.length > 0);
-  const r = spawnSync("bash", ["-n", file], { encoding: "utf8" });
+  const r = spawnSync(bash, ["-n", file], { encoding: "utf8" });
   assert.equal(r.status, 0, `${ten}.sh lỗi cú pháp: ${r.stderr}`);
 }
 
 const httpCheck = fileURLToPath(new URL("../../tools/deploy/http-check.sh", import.meta.url));
 function chayCheck(mock, lenh) {
-  const r = spawnSync("bash", ["-c", `curl(){ ${mock}; }; source "$1"; FAIL=0; ${lenh}; echo "FAIL=$FAIL"`, "bash", httpCheck], { encoding: "utf8" });
+  const r = spawnSync(bash, ["-c", `curl(){ ${mock}; }; source "$1"; FAIL=0; ${lenh}; echo "FAIL=$FAIL"`, "bash", httpCheck], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
 }
@@ -39,7 +42,7 @@ assert.match(chayCheck("printf 200", "check x 200"), /FAIL=0/);
 assert.match(chayCheck("printf 503", "check x 200"), /FAIL=1/);
 
 const releaseGate = fileURLToPath(new URL("../../tools/deploy/release-gate.sh", import.meta.url));
-const gateSyntax = spawnSync("bash", ["-n", releaseGate], { encoding: "utf8" });
+const gateSyntax = spawnSync(bash, ["-n", releaseGate], { encoding: "utf8" });
 assert.equal(gateSyntax.status, 0, `release-gate.sh lỗi cú pháp: ${gateSyntax.stderr}`);
 
 for (const guard of ["origin/main", "kiem-config-prod.mjs", "lay-version.mjs", "SESSION_KEY", "22993", "rollback-target", "--dry-run", "P0_SHA", "snapshot-out", "verify-only", "FAIL=1", "umask 077", "chmod 600", "--data-binary", "-print -quit", "http-check.sh", "release-gate.sh", "bang-chung-release-lib.mjs", "ghi-bang-chung-release.mjs", "kiem-bang-chung-release.mjs", "vltk-release-gate.json"]) {

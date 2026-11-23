@@ -5,6 +5,9 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { timBash } from "../../tools/tim-bash.mjs";
+
+const bash = timBash();
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const helper = join(root, "tools/deploy/asset-gate.sh");
@@ -23,7 +26,7 @@ const scripts = [
 ].map((f) => join(root, "tools/deploy", f));
 
 for (const f of [helper, ...scripts]) {
-  const r = spawnSync("bash", ["-n", f], { encoding: "utf8" });
+  const r = spawnSync(bash, ["-n", f], { encoding: "utf8" });
   assert.equal(r.status, 0, `${f} lỗi cú pháp: ${r.stderr}`);
 }
 
@@ -102,13 +105,13 @@ const setPayloadHash = () => write(testManifest, JSON.stringify({
 setPayloadHash();
 
 const run = (d = dir, o = overlay, p = payload, allow = "") =>
-  spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4" "$5"; echo "RC=$?"', "bash", helperTest, d, o, p, allow], { encoding: "utf8" });
+  spawnSync(bash, ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4" "$5"; echo "RC=$?"', "bash", helperTest, d, o, p, allow], { encoding: "utf8" });
 
 let r = run();
 assert.match(r.stdout, /asset gate version 1/, "helper phải in version");
 assert.match(r.stdout, /RC=0/, "bundle đủ phải qua: " + r.stdout + r.stderr);
 
-const cwdLech = spawnSync("bash", ["-c", 'source "$1"; cd /; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
+const cwdLech = spawnSync(bash, ["-c", 'source "$1"; cd /; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
 assert.match(cwdLech.stdout, /RC=0/, "helper phải độc lập cwd sau khi source: " + cwdLech.stdout + cwdLech.stderr);
 
 rmSync(join(dir, "assets/ui/a.png"));
@@ -155,7 +158,7 @@ assert.match(r.stdout + r.stderr, /RC=1/, "payload đủ số file nhưng sai n�
 assert.match(r.stdout, /payload sha không khớp/);
 
 rmSync(join(dir, "assets/ui/a.png"));
-const caller = spawnSync("bash", ["-c", 'set -euo pipefail; source "$1"; die(){ echo "DIED"; exit 9; }; kiemAssetTruocDeploy "$2" "$3" "$4" || die; echo "AFTER"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
+const caller = spawnSync(bash, ["-c", 'set -euo pipefail; source "$1"; die(){ echo "DIED"; exit 9; }; kiemAssetTruocDeploy "$2" "$3" "$4" || die; echo "AFTER"', "bash", helperTest, dir, overlay, payload], { encoding: "utf8" });
 assert.equal(caller.status, 9, "caller pattern phải dừng qua || die");
 assert.match(caller.stdout, /DIED/);
 assert.doesNotMatch(caller.stdout, /AFTER/);
@@ -165,7 +168,7 @@ const khu2 = mkdtempSync(join(tmpdir(), "asset-hook-copy-"));
 mkdirSync(join(khu2, "tools/deploy"), { recursive: true });
 const helperCopy = join(khu2, "tools/deploy/asset-gate.sh");
 copyFileSync(helper, helperCopy);
-r = spawnSync("bash", ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperCopy, dir, overlay, payload], { encoding: "utf8" });
+r = spawnSync(bash, ["-c", 'source "$1"; kiemAssetTruocDeploy "$2" "$3" "$4"; echo "RC=$?"', "bash", helperCopy, dir, overlay, payload], { encoding: "utf8" });
 assert.match(r.stdout + r.stderr, /RC=1/, "thiếu tool/manifest phải dừng");
 assert.match(r.stdout, /thiếu tools\/kiem\/kiem-asset-404\.mjs|thiếu manifest/);
 
