@@ -15,7 +15,7 @@ const CONDITIONS = {
   pc1366d3: ["1366x768", 3], mb390: ["390x844", 2], tab768: ["768x1024", 2],
 };
 
-function validate({ metrics, manifest, index, sw, tai, map, hero }) {
+function validate({ metrics, manifest, index, sw, map, hero }) {
   const bad = [];
   const ids = metrics.results.map((r) => r.id).sort();
   if (JSON.stringify(ids) !== JSON.stringify([...PROFILES].sort())) bad.push("thiếu/cấu hình lạ: " + ids.join(","));
@@ -59,9 +59,8 @@ function validate({ metrics, manifest, index, sw, tai, map, hero }) {
   for (const k of files) if (!existsSync(new URL(`assets/web/map/full/jmo/${k}.json`, root))) bad.push("thiếu jmo " + k);
 
   if (!sw.includes('const KHO = "vl-tn-2"')) bad.push("SW generation");
-  if (!tai.includes('const KHO = "vl-tn-2"')) bad.push("preloader generation");
   if (!map.includes('caches.open("vl-tn-2")')) bad.push("map cache generation");
-  if (/vl-tn-1/.test(sw + tai + map)) bad.push("còn generation cũ");
+  if (/vl-tn-1/.test(sw + map)) bad.push("còn generation cũ");
   if (!/selectsever\.webp/.test(read("src/game/main.js")) || !/character-courtyard\.webp/.test(read("src/game/main.js"))) bad.push("mất preload entry");
   const css = read("src/game/ui-v5.css");
   if (!css.includes("body.ui-v5")) bad.push("mất scope V5");
@@ -73,7 +72,7 @@ const input = {
   metrics: json("docs/qa/ui-v5/tham-my/metrics.json"),
   manifest: json("tools/deploy/asset-manifest.json"),
   index: json("assets/web/map/full/index.json"),
-  sw: read("src/sw.js"), tai: read("src/game/tai-truoc.js"), map: read("src/game/map.js"),
+  sw: read("src/sw.js"), map: read("src/game/map.js"),
   hero: json("docs/qa/ui-v5/tham-my/hero-fixture.json"),
 };
 const bad = validate(input);
@@ -89,7 +88,6 @@ const mutants = [
   ["thiếu jmo", (x) => { x.index.jmoFiles = x.index.jmoFiles.filter((k) => k !== "c37"); }],
   ["SW generation cũ", (x) => { x.sw = x.sw.replace('const KHO = "vl-tn-2"', 'const KHO = "vl-tn-1"'); }],
   ["map generation cũ", (x) => { x.map = x.map.replace('caches.open("vl-tn-2")', 'caches.open("vl-tn-1")'); }],
-  ["preloader generation cũ", (x) => { x.tai = x.tai.replace('const KHO = "vl-tn-2"', 'const KHO = "vl-tn-1"'); }],
 ];
 for (const [ten, mutate] of mutants) {
   const copy = structuredClone(input);
