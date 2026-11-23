@@ -270,26 +270,28 @@ export async function quanTri(c) {
       if (!tien && !xu && !mon.length) return loi(400, "Chưa chọn quà");
       const dang = body.ai === "dang";
       const rows = await env.DB.prepare(
-        "SELECT user_id, slot FROM characters" + (dang ? " WHERE sua_luc >= datetime('now', '-10 minutes')" : "")).all();
+        "SELECT id, data, ver FROM characters" + (dang ? " WHERE sua_luc >= datetime('now', '-10 minutes')" : "")).all();
       let n = 0, bo = 0;
       for (const r of (rows.results || [])) {
-        // Mỗi nhân vật: đọc ver rồi ghi có điều kiện ver (CAS); ver đổi (bán/chuyển đồ chen vào) thì đọc lại bản mới và áp quà lên đó.
-        let xong = false, coDong = false;
-        for (let lan = 0; lan < 5 && !xong; lan++) {
-          const row = await env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(r.user_id, r.slot).first();
-          if (!row) break;
-          coDong = true;
-          let h; try { h = JSON.parse(row.data); } catch { coDong = false; break; }
-          if (!h) { coDong = false; break; }
+        // Chốt id ngay từ lần chọn người nhận; ghi có điều kiện ver (CAS). Ver đổi (bán/chuyển đồ chen vào) thì đọc lại ĐÚNG id đó
+        // và áp quà lên bản mới; hàng mất / bị tạo lại (id khác) thì bỏ qua, không tặng cho nhân vật thay thế.
+        let row = r, kq = "thu";   // thu = hết lượt thử vẫn xung đột; ok; mat = hàng mất / đổi id; hong = JSON hỏng (không tính)
+        for (let lan = 0; lan < 5 && kq === "thu"; lan++) {
+          if (lan > 0) {
+            row = await env.DB.prepare("SELECT id, data, ver FROM characters WHERE id = ?").bind(r.id).first();
+            if (!row) { kq = "mat"; break; }
+          }
+          let h; try { h = JSON.parse(row.data); } catch { h = null; }
+          if (!h) { kq = "hong"; break; }
           h.gold = (Number(h.gold) || 0) + tien; h.xu = (Number(h.xu) || 0) + xu;
           traoMon(h, mon);
           danhDauQluc(h);
-          const w = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND id = ? AND ver = ?")
-            .bind(JSON.stringify(h), r.user_id, r.slot, row.id, row.ver).run();
+          const w = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE id = ? AND ver = ?")
+            .bind(JSON.stringify(h), r.id, row.ver).run();
           // D1 đếm cả dòng do trigger characters_ver sinh ra -> chỉ 0 mới là xung đột.
-          xong = !!(w.meta && Number(w.meta.changes) >= 1);
+          if (w.meta && Number(w.meta.changes) >= 1) kq = "ok";
         }
-        if (xong) n++; else if (coDong) bo++;
+        if (kq === "ok") n++; else if (kq !== "hong") bo++;
       }
       const ds = [...(tien ? [tien + " vàng"] : []), ...(xu ? [xu + " xu"] : []), ...mon.map((m) => `${Math.max(1, Number(m.n) || 1)} món`)];
       const ghiBo = bo ? `; bỏ qua ${bo} nhân vật do dữ liệu đổi liên tục` : "";
@@ -610,8 +612,9 @@ export async function quanTri(c) {
       // devtool: đẩy nhân vật từ trình duyệt lên (chỉ tài khoản quản trị)
       const slot = Number(body.o) | 0;
       if (!body.hero) return loi(400, "Thiếu hero");
-      await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
+      const w = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
         .bind(JSON.stringify(body.hero), nd.id, slot).run();
+      if (!w.meta || Number(w.meta.changes) < 1) return loi(404, "Không có nhân vật ở ô này");
       await ghiNk("nv", `${nd.ten} ô ${slot}: đẩy nhân vật từ devtool`);
       return json({ ok: true });
     }

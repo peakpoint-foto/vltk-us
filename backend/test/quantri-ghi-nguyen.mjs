@@ -87,6 +87,37 @@ await kiem("qua-tat: xung đột kéo dài thì dừng sau số lần giới h�
   assert.match(nk.chi_tiet, /bỏ qua 1/);
 });
 
+await kiem("qua-tat: nhân vật bị xóa rồi tạo lại cùng ô giữa hai lần thử -> nhân vật mới KHÔNG nhận quà", async () => {
+  const { db, env, sau } = await khoiTao();
+  let da = false;
+  sau.moi = (d) => {
+    if (da || !/"name":"A"/.test(d.data)) return;
+    da = true;
+    db.raw.prepare("DELETE FROM characters WHERE user_id = 2 AND slot = 0").run();
+    db.raw.prepare("INSERT INTO characters (user_id, slot, data) VALUES (2, 0, ?)").run(JSON.stringify({ name: "A2", gold: 0, xu: 0, bag: [] }));
+  };
+  const r = await goi(env, "qua-tat", { ai: "tat", tien: 10 });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  assert.ok(da);
+  const moi = await docNv(db, 2, 0);
+  assert.equal(moi.name, "A2");
+  assert.equal(moi.gold, 0, "nhân vật thay thế không được nhận quà");
+  assert.equal((await docNv(db, 3, 0)).gold, 15);
+  assert.match(r.j.msg, /bỏ qua 1/);
+  const nk = await db.prepare("SELECT chi_tiet FROM nhat_ky WHERE viec = 'qua-tat'").first();
+  assert.match(nk.chi_tiet, /bỏ qua 1/);
+});
+
+await kiem("qua-tat: số truy vấn như base (1 SELECT + 1 UPDATE mỗi nhân vật khi không xung đột)", async () => {
+  const { env } = await khoiTao();
+  const sqls = [];
+  const goc = env.DB.prepare;
+  env.DB.prepare = (sql) => { sqls.push(sql); return goc(sql); };
+  await goi(env, "qua-tat", { ai: "tat", tien: 10 });
+  const chars = sqls.filter((q) => /characters/.test(q));
+  assert.equal(chars.length, 1 + 2, chars.join("\n"));
+});
+
 await kiem("qua-tat: không xung đột thì cộng quà cho mọi nhân vật, ver tăng 1", async () => {
   const { db, env } = await khoiTao();
   const v0 = (await db.prepare("SELECT ver FROM characters WHERE user_id = 2").first()).ver;
@@ -116,6 +147,13 @@ await kiem("quan-tri/nv: bật devtool (staging) -> ghi được và có nhat_ky
   const nk = await db.prepare("SELECT boi, chi_tiet FROM nhat_ky WHERE viec = 'nv'").first();
   assert.ok(nk, "phải có dòng nhật ký viec = nv");
   assert.equal(nk.boi, "qt");
+});
+
+await kiem("quan-tri/nv: ô không có nhân vật -> 404, không ghi nhat_ky", async () => {
+  const { db, env } = await khoiTao({ QUAN_TRI_DEVTOOL: "1" });
+  const r = await goi(env, "nv", { o: 2, hero: { name: "X" } });
+  assert.equal(r.status, 404);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM nhat_ky WHERE viec = 'nv'").first()).n, 0);
 });
 
 console.log(`quantri-ghi-nguyen: ${ok} ok`);
