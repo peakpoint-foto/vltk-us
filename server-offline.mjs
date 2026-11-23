@@ -58,15 +58,23 @@ function loadSave() {
   return macDinh();
 }
 
-// Ghi tạm rồi đổi tên: mất điện/kill giữa chừng không để save.json cụt. Tên tạm kết thúc .bak để .gitignore/.assetsignore (*.bak*) đã phủ.
-const SAVE_TAM = `${SAVE_FILE}.tam.bak`;
+// Ghi tạm (tên riêng theo pid) + fsync rồi đổi tên: mất điện/kill giữa chừng không để save.json cụt. Lỗi thì giữ bản cũ và ném lỗi lên để route trả 500.
+// Tên tạm kết thúc .bak để .gitignore/.assetsignore (*.bak*) đã phủ.
 function writeSave(data) {
+  const tam = `${SAVE_FILE}.${process.pid}.tam.bak`;
+  let fd = null;
   try {
-    fs.writeFileSync(SAVE_TAM, JSON.stringify(data, null, 2), "utf8");
-    fs.renameSync(SAVE_TAM, SAVE_FILE);
+    fd = fs.openSync(tam, "w");
+    fs.writeFileSync(fd, JSON.stringify(data, null, 2), "utf8");
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tam, SAVE_FILE);
   } catch (e) {
     console.error("Lỗi ghi save.json:", e.message);
-    try { fs.rmSync(SAVE_TAM, { force: true }); } catch {}
+    if (fd !== null) { try { fs.closeSync(fd); } catch {} }
+    try { fs.rmSync(tam, { force: true }); } catch {}
+    throw e;
   }
 }
 
@@ -482,7 +490,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`========================================`);
   console.log(` VÕ LÂM IDLE (OFFLINE SERVER)`);
-  console.log(` Server đang chạy tại: http://localhost:${PORT}`);
+  console.log(` Server đang chạy tại: http://localhost:${server.address().port}`);
   console.log(` Mở trình duyệt và truy cập link trên để chơi.`);
   console.log(` Dữ liệu nhân vật lưu tại: save.json`);
   console.log(`========================================`);

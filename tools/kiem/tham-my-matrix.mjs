@@ -28,7 +28,8 @@ const HERO = JSON.parse(fs.readFileSync(HERO_FILE, "utf8")).nv[0];
 const only = arg("only", null) ? JSON.parse(arg("only")) : null;
 
 async function ensureHero() {
-  await fetch(API + "/api/nv/0", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hero: HERO }) });
+  const r = await fetch(API + "/api/nv/0", { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hero: HERO }) });
+  if (!r.ok) { console.error(`ensureHero: POST ${API}/api/nv/0 trả ${r.status}, dừng`); process.exit(1); }
 }
 
 const CONFIGS = [

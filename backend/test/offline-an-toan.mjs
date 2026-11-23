@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
-import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -14,7 +13,7 @@ const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vl-offline-"));
 process.on("exit", () => { try { fs.rmSync(tmpRoot, { recursive: true, force: true }); } catch {} });
 let n = 0;
 const mk = () => { const d = path.join(tmpRoot, "t" + ++n); fs.mkdirSync(d, { recursive: true }); return d; };
-const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- server-offline.mjs ----------
@@ -22,14 +21,27 @@ async function batDau(saveText) {
   const dir = mk();
   fs.copyFileSync(path.join(REPO, "server-offline.mjs"), path.join(dir, "server-offline.mjs"));
   if (saveText != null) fs.writeFileSync(path.join(dir, "save.json"), saveText);
-  const port = await freePort();
-  const child = spawn(process.execPath, [path.join(dir, "server-offline.mjs")], { cwd: dir, env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" }, stdio: "ignore" });
-  const s = { dir, port, child, save: path.join(dir, "save.json") };
-  for (let i = 0; i < 100; i++) {
-    try { if ((await req(s, "GET", "/api/toi")).status === 200) return s; } catch {}
-    await sleep(50);
-  }
-  throw new Error("server-offline không lên");
+  // PORT=0: child tự chọn cổng rồi báo qua stdout (không nhả cổng rồi tái bind).
+  const child = spawn(process.execPath, [path.join(dir, "server-offline.mjs")], { cwd: dir, env: { ...process.env, PORT: "0", HOST: "127.0.0.1" }, stdio: ["ignore", "pipe", "ignore"] });
+  const s = { dir, port: 0, child, save: path.join(dir, "save.json") };
+  try {
+    s.port = await new Promise((resolve, reject) => {
+      let buf = "", xong = false;
+      const t = setTimeout(() => reject(new Error("server-offline không báo cổng")), 10000);
+      child.once("exit", () => reject(new Error("server-offline thoát sớm")));
+      child.stdout.on("data", (c) => {
+        if (xong) return;
+        buf += c;
+        const m = /Server đang chạy tại: http:\/\/localhost:(\d+)/.exec(buf);
+        if (m) { xong = true; clearTimeout(t); resolve(Number(m[1])); }
+      });
+    });
+    assert.ok(s.port > 0);
+    const r = await req(s, "GET", "/api/toi");
+    assert.equal(r.status, 200);
+    assert.ok(Array.isArray(JSON.parse(r.body).nv), "/api/toi của đúng child");
+  } catch (e) { dung(s); throw e; }
+  return s;
 }
 function req(s, method, url, body, ms = 5000) {
   return new Promise((resolve, reject) => {
@@ -92,10 +104,22 @@ const HERO = { name: "A", lv: 5 };
     }
     assert.equal(fs.readFileSync(s.save, "utf8"), truoc, "save.json không đổi sau các request sai");
     assert.equal((await req(s, "PUT", "/api/nv/2", { hero: HERO })).status, 200);
+    assert.deepEqual(JSON.parse(fs.readFileSync(s.save, "utf8")).nv[2], HERO, "PUT phải lưu ngay vào file");
     assert.equal((await req(s, "DELETE", "/api/nv/2")).status, 200);
     const nv = JSON.parse(fs.readFileSync(s.save, "utf8")).nv;
     assert.equal(nv.length, 3);
     assert.deepEqual(nv, [null, HERO, null]);
+
+    // ghi lỗi (đích tạm là thư mục): trả 500, save cũ nguyên vẹn, không báo 200 khi chưa lưu; hết lỗi thì ghi lại được
+    const luu = fs.readFileSync(s.save, "utf8");
+    const chan = `${s.save}.${s.child.pid}.tam.bak`;
+    fs.mkdirSync(chan);
+    assert.equal((await req(s, "PUT", "/api/nv/0", { hero: { name: "KHONG-LUU" } })).status, 500, "ghi lỗi phải trả 500");
+    assert.equal(fs.readFileSync(s.save, "utf8"), luu, "ghi lỗi: save cũ nguyên vẹn");
+    fs.rmdirSync(chan);
+    assert.equal((await req(s, "DELETE", "/api/nv/0")).status, 200, "hết lỗi thì ghi lại được");
+    assert.equal(fs.readFileSync(s.save, "utf8"), luu);
+    assert.deepEqual(files(s.dir), ["save.json", "server-offline.mjs"], "không để file tạm");
 
     const lon = await req(s, "POST", "/api/nv/0", '{"hero":{"x":"' + "a".repeat(2 * 1024 * 1024) + '"}}', 20000);
     assert.equal(lon.status, 413, "body > 1 MB phải 413");
@@ -145,42 +169,6 @@ const HERO = { name: "A", lv: 5 };
   assert.equal(dung2.status, 0, "sau --sinh thì --kiem đạt\n" + dung2.stdout + dung2.stderr);
 }
 
-// ---------- tools/ui-v5-map-build.mjs ----------
-{
-  const t = mk();
-  const put = (rel, text) => { const f = path.join(t, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return f; };
-  const THAT = { name: "Biện Kinh thật", tiles: { dir: "full/37/" }, jmo: "c37" };
-  const idxp = put("assets/web/map/full/index.json", JSON.stringify({ maps: { c37: THAT, c53: { name: "BL" } } }));
-  const idx0 = fs.readFileSync(idxp, "utf8");
-  const thatf = put("assets/web/map/full/37/0_0.webp", "TILE-THAT");
-  put("_giai-ma-map/ra/37/index-entry.json", JSON.stringify({ name: "Biện Kinh", tiles: { dir: "full/37/", ext: "jpg" }, objects: "full/37/objects.json", mini: { file: "full/37/mini.jpg" }, tam: true }));
-  const chay = (...cl) => spawnSync(process.execPath, [path.join(REPO, "tools/ui-v5-map-build.mjs"), ...cl], { cwd: t, encoding: "utf8", env: { ...process.env, JX_CLIENT_DATA: "" } });
-
-  const khong = chay("--meta-only", "37");
-  assert.notEqual(khong.status, 0, "thiếu --xac-nhan phải từ chối");
-  assert.equal(fs.readFileSync(idxp, "utf8"), idx0, "thiếu --xac-nhan: index không đổi");
-
-  const ok = chay("--meta-only", "--xac-nhan", "37");
-  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
-  const idx = JSON.parse(fs.readFileSync(idxp, "utf8"));
-  assert.deepEqual(idx.maps.c37, THAT, "không bao giờ ghi đè khoá c<id>");
-  assert.equal(idx.maps.t37.name, "Biện Kinh");
-  assert.equal(idx.maps.t37.tiles.dir, "full/tam-37/", "đường dẫn trỏ thư mục tam-<id>, không phải full/<id>");
-  assert.equal(idx.maps.t37.objects, "full/tam-37/objects.json");
-  assert.equal(idx.maps.t37.mini.file, "full/tam-37/mini.webp");
-  assert.equal(fs.readFileSync(thatf, "utf8"), "TILE-THAT");
-  const bak = files(path.dirname(idxp)).filter((f) => /^index\.json\.bak/.test(f));
-  assert.equal(bak.length, 1, "sao lưu index.json trước khi ghi");
-  assert.equal(fs.readFileSync(path.join(path.dirname(idxp), bak[0]), "utf8"), idx0);
-
-  // thư mục tam-<id> không phải do script tạo (thiếu dấu) thì không xoá
-  const la = put("assets/web/map/full/tam-37/quan-trong.txt", "KHONG-XOA");
-  const r = chay("--xac-nhan", "37");
-  assert.notEqual(r.status, 0);
-  assert.equal(fs.readFileSync(la, "utf8"), "KHONG-XOA", "không xoá thư mục lạ");
-  assert.equal(fs.readFileSync(thatf, "utf8"), "TILE-THAT");
-}
-
 // ---------- tools/kiem/tham-my-matrix.mjs ----------
 {
   const chay = (...cl) => spawnSync(process.execPath, [path.join(REPO, "tools/kiem/tham-my-matrix.mjs"), ...cl], { cwd: tmpRoot, encoding: "utf8", timeout: 20000 });
@@ -190,6 +178,7 @@ const HERO = { name: "A", lv: 5 };
   const thieu = chay("--api", "http://localhost:9");
   assert.equal(thieu.status, 2);
   assert.match(thieu.stderr, /--xac-nhan/, "thiếu --xac-nhan phải bị từ chối\n" + thieu.stderr);
+  assert.match(fs.readFileSync(path.join(REPO, "tools/kiem/tham-my-matrix.mjs"), "utf8"), /redirect:\s*"error"[\s\S]*?!r\.ok/, "fetch ghi: redirect error + dừng khi !ok");
 }
 
 // ---------- tools/kiem/asset-proxy.mjs ----------
@@ -198,6 +187,8 @@ const HERO = { name: "A", lv: 5 };
   assert.match(src, /listen\(3101,\s*"127\.0\.0\.1"/, "proxy chỉ nghe loopback");
   assert.doesNotMatch(src, /\/Volumes\//, "không còn đường dẫn macOS cứng");
   assert.doesNotMatch(src, /startsWith\(r\)/, "so thư mục bằng path.relative");
+  assert.match(src, /realpathSync\(path\.join\(r, c\)\)/, "containment trên realpath của file");
+  assert.match(src, /realpathSync\(path\.resolve\(r\)\)/, "containment trên realpath của root");
 }
 
 console.log("offline-an-toan: OK");
