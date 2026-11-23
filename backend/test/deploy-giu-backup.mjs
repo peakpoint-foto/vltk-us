@@ -2,9 +2,10 @@
 // Chạy 3 "lần deploy" nối tiếp rồi kiểm đủ 3 file backup; kiểm luuBackupD1 và tên có dấu cách.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { timBash, duongBash } from "../../tools/tim-bash.mjs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -13,8 +14,8 @@ const home = mkdtempSync(join(tmpdir(), "vltk deploy ")); // dấu cách trong �
 const log = join(home, "vltk-deploy-cleanup.log");
 
 const chay = (env, script) => {
-  const r = spawnSync("bash", ["-c", `. "${helper}"; ${script}`, "_"], {
-    encoding: "utf8", env: { ...process.env, HOME: home, ...env },
+  const r = spawnSync(timBash(), ["-c", `. "${duongBash(helper)}"; ${script}`, "_"], {
+    encoding: "utf8", env: { ...process.env, HOME: duongBash(home), ...env },
   });
   assert.equal(r.status, 0, (r.stderr || "") + (r.stdout || ""));
   return r.stdout || "";
@@ -24,7 +25,8 @@ const taoLan = (ten, mtime) => {
   mkdirSync(join(d, "deploy-src/backend"), { recursive: true });
   writeFileSync(join(d, "d1-before.sql"), `backup ${ten}\n`);
   writeFileSync(join(d, "deploy-src/backend/wrangler.toml"), "# src\n");
-  spawnSync("touch", ["-t", mtime, d]);
+  const t = new Date(+mtime.slice(0, 4), +mtime.slice(4, 6) - 1, +mtime.slice(6, 8), +mtime.slice(8, 10), +mtime.slice(10, 12));
+  utimesSync(d, t, t);
   return d;
 };
 
@@ -61,12 +63,12 @@ const kho = join(home, "vltk-d1-archive");
 const out1 = join(home, "vltk-deploy-prod-luu");
 mkdirSync(out1, { recursive: true });
 writeFileSync(join(out1, "d1-before.sql"), "backup lần 1\n");
-chay({ DRY: "0" }, `luuBackupD1 "${out1}" "$HOME"`);
+chay({ DRY: "0" }, `luuBackupD1 "${duongBash(out1)}" "$HOME"`);
 const dest = join(kho, "vltk-deploy-prod-luu.d1-before.sql");
 assert.ok(existsSync(dest), "phải chép backup ra kho ngoài");
-assert.equal(statSync(dest).mode & 0o777, 0o600, "backup lưu ngoài phải 600");
+if (process.platform !== "win32") assert.equal(statSync(dest).mode & 0o777, 0o600, "backup lưu ngoài phải 600"); // NTFS không có mode 600
 writeFileSync(join(out1, "d1-before.sql"), "backup lần 2 (khác)\n");
-const out2 = chay({ DRY: "0" }, `luuBackupD1 "${out1}" "$HOME"`);
+const out2 = chay({ DRY: "0" }, `luuBackupD1 "${duongBash(out1)}" "$HOME"`);
 assert.ok(out2.includes("đã tồn tại"), out2);
 assert.equal(readFileSync(dest, "utf8"), "backup lần 1\n", "không ghi đè bản đã lưu");
 console.log("PASS deploy-giu-backup: 3 lần chạy vẫn đủ 3 d1-before.sql, DRY=1 không xoá, kho ngoài không ghi đè");

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { makeDB } from "./d1shim.mjs";
 import { MAC_DINH_TAT } from "../src/congtac.js";
+import { timBash } from "../../tools/tim-bash.mjs";
 import { danhGia, NGUONG } from "../../tools/deploy/canary.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -16,9 +17,9 @@ for (const ten of MAC_DINH_TAT) assert.ok(new RegExp(`(^|\\s)${ten}(\\s|$)`).tes
 assert.ok(sh.includes("ui_v5"), "tat-nhanh.sh phải tắt cả UI V5");
 assert.ok(sh.includes("CONFIRM"), "phải có xác nhận trước khi ghi D1");
 assert.ok(sh.includes("DRY"), "phải hỗ trợ DRY=1");
-assert.equal(spawnSync("bash", ["-n", "tools/deploy/tat-nhanh.sh"], { cwd: ROOT }).status, 0, "tat-nhanh.sh phải parse được");
+assert.equal(spawnSync(timBash(), ["-n", "tools/deploy/tat-nhanh.sh"], { cwd: ROOT }).status, 0, "tat-nhanh.sh phải parse được");
 // Chạy DRY=1 để lấy SQL thật, kiểm đủ 16 khoá trong json_object + khoá riêng ui_v5.
-const dry = spawnSync("bash", ["tools/deploy/tat-nhanh.sh"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, DRY: "1" } });
+const dry = spawnSync(timBash(), ["tools/deploy/tat-nhanh.sh"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, DRY: "1" } });
 assert.equal(dry.status, 0, dry.stderr);
 const sql = String(dry.stdout).split("== SQL tắt nhanh ==")[1].split("DRY=1")[0].trim();
 const obj = sql.match(/json_object\(([\s\S]*?)\)\) ON CONFLICT/)?.[1] || "";
