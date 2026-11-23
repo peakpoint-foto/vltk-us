@@ -35,7 +35,14 @@ export async function cmsApi(request,env,url,user,{readBody,validatePost}) {
     // Chỉ đổi trạng thái: lấy nội dung từ hàng đang hiển thị, không lấy bản nháp mới nhất chưa duyệt.
     const live=await env.DB.prepare('SELECT * FROM portal_posts WHERE id=?').bind(id).first();
     if(!live)throw error(404,'Không tìm thấy bài');
-    const keys=(await env.DB.prepare('SELECT entity_key FROM portal_post_entities WHERE post_id=? ORDER BY entity_key').bind(id).all()).results.map(r=>r.entity_key);
+    // Bài đang đăng: liên kết nằm ở portal_post_entities. Nháp/đã ẩn: bảng đó rỗng, lấy từ snapshot gần nhất cùng trạng thái.
+    let keys=[];
+    if(live.status==='published')keys=(await env.DB.prepare('SELECT entity_key FROM portal_post_entities WHERE post_id=? ORDER BY entity_key').bind(id).all()).results.map(r=>r.entity_key);
+    else{
+      const prior=await env.DB.prepare("SELECT snapshot FROM portal_post_revisions WHERE post_id=? AND json_extract(snapshot,'$.status')=? ORDER BY revision DESC LIMIT 1").bind(id,live.status).first();
+      const saved=prior?JSON.parse(prior.snapshot).entityKeys:null;
+      if(Array.isArray(saved))keys=saved;
+    }
     const post=Object.fromEntries(HIDE_COLUMNS.map(key=>[key,live[key]||'']));
     return json({ok:true,...await saveRevision(env,user,{id,expectedRevision:body.expectedRevision,post:{...post,entityKeys:keys,status:'hidden'}})});
   }

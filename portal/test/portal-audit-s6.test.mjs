@@ -48,10 +48,50 @@ test('S6-5: API công khai chỉ trả các cột client dùng',async()=>{
   for(const p of data)assert.deepEqual(Object.keys(p).sort(),['published_at','slug','title','type']);
 });
 
-test('S6-6: /media/ chỉ phục vụ khóa ảnh do upload sinh ra',async()=>{
-  media.set('posts/2026-11/0123456789abcdef.png',new Uint8Array([1]));media.set('private/secret.png',new Uint8Array([2]));media.set('posts/2026-11/0123456789abcdef.svg',new Uint8Array([3]));media.set('posts/2026-11/short.png',new Uint8Array([4]));
-  assert.equal((await call('/media/posts/2026-11/0123456789abcdef.png',{user:0})).status,200);
-  for(const path of ['/media/private/secret.png','/media/posts/2026-11/0123456789abcdef.svg','/media/posts/2026-11/short.png'])assert.equal((await call(path,{user:0})).status,404,path);
+test('S6-6: /media/ chặn khóa lạ nhưng vẫn phục vụ ảnh hợp lệ ở mọi prefix',async()=>{
+  const ok=['posts/2026-11/0123456789abcdef.png','posts/2026-11/a.jpeg','Uploads/Old/Anh_1.JPG','banner-2.webp','legacy/2024/x.y.png'];
+  const bad=['private/secret','private/secret.txt','posts/2026-11/0123456789abcdef.svg','posts/2026-11/x.gif','posts//x.png','.hidden/x.png','_x.png','posts/../secret.png','a..b.png','posts/x.png/'];
+  for(const key of [...ok,...bad])media.set(key,new Uint8Array([1]));
+  for(const key of ok)assert.equal((await call('/media/'+encodeURI(key),{user:0})).status,200,key);
+  for(const key of bad)assert.equal((await call('/media/'+encodeURI(key).replaceAll('/','%2F'),{user:0})).status,404,key);
+  assert.equal((await call('/media/posts//x.png',{user:0})).status,404);
+  assert.equal((await call('/media/private/secret',{user:0})).status,404);
+});
+
+const keysOf=id=>db.prepare('SELECT entity_key k FROM portal_post_entities WHERE post_id=? ORDER BY 1').all(id).map(r=>r.k);
+const KEYS=['medicine:potion:1','medicine:potion:2'];
+const head=id=>db.prepare('SELECT revision FROM portal_post_state WHERE post_id=?').get(id).revision;
+const snap=(id,revision)=>JSON.parse(db.prepare('SELECT snapshot FROM portal_post_revisions WHERE post_id=? AND revision=?').get(id,revision).snapshot);
+
+test('S6-4b: ẩn bài nháp có liên kết wiki giữ entityKeys trong snapshot hidden',async()=>{
+  const saved=await call('/api/portal/admin/posts',{user:1,body:draft({slug:'nhap-co-lien-ket',title:'Nháp liên kết',entityKeys:KEYS})});assert.equal(saved.status,200);const id=(await saved.json()).id;
+  const hide=await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:1}});assert.equal(hide.status,200);
+  assert.deepEqual(snap(id,2).entityKeys,KEYS);assert.equal(snap(id,2).status,'hidden');
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:1}})).status,409);
+  const pub=await call('/api/portal/admin/restore',{user:1,body:{id,revision:2,expectedRevision:2,publish:true}});assert.equal(pub.status,200);
+  assert.deepEqual(keysOf(id),KEYS);
+});
+
+test('S6-4c: ẩn bài đã đăng hai lần vẫn giữ entityKeys khi khôi phục',async()=>{
+  const saved=await call('/api/portal/admin/posts',{user:1,body:draft({slug:'dang-roi-an-hai-lan',title:'Ẩn hai lần',entityKeys:KEYS})});const id=(await saved.json()).id;
+  assert.equal((await call('/api/portal/admin/restore',{user:1,body:{id,revision:1,expectedRevision:1,publish:true}})).status,200);
+  assert.deepEqual(keysOf(id),KEYS);
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:2}})).status,200);
+  assert.deepEqual(keysOf(id),[]);assert.deepEqual(snap(id,3).entityKeys,KEYS);
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:2}})).status,409);
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:3}})).status,200);
+  assert.equal(head(id),4);assert.deepEqual(snap(id,4).entityKeys,KEYS);
+  assert.equal((await call('/api/portal/admin/restore',{user:1,body:{id,revision:4,expectedRevision:4,publish:true}})).status,200);
+  assert.deepEqual(keysOf(id),KEYS);
+});
+
+test('S6-4d: ẩn lặp sau khi editor sửa nháp liên kết khác vẫn giữ keys của bản ẩn',async()=>{
+  const saved=await call('/api/portal/admin/posts',{user:1,body:draft({slug:'an-roi-sua-nhap',title:'Ẩn rồi sửa',entityKeys:KEYS})});const id=(await saved.json()).id;
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:1}})).status,200);
+  assert.equal((await call('/api/portal/admin/posts',{user:2,body:draft({id,slug:'an-roi-sua-nhap',title:'Nháp mới',expectedRevision:2,entityKeys:[KEYS[0]]})})).status,200);
+  assert.equal((await call('/api/portal/admin/hide',{user:1,body:{id,expectedRevision:3}})).status,200);
+  assert.deepEqual(snap(id,4).entityKeys,KEYS);
+  assert.equal(db.prepare('SELECT title FROM portal_posts WHERE id=?').get(id).title,'Ẩn rồi sửa');
 });
 
 test('S6-8: dọn bảng rate limit theo xác suất, không DELETE mỗi lượt',async()=>{
