@@ -14,13 +14,14 @@ const env = {REALM_COMPAT:'1',
   PHONG: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}") }) },
   ASSETS: { fetch: async () => new Response("", { status: 404 }) },
 };
+const envRealm = { ...env, REALM_ID: "ctc" };
 const jar = {};
-async function goi(ph, duong, body) {
+async function goi(ph, duong, body, e = env) {
   const res = await mod.default.fetch(new Request("https://t" + duong, {
     method: ph,
     headers: { "Content-Type": "application/json", ...(jar.a ? { Cookie: jar.a } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
-  }), env);
+  }), e);
   const sc = res.headers.get("Set-Cookie");
   if (sc) jar.a = sc.split(";")[0];
   return { status: res.status, j: await res.json().catch(() => null) };
@@ -119,6 +120,66 @@ await kiem("Đối chứng: còn sống -> hit + kill vẫn nhận thưởng nh�
   const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: [KILL], hit });
   assert.equal(r.j.nhipBo.mau, 0);
   assert.ok((r.j.tui?.exp ?? 0) > 0);
+});
+
+await kiem("S4-13: kill lặp trong cùng nhịp (sổ 500, quái 420 máu) chỉ thưởng một lần, sổ còn 80", async () => {
+  await moi({ dmg: { "11": 500 } });
+  const r1 = await goi("POST", "/api/nhip", { o: 0, s: V, k: [KILL] });
+  const exp1 = r1.j.tui?.exp ?? 0;
+  assert.ok(exp1 > 0);
+  await moi({ dmg: { "11": 500 } });
+  const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: [KILL, KILL] });
+  assert.equal(r.status, 200);
+  assert.equal(r.j.nhipBo.mau, 1, "kill thứ hai phải bị bỏ");
+  assert.equal(r.j.tui?.exp ?? 0, exp1, "chỉ thưởng đúng một kill");
+  assert.equal(Number((await doc()).srv.dmg["11"]), 80);
+});
+
+const BL = { z: 53, x: 7548, y: 3966 };
+const KILL_BL = [53, 42, 3, 0, 0, 7548, 3966];
+const HIT_BL = Array.from({ length: 80 }, () => [42, 0, 0]);
+async function moiBl(srv) {
+  const h = await moi();
+  h.viTri = { ...BL };
+  h.srv = { vt: { ...BL, t: Date.now(), credit: 400 }, ...srv };
+  await luu(h);
+}
+const thongKe = async () => (await doc()).srv?.pt?.kill || 0;
+
+await kiem("Đối chứng realm: còn sống ở thôn Ba Lăng 53 -> kill hợp lệ có thưởng", async () => {
+  await moiBl({ mau: { hp: 5000, mp: 10, t: Date.now() } });
+  const r = await goi("POST", "/api/nhip", { o: 0, s: BL, hp: 100, mp: 100, k: [KILL_BL], hit: HIT_BL }, envRealm);
+  assert.equal(r.status, 200);
+  assert.equal(r.j.nhipBo.mau + r.j.nhipBo.bai, 0, JSON.stringify(r.j.nhipBo));
+  assert.ok((r.j.tui?.exp ?? 0) > 0);
+});
+
+await kiem("S4-14: hồi sinh thành công tại bãi 53 trong cùng nhịp -> kill hợp lệ vẫn được thưởng", async () => {
+  await moiBl({ ...chet, mau: { hp: 0, mp: 10, t: Date.now() } });
+  const r = await goi("POST", "/api/nhip", { o: 0, s: BL, hp: 100, mp: 100, k: [KILL_BL], hit: HIT_BL }, envRealm);
+  assert.equal(r.status, 200);
+  const h = await doc();
+  assert.ok(!h.srv.chet, "đã hồi sinh");
+  assert.ok((r.j.tui?.exp ?? 0) > 0, "kill trong nhịp hồi sinh phải được thưởng");
+  assert.equal(await thongKe(), 1, "thống kê tính kill đã nhận");
+});
+
+await kiem("S4-14: chết tại bãi 53 không hồi sinh -> kill bị chặn, thống kê không tăng", async () => {
+  await moiBl({ ...chet, mau: { hp: 0, mp: 10, t: Date.now() } });
+  const r = await goi("POST", "/api/nhip", { o: 0, s: BL, hp: 0, mp: 0, k: [KILL_BL], hit: HIT_BL }, envRealm);
+  assert.equal(r.status, 200);
+  const h = await doc();
+  assert.ok(h.srv.chet, "vẫn chết");
+  assert.equal(r.j.tui?.exp ?? 0, 0);
+  assert.equal(Number(h.srv.dmg?.["42"]) || 0, 0);
+  assert.equal(await thongKe(), 0, "thống kê không tăng với kill bị chặn");
+});
+
+await kiem("S4-14: chết ở bãi luyện công (không hồi sinh được) -> thống kê kill không tăng", async () => {
+  await moi({ ...chet });
+  const r = await goi("POST", "/api/nhip", { o: 0, s: V, k: [KILL], hit: Array.from({ length: 80 }, () => [11, 0, 0]) });
+  assert.equal(r.status, 200);
+  assert.equal(await thongKe(), 0);
 });
 
 console.log(`${ok} passed; ${total - ok} failed`);

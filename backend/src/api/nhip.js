@@ -131,7 +131,7 @@ export async function nhip(c) {
     const uong = Array.isArray(body.uong) ? body.uong.slice(0, 30) : [];
     if (zone !== zoneNhanVat(heroNhip) || body.s != null || kills.length || nhat.length || uong.length || body.bai != null || body.hp != null || body.mp != null || (Array.isArray(body.hit) && body.hit.length) || (Array.isArray(body.mcv) && body.mcv.length) || (Array.isArray(body.luyen) && body.luyen.length)) {
       const slot = Number(body.o) | 0;
-      const chetDauNhip = knownDead(heroNhip);
+      const chetGoc = knownDead(heroNhip);
       const row = rowNhip;
       if (row) {
         const hero = heroNhip;
@@ -310,6 +310,7 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * tocDanh * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
+        const chetDauNhip = chetGoc && knownDead(hero);
         const hits = chetDauNhip ? [] : (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
         const coHit = hits.length > 0;
         if (coHit) {
@@ -555,7 +556,7 @@ export async function nhip(c) {
           let expNhan = exp - exp0;
           for (let l = lvl0; l < lvl; l++) expNhan += EXP_TABLE[Math.min(l - 1, EXP_TABLE.length - 1)] || 0;
           const tl0 = tichLuyOnl(srv);
-          ghiNhip(srv, { bay, giay, kill: kills.length, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
+          ghiNhip(srv, { bay, giay, kill: kills.length - boQuaChet, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
           onlBao = baoMocOnl(hero, tl0, tichLuyOnl(srv));
         }
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
