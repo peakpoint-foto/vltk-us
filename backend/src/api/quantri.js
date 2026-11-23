@@ -18,7 +18,7 @@ export async function quanTri(c) {
     const viec = goc.slice("quan-tri/".length);
     const body = await request.json().catch(() => ({}));
     if (!nd.admin) return loi(403, "Chỉ tài khoản quản trị", "khong-quyen");
-    if (viec === "uy-thac" && env.QUAN_TRI_DEVTOOL !== "1") return loi(403, "Devtool ủy thác đã tắt trên môi trường này", "devtool-off");
+    if ((viec === "uy-thac" || viec === "nv") && env.QUAN_TRI_DEVTOOL !== "1") return loi(403, "Devtool đã tắt trên môi trường này", "devtool-off");
     const ghiNk = (v, chiTiet) => env.DB.prepare(
       "INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
       .bind(nd.ten, v, String(chiTiet || "").slice(0, 300)).run();
@@ -270,21 +270,31 @@ export async function quanTri(c) {
       if (!tien && !xu && !mon.length) return loi(400, "Chưa chọn quà");
       const dang = body.ai === "dang";
       const rows = await env.DB.prepare(
-        "SELECT user_id, slot, data FROM characters" + (dang ? " WHERE sua_luc >= datetime('now', '-10 minutes')" : "")).all();
-      let n = 0;
+        "SELECT user_id, slot FROM characters" + (dang ? " WHERE sua_luc >= datetime('now', '-10 minutes')" : "")).all();
+      let n = 0, bo = 0;
       for (const r of (rows.results || [])) {
-        let h; try { h = JSON.parse(r.data); } catch { continue; }
-        if (!h) continue;
-        h.gold = (Number(h.gold) || 0) + tien; h.xu = (Number(h.xu) || 0) + xu;
-        traoMon(h, mon);
-        danhDauQluc(h);
-        await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
-          .bind(JSON.stringify(h), r.user_id, r.slot).run();
-        n++;
+        // Mỗi nhân vật: đọc ver rồi ghi có điều kiện ver (CAS); ver đổi (bán/chuyển đồ chen vào) thì đọc lại bản mới và áp quà lên đó.
+        let xong = false, coDong = false;
+        for (let lan = 0; lan < 5 && !xong; lan++) {
+          const row = await env.DB.prepare("SELECT id, data, ver FROM characters WHERE user_id = ? AND slot = ?").bind(r.user_id, r.slot).first();
+          if (!row) break;
+          coDong = true;
+          let h; try { h = JSON.parse(row.data); } catch { coDong = false; break; }
+          if (!h) { coDong = false; break; }
+          h.gold = (Number(h.gold) || 0) + tien; h.xu = (Number(h.xu) || 0) + xu;
+          traoMon(h, mon);
+          danhDauQluc(h);
+          const w = await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now'), ver = ver + 1 WHERE user_id = ? AND slot = ? AND id = ? AND ver = ?")
+            .bind(JSON.stringify(h), r.user_id, r.slot, row.id, row.ver).run();
+          // D1 đếm cả dòng do trigger characters_ver sinh ra -> chỉ 0 mới là xung đột.
+          xong = !!(w.meta && Number(w.meta.changes) >= 1);
+        }
+        if (xong) n++; else if (coDong) bo++;
       }
       const ds = [...(tien ? [tien + " vàng"] : []), ...(xu ? [xu + " xu"] : []), ...mon.map((m) => `${Math.max(1, Number(m.n) || 1)} món`)];
-      await ghiNk("qua-tat", `${dang ? "đang chơi" : "tất cả"}: ${n} nhân vật; ${ds.join(", ")}; lời nhắn: ${String(body.loi || "").slice(0, 100)}`);
-      return json({ ok: true, msg: `Đã gửi cho ${n} nhân vật`, ds });
+      const ghiBo = bo ? `; bỏ qua ${bo} nhân vật do dữ liệu đổi liên tục` : "";
+      await ghiNk("qua-tat", `${dang ? "đang chơi" : "tất cả"}: ${n} nhân vật${ghiBo}; ${ds.join(", ")}; lời nhắn: ${String(body.loi || "").slice(0, 100)}`);
+      return json({ ok: true, msg: `Đã gửi cho ${n} nhân vật${ghiBo}`, ds });
     }
 
     // ghim đầu khung chat: { } = xem, { t } = ghim, { bo: 1 } = bỏ ghim (nhip gửi cho client khi mã đổi)
@@ -602,6 +612,7 @@ export async function quanTri(c) {
       if (!body.hero) return loi(400, "Thiếu hero");
       await env.DB.prepare("UPDATE characters SET data = ?, sua_luc = datetime('now') WHERE user_id = ? AND slot = ?")
         .bind(JSON.stringify(body.hero), nd.id, slot).run();
+      await ghiNk("nv", `${nd.ten} ô ${slot}: đẩy nhân vật từ devtool`);
       return json({ ok: true });
     }
 
