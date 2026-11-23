@@ -135,11 +135,11 @@ const thuMuc = mkdtempSync(join(tmpdir(), "vltk-gate-fixture-"));
 const keyFile = join(thuMuc, "key");
 writeFileSync(keyFile, `${KHOA}\n`, { mode: 0o600 });
 chmodSync(keyFile, 0o600);
-if (WIN) console.log("BO QUA khóa manifest mode 600/symlink trên win32: NTFS không có mode 600, symlink cần quyền");
-else {
-assert.equal(docKhoaManifest(keyFile), KHOA, "đọc lại đúng khóa");
+if (!WIN) assert.equal(docKhoaManifest(keyFile), KHOA, "đọc lại đúng khóa");
 assert.throws(() => docKhoaManifest(join(thuMuc, "khong-co")), /thiếu khóa/);
 
+if (WIN) console.log("BO QUA khóa 644/symlink/sinh mới trên win32: NTFS không có mode 600, symlink cần quyền");
+else {
 const key644 = join(thuMuc, "key-644");
 writeFileSync(key644, `${KHOA}\n`);
 chmodSync(key644, 0o644);
@@ -165,7 +165,7 @@ ghiManifestNguyenTu(manifestFile, ky({ ...raw(), branch: "khac" }));
 assert.equal(JSON.parse(readFileSync(manifestFile, "utf8")).branch, "khac", "ghi đè nguyên tử phải thay nội dung");
 
 const gate = fileURLToPath(new URL("../../tools/deploy/release-gate.sh", import.meta.url));
-const bash = timBash();
+const bash = timBash(existsSync("/bin/bash") ? "/bin/bash" : "bash");
 const chayGate = (file, sha = SHA, { gateFile = gate, env = {} } = {}) => {
   const nen = { ...process.env, RELEASE_GATE_KEY: keyFile, ...env };
   if (WIN && env.PATH !== undefined) {
@@ -197,15 +197,16 @@ const ghi = (ten, noiDung) => {
 };
 
 const totFile = ghi("tot.json", JSON.stringify(manifestHienTai()));
-if (!WIN) {
+if (WIN) console.log("BO QUA manifest hợp lệ qua cổng trên win32: cần đọc khóa mode 600");
+else {
 const rTot = chayGate(totFile);
 assert.match(rTot.stdout + rTot.stderr, /RC=0/, "manifest hợp lệ phải qua cổng");
+}
 
 const cuFile = ghi("cu.txt", "SHA=" + SHA + "\n252/0/2\nTổng: 252 đạt, 0 trượt, 2 bỏ qua\n");
 const rCu = chayGate(cuFile);
 assert.match(rCu.stdout + rCu.stderr, /RC=1/, "marker cũ 252 phải dừng cổng");
 assert.match(rCu.stdout + rCu.stderr, /ghi-bang-chung-release\.mjs/, "marker cũ phải chỉ lệnh chuyển");
-}
 
 const thieuFile = join(thuMuc, "khong-co.json");
 const rThieu = chayGate(thieuFile);
@@ -218,12 +219,13 @@ assert.match(saiSha.stdout + saiSha.stderr, /RELEASE_GATE_SHA=/, "SHA khác ph�
 const shaNgan = chayGate(totFile, "abc123");
 assert.match(shaNgan.stdout + shaNgan.stderr, /RC=1/, "SHA ngắn phải dừng cổng");
 
-if (WIN) console.log("BO QUA gate có verifier trên win32: khóa manifest cần mode 600, NTFS không có");
-else {
 const catFile = ghi("cat.json", JSON.stringify(manifestHienTai()).slice(0, -6));
 const rCat = chayGate(catFile);
 assert.match(rCat.stdout + rCat.stderr, /RC=1/, "file bị cắt phải dừng cổng");
+assert.match(rCat.stdout + rCat.stderr, /không phải JSON hợp lệ/, "file bị cắt phải dừng ở bước parse, trước khi đọc khóa");
 
+if (WIN) console.log("BO QUA registry cũ/không proof/proof sai trên win32: các ca này tới bước đọc khóa, cần mode 600");
+else {
 const regCu = ghi("reg-cu.json", JSON.stringify(mau()));
 const rRegCu = chayGate(regCu);
 assert.match(rRegCu.stdout + rRegCu.stderr, /RC=1/, "registry cũ trên base mới phải dừng cổng");
@@ -236,10 +238,11 @@ const proofSai = structuredClone(manifestHienTai());
 proofSai.proof.value = "0".repeat(64);
 const rProofSai = chayGate(ghi("proof-sai.json", JSON.stringify(proofSai)));
 assert.match(rProofSai.stdout + rProofSai.stderr, /RC=1/, "proof sai phải dừng cổng");
+}
 
 const rThieuKhoa = chayGate(totFile, SHA, { env: { RELEASE_GATE_KEY: join(thuMuc, "khong-co-key") } });
 assert.match(rThieuKhoa.stdout + rThieuKhoa.stderr, /RC=1/, "thiếu khóa phải dừng cổng");
-}
+assert.match(rThieuKhoa.stdout + rThieuKhoa.stderr, /thiếu khóa manifest/, "thiếu khóa phải báo ENOENT, không phải lỗi mode");
 
 const copyDir = mkdtempSync(join(tmpdir(), "vltk-gate-copy-"));
 const gateCopy = join(copyDir, "release-gate.sh");

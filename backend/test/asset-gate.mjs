@@ -92,12 +92,17 @@ try {
   write(path.join(linkBundle, "src/game/x.css"), "#a{background:url(../../assets/ui/a.png)}");
   fs.mkdirSync(path.join(linkBundle, "assets"), { recursive: true });
   let linkTao = true;
+  const linkDich = path.join(linkBundle, "assets/ui");
   try {
-    fs.symlinkSync(outside, path.join(linkBundle, "assets/ui"), "dir");
+    fs.symlinkSync(outside, linkDich, "dir");
   } catch (e) {
     if (process.platform !== "win32" || e.code !== "EPERM") throw e;
-    linkTao = false;
-    console.log(`BO QUA symlink: ${e.code} (Windows không có quyền tạo symlink)`);
+    try {
+      fs.symlinkSync(path.resolve(outside), linkDich, "junction");
+    } catch (e2) {
+      linkTao = false;
+      console.log(`BO QUA symlink: ${e.code}/${e2.code} (Windows không tạo được symlink lẫn junction)`);
+    }
   }
   if (linkTao) {
     const rLink = spawnSync(process.execPath, [script, "--dir", linkBundle], { encoding: "utf8" });

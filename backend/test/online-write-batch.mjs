@@ -25,7 +25,7 @@ try{
   await check('a failed online write releases only its own throttle reservation for retry',async()=>{
     const p=other.prepare;let fail=true;
     other.prepare=sql=>{const st=p(sql);if(!sql.startsWith('INSERT INTO online'))return st;return {...st,bind(...args){const b=st.bind(...args);return {...b,async run(){if(fail)throw Error('fixture online unavailable');return b.run();}};}};};
-    try{await write(801,319,null,other);fail=false;await write(801,37,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get()?.zone,37);}finally{other.prepare=p;}
+    try{await write(801,319,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get(),undefined);fail=false;await write(801,319,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get()?.zone,319);}finally{other.prepare=p;}
   });
   await check('without request context the write remains awaited and cannot finish early',async()=>{
     const p=other.prepare;let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let settled=false;

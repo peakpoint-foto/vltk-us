@@ -12,7 +12,8 @@ export function sourceFactions() {
   const factions = docJson("assets/web/skill/skills.json").factions;
   const npcs = docJson("assets/data/mapnpcs.json").maps;
   const dir = "script/global/各派接引弟子", result = {};
-  for (const file of fs.readdirSync(pcPath(dir)).filter((f) => !f.startsWith("轻功") && !f.startsWith(".") && !/^(desktop\.ini|thumbs\.db)$/i.test(f))) {
+  const metaWin = (f) => process.platform === "win32" && /^(desktop\.ini|thumbs\.db)$/i.test(f);
+  for (const file of fs.readdirSync(pcPath(dir)).filter((f) => !f.startsWith("轻功") && !metaWin(f))) {
     const source = docPc(`${dir}/${file}`);
     const entries = [...source.matchAll(/^\s*function\s+(\w+)\s*\(/gm)];
     const entry = entries.find((m, i) => /^\s*SetFaction\s*\(/m.test(source.slice(m.index, entries[i + 1]?.index)));
