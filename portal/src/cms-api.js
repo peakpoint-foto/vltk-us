@@ -2,6 +2,7 @@ import {requireContent,canPublish} from './cms-policy.js';
 import {readEditable,saveRevision,restoreRevision,setEditorRole} from './cms-revisions.js';
 import {listPostPage,listRevisionPage} from './cms-list.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
+const HIDE_COLUMNS=['type','title','slug','excerpt','content','image','seo_title','seo_description','og_image','published_at','starts_at','ends_at'];
 const error=(status,message)=>Object.assign(new Error(message),{status});
 export async function cmsApi(request,env,url,user,{readBody,validatePost}) {
   const name=url.pathname.slice('/api/portal/admin/'.length);
@@ -30,8 +31,13 @@ export async function cmsApi(request,env,url,user,{readBody,validatePost}) {
   }
   if(name==='hide'){
     if(!canPublish(user))throw error(403,'Chỉ quản trị viên được ẩn bài');
-    const current=await readEditable(env,id);
-    return json({ok:true,...await saveRevision(env,user,{id,expectedRevision:body.expectedRevision,post:{...current.post,status:'hidden'}})});
+    await readEditable(env,id);
+    // Chỉ đổi trạng thái: lấy nội dung từ hàng đang hiển thị, không lấy bản nháp mới nhất chưa duyệt.
+    const live=await env.DB.prepare('SELECT * FROM portal_posts WHERE id=?').bind(id).first();
+    if(!live)throw error(404,'Không tìm thấy bài');
+    const keys=(await env.DB.prepare('SELECT entity_key FROM portal_post_entities WHERE post_id=? ORDER BY entity_key').bind(id).all()).results.map(r=>r.entity_key);
+    const post=Object.fromEntries(HIDE_COLUMNS.map(key=>[key,live[key]||'']));
+    return json({ok:true,...await saveRevision(env,user,{id,expectedRevision:body.expectedRevision,post:{...post,entityKeys:keys,status:'hidden'}})});
   }
   const post=validatePost(body);post.entityKeys=body.entityKeys||[];
   return json({ok:true,...await saveRevision(env,user,{id,expectedRevision:body.expectedRevision??(id===null?0:undefined),post})});
