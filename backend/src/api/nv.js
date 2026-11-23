@@ -172,7 +172,7 @@ export async function nhanVat(c) {
       hero.slot = slot; hero.last = Date.now();
       let kep = null;
       const saved = await env.DB.prepare("SELECT data FROM characters WHERE user_id = ? AND slot = ?").bind(nd.id, slot).first();
-      if (!saved) return loi(409, "Chưa có nhân vật ở ô này");   // không UPDATE mù: một lượt tạo nhân vật xen giữa sẽ bị ghi đè bằng dữ liệu client
+      if (!saved) return loi(409, "Chưa có nhân vật ở ô này");   // không ghi mù: một lượt tạo nhân vật xen giữa sẽ bị ghi đè bằng dữ liệu client
       let savedHero=null;try{if(saved)savedHero=JSON.parse(saved.data);}catch{ /* retain the existing malformed-row repair path */ }
       // Explicit admin tools remain separate; ordinary gameplay autosaves must
       // retain server-owned private ledgers even for an administrator account.
