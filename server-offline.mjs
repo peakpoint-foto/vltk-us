@@ -35,43 +35,80 @@ const MIME = {
   ".woff2": "font/woff2"
 };
 
+const macDinh = () => ({ ten: "NguoiChoi", admin: 1, nv: [null, null, null], sv: 1 });
+
 function loadSave() {
+  if (!fs.existsSync(SAVE_FILE)) return macDinh();
   try {
-    if (fs.existsSync(SAVE_FILE)) {
-      return JSON.parse(fs.readFileSync(SAVE_FILE, "utf8"));
-    }
+    const d = JSON.parse(fs.readFileSync(SAVE_FILE, "utf8"));
+    if (d && typeof d === "object" && !Array.isArray(d) && Array.isArray(d.nv)) return d;
+    throw new Error("save.json sai cấu trúc (thiếu mảng nv)");
   } catch (e) {
     console.error("Lỗi đọc save.json:", e.message);
+    // Không để lần ghi kế tiếp đè bản hỏng bằng dữ liệu rỗng: giữ lại để khôi phục tay.
+    const hong = `${SAVE_FILE}.${Date.now()}.damaged`;
+    try {
+      fs.renameSync(SAVE_FILE, hong);
+      console.error("Đã giữ bản hỏng tại:", hong);
+    } catch (e2) {
+      console.error("Không giữ được bản hỏng, dừng để khỏi mất dữ liệu:", e2.message);
+      process.exit(1);
+    }
   }
-  return {
-    ten: "NguoiChoi",
-    admin: 1,
-    nv: [null, null, null],
-    sv: 1
-  };
+  return macDinh();
 }
 
+// Ghi tạm (tên riêng theo pid) + fsync rồi đổi tên: mất điện/kill giữa chừng không để save.json cụt. Lỗi thì giữ bản cũ và ném lỗi lên để route trả 500.
+// Tên tạm kết thúc .bak để .gitignore/.assetsignore (*.bak*) đã phủ.
 function writeSave(data) {
+  const tam = `${SAVE_FILE}.${process.pid}.tam.bak`;
+  let fd = null;
   try {
-    fs.writeFileSync(SAVE_FILE, JSON.stringify(data, null, 2), "utf8");
+    fd = fs.openSync(tam, "w");
+    fs.writeFileSync(fd, JSON.stringify(data, null, 2), "utf8");
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tam, SAVE_FILE);
   } catch (e) {
     console.error("Lỗi ghi save.json:", e.message);
+    if (fd !== null) { try { fs.closeSync(fd); } catch {} }
+    try { fs.rmSync(tam, { force: true }); } catch {}
+    throw e;
   }
 }
 
 let db = loadSave();
 
+const BODY_MAX = 1024 * 1024;
+class BodyQuaLon extends Error {}
+const laDoiTuong = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const docSlot = (s) => (/^[0-2]$/.test(s) ? Number(s) : -1);
+
+// File lưu không được lộ qua web: so tên (Windows bỏ dấu chấm/khoảng trắng cuối: "save.json.", "save.json%20") và so realpath (tên 8.3, symlink).
+function laFileLuu(filePath, rel) {
+  if (rel.split(path.sep).some((p) => /^save\.json/i.test(p))) return true;
+  try { return fs.realpathSync.native(filePath).toLowerCase() === fs.realpathSync.native(SAVE_FILE).toLowerCase(); } catch { return false; }
+}
+
 function parseBody(req) {
-  return new Promise((resolve) => {
-    let body = "";
-    req.on("data", (chunk) => (body += chunk));
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let n = 0, qua = false;
+    req.on("data", (chunk) => {
+      n += chunk.length;
+      if (n > BODY_MAX) { qua = true; chunks.length = 0; } else if (!qua) chunks.push(chunk);
+    });
     req.on("end", () => {
+      if (qua) return reject(new BodyQuaLon());
       try {
-        resolve(body ? JSON.parse(body) : {});
+        const b = n ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {};
+        resolve(laDoiTuong(b) ? b : {});
       } catch {
         resolve({});
       }
     });
+    req.on("error", () => resolve({}));
   });
 }
 
@@ -82,7 +119,7 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-const server = http.createServer(async (req, res) => {
+async function xuLy(req, res) {
   const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
   let pathname;
   try { pathname = decodeURIComponent(parsedUrl.pathname); }
@@ -134,16 +171,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (apiPath.startsWith("nv/") && req.method === "POST") {
-      const slot = parseInt(apiPath.slice(3), 10);
+      const slot = docSlot(apiPath.slice(3));
+      if (slot < 0) return sendJson(res, 400, { loi: "Ô nhân vật không hợp lệ" });
       const b = await parseBody(req);
+      if (!laDoiTuong(b.hero)) return sendJson(res, 400, { loi: "hero phải là đối tượng" });
       db.nv[slot] = b.hero;
       writeSave(db);
       return sendJson(res, 200, { hero: b.hero });
     }
 
     if (apiPath.startsWith("nv/") && req.method === "PUT") {
-      const slot = parseInt(apiPath.slice(3), 10);
+      const slot = docSlot(apiPath.slice(3));
+      if (slot < 0) return sendJson(res, 400, { loi: "Ô nhân vật không hợp lệ" });
       const b = await parseBody(req);
+      if (!laDoiTuong(b.hero)) return sendJson(res, 400, { loi: "hero phải là đối tượng" });
       db.nv[slot] = b.hero;
       writeSave(db);
       return sendJson(res, 200, { ok: true, online: 1 });
@@ -225,7 +266,9 @@ const server = http.createServer(async (req, res) => {
     if (apiPath === "npc-huyen-tinh" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập hệ Huyền Tinh (xem backend/test/npchuyentinh.mjs)" });
     if (apiPath === "npc-vang" && req.method === "POST") return sendJson(res, 501, { loi: "Bản offline chưa giả lập hệ trang bị vàng (chạy bằng máy chủ thật / backend/test/npcvang.mjs)" });
 
-    if (apiPath.startsWith("nv/") && req.method === "DELETE") {      const slot = parseInt(apiPath.slice(3), 10);
+    if (apiPath.startsWith("nv/") && req.method === "DELETE") {
+      const slot = docSlot(apiPath.slice(3));
+      if (slot < 0) return sendJson(res, 400, { loi: "Ô nhân vật không hợp lệ" });
       db.nv[slot] = null;
       writeSave(db);
       return sendJson(res, 200, { ok: true });
@@ -407,7 +450,7 @@ const server = http.createServer(async (req, res) => {
 
   // Security: prevent path traversal (so bằng path.relative, không so tiền tố chuỗi) và không lộ file lưu / file ẩn.
   const rel = path.relative(__dirname, filePath);
-  if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || /^save\.json$/i.test(rel)) {
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.split(path.sep).some((p) => p.startsWith(".")) || laFileLuu(filePath, rel)) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
@@ -432,12 +475,22 @@ const server = http.createServer(async (req, res) => {
     const stream = fs.createReadStream(filePath);
     stream.pipe(res);
   });
+}
+
+const server = http.createServer((req, res) => {
+  xuLy(req, res).catch((e) => {
+    if (!(e instanceof BodyQuaLon)) console.error("Lỗi xử lý request:", e);
+    if (res.headersSent) return res.destroy();
+    const qua = e instanceof BodyQuaLon;
+    res.writeHead(qua ? 413 : 500, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+    res.end(JSON.stringify({ loi: qua ? "Nội dung gửi lên quá lớn" : "Lỗi máy chủ" }));
+  });
 });
 
 server.listen(PORT, HOST, () => {
   console.log(`========================================`);
   console.log(` VÕ LÂM IDLE (OFFLINE SERVER)`);
-  console.log(` Server đang chạy tại: http://localhost:${PORT}`);
+  console.log(` Server đang chạy tại: http://localhost:${server.address().port}`);
   console.log(` Mở trình duyệt và truy cập link trên để chơi.`);
   console.log(` Dữ liệu nhân vật lưu tại: save.json`);
   console.log(`========================================`);
