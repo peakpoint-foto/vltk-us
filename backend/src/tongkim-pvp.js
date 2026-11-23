@@ -9,6 +9,11 @@ import {GH,gioiHanSatThuong} from './gioihan.js';
 import {chayNT,chanNT,XungDot,SO_LAN_THU} from './nguyentu.js';
 import {tkSchema} from './tk-schema.js';
 import {characterStateView} from './character-state-view.js';
+import {savedMovementPosition} from './movement-anchor.js';
+
+// GO-C1: tầm đánh tối đa giữa hai vị trí máy chủ (snapshot D1); y nhân đôi như hệ toạ độ bản đồ.
+export const TAM_DANH_TK=1200;
+export const khoangCachTK=(pos,x,y)=>Math.hypot(Number(pos.x)-x,(Number(pos.y)-y)*2);
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const denied=reason=>({ok:false,reason});
@@ -65,6 +70,9 @@ export async function commitTkPvp(room,source,target,message){
     if(ph.ket||(ph.tranId??null)!==match||knownDead(a.hero)||knownDead(b.hero)||b.epoch!==targetFrame.epoch)return denied('life-changed');
     if(![0,1].includes(sourceRow.phe)||![0,1].includes(targetRow.phe)||sourceRow.phe===targetRow.phe)return denied('faction');
     if(match!==null){const active=await db.prepare('SELECT trang_thai FROM tk_tran WHERE id=?').bind(match).first();if(active?.trang_thai!==1)return denied('match');}
+    // Range uses the two D1 snapshots just read (never packet or room caches); fail closed without both points.
+    const from=savedMovementPosition(a.hero),to=savedMovementPosition(b.hero);
+    if(!from||!to||!(khoangCachTK(from,to.x,to.y)<=TAM_DANH_TK))return denied('range');
     const caster={ten:source.ten,chiso:a.stats,skills:a.hero.skills||{}},raw=satThuongPvp(caster,ref,message.crit);
     if(chieuChuaHoc(caster,ref,room.env)||!(raw>0)||!Number.isFinite(raw)||boDonLech(room.env,caster,message.v,raw))return denied('skill-damage');
     const health=healthState(b.hero,b.stats);

@@ -179,7 +179,7 @@ await kiem("túi đầy: thưởng vào hàng chờ, không mất món", async (
   const nhan = await goi("c", "POST", "/api/tong-kim", { o: 0, viec: "nhanThuong" });
   assert.equal(nhan.status, 200);
   const sau = await doc(uidC);
-  const co = sau.bag.find((b) => Number(b.u) === Number(mon[0].u));
+  const co = sau.bag.find((b) => b.k === mon[0].k);
   assert.ok(co && Number(co.n) >= 1, "món chờ phải vào túi sau khi có chỗ");
   assert.deepEqual(JSON.parse((await db.prepare("SELECT cho_nhan FROM tk_thuong WHERE tran_id = ? AND user_id = ?").bind(tran, uidC).first()).cho_nhan), []);
 });
