@@ -24,10 +24,9 @@ for (const k of index.jmoFiles) {
   assert.equal(bits, j.blocked, `${k}.obs bits`);
 }
 
-const sw = read("src/sw.js"), tai = read("src/game/tai-truoc.js"), map = read("src/game/map.js");
+const sw = read("src/sw.js"), map = read("src/game/map.js");
 assert.match(sw, /const KHO = "vl-tn-2"/, "SW phải vl-tn-2");
-assert.match(tai, /const KHO = "vl-tn-2"/, "tai-truoc phải vl-tn-2");
-assert.ok(!/vl-tn-1/.test(sw + tai + map), "không còn vl-tn-1");
+assert.ok(!/vl-tn-1/.test(sw + map), "không còn vl-tn-1");
 assert.match(map, /meta\.jmoFiles \|\| \[\]\)\.includes\(m\.jmo\)/, "map phải lazy jmoFiles");
 assert.match(map, /base \+ "full\/jmo\/" \+ m\.jmo \+ "\.json"/, "map phải tải jmo theo bãi");
 assert.match(map, /throw new Error\(`Không tải được lưới vật cản/, "fail jmo phải throw, không collision rỗng");
@@ -45,7 +44,7 @@ assert.match(read("tools/chuan-hoa/lib.mjs"), /jmoFiles/, "docFull phải đọc
 assert.match(read("CONTEXT.md"), /8,72/, "CONTEXT thiếu wire TM-14");
 assert.match(read("CONTEXT.md"), /15,84/, "CONTEXT thiếu decoded TM-14");
 
-for (const f of ["src/game/main.js", "src/game/map.js", "src/sw.js", "src/game/tai-truoc.js", "tools/chuan-hoa/lib.mjs", "assets/web/map/full/index.json"]) {
+for (const f of ["src/game/main.js", "src/game/map.js", "src/sw.js", "tools/chuan-hoa/lib.mjs", "assets/web/map/full/index.json"]) {
   assert.ok(!read(f).includes("\uFFFD"), `U+FFFD trong ${f}`);
 }
 

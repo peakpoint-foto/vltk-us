@@ -5,7 +5,7 @@ import {nextTkAttack} from './tk-attack.js';
 
 import { JxChar } from "../char/jx-char.js";
 import {DrinkQueue} from './drink-queue.js';
-import {TravelQueue} from './travel-queue.js';
+import {TravelQueue,thanHanhAction,restorePending} from './travel-queue.js';
 import {sendTravel} from './travel-client.js';
 import {CharacterView} from './character-view.js';
 import {applyWorldHealth} from './canonical-health.js';
@@ -47,7 +47,6 @@ import { NhomZalo } from "./nhomzalo.js";
 import { VoCongPack, kindOf, isHeal, suaVoCong, auraGhep } from "./vocong.js";
 import { ZoneLoading } from "./loading.js";
 import { datMocNhan, datCocDao, MocNhanPanel } from "./mocnhan.js";
-import { dangKy as dangKySW, taiTruoc } from "./tai-truoc.js";
 import { DienThoai } from "./dienthoai.js";
 import { chamGiu } from "./chamgiu.js";
 import { BieuCam } from "./bieucam.js";
@@ -109,8 +108,14 @@ function show(id) {
   $("#hud").classList.toggle("on", id === null);
 }
 
+// Service worker (src/sw.js) giữ mọi file assets/ đã dùng trong Cache Storage — chỉ đăng ký trên trang bảo mật.
+function dangKySW() {
+  if (!("serviceWorker" in navigator) || !self.isSecureContext) return;
+  navigator.serviceWorker.register("src/sw.js", { scope: "/" }).catch(() => {});
+}
+
 async function boot() {
-  dangKySW(); 
+  dangKySW();
   const msg = (s) => ($("#load-msg").textContent = s);
   const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 
@@ -528,7 +533,7 @@ const START_ZONE = 53;
 
 async function enterGame() {
   LOADING.start(null, "Đang vào game…"); LOADING.giu = true;
-  try { await taiTruoc(LOADING, P, hero).catch(() => {}); LOADING.start(null, "Đang vào game…"); await vaoGame(); } finally { LOADING.giu = false; LOADING.end(); }
+  try { await vaoGame(); } finally { LOADING.giu = false; LOADING.end(); }
 }
 async function vaoGame() {
   if (Net.server) { Net.ganDanh(hero, hero.slot | 0); SvChieu.mount(() => world, hero, (id) => (P.skillDb[id] || {}).n || null); } window.__p1world = () => world; window.__p1soNoi = () => ({ soNoi: (world && world.soNoi ? world.soNoi.length : -1), actors: world ? [...world.others.values()].map((e) => [e.name, e.hp, e.hpMax]) : [] });
@@ -728,13 +733,6 @@ async function loadTravelSnapshot(snapshot,opt={}) {
   }
   await gotoZone(z,{...opt,health:snapshot.health,at:[point.x,point.y],chung:point.c===1});
 }
-function restoreTravelPending(extra,w) {
-  if(!extra)return;
-  pending.kills.unshift(...extra.k);pending.at.unshift(...extra.at);pending.nhat.unshift(...extra.nhat);pending.deaths+=extra.chet;
-  if(extra.hit&&w.hitLog)w.hitLog.unshift(...extra.hit);
-  if(extra.hao&&w.hao)for(let i=0;i<3;i++)w.hao[i]=(w.hao[i]||0)+(extra.hao[i]||0);
-  if(extra.luyen&&w.luyenDem)for(const [id,n]of extra.luyen)w.luyenDem.set(id,(w.luyenDem.get(id)||0)+n);
-}
 async function travelAction(action,opt={}) {
   const h=hero,w=world,queue=travelQueue;
   if(!h||!w||!queue||travelBusy||zoneLoad)throw Error('Đang chuyển bãi — hãy chờ xác nhận');
@@ -750,7 +748,7 @@ async function travelAction(action,opt={}) {
         const accepted=await Net.pulse(h.slot|0,{z:w.zone.id,x:p.x,y:p.y,hp:Math.round(p.hp*100/p.hpMax),mp:Math.round(p.mp*100/p.mpMax),...(w.chung?{c:1}:{})},extra,{signal:controller.signal});
         if(hero!==h||world!==w)return false;
         receivePulse(accepted,w,w.zone.id,Net.tinId!=null,extra?.at);
-      }catch(error){if(hero===h&&world===w)restoreTravelPending(extra,w);throw error;}
+      }catch(error){if(hero===h&&world===w)restorePending(pending,extra,w,PhongHoa);throw error;}
       finally{clearTimeout(timer);}
       if(action.kind==='revive'||action.kind==='activity-exit'){
         const deathController=new AbortController(),deathTimer=setTimeout(()=>deathController.abort(),20000);
@@ -1392,7 +1390,7 @@ henGio(async () => {
   } catch (e) {
     Net.ping = null;
     if (bai != null && baiMoi == null) baiMoi = bai;
-    if (hero===pulseHero&&e.net && extra) { pending.kills.unshift(...extra.k); pending.at.unshift(...extra.at); pending.nhat.unshift(...extra.nhat); pending.deaths += extra.chet; if(!pending.uong.batch)for (const [u, n] of extra.uong) pending.uong.set(u, (pending.uong.get(u) || 0) + n); if (extra.luyen && world) for (const [id, n] of extra.luyen) world.luyenDem.set(id, (world.luyenDem.get(id) || 0) + n); } // Web drink intents remain persisted until ACK.
+    if (hero===pulseHero&&e.net && extra) restorePending(pending, extra, w, PhongHoa); // Web drink intents remain persisted until ACK.
   } finally { pulsing = false; }
 }, SAMPLE_MS);
 
@@ -2236,10 +2234,10 @@ function npcVangVe(npc, man, j) {
 }
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
-// Thần Hành Phù (ms:1266): menu như Xa phu nhưng đi bằng vật phẩm — travel kind "than-hanh"; không tiêu hao.
+// Thần Hành Phù (ms:1266): menu như Xa phu nhưng đi bằng vật phẩm — travel kind "thanhanh" kèm bãi đến + mã phù; không tiêu hao.
 // thanHanh chỉ đặt trong lúc gọi hàm đi (xeThanh / xeToi) để dichTh đổi gói; Xa phu thật không bị ảnh hưởng.
 let thanHanh = null;
-const dichTh = (a) => (thanHanh ? { ...a, kind: "than-hanh", viec: a.kind === "farm" ? "luyen" : "thanh", u: thanHanh.u, c: undefined } : a);
+const dichTh = (a) => (thanHanh ? thanHanhAction(a, thanHanh.u) : a);
 function thanHanhMo(b) {
   if (!hero || !NPCD || !b) return;
   if ((hero.lvl || 1) < 5) return P.hud.msg("Cần đạt cấp 5 trở lên mới dùng được Thần Hành Phù");

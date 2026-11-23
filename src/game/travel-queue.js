@@ -3,7 +3,7 @@ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const nonce=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const positive=v=>Number.isSafeInteger(v)&&v>0;
 function actionOf(value){
-  if(!object(value)||!['farm','town','return','phu','signup','ferry','revive','activity-exit'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
+  if(!object(value)||!['farm','town','return','phu','thanhanh','signup','ferry','revive','activity-exit'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
   const action={kind:value.kind};
   if(value.kind==='revive'){
     if(typeof value.death!=='string'||!value.death.length||value.death.length>80)throw Error('Xác nhận trọng thương không hợp lệ');
@@ -21,11 +21,26 @@ function actionOf(value){
     if(value.trip!==null&&(typeof value.trip!=='string'||!value.trip.length||value.trip.length>160))throw Error('Mã chuyến thuyền không hợp lệ');
     action.trip=value.trip;
   }
-  if(['farm','town','phu'].includes(value.kind)){if(!positive(value.z))throw Error('Bãi đến không hợp lệ');action.z=value.z;}
-  if(value.kind==='phu'){if(!positive(value.u))throw Error('Vật phẩm không hợp lệ');action.u=value.u;}
+  if(['farm','town','phu','thanhanh'].includes(value.kind)){if(!positive(value.z))throw Error('Bãi đến không hợp lệ');action.z=value.z;}
+  if(['phu','thanhanh'].includes(value.kind)){if(!positive(value.u))throw Error('Vật phẩm không hợp lệ');action.u=value.u;}
   if(value.kind==='signup'){if(value.phe!==0&&value.phe!==1)throw Error('Phe không hợp lệ');action.phe=value.phe;}
   if(value.c!==undefined){if(value.c!==0&&value.c!==1)throw Error('Bản quái không hợp lệ');action.c=value.c;}
   return action;
+}
+// Thần Hành Phù đi bãi/thành bằng cùng kind "thanhanh" của /api/travel: chỉ cần bãi đến + mã vật phẩm.
+export const thanHanhAction=(a,u)=>a?.kind==='farm'||a?.kind==='town'?{kind:'thanhanh',z:a.z,u}:a;
+// Hoàn lại phần nhịp đã rút (takePending) khi gói không tới được máy chủ — dùng chung cho nhịp và chuyển bãi.
+export function restorePending(pending,extra,w,phong){
+  if(!extra)return;
+  pending.kills.unshift(...extra.k);pending.at.unshift(...extra.at);pending.nhat.unshift(...extra.nhat);pending.deaths+=extra.chet;
+  if(!pending.uong.batch)for(const [u,n] of extra.uong)pending.uong.set(u,(pending.uong.get(u)||0)+n);
+  if(extra.hit&&w?.hitLog)w.hitLog.unshift(...extra.hit);
+  if(extra.hao&&w?.hao)for(let i=0;i<3;i++)w.hao[i]=(w.hao[i]||0)+(extra.hao[i]||0);
+  if(extra.luyen&&w?.luyenDem)for(const [id,n] of extra.luyen)w.luyenDem.set(id,(w.luyenDem.get(id)||0)+n);
+  if(extra.ph&&phong?.w===w&&phong.nhipD&&phong.nhipSt){
+    for(const [u,v] of extra.ph.d||[])phong.nhipD.set(u,(phong.nhipD.get(u)||0)+v);
+    for(const [u,a,b] of extra.ph.st||[]){const cu=phong.nhipSt.get(u);phong.nhipSt.set(u,cu?[Math.max(cu[0],a),Math.max(cu[1],b)]:[a,b]);}
+  }
 }
 function validPending(value){
   try{
