@@ -4,7 +4,7 @@ import EXP_TABLE from "../exp-table.json";
 import TK_SHOP from "../tong-kim-shop.json";
 import {serverTransfer} from '../server-transfer.js';
 import TK_DATA from '../tong-kim.json';
-import { dat } from "../luoi.js";
+import { nhanMon } from "../tui.js";
 import { chayNT, ghiChan, XungDot, SO_LAN_THU } from "../nguyentu.js";
 import { tkSchema } from "../tk-schema.js";
 import { chotTran, tranChoChot, bienNhanTran, quetTranTreo } from "../tong-kim-chot.js";
@@ -12,17 +12,16 @@ import { chotTran, tranChoChot, bienNhanTran, quetTranTreo } from "../tong-kim-c
 const SO_THUONG_NHAN = 6;
 const docJson = (v, mac) => { try { const x = JSON.parse(v); return Array.isArray(x) ? x : mac; } catch { return mac; } };
 
-// Đặt món vào túi theo lưới ô; trả về danh sách món chưa có chỗ (hàng chờ nhận).
+// Trao món theo KHOÁ + thuộc tính (nhanMon: cấp u cục bộ mới, chồng tối đa 99); trả về món chưa có chỗ (hàng chờ nhận).
+// Biên nhận cũ chỉ có u = mã loại thì khoá là srv:<u>; u không bao giờ dùng để nhận diện món trong túi.
 function traoMon(hero, ds) {
-  const bag = Array.isArray(hero.bag) ? hero.bag : (hero.bag = []);
   const conLai = [];
   for (const it of ds) {
-    const u = Number(it && it.u) | 0, n = Math.max(1, Number(it && it.n) || 1);
-    if (!u) continue;
-    const co = bag.find((b) => b && Number(b.u) === u);
-    if (co) { co.n = (Number(co.n) || 0) + n; continue; }
-    const mon = { u, n, k: (it && it.k) || ("srv:" + u) };
-    if (!dat(bag, mon)) conLai.push({ u, n, k: mon.k });
+    const n = Math.max(1, Number(it && it.n) || 1), u = Number(it && it.u) | 0;
+    const k = (it && it.k) || (u ? "srv:" + u : "");
+    if (!k) continue;
+    const mon = { ...it, k, n };
+    if (!nhanMon(hero, mon)) conLai.push(mon);
   }
   return conLai;
 }
