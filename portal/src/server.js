@@ -62,8 +62,8 @@ export async function authRateLimit(request, env) {
   const key = `${register?'register':'login'}:${b64u(digest)}:${Math.floor(now/interval)}`;
   const row = await env.DB.prepare('INSERT INTO portal_rate_limits (key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key, now+interval).first();
   if (row.count > (register?5:20)) return json({loi:'Bạn thử quá nhiều lần. Vui lòng quay lại sau.'},429,{'Retry-After':String(interval)});
-  // Bảng không có chỉ mục expires_at: dọn thưa, không quét toàn bảng mỗi lượt.
-  if (Math.random() < 1/50) await env.DB.prepare('DELETE FROM portal_rate_limits WHERE expires_at < ?').bind(now).run();
+  // Bảng không có chỉ mục expires_at: dọn thưa (giây chia hết cho 50), không quét toàn bảng mỗi lượt.
+  if (now % 50 === 0) await env.DB.prepare('DELETE FROM portal_rate_limits WHERE expires_at < ?').bind(now).run();
   return null;
 }
 

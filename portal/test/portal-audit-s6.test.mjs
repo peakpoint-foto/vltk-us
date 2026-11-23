@@ -94,11 +94,12 @@ test('S6-4d: ẩn lặp sau khi editor sửa nháp liên kết khác vẫn giữ
   assert.equal(db.prepare('SELECT title FROM portal_posts WHERE id=?').get(id).title,'Ẩn rồi sửa');
 });
 
-test('S6-8: dọn bảng rate limit theo xác suất, không DELETE mỗi lượt',async()=>{
-  const random=Math.random,login=()=>call('/api/dang-nhap',{user:0,body:{ten:'khong_co',mk:'x'},headers:{'CF-Connecting-IP':'192.0.2.77'}});
+test('S6-8: dọn bảng rate limit thưa theo thời gian, không DELETE mỗi lượt',async()=>{
+  const now=Date.now,login=()=>call('/api/dang-nhap',{user:0,body:{ten:'khong_co',mk:'x'},headers:{'CF-Connecting-IP':'192.0.2.77'}});
+  const stale=()=>db.prepare("SELECT COUNT(*) n FROM portal_rate_limits WHERE key='stale:1'").get().n;
   try{
     db.prepare("INSERT INTO portal_rate_limits(key,count,expires_at) VALUES('stale:1',1,1)").run();
-    Math.random=()=>0.99;await login();assert.equal(db.prepare("SELECT COUNT(*) n FROM portal_rate_limits WHERE key='stale:1'").get().n,1);
-    Math.random=()=>0;await login();assert.equal(db.prepare("SELECT COUNT(*) n FROM portal_rate_limits WHERE key='stale:1'").get().n,0);
-  }finally{Math.random=random;}
+    Date.now=()=>1700000001*1000;await login();assert.equal(stale(),1);
+    Date.now=()=>1700000000*1000;await login();assert.equal(stale(),0);
+  }finally{Date.now=now;}
 });
