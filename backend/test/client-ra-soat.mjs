@@ -72,4 +72,29 @@ assert.ok(!main.includes('"than-hanh"')&&!/kind:\s*"than-hanh"/.test(main),'main
     for(const [k,d] of saved){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}
   }
 }
+// HUD V5: dòng nhiệm vụ rỗng không được làm hỏng thẻ tiến độ.
+{
+  const {Hud}=await import('../../src/game/hud.js');
+  let html='',cao=0;
+  const hud={nvBang:{querySelector:()=>({set innerHTML(v){html=v;}})},_nvCao:()=>{cao++;}};
+  Hud.prototype._nvV5.call(hud,[{ten:'g',muc:[{ten:'Thử',td:[1,4],trang:'lam',dong:[[['Tiến độ: '],['1/4']],[],[['Hôm nay 1/3']],[['Gặp NPC']]]}]}]);
+  assert.equal(cao,1);assert.ok(html.includes('<b>1/4</b>')&&html.includes('width:25%'));assert.ok(html.includes('Gặp NPC'));
+  assert.ok(!html.includes('Tiến độ: ')&&!html.includes('Hôm nay'));assert.ok(html.includes('<div></div>'));
+}
+// Lỗi tải dòng xanh không được giữ promise lỗi trong cache.
+{
+  const keys=['location','fetch'],saved=new Map(keys.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+  Object.defineProperty(globalThis,'location',{value:{hostname:'localhost'},configurable:true,writable:true});
+  let calls=0,fail=true,status=200;
+  Object.defineProperty(globalThis,'fetch',{value:async()=>{calls++;if(fail)throw new Error('mạng lỗi');if(status!==200)return {ok:false,status,json:async()=>({error:'tạm lỗi'})};return {ok:true,status:200,json:async()=>({rows:[{a:1}]})};},configurable:true,writable:true});
+  try{
+    const {DevTool}=await import('../../src/game/devtool.js');const dev={};
+    await assert.rejects(DevTool.prototype.taiDx.call(dev),/mạng lỗi/);assert.equal(dev.dx,undefined);
+    fail=false;status=503;calls=0;await assert.rejects(DevTool.prototype.taiDx.call(dev),/503/);
+    assert.equal(dev.dx,undefined);assert.equal(calls,1);status=200;await DevTool.prototype.taiDx.call(dev);
+    assert.deepEqual(dev.dx,{rows:[{a:1}]});assert.equal(calls,2);await DevTool.prototype.taiDx.call(dev);assert.equal(calls,2);
+    const dev2={};fail=true;calls=0;const a=DevTool.prototype.taiDx.call(dev2),b=DevTool.prototype.taiDx.call(dev2);
+    assert.equal(a,b);await assert.rejects(a,/mạng lỗi/);assert.equal(calls,1);
+  }finally{for(const [k,d] of saved){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}}
+}
 console.log('PASS client-ra-soat');

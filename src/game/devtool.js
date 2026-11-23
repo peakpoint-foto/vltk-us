@@ -661,7 +661,12 @@ export class DevTool {
   // như máy chủ: dòng 1, 3, 5 tiền tố, 2, 4, 6 hậu tố (dòng ẩn — chỉ thuộc tính có hệ = hệ của món); thuộc tính có trọng số > 0 ở loại món
   // (w[t]); 1 món không có 2 dòng cùng thuộc tính; số trong khoảng của cấp dòng (p[0]). Món vào túi như "Thêm vào túi" (api.save -> máy chủ
   // quan-tri/nv, chỉ tài khoản quản trị; máy chủ giữ dòng vì khóa có trong bảng). Hệ cố định của món (do-goc series / ngựa) thì không chọn hệ.
-  taiDx() { return (this._dx = this._dx || fetch("assets/data/dong-xanh.json").then((r) => r.json()).then((j) => { this.dx = j; })); }
+  taiDx() {
+    if (this._dx) return this._dx;
+    const p = this._dx = fetch("assets/data/dong-xanh.json").then((r) => { if (!r.ok) throw new Error("dong-xanh.json HTTP " + r.status); return r.json(); }).then((j) => { this.dx = j; });
+    p.catch(() => { if (this._dx === p) this._dx = null; });
+    return p;
+  }
   heCoDinh(x) { return ItemDB.base(x.k).series ?? (x.t === 10 && x.s >= 0 ? x.s : null); }
   // thuộc tính chọn được ở dòng i của món loại t, hệ s: [{ a, k, rows: [cấp tăng dần] }]
   dongChon(t, i, s) {
