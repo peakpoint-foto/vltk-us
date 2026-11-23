@@ -43,4 +43,33 @@ assert.ok(!main.includes('"than-hanh"')&&!/kind:\s*"than-hanh"/.test(main),'main
   assert.match(main,/async function enterGame\(\) \{\n  LOADING\.start\(null, "Đang vào game…"\); LOADING\.giu = true;\n  try \{ await vaoGame\(\); \} finally \{ LOADING\.giu = false; LOADING\.end\(\); \}/,'Vào game giữ nguyên hành vi');
   assert.match(main,/function dangKySW\(\)[\s\S]*register\("src\/sw\.js"/,'vẫn đăng ký service worker');
 }
+// (d) Tống Kim / Báo lỗi: dữ liệu do máy chủ hoặc người chơi gửi phải ra dạng chữ, không thành thẻ HTML
+{
+  const PAYLOAD='<img src=x onerror=alert(1)>"&',ESCAPED='&lt;img src=x onerror=alert(1)&gt;&quot;&amp;';
+  const mkEl=()=>({innerHTML:'',dataset:{},style:{},classList:{contains:()=>false,add(){},remove(){}},appendChild(){},remove(){},querySelector:()=>mkEl(),addEventListener(){},focus(){},getBoundingClientRect:()=>({top:0})});
+  const keys=['document','innerWidth','innerHeight','navigator'],saved=new Map(keys.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+  let made=[];
+  Object.defineProperty(globalThis,'document',{value:{body:{classList:{contains:()=>false},appendChild(){}},createElement:()=>{const e=mkEl();made.push(e);return e;}},configurable:true,writable:true});
+  Object.defineProperty(globalThis,'innerWidth',{value:1,configurable:true,writable:true});
+  Object.defineProperty(globalThis,'innerHeight',{value:1,configurable:true,writable:true});
+  Object.defineProperty(globalThis,'navigator',{value:{userAgent:'UA'+PAYLOAD},configurable:true});
+  try{
+    const {TongKim}=await import('../../src/game/tongkim.js');
+    const {moBaoLoi}=await import('../../src/game/baoloi.js');
+    const t=Date.now();
+    const self={p:{me:[0,0,0,0],chu:PAYLOAD,diem:[0,0]},el:null,cho:[],kk:[[t,PAYLOAD,PAYLOAD,1,5]],st:{bots:new Map(),binh:new Map(),phe:0,tran:false},api:{ten:()=>'me',qt:()=>true,fps:()=>60}};
+    TongKim.ve.call(self);
+    assert.ok(self.el.innerHTML.includes(ESCAPED),'chủ trận phải được escape');
+    assert.ok(!self.el.innerHTML.includes('<img'),'không được còn thẻ img từ tên chủ trận / kill feed');
+    self.p.chu='me';TongKim.ve.call(self);
+    assert.ok(self.el.innerHTML.includes('máy bạn'),"chủ trận là chính mình vẫn hiện 'máy bạn'");
+    made=[];
+    moBaoLoi({hero:()=>({name:PAYLOAD,srv:{vt:{z:PAYLOAD,x:1,y:2}}}),world:()=>({zone:{n:PAYLOAD},player:{}})});
+    const html=made[0].innerHTML;
+    assert.ok(html.includes(ESCAPED),'báo lỗi phải escape tên / bãi');
+    assert.ok(!html.includes('<img'),'báo lỗi không được chứa thẻ img chèn vào');
+  }finally{
+    for(const [k,d] of saved){if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}
+  }
+}
 console.log('PASS client-ra-soat');
