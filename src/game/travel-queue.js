@@ -27,21 +27,8 @@ function actionOf(value){
   if(value.c!==undefined){if(value.c!==0&&value.c!==1)throw Error('Bản quái không hợp lệ');action.c=value.c;}
   return action;
 }
-// Thần Hành Phù đi bãi/thành bằng cùng kind "thanhanh" của /api/travel: chỉ cần bãi đến + mã vật phẩm.
-export const thanHanhAction=(a,u)=>a?.kind==='farm'||a?.kind==='town'?{kind:'thanhanh',z:a.z,u}:a;
-// Hoàn lại phần nhịp đã rút (takePending) khi gói không tới được máy chủ — dùng chung cho nhịp và chuyển bãi.
-export function restorePending(pending,extra,w,phong){
-  if(!extra)return;
-  pending.kills.unshift(...extra.k);pending.at.unshift(...extra.at);pending.nhat.unshift(...extra.nhat);pending.deaths+=extra.chet;
-  if(!pending.uong.batch)for(const [u,n] of extra.uong)pending.uong.set(u,(pending.uong.get(u)||0)+n);
-  if(extra.hit&&w?.hitLog)w.hitLog.unshift(...extra.hit);
-  if(extra.hao&&w?.hao)for(let i=0;i<3;i++)w.hao[i]=(w.hao[i]||0)+(extra.hao[i]||0);
-  if(extra.luyen&&w?.luyenDem)for(const [id,n] of extra.luyen)w.luyenDem.set(id,(w.luyenDem.get(id)||0)+n);
-  if(extra.ph&&phong?.w===w&&phong.nhipD&&phong.nhipSt){
-    for(const [u,v] of extra.ph.d||[])phong.nhipD.set(u,(phong.nhipD.get(u)||0)+v);
-    for(const [u,a,b] of extra.ph.st||[]){const cu=phong.nhipSt.get(u);phong.nhipSt.set(u,cu?[Math.max(cu[0],a),Math.max(cu[1],b)]:[a,b]);}
-  }
-}
+// Thần Hành Phù đi bãi/thành bằng cùng kind "thanhanh" của /api/travel: bãi đến + mã vật phẩm (+ c: bản chung/riêng như farm gốc).
+export const thanHanhAction=(a,u)=>a?.kind==='farm'||a?.kind==='town'?{kind:'thanhanh',z:a.z,u,...(a.c!==undefined?{c:a.c}:{})}:a;
 function validPending(value){
   try{
     const p=value?.intent;if(!object(value)||!object(p)||!positive(p.cid)||!nonce(p.stream)||!positive(p.seq)||!positive(p.from)||!Number.isSafeInteger(p.epoch)||p.epoch<0)return false;
