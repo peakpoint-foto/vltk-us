@@ -69,7 +69,6 @@
     ],
     "blocked": [
       "migration-security",
-      "online-write-batch",
       "pulse-trace-check",
       "put-position"
     ]
@@ -211,6 +210,9 @@
     "city-walkability": {
       "label": "core"
     },
+    "client-ra-soat": {
+      "label": "core"
+    },
     "congtac-cas": {
       "label": "core"
     },
@@ -254,6 +256,21 @@
       "label": "core"
     },
     "death-relog": {
+      "label": "core"
+    },
+    "nhip-ra-soat": {
+      "label": "core"
+    },
+    "nv-autosave-o-trong": {
+      "label": "core"
+    },
+    "offline-an-toan": {
+      "label": "core"
+    },
+    "online-write-batch": {
+      "label": "core"
+    },
+    "quantri-ghi-nguyen": {
       "label": "core"
     },
     "toi-chi-doc": {
@@ -558,10 +575,6 @@
     },
     "ntc-onl": {
       "label": "core"
-    },
-    "online-write-batch": {
-      "label": "blocked",
-      "reason": "FAIL 'zone' undefined trong nhánh throttle; cần fix"
     },
     "online-write-deadline": {
       "label": "core"
@@ -1094,6 +1107,9 @@
     "tongkim-npc-guard": {
       "label": "core"
     },
+    "tongkim-ra-soat": {
+      "label": "core"
+    },
     "tongkim-runtime": {
       "label": "workerd",
       "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
@@ -1359,6 +1375,10 @@
       "reason": "Portal suite riêng, 125 test"
     },
     "portal/test/logout-selector.test.mjs": {
+      "label": "portal",
+      "reason": "Portal suite riêng, 125 test"
+    },
+    "portal/test/portal-audit-s6.test.mjs": {
       "label": "portal",
       "reason": "Portal suite riêng, 125 test"
     },
