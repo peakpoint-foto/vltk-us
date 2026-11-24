@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {awardWeeklyProgress,weeklyStatus,weeklyPveRuns} from '../src/weekly-progress.js';
 const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'weekly-local',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'weekly-ctc-local',PHLT:'weekly-phlt-local'},compatibilityDate:'2026-11-01'}));
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'weekly-local',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'weekly-ctc-local',PHLT:'weekly-phlt-local'},compatibilityDate:'2026-01-01'}));
 try {
   for(const REALM_ID of ['ctc','phlt']) {
     const DB=await runtime.getD1Database(REALM_ID.toUpperCase());

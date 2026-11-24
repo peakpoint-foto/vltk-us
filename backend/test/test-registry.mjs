@@ -162,9 +162,9 @@ assert.notEqual(blockedRelease.status, 0, "release không được qua với lab
 
 const wf = doc("../../.github/workflows/test.yml");
 const runnerDoc = doc("../../tools/chay-test-theo-nhan.mjs");
-assert.match(wf, /miniflare@3\.20241106\.2/, "workflow pin miniflare");
+assert.match(wf, /miniflare@4\.20260730\.0/, "workflow pin miniflare");
 assert.match(wf, /esbuild@0\.24\.0/, "workflow pin esbuild");
-assert.match(runnerDoc, /MINIFLARE_PIN = "3\.20241106\.2"/, "runner pin miniflare");
+assert.match(runnerDoc, /MINIFLARE_PIN = "4\.20260730\.0"/, "runner pin miniflare");
 assert.match(runnerDoc, /ESBUILD_PIN = "0\.24\.0"/, "runner pin esbuild");
 
 const manualRun = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label", "manual"], { cwd: root, encoding: "utf8" });

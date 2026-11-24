@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chayCoThu} from '../src/nguyentu.js';
 import {tayTuy} from '../src/api/taytuy.js';
 const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'reset-atomic-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-reset'},compatibilityDate:'2026-11-01'}));
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'reset-atomic-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-reset'},compatibilityDate:'2026-01-01'}));
 try{
  const actual=await runtime.getD1Database('DB');let hook=null,passed=0;
  const DB={batch:c=>actual.batch(c),exec:q=>actual.exec(q),prepare:q=>{const st=actual.prepare(q);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE/.test(q))return st;return{bind:(...args)=>{const b=st.bind(...args);return{first:async()=>{const row=await b.first();if(hook){const change=hook;hook=null;await change();}return row;}};}};}};

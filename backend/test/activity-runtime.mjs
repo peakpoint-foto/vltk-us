@@ -7,7 +7,7 @@ import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-
 import VD from '../src/viem-de.json';
 import {movementLanding} from '../src/movement-terrain.js';
 const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'activity-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-activities'},compatibilityDate:'2026-11-01'}));
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'activity-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-activities'},compatibilityDate:'2026-01-01'}));
 try{
   const DB=await runtime.getD1Database('DB');
   await DB.exec("CREATE TABLE characters(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,data TEXT NOT NULL,ver INTEGER NOT NULL DEFAULT 0,sua_luc TEXT,UNIQUE(user_id,slot)); CREATE TABLE chan_nt(x INTEGER NOT NULL);");

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { kiemRelease } from "./test-registry-lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MINIFLARE_PIN = "3.20241106.2";
+const MINIFLARE_PIN = "4.20260730.0";
 const ESBUILD_PIN = "0.24.0";
 const RUNTIME_PIN = `node26+miniflare${MINIFLARE_PIN}+esbuild${ESBUILD_PIN}`;
 const registry = JSON.parse(readFileSync(join(ROOT, "tools/test-registry.json"), "utf8"));

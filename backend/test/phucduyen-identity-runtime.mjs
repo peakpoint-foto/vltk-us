@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chayCoThu} from '../src/nguyentu.js';
 import {phucDuyen} from '../src/api/phucduyen.js';
 const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'fuyuan-owner-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-fuyuan'},compatibilityDate:'2026-11-01'}));
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'fuyuan-owner-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-fuyuan'},compatibilityDate:'2026-01-01'}));
 try{
  const actual=await runtime.getD1Database('DB');let hook=null;
  const DB={batch:commands=>actual.batch(commands),exec:q=>actual.exec(q),prepare:q=>{const st=actual.prepare(q);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE/.test(q))return st;return{bind:(...args)=>{const bound=st.bind(...args);return{first:async()=>{const row=await bound.first();if(hook){const change=hook;hook=null;await change();}return row;}};}};}};

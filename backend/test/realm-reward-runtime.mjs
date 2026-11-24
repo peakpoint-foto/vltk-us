@@ -7,7 +7,7 @@ import {tongExp} from '../src/thuong.js';
 import {periodKeyVN} from '../src/realm-policy.js';
 const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const runtime=new Miniflare(convertV4MiniflareOptions({name:'realm-reward-local',modules:true,
-  script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'ctc-reward-local',PHLT:'phlt-reward-local'},compatibilityDate:'2026-11-01'}));
+  script:'export default {fetch(){return new Response("local");}}',d1Databases:{CTC:'ctc-reward-local',PHLT:'phlt-reward-local'},compatibilityDate:'2026-01-01'}));
 try {
   for(const realm of ['ctc','phlt']){
     const DB=await runtime.getD1Database(realm.toUpperCase()),env={REALM_COMPAT:'1',DB,REALM_ID:realm};
