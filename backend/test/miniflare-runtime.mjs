@@ -26,6 +26,15 @@ if (Number(phienBan.split(".")[0]) >= 4)
   throw new Error(`miniflare ${phienBan} không nhận options kiểu cũ; bộ test runtime ghim miniflare 3.x`);
 
 export const Miniflare = mf.Miniflare;
-// 3.x nhận thẳng options; nếu bản miniflare có hàm chuyển đổi riêng thì dùng nó.
+// Miniflare 3.x không có `resourcePersistencePath`: option lạ bị bỏ qua nên dữ liệu D1/DO không
+// sống qua lần khởi động lại (test restart gặp "no such table"). Quy đổi sang các option `*Persist`
+// (option dùng chung, đặt ở cấp trên cùng), mỗi loại một thư mục con. Nếu bản miniflare có hàm
+// chuyển đổi riêng thì dùng nó.
+const LOAI_PERSIST = ["d1Persist", "durableObjectsPersist", "kvPersist", "r2Persist", "cachePersist"];
+function chuyenOptions(options) {
+  const { resourcePersistencePath: goc, ...con } = options;
+  if (!goc) return options;
+  return { ...con, ...Object.fromEntries(LOAI_PERSIST.map((k) => [k, join(goc, k)])) };
+}
 export const convertV4MiniflareOptions =
-  typeof mf.convertV4MiniflareOptions === "function" ? mf.convertV4MiniflareOptions : (options) => options;
+  typeof mf.convertV4MiniflareOptions === "function" ? mf.convertV4MiniflareOptions : chuyenOptions;
