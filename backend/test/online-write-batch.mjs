@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {ghiOnline} from '../src/solieu.js';
 import {queueOnlineWrite} from '../src/online-write-batch.js';
-const fixture=()=>{const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));db.raw.exec('CREATE TABLE IF NOT EXISTS online(user_id INTEGER PRIMARY KEY,ten TEXT,zone INTEGER,slot INTEGER,luc TEXT)');return db;};
+const fixture=()=>{const db=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));db.raw.exec('CREATE TABLE IF NOT EXISTS online(user_id INTEGER PRIMARY KEY,ten TEXT,zone INTEGER,slot INTEGER,luc TEXT,c INTEGER NOT NULL DEFAULT 0)');return db;};
 const db=fixture(),other=fixture(),context={waitUntil(promise){void promise;}};
 const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
 let failed=0;const check=async(name,fn)=>{try{await fn();console.log('PASS',name);}catch(error){failed++;console.error('FAIL',name,error.message);}};
@@ -20,12 +20,12 @@ try{
   await check('different D1 bindings do not suppress each other through a shared UID throttle',async()=>{
     await write(800,319,context,db);await write(800,37,context,other);
     assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=800').get()?.zone,37);
-    await write(800,53,context,db);assert.equal(db.raw.prepare('SELECT zone FROM online WHERE user_id=800').get().zone,319);
+    db.raw.exec('UPDATE online SET zone=1 WHERE user_id=800');await write(800,319,context,db);assert.equal(db.raw.prepare('SELECT zone FROM online WHERE user_id=800').get().zone,1);
   });
   await check('a failed online write releases only its own throttle reservation for retry',async()=>{
     const p=other.prepare;let fail=true;
     other.prepare=sql=>{const st=p(sql);if(!sql.startsWith('INSERT INTO online'))return st;return {...st,bind(...args){const b=st.bind(...args);return {...b,async run(){if(fail)throw Error('fixture online unavailable');return b.run();}};}};};
-    try{await write(801,319,null,other);fail=false;await write(801,37,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get()?.zone,37);}finally{other.prepare=p;}
+    try{await write(801,319,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get(),undefined);fail=false;await write(801,319,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=801').get()?.zone,319);}finally{other.prepare=p;}
   });
   await check('without request context the write remains awaited and cannot finish early',async()=>{
     const p=other.prepare;let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let settled=false;
@@ -49,7 +49,7 @@ try{
   await check('an older failed writer cannot clear the newer successful throttle reservation',async()=>{
     const p=other.prepare;let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let first=true;
     other.prepare=sql=>{const st=p(sql);if(!sql.startsWith('INSERT INTO online'))return st;return {...st,bind(...args){const b=st.bind(...args);return {...b,async run(){if(first){first=false;entered();await gate;throw Error('old failed writer');}return b.run();}};}};};
-    try{const old=write(804,319,null,other);await started;now+=61000;await write(804,37,null,other);release();await old;await write(804,53,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=804').get().zone,37);}finally{release();other.prepare=p;}
+    try{const old=write(804,319,null,other);await started;now+=61000;await write(804,37,null,other);release();await old;other.raw.exec('UPDATE online SET zone=1 WHERE user_id=804');await write(804,37,null,other);assert.equal(other.raw.prepare('SELECT zone FROM online WHERE user_id=804').get().zone,1);}finally{release();other.prepare=p;}
   });
   await check('a falsy preparation or storage rejection cannot be mistaken for a successful acknowledgement',async()=>{
     for(const factory of [false,true]){

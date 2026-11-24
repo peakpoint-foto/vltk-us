@@ -91,10 +91,24 @@ try {
   write(path.join(linkBundle, "index.html"), "<html></html>");
   write(path.join(linkBundle, "src/game/x.css"), "#a{background:url(../../assets/ui/a.png)}");
   fs.mkdirSync(path.join(linkBundle, "assets"), { recursive: true });
-  fs.symlinkSync(outside, path.join(linkBundle, "assets/ui"), "dir");
-  const rLink = spawnSync(process.execPath, [script, "--dir", linkBundle], { encoding: "utf8" });
-  assert.equal(rLink.status, 1, "symlink thư mục ra ngoài root phải đỏ");
-  assert.match(rLink.stdout, /BROKEN assets\/ui\/a\.png/);
+  let linkTao = true;
+  const linkDich = path.join(linkBundle, "assets/ui");
+  try {
+    fs.symlinkSync(outside, linkDich, "dir");
+  } catch (e) {
+    if (process.platform !== "win32" || e.code !== "EPERM") throw e;
+    try {
+      fs.symlinkSync(path.resolve(outside), linkDich, "junction");
+    } catch (e2) {
+      linkTao = false;
+      console.log(`BO QUA symlink: ${e.code}/${e2.code} (Windows không tạo được symlink lẫn junction)`);
+    }
+  }
+  if (linkTao) {
+    const rLink = spawnSync(process.execPath, [script, "--dir", linkBundle], { encoding: "utf8" });
+    assert.equal(rLink.status, 1, "symlink thư mục ra ngoài root phải đỏ");
+    assert.match(rLink.stdout, /BROKEN assets\/ui\/a\.png/);
+  }
   write(css, "#a{background:url(../../assets/ui/a.png)} #b{background:url(../../assets/ui/b.webp)}");
 
   write(css, "#a{background:url(https://cdn.example.com/assets/ui/z.png)} #b{background:url(/assets/ui/a.png)} #c{background:url(../../assets/ui/b.webp)}");

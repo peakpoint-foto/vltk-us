@@ -1,15 +1,13 @@
 // Production handlers against local workerd D1. Room results are a fixture.
 import assert from 'node:assert/strict';
-import {pathToFileURL} from 'node:url';
 import {phuQuy} from '../src/api/phuquy.js';
 import {viemDe} from '../src/api/viemde.js';
 import {chayCoThu} from '../src/nguyentu.js';
 import {registerActivityFixture,activityFixtureIntent} from './activity-fixture-intents.mjs';
 import VD from '../src/viem-de.json';
 import {movementLanding} from '../src/movement-terrain.js';
-const runtimePath=process.env.AUDIT_MINIFLARE||(process.env.AUDIT_TOOL_MODULES?process.env.AUDIT_TOOL_MODULES+'/miniflare/dist/src/index.js':'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/miniflare/dist/src/index.js');
-const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(runtimePath));
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'activity-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-activities'},compatibilityDate:'2026-11-01'}));
+const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'activity-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-activities'},compatibilityDate:'2026-01-01'}));
 try{
   const DB=await runtime.getD1Database('DB');
   await DB.exec("CREATE TABLE characters(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,slot INTEGER NOT NULL,data TEXT NOT NULL,ver INTEGER NOT NULL DEFAULT 0,sua_luc TEXT,UNIQUE(user_id,slot)); CREATE TABLE chan_nt(x INTEGER NOT NULL);");

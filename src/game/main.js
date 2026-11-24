@@ -5,7 +5,7 @@ import {nextTkAttack} from './tk-attack.js';
 
 import { JxChar } from "../char/jx-char.js";
 import {DrinkQueue} from './drink-queue.js';
-import {TravelQueue} from './travel-queue.js';
+import {TravelQueue,thanHanhAction} from './travel-queue.js';
 import {sendTravel} from './travel-client.js';
 import {CharacterView} from './character-view.js';
 import {applyWorldHealth} from './canonical-health.js';
@@ -47,7 +47,6 @@ import { NhomZalo } from "./nhomzalo.js";
 import { VoCongPack, kindOf, isHeal, suaVoCong, auraGhep } from "./vocong.js";
 import { ZoneLoading } from "./loading.js";
 import { datMocNhan, datCocDao, MocNhanPanel } from "./mocnhan.js";
-import { dangKy as dangKySW, taiTruoc } from "./tai-truoc.js";
 import { DienThoai } from "./dienthoai.js";
 import { chamGiu } from "./chamgiu.js";
 import { BieuCam } from "./bieucam.js";
@@ -109,8 +108,14 @@ function show(id) {
   $("#hud").classList.toggle("on", id === null);
 }
 
+// Service worker (src/sw.js) giữ mọi file assets/ đã dùng trong Cache Storage — chỉ đăng ký trên trang bảo mật.
+function dangKySW() {
+  if (!("serviceWorker" in navigator) || !self.isSecureContext) return;
+  navigator.serviceWorker.register("src/sw.js", { scope: "/" }).catch(() => {});
+}
+
 async function boot() {
-  dangKySW(); 
+  dangKySW();
   const msg = (s) => ($("#load-msg").textContent = s);
   const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 
@@ -528,7 +533,7 @@ const START_ZONE = 53;
 
 async function enterGame() {
   LOADING.start(null, "Đang vào game…"); LOADING.giu = true;
-  try { await taiTruoc(LOADING, P, hero).catch(() => {}); LOADING.start(null, "Đang vào game…"); await vaoGame(); } finally { LOADING.giu = false; LOADING.end(); }
+  try { await vaoGame(); } finally { LOADING.giu = false; LOADING.end(); }
 }
 async function vaoGame() {
   if (Net.server) { Net.ganDanh(hero, hero.slot | 0); SvChieu.mount(() => world, hero, (id) => (P.skillDb[id] || {}).n || null); } window.__p1world = () => world; window.__p1soNoi = () => ({ soNoi: (world && world.soNoi ? world.soNoi.length : -1), actors: world ? [...world.others.values()].map((e) => [e.name, e.hp, e.hpMax]) : [] });
@@ -2236,10 +2241,10 @@ function npcVangVe(npc, man, j) {
 }
 
 // Thưởng thăng cấp (anh 02/11 — may-chu/thuong-cap.js): như Online nhận thưởng — say / talk (các trang mục, xong quay lại khung) / tin
-// Thần Hành Phù (ms:1266): menu như Xa phu nhưng đi bằng vật phẩm — travel kind "than-hanh"; không tiêu hao.
+// Thần Hành Phù (ms:1266): menu như Xa phu nhưng đi bằng vật phẩm — travel kind "thanhanh" kèm bãi đến + mã phù; không tiêu hao.
 // thanHanh chỉ đặt trong lúc gọi hàm đi (xeThanh / xeToi) để dichTh đổi gói; Xa phu thật không bị ảnh hưởng.
 let thanHanh = null;
-const dichTh = (a) => (thanHanh ? { ...a, kind: "than-hanh", viec: a.kind === "farm" ? "luyen" : "thanh", u: thanHanh.u, c: undefined } : a);
+const dichTh = (a) => (thanHanh ? thanHanhAction(a, thanHanh.u) : a);
 function thanHanhMo(b) {
   if (!hero || !NPCD || !b) return;
   if ((hero.lvl || 1) < 5) return P.hud.msg("Cần đạt cấp 5 trở lên mới dùng được Thần Hành Phù");

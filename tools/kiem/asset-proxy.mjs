@@ -4,7 +4,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 
 const UP = "http://localhost:3100";
-const OVER = (process.env.ASSET_ROOTS || "/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/assets-hop-nhat:/Volumes/JXSERVER FULL/ALL JX/BAO CAO/tai-san-lon/overlay-media-80-100-162").split(":").filter(Boolean);
+const OVER = (process.env.ASSET_ROOTS || "").split(path.delimiter).filter(Boolean).map((r) => { try { return fs.realpathSync(path.resolve(r)); } catch { return null; } }).filter(Boolean);
 const LOG = path.resolve(process.env.OVERLAY_LOG || "tools/kiem/overlay-hits.json");
 const hits = new Map();
 const MIME = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".json": "application/json", ".js": "application/javascript", ".css": "text/css" };
@@ -30,8 +30,10 @@ const srv = http.createServer(async (req, res) => {
     const cands = [rel, rel.replace(/^assets\//, "")];
     let f = null, root = null;
     for (const r of OVER) for (const c of cands) {
-      const g = path.join(r, c);
-      if (g.startsWith(r) && fs.existsSync(g) && fs.statSync(g).isFile()) { f = g; root = r; break; }
+      let g;
+      try { g = fs.realpathSync(path.join(r, c)); } catch { continue; }
+      const rl = path.relative(r, g);
+      if (rl && rl.split(path.sep)[0] !== ".." && !path.isAbsolute(rl) && fs.statSync(g).isFile()) { f = g; root = r; break; }
       if (f) break;
     }
     if (f) {
@@ -55,4 +57,4 @@ const srv = http.createServer(async (req, res) => {
   res.writeHead(status, headers);
   res.end(body);
 });
-srv.listen(3101, () => console.log("overlay proxy 3101 -> 3100"));
+srv.listen(3101, "127.0.0.1", () => console.log("overlay proxy 127.0.0.1:3101 -> 3100"));

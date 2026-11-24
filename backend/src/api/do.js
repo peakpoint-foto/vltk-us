@@ -137,6 +137,7 @@ export async function doVat(c) {
       const dong = IX.mon?.[nhom]?.find((r) => String(r[0]) === idStr);
       const cap = vang?.lv ?? Number(dong?.[1] || 0);
       if ((Number(hero.lvl) || 1) < cap) return loi(409, `Cần cấp ${cap} để mặc (bạn cấp ${Number(hero.lvl) || 1})`);
+      if (Number(b.het) > 0 && Number(b.het) <= Date.now()) return loi(409, "Vật phẩm đã quá hạn sử dụng");
       if (hero.khoa) return loi(409, "Trang bị đã bị khóa mã rương, không thể thao tác!");
       // giữ nguyên dòng xanh `d`, cấp `m`… của món (trước đây chỉ giữ {u,n,k} nên mặc vào là mất dòng xanh)
       const { x: ox, y: oy, ...phan } = b, moi = { ...phan, n: 1, k: b.k || "srv:" + u };

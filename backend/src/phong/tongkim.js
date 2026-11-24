@@ -40,6 +40,14 @@ export function kiemTraDonNpc(ph, sock, id, pheCua, tam = TAM_DANH_NPC) {
   if (!(dd <= tam)) return { ok: false, lyDo: `ngoai-tam ${Math.round(dd)} > ${tam}`, dd };
   return { ok: true, pheDich, dd };
 }
+// Đòn vào bot "người" (id >= 9000): phải biết phe người đánh và bot phải là phe địch.
+export function kiemTraPheBot(ph, id, pheCua) {
+  const rowDich = (ph && ph.bot ? ph.bot : []).find((x) => (x[0] | 0) === (Number(id) | 0));
+  if (!rowDich) return { ok: false, lyDo: "khong-co-bot" };
+  if (pheCua !== 0 && pheCua !== 1) return { ok: false, lyDo: "chua-chon-phe" };
+  if ((rowDich[2] | 0) === pheCua) return { ok: false, lyDo: "danh-phe-minh" };
+  return { ok: true, pheDich: rowDich[2] | 0 };
+}
 
 export const TONGKIM = {
   // ---------------- phòng Tống Kim (bãi 380, hai phe, điểm theo thời gian)
@@ -256,6 +264,10 @@ export const TONGKIM = {
       if (id < 9000) {
         const kt = kiemTraDonNpc(ph, sock, id, pheCua);
         if (!kt.ok) { canhBao(this.env, sock.ten, "tk-npc", kt.lyDo); continue; }
+      } else {
+        // Bot "người": chỉ kiểm PHE (không kiểm tầm — bẫy/chiêu đặt trước vẫn trúng sau khi người đặt đã đi xa).
+        const kt = kiemTraPheBot(ph, id, ph.phe.get(sock.ten));
+        if (!kt.ok) { canhBao(this.env, sock.ten, "tk-bot", kt.lyDo); continue; }
       }
       const rowMuc = id >= 9000 ? ph.bot.find((x) => x[0] === id) : null;
       // sát thương do MÁY CHỦ tính (sock.chiso + mã chiêu + crit); số client gửi chỉ để so cảnh báo

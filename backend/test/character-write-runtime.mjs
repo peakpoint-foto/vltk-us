@@ -7,9 +7,10 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_character.cjs'));
-const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
+const {Miniflare}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const bundle=await build({entryPoints:[join(root,'backend/test/character-write-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'character-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'character-native-local'}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'character-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',compatibilityFlags:['enable_request_signal'],d1Databases:{DB:'character-native-local'}}]}));
 const call=async(uid,value,expectedVersion)=>{const res=await mf.dispatchFetch('https://character-native.test/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid,value,expectedVersion})});return {status:res.status,data:await res.json()};};
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');

@@ -7,9 +7,10 @@ import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
 if(!process.env.AUDIT_TOOL_MODULES)throw Error('Set AUDIT_TOOL_MODULES');
 const require=createRequire(join(resolve(process.env.AUDIT_TOOL_MODULES),'_ground.cjs'));
-const {Miniflare,convertV4MiniflareOptions}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
+const {Miniflare}=require('miniflare'),{build}=require('esbuild'),root=fileURLToPath(new URL('../../',import.meta.url));
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const bundle=await build({entryPoints:[join(root,'backend/test/ground-read-entry.mjs')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'});
-const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ground-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',d1Databases:{DB:'ground-native-local'},durableObjects:{PHONG:{className:'TestPhong',useSQLite:true}}}]}));
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,port:0,workers:[{name:'ground-native',modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-01-01',compatibilityFlags:['enable_request_signal'],d1Databases:{DB:'ground-native-local'},durableObjects:{PHONG:{className:'TestPhong',useSQLite:true}}}]}));
 const pulse=async(zone=319)=>{const res=await mf.dispatchFetch('https://ground.test/nhip',{method:'POST',body:JSON.stringify({zone})});assert.equal(res.status,200);return(await res.json()).dc.ds;};
 try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
@@ -40,7 +41,7 @@ try{
     }finally{clearTimeout(guard);}
   }));
   let events;const deadline=Date.now()+10000;
-  do{events=await(await fetch(new URL('/events',endpoint))).json();if(events.bodyCancels===40)break;assert.ok(Date.now()<deadline,'native cancellation not observed: '+JSON.stringify(events));await new Promise(r=>setTimeout(r,10));}while(true);
+  do{events=await(await fetch(new URL('/events',endpoint))).json();if(events.cancelled===40)break;assert.ok(Date.now()<deadline,'native cancellation not observed: '+JSON.stringify(events));await new Promise(r=>setTimeout(r,10));}while(true);
   assert.equal(events.queued,40);assert.equal(events.completed,0);assert.equal(events.failed,0);
   await(await fetch(new URL('/release',endpoint))).arrayBuffer();
   do{events=await(await fetch(new URL('/events',endpoint))).json();if(events.completed===40)break;assert.ok(Date.now()<deadline,'cancelled caller lost ground acknowledgement: '+JSON.stringify(events));await new Promise(r=>setTimeout(r,10));}while(true);

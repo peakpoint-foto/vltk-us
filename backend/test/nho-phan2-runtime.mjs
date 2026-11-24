@@ -20,6 +20,9 @@ try{
   const db=await mf.getD1Database('DB'),schema=new DatabaseSync(':memory:');
   for(const p of ['backend/schema.sql','portal/migrations/0001_portal.sql'])schema.exec(readFileSync(join(root,p),'utf8'));
   for(const r of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END").all())await db.prepare(r.sql).run();
+  // Công tắc mặc định tắt (congtac.js MAC_DINH_TAT): bật tân thủ trước khi gọi API.
+  await db.prepare('CREATE TABLE IF NOT EXISTS cau_hinh (khoa TEXT PRIMARY KEY, gia TEXT)').run();
+  await db.prepare("INSERT INTO cau_hinh(khoa,gia) VALUES('cong_tac',?) ON CONFLICT(khoa) DO UPDATE SET gia=excluded.gia").bind('{"tan-thu":true}').run();
   const reg=await call('/api/dang-ky',{ten:'thanhanh',mk:'local-password-123'});assert.equal(reg.status,200);cookie=reg.cookie.split(';')[0];
   const write=h=>db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(1,0,?) ON CONFLICT(user_id,slot) DO UPDATE SET data=excluded.data').bind(JSON.stringify(h)).run();
   const read=async()=>{const row=await db.prepare('SELECT id,data,ver FROM characters WHERE user_id=1 AND slot=0').first();return{...row,hero:JSON.parse(row.data)};};

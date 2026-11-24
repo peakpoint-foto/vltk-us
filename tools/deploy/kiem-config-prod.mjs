@@ -16,7 +16,7 @@ export const BAT_BUOC = [
   'PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"',
 ];
 
-export const CAM = ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "[triggers]"];
+export const CAM = ["PVE_ACTOR_PREVIEW", "STAGING_", "TEST_MODE", "REALM_ID", "ROOM_REWARD_RETENTION_ENABLED", "QUAN_TRI_DEVTOOL", "[triggers]"];
 
 export function kiemConfig(text) {
   const code = String(text).split(/\r?\n/).filter((l) => !l.trim().startsWith("#")).join("\n");

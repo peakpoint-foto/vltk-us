@@ -131,6 +131,7 @@ export async function nhip(c) {
     const uong = Array.isArray(body.uong) ? body.uong.slice(0, 30) : [];
     if (zone !== zoneNhanVat(heroNhip) || body.s != null || kills.length || nhat.length || uong.length || body.bai != null || body.hp != null || body.mp != null || (Array.isArray(body.hit) && body.hit.length) || (Array.isArray(body.mcv) && body.mcv.length) || (Array.isArray(body.luyen) && body.luyen.length)) {
       const slot = Number(body.o) | 0;
+      const chetGoc = knownDead(heroNhip);
       const row = rowNhip;
       if (row) {
         const hero = heroNhip;
@@ -309,7 +310,8 @@ export async function nhip(c) {
         const nganSach = Math.max(1, dmgTb) * P.donMoiGiay * tocDanh * P.heSoChieu * (1 + P.dungSai) * Math.max(P.giayNen, giay);
         let daTieu = 0;
         // `hit` = ý định từng đòn đánh quái; máy chủ tự tính sát thương và cộng dồn theo mã quái
-        const hits = (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
+        const chetDauNhip = chetGoc && knownDead(hero);
+        const hits = chetDauNhip ? [] : (Array.isArray(body.hit) ? body.hit.slice(0,300) : []).filter(h=>(!legacyEncounters||legacyEncounters.has(Number(Array.isArray(h)?h[0]:h)|0)));
         const coHit = hits.length > 0;
         if (coHit) {
           srv.dmg = srv.dmg && typeof srv.dmg === "object" ? srv.dmg : {};
@@ -337,7 +339,9 @@ export async function nhip(c) {
         const hiem = [];   // M7: món hiếm rơi trong nhịp này -> phát thông báo toàn server (1 tin/10 giây, gộp)
         let boQuaBai = 0;
         let boQuaMau = 0;
+        let boQuaChet = 0;
         for (const k of kills) {
+          if (chetDauNhip) { boQuaChet++; continue; }
           const zone = Number(k[0]) | 0;
           // XÁC THỰC BÃI (11/11/2026): kill phải khai đúng bãi của nhịp này — client khai bãi khác
           // (để ăn bảng rơi của bãi khác cấp) bị bỏ, không tính EXP/đồ, có cảnh báo.
@@ -398,7 +402,6 @@ export async function nhip(c) {
           if (coHit || coSo > 0) {
             const duSt = laBossSt && (coSo >= stBoss.mau * 0.5 || dmgKhai0 >= stBoss.mau * P.dmgMin);
             if (coSo * bossK < mauQ && !duSt) { boQuaMau++; canhBao(env, nd.ten, "pve-dmg", `máy chủ mới cộng ${Math.round(coSo)}/${mauQ} — bỏ kill`); continue; }
-            srv.dmg[mobId] = Math.max(0, coSo - mauQ / bossK);
           }
           let kind = kindK;
           const kindGoc = kind;
@@ -425,6 +428,7 @@ export async function nhip(c) {
           if (!coHit && coSo <= 0 && !laBossSt && !laThuyenBai) {
             boQuaMau++; canhBao(env, nd.ten, "pve-khong-danh", `kill ${mobId} không có bằng chứng sát thương máy chủ (k[9]=${Math.round(dmgKhai)} tự khai không tính) — bỏ`); continue;
           }
+          if (coHit || coSo > 0) srv.dmg[mobId] = Math.max(0, coSo - mauQ / bossK);
           daTieu += mauQ;
           if (laBossSt && !hero.satThu.xong) { hero.satThu.xong = 1; hero.satThu.lucXong = Date.now(); }
           // G5: thưởng trên thuyền Phong Lăng Độ (shuizeideath.lua: 1% ms:2015; bossdeath.lua: 2× ms:1094 + 0,5% ms:2115)
@@ -552,11 +556,12 @@ export async function nhip(c) {
           let expNhan = exp - exp0;
           for (let l = lvl0; l < lvl; l++) expNhan += EXP_TABLE[Math.min(l - 1, EXP_TABLE.length - 1)] || 0;
           const tl0 = tichLuyOnl(srv);
-          ghiNhip(srv, { bay, giay, kill: kills.length, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
+          ghiNhip(srv, { bay, giay, kill: kills.length - boQuaChet, exp: expNhan, vang, roi: nhatOk, chet: phat ? 1 : 0 });
           onlBao = baoMocOnl(hero, tl0, tichLuyOnl(srv));
         }
         if (boQuaBai > 0) canhBao(env, nd.ten, "nhip-bai", `${boQuaBai} kill khai bãi khác (bãi ${baiNay}) — đã bỏ`);
         if (boQuaMau > 0) canhBao(env, nd.ten, "pve-sat-thuong", `${boQuaMau} kill vượt ngân sách sát thương ${Math.round(nganSach)} — đã bỏ`);
+        if (boQuaChet > 0) canhBao(env, nd.ten, "nhip-chet", `${boQuaChet} kill khi nhân vật đã chết đầu nhịp — đã bỏ`);
         if (nhatLa > 0) canhBao(env, nd.ten, "nhat-la", `${nhatLa} món nhặt không có trên đất — đã bỏ`);
         nhipBo = { privateFarm:privateFarmDropped, bai: boQuaBai, mau: boQuaMau, nhat: nhatOk, nhatLa, uong: uongOk };
         // ---- CHIÊU DÙNG MÀ CHƯA HỌC (11/11/2026): client gửi `luyen` = số lần trúng của từng chiêu.
@@ -622,8 +627,8 @@ export async function nhip(c) {
         hero.datSeq = datSeq;
         datGui = body.bai != null ? hero.dat.filter((d) => Number(d.z) === zone) : datRoi;
         // mẫu tốc độ giết: kill/giây của nhịp này + số kill bị cắt (chạm ngưỡng GH.nhip) + tiền rơi
-        if (utBat) { ghiMauUyThac(hero, { zone, giay, kills: Math.max(0, kills.length - boQuaBai - boQuaMau), auto: !!(body.s && body.s.auto), tangIch: tangIch.n >= 2 }); danhDauUyThac(hero, { bay, zone, auto: !!(body.s && body.s.auto) }); }
-        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
+        if (utBat) { ghiMauUyThac(hero, { zone, giay, kills: Math.max(0, kills.length - boQuaBai - boQuaMau - boQuaChet), auto: !!(body.s && body.s.auto), tangIch: tangIch.n >= 2 }); danhDauUyThac(hero, { bay, zone, auto: !!(body.s && body.s.auto) }); }
+        await ghiSoNhip(env, { uid: nd.id, ten: nd.ten, zone, giay, kill: Math.max(0, kills.length - boQuaBai - boQuaMau - boQuaChet), cat: soGoc - kills.length + privateFarmDropped, cap: lvl, vang });
         if (groundClaims.length) {
           await groundDB(env);
           const commands = mutation.commands;

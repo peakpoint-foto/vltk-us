@@ -539,8 +539,8 @@ export class Hud {
     const doan = ([t, mau, k]) => `<span${k ? ` class="bam" data-k="${esc(k)}"` : ""}${mau ? ` style="color:${rgb(mau)}"` : ""}>${esc(t)}</span>`;
     const html = nhom.length ? nhom.map((g) => g.muc.map((m) => {
       const td = m.td && m.td[1] > 0 ? m.td : null;
-      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)(?=$|[\s:])/.test(d[0][0])));
-      const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0][0])) ? "Thịt tươi" : "Tiến độ";
+      const lines = (m.dong || []).filter((d) => !(td && /^(Thịt tươi|Tiến độ|Hôm nay)(?=$|[\s:])/.test(d[0]?.[0])));
+      const ten = td && (m.dong || []).some((d) => /^Thịt tươi/.test(d[0]?.[0])) ? "Thịt tươi" : "Tiến độ";
       const pct = td ? Math.round(Math.min(1, td[0] / td[1]) * 100) : 0;
       const trang = m.trang === "tra" ? "tra" : "lam";
       return `<div class="v5-nv"><div class="v5-nv-top"><b>${esc(m.ten)}</b><em class="${trang}">${trang === "tra" ? "Về trả" : "Đang làm"}</em></div>` +

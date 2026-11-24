@@ -260,7 +260,7 @@ const worker = {
       // Mã hoá hỏng (ví dụ "/media/%") làm decodeURIComponent ném URIError; đó là 404, không phải 500.
       let key;
       try { key = decodeURIComponent(p.slice('/media/'.length)); } catch { return new Response('Not found', { status: 404 }); }
-      if (!key || key.includes('..')) return new Response('Not found', { status: 404 });
+      if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*\.(?:png|jpe?g|webp)$/i.test(key) || key.includes('..') || key.includes('//')) return new Response('Not found', { status: 404 });
       const object = await env.MEDIA.get(key);
       if (!object) return new Response('Not found', { status: 404 });
       const headers = new Headers();

@@ -776,7 +776,7 @@ export const TongKim = {
       + `<div class="d"><span class="song">Tống ${(p.diem || [0, 0])[0]}</span><span class="kim">${(p.diem || [0, 0])[1]} Kim</span></div>` + tran
       + dong("Phe bạn", `<b class="${st.phe ? "kim" : "song"}">${PHE[st.phe]}</b>`)
       + dong("Bạn", `${me[0]} điểm · ${CHUC[me[3] | 0] || ""}`) + dong("Hạ / chết", `${me[1]} / ${me[2]}`)
-      + (tong[0] + tong[1] ? dong("Bot sống", `${song[0]}/${tong[0]} · ${song[1]}/${tong[1]}`) : "") + (qt ? dong("Chủ trận", chu) + dong("Khung hình", `${this.api.fps()} / giây`) : "")
+      + (tong[0] + tong[1] ? dong("Bot sống", `${song[0]}/${tong[0]} · ${song[1]}/${tong[1]}`) : "") + (qt ? dong("Chủ trận", esc(chu)) + dong("Khung hình", `${this.api.fps()} / giây`) : "")
       + (this.cho.length ? dong("Đang dựng bot", String(this.cho.length)) : "") + kk;
     if (this.el.dataset.sig !== h) { this.el.dataset.sig = h; this.el.innerHTML = h; }
     if (this.el.style.display === "none") this.el.style.display = "";

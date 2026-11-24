@@ -1,11 +1,9 @@
 // Host handler with real local workerd D1; not an HTTP/edge deployment test.
 import assert from 'node:assert/strict';
-import {pathToFileURL} from 'node:url';
 import {chayCoThu} from '../src/nguyentu.js';
 import {phucDuyen} from '../src/api/phucduyen.js';
-const runtimePath=process.env.AUDIT_MINIFLARE||(process.env.AUDIT_TOOL_MODULES?process.env.AUDIT_TOOL_MODULES+'/miniflare/dist/src/index.js':'C:/Users/Admin/AppData/Local/npm-cache/_npx/d77349f55c2be1c0/node_modules/miniflare/dist/src/index.js');
-const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(runtimePath));
-const runtime=new Miniflare(convertV4MiniflareOptions({name:'fuyuan-owner-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-fuyuan'},compatibilityDate:'2026-11-01'}));
+const {Miniflare,convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
+const runtime=new Miniflare(convertV4MiniflareOptions({name:'fuyuan-owner-audit',modules:true,script:'export default {fetch(){return new Response("local");}}',d1Databases:{DB:'local-fuyuan'},compatibilityDate:'2026-01-01'}));
 try{
  const actual=await runtime.getD1Database('DB');let hook=null;
  const DB={batch:commands=>actual.batch(commands),exec:q=>actual.exec(q),prepare:q=>{const st=actual.prepare(q);if(!/^SELECT (?:id, )?data(?:, ver)? FROM characters WHERE/.test(q))return st;return{bind:(...args)=>{const bound=st.bind(...args);return{first:async()=>{const row=await bound.first();if(hook){const change=hook;hook=null;await change();}return row;}};}};}};

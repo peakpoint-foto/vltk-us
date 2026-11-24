@@ -4,6 +4,7 @@ import { Net } from "./net.js";
 
 const LOAI = [["hien-thi", "Lỗi hiển thị"], ["chuc-nang", "Lỗi chức năng / nhiệm vụ"], ["do-tien", "Lỗi đồ / tiền"], ["ket-noi", "Lỗi kết nối / giật"], ["khac", "Khác"]];
 const DAI = 1000;
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const thietBi = () => {
   try {
@@ -31,7 +32,7 @@ export function moBaoLoi(api) {
       </label>
       <textarea class="bl-noi" maxlength="${DAI}" placeholder="Mô tả lỗi bạn gặp (tối đa ${DAI} ký tự)…"></textarea>
       <div class="bl-dem">0 / ${DAI}</div>
-      <div class="bl-dinh">Tự đính kèm: ${w().name || "?"} · ${vung().n || "?"} (${vt().z || "?"}) · ${Math.round(vt().x || 0)},${Math.round(vt().y || 0)} · ${thietBi().slice(0, 40)}…</div>
+      <div class="bl-dinh">Tự đính kèm: ${esc(w().name || "?")} · ${esc(vung().n || "?")} (${esc(vt().z || "?")}) · ${Math.round(vt().x || 0)},${Math.round(vt().y || 0)} · ${esc(thietBi().slice(0, 40))}…</div>
       <div class="bl-nut"><button class="bl-gui" type="button">Gửi</button><button class="bl-dong" type="button">Đóng</button></div>
       <div class="bl-kq"></div>
     </div>

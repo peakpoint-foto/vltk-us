@@ -3,7 +3,7 @@ const progress=document.getElementById('weekly-progress');
 const detail=document.getElementById('weekly-detail');
 const status=document.getElementById('weekly-status');
 const buttons=[...document.querySelectorAll('[data-action]')];
-let state,pending,key,busy=false;
+let state,pending,key,busy=false,blocked=false;
 
 function render(value) {
   const selected=select.value;state=value;
@@ -12,8 +12,8 @@ function render(value) {
   if(pending)select.value=String(pending.characterId);
   progress.textContent=`${value.total} / 12 dấu${value.complete?' · ✦ Đã hoàn thành tuần':''}`;
   detail.textContent=`Tuần ${value.week} · Diệt quái ${value.killMarks}/8 · Giao vật tư ${value.npcMarks}/8 · Vượt Ải ${value.pveMarks}/8 · Quái đã xác nhận còn lại: ${value.availableKills}`;
-  select.disabled=!!pending||busy;
-  for(const button of buttons)button.disabled=busy||
+  select.disabled=!!pending||busy||blocked;
+  for(const button of buttons)button.disabled=busy||blocked||
     (pending?pending.action!==button.dataset.action:!value.characters.length||value.complete||
       (button.dataset.action==='claim-pve'&&(value.pveMarks>=8||!value.pveRuns.some(r=>r.characterId===Number(select.value)))));
 }
@@ -30,7 +30,7 @@ function storePending(value) {
   pending=value;
 }
 for(const button of buttons)button.addEventListener('click',async()=>{
-  if(busy||!state)return;
+  if(busy||blocked||!state)return;
   const character=state.characters.find(c=>c.id===Number(select.value));if(!pending&&!character)return;
   const wasAmbiguous=!!pending?.ambiguous;
   try {
@@ -56,6 +56,17 @@ for(const button of buttons)button.addEventListener('click',async()=>{
 call('GET').then(value=>{
   key=`weekly:${value.realm}:${value.accountId}`;
   const stored=sessionStorage.getItem(key);
-  if(stored)pending=JSON.parse(stored);
-  render(value);status.textContent=pending?'Có thao tác đang chờ xác nhận. Hãy thử lại cùng nút.':'Bạn có thể hoàn thành vào bất kỳ ngày nào trong tuần.';
+  if(stored){
+    // Fail closed: an unreadable pending intent may still have reached the
+    // server. Keep it untouched and block new requests (a fresh requestId
+    // could apply the same change twice).
+    try{
+      const p=JSON.parse(stored);
+      if(!p||typeof p!=='object'||typeof p.requestId!=='string'||typeof p.action!=='string'||!Number.isInteger(p.characterId))throw Error('shape');
+      pending=p;
+    }catch{blocked=true;}
+  }
+  render(value);
+  status.textContent=blocked?'Thao tác đang chờ bị lỗi dữ liệu nên tạm khóa để tránh trùng lặp. Hãy liên hệ quản trị viên.':
+    pending?'Có thao tác đang chờ xác nhận. Hãy thử lại cùng nút.':'Bạn có thể hoàn thành vào bất kỳ ngày nào trong tuần.';
 }).catch(()=>{status.textContent='Chưa tải được tiến độ. Hãy đăng nhập và tải lại trang.';});

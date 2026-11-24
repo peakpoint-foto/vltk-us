@@ -37,8 +37,8 @@ export const Net = {
     this.ws = ws;
     ws.onopen = () => { if(this.ws!==ws)return;this.wsOk = true; this._wsLan = 0; if (this._wsVao) ws.send(JSON.stringify(this._wsVao)); };
     ws.onmessage = (e) => { if(this.ws!==ws)return;let m; try { m = JSON.parse(e.data); } catch { return; } const fn = m && this._wsNghe.get(m.t); if (fn) fn(m); };
-    ws.onclose = () => {
-      if (this.ws === ws) { this.ws = null; this.wsOk = false; }
+    ws.onclose = (e) => {
+      if (this.ws === ws) { this.ws = null; this.wsOk = false; if (e && e.code === 4001 && e.reason === "het-phien") this._wsVao = null; } // 4001/het-phien = phiên đã bị thu hồi: nối lại chỉ bị 401, dừng hẳn; 4001/bi-da (admin chỉ đá khỏi phòng, phiên còn) vẫn nối lại
       if (this._wsVao && this.me && !this.ws) setTimeout(() => { if (this._wsVao && !this.ws) this.wsMo(this._wsVao); }, Math.min(30000, 1000 * 2 ** this._wsLan++));
     };
   },

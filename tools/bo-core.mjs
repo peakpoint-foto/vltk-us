@@ -122,6 +122,13 @@ export const BO = [
   "asset-gate",
   "asset-hook-order",
   "asset-sw-visual",
+  "nv-autosave-o-trong",
+  "quantri-ghi-nguyen",
+  "tongkim-ra-soat",
+  "nhip-ra-soat",
+  "client-ra-soat",
+  "offline-an-toan",
+  "online-write-batch",
   "test-registry",
   "tham-my-nguong",
   "nhan-ten",
@@ -158,5 +165,8 @@ export const BO = [
   "reward-claim-guard",
   "qc-storage-row-guard",
   "dai-thanh-skmin",
-  "migration-0027-idempotent"
+  "migration-0027-idempotent",
+  "migration-security",
+  "put-position",
+  "pulse-trace-check"
 ];

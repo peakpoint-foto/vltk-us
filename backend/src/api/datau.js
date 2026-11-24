@@ -118,9 +118,11 @@ export async function daTau(c) {
         bag=inventory.bag;
         return {k,n};
       };
-      const hnay = new Date(Date.now() + 7 * 3600e3);
+      const bayGio = Date.now();
+      const traLuc = new Date(bayGio).toISOString().slice(0, 19).replace("T", " ");
+      const hnay = new Date(bayGio + 7 * 3600e3);
       const thuTrongTuan = (hnay.getUTCDay() + 6) % 7;            // 0 = thứ hai
-      const tuanDau = new Date(hnay.getTime() - thuTrongTuan * 86400e3).toISOString().slice(0, 10) + " 00:00:00";
+      const tuanDau = new Date(Date.UTC(hnay.getUTCFullYear(), hnay.getUTCMonth(), hnay.getUTCDate() - thuTrongTuan) - 7 * 3600e3).toISOString().slice(0, 19).replace("T", " ");
       const tongSt = await env.DB.prepare(
         "SELECT COUNT(*) AS n FROM da_tau WHERE user_id = ? AND slot = ? AND trang_thai = 2").bind(nd.id, slot).first();
       const soTong = ((tongSt && tongSt.n) || 0)+1;
@@ -141,8 +143,8 @@ export async function daTau(c) {
       hero.gold = (Number(hero.gold) || 0) + gold;
       let moc = null, vong = null;
       for (const [m, id] of DT_THUONG.moc) if (m === soTong) moc = { moc: m, ...them('ms:'+id, 1) };
-      if (soTuan > 0 && soTuan % 10 === 0) {
-        const chi = Math.min(DT_THUONG.vong.length, Math.floor(soTuan / 10)) - 1;
+      if (soTuan > 0 && soTuan % 10 === 0 && soTuan <= DT_THUONG.vong.length * 10) {
+        const chi = soTuan / 10 - 1;
         const id = (DT_THUONG.vong[chi] || [])[0];
         if (id) vong = { so: soTuan, ...them('qk:'+id, 1) };
       }
@@ -153,12 +155,12 @@ export async function daTau(c) {
       congNangDong(hero, 1);
       hero.bag = bag.slice(0, 120);
       await chayNT(raw,[
-        raw.prepare("UPDATE da_tau SET trang_thai=2,tra_luc=datetime('now') WHERE id=? AND user_id=? AND slot=? AND trang_thai=1").bind(khoa,nd.id,slot),chanNT(raw),
+        raw.prepare("UPDATE da_tau SET trang_thai=2,tra_luc=? WHERE id=? AND user_id=? AND slot=? AND trang_thai=1").bind(traLuc,khoa,nd.id,slot),chanNT(raw),
         ...activityWrite(raw,nd.id,slot,hero,row),
         raw.prepare(
         "INSERT INTO da_tau_thuong (user_id, slot, ngay, khoa, vat, gold, exp, moc, vong, luc) " +
-        "VALUES (?,?,?,?,?,?,?,?,?,datetime('now'))")
-        .bind(nd.id, slot, ngay, khoa, monVat, gold, expT, moc ? moc.moc : null, vong ? vong.so : null)]);
+        "VALUES (?,?,?,?,?,?,?,?,?,?)")
+        .bind(nd.id, slot, ngay, khoa, monVat, gold, expT, moc ? moc.moc : null, vong ? vong.so : null, traLuc)]);
       return json({ ok: true, msg: "Đã trả nhiệm vụ " + q.ten,
                     thuong: { exp: expT, gold, vat, moc, vong, tong: soTong, tuan: soTuan },
                     ds: await cuaToi(), homNay: await homNay(),tong:await tongDaTra(), nv: hero });

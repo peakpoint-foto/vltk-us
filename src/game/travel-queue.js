@@ -3,7 +3,7 @@ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const nonce=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const positive=v=>Number.isSafeInteger(v)&&v>0;
 function actionOf(value){
-  if(!object(value)||!['farm','town','return','phu','signup','ferry','revive','activity-exit'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
+  if(!object(value)||!['farm','town','return','phu','thanhanh','signup','ferry','revive','activity-exit'].includes(value.kind))throw Error('Yêu cầu chuyển bãi không hợp lệ');
   const action={kind:value.kind};
   if(value.kind==='revive'){
     if(typeof value.death!=='string'||!value.death.length||value.death.length>80)throw Error('Xác nhận trọng thương không hợp lệ');
@@ -21,12 +21,14 @@ function actionOf(value){
     if(value.trip!==null&&(typeof value.trip!=='string'||!value.trip.length||value.trip.length>160))throw Error('Mã chuyến thuyền không hợp lệ');
     action.trip=value.trip;
   }
-  if(['farm','town','phu'].includes(value.kind)){if(!positive(value.z))throw Error('Bãi đến không hợp lệ');action.z=value.z;}
-  if(value.kind==='phu'){if(!positive(value.u))throw Error('Vật phẩm không hợp lệ');action.u=value.u;}
+  if(['farm','town','phu','thanhanh'].includes(value.kind)){if(!positive(value.z))throw Error('Bãi đến không hợp lệ');action.z=value.z;}
+  if(['phu','thanhanh'].includes(value.kind)){if(!positive(value.u))throw Error('Vật phẩm không hợp lệ');action.u=value.u;}
   if(value.kind==='signup'){if(value.phe!==0&&value.phe!==1)throw Error('Phe không hợp lệ');action.phe=value.phe;}
   if(value.c!==undefined){if(value.c!==0&&value.c!==1)throw Error('Bản quái không hợp lệ');action.c=value.c;}
   return action;
 }
+// Thần Hành Phù đi bãi/thành bằng cùng kind "thanhanh" của /api/travel: bãi đến + mã vật phẩm (+ c: bản chung/riêng như farm gốc).
+export const thanHanhAction=(a,u)=>a?.kind==='farm'||a?.kind==='town'?{kind:'thanhanh',z:a.z,u,...(a.c!==undefined?{c:a.c}:{})}:a;
 function validPending(value){
   try{
     const p=value?.intent;if(!object(value)||!object(p)||!positive(p.cid)||!nonce(p.stream)||!positive(p.seq)||!positive(p.from)||!Number.isSafeInteger(p.epoch)||p.epoch<0)return false;

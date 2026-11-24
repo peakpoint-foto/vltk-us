@@ -62,7 +62,8 @@ export async function authRateLimit(request, env) {
   const key = `${register?'register':'login'}:${b64u(digest)}:${Math.floor(now/interval)}`;
   const row = await env.DB.prepare('INSERT INTO portal_rate_limits (key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key, now+interval).first();
   if (row.count > (register?5:20)) return json({loi:'Bạn thử quá nhiều lần. Vui lòng quay lại sau.'},429,{'Retry-After':String(interval)});
-  await env.DB.prepare('DELETE FROM portal_rate_limits WHERE expires_at < ?').bind(now).run();
+  // Bảng không có chỉ mục expires_at: dọn thưa (giây chia hết cho 50), không quét toàn bảng mỗi lượt.
+  if (now % 50 === 0) await env.DB.prepare('DELETE FROM portal_rate_limits WHERE expires_at < ?').bind(now).run();
   return null;
 }
 
@@ -182,7 +183,9 @@ async function portalUncached(request,env,ctx){
         const pageHref=next=>{const params=new URLSearchParams();if(next>1)params.set('page',next);if(q)params.set('q',q);return path+(params.size?'?'+params:'');};
         return render(listingTitle, `<section class="page"><p class="eyebrow">CHUYỂN ĐỘNG GIANG HỒ</p><h1>${TYPES[type]}</h1><form class="search"><input name="q" value="${esc(q)}" placeholder="Tìm bài viết" aria-label="Tìm bài viết"><button>Tìm kiếm ↗</button></form><div class="listing">${postRows(posts.results)}</div><div class="pagination">${page>1?`<a href="${esc(pageHref(page-1))}">← Trang trước</a>`:''}<span>Trang ${page}</span>${page*12<count.total?`<a href="${esc(pageHref(page+1))}">Trang sau →</a>`:''}</div></section>`,200,descriptions[type]+(page>1?' Trang '+page+'.':''),{jsonld:siteLd(settings,url.origin),canonicalPath,noindex:!!q});
       }
-      const slug = decodeURIComponent(path.slice(route.length+1).replace(/\/$/,''));
+      let slug;
+      try { slug = decodeURIComponent(path.slice(route.length+1).replace(/\/$/,'')); }
+      catch { return render('Không tìm thấy bài', '<section class="page"><h1>Bài viết chưa được công bố.</h1><a href="/">Về trang chủ</a></section>',404); }
       const post = await env.DB.prepare(`SELECT * FROM portal_posts WHERE type=? AND slug=? AND ${PUBLIC_POST}`).bind(type,slug).first();
       if (!post) return render('Không tìm thấy bài', '<section class="page"><h1>Bài viết chưa được công bố.</h1><a href="/">Về trang chủ</a></section>',404);
       return render(post.seo_title || post.title,`<article class="page reading"><a href="${route}/">← ${TYPES[type]}</a><p class="eyebrow">HUYỀN THIẾT KHAI PHONG</p><h1>${esc(post.title)}</h1><p class="lead">${esc(post.excerpt)}</p>${post.image?`<img class="article-image" src="${esc(safeUrl(post.image))}" alt="">`:''}<div class="article-content">${paragraphs(post.content)}</div><a class="outline-button" href="/play/">Chơi ngay ↗</a></article>`,200,articleDescription(post),{type:'article',published:isoDate(post.published_at),image:postImage(post,url.origin),jsonld:articleLd(post,url.origin)});
@@ -205,7 +208,7 @@ async function api(request, env, url, user) {
     const type = url.searchParams.get('type');
     const filter = type && TYPES[type] ? ' AND type=?' : '';
     const newsOnly=url.searchParams.get('feed')==='news'?" AND type IN ('news','event')":'';
-    const query = env.DB.prepare(`SELECT * FROM portal_posts WHERE ${PUBLIC_POST}${filter}${newsOnly} ORDER BY published_at DESC,id DESC LIMIT 8`);
+    const query = env.DB.prepare(`SELECT type,slug,title,published_at FROM portal_posts WHERE ${PUBLIC_POST}${filter}${newsOnly} ORDER BY published_at DESC,id DESC LIMIT 8`);
     return json({data:(await (filter?query.bind(type):query).all()).results},200,{'Cache-Control':'public, max-age=30, s-maxage=60'});
   }
   if (!user) return loi(401,'Chưa đăng nhập');

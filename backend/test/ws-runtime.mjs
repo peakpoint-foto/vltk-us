@@ -9,7 +9,8 @@ import { DatabaseSync } from 'node:sqlite';
 const modules = process.env.AUDIT_TOOL_MODULES;
 if (!modules) throw new Error('Set AUDIT_TOOL_MODULES to the local tooling node_modules directory');
 const require = createRequire(join(resolve(modules), '_audit.cjs'));
-const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
+const { Miniflare } = require('miniflare');
+const {convertV4MiniflareOptions}=await import('./miniflare-runtime.mjs');
 const { build } = require('esbuild');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const bundle = await build({ entryPoints: [join(root, 'backend/src/index.js')], bundle: true, write: false, format: 'esm', platform: 'browser', target: 'es2022' });
@@ -26,7 +27,7 @@ try {
   for (const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all()) await db.prepare(row.sql).run();
   schema.close();
   const call = (path, cookie = '', body) => mf.dispatchFetch('https://runtime.test' + path, {
-    method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'https://runtime.test' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const registered = await call('/api/dang-ky', '', { ten: 'runtimeuser', mk: 'localpassword123' });
