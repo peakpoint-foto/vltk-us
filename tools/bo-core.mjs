@@ -169,5 +169,6 @@ export const BO = [
   "migration-0027-idempotent",
   "migration-security",
   "put-position",
-  "pulse-trace-check"
+  "pulse-trace-check",
+  "weekly-page-pending"
 ];

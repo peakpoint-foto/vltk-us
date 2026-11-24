@@ -1208,6 +1208,9 @@
     "wallet-journal": {
       "label": "core"
     },
+    "weekly-page-pending": {
+      "label": "core"
+    },
     "weekly-progress-runtime": {
       "label": "core"
     },
