@@ -92,7 +92,7 @@ assert.equal(registry.backend["tui-phu"]?.label, "core", "tui-phu đã pass nên
 assert.ok(registry.backend.quaicung?.note?.includes("12/12"), "quaicung phải ghi chú 12/12");
 
 const blocked = Object.entries(registry.backend).filter(([, e]) => e.label === "blocked").map(([k]) => k);
-assert.equal(blocked.length, 1, "blocked phải giữ 1 mục fail cụ thể (pulse-trace-check)");
+assert.equal(blocked.length, 0, "không còn test blocked");
 for (const ten of blocked) assert.ok(registry.backend[ten].reason, `${ten} thiếu lý do blocked`);
 
 assert.equal(counts["manual-server"], 2, "hai server loopback phải là manual-server");
@@ -153,7 +153,7 @@ assert.equal(noEnvEq.status, 1, "--flag=value phải được parse");
 const la = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--khong-co"], { cwd: root, encoding: "utf8" });
 assert.equal(la.status, 2, "tham số lạ phải bị từ chối");
 const blockedRelease = spawnSync(process.execPath, ["tools/chay-test-theo-nhan.mjs", "--label=blocked", "--profile=release"], { cwd: root, encoding: "utf8" });
-assert.equal(blockedRelease.status, 1, "release không được bỏ qua blocked");
+assert.notEqual(blockedRelease.status, 0, "release không được qua với label blocked (1 khi có mục, 2 khi không còn mục)");
 
 const wf = doc("../../.github/workflows/test.yml");
 const runnerDoc = doc("../../tools/chay-test-theo-nhan.mjs");
@@ -217,6 +217,7 @@ rmSync(khu2, { recursive: true, force: true });
   assert.deepEqual(kiem(["ui-v5-qa"]), [], "ui-v5-qa là core trong BO");
   for (const label of ["workerd", "staging", "manual-server", "manual", "blocked"]) {
     const ten = nhan(label);
+    if (label === "blocked" && !ten) continue; // không còn test blocked
     assert.ok(ten && !bo.has(ten), `mẫu ${label}`);
     assert.deepEqual(kiem([ten]), [], `${label} chỉ cần đã đăng ký`);
   }

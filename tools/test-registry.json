@@ -67,9 +67,7 @@
       "lam-an-publishers",
       "travel-carriage-source"
     ],
-    "blocked": [
-      "pulse-trace-check"
-    ]
+    "blocked": []
   },
   "backend": {
     "activity-atomic": {
@@ -758,8 +756,7 @@
       "label": "core"
     },
     "pulse-trace-check": {
-      "label": "blocked",
-      "reason": "ERR trong pulse-trace-build (traceSource); cần fix helper"
+      "label": "core"
     },
     "pulse-trace": {
       "label": "core"

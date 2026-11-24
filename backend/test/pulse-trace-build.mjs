@@ -13,7 +13,7 @@ export function traceSource(path,source){
       ['const sourceIdentity=await','source-identity'],['if(!roomReply){const r = await','room'],
       ['const j = structuredClone(roomReply);','room-decoded'],['const claimed=await','claim'],
       ['const gh = await docCauHinh','config'],['const snapshot=await tradeSnapshot','trade'],
-      ['const projection=committedPresence','projection'],['return json({ ...j, gd,','done'],
+      ['const projection=committedPresence','projection'],['return json({ ...j, ntc,','done'],
     ])source=once(source,needle,`traceMark(nd.id,'${label}');\n    `+needle);
   }else if(path.replaceAll('\\','/').endsWith('/backend/src/phong/index.js')){
     source="import {traceMark,traceClose} from '../../test/pulse-trace.mjs';\n"+source;

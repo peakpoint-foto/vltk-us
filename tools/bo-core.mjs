@@ -167,5 +167,6 @@ export const BO = [
   "dai-thanh-skmin",
   "migration-0027-idempotent",
   "migration-security",
-  "put-position"
+  "put-position",
+  "pulse-trace-check"
 ];
