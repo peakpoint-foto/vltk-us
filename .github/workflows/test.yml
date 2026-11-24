@@ -15,21 +15,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-      - name: Test mới phải được đăng ký trong BO
+      - name: Test mới phải được đăng ký theo test-registry
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'backend/test/*.mjs' || true)
-          [ -n "$changed" ] || { echo "không có test mới"; exit 0; }
-          for f in $changed; do
-            name=$(basename "$f" .mjs)
-            # Bỏ qua bộ test chạy riêng: runtime cần AUDIT_TOOL_MODULES, và bộ ui-v5-* của nhánh UI V5
-            # (dữ liệu PC/trình duyệt) — không thuộc gate BO.
-            case "$name" in register|phong|smoke|tongkim-runtime) continue ;; esac
-            case "$name" in ui-v5-*) continue ;; esac
-            [ -f "$f" ] || continue
-            grep -q "\"$name\"" tools/bo-core.mjs || { echo "::error::$name chưa được đăng ký trong BO của tools/bo-core.mjs"; exit 1; }
-          done
+          # core/pc: phải nằm trong BO (và khớp PC_TESTS); runtime/staging/manual/blocked/helper/special: chỉ cần đã đăng ký
+          node tools/test-registry-lib.mjs --diff "origin/${BASE_REF}...HEAD"
       - name: Chạy test backend (đã gồm portal suite, R8)
         run: npm test
       - name: Portal suite riêng (bắt buộc xanh)

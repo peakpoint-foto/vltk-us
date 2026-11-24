@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BO } from "../../tools/bo-core.mjs";
+import { timBash } from "../../tools/tim-bash.mjs";
 import { PC_TESTS } from "../../tools/bo-pc.mjs";
-import { kiemRelease } from "../../tools/test-registry-lib.mjs";
+import { docThayDoi, kiemRelease, kiemTestMoi } from "../../tools/test-registry-lib.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const doc = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -202,5 +203,169 @@ const fakeOk = spawnSync(process.execPath, [join(repo2, "tools/chay-test-theo-nh
 assert.equal(fakeOk.status, 0, "release đủ fixture + dummy core phải pass: " + fakeOk.stdout + fakeOk.stderr);
 assert.match(fakeOk.stdout, /PASS dummy/);
 rmSync(khu2, { recursive: true, force: true });
+
+{
+  const f = (ten) => ({ status: "M", file: `backend/test/${ten}.mjs` });
+  const kiem = (cs, over = {}) => kiemTestMoi({ changes: cs.map(f), registry, bo: BO, pc: PC_TESTS, exists: () => true, ...over });
+  const nhan = (label) => Object.entries(registry.backend).find(([, e]) => e.label === label)?.[0];
+  const moiCore = nhan("core");
+  const moiPc = nhan("pc");
+  const reg = (backend, extra = {}) => ({ ...registry, backend, ...extra });
+
+  assert.deepEqual(kiem([moiCore]), [], "core trong BO phải qua");
+  assert.deepEqual(kiem([moiPc]), [], "pc trong BO+PC_TESTS phải qua");
+  assert.deepEqual(kiem(["ui-v5-qa"]), [], "ui-v5-qa là core trong BO");
+  for (const label of ["workerd", "staging", "manual-server", "manual", "blocked"]) {
+    const ten = nhan(label);
+    assert.ok(ten && !bo.has(ten), `mẫu ${label}`);
+    assert.deepEqual(kiem([ten]), [], `${label} chỉ cần đã đăng ký`);
+  }
+  assert.deepEqual(kiem(["register"]), [], "register là helper");
+  assert.deepEqual(kiem(["phong", "smoke"]), [], "phong/smoke là special");
+
+  let loi = kiem(["test-chua-dang-ky"]);
+  assert.equal(loi.length, 1);
+  assert.match(loi[0], /test-chua-dang-ky.*chưa được phân loại/);
+  assert.equal(kiem(["ui-v5-chua-dang-ky"]).length, 1, "không miễn theo tên ui-v5-*");
+  loi = kiem(["moi-core"], { registry: reg({ "moi-core": { label: "core" } }) });
+  assert.match(loi[0] ?? "", /chưa được đăng ký trong BO/);
+  loi = kiem(["moi-pc"], { registry: reg({ "moi-pc": { label: "pc" } }), bo: [...BO, "moi-pc"] });
+  assert.match(loi[0] ?? "", /không khớp PC_TESTS/);
+  loi = kiem([moiCore], { registry: reg({ [moiCore]: { label: "pc" } }) });
+  assert.match(loi[0] ?? "", /không khớp PC_TESTS/);
+  loi = kiem(["moi-wk"], { registry: reg({ "moi-wk": { label: "workerd" } }), bo: [...BO, "moi-wk"] });
+  assert.match(loi[0] ?? "", /không được nằm trong BO/);
+  assert.match(kiem(["moi-la"], { registry: reg({ "moi-la": { label: "khong-co" } }) })[0] ?? "", /label lạ/);
+  assert.match(kiem(["moi-la"], { registry: reg({ "moi-la": {} }) })[0] ?? "", /label lạ/);
+  assert.match(kiem(["moi-sp"], { registry: reg({}, { special: { "moi-sp": { label: "core" } } }) })[0] ?? "", /special không hợp lệ/);
+  assert.match(kiem(["con/long"])[0] ?? "", /trực tiếp/, "test lồng thư mục phải fail");
+  assert.equal(kiemTestMoi({ changes: [f(moiCore)], registry: null, bo: BO, pc: PC_TESTS, exists: () => true }).length, 1, "registry hỏng");
+  assert.equal(kiemTestMoi({ changes: [f(moiCore)], registry: {}, bo: BO, pc: PC_TESTS, exists: () => true }).length, 1, "registry thiếu backend");
+  assert.deepEqual(kiemTestMoi({ changes: [{ status: "D", file: "backend/test/da xoa.mjs" }], registry, bo: BO, pc: PC_TESTS, exists: () => false }), [], "D bị bỏ qua tường minh");
+  loi = kiemTestMoi({ changes: [f(moiCore)], registry, bo: BO, pc: PC_TESTS, exists: () => false });
+  assert.equal(loi.length, 1, "không phải D mà file thiếu phải fail-closed");
+  assert.match(loi[0], /không tồn tại/);
+  assert.deepEqual(docThayDoi(""), []);
+  assert.deepEqual(docThayDoi("M\0backend/test/a b.mjs\0D\0backend/test/\"x\".mjs\0"), [
+    { status: "M", file: "backend/test/a b.mjs" },
+    { status: "D", file: "backend/test/\"x\".mjs" },
+  ]);
+  for (const xau of ["M\0a.mjs", "M\0", "M\0a.mjs\0D", "\0a.mjs\0", "Mx\0a.mjs\0"]) assert.throws(() => docThayDoi(xau), /git diff -z/, JSON.stringify(xau));
+
+  const buoc = wf.match(/- name: Test mới phải được đăng ký theo test-registry\n(?: {8}.*\n)*? {8}run: \|\n((?: {10}.*\n)+)/);
+  assert.ok(buoc, "không tìm thấy bước kiểm test mới trong workflow");
+  const kichBan = buoc[1].replace(/^ {10}/gm, "");
+  assert.match(kichBan, /test-registry-lib\.mjs --diff "origin\/\$\{BASE_REF\}\.\.\.HEAD"/);
+  assert.ok(!kichBan.includes("${{"), "run không được nội suy ${{ }} trực tiếp (shell injection)");
+  assert.match(buoc[0], /\n {8}env:\n {10}BASE_REF: \$\{\{ github\.base_ref \}\}\n/, "BASE_REF phải truyền qua env của bước");
+
+  const git = (cwd, ...a) => {
+    const r = spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false", ...a], { cwd, encoding: "utf8" });
+    assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const ghi = (repo, rel, nd = "export {};\n") => {
+    mkdirSync(dirname(join(repo, rel)), { recursive: true });
+    writeFileSync(join(repo, rel), nd);
+  };
+  const kich = (nenTep, hanhDong) => {
+    const repo = mkdtempSync(join(tmpdir(), "kiem-moi-"));
+    git(repo, "init", "-q", "-b", "main");
+    for (const t of ["bo-core.mjs", "bo-pc.mjs", "test-registry-lib.mjs", "test-registry.json"]) {
+      mkdirSync(join(repo, "tools"), { recursive: true });
+      copyFileSync(new URL(`../../tools/${t}`, import.meta.url), join(repo, "tools", t));
+    }
+    for (const t of nenTep) ghi(repo, t);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "nen");
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD");
+    hanhDong(repo);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "--allow-empty", "-m", "dau");
+    return repo;
+  };
+  const bash = timBash("bash");
+  const chayBuoc = (repo, base = "main") =>
+    spawnSync(bash, ["-c", kichBan], { cwd: repo, encoding: "utf8", env: { ...process.env, BASE_REF: base } });
+  const tenTest = (ten) => `backend/test/${ten}.mjs`;
+  const donDep = (repo) => {
+    try {
+      for (const p of readdirSync(repo, { recursive: true })) {
+        try {
+          const f = join(repo, p);
+          if (lstatSync(f).isFile()) chmodSync(f, 0o666);
+        } catch {}
+      }
+    } catch {}
+    rmSync(repo, { recursive: true, force: true });
+  };
+  {
+    const repo = mkdtempSync(join(tmpdir(), "don-dep-"));
+    const ngoai = mkdtempSync(join(tmpdir(), "don-dep-ngoai-"));
+    try {
+      mkdirSync(join(repo, "a/b"), { recursive: true });
+      writeFileSync(join(repo, "a/b/ro.txt"), "x");
+      chmodSync(join(repo, "a/b/ro.txt"), 0o444);
+      writeFileSync(join(ngoai, "giu.txt"), "y");
+      chmodSync(join(ngoai, "giu.txt"), 0o444);
+      let coLink = true;
+      try { symlinkSync(join(ngoai, "giu.txt"), join(repo, "a/link.txt")); } catch { coLink = false; }
+      donDep(repo);
+      assert.equal(existsSync(repo), false, "cleanup phải xóa được cả file read-only lồng nhau");
+      if (coLink) assert.equal(statSync(join(ngoai, "giu.txt")).mode & 0o777 & 0o222, 0, "cleanup không được chmod xuyên symlink");
+    } finally {
+      rmSync(ngoai, { recursive: true, force: true });
+      rmSync(repo, { recursive: true, force: true });
+    }
+  }
+  const thu = (nenTep, hanhDong, kiemTra, base) => {
+    const repo = kich(nenTep, hanhDong);
+    try {
+      kiemTra(chayBuoc(repo, base), repo);
+    } finally {
+      donDep(repo);
+    }
+  };
+  const them = (...tep) => (repo) => tep.forEach((t) => ghi(repo, t));
+  const xoa = (...tep) => (repo) => tep.forEach((t) => rmSync(join(repo, t)));
+  const caseNguoc = [
+    ["tên có khoảng trắng", tenTest("co khoang trang"), /co khoang trang/],
+    ["tên bị C-quote", tenTest("tên-é-\u00fa"), /tên-é-ú/],
+    ["nested có khoảng trắng", "backend/test/thu muc con/x.mjs", /trực tiếp/],
+    ["nested tên thường", "backend/test/sub/x.mjs", /trực tiếp/],
+    ["chưa đăng ký", tenTest("test-chua-dang-ky"), /chưa được phân loại/],
+  ];
+  for (const [mota, rel, mau] of caseNguoc) {
+    thu([], them(rel), (r) => {
+      assert.equal(r.status, 1, `${mota}: phải fail-closed\n${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, mau, mota);
+    });
+  }
+  thu([], them(tenTest(moiCore)), (r) => assert.equal(r.status, 0, `core đã đăng ký phải qua\n${r.stdout}${r.stderr}`));
+  const daXoa = [tenTest(moiCore), tenTest("xoa khoang trang"), tenTest("tên-é"), "backend/test/sub/y.mjs"];
+  thu(daXoa, xoa(...daXoa), (r) => assert.equal(r.status, 0, `file bị xóa phải bị bỏ qua tường minh\n${r.stdout}${r.stderr}`));
+  thu(daXoa, (repo) => { xoa(...daXoa)(repo); them(tenTest("co khoang trang"))(repo); }, (r) => {
+    assert.equal(r.status, 1, "xóa + thêm tên lạ: file thêm vẫn phải bị bắt");
+    assert.match(r.stderr, /co khoang trang/);
+  });
+  thu([], them(tenTest(moiCore)), (r) => {
+    assert.equal(r.status, 1, `diff lỗi phải fail-closed\n${r.stdout}${r.stderr}`);
+    assert.match(r.stderr, /git diff .*lỗi/);
+  }, "nhanh-khong-co");
+  for (const base of ["x$(touch pwned)", "x`touch pwned`", "x;touch pwned;"]) {
+    thu([], them(tenTest(moiCore)), (r, repo) => {
+      assert.equal(existsSync(join(repo, "pwned")), false, `base ref không được thực thi shell: ${base}`);
+      assert.equal(r.status, 1, `base ref lạ phải fail-closed: ${base}\n${r.stdout}${r.stderr}`);
+      assert.match(r.stderr, /git diff .*lỗi/);
+    }, base);
+  }
+  thu([], () => {}, (r, repo) => {
+    assert.equal(r.status, 0, "không đổi gì thì qua");
+    const cli = (...a) => spawnSync(process.execPath, [join(repo, "tools/test-registry-lib.mjs"), ...a], { cwd: repo, encoding: "utf8" });
+    assert.equal(cli("--diff", "--output=x").status, 1, "range bắt đầu bằng - bị từ chối");
+    assert.equal(cli(tenTest(moiCore)).status, 2, "cách gọi cũ (danh sách file) bị từ chối");
+    assert.equal(cli().status, 2);
+  });
+}
 
 console.log(`test-registry: PASS (BO ${BO.length}, core ${counts.core}, PC ${counts.pc}, workerd ${counts.workerd}, staging ${counts.staging}, manual-server ${counts["manual-server"]}, manual ${counts.manual}, blocked ${counts.blocked}, portal ${portalFiles.length})`);
