@@ -24,14 +24,17 @@ export async function choTroi(c) {
     await marketSchema(raw);
     const hero = JSON.parse(row.data);
     const bag = Array.isArray(hero.bag) ? hero.bag : [];
+    // `cho.ten` là tên đăng nhập của người bán (nd.ten): KHÔNG trả ra ngoài. Danh sách công khai hiện tên
+    // nhân vật ở ô đầu của người bán (cùng ô nhận tiền khi bán), không có thì "Ẩn danh".
+    const TEN_HIEN = "COALESCE(NULLIF((SELECT json_extract(c.data, '$.name') FROM characters c WHERE c.user_id = cho.user_id ORDER BY c.slot LIMIT 1), ''), 'Ẩn danh')";
     const dsBan = async (loc) => {
       // Public list: at most CHO_MOI_NGUOI_BAN rows per seller inside the 50-row window, so one account
       // listing 50+ items at price 1 cannot push every other seller out of the list. The seller's own
       // view ("toi") is unrestricted.
       const st = loc
-        ? await env.DB.prepare("SELECT id, ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC LIMIT 50").bind(nd.id).all()
+        ? await env.DB.prepare(`SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC LIMIT 50`).bind(nd.id).all()
         : await env.DB.prepare(
-          "SELECT id, ten, u, n, k, gia, luc FROM (SELECT id, ten, u, n, k, gia, luc, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) " +
+          `SELECT id, ten, u, n, k, gia, luc FROM (SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) ` +
           "WHERE hang <= ? ORDER BY gia ASC, id ASC LIMIT 50").bind(CHO_MOI_NGUOI_BAN).all();
       return st.results || [];
     };
@@ -110,7 +113,7 @@ export async function choTroi(c) {
       // F7: ghi sổ cả người mua và người bán (lỗi ghi sổ không làm hỏng giao dịch)
       await ghiGiaoDich(env, { uid: nd.id, slot, ten: hero.name, loai: "cho-mua", chiTiet: `${tin.k} ×${tin.n} (tin #${id})`, tien: tin.gia });
       await ghiGiaoDich(env, { uid: tin.user_id, slot: -1, ten: tin.ten, loai: "cho-ban", chiTiet: `${tin.k} ×${tin.n} (tin #${id})`, tien: tin.gia });
-      return json({ ok: true, msg: "Đã mua " + tin.ten + " #" + id, ds: await dsBan(false), nv: hero });
+      return json({ ok: true, msg: "Đã mua tin #" + id, ds: await dsBan(false), nv: hero });
     }
 
     return loi(400, "viec chưa hỗ trợ: " + viec);

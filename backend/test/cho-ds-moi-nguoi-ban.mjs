@@ -10,6 +10,12 @@ async function reg(w){const r=await worker.fetch(new Request('https://test/api/d
 for(const w of ['a','b','c'])await reg(w);
 const id=async w=>(await db.prepare('SELECT id FROM users WHERE ten=?').bind('cho_'+w).first()).id;
 const [a,b]=[await id('a'),await id('b')];
+// Danh sách công khai hiện tên NHÂN VẬT (không lộ tên đăng nhập): đặt tên nhân vật trùng nhãn dùng trong test.
+for(const [uid,name] of [[a,'cho_a'],[b,'cho_b']]){
+  const row=await db.prepare('SELECT data FROM characters WHERE user_id=? ORDER BY slot LIMIT 1').bind(uid).first();
+  if(row)await db.prepare('UPDATE characters SET data=? WHERE user_id=? AND slot=(SELECT MIN(slot) FROM characters WHERE user_id=?)').bind(JSON.stringify({...JSON.parse(row.data),name}),uid,uid).run();
+  else await db.prepare('INSERT INTO characters(user_id,slot,data) VALUES(?,0,?)').bind(uid,JSON.stringify({v:1,name,slot:0,lvl:20,exp:0,gold:0,xu:0,bag:[],equip:{},attr:{}})).run();
+}
 const add=(uid,ten,u,gia)=>db.prepare('INSERT INTO cho(user_id,ten,u,n,k,gia,item) VALUES(?,?,?,?,?,?,?)').bind(uid,ten,u,1,'srv:x',gia,null).run();
 // one account floods the market with 60 listings at price 1; a fair seller lists at 5
 for(let i=0;i<60;i++)await add(a,'cho_a',i+1,1);

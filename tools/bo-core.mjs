@@ -170,5 +170,6 @@ export const BO = [
   "migration-security",
   "put-position",
   "pulse-trace-check",
-  "weekly-page-pending"
+  "weekly-page-pending",
+  "cho-an-ten-dang-nhap"
 ];
