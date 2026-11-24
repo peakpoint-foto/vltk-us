@@ -17,7 +17,7 @@ Luật bất biến. Định tuyến model ở `harness/models.json`, chính sá
 | `planner` | Kế hoạch cho task nhạy cảm (T3) hoặc kiến trúc mới: spec, phạm vi file, acceptance, rủi ro → `TASKS.md` |
 | `planner-lite` | Kế hoạch cho task thường từ 4 file (T2), cùng định dạng |
 | `orchestrator` | Điều phối: chia task, giao `executor`, chạy verifier song song, tổng hợp, quyết định vòng sửa. Không tự viết code lớn |
-| `executor` | Viết code theo spec; mặc định mọi task. **TẠM từ 2026-11-23: Sonnet 5.5** (opencode-go chậm/401); khôi phục DeepSeek theo `roles.executor.temporary.restore` trong `harness/models.json` |
+| `executor` | Viết code theo spec; mặc định mọi task. **TẠM từ 2026-11-23: Sonnet 5.5** (opencode-go chậm/401); dự phòng theo thứ tự GPT-6.1-sol `low` → DeepSeek (khớp `~/.omp/agent/agents/executor.md`); khôi phục DeepSeek theo `roles.executor.temporary.restore` trong `harness/models.json` |
 | `verifier-a` | Đồng kiểm họ openai (gpt-6.2-sol, fallback gpt-6.1-sol) |
 | `verifier-b` | Đồng kiểm song song với `verifier-a`: **TẠM gpt-6.1-sol** (fallback gpt-6.2-sol) vì Sonnet đang là executor; khôi phục Sonnet khi executor về DeepSeek |
 

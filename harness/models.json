@@ -32,6 +32,13 @@
       "family": "claude",
       "listed": true
     },
+    "gpt-6-1-sol-low": {
+      "provider": "openai-codex",
+      "id": "openai-codex/gpt-6.1-sol",
+      "variant": "low",
+      "family": "openai",
+      "listed": true
+    },
     "gpt-6-2-sol": {
       "provider": "openai-codex",
       "id": "openai-codex/gpt-6.2-sol",
@@ -93,9 +100,11 @@
     "executor": {
       "use": "claude-sonnet-5-5",
       "fallback": [
-        "claude-opus-5-5"
+        "gpt-6-1-sol-low",
+        "deepseek-v4-1-flash",
+        "deepseek-v4-pro"
       ],
-      "purpose": "Viết code theo spec (TẠM: Sonnet vì opencode-go chậm/401)",
+      "purpose": "Viết code theo spec (TẠM: Sonnet vì opencode-go chậm/401). Thứ tự khớp ~/.omp/agent/agents/executor.md: Sonnet → GPT-6.1-sol low → DeepSeek",
       "temporary": {
         "since": "2026-11-23",
         "reason": "opencode-go chậm và 401 Invalid credential",
@@ -134,6 +143,6 @@
     "verifiersMustDifferFromExecutorFamily": true,
     "verifiersMustDifferFromEachOtherFamily": false,
     "noSelfReview": "Verifier không review artifact do chính model đó (cùng id) tạo ra; gate loại verifier đó khỏi danh sách.",
-    "note": "TẠM (2026-11-23): verifier-a/b cùng họ openai vì executor tạm là Sonnet (claude). Khôi phục executor=deepseek thì đặt lại verifier-b=sonnet và bật verifiersMustDifferFromEachOtherFamily."
+    "note": "TẠM (2026-11-23): verifier-a/b cùng họ openai vì executor tạm là Sonnet (claude). Họ executor chỉ tính model chính; fallback openai của executor được loại ở runtime theo id (noSelfReview). Khôi phục executor=deepseek thì đặt lại verifier-b=sonnet và bật verifiersMustDifferFromEachOtherFamily."
   }
 }

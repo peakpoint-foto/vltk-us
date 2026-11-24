@@ -52,7 +52,8 @@ export function checkConfig() {
   if (errors.length) return errors;
   const fams = (role) => new Set(candidates(role).map((m) => m.family));
   const overlap = (x, y) => [...x].some((f) => y.has(f));
-  const ex = fams("executor"), a = fams("verifier-a"), b = fams("verifier-b");
+  // Executor: chỉ họ của model chính; fallback bị loại theo id lúc route() (noSelfReview).
+  const ex = new Set([candidates("executor")[0].family]), a = fams("verifier-a"), b = fams("verifier-b");
   const ind = models.independence;
   if (ind.verifiersMustDifferFromExecutorFamily && (overlap(a, ex) || overlap(b, ex))) errors.push("verifier (kể cả fallback) cùng họ với executor");
   if (ind.verifiersMustDifferFromEachOtherFamily && overlap(a, b)) errors.push("verifier-a và verifier-b (kể cả fallback) cùng họ");
