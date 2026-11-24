@@ -92,7 +92,7 @@ assert.equal(registry.backend["tui-phu"]?.label, "core", "tui-phu đã pass nên
 assert.ok(registry.backend.quaicung?.note?.includes("12/12"), "quaicung phải ghi chú 12/12");
 
 const blocked = Object.entries(registry.backend).filter(([, e]) => e.label === "blocked").map(([k]) => k);
-assert.equal(blocked.length, 3, "blocked phải giữ 3 mục fail cụ thể");
+assert.equal(blocked.length, 1, "blocked phải giữ 1 mục fail cụ thể (pulse-trace-check)");
 for (const ten of blocked) assert.ok(registry.backend[ten].reason, `${ten} thiếu lý do blocked`);
 
 assert.equal(counts["manual-server"], 2, "hai server loopback phải là manual-server");

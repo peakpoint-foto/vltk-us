@@ -30,12 +30,13 @@ await check('PUT cannot invent a missing position or repair legacy data from cli
     assert.equal(merged.viTri,old);
   }
 });
-await check('shared-mode preference remains editable only for the stored zone without moving coordinates',()=>{
+await check('client cannot set or clear the shared-instance flag or move coordinates through PUT',()=>{
   const h=hero(),original=structuredClone(h);
   const shared=hopNhat(env,'positionuser',{...h,viTri:{z:319,x:500,y:500,c:1}},h);
-  assert.deepEqual(shared.viTri,{...h.viTri,c:1});assert.deepEqual(h,original);
-  const normal=hopNhat(env,'positionuser',{...shared,viTri:{z:319,x:500,y:500}},shared);
-  assert.deepEqual(normal.viTri,h.viTri);
+  assert.deepEqual(shared.viTri,h.viTri);assert.deepEqual(h,original);
+  const stored={...h,viTri:{...h.viTri,c:1}};
+  const normal=hopNhat(env,'positionuser',{...stored,viTri:{z:319,x:500,y:500}},stored);
+  assert.deepEqual(normal.viTri,stored.viTri);
   for(const c of ['1',true,{},2])assert.deepEqual(hopNhat(env,'positionuser',{...h,viTri:{...h.viTri,c}},h).viTri,h.viTri);
   assert.deepEqual(hopNhat(env,'positionuser',{...h,viTri:{z:11,x:0,y:0,c:1}},h).viTri,h.viTri);
 });

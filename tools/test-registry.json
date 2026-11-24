@@ -68,9 +68,7 @@
       "travel-carriage-source"
     ],
     "blocked": [
-      "migration-security",
-      "pulse-trace-check",
-      "put-position"
+      "pulse-trace-check"
     ]
   },
   "backend": {
@@ -473,8 +471,7 @@
       "label": "core"
     },
     "migration-security": {
-      "label": "blocked",
-      "reason": "FAIL no such table: online trên schema fresh/legacy; cần fix schema/migration"
+      "label": "core"
     },
     "missing-terrain-pulse": {
       "label": "core"
@@ -768,8 +765,7 @@
       "label": "core"
     },
     "put-position": {
-      "label": "blocked",
-      "reason": "FAIL concurrent pulses/spent movement credit; cần fix"
+      "label": "core"
     },
     "pve-action": {
       "label": "core"

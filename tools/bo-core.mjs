@@ -165,5 +165,7 @@ export const BO = [
   "reward-claim-guard",
   "qc-storage-row-guard",
   "dai-thanh-skmin",
-  "migration-0027-idempotent"
+  "migration-0027-idempotent",
+  "migration-security",
+  "put-position"
 ];
