@@ -27,7 +27,7 @@ try {
   for (const row of schema.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END").all()) await db.prepare(row.sql).run();
   schema.close();
   const call = (path, cookie = '', body) => mf.dispatchFetch('https://runtime.test' + path, {
-    method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: 'https://runtime.test' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const registered = await call('/api/dang-ky', '', { ten: 'runtimeuser', mk: 'localpassword123' });

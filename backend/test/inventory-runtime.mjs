@@ -30,6 +30,9 @@ try{
   const read=async()=>JSON.parse((await db.prepare('SELECT data FROM characters WHERE user_id=1 AND slot=0').first()).data);
   const points=async()=>Number((await db.prepare('SELECT diem FROM tong_kim WHERE user_id=1 AND slot=0').first()).diem);
   await db.prepare('INSERT INTO tong_kim(user_id,slot,diem) VALUES(1,0,1000)').run();
+  // Công tắc mặc định tắt (congtac.js MAC_DINH_TAT): bật hàng NPC trước khi gọi API.
+  await db.prepare('CREATE TABLE IF NOT EXISTS cau_hinh (khoa TEXT PRIMARY KEY, gia TEXT)').run();
+  await db.prepare("INSERT INTO cau_hinh(khoa,gia) VALUES('cong_tac',?) ON CONFLICT(khoa) DO UPDATE SET gia=excluded.gia").bind('{"npc-hang":true}').run();
   const exchange=()=>call('/api/npc-hang',{o:0,npc:'duoc-su',viec:'doi',ra:'ms:9007'});
   await db.prepare("CREATE TRIGGER fail_character BEFORE UPDATE OF data ON characters BEGIN SELECT RAISE(ABORT,'fixture character aborted'); END").run();
   assert.equal((await exchange()).status,500);assert.equal(await points(),1000);assert.deepEqual((await read()).bag,[]);
