@@ -2,7 +2,7 @@
 import {Phong} from '../src/phong/index.js';
 import {readGroundCohort} from '../src/ground-read-cohort.js';
 let released=false;
-const wrappers=new WeakMap(),events={queued:0,completed:0,failed:0,bodyCancels:0,signalAborts:0};
+const wrappers=new WeakMap(),events={queued:0,completed:0,failed:0,cancelled:0,bodyCancels:0,signalAborts:0};
 function deferred(db){
   let wrapper=wrappers.get(db);if(wrapper)return wrapper;
   wrapper={prepare(sql){const st=db.prepare(sql);return{bind(...args){return{async all(){while(!released)await new Promise(r=>setTimeout(r,10));return st.bind(...args).all();}};}};}};
@@ -24,7 +24,8 @@ export class TestPhong extends Phong{
     events.queued++;
     this.state.waitUntil(readGroundCohort(deferred(this.env.DB),319,this.state).then(rows=>{if(rows.some(row=>row.g==='recovered'))events.completed++;else events.failed++;},()=>events.failed++));
     let pulse,cancelled=false;
-    const stop=()=>{cancelled=true;clearTimeout(pulse);};
+    // workerd cũ báo huỷ qua ReadableStream.cancel, workerd mới qua request.signal: tính một lần mỗi request.
+    const stop=()=>{if(!cancelled){cancelled=true;events.cancelled++;}clearTimeout(pulse);};
     const stream=new ReadableStream({start(controller){const tick=()=>{if(cancelled)return;controller.enqueue(new TextEncoder().encode('queued\n'));pulse=setTimeout(tick,100);};tick();},cancel(){events.bodyCancels++;stop();}});
     request.signal.addEventListener('abort',()=>{events.signalAborts++;stop();},{once:true});
     return new Response(stream,{status:202,headers:{'Content-Type':'text/plain','Cache-Control':'no-transform'}});
