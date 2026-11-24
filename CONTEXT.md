@@ -173,3 +173,10 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - PR #91 thêm F07/F08/F12–F17/F22 + 5 test; migration production mới nhất là 0028, không có migration chờ áp.
 - F23: đã gỡ `portal_posts.category/tags/pinned` + index `portal_posts_event` trên prod (22/11).
 - Deploy: **đã chạy 22/11/2026 16:20 (UTC+7)**, production `vltk-web` version `56199fdc-e35f-4848-bf6f-dfd5b37930df` từ `main` commit `b0805e0`. Rollback về `ac140d57-ea59-44dc-a54d-c63d41a33c5f` (18/11) nếu cần. Staging: `vltk-web-staging` `4e331761`, `vltk-web-portal-staging` `c0065c22`.
+
+## 17. Chạy test workerd cục bộ (2026-11-24)
+
+- Cài runtime ngoài repo: `npm install --prefix <thư-mục> --no-save miniflare@4.20260730.0 esbuild@0.24.0`, tạo `<thư-mục>/_audit.cjs` (`module.exports = {};`), rồi `AUDIT_TOOL_MODULES=<thư-mục> node tools/chay-test-theo-nhan.mjs --label workerd --require-env`. Pin nằm ở `tools/chay-test-theo-nhan.mjs`, `.github/workflows/test.yml`, `backend/test/test-registry.mjs`.
+- `convertV4MiniflareOptions` không có trong miniflare đã phát hành; `backend/test/miniflare-runtime.mjs` cung cấp nó (quy đổi `resourcePersistencePath` sang `defaultPersistRoot`/`*Persist`). Miniflare 3 không nạp lại alarm DO sau restart nên các test `sn-*`/`mcv-restart` chỉ đạt trên 4.x.
+- Kết quả đã đo (24/11/2026, node 25.9.0): Linux 37/38, Windows 36/38. Trượt: `presence-load-runtime` (miniflare 4 chậm khoảng gấp đôi miniflare 3 cho mỗi pulse; mức 100 người không đạt 1 lần/giây) và, chỉ trên Windows, `room-reward-retention-pressure-runtime` (vượt watchdog 60 giây). Cả hai là giới hạn hiệu năng của runtime, không phải lỗi logic; bước CI workerd không chặn PR.
+- workerd mới báo huỷ response qua `request.signal` (cần compat flag `enable_request_signal`), không gọi `ReadableStream.cancel`.
