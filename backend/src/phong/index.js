@@ -20,7 +20,7 @@ import {readGroundCohort} from '../ground-read-cohort.js';
 import {applyCommittedPresence,presenceView} from '../committed-presence.js';
 import { phienWsHopLe } from "../ws-session.js";
 import { zoneNhanVat } from "../zone.js";
-import {flushRoomRewards} from '../room-rewards.js';
+import {publishRoomRewards} from '../room-rewards.js';
 import {vdEvent,loadVdMember} from './vd-storage.js';
 import {takeRoomRewardNotice} from '../room-reward-budget.js';
 import {loadQc,qcEvent,qcAlarm,migrateMcv} from './qc-storage.js';
@@ -100,7 +100,7 @@ export class Phong {
       await cleanupExpiredGround(ground);
       const ds=await readGroundCohort(ground,z,this.state);
       const dc = { v: Date.now(), ds };
-      await qcEvent(this,()=>flushRoomRewards(this,ten));
+      await qcEvent(this,()=>publishRoomRewards(this,ten));
       // Cấp dùng cho thưởng phải do worker gửi (nhip.js lấy từ D1); kẹp 1..200 phòng dữ liệu lạ.
       const lvlNhip = Math.max(1, Math.min(200, Number(body.lvl) || 1));
       const tg = BOSS_TG.tick(this, ten, body.zone | 0, lvlNhip, uid, Number(body.o) | 0);

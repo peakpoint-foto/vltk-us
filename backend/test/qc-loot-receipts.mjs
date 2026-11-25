@@ -5,6 +5,8 @@ import worker from '../src/index.js';
 import {taoHeroMoi} from '../src/hero-moi.js';
 import {envNT} from '../src/nguyentu.js';
 import {flushRoomRewards,claimRoomRewards,roomRewardSchema} from '../src/room-rewards.js';
+import {flushQcLoot} from '../src/qc-loot-receipts.js';
+import {claimQuarantineEvidence} from '../src/receipt-claim-state.js';
 import {makeQcLoot,readQcLoot,newQcLootGrant,QC_LOOT} from '../src/qc-loot.js';
 import {QUAI_CHUNG as QC} from '../src/phong/quai-chung.js';
 import {qcEvent,qcAlarm} from '../src/phong/qc-storage.js';
@@ -25,6 +27,10 @@ const h=await harness(),g=newQcLootGrant('qcloot_test',h.owner,145,metadata),ph=
 await flushRoomRewards(ph);assert.equal(ph.qcDrops.size,0);
 ph.qcDrops.set(g.id,g);await flushRoomRewards(ph);assert.equal(ph.qcDrops.size,0);assert.equal((await h.db.prepare('SELECT COUNT(*) n FROM room_rewards').first()).n,1);
 ph.qcDrops.set(g.id,{...g,metadata:{...metadata,x:401}});await assert.rejects(flushRoomRewards(ph),/receipt-mismatch/);assert.equal(ph.qcDrops.size,1);ph.qcDrops.clear();
+// The publisher cannot tell which side is right, so the receipt is pinned and the claim must not grant it until reconciled.
+assert.equal((await h.db.prepare('SELECT reason FROM room_reward_quarantine WHERE id=?').bind(g.id).first()).reason,'receipt-mismatch');
+assert.equal((await h.claim())?.ground?.length||0,0);assert.equal((await h.db.prepare('SELECT claimed FROM room_rewards WHERE id=?').bind(g.id).first()).claimed,2,'pinned as claim-isolated');
+await h.db.batch([h.db.prepare('DELETE FROM room_reward_quarantine WHERE id=?').bind(g.id),h.db.prepare('UPDATE room_rewards SET claimed=0 WHERE id=?').bind(g.id)]);
 const before=await h.read();
 await h.db.prepare("CREATE TRIGGER qc_claim_abort BEFORE UPDATE OF claimed ON room_rewards BEGIN SELECT RAISE(ABORT,'test-qc-claim-failed'); END").run();
 await assert.rejects(h.claim(),/test-qc-claim-failed/);assert.deepEqual(await h.read(),before);assert.equal((await h.db.prepare('SELECT COUNT(*) n FROM ground_items').first()).n,0);
@@ -70,6 +76,32 @@ const stale=await harness(),sg=newQcLootGrant('qcloot_test',stale.owner,145,meta
 await stale.db.prepare('UPDATE characters SET id=id+100 WHERE id=?').bind(stale.owner.characterId).run();
 await flushRoomRewards(sp);assert.equal(sp.qcDrops.size,0);assert.equal(await stale.claim(),null);
 assert.equal((await stale.db.prepare('SELECT reason FROM room_reward_quarantine WHERE id=?').bind(sg.id).first()).reason,'character-changed');
+// Quarantine ID collision with different evidence, and claimed=2 receipts, are acknowledged only with exact evidence.
+{
+ const q=await harness(),qg=newQcLootGrant('qcloot_test',q.owner,145,metadata),qp={env:q.env,qcDrops:new Map([[qg.id,qg]])};
+ await q.db.prepare('UPDATE characters SET id=id+100 WHERE id=?').bind(q.owner.characterId).run();
+ await q.db.prepare('INSERT INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(qg.id,'owner-not-found','{"other":"evidence"}').run();
+ await assert.rejects(flushQcLoot(qp),/quarantine-mismatch/);assert.equal(qp.qcDrops.size,1);
+ assert.equal((await q.db.prepare('SELECT payload FROM room_reward_quarantine WHERE id=?').bind(qg.id).first()).payload,'{"other":"evidence"}');
+ await q.db.prepare('DELETE FROM room_reward_quarantine WHERE id=?').bind(qg.id).run();
+ const rb=q.db.batch;let n=0;
+ q.db.batch=async s=>{if(++n===2)await q.db.prepare('INSERT INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(qg.id,'character-changed','{"raced":1}').run();return rb(s);};
+ await assert.rejects(flushQcLoot(qp),/quarantine-not-confirmed/);assert.equal(qp.qcDrops.size,1);
+ assert.equal((await q.db.prepare('SELECT payload FROM room_reward_quarantine WHERE id=?').bind(qg.id).first()).payload,'{"raced":1}');
+ q.db.batch=rb;await q.db.prepare('DELETE FROM room_reward_quarantine WHERE id=?').bind(qg.id).run();
+ await flushQcLoot(qp);assert.equal(qp.qcDrops.size,0);
+ assert.equal((await q.db.prepare('SELECT payload FROM room_reward_quarantine WHERE id=?').bind(qg.id).first()).payload,JSON.stringify(qg));
+
+ const c=await harness(),cg=newQcLootGrant('qcloot_test',c.owner,145,metadata),cp={env:c.env,qcDrops:new Map([[cg.id,cg]])};
+ await flushQcLoot(cp);assert.equal(cp.qcDrops.size,0);
+ await c.db.prepare('UPDATE room_rewards SET claimed=2 WHERE id=?').bind(cg.id).run();
+ cp.qcDrops.set(cg.id,cg);await assert.rejects(flushQcLoot(cp),/receipt-mismatch/);assert.equal(cp.qcDrops.size,1,'claimed=2 without evidence keeps the outbox');
+ await c.db.prepare('INSERT INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(cg.id,'payload-corrupt','{"wrong":1}').run();
+ await assert.rejects(flushQcLoot(cp),/receipt-mismatch/);assert.equal(cp.qcDrops.size,1,'claimed=2 with foreign evidence keeps the outbox');
+ const row=await c.db.prepare('SELECT zone,exp,payload FROM room_rewards WHERE id=?').bind(cg.id).first();
+ await c.db.prepare('UPDATE room_reward_quarantine SET payload=? WHERE id=?').bind(claimQuarantineEvidence({id:cg.id,zone:row.zone,exp:row.exp,payload:row.payload}),cg.id).run();
+ await flushQcLoot(cp);assert.equal(cp.qcDrops.size,0,'exact claim evidence settles');
+}
 
 // Cursor progress must cross more than one scan budget of full-ground receipts.
 const backlog=await harness(),bhero=await backlog.read();bhero.dat=Array.from({length:200},(_,i)=>({g:'old'+i,k:'ms:1',n:1,z:37,x:0,y:0,t:Date.now()}));await backlog.save(bhero);

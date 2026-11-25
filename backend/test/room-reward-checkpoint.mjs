@@ -94,6 +94,23 @@ try{
   }
   assert.equal(await qcAlarm(room(ph.state.storage)),undefined);
  });
+ const heldReceipt=(id,sequence)=>{DB.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,1,0,1,319,10,?)').run(id,'{"kind":"qcKq","tin":[]}');DB.raw.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,1)').run(id,producer,sequence);};
+ await test('a cold restart behind D1 positions is blocked before any action instead of colliding on every later publication',async()=>{
+  const ph=room();await qcEvent(ph,()=>add(ph),{publish:true});for(let s=2;s<=5;s++)heldReceipt('old'+s,s);
+  const before={rows:count('room_rewards'),positions:count('room_reward_positions'),checkpoint:{...cp()}};
+  for(const next of [room(ph.state.storage),room(ph.state.storage)]){
+   let ran=false;await assert.rejects(()=>qcEvent(next,()=>{ran=true;add(next,2);},{publish:true}),/checkpoint-ahead|source-blocked/);
+   assert.equal(ran,false,'no action runs on the inconsistent source');assert.equal(next.qcReceiptState.sequence,1,'no sequence is allocated');
+  }
+  assert.equal(ph.state.storage.rows.get('qc:receiptState:source').value.blockedCheckpoint,5);assert.equal(ph.state.storage.alarm,null);
+  assert.deepEqual({rows:count('room_rewards'),positions:count('room_reward_positions'),checkpoint:{...cp()}},before,'D1 is untouched: no receipt minted, none removed');
+ });
+ await test('a cold restart with every D1 position at or below the committed source never conflicts and continues the sequence',async()=>{
+  const ph=room();await qcEvent(ph,()=>add(ph),{publish:true});await qcEvent(ph,()=>add(ph,2));
+  const next=room(ph.state.storage);await qcEvent(next,()=>{},{publish:true});
+  assert.equal(count('room_rewards'),2);assert.equal(cp().sequence,2);assert.equal(next.qcReceiptState.blockedCheckpoint,undefined);
+  await qcEvent(next,()=>add(next,3),{publish:true});assert.equal(next.qcReceiptState.sequence,3);assert.equal(count('room_rewards'),3);assert.equal(count('room_reward_positions'),3);
+ });
  await test('failed or ambiguous block-marker writes cannot reopen live or reloaded actions',async()=>{
   for(const fault of ['fail','lost']){
    DB.raw.exec('DELETE FROM room_reward_checkpoints');const ph=room();await qcEvent(ph,()=>add(ph));DB.raw.prepare('INSERT INTO room_reward_checkpoints(producer,sequence,updated_at) VALUES(?,2,?)').run(producer,now);
@@ -111,8 +128,10 @@ try{
   }
   DB.raw.exec('DELETE FROM room_reward_checkpoints');
   for(const value of [null,undefined,Number.MAX_SAFE_INTEGER+1]){
-   const ph=room();await qcEvent(ph,()=>add(ph));DB.prepare=sql=>sql==='SELECT sequence FROM room_reward_checkpoints WHERE producer=?'?{bind:()=>({first:async()=>({sequence:value})})}:prepare(sql);
-   await assert.rejects(()=>qcEvent(ph,()=>{},{publish:true}),/checkpoint-state/);assert.equal(ph.qcCho.get('checkpoint1')._grants.length,1);assert.equal(count('room_rewards'),0);DB.prepare=prepare;
+   const ph=room();await qcEvent(ph,()=>add(ph));
+   // The checkpoint now arrives inside the one read per grant; corrupt that value exactly where the publisher reads it.
+   DB.batch=async commands=>(await batch(commands)).map((r,i)=>commands[i]._sql.includes('AS retired')?{...r,results:r.results.map(x=>({...x,retired_producer:producer,retired:value}))}:r);
+   await assert.rejects(()=>qcEvent(ph,()=>{},{publish:true}),/checkpoint-state/);assert.equal(ph.qcCho.get('checkpoint1')._grants.length,1);assert.equal(count('room_rewards'),0);DB.batch=batch;
   }
  });
  await test('checkpoint migration is additive, repeatable and preserves recorded watermarks',async()=>{

@@ -35,7 +35,7 @@ for (const t of BO) {
   else {
     bad++; failed.push(t); console.log("FAIL " + t);
     const out = ((r.stdout || "") + (r.stderr || "")).trim().split("\n");
-    console.log(out.slice(-5).map((l) => "     " + l).join("\n"));
+    console.log(out.slice(-30).map((l) => "     " + l).join("\n"));
   }
 }
 

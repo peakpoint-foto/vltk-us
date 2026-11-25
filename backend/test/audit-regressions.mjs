@@ -438,8 +438,8 @@ for (const realm of [undefined, 'ctc']) {
   };
   // mỗi bên công bố: flush() trả true khi đã nhận ack (xoá khỏi outbox / ghi nhận), false khi giữ lại; lỗi "chưa xác nhận" là retry hợp lệ.
   const BEN = {
-    room: async (o) => { const ph = { env }; assert.ok(RR.queueRoomReward(ph, 'qcCho', o.ten, { uid: o.uid, o: 0, characterId: o.cid }, 'qcKq', 145, 10)); const id = ph.qcCho.get(o.ten)._grants[0].id; return { id, flush: () => RR.flushRoomRewards(ph), acked: () => !ph.qcCho.get(o.ten)._grants.length, sai: null }; },
-    roomVitri: async (o) => { const ph = { env }; assert.ok(RR.queueRoomReward(ph, 'qcCho', o.ten, { uid: o.uid, o: 0, characterId: o.cid }, 'qcKq', 145, 10)); const g = ph.qcCho.get(o.ten)._grants[0]; g.producer = 'combat:' + String(o.uid).padStart(64, '0'); g.sequence = 1; return { id: g.id, flush: () => RR.flushRoomRewards(ph), acked: () => !ph.qcCho.get(o.ten)._grants.length, sai: null }; },
+    room: async (o) => { const ph = { env }; assert.ok(RR.queueRoomReward(ph, 'qcCho', o.ten, { uid: o.uid, o: 0, characterId: o.cid }, 'qcKq', 145, 10)); const id = ph.qcCho.get(o.ten)._grants[0].id; return { id, flush: () => RR.flushRoomRewards(ph), acked: () => !ph.qcCho.get(o.ten)._grants.length, sai: /room-reward-publication-not-confirmed/ }; },
+    roomVitri: async (o) => { const ph = { env }; assert.ok(RR.queueRoomReward(ph, 'qcCho', o.ten, { uid: o.uid, o: 0, characterId: o.cid }, 'qcKq', 145, 10)); const g = ph.qcCho.get(o.ten)._grants[0]; g.producer = 'combat:' + String(o.uid).padStart(64, '0'); g.sequence = 1; return { id: g.id, flush: () => RR.flushRoomRewards(ph), acked: () => !ph.qcCho.get(o.ten)._grants.length, sai: /room-reward-publication-not-confirmed/ }; },
     qc: async (o) => { const g = newQcLootGrant(o.ten, { uid: o.uid, o: 0, characterId: o.cid }, 145, meta), ph = { env, qcDrops: new Map([[g.id, g]]) }; return { id: g.id, flush: () => flushQcLoot(ph), acked: () => ph.qcDrops.size === 0, sai: /qc-loot-publication-not-confirmed/ }; },
     private: async (o) => { const g = await tuPrivate(o); let ok = false; return { id: g.id, flush: async () => { ok = false; await publishPrivateDeaths(env.DB, [g]); ok = true; }, acked: () => ok, sai: /private-publication-not-confirmed/ }; },
   };
@@ -476,15 +476,8 @@ for (const realm of [undefined, 'ctc']) {
     // 3) xoá thắng SAU lúc bên công bố đọc chủ (đọc cũ), TRƯỚC câu INSERT → không biên nhận mồ côi, không ack, lần sau vào quarantine
     {
       const o = await mk(loai), p = await BEN[loai](o);
-      if (loai === 'room' || loai === 'roomVitri') {
-        const goc = env.DB.prepare;
-        env.DB.prepare = function (s) {
-          const st = goc.call(this, s);
-          if (s !== 'SELECT id FROM characters WHERE user_id = ? AND slot = ?') return st;
-          env.DB.prepare = goc;
-          return { bind: (...a) => { const b = st.bind(...a); return { first: async () => { const r = await b.first(); await xoa(o); return r; } }; } };
-        };
-      } else nhapVao(env.DB, 'batch', async (goc, a) => { const r = await goc.apply(env.DB, a); await xoa(o); return r; });
+      // Publisher đọc chủ theo lô (grantRead) rồi mới ghi: xoá chen ngay sau lô đọc đầu tiên = đọc cũ.
+      nhapVao(env.DB, 'batch', async (goc, a) => { const r = await goc.apply(env.DB, a); await xoa(o); return r; });
       assert.equal(await thu(p), false, `${loai}: xoá thắng mà vẫn ack`);
       assert.equal(dem('SELECT COUNT(*) n FROM room_rewards WHERE user_id=?', o.uid), 0, `${loai}: biên nhận mồ côi sau khi xoá`);
       assert.equal(dem('SELECT COUNT(*) n FROM room_reward_positions WHERE receipt_id=?', p.id), 0);

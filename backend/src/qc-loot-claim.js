@@ -1,4 +1,4 @@
-import {QC_LOOT,readQcLoot} from './qc-loot.js';
+import {QC_LOOT,QC_LOOT_STATE,readQcLoot,inspectQcLoot} from './qc-loot.js';
 import {GH} from './gioihan.js';
 export function pruneClaimGround(hero,now){
  const prior=Array.isArray(hero.dat)?hero.dat:[],keep=[],expired=[];
@@ -10,6 +10,11 @@ export function ownsQcGround(item,id,uid,slot,characterId){
  if(!String(id).startsWith('qc:')&&!String(id).startsWith('pve:')&&!item?.groundOwner)return true;
  const owner=item?.groundOwner;
  return !!owner&&owner.uid===uid&&owner.slot===slot&&owner.characterId===characterId;
+}
+export function inspectQcLootPayload(payload){
+ if(payload?.kind!==QC_LOOT.kind)return QC_LOOT_STATE.malformed;
+ const {kind,tin,...metadata}=payload;
+ return inspectQcLoot(metadata).state;
 }
 export function prepareQcLootClaim(hero,grant,payload,now,owner){
  if(payload.kind!==QC_LOOT.kind||grant.exp!==0)throw Error('invalid-qc-loot-receipt');
