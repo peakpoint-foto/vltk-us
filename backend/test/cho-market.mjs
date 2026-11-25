@@ -62,3 +62,116 @@ assert.equal((await cho(own, { viec: 'dinhGia', u: 1000002, gia: 10 })).status, 
 const [tin3] = (await cho(own, { viec: 'toi' })).body.ds;
 assert.equal((await cho(own, { viec: 'mua', id: tin3.id })).status, 409);
 console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một người thắng, thu hồi chen mua không nhân bản, không tự mua tin mình');
+
+// Client src/game/chotroi.js ↔ Worker thật: DOM giả tối thiểu, mạng thật = Net.cho (net.js) -> fetch -> Worker /api/cho.
+// Hợp đồng đang chạy: ds/toi trả hàng { id, ten, u, n, k, gia, luc } (không có it / mua); mua + thuHoi định tin theo id; dinhGia nhận u, n, gia.
+{
+  class El {
+    constructor(tag) { this.tag = tag; this.style = {}; this.children = []; this.className = ""; this.dataset = {}; this.title = ""; this.textContent = ""; this.value = ""; this.innerHTML = ""; this.parent = null; this.classList = { add() {}, contains: () => false }; }
+    get firstChild() { return this.children[0] || null; }
+    appendChild(c) { c.parent = this; this.children.push(c); return c; }
+    append(...cs) { cs.forEach((c) => this.appendChild(c)); }
+    insertBefore(c) { c.parent = this; this.children.unshift(c); return c; }
+    remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); }
+    cloneNode() { const e = new El(this.tag); Object.assign(e.style, this.style); return e; }
+    querySelector() { return new El("x"); }
+    querySelectorAll(sel) { return sel === ".jw-it" ? this.children.filter((c) => c.className === "jw-it") : []; }
+    addEventListener() {} focus() {} select() {} blur() {} getBoundingClientRect() { return { left: 0, top: 0, width: 1024 }; }
+  }
+  class Win {
+    constructor(sec) { this.def = { sec, order: [] }; this.el = new El("w"); this.visible = false; this.cb = {}; this.nodes = {}; this.vals = {}; this.on_ = {}; }
+    node(k) { return (this.nodes[k] ??= new El("n")); }
+    on(k, fn) { this.on_[k] = fn; return this; }
+    set(k, v) { this.vals[k] = v; }
+    show() { this.visible = true; }
+    hide() { this.visible = false; if (this.cb.hide) this.cb.hide(); }
+    hideItem() { return this; } check() { return this; } item() { return {}; } _wire() {} _paint() {} _img() {}
+  }
+  const SEC = {
+    sap: { ItemBox: { x: 0, y: 0, w: 168, h: 280, unitBorder: 2 }, Settings: {} },
+    dinhgia: { PriceInput: { x: 10, w: 88, color: [255, 255, 255] }, Main: { w: 122, h: 115 } },
+    loirao: { Main: { w: 300, h: 100 }, AdvEditor: { maxLen: 16, color: [0, 0, 0] } },
+    chotroi: { SellType: { x: 20, w: 60 }, MarketGoods: { w: 160, h: 80 }, MarketGoods_OriginalPrice_Number: { x: 60, w: 50 }, MarketGoods_Price_Number: { x: 60 }, MarketGoods_Buy: { x: 100, y: 50 }, MarketGoods_GoodsName: {}, MarketGoods_OriginalPrice: {}, MarketGoods_Price: {} },
+  };
+  const wins = {}, W = { root: new El("root"), base: "", get: (n) => (wins[n] ??= new Win(SEC[n] || { Main: { w: 1, h: 1 } })) };
+  Object.assign(globalThis, { window: {}, document: { createElement: (t) => new El(t), body: { classList: { contains: () => false } }, addEventListener() {}, dispatchEvent() {} } });
+  const { ItemDB } = await import('../../src/game/itemdb.js');
+  const { Net } = await import('../../src/game/net.js');
+  const { ChoTroi } = await import('../../src/game/chotroi.js');
+  ItemDB.by = new Map([['ms:41', { k: 'ms:41', n: 'Kiếm Thử', ic: 'kiem.png', c: [1, 1], t: 0 }]]);
+
+  globalThis.fetch = async (path, o) => {
+    const r = await request(env, path, { method: o.method, cookie: who.cookie, body: o.body ? JSON.parse(o.body) : undefined });
+    return { ok: r.ok, status: r.status, json: () => r.json() };
+  };
+  let who = null, me = null, msgs = [], tips = [], opened = [];
+  const sent = [];
+  const api = {
+    P: { audio: { ui() {} } }, hero: () => me, luat: () => ({ choTroi: { thue: 10 } }), msg: (t) => msgs.push(t),
+    cho: (b) => { sent.push(b); return Net.cho(0, b).then((j) => { if (j.nv) me = j.nv; return j; }).catch((e) => { msgs.push(e.message); return null; }); },
+  };
+  const gw = { W, api, _hideTip() {}, _showTip: (it, e, g) => tips.push([it, g]), _tradeOpen: (mode, it) => opened.push([mode, it]), refresh() {}, _bagSig: null };
+  const C = new ChoTroi(gw);
+  const noi = () => new Promise((r) => setTimeout(r, 20));
+  const sapItems = () => W.get('sap').node('ItemBox').children.filter((c) => c.className === 'jw-it');
+  const hang = () => C.o.map((q) => ({ ten: q.ten.textContent, chu: q.chu.textContent, so: q.so.textContent })).filter((q) => q.ten);
+
+  await env.DB.prepare('DELETE FROM cho').run(); // dọn tin còn lại của các ca trên
+  const nguoiBan = await player('banclient', 0, [{ k: 'srv:41', u: 2000001, n: 3 }, { k: 'srv:41', u: 2000002, n: 1 }]);
+  const nguoiMua = await player('muaclient', 1_000_000);
+  const nv = (p) => read(p.id);
+
+  // Người bán: định giá món trong túi -> ListingId ở server, túi mất đúng cả chồng, sạp của mình hiện món + giá thu nhập / giá người mua gồm thuế
+  who = nguoiBan; me = await nv(nguoiBan);
+  C.moSapMinh(); await noi(); // mở khung Rao bán: tải tin của mình (viec toi)
+  assert.equal(sent.at(-1).viec, 'toi'); assert.equal(sapItems().length, 0);
+  C.dinhGiaMon(me.bag[0], null);
+  assert.equal(C.gia.it.u, 2000001);
+  C._giaInp.value = '1000'; wins.dinhgia.on_.OkBtn(); await noi();
+  assert.deepEqual(sent.at(-1), { viec: 'dinhGia', u: 2000001, n: 3, gia: 1000 }, 'client gửi u/n/gia mà server đọc');
+  assert.equal((await nv(nguoiBan)).bag.length, 1, 'cả chồng rời túi');
+  let [tin] = (await env.DB.prepare('SELECT id, n, u, k FROM cho').all()).results;
+  assert.equal(tin.n, 3);
+  assert.equal(C.minh.ds.length, 1, 'ds của server -> sạp của mình');
+  assert.equal(C.minh.ds[0].listingId, tin.id); assert.equal(C.minh.ds[0].mua, 1100);
+  assert.equal(sapItems().length, 1, 'khung sạp vẽ món vừa bày');
+  sapItems()[0].onmousemove({}); assert.ok(tips.at(-1)[1].some((l) => /1\D?100/.test(l)), 'giá người mua gồm thuế 10%');
+
+  // Bảng Chợ Trời của chính người bán: tin hiện đúng món + số lượng, chủ sạp là "Bạn", nút Mua không mở khung mua
+  W.get('chotroi').visible = true; await C._taiBang();
+  assert.deepEqual(hang().map((h) => [h.ten, h.chu]), [['Kiếm Thử ×3', 'Bạn']]);
+  C.o[0].bi.fn(); assert.equal(opened.length, 0, 'tin của mình không mở khung mua'); assert.equal(wins.sap.visible, true);
+
+  // Người mua: thấy tin với chủ sạp thật, mua theo id -> nhận cả chồng, trả giá + thuế, người bán nhận giá niêm yết, bảng tải lại
+  who = nguoiMua; me = await nv(nguoiMua); C.ids = new Set(); C.minh = { ds: [], an: 0 };
+  await C._taiBang();
+  assert.equal(hang().length, 1); assert.equal(hang()[0].chu, 'banclient');
+  C.o[0].bi.fn(); assert.equal(opened.length, 1); assert.equal(opened[0][0], 'sap');
+  const mon = opened[0][1];
+  assert.equal(mon.listingId, tin.id); assert.equal(mon.mua, 1100); assert.equal(mon.n, 3); assert.equal(mon.k, 'srv:41');
+  await C.mua(mon); await noi();
+  assert.deepEqual(sent.filter((b) => b.viec === 'mua').at(-1), { viec: 'mua', id: tin.id }, 'mua gửi id tin');
+  const m2 = await nv(nguoiMua);
+  assert.equal(m2.gold, 1_000_000 - 1100); assert.equal(m2.bag.find((b) => b.k === 'srv:41').n, 3, 'món nguyên cả chồng');
+  assert.equal((await nv(nguoiBan)).gold, 1000);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM cho').first()).n, 0);
+  assert.equal(C.ds.length, 0, 'bảng tải lại sau khi mua'); assert.equal(C.o[0].d.style.visibility, 'hidden', 'ô hàng đã bán bị ẩn');
+
+  // Mua tin không còn: báo lỗi của server, không mất tiền, bảng vẫn tải lại
+  const truoc = (await nv(nguoiMua)).gold; msgs = [];
+  assert.equal(await C.mua(mon), null); await noi(); assert.match(msgs.at(-1), /Tin đã bán/); assert.equal((await nv(nguoiMua)).gold, truoc);
+
+  // Người bán: thu hồi theo id -> món về túi nguyên vẹn, sạp trống; 
+  who = nguoiBan; me = await nv(nguoiBan);
+  C.dinhGiaMon(me.bag[0], null); C._giaInp.value = '500'; wins.dinhgia.on_.OkBtn(); await noi();
+  const k0 = sapItems().length; assert.equal(k0, 1);
+  const [tin2] = (await env.DB.prepare('SELECT id, user_id FROM cho').all()).results;
+  sapItems()[0].oncontextmenu({ preventDefault() {} }); await noi();
+  assert.deepEqual(sent.filter((b) => b.viec === 'thuHoi').at(-1), { viec: 'thuHoi', id: tin2.id });
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM cho').first()).n, 0); assert.equal(sapItems().length, 0, 'sạp trống sau thu hồi');
+  assert.equal((await nv(nguoiBan)).bag.length, 1, 'món về túi');
+
+  // món khóa bảo hiểm bị client chặn, không gửi gì lên server
+  const guiTruoc = sent.length; C.dinhGiaMon({ ...me.bag[0], kbh: 1 }, null); assert.equal(sent.length, guiTruoc);
+  console.log('PASS client chợ trời: dinhGia u/n/gia, mua + thuHoi theo id, ds -> it/mua/chủ sạp, tin của mình hiện "Bạn"');
+}
