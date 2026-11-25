@@ -51,9 +51,11 @@ await test('a lone corrupt payload is settled once and never grants EXP',async()
   assert.equal(DB.raw.prepare("SELECT count(*) n FROM room_reward_quarantine WHERE id='only'").get().n,1);
 });
 await test('a payload the driver reads back cut at an embedded NUL stays pending: no grant, no evidence that cannot prove it',async()=>{
-  // Only meaningful where the SQLite driver really returns text cut at NUL (Node's node:sqlite does on some versions, not all):
-  // elsewhere the payload is read whole, is simply invalid JSON, and is legitimately quarantined as payload-corrupt.
-  if(DB.raw.prepare("SELECT length(CAST(? AS TEXT)) n").get('a\u0000b').n!==1&&String(DB.raw.prepare('SELECT ? v').get('a\u0000b').v).length!==1)return;
+  // Only meaningful where the SQLite driver really returns a column cut at NUL: probe the very read path the claim uses.
+  // Elsewhere the payload is read whole, is simply invalid JSON, and is legitimately quarantined as payload-corrupt.
+  DB.raw.exec("CREATE TEMP TABLE IF NOT EXISTS nul_probe(p TEXT)");DB.raw.prepare('DELETE FROM nul_probe').run();DB.raw.prepare('INSERT INTO nul_probe(p) VALUES(?)').run('a\u0000b');
+  const probe=DB.raw.prepare('SELECT p,length(CAST(p AS BLOB)) AS bytes FROM nul_probe').get();DB.raw.exec('DROP TABLE nul_probe');
+  if(probe.p.length===probe.bytes)return;
   corrupt('nul','\u0000garbage',999999);corrupt('nul-kind','{"kind":"qcKq","tin":[]}\u0000junk',7);
   for(let i=0;i<2;i++){assert.equal((await call()).status,200);assert.equal(read().exp,0);assert.equal(state('nul'),0);assert.equal(state('nul-kind'),0);}
   assert.equal(DB.raw.prepare("SELECT count(*) n FROM room_reward_quarantine WHERE id LIKE 'nul%'").get().n,0);
