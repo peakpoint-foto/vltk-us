@@ -4,6 +4,7 @@
 #   BAO_CAO="E:/ALL JX/NEWEST/BAO CAO" OUT="E:/vltk-deploy-out/$(date +%Y%m%d-%H%M%S)" bash tools/deploy/staging-main.sh   # dừng trước bước deploy
 #   CONFIRM_DEPLOY=1 ...                                                                                                    # deploy thật (bỏ các câu hỏi)
 set -euo pipefail
+export TMPDIR="${TMPDIR:-${TEMP:-/tmp}}"   # Git Bash trên Windows: /tmp mặc định lệch giữa shell và công cụ; asset-gate dùng mktemp
 
 BAO_CAO="${BAO_CAO:-/Volumes/JXSERVER FULL/ALL JX/BAO CAO}"
 PAYLOAD="$BAO_CAO/tai-san-lon/payload-static-20461b7/assets"
