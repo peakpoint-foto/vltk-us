@@ -1338,6 +1338,9 @@
     },
     "pagehide-thoat": {
       "label": "core"
+    },
+    "thoat-roi": {
+      "label": "core"
     }
   },
   "helpers": {

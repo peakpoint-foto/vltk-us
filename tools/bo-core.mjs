@@ -174,5 +174,6 @@ export const BO = [
   "cho-an-ten-dang-nhap",
   "phien-game",
   "ws-close-presence",
-  "pagehide-thoat"
+  "pagehide-thoat",
+  "thoat-roi"
 ];
