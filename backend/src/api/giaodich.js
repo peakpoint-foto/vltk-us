@@ -61,8 +61,11 @@ export async function giaoDich(c) {
       if (moi && Number(moi.total) > 0 && !Number(moi.mo)) return loi(409, "Người chơi đó đã đóng lời mời giao dịch");
       if (await env.DB.prepare("SELECT id FROM giao_dich WHERE a_user = ? OR b_user = ?").bind(u.id, u.id).first()) return loi(409, "Người chơi đó đang trong giao dịch khác");
       try {
-        await env.DB.prepare("INSERT INTO giao_dich (a_user, a_ten, b_user, b_ten, a_slot) VALUES (?,?,?,?,?)")
-          .bind(nd.id, nd.ten, u.id, u.ten, slot).run();
+        // Một câu: chỉ chèn khi CẢ HAI tài khoản còn tồn tại (admin xoá tài khoản chạy song song không để lại giao dịch mồ côi);
+        // phía xoá cũng chặn khi đã có hàng giao_dich, nên hai bên luôn có một thứ thắng.
+        const ins = await env.DB.prepare("INSERT INTO giao_dich (a_user, a_ten, b_user, b_ten, a_slot) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?) AND EXISTS (SELECT 1 FROM users WHERE id = ?)")
+          .bind(nd.id, nd.ten, u.id, u.ten, slot, nd.id, u.id).run();
+        if (!ins.meta?.changes) return loi(409, "Không thấy người chơi " + ten);
       } catch (e) {
         if (String(e.message).includes('trade_account_busy')) return loi(409, "Một bên đang trong giao dịch khác");
         throw e;

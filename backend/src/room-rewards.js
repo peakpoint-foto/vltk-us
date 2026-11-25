@@ -130,15 +130,26 @@ export async function flushRoomRewards(ph,onlyAccount) {
       if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
       grant.characterId=character.id;
       const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,...(grant.objective?{weeklyObjective:grant.objective}:{})})];
+      // The owner read above can be stale: the insert re-proves user+character ownership in the same statement, so an
+      // account deleted in between leaves no orphan receipt. Nothing written => nothing acknowledged (outbox kept; the next
+      // flush re-reads and quarantines owner-not-found), except a position retired meanwhile.
+      const owned='EXISTS(SELECT 1 FROM characters WHERE id=? AND user_id=? AND slot=?) AND EXISTS(SELECT 1 FROM users WHERE id=? AND ten=?)',ownedArgs=[grant.characterId,user.id,grant.slot,user.id,grant.account];
+      let wrote;
       if(position){
         // Repeat retirement checks inside the same atomic batch as both writes.
         // A concurrent checkpoint/compaction cannot reopen the read/write gap.
-        await db.batch([
-          db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?)').bind(...values,position.producer,position.sequence),
+        const results=await db.batch([
+          db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned} AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?)`).bind(...values,...ownedArgs,position.producer,position.sequence),
           db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM room_rewards WHERE id=?) AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now(),grant.id,position.producer,position.sequence)
         ]);
-        await checkPublishedPosition(db,ph,grant,position);
-      }else await db.prepare('INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) VALUES(?,?,?,?,?,?,?)').bind(...values).run();
+        wrote=results[0]?.meta?.changes>0;
+      }else wrote=(await db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned}`).bind(...values,...ownedArgs).run()).meta?.changes>0;
+      if(!wrote&&!await db.prepare('SELECT 1 AS x FROM room_rewards WHERE id = ?').bind(grant.id).first()){
+        const retiredNow=position?await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(position.producer).first():null;
+        if(retiredNow&&checkpointSequence(retiredNow.sequence)>=position.sequence){observeCheckpoint(ph,position.producer,retiredNow.sequence);acknowledged.add(grant.id);}
+        continue;
+      }
+      if(position)await checkPublishedPosition(db,ph,grant,position);
       acknowledged.add(grant.id);
     }
     } finally {

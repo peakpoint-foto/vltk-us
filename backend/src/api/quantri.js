@@ -1,5 +1,6 @@
 // Endpoint /api/quan-tri  (tách từ index.js)
 import { LICH_MAC, b64u, unb64u, json, loi, bamMatKhau, ky, mo, lenhThuHoiPhien } from "../util.js";
+import { chanNT } from "../nguyentu.js";
 import ITEM_DB from "../item-catalog.json";
 import { maQuaAdmin } from "./maqua.js";
 import { lamMoiThongBao } from "../thongbao.js";
@@ -19,9 +20,10 @@ export async function quanTri(c) {
     const body = await request.json().catch(() => ({}));
     if (!nd.admin) return loi(403, "Chỉ tài khoản quản trị", "khong-quyen");
     if ((viec === "uy-thac" || viec === "nv") && env.QUAN_TRI_DEVTOOL !== "1") return loi(403, "Devtool đã tắt trên môi trường này", "devtool-off");
-    const ghiNk = (v, chiTiet) => env.DB.prepare(
+    const lenhNk = (v, chiTiet) => env.DB.prepare(
       "INSERT INTO nhat_ky (boi, viec, chi_tiet, luc) VALUES (?,?,?,datetime('now'))")
-      .bind(nd.ten, v, String(chiTiet || "").slice(0, 300)).run();
+      .bind(nd.ten, v, String(chiTiet || "").slice(0, 300));
+    const ghiNk = (v, chiTiet) => lenhNk(v, chiTiet).run();
     const timTk = (ten) => env.DB.prepare("SELECT id, ten, admin, tao_luc FROM users WHERE ten = ?").bind(String(ten || "")).first();
     const docKhoa = async (uid) => {
       const k = await env.DB.prepare("SELECT den, ly_do, boi, luc FROM khoa_tk WHERE user_id = ?").bind(uid).first();
@@ -533,9 +535,43 @@ export async function quanTri(c) {
         return json({ ok: true, msg: "Đã đổi mật khẩu của bạn" });
       }
       if (v === "xoa-tk") {
-        await env.DB.prepare("DELETE FROM characters WHERE user_id = ?").bind(u.id).run();
-        await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(u.id).run();
-        await ghiNk("xoa-tk", `${ten} — ${body.lyDo || ""}`);
+        // MỘT lô D1 (guard → phụ thuộc → characters → users → chặn → nhật ký): lỗi ở bất kỳ câu nào hoàn tác cả lô, kể cả nhật ký.
+        // Guard chặn (409, không tự xoá/hoàn gì): admin; tác giả CMS; đang có giao_dich (đồ/vàng ký quỹ của cả hai bên nằm trong hàng đó);
+        // còn dòng ở bảng user_id mà schema thật KHÔNG có FK ON DELETE CASCADE tới users (xoá sẽ để mồ côi, không dọn đúng nghiệp vụ được).
+        // Cùng các điều kiện được lặp lại trong câu đầu của lô nên race giữa kiểm và ghi (tạo giao dịch, thăng admin…) vẫn bị chặn.
+        const coBang = async (b) => !!(await env.DB.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = ?").bind(b).first());
+        const coCascade = async (b) => {
+          try {
+            const r = await env.DB.prepare(`PRAGMA foreign_key_list(${b})`).all();
+            return (r.results || []).some((f) => String(f.table).toLowerCase() === "users" && f.from === "user_id" && (f.to == null || f.to === "id") && String(f.on_delete).toUpperCase() === "CASCADE");
+          } catch { return false; }   // không đọc được schema → coi như không cascade (fail-closed)
+        };
+        const chanDk = [];   // { sql: câu SELECT 1 …, so: số tham số = u.id, msg }
+        if (await coBang("giao_dich")) chanDk.push({ sql: "SELECT 1 FROM giao_dich WHERE a_user = ? OR b_user = ?", so: 2, msg: "Tài khoản đang trong giao dịch (có thể có đồ/vàng ký quỹ); hãy để giao dịch kết thúc hoặc huỷ trước, hệ thống không tự hoàn" });
+        for (const [b, c] of [["portal_posts", "author_id"], ["portal_post_revisions", "actor_id"]]) {
+          if (await coBang(b)) chanDk.push({ sql: `SELECT 1 FROM ${b} WHERE ${c} = ?`, so: 1, msg: "Tài khoản là tác giả nội dung CMS, không thể xoá" });
+        }
+        // Phần thưởng phòng đã công bố (room_rewards.claimed=0) chưa nhận: xoá nhân vật/tài khoản sẽ để biên nhận mồ côi, mất thưởng hợp lệ.
+        // Chặn cả ở câu đầu của lô; bên công bố (room-rewards/qc-loot/private-farm) chèn có điều kiện theo chủ sở hữu nên thứ tự nào cũng không tạo biên nhận mồ côi.
+        if (await coBang("room_rewards")) chanDk.push({ sql: "SELECT 1 FROM room_rewards WHERE user_id = ? AND claimed = 0", so: 1, msg: "Tài khoản còn phần thưởng phòng chưa nhận (room_rewards); xoá sẽ làm mất thưởng nên bị chặn, hãy để người chơi nhận hoặc xử lý biên nhận trước" });
+        for (const b of ["cho", "minh_chu", "nhat_chia_se", "tk_thuong", "tong_kim", "tu_lam"]) {
+          if ((await coBang(b)) && !(await coCascade(b))) chanDk.push({ sql: `SELECT 1 FROM ${b} WHERE user_id = ?`, so: 1, msg: `Bảng ${b} còn dữ liệu của tài khoản nhưng schema không có FK ON DELETE CASCADE; xoá sẽ để mồ côi nên bị chặn` });
+        }
+        const thamSo = (d) => Array(d.so).fill(u.id);
+        for (const d of chanDk) if (await env.DB.prepare(d.sql).bind(...thamSo(d)).first()) return loi(409, d.msg);
+        const phuThuoc = ["portal_account_versions"];
+        if (await coBang("portal_roles")) phuThuoc.push("portal_roles");
+        const chan = "INSERT INTO chan_nt (x) SELECT NULL WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = ? AND admin = 0)" +
+          chanDk.map((d) => ` OR EXISTS (${d.sql})`).join("");
+        const lo = [env.DB.prepare(chan).bind(u.id, ...chanDk.flatMap(thamSo))];
+        for (const b of phuThuoc) lo.push(env.DB.prepare(`DELETE FROM ${b} WHERE user_id = ?`).bind(u.id));
+        lo.push(env.DB.prepare("DELETE FROM characters WHERE user_id = ?").bind(u.id));
+        lo.push(env.DB.prepare("DELETE FROM users WHERE id = ? AND admin = 0").bind(u.id), chanNT(env.DB), lenhNk("xoa-tk", `${ten} — ${body.lyDo || ""}`));
+        try { await env.DB.batch(lo); }
+        catch (e) {
+          if (/chan_nt|NOT NULL constraint/i.test(String(e && e.message))) return loi(409, "Tài khoản vừa đổi trạng thái (quản trị, giao dịch, tác giả CMS…) hoặc đã bị xoá; không có gì thay đổi");
+          throw e;
+        }
         return json({ ok: true, msg: "Đã xoá " + ten });
       }
       if (v === "da") {
