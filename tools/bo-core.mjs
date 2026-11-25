@@ -171,5 +171,10 @@ export const BO = [
   "put-position",
   "pulse-trace-check",
   "weekly-page-pending",
-  "cho-an-ten-dang-nhap"
+  "cho-an-ten-dang-nhap",
+  "phien-game",
+  "ws-close-presence",
+  "pagehide-thoat",
+  "thoat-roi",
+  "ws-single-session"
 ];

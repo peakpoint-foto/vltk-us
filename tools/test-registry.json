@@ -1329,6 +1329,21 @@
     },
     "qc-storage-row-guard": {
       "label": "core"
+    },
+    "phien-game": {
+      "label": "core"
+    },
+    "ws-close-presence": {
+      "label": "core"
+    },
+    "pagehide-thoat": {
+      "label": "core"
+    },
+    "thoat-roi": {
+      "label": "core"
+    },
+    "ws-single-session": {
+      "label": "core"
     }
   },
   "helpers": {

@@ -37,6 +37,7 @@ import {applyCanonicalHealthReply,applyManaSnapshot,initializeMana} from "./reso
 import { NpcDialog, setTextColors, richText } from "./npcdlg.js";
 import { fixPoints, mobStats, hamChieu, datLuyen, LUYEN, MOC } from "./rules.js";
 import { Net } from "./net.js";
+import {taoPhienGame} from "./phien-game.js";
 import { TienIch } from "./tienich.js";
 import { SvChieu } from "./svchieu.js";import { fmtMoney } from "./money.js";
 import { chuanAuto, oTrong, coCho, hopLoc } from "./auto.js";
@@ -98,6 +99,8 @@ const ACTS = ["NormalStand1", "FightStand", "NormalRun", "FightRun", "Attack1", 
 
 const P = {}; 
 let world = null, hero = null, cam = { x: 0, y: 0 };
+// Phiên chơi: stopGame() tăng số; loadZone đang dở thấy lệch số thì dừng, không dựng lại world/WS.
+const phienGame = taoPhienGame();
 let travelQueue=null,travelBusy=false;
 const characterView=new CharacterView();
 const cv = $("#cv"), ctx = cv.getContext("2d");
@@ -673,6 +676,7 @@ function leaveGame() {
   selectScreen();
 }
 function stopGame() {
+  phienGame.moi(); // vô hiệu hoá mọi loadZone đang chờ
   zoom = 1; fpsEl.textContent = "";
   if (dev) dev.toggle(false);
   qt.toggle(false);
@@ -792,6 +796,8 @@ async function travelAction(action,opt={}) {
 
 
 async function loadZone(zone, opt, L) {
+  const phien = phienGame.so();
+  const conPhien = () => phienGame.con(phien);
   const chung = !!opt.chung && laQc(zone);
 
 
@@ -806,6 +812,7 @@ async function loadZone(zone, opt, L) {
 
   const mapPart = L.part(MAP_EST), actPart = L.part(ACTS.length * ACT_EST), tilePart = (P.maps.maps[zone.map] || {}).tiles ? L.part(TILE_EST) : null;
   const [map] = await Promise.all([GameMap.load(P.maps, zone.map, undefined, mapPart).then((m) => { mapPart(1); return m; }), coHanP(P.npc.ensureAll(mobTypes, (p, b) => L.track(p, b)), TAI_PHAN.quai, "hình quái", L)]);
+  if (!conPhien()) return;
 
   const cur = world && world.player.hp > 0 ? { hp: world.player.hp / world.player.hpMax, mp: world.player.mp / world.player.mpMax } : {};
 
@@ -907,12 +914,14 @@ async function loadZone(zone, opt, L) {
 
 
   if (FARM_KINDS.has(zone.kind)) { thanh = null; diXe = null; }
+  if (!conPhien()) return;
   world = w;
   if(!Net.server&&laThuyen(zone)){
     const refresh=()=>{if(world===w)pld({viec:'lich'});};
     if(zoneLoad)zoneLoad.then(refresh,()=>{});else queueMicrotask(refresh);
   }
   await Net.privateFarmLifecycle?.enter(w,{onPulse:j=>receivePulse(j,w,w.zone.id,true),preservePotion:()=>pending.uong.size>0});
+  if (!conPhien()) return;
   if (ptTheo) w.datPhanThan(ptTheo); 
   datBossSat();
 
@@ -950,6 +959,7 @@ async function loadZone(zone, opt, L) {
   const look = world.player.look;
   let nAct = 0;
   await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L); 
+  if (!conPhien()) return;
   P.audio.playMapMusic(zone.map);
   snapCam();
   if (tilePart) { const tw = map.warm(cam, vw / zoom, vh / zoom); let n = 0; tilePart(tw.length ? 0 : 1); await coHanP(Promise.all(tw.map((p) => p.then(() => tilePart(++n / tw.length)))), TAI_PHAN.o, "ở ảnh bản đồ", L); }
@@ -4036,7 +4046,10 @@ addEventListener("keydown", (e) => {
 });
 window.GW_TIENICH = TIENICH;
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (world && hero) save(); Net.flush(); });
-addEventListener("pagehide", () => { if (world && hero) { save(); Net.leave(hero.slot | 0, true, takePending()); } Net.flush(true); });
+// M2: chỉ một đường dọn hiện diện khi rời trang — beacon "api/thoat" (net.js:240) → DO /roi.
+// Nhịp keepalive ở đây có thể tới sau beacon và đăng ký lại hiện diện; trạng thái nhân vật
+// vẫn được save() + flush(true) lưu lại.
+addEventListener("pagehide", () => { if (world && hero) save(); Net.flush(true); });
 
 
 function toggleHorse(on) {
