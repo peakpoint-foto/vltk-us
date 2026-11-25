@@ -175,5 +175,6 @@ export const BO = [
   "phien-game",
   "ws-close-presence",
   "pagehide-thoat",
-  "thoat-roi"
+  "thoat-roi",
+  "ws-single-session"
 ];

@@ -295,7 +295,13 @@ export class Phong {
       sock.lvl = h ? Math.max(1, Number(h.lvl) || 1) : 1;   // cấp nhân vật (thưởng trùm thế giới)
     } catch { return false; }
     if (sock.closed) return false;
+    // (1) Luật cũ: join tới muộn của nhân vật đã bị thay (characterId nhỏ hơn) không được đè
+    // lên nhân vật mới đã publish hiện diện.
     if([...this.nguoi.values()].some(value=>value.uid===sock.uid&&value.o===sock.o&&value.characterId>sock.characterId))return false;
+    // (2) Một nhân vật chỉ có một kết nối sống. So trên socket đang mở để socket vừa đóng không
+    // chặn lần nối lại; trước đây không có kiểm này nên hai tab cùng nhân vật đều vào được.
+    const cungO=[...this.socks].filter(s=>s!==sock&&!s.closed&&s.uid===sock.uid&&s.o===sock.o);
+    if(cungO.some(s=>s.characterId===sock.characterId))return false;
     const previous=this.nguoi.get(sock.ten);
     const same=previous?.uid===sock.uid&&previous.o===sock.o&&previous.characterId===sock.characterId;
     this.nguoi.set(sock.ten,same?{...previous,luc:Date.now()}:

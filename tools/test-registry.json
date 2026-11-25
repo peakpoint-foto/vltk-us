@@ -1341,6 +1341,9 @@
     },
     "thoat-roi": {
       "label": "core"
+    },
+    "ws-single-session": {
+      "label": "core"
     }
   },
   "helpers": {
