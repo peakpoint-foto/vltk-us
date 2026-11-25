@@ -79,6 +79,19 @@ say "3b. Asset gate (strict)"
 . "$SELF_DIR/asset-gate.sh"
 kiemAssetTruocDeploy "$DEPLOY" "$OVERLAY" "$PAYLOAD" || die "asset gate thất bại; không backup/deploy"
 
+# S7-4: TỪ CHỐI deploy nếu production còn migration chưa áp (không tự áp; chủ dự án áp có kiểm soát rồi chạy lại).
+# BEGIN kiemMigrationChuaAp
+kiemMigrationChuaAp(){
+  local out
+  out="$( cd "$DEPLOY/backend" && $WRANGLER d1 migrations list "$D1_NAME" --remote --config wrangler.toml 2>&1 )" || { printf '%s\n' "$out"; echo "không đọc được danh sách migration production" >&2; return 2; }
+  printf '%s\n' "$out" | tee "$OUT/d1-pending.txt"
+  if printf '%s\n' "$out" | grep -Eq '\.sql|Migrations to be applied'; then return 1; fi
+  return 0
+}
+# END kiemMigrationChuaAp
+say "3c. Migration production phải đã áp hết (chỉ kiểm, không áp)"
+kiemMigrationChuaAp || die "production còn migration chưa áp (hoặc không đọc được danh sách); script KHÔNG tự áp. Áp migration có kiểm soát (backup + chủ dự án duyệt) rồi chạy lại. Chi tiết: $OUT/d1-pending.txt"
+
 say "4. Backup production D1 (read-only export)"
 ( cd "$DEPLOY/backend" && $WRANGLER d1 export "$D1_NAME" --remote --config wrangler.toml --output "$OUT/d1-before.sql" )
 chmod 600 "$OUT/d1-before.sql"
