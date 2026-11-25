@@ -22,10 +22,12 @@ const walk = (dir) => {
   }
 };
 walk(root);
-files.sort();
+// Sắp theo đường dẫn tương đối dạng POSIX ('/'), không theo đường dẫn gốc: trên Windows '\\' (92) xếp khác '/' (47)
+// nên sort theo đường dẫn hệ điều hành cho ra hash khác trên cùng một payload.
+const rels = files.map((f) => ({ f, rel: relative(root, f).split(sep).join("/") }));
+rels.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
 const top = createHash("sha256");
-for (const f of files) {
-  const rel = relative(root, f).split(sep).join("/");
+for (const { f, rel } of rels) {
   const h = createHash("sha256").update(readFileSync(f)).digest("hex");
   top.update(rel).update("\0").update(h).update("\n");
 }
