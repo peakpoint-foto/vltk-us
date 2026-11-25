@@ -494,13 +494,13 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 
 ## Rà soát 23–24/11/2026 — nhánh `chore/rasoat-20261123`
 
-- Đã tích hợp cục bộ các sửa đợt A, Dã Tẩu (`c8e634f`), escape XSS client (`2fab416`) và chặn mặc vật phẩm hết hạn (`b797ff2`); chưa push hoặc deploy.
+- Đã tích hợp cục bộ các sửa đợt A, Dã Tẩu (`c8e634f`), escape XSS client (`2fab416`) và chặn mặc vật phẩm hết hạn (`b797ff2`); đã vào `main` qua PR #97 (chưa deploy).
 - Kiểm tra nhánh sau tích hợp: `node tools/chay-tat-ca-test.mjs` đạt 318, trượt 0, bỏ qua 2 (`phong`, `smoke`). Bản XSS chưa kiểm bằng trình duyệt thật.
 - T09 room rewards: đã merge PR #104 (25/11). Review xác nhận rollback về publisher cũ có thể xóa grant trong outbox sau pin hoặc quarantine; cần thiết kế shadow bền vững và reconcile, đánh giá rollback/rolling deploy, kiểm thử Durable Object thực và hai reviewer trước khi xét tích hợp.
 - Xóa tài khoản quản trị: tái hiện SQLite việc xóa nhân vật trước khi xóa user thất bại do FK `portal_account_versions`. Bản sửa đã merge PR #103 (25/11).
 - Mã quà: chưa sửa `ma_qua_ct.het=0` vì không phân biệt được giá trị mặc định legacy với việc admin chủ động bỏ hạn. Cần đối chiếu dữ liệu production hoặc quyết định nghiệp vụ trước khi thay đổi.
 - GO-C3: `than-hanh.js` cho phép 341/342 theo quyết định 17/11, `tui-phu.js` cấm; route cũ còn được client dùng. Không thay đổi route/công dụng trước khi được duyệt; 3360 và khác biệt `hero.revival` / `srv.portal` cần quyết định rõ.
-- Weekly-page: chưa sửa xử lý pending hỏng; không xóa `requestId` vì retry bằng ID mới có thể cộng dấu hoặc trừ vật tư hai lần. Cần thiết kế fail-closed và đối soát idempotency.
+- Weekly-page: pending hỏng đã có test khóa fail-closed (PR #99, 25/11); phần dưới là lý do giữ nguyên `requestId`: không xóa `requestId` vì retry bằng ID mới có thể cộng dấu hoặc trừ vật tư hai lần. Cần thiết kế fail-closed và đối soát idempotency.
 - HUD/devtool: đã tích hợp xử lý dòng nhiệm vụ rỗng và cho phép thử tải lại sau lỗi mạng/HTTP (`93b17fd`); test hẹp pass, chưa kiểm giao diện bằng trình duyệt.
 - Các mục audit khác chưa hoàn thành; không coi toàn repo đã được sửa hoặc các kiểm thử workerd/staging là đã chạy. QA staging cần tài khoản cho #68, #89, #87, #88, #64, #81.
 
