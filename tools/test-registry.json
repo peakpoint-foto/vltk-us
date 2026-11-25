@@ -1332,6 +1332,9 @@
     },
     "phien-game": {
       "label": "core"
+    },
+    "ws-close-presence": {
+      "label": "core"
     }
   },
   "helpers": {

@@ -172,5 +172,6 @@ export const BO = [
   "pulse-trace-check",
   "weekly-page-pending",
   "cho-an-ten-dang-nhap",
-  "phien-game"
+  "phien-game",
+  "ws-close-presence"
 ];
