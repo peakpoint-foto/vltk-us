@@ -173,5 +173,6 @@ export const BO = [
   "weekly-page-pending",
   "cho-an-ten-dang-nhap",
   "phien-game",
-  "ws-close-presence"
+  "ws-close-presence",
+  "pagehide-thoat"
 ];

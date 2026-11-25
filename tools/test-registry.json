@@ -1335,6 +1335,9 @@
     },
     "ws-close-presence": {
       "label": "core"
+    },
+    "pagehide-thoat": {
+      "label": "core"
     }
   },
   "helpers": {
