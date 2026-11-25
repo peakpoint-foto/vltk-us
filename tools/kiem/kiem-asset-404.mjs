@@ -179,7 +179,7 @@ const giaiToken = (token, srcRel) => {
   else if (/^\.{1,2}\//.test(t)) {
     t = path.posix.normalize(path.posix.join(path.posix.dirname(srcRel), t));
   }
-  if (t.includes("..") || t === ".." || path.isAbsolute(t)) {
+  if (t.includes("..") || t === ".." || path.posix.isAbsolute(t)) {
     if (t.includes("..") && !raw.split("/").includes("assets") && !/^\.{1,2}\//.test(raw) && !raw.startsWith("assets")) {
       return null;
     }
