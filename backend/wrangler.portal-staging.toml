@@ -49,6 +49,11 @@ PORTAL_WIKI_ENABLED = "1"
 PORTAL_CMS_V2_ENABLED = "1"
 PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
 SESSION_TTL = "604800"
+# Portal staging dùng chung D1 vltk-web-staging nên phải đóng đăng ký công khai giống staging game (audit S7-1).
+PUBLIC_REGISTRATION = "0"
+STAGING_SAFE_MODE = "1"
+STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
+STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114,qa26a1,qa26a2,qa26a3,qa26a4,qa26a5,qa26a6"
 
 
 
