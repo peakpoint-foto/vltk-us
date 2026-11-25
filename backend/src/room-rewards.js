@@ -6,14 +6,16 @@ import {queueCharacterWrite} from './character-write-batch.js';
 import {queueRoomRewards,rewardLines} from './room-reward-budget.js';
 import {receiptPosition,committedReceiptCheckpoint,committedReceiptSource,producerOf,ReceiptCheckpointConflict} from './phong/receipt-sequence.js';
 import {TIEU_KY_NHI_REWARD,validRoomRewardExp,applyQuestRoomReward} from './quest-room-reward.js';
-import {flushQcLoot} from './qc-loot-receipts.js';
-import {QC_LOOT} from './qc-loot.js';
+import {flushQcLoot,QcLootConflict} from './qc-loot-receipts.js';
+import {QC_LOOT,QC_LOOT_STATE} from './qc-loot.js';
 import {PRIVATE_DEATH_KIND} from './private-farm-combat.js';
-import {preparePrivateDeathClaim} from './private-farm-claim.js';
-import {pruneClaimGround,prepareQcLootClaim} from './qc-loot-claim.js';
+import {preparePrivateDeathClaim,inspectPrivateDeathReceipt} from './private-farm-claim.js';
+import {pruneClaimGround,prepareQcLootClaim,inspectQcLootPayload} from './qc-loot-claim.js';
 import {groundDB} from './dat-ben.js';
 import {GH} from './gioihan.js';
+import {claimQuarantineEvidence,claimEvidenceProves,readWholePayload,settledState,sameStoredPayload,sameJson,settlementStatement,settlementOf,batchInChunks,pinsMismatch,pinMismatchStatements,SETTLED} from './receipt-claim-state.js';
 export {queueRoomRewards} from './room-reward-budget.js';
+const RECEIPT_KINDS=new Set(['qcKq','mcvKq','snThuong',TIEU_KY_NHI_REWARD,QC_LOOT.kind,PRIVATE_DEATH_KIND]);
 const initialized=new WeakMap();
 export const ROOM_REWARD_KIND_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.kind') END";
 export const ROOM_REWARD_DAY_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.ngay') END";
@@ -46,15 +48,6 @@ export async function roomRewardSchema(db) {
 function parseReceiptPayload(text){
   try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}
 }
-async function quarantine(db,grant,reason) {
-  await db.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,reason,JSON.stringify(grant)).run();
-}
-async function checkPosition(db,grant,allowLegacy){
-  const position=receiptPosition(grant);if(!position)return;
-  const row=await db.prepare('SELECT producer,sequence FROM room_reward_positions WHERE receipt_id=?').bind(grant.id).first();
-  if(!row&&allowLegacy)return;
-  if(!row||row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');
-}
 function checkpointSequence(value){
   if(!Number.isSafeInteger(value)||value<0)throw Error('room-reward-checkpoint-state');
   return value;
@@ -65,11 +58,17 @@ function observeCheckpoint(ph,producer,sequence){
 }
 // One check per authoritative load, including an empty/restored source. An
 // inconsistent backup cannot allocate new sequences until it is reconciled.
+// D1 may never be ahead of the source: a retired checkpoint and a published position are both written only after the
+// source committed the sequence that allocated them. A source that restarts behind either would re-allocate sequences
+// D1 already holds (UNIQUE(producer,sequence) then fails every later publication), so it is blocked before any action.
 export async function preflightRoomRewardSource(ph){
   const producer=producerOf(ph);if(!producer)return;
   const db=ph.env.DB;await roomRewardSchema(db);
+  const committed=ph.qcReceiptState?.sequence||0;
   const row=await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(producer).first();
-  if(row&&checkpointSequence(row.sequence)>(ph.qcReceiptState?.sequence||0))throw new ReceiptCheckpointConflict(producer,row.sequence);
+  if(row&&checkpointSequence(row.sequence)>committed)throw new ReceiptCheckpointConflict(producer,row.sequence);
+  const published=await db.prepare('SELECT MAX(sequence) AS sequence FROM room_reward_positions WHERE producer=?').bind(producer).first();
+  if(published?.sequence!=null&&checkpointSequence(published.sequence)>committed)throw new ReceiptCheckpointConflict(producer,published.sequence);
 }
 export async function publishRoomRewardCheckpoint(ph){
   const target=committedReceiptCheckpoint(ph);if(!target)return false;
@@ -81,87 +80,226 @@ export async function publishRoomRewardCheckpoint(ph){
   ph.qcReceiptState.checkpoint=row.sequence;
   return true;
 }
-async function checkPublishedPosition(db,ph,grant,position){
-  const row=await db.prepare('SELECT p.producer,p.sequence,c.sequence AS retired FROM (SELECT 1) LEFT JOIN room_reward_positions p ON p.receipt_id=? LEFT JOIN room_reward_checkpoints c ON c.producer=?').bind(grant.id,position.producer).first();
-  const retired=row?.retired==null?0:checkpointSequence(row.retired);observeCheckpoint(ph,position.producer,retired);
-  if(row?.producer!=null){if(row.producer!==position.producer||row.sequence!==position.sequence)throw Error('room-reward-receipt-position');return;}
-  if(!row||retired<position.sequence)throw Error('room-reward-receipt-position');
-}
 export function queueRoomReward(ph,mapName,account,owner,kind,zone,kn,tin=[],metadata={},objective=null) {
   return queueRoomRewards(ph,mapName,[{account,owner,kind,zone,kn,tin,metadata,objective}]);
 }
+const settlementRead=(db,id)=>settlementStatement(db,id).first();
+// A conflict is a record that must not be acknowledged yet is not a failure of the sound records beside it.
+const conflict=(message,id)=>Object.assign(Error(message),{id});
+export class RoomRewardConflict extends Error{
+  constructor(conflicts){super(conflicts[0].message);this.name='RoomRewardConflict';this.conflicts=conflicts;this.failures=conflicts.flatMap(c=>c.failures||[]);}
+}
+// A receipt may be acknowledged only while no quarantine row contradicts it (the claim would defer it forever),
+// or when a claim isolated it with its exact evidence. A read that is not the whole stored value proves nothing.
+function receiptSettled(id,{receipt,quarantine}){
+  if(!receipt||(quarantine&&!quarantine.whole)||(receipt.claimed===2&&!receipt.whole))return false;
+  return settledState(id,receipt,quarantine,()=>true,()=>false)===SETTLED.receipt;
+}
+// A grant already quarantined (no receipt) is settled as that quarantine; a receipt must never be added beside it.
+// The evidence must be this very grant: every identity field (owner, character, objective, metadata, lines), not a few.
+// `_sealed` is a transient heap marker, not part of the grant.
+const identity=grant=>{const {_sealed,...rest}=JSON.parse(JSON.stringify(grant));return rest;};
+function sameQuarantinedGrant(quarantine,grant,reasons=['owner-not-found','character-changed']){
+  if(!quarantine?.whole||!reasons.includes(quarantine.reason))return false;
+  const stored=parseReceiptPayload(quarantine.payload);
+  return !!stored&&sameJson(identity(stored),identity(grant));
+}
+const roomRewardPayload=grant=>JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,...(grant.objective?{weeklyObjective:grant.objective}:{})});
+// One predicate for a receipt already stored and for the row re-read after our own write: the whole row must be this
+// grant (owner, slot, character, zone, exp, payload). A claim-isolated row (claimed=2) keeps the payload it was published
+// with (the claim only flips the flag), so it must still be byte-identical to this grant's payload; its exact claim
+// evidence is then checked in receiptSettled. Evidence about a damaged row never proves a different, sound grant.
+// Missing expected identity never matches.
+function storedReceiptMatches(stored,grant,userId,characterId,payload){
+  if(!stored.whole||!Number.isSafeInteger(userId)||!Number.isSafeInteger(characterId))return false;
+  if(stored.user_id!==userId||stored.slot!==grant.slot||stored.character_id!==characterId||stored.zone!==grant.zone||stored.exp_sql!==String(grant.kn))return false;
+  return sameStoredPayload(stored,payload,true);
+}
+// Quarantine evidence for a grant that has no receipt. The write is guarded so it never lands beside a receipt, and the
+// result is a read of both stores: INSERT OR IGNORE proves nothing about a foreign row or a race, so only evidence that
+// is exactly this grant (and the exact reason) settles it.
+async function isolate(db,grant,reason){
+  await db.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM room_rewards WHERE id=?)').bind(grant.id,reason,JSON.stringify(grant),grant.id).run();
+  const state=settlementOf(await settlementRead(db,grant.id));
+  return {...state,ok:settledState(grant.id,state.receipt,state.quarantine,()=>false,q=>sameQuarantinedGrant(q,grant,[reason]))===SETTLED.quarantine};
+}
+// An unclaimed receipt contradicting its outbox grant is pinned durably (see receipt-claim-state.js).
+async function pin(db,grant,{receipt,quarantine}){
+  if(pinsMismatch(receipt,quarantine))await db.batch(pinMismatchStatements(db,grant.id,grant));
+}
+// One read per grant carries every fact its decision needs: both stores, the position row, the checkpoint that may have
+// retired it and the current owner. These are the same facts the former per-table reads returned, in one query.
+const grantRead=(db,grant,position)=>db.prepare('SELECT r.id AS rid,r.user_id,r.slot,r.character_id,r.zone,r.exp,CAST(r.exp AS TEXT) AS exp_sql,r.payload,length(CAST(r.payload AS BLOB)) AS bytes,r.claimed,q.id AS qid,q.reason AS q_reason,q.payload AS q_payload,length(CAST(q.payload AS BLOB)) AS q_bytes,u.id AS owner_user,c.id AS owner_character,p.producer AS p_producer,p.sequence AS p_sequence,k.producer AS retired_producer,k.sequence AS retired FROM (SELECT 1) LEFT JOIN room_rewards r ON r.id=? LEFT JOIN room_reward_quarantine q ON q.id=? LEFT JOIN users u ON u.ten=? LEFT JOIN characters c ON c.user_id=u.id AND c.slot=? LEFT JOIN room_reward_positions p ON p.receipt_id=? LEFT JOIN room_reward_checkpoints k ON k.producer=?').bind(grant.id,grant.id,grant.account,grant.slot,grant.id,position?.producer??'');
+const retiredOf=row=>row.retired_producer==null?0:checkpointSequence(row.retired);
+const positionMatches=(row,position)=>row.p_producer===position.producer&&row.p_sequence===position.sequence;
+const isolateStatement=(db,grant,reason)=>db.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM room_rewards WHERE id=?)').bind(grant.id,reason,JSON.stringify(grant),grant.id);
+// A receipt and its position row are one atomic group: groups are never split across chunks. A chunk that fails is
+// replayed group by group (every group is idempotent), so one failing grant ends the writes exactly where the failure is
+// and the groups before it are still verified and acknowledged. Returns how many leading groups are written.
+async function writeGroups(db,groups,size=64){
+  let written=0;
+  for(let i=0;i<groups.length;){
+    let end=i,n=0;
+    while(end<groups.length&&(end===i||n+groups[end].length<=size)){n+=groups[end].length;end++;}
+    try{await db.batch(groups.slice(i,end).flat());written=end;}
+    catch(error){
+      if(end-i===1)return {written,error};
+      for(let j=i;j<end;j++){
+        try{await db.batch(groups[j]);written=j+1;}catch(e){return {written,error:e};}
+      }
+    }
+    i=end;
+  }
+  return {written};
+}
+// Bounded D1 cost: one read per grant, its writes (one atomic group per grant), one verifying read per written grant.
+// Every acknowledgement still rests on a read taken after the writes (or, for an already stored receipt, on the exact
+// stored evidence); a failed or lost write acknowledges nothing and is retried idempotently.
+async function publishGrants(ph,db,work,conflicts){
+  if(!work.length)return;
+  const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
+  const groups=[],pending=[],late=[];let fatal=null;
+  // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
+  const pinLater=(grant,{receipt,quarantine})=>{if(pinsMismatch(receipt,quarantine))late.push(...pinMismatchStatements(db,grant.id,grant));};
+  for(let i=0;i<work.length;i++){
+    const {job,grant,position}=work[i],row=reads[i].results[0],settlement=settlementOf(row),existing=settlement.receipt,payload=roomRewardPayload(grant);
+    try{
+      const retired=position?retiredOf(row):0;
+      if(position)observeCheckpoint(ph,position.producer,retired);
+      if(existing) {
+        let ownerUid=grant.uid,ownerCharacter=grant.characterId;
+        // A grant restored from a pre-publication snapshot carries no identity: it is the current owner's, or it is not ours.
+        if(!Number.isSafeInteger(ownerUid)||!Number.isSafeInteger(ownerCharacter)){
+          if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
+          else{ownerUid=row.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:row.owner_character;}
+        }
+        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);conflicts.push(conflict('room-reward-receipt-mismatch',grant.id));continue;}
+        // A missing position row is a receipt published before positions existed; a different one is a contradiction.
+        if(position&&row.p_producer!=null&&!positionMatches(row,position)){conflicts.push(conflict('room-reward-receipt-position',grant.id));continue;}
+        if(!receiptSettled(grant.id,settlement)){conflicts.push(conflict('room-reward-receipt-quarantine-conflict',grant.id));continue;}
+        job.acknowledged.add(grant.id);
+        continue;
+      }
+      if(position&&retired>=position.sequence){job.acknowledged.add(grant.id);continue;}
+      if(settlement.quarantine){
+        if(sameQuarantinedGrant(settlement.quarantine,grant))job.acknowledged.add(grant.id);
+        else conflicts.push(conflict('room-reward-quarantine-conflict',grant.id));
+        continue;
+      }
+      const userId=row.owner_user;
+      if(userId==null||(grant.uid&&userId!==grant.uid)){groups.push([isolateStatement(db,grant,'owner-not-found')]);pending.push({job,grant,position,payload,ownerless:'owner-not-found'});continue;}
+      const characterId=row.owner_character;
+      if(characterId==null||(grant.characterId&&characterId!==grant.characterId)){groups.push([isolateStatement(db,grant,'character-changed')]);pending.push({job,grant,position,payload,ownerless:'character-changed'});continue;}
+      grant.characterId=characterId;
+      const values=[grant.id,userId,grant.slot,grant.characterId,grant.zone,grant.kn,payload];
+      const owned='EXISTS(SELECT 1 FROM characters WHERE id=? AND user_id=? AND slot=?) AND EXISTS(SELECT 1 FROM users WHERE id=? AND ten=?)',ownedArgs=[grant.characterId,userId,grant.slot,userId,grant.account];
+      if(position){
+        // Repeat retirement checks inside the same atomic batch as both writes.
+        // A concurrent checkpoint/compaction cannot reopen the read/write gap.
+        groups.push([
+          db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned} AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?)`).bind(...values,...ownedArgs,position.producer,position.sequence),
+          db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM room_rewards WHERE id=?) AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now(),grant.id,position.producer,position.sequence)
+        ]);
+      }else groups.push([db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned}`).bind(...values,...ownedArgs)]);
+      pending.push({job,grant,position,payload,userId});
+    }catch(e){fatal=e;break;}
+  }
+  const {written,error:writeError}=await writeGroups(db,groups);
+  pending.splice(written);
+  // The sequential flush stopped at the first failing write; so does this one, after the groups before it are verified.
+  if(writeError)fatal=writeError;
+  if(pending.length){
+    // INSERT OR IGNORE proves nothing about a row that was already there, a quarantine that raced in, or an owner
+    // deleted since the read (the insert is guarded on both): acknowledge only what both stores now show.
+    // A retired position legitimately leaves no receipt.
+    const verified=await batchInChunks(db,pending.map(({grant,position})=>grantRead(db,grant,position)));
+    for(let i=0;i<pending.length;i++){
+      const {job,grant,position,payload,userId,ownerless}=pending[i],row=verified[i].results[0],published=settlementOf(row),stored=published.receipt;
+      try{
+        if(ownerless){
+          // owner-not-found / character-changed: acknowledged only when the quarantine read back is this grant's own evidence.
+          // A receipt that raced in is sound only if it is exactly this grant (the next pass acknowledges it); any other
+          // receipt contradicts the grant and is pinned.
+          if(settledState(grant.id,published.receipt,published.quarantine,()=>false,q=>sameQuarantinedGrant(q,grant,[ownerless]))===SETTLED.quarantine){job.acknowledged.add(grant.id);continue;}
+          if(!(stored&&storedReceiptMatches(stored,grant,grant.uid,grant.characterId,payload)))pinLater(grant,published);
+          conflicts.push(conflict('room-reward-quarantine-not-confirmed',grant.id));
+          continue;
+        }
+        if(position){
+          const retired=retiredOf(row);observeCheckpoint(ph,position.producer,retired);
+          if(!(row.p_producer!=null?positionMatches(row,position):retired>=position.sequence)){
+            // A stored receipt with a contradicting position is reported, never revoked or removed.
+            conflicts.push(conflict(stored?'room-reward-receipt-position':'room-reward-publication-not-confirmed',grant.id));continue;
+          }
+        }
+        if(stored){
+          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
+        }else if(!position){conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
+        job.acknowledged.add(grant.id);
+      }catch(e){fatal||=e;break;}
+    }
+  }
+  if(late.length)await batchInChunks(db,late);
+  if(fatal)throw fatal;
+}
 export async function flushRoomRewards(ph,onlyAccount) {
   const db=ph.env.DB;await roomRewardSchema(db);
-  await flushQcLoot(ph,onlyAccount);
+  // A conflicting record is never acknowledged, but it must not stop the sound records beside it: it is reported
+  // once every source was processed.
+  const conflicts=[];
+  try{await flushQcLoot(ph,onlyAccount);}catch(e){if(!(e instanceof QcLootConflict))throw e;conflicts.push(e);}
   const sources=['qcCho','snCho','mcvCho'].map(mapName=>({mapName,entries:[...(ph[mapName]||[])].filter(([account])=>!onlyAccount||account===onlyAccount)}));
   // Seal the WHOLE captured snapshot before any publication awaits D1. A new
   // reward must not merge into a later receipt/account held by this snapshot.
   for(const {entries} of sources)for(const [,entry] of entries)for(const grant of entry._grants||[])grant._sealed=true;
-  for(const {mapName,entries} of sources) for(const [account,entry] of entries) {
-    const acknowledged=new Set();let legacyAcknowledged=false;
-    try {
-    if(!entry._published&&!entry._grants?.length&&Number(entry.kn)>0&&!entry._legacy) entry._legacy={id:crypto.randomUUID(),account,source:mapName,kn:entry.kn,tin:entry.tin};
-    if(entry._legacy) {await quarantine(db,entry._legacy,'legacy-owner-unknown');legacyAcknowledged=true;}
-    for(const grant of entry._grants||[]) {
-      grant._sealed=true;
-      if(!validRoomRewardExp(grant)||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
-      if(grant.kind===TIEU_KY_NHI_REWARD&&(!Number.isSafeInteger(grant.uid)||grant.uid<=0||!Number.isSafeInteger(grant.characterId)||grant.characterId<=0||Object.keys(grant.metadata||{}).length))throw Error('invalid-room-quest-owner');
-      const position=receiptPosition(grant);
-      let retired=0;
-      if(position){
-        const checkpoint=await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(position.producer).first();
-        if(checkpoint)retired=checkpointSequence(checkpoint.sequence);
-        observeCheckpoint(ph,position.producer,retired);
+  const jobs=[];
+  for(const {mapName,entries} of sources)for(const [account,entry] of entries)jobs.push({mapName,account,entry,acknowledged:new Set(),legacy:false});
+  let fatal=null;
+  try {
+    // A legacy aggregate is rare and has no identity to batch on: it keeps its own isolate/verify round trip.
+    for(const job of jobs){
+      const {mapName,account,entry}=job;
+      if(!entry._published&&!entry._grants?.length&&Number(entry.kn)>0&&!entry._legacy) entry._legacy={id:crypto.randomUUID(),account,source:mapName,kn:entry.kn,tin:entry.tin};
+      if(entry._legacy) {
+        const sealed=await isolate(db,entry._legacy,'legacy-owner-unknown');
+        if(sealed.ok)job.legacy=true;
+        else{await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));}
       }
-      const existing=await db.prepare('SELECT user_id,slot,character_id,zone,exp,payload FROM room_rewards WHERE id = ?').bind(grant.id).first();
-      if(existing) {
-        if((grant.uid&&existing.user_id!==grant.uid)||existing.slot!==grant.slot||existing.exp!==grant.kn) throw new Error('room-reward-receipt-mismatch');
-        if(grant.kind===TIEU_KY_NHI_REWARD&&(existing.character_id!==grant.characterId||existing.zone!==grant.zone||parseReceiptPayload(existing.payload)?.kind!==grant.kind))throw Error('room-reward-receipt-mismatch');
-        await checkPosition(db,grant,true);
-        acknowledged.add(grant.id);
-        continue;
-      }
-      if(position){
-        if(retired>=position.sequence){acknowledged.add(grant.id);continue;}
-      }
-      const user=await db.prepare('SELECT id FROM users WHERE ten = ?').bind(grant.account).first();
-      if(!user||(grant.uid&&user.id!==grant.uid)) {await quarantine(db,grant,'owner-not-found');acknowledged.add(grant.id);continue;}
-      const character=await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(user.id,grant.slot).first();
-      if(!character||(grant.characterId&&character.id!==grant.characterId)) {await quarantine(db,grant,'character-changed');acknowledged.add(grant.id);continue;}
-      grant.characterId=character.id;
-      const values=[grant.id,user.id,grant.slot,grant.characterId,grant.zone,grant.kn,JSON.stringify({...grant.metadata,kind:grant.kind,tin:grant.tin,...(grant.objective?{weeklyObjective:grant.objective}:{})})];
-      // The owner read above can be stale: the insert re-proves user+character ownership in the same statement, so an
-      // account deleted in between leaves no orphan receipt. Nothing written => nothing acknowledged (outbox kept; the next
-      // flush re-reads and quarantines owner-not-found), except a position retired meanwhile.
-      const owned='EXISTS(SELECT 1 FROM characters WHERE id=? AND user_id=? AND slot=?) AND EXISTS(SELECT 1 FROM users WHERE id=? AND ten=?)',ownedArgs=[grant.characterId,user.id,grant.slot,user.id,grant.account];
-      let wrote;
-      if(position){
-        // Repeat retirement checks inside the same atomic batch as both writes.
-        // A concurrent checkpoint/compaction cannot reopen the read/write gap.
-        const results=await db.batch([
-          db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned} AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?)`).bind(...values,...ownedArgs,position.producer,position.sequence),
-          db.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM room_rewards WHERE id=?) AND NOT EXISTS(SELECT 1 FROM room_reward_checkpoints WHERE producer=? AND sequence>=?) ON CONFLICT(receipt_id) DO NOTHING').bind(grant.id,position.producer,position.sequence,Date.now(),grant.id,position.producer,position.sequence)
-        ]);
-        wrote=results[0]?.meta?.changes>0;
-      }else wrote=(await db.prepare(`INSERT OR IGNORE INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload) SELECT ?,?,?,?,?,?,? WHERE ${owned}`).bind(...values,...ownedArgs).run()).meta?.changes>0;
-      if(!wrote&&!await db.prepare('SELECT 1 AS x FROM room_rewards WHERE id = ?').bind(grant.id).first()){
-        const retiredNow=position?await db.prepare('SELECT sequence FROM room_reward_checkpoints WHERE producer=?').bind(position.producer).first():null;
-        if(retiredNow&&checkpointSequence(retiredNow.sequence)>=position.sequence){observeCheckpoint(ph,position.producer,retiredNow.sequence);acknowledged.add(grant.id);}
-        continue;
-      }
-      if(position)await checkPublishedPosition(db,ph,grant,position);
-      acknowledged.add(grant.id);
     }
-    } finally {
-      // Another socket may enqueue while D1 is awaited. Prune acknowledged IDs
-      // from the current entry, not the stale entry observed at loop entry.
+    // The first invalid grant ends the scan exactly where the sequential flush used to stop: everything before it is
+    // still published and acknowledged, the error is raised after that.
+    const work=[];
+    scan:for(const job of jobs)for(const grant of job.entry._grants||[]) {
+      try{
+        if(!validRoomRewardExp(grant)||!Number.isInteger(grant.slot)||grant.slot<0||grant.slot>2) throw new Error('invalid-room-reward');
+        if(grant.kind===TIEU_KY_NHI_REWARD&&(!Number.isSafeInteger(grant.uid)||grant.uid<=0||!Number.isSafeInteger(grant.characterId)||grant.characterId<=0||Object.keys(grant.metadata||{}).length))throw Error('invalid-room-quest-owner');
+        work.push({job,grant,position:receiptPosition(grant)});
+      }catch(e){fatal=e;break scan;}
+    }
+    await publishGrants(ph,db,work,conflicts);
+  } finally {
+    // Another socket may enqueue while D1 is awaited. Prune acknowledged IDs
+    // from the current entry, not the stale entry observed at scan time.
+    for(const {mapName,account,entry,acknowledged,legacy} of jobs){
       const current=ph[mapName]?.get(account);
-      if(current&&(acknowledged.size||legacyAcknowledged)) {
+      if(current&&(acknowledged.size||legacy)) {
         const next={...current,tin:rewardLines(current.tin),_grants:(current._grants||[]).filter(g=>!acknowledged.has(g.id)),_published:true};
-        if(legacyAcknowledged&&next._legacy?.id===entry._legacy?.id)delete next._legacy;
+        if(legacy&&next._legacy?.id===entry._legacy?.id)delete next._legacy;
         ph[mapName].set(account,next);
       }
     }
+  }
+  if(fatal)throw fatal;
+  if(conflicts.length)throw new RoomRewardConflict(conflicts);
+}
+// Pulse and storage callers: a conflicting record stays in the outbox (never acknowledged, never dropped) and is
+// reported, but it must neither block the sound records already published nor the durable save and claim behind them.
+// Any other failure (D1 unavailable, invalid grant) still propagates.
+export async function publishRoomRewards(ph,onlyAccount) {
+  try{await flushRoomRewards(ph,onlyAccount);}
+  catch(error){
+    if(!(error instanceof RoomRewardConflict))throw error;
+    console.error('room-reward-conflict-pending',JSON.stringify(error.conflicts.flatMap(c=>c.failures||[{message:c.message,id:c.id}]).map(c=>({message:c.message,id:c.id??null}))));
   }
 }
 export const ROOM_CLAIM_LIMITS=Object.freeze({page:100,scan:1000,claims:100});
@@ -172,7 +310,10 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   const hero=mutation?.hero||JSON.parse(row.data),ver=Number(row.ver)||0,now=Date.now();
   // Realm deployments scale receipt EXP and record verified weekly kill proofs.
   const realm=env?.REALM_ID?realmPolicy(env):null,awardedExp=base=>realm?realmExpAward(env,base,'room-receipt'):base;
-  const query=cursor=>raw.prepare('SELECT id,zone,exp,payload FROM room_rewards WHERE user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 AND id > ? ORDER BY id LIMIT 100').bind(uid,slot,row.id,cursor).all();
+  // One page read carries everything the claim needs, including any quarantine row of the same id (no read per
+  // receipt). zone/exp are also read as SQL text + type: D1 rounds integers beyond 2^53 into a JS Number, so only the
+  // text identifies the exact stored value for the compare-and-swap below.
+  const query=cursor=>raw.prepare('SELECT r.id,r.zone,r.exp,typeof(r.zone) AS zone_type,CAST(r.zone AS TEXT) AS zone_sql,typeof(r.exp) AS exp_type,CAST(r.exp AS TEXT) AS exp_sql,r.payload,length(CAST(r.payload AS BLOB)) AS bytes,q.id IS NOT NULL AS quarantined,q.reason AS q_reason,q.payload AS q_payload,length(CAST(q.payload AS BLOB)) AS q_bytes FROM room_rewards r LEFT JOIN room_reward_quarantine q ON q.id=r.id WHERE r.user_id = ? AND r.slot = ? AND r.character_id = ? AND r.claimed = 0 AND r.id > ? ORDER BY r.id LIMIT 100').bind(uid,slot,row.id,cursor).all();
   let cursor=typeof hero.srv?.roomRewardCursor==='string'?hero.srv.roomRewardCursor:'',page=await query(cursor);
   if(!page.results.length&&cursor){cursor='';page=await query(cursor);}
   if(!page.results.length&&!mutation?.persist)return null;
@@ -182,20 +323,52 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
   outer:while(page.results.length){
     for(const grant of page.results){
       cursor=grant.id;scanned++;
+      // A read that is not the whole stored payload (e.g. cut at an embedded NUL) can neither be granted nor have
+      // evidence written for it: the receipt stays pending and costs only its scan slot.
+      if(!readWholePayload(grant.payload,grant.bytes)){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
       // A receipt whose payload cannot be parsed has no verifiable kind or
       // value. Quarantine it (evidence kept, never granted) instead of throwing:
       // an uncaught parse error would re-run on every pulse and block every
       // later receipt of this character.
       const payload=parseReceiptPayload(grant.payload);
-      if(!payload){
-        commands.push(raw.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,'payload-corrupt',JSON.stringify({id:grant.id,zone:grant.zone,exp:grant.exp,raw:String(grant.payload).slice(0,2000)})));
-        commands.push(raw.prepare('UPDATE room_rewards SET claimed = 2 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id));
+      // Kinds are an allowlist: any other string would otherwise fall through
+      // to the generic EXP path. Loot kinds are validated structurally (pure
+      // predicates, no exception handling) BEFORE the claim; a full ground or a
+      // failing D1 write is not a payload fault and never reaches this branch.
+      const reason=!payload||typeof payload.kind!=='string'||!payload.kind?'payload-corrupt':null;
+      // A kind this deployment does not know may be produced by a newer one (rolling deploy): it stays claimed=0,
+      // is never quarantined or granted, and costs only its scan slot so later receipts are not blocked.
+      if(!reason&&!RECEIPT_KINDS.has(payload.kind)){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
+      const key=payload?.kind,quest=key===TIEU_KY_NHI_REWARD,privateDeath=key===PRIVATE_DEATH_KIND,loot=key===QC_LOOT.kind||privateDeath;
+      const valueOk=!reason&&validRoomRewardExp({kind:key,zone:grant.zone,kn:grant.exp});
+      // Only qcLoot/pveDeath rows are producer-checked here: both producers write a fixed exp/zone shape, so a
+      // different value is a damaged row, isolated with evidence. Every other kind still fails closed.
+      if(!reason&&!valueOk&&!loot)throw Error(quest?'invalid-room-quest-reward':'invalid-room-reward-value');
+      // Receipt-value damage is certain. Structure is judged by the three-way inspectors: only 'malformed' is
+      // quarantined; 'catalog' (sound receipt naming data this deployment lacks, e.g. a rolling deploy) stays
+      // claimed=0 with its evidence in place, is never granted, and is retried once the catalog is current.
+      const lootState=reason||!loot?QC_LOOT_STATE.ok:!valueOk?QC_LOOT_STATE.malformed:privateDeath?inspectPrivateDeathReceipt(grant,payload,{uid,slot,characterId:row.id}):inspectQcLootPayload(payload);
+      const invalid=reason||(lootState===QC_LOOT_STATE.malformed?(!valueOk?'receipt-value-invalid':'payload-invalid-structure'):null);
+      if(!invalid&&lootState===QC_LOOT_STATE.catalog){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
+      if(invalid){
+        // Terminal claimed=2 exists only together with its exact evidence. A quarantine row already holding this id
+        // with other evidence is never overwritten or adopted: the receipt stays pending. A payload longer than the
+        // evidence window cannot be proven by that evidence, so it also stays pending (nothing is granted or lost).
+        // The claim statement is bound to the whole snapshot read here and to the evidence; if the row changed or a collision
+        // appears between this read and the write, the changes() guard rolls the whole batch back.
+        const evidence=claimQuarantineEvidence(grant),prior=grant.quarantined?{reason:grant.q_reason,payload:grant.q_payload}:null;
+        // A prior row read short of its stored size cannot satisfy the in-batch evidence compare: pending, not a rollback loop.
+        if(!claimEvidenceProves(grant.payload)||(prior&&(!readWholePayload(prior.payload,grant.q_bytes)||prior.reason!==invalid||prior.payload!==evidence))){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
+        commands.push(raw.prepare('INSERT OR IGNORE INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').bind(grant.id,invalid,evidence));
+        commands.push(raw.prepare('UPDATE room_rewards SET claimed = 2 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 AND typeof(zone) IS ? AND CAST(zone AS TEXT) IS ? AND typeof(exp) IS ? AND CAST(exp AS TEXT) IS ? AND payload IS ? AND EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id = ? AND reason = ? AND payload = ?)').bind(grant.id,uid,slot,row.id,grant.zone_type,grant.zone_sql,grant.exp_type,grant.exp_sql,grant.payload,grant.id,invalid,evidence));
+        commands.push(chanNT(raw));
         if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;
         continue;
       }
-      const key=payload.kind,quest=key===TIEU_KY_NHI_REWARD,privateDeath=key===PRIVATE_DEATH_KIND,loot=key===QC_LOOT.kind||privateDeath;
-      if(!validRoomRewardExp({kind:key,zone:grant.zone,kn:grant.exp}))throw Error(quest?'invalid-room-quest-reward':'invalid-room-reward-value');
-      let tin=payload.tin||[],lootResult;
+      // A quarantine row for this id contradicts a grant: keep the receipt pending, grant nothing. The claim statement below
+      // repeats the check inside the batch, so a row that appears after this read rolls the whole batch back.
+      if(grant.quarantined){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
+      let tin=Array.isArray(payload.tin)?payload.tin:[],lootResult;
       if(loot){
         lootResult=(privateDeath?preparePrivateDeathClaim:prepareQcLootClaim)(hero,grant,payload,now,{uid,slot,characterId:row.id});
         if(!lootResult){deferred++;if(scanned>=ROOM_CLAIM_LIMITS.scan)break outer;continue;}
@@ -211,8 +384,9 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
         if(!['qcKq','mcvKq'].includes(key)||!Number.isSafeInteger(kills)||kills<=0||kills>100000||!/^\d{4}-\d{2}-\d{2}$/.test(week))throw Error('weekly-proof');
         commands.push(raw.prepare('INSERT INTO weekly_kills(realm_id,user_id,week,earned,spent) VALUES(?,?,?,?,0) ON CONFLICT(realm_id,user_id,week) DO UPDATE SET earned=MIN(400,weekly_kills.earned+excluded.earned)').bind(realm.realmId,uid,week,Math.min(400,kills)));
       }
-      if(realm)commands.push(raw.prepare("UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0").bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id));
-      else commands.push(raw.prepare('UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0').bind(grant.id,uid,slot,row.id));
+      const noQuarantine='AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id = ?)';
+      if(realm)commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id,grant.id));
+      else commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.id,uid,slot,row.id,grant.id));
       commands.push(chanNT(raw));claimed++;
       if(tin!==null){
         const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=awarded;

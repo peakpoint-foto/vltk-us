@@ -17,7 +17,7 @@ export function makeStrictDB(schemaPath) {
   });
   return { raw:sql, prepare:statement, exec:async query=>sql.exec(query), batch:async commands=>{
     sql.exec('BEGIN');
-    try { const result=commands.map(c=>execute(c._sql,c._args)); sql.exec('COMMIT'); return result; }
+    try { const result=commands.map(c=>/^\s*(SELECT|PRAGMA)\b/i.test(c._sql)?{results:sql.prepare(c._sql).all(...c._args)}:execute(c._sql,c._args)); sql.exec('COMMIT'); return result; }
     catch(e) {sql.exec('ROLLBACK');throw e;}
   }};
 }

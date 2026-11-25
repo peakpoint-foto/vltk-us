@@ -8,7 +8,7 @@ import {dropLuck} from './npc-luck.js';
 import {canLenCap} from './thuong.js';
 import {GH,killCanThiet} from './gioihan.js';
 import {BA_LANG,laBaLang,heSoExpBaLang} from './ba-lang.js';
-import {makeQcLoot,readQcLoot} from './qc-loot.js';
+import {makeQcLoot,inspectQcLoot,QC_LOOT_STATE} from './qc-loot.js';
 import {PRIVATE_COMBAT} from './private-combat-limits.js';
 export {PRIVATE_COMBAT} from './private-combat-limits.js';
 export const PRIVATE_DEATH_KIND='pveDeath';
@@ -25,17 +25,24 @@ export function validFarmBudgetTarget(id){
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).byteLength;
 const character=o=>({uid:o.uid,slot:o.slot,characterId:o.characterId});
 const sameCharacter=(a,b)=>a?.uid===b?.uid&&a?.slot===b?.slot&&a?.characterId===b?.characterId;
-const ownerValid=o=>keys(o,['uid','slot','characterId','zone'])&&int(o.uid,1)&&int(o.slot,0,2)&&int(o.characterId,1)&&int(o.zone,1)&&!!SOURCE.maps[o.zone];
+const ownerShape=o=>keys(o,['uid','slot','characterId','zone'])&&int(o.uid,1)&&int(o.slot,0,2)&&int(o.characterId,1)&&int(o.zone,1);
+const ownerValid=o=>ownerShape(o)&&!!SOURCE.maps[o.zone];
 const victimFields=['id','actorSlot','generation','tpl','lvl','se','ta','dropFile','treasure','sourceKey'];
 export const privateVictim=spawn=>({...Object.fromEntries(victimFields.map(k=>[k,spawn[k]])),...(spawn.boss===1?{boss:1}:{})});
 export const freshPrivateBudget=owner=>({v:2,owner:character(owner),last:0,tokens:PRIVATE_COMBAT.burst,targets:[],pending:[]});
-export function validPrivateDeath(g){
- try{
-  const v=g?.victim,boss=g?.v===2,capacity=SOURCE.maps[g?.owner?.zone]?.capacity;
-  if(!keys(g,['v','id','owner','victim','at','kn','loot'])||![1,2].includes(g.v)||!privateUuid(g.id)||!ownerValid(g.owner)||!int(g.at,1)||!int(g.kn,1)||!keys(v,boss?[...victimFields,'boss']:victimFields)||!privateUuid(v.id)||!(boss?v.boss===1&&v.ta===0&&v.actorSlot===capacity:int(v.actorSlot,0,capacity-1))||!int(v.generation,1)||!int(v.tpl,1,100000)||!int(v.lvl,1,200)||!int(v.se,0,4)||![0,1].includes(v.ta)||typeof v.dropFile!=='string'||!/^\\settings\\droprate\\.+\.ini$/i.test(v.dropFile)||v.dropFile.length>512||!int(v.treasure,0,24)||typeof v.sourceKey!=='string'||!v.sourceKey.length||v.sourceKey.length>256||g.loot?.tpl!==v.tpl||g.loot.lv!==v.lvl||g.loot.se!==v.se||bytes(g)>PRIVATE_COMBAT.grantBytes)return false;
-  readQcLoot(g.loot);return true;
- }catch{return false;}
+// 'malformed' is certain whatever the data release. 'catalog' = structurally sound but it names data this
+// deployment does not hold (map, actor slot capacity, loot item) or a schema version above ours: a newer
+// deployment may have written it, so it is no proof of damage. Quarantine only on 'malformed'.
+export function inspectPrivateDeath(g){
+ if(object(g)&&int(g.v,3))return QC_LOOT_STATE.catalog;
+ const v=g?.victim,boss=g?.v===2;
+ if(!keys(g,['v','id','owner','victim','at','kn','loot'])||![1,2].includes(g.v)||!privateUuid(g.id)||!ownerShape(g.owner)||!int(g.at,1)||!int(g.kn,1)||!keys(v,boss?[...victimFields,'boss']:victimFields)||!privateUuid(v.id)||!(boss?v.boss===1&&v.ta===0&&int(v.actorSlot,0):int(v.actorSlot,0))||!int(v.generation,1)||!int(v.tpl,1,100000)||!int(v.lvl,1,200)||!int(v.se,0,4)||![0,1].includes(v.ta)||typeof v.dropFile!=='string'||!/^\\settings\\droprate\\.+\.ini$/i.test(v.dropFile)||v.dropFile.length>512||!int(v.treasure,0,24)||typeof v.sourceKey!=='string'||!v.sourceKey.length||v.sourceKey.length>256||g.loot?.tpl!==v.tpl||g.loot.lv!==v.lvl||g.loot.se!==v.se||bytes(g)>PRIVATE_COMBAT.grantBytes)return QC_LOOT_STATE.malformed;
+ const loot=inspectQcLoot(g.loot).state;
+ if(loot===QC_LOOT_STATE.malformed)return loot;
+ const capacity=SOURCE.maps[g.owner.zone]?.capacity;
+ return loot===QC_LOOT_STATE.ok&&capacity!==undefined&&(boss?v.actorSlot===capacity:v.actorSlot<capacity)?QC_LOOT_STATE.ok:QC_LOOT_STATE.catalog;
 }
+export const validPrivateDeath=g=>inspectPrivateDeath(g)===QC_LOOT_STATE.ok;
 export function validatePrivateLedger(budget,deaths,owner){
  const p=PRIVATE_COMBAT;
  if(!keys(budget,['v','owner','last','tokens','targets','pending'])||![1,2].includes(budget.v)||!keys(budget.owner,['uid','slot','characterId'])||!sameCharacter(budget.owner,owner))throw Error('private-owner-mismatch');

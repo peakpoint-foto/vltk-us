@@ -1,6 +1,6 @@
 // QC/SN/scenic actor state and pending grants commit together before output.
 // Separate bounded rows avoid rewriting every mob/contributor on each hit.
-import {flushRoomRewards,publishRoomRewardCheckpoint,preflightRoomRewardSource} from '../room-rewards.js';
+import {publishRoomRewards,publishRoomRewardCheckpoint,preflightRoomRewardSource} from '../room-rewards.js';
 import {sealRoomRewardSnapshot} from '../room-reward-budget.js';
 import {QUAI_CANH} from './quai-canh.js';
 import {validQcLootGrant,QC_LOOT} from '../qc-loot.js';
@@ -153,7 +153,7 @@ export function sendQc(ph,sock,message){
 export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
   const work=(ph.qcQueue||Promise.resolve()).catch(()=>{}).then(async()=>{
     const storage=storageOf(ph);
-    if(!storage){const permit=await admit?.();if(admit&&!permit)return;const result=await action(permit);if(publish)await flushRoomRewards(ph);return result;}
+    if(!storage){const permit=await admit?.();if(admit&&!permit)return;const result=await action(permit);if(publish)await publishRoomRewards(ph);return result;}
     await loadQc(ph);let before=capture(ph),committed=false,retryDeadline=0;ph.qcOutbox=[];
     try{
       let permit;
@@ -176,7 +176,7 @@ export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){
       const result=await action(permit);await save(ph);committed=true;retryDeadline=ph.qcRetry?.at||0;
       const output=ph.qcOutbox;ph.qcOutbox=null;
       for(const [sock,message] of output)if(!sock.closed&&ph.socks?.has(sock))try{sock.ws.send(message);}catch{}
-      if(publish){await flushRoomRewards(ph);await save(ph);}
+      if(publish){await publishRoomRewards(ph);await save(ph);}
       if(await publishRoomRewardCheckpoint(ph))await save(ph);
       return result;
     }catch(error){

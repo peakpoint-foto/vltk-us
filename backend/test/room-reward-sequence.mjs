@@ -38,7 +38,7 @@ try{
   const position=DB.raw.prepare('SELECT producer,sequence,published_at FROM room_reward_positions').get();assert.equal(position.producer,producer);assert.equal(position.sequence,1);assert.ok(position.published_at>0);
  });
  await test('a different receipt cannot reuse an existing producer sequence',async()=>{
-  const ph=room();await qcEvent(ph,()=>add(ph));await flushRoomRewards(ph);const other=room();await qcEvent(other,()=>add(other));await assert.rejects(()=>qcEvent(other,()=>{},{publish:true}),/UNIQUE/);
+  const ph=room(),other=room();await qcEvent(ph,()=>add(ph));await qcEvent(other,()=>add(other));await flushRoomRewards(ph);await assert.rejects(()=>qcEvent(other,()=>{},{publish:true}),/UNIQUE/);
   assert.equal(DB.raw.prepare('SELECT COUNT(*) n FROM room_rewards').get().n,1);assert.equal(other.qcCho.get('sequence')._grants.length,1);
  });
  await test('lost D1 batch acknowledgement preserves one receipt, position and publication time',async()=>{

@@ -19,7 +19,7 @@ let failed=0;
 async function check(name,fn){DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine');if(DB.raw.prepare("SELECT name FROM sqlite_master WHERE name='mcv'").get())DB.raw.exec('DELETE FROM mcv');try{await fn();console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.message);}}
 await check('published rewards leave bounded heap and linear database reads without pulses',async()=>{
   let lookups=0;const prepare=DB.prepare;
-  DB.prepare=(sql)=>{if(sql.includes('FROM room_rewards WHERE id'))lookups++;return prepare(sql);};
+  DB.prepare=(sql)=>{if(sql.includes('LEFT JOIN room_rewards r ON r.id=?'))lookups++;return prepare(sql);};
   const ph=fresh();
   try{for(let i=0;i<128;i++){add(ph);await flushRoomRewards(ph,'budget');}}
   finally{DB.prepare=prepare;}
@@ -43,22 +43,18 @@ await check('partial publication prunes only acknowledged receipts and retains t
   assert.equal(ph.qcCho.get('budget')._grants.length,0);
 });
 await check('lost publication acknowledgement seals identity before a new reward is merged',async()=>{
-  const ph=fresh();add(ph);const prepare=DB.prepare;let lose=true;
-  DB.prepare=sql=>{const st=prepare(sql);if(!sql.startsWith('INSERT OR IGNORE INTO room_rewards'))return st;
-    return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,run:async()=>{const result=await bound.run();if(lose){lose=false;throw new Error('lost ack');}return result;}};}};
-  };
-  try{await assert.rejects(()=>flushRoomRewards(ph),/lost ack/);}finally{DB.prepare=prepare;}
+  const ph=fresh();add(ph);const batch=DB.batch;let lose=true;
+  DB.batch=async commands=>{const result=await batch(commands);if(lose&&commands.some(c=>c._sql.startsWith('INSERT OR IGNORE INTO room_rewards'))){lose=false;throw new Error('lost ack');}return result;};
+  try{await assert.rejects(()=>flushRoomRewards(ph),/lost ack/);}finally{DB.batch=batch;}
   add(ph,11);await flushRoomRewards(ph);assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,21);
   assert.equal(ph.qcCho.get('budget')._grants.length,0);
 });
 await check('enqueue during an awaited publish survives cleanup of the old snapshot',async()=>{
-  const ph=fresh();add(ph);const prepare=DB.prepare;let release,entered;
+  const ph=fresh();add(ph);const batch=DB.batch;let release,entered;
   const seen=new Promise(r=>{entered=r;}),held=new Promise(r=>{release=r;});let first=true;
-  DB.prepare=sql=>{const st=prepare(sql);if(!sql.startsWith('INSERT OR IGNORE INTO room_rewards'))return st;
-    return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,run:async()=>{if(first){first=false;entered();await held;}return bound.run();}};}};
-  };
+  DB.batch=async commands=>{if(first&&commands.some(c=>c._sql.startsWith('INSERT OR IGNORE INTO room_rewards'))){first=false;entered();await held;}return batch(commands);};
   try{const task=flushRoomRewards(ph);await seen;add(ph,20);release();await task;assert.deepEqual(ph.qcCho.get('budget')._grants.map(g=>g.kn),[20]);}
-  finally{release?.();DB.prepare=prepare;}
+  finally{release?.();DB.batch=batch;}
   await flushRoomRewards(ph);assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,30);
 });
 await check('pending-owner capacity refuses new rewards instead of evicting earned EXP',async()=>{
@@ -121,13 +117,11 @@ for(const acrossAccounts of [false,true])await check('whole flush snapshot seals
   const ph=fresh();add(ph,10,'qcKq',{dem:1});
   const account=acrossAccounts?'budget2':'budget',actor=acrossAccounts?{...owner,uid:2,characterId:2,tk:'budget2',ten:'hero2'}:owner;
   queueRoomReward(ph,'qcCho',account,actor,'qcKq',319,20,['earned'],{dem:2});
-  const prepare=DB.prepare;let release,entered,first=true;
+  const batch=DB.batch;let release,entered,first=true;
   const held=new Promise(r=>{release=r;}),seen=new Promise(r=>{entered=r;});
-  DB.prepare=sql=>{const st=prepare(sql);if(!sql.startsWith('INSERT OR IGNORE INTO room_rewards'))return st;
-    return {...st,bind:(...args)=>{const bound=st.bind(...args);return {...bound,run:async()=>{if(first){first=false;entered();await held;}return bound.run();}};}};
-  };
+  DB.batch=async commands=>{if(first&&commands.some(c=>c._sql.startsWith('INSERT OR IGNORE INTO room_rewards'))){first=false;entered();await held;}return batch(commands);};
   try{const task=flushRoomRewards(ph);await seen;queueRoomReward(ph,'qcCho',account,actor,'qcKq',319,30,['earned'],{dem:2});release();await task;}
-  finally{release?.();DB.prepare=prepare;}
+  finally{release?.();DB.batch=batch;}
   await flushRoomRewards(ph);assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,60);
 });
 for(const mapName of ['mcvCho','qcCho'])await check(mapName+' display consumption preserves rewards queued behind the room storage commit',async()=>{

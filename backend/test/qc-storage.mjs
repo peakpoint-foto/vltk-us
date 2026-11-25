@@ -38,8 +38,8 @@ await test('D1 failure retains durable death and same receipt for retry',async()
  DB.raw.exec('DROP TRIGGER fail_qc_publish');const next=room(store);await qcEvent(next,()=>{}, {publish:true});assert.equal(DB.raw.prepare('SELECT id,exp FROM room_rewards').get().id,id);assert.equal(next.qcCho.get('durableqc')._grants.length,0);
 });
 await test('cleanup storage failure after D1 commit never republishes extra EXP',async()=>{
- const store=storage(),ph=room(store),prepare=DB.prepare;DB.prepare=sql=>{const st=prepare(sql);if(!sql.startsWith('INSERT OR IGNORE INTO room_rewards'))return st;return {...st,bind(...args){const bound=st.bind(...args);return {...bound,async run(){const result=await bound.run();store.fail=true;return result;}};}};};
- try{await assert.rejects(()=>qcEvent(ph,()=>kill(ph),{publish:true}),/store fail/);}finally{DB.prepare=prepare;store.fail=false;}
+ const store=storage(),ph=room(store),batch=DB.batch;DB.batch=async commands=>{const result=await batch(commands);if(commands.some(c=>c._sql.startsWith('INSERT OR IGNORE INTO room_rewards')))store.fail=true;return result;};
+ try{await assert.rejects(()=>qcEvent(ph,()=>kill(ph),{publish:true}),/store fail/);}finally{DB.batch=batch;store.fail=false;}
  const next=room(store);await qcEvent(next,()=>{}, {publish:true});assert.equal(DB.raw.prepare('SELECT SUM(exp) n FROM room_rewards').get().n,10);assert.equal(next.qcCho.get('durableqc')._grants.length,0);
 });
 await test('nested combat maps and spent admission credits survive restart',async()=>{
