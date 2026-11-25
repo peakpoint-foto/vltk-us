@@ -491,6 +491,7 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 | A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | done (deploy 22/11, c0065c22) |
 | A-F23 | Cột thừa `category/tags/pinned` + index `portal_posts_event` trên prod D1 | done (gỡ 22/11, 24 bài giữ nguyên) |
 | A-F10/F11/F18 | Bản quyền asset, `docs/` 125.8 MB, tách module client | todo (quyết định nhóm) |
+| A-F11 (đo 25/11) | `docs/` đã nằm trong `.assetsignore` nên KHÔNG vào bundle deploy; chỉ làm nặng repo: 195 MB trên đĩa, 571 file git, trong đó 178 ảnh PNG ≈ 181 MB (`CHUAN-HOA` 127 MB, `qa` 34 MB, `AUDIT-ONLINE-20261113` 21 MB, `FINAL-INTEGRATION-20261114` 12 MB), ảnh lớn nhất ≈ 2 MB. Chưa xoá/di chuyển gì; hướng đề xuất: chuyển ảnh bằng chứng QA sang kho ngoài git hoặc Git LFS, giữ `.md`/`.json`. | đo xong, chờ quyết định |
 
 ## Rà soát 23–24/11/2026 — nhánh `chore/rasoat-20261123`
 
