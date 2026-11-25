@@ -11,7 +11,7 @@
 //            không thuế): dòng tên = yêu cầu như lời Dã Tẩu (chữ vàng), món của nhiệm vụ đang làm đứng đầu ("Dã Tẩu: đang cần"), theo thứ tự máy chủ
 // Nút Hành trang (随身物品.ini): Lời rao (MakeAdvBtn) · Định giá (MarkPriceBtn — bật: bấm món trong túi = định giá, sạp của mình mở bên trái túi) ·
 // Rao bán (MakeStallBtn, ô đánh dấu — mở sạp ở chỗ đang đứng / đóng sạp; main.js moSap: kiểm tra cưỡi ngựa, ngồi xuống).
-//   const C = new ChoTroi(gw)   C.nutTui(w) · C.dinhGiaMon(it, e, tren) · C.xemSap(k) · C.moSapMinh() · C.moBang() · C.ve() · C.goiY(it) (dòng gợi ý
+//   const C = new ChoTroi(gw)   C.nutTui(w) · C.dinhGiaMon(it, e) · C.xemSap(k) · C.moSapMinh() · C.moBang() · C.ve() · C.goiY(it) (dòng gợi ý
 //                               món túi ở chế độ Định giá) · C.mua(it) (khung mua bán bấm Xác nhận)
 import { ItemDB, SLOT_OF } from "./itemdb.js";
 import { fmtMoney } from "./money.js";
@@ -37,13 +37,33 @@ export class ChoTroi {
     this.gw = gw; this.W = gw.W; this.api = gw.api;
     this.dinhGiaMo = false; // chế độ Định giá của Hành trang
     this.xem = null;        // sạp người khác đang xem { k, ten, qc, thue, minh, ds } — null: khung RAO BÁN đang là sạp của mình
-    this.gia = null;        // món đang định giá { it, tren (món trên sạp) }
+    this.gia = null;        // món đang định giá { it }
     this.ds = null; this.the = 0; this.trang = 0; this.tim = ""; // bảng Chợ Trời
+    this.minh = { ds: [], an: 0 }; this.ids = new Set(); // tin của mình theo /api/cho "toi" (ds đã xếp ô; an: số tin không có chỗ / không có hình), id tin của mình
     this._sap(); this._gia(); this._qc(); this._bang();
   }
   get P() { return this.api.P; }
-  sapMinh() { const h = this.api.hero(); return (h && h.sap) || { qc: "", mo: 0, ds: [], thue: (this.api.luat().choTroi || {}).thue ?? 20 }; }
+  sapMinh() { return { qc: "", mo: 0, ds: this.minh.ds, an: this.minh.an, thue: (this.api.luat().choTroi || {}).thue ?? 20 }; }
   thue() { return (this.xem && this.xem.thue) ?? this.sapMinh().thue ?? 20; }
+  // hàng /api/cho { id, ten, u, n, k, gia, luc } -> món của client; giá người mua = giá niêm yết + thuế như máy chủ (api/cho.js mua)
+  _hangIt(r) { return { u: r.u, n: r.n, k: r.k, gia: r.gia, mua: r.gia + Math.floor((r.gia * this.thue()) / 100), listingId: r.id }; }
+  // tin của mình (dinhGia / thuHoi / toi trả ds): xếp lưới 6 × 10 của sạp
+  _nhanMinh(ds) {
+    if (!Array.isArray(ds)) return;
+    const g = new Uint8Array(60), ra = (cw, ch) => {
+      for (let y = 0; y + ch <= 10; y++) for (let x = 0; x + cw <= 6; x++) { let ok = true; for (let j = 0; j < ch && ok; j++) for (let i = 0; i < cw; i++) if (g[(y + j) * 6 + x + i]) { ok = false; break; } if (ok) return [x, y]; }
+      return null;
+    };
+    let an = 0;
+    const L = ds.map((r) => {
+      const it = this._hangIt(r), x = ItemDB.item(it.k), [cw, ch] = (x && x.c) || [1, 1], p = x && ra(cw, ch);
+      if (!p) { an++; return it; }
+      for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) g[(p[1] + j) * 6 + p[0] + i] = 1;
+      it.x = p[0]; it.y = p[1]; return it;
+    });
+    this.minh = { ds: L, an }; this.ids = new Set(ds.map((r) => r.id)); this.ve();
+  }
+  _taiMinh() { return this.api.cho({ viec: "toi" }).then((j) => { if (j && j.ds) this._nhanMinh(j.ds); }); }
 
   // ---------- nút của Hành trang ----------
   nutTui(w) {
@@ -80,7 +100,7 @@ export class ChoTroi {
     const w = this.W.get("sap");
     this.xem = null;
     if (ben) { const t = this.W.get("items").el; w.el.style.left = Math.max(0, (parseInt(t.style.left) || 0) - 218) + "px"; w.el.style.top = (parseInt(t.style.top) || 0) + 30 + "px"; }
-    this._veSap(); w.show();
+    this._veSap(); w.show(); this._taiMinh();
   }
   xemSap(k) {
     return this.api.cho({ viec: "xem", k }).then((j) => {
@@ -93,8 +113,8 @@ export class ChoTroi {
   }
   _veSap() {
     const w = this.W.get("sap"), h = this.api.hero(); if (!h) return;
-    const M = this.sapMinh(), S = this.xem || { ten: h.name, minh: true, qc: M.qc, ds: M.ds || [] }, set = w.def.sec.Settings || {};
-    w.set("Owner", S.ten);
+    const M = this.sapMinh(), S = this.xem || { ten: h.name, minh: true, qc: M.qc, ds: M.ds || [], an: M.an }, set = w.def.sec.Settings || {};
+    w.set("Owner", S.an ? `${S.ten} (${S.an} tin không hiện hết)` : S.ten);
     w.node("Owner").title = S.qc ? `Lời rao: ${S.qc}` : "Chưa có lời rao";
     const box = w.node("ItemBox"), B = w.def.sec.ItemBox.unitBorder ?? 2;
     box.querySelectorAll(".jw-it").forEach((e) => e.remove());
@@ -108,22 +128,26 @@ export class ChoTroi {
       el.innerHTML = html + (x.ic ? `<img class="jw-icon" src="assets/web/icon/${esc(x.ic)}" alt="">` : "") + (so && it.n > 1 ? `<b class="jw-n">${it.n}</b>` : "");
       const t = this.thue();
       const goiY = S.minh
-        ? [`Giá niêm yết ( thu nhập ) : ${fmtMoney(it.gia)}`, `Người mua trả: ${fmtMoney(it.mua)} (gồm thuế ${t}%)`, "Bấm: định giá lại · Chuột phải: không bán (về hành trang)"]
+        ? [`Giá niêm yết ( thu nhập ) : ${fmtMoney(it.gia)}`, `Người mua trả: ${fmtMoney(it.mua)} (gồm thuế ${t}%)`, "Chuột phải: thu hồi (về hành trang)"]
         : [`Giá bán (gồm thuế ) : ${fmtMoney(it.mua)}`, `Thuế suất: ${t}%`, "Bấm: mua"];
       el.onmousemove = (e) => this.gw._showTip(it, e, goiY);
       el.onmouseleave = () => this.gw._hideTip();
-      el.onclick = (e) => { this.gw._hideTip(); if (S.minh) this.dinhGiaMon(it, e, true); else this.gw._tradeOpen("sap", { ...it, sapK: S.k, chu: S.ten }); };
-      el.oncontextmenu = (e) => { e.preventDefault(); this.gw._hideTip(); if (S.minh) this.thuHoi(it); else this.gw._tradeOpen("sap", { ...it, sapK: S.k, chu: S.ten }); };
+      el.onclick = (e) => { this.gw._hideTip(); if (!S.minh) this.gw._tradeOpen("sap", { ...it, chu: S.ten }); };
+      el.oncontextmenu = (e) => { e.preventDefault(); this.gw._hideTip(); if (S.minh) this.thuHoi(it); else this.gw._tradeOpen("sap", { ...it, chu: S.ten }); };
       box.appendChild(el);
     }
   }
-  thuHoi(it) { return this.api.cho({ viec: "thuHoi", u: it.u }); }
-  // khung mua bán bấm Xác nhận (windows.js _trade "sap")
+  // máy chủ định tin theo id (it.listingId); trả ds của mình (thuHoi) / ds công khai (mua) + nv
+  thuHoi(it) {
+    return this.api.cho({ viec: "thuHoi", id: it.listingId }).then((j) => {
+      if (j) this._nhanMinh(j.ds);
+      if (this.W.get("chotroi").visible) this._taiBang();
+      return j;
+    });
+  }
+  // khung mua bán bấm Xác nhận (windows.js _trade "sap"); lỗi (tin đã bán…) cũng tải lại bảng
   mua(it) {
-    return this.api.cho({ viec: "mua", k: it.sapK, u: it.u, gia: it.mua }).then((j) => {
-      if (!j) return null;
-      const w = this.W.get("sap");
-      if (this.xem && this.xem.k === it.sapK) { if (j.xem) { this.xem = j.xem; this._veSap(); } else w.hide(); }
+    return this.api.cho({ viec: "mua", id: it.listingId }).then((j) => {
       if (this.W.get("chotroi").visible) this._taiBang();
       return j;
     });
@@ -151,22 +175,27 @@ export class ChoTroi {
     const ok = () => {
       const G = this.gia; if (!G) return;
       const n = so(); if (!n) return this.api.msg("Nhập giá niêm yết (lượng) — số tiền bạn nhận khi bán được");
-      this.api.cho({ viec: "dinhGia", u: G.it.u, gia: n }).then((j) => { if (j && this.gia === G) w.hide(); });
+      this.api.cho({ viec: "dinhGia", u: G.it.u, n: G.it.n || 1, gia: n }).then((j) => {
+        if (!j) return;
+        this._nhanMinh(j.ds);
+        if (this.W.get("chotroi").visible) this._taiBang();
+        if (this.gia === G) w.hide();
+      });
     };
     inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") ok(); else if (e.key === "Escape") w.hide(); };
-    w.on("OkBtn", ok).on("CancelBtn", () => { const G = this.gia; w.hide(); if (G && G.tren) this.thuHoi(G.it); });
-    w.node("CancelBtn").title = "Không bán: món trên sạp về hành trang";
+    w.on("OkBtn", ok).on("CancelBtn", () => w.hide());
+    w.node("CancelBtn").title = "Không bán";
     w.cb.hide = () => { this.gia = null; inp.blur(); };
     this._giaInp = inp; this._giaUpd = upd;
   }
   // khung giá ngay trên chỗ bấm (như client — ini Left 0 Top 0: engine đặt cạnh món)
-  dinhGiaMon(it, e, tren) {
+  dinhGiaMon(it, e) {
     const w = this.W.get("dinhgia"), x = ItemDB.item(it.k); if (!x) return;
-    if (!tren && it.het) return this.api.msg("Ngựa có hạn của Kỳ Trân Các không bày bán được");
-    if (!tren && it.kbh) return this.api.msg("Không thể đặt vào vật phẩm đã được khóa bảo hiểm!"); // client G_STR_NO_BINDITEM (anh 05/11)
-    this.gia = { it, tren: !!tren };
+    if (it.het) return this.api.msg("Ngựa có hạn của Kỳ Trân Các không bày bán được");
+    if (it.kbh) return this.api.msg("Không thể đặt vào vật phẩm đã được khóa bảo hiểm!"); // client G_STR_NO_BINDITEM (anh 05/11)
+    this.gia = { it };
     w.set("ObjectName", x.n.trim());
-    this._giaInp.value = tren && it.gia ? String(it.gia) : "";
+    this._giaInp.value = "";
     this._giaUpd();
     const r = this.W.root.getBoundingClientRect(), s = r.width / 1024 || 1, m = w.def.sec.Main;
     const cx = e ? (e.clientX - r.left) / s : 512, cy = e ? (e.clientY - r.top) / s : 384;
@@ -274,7 +303,12 @@ export class ChoTroi {
     const w = this.W.get("chotroi");
     w.show(); this._veBang(); this._taiBang(); this.api.P.audio.ui("click");
   }
-  _taiBang() { return this.api.cho({ viec: "ds" }).then((j) => { if (j && j.ds) { this.ds = j.ds; this._chu = null; this._veBang(); } }); }
+  _taiBang() {
+    return Promise.all([this.api.cho({ viec: "ds" }), this.api.cho({ viec: "toi" })]).then(([j, m]) => {
+      if (m && m.ds) this._nhanMinh(m.ds);
+      if (j && j.ds) { this.ds = j.ds.map((r) => ({ id: r.id, ten: r.ten, luc: r.luc, it: this._hangIt(r) })); this._chu = null; this._veBang(); }
+    });
+  }
   // món của thẻ đang chọn khớp ô tìm (tên + chủ sạp + yêu cầu Dã Tẩu + mọi dòng chú thích), rẻ trước; thẻ Dã Tẩu giữ thứ tự máy chủ
   _loc() {
     const L = this.ds || [], q = bo(this.tim).trim();
@@ -303,16 +337,18 @@ export class ChoTroi {
       const x = ItemDB.item(r.it.k) || {}, [so, dv] = giaNgan(r.it.mua);
       // hàng Hệ thống: dòng tên = yêu cầu như lời Dã Tẩu; món nhiệm vụ đang làm: "Dã Tẩu: đang cần" thay chỗ chủ sạp
       q.ten.textContent = r.ht ? r.yc : (x.n || r.it.k).trim() + (r.it.n > 1 ? ` ×${r.it.n}` : ""); q.ten.style.color = r.ht ? VANG : mauTen(r.it);
+      const minh = this.ids.has(r.id);
       q.lChu.textContent = r.can ? "Dã Tẩu:" : "Chủ sạp:";
-      q.so.textContent = so; q.donVi.textContent = dv; q.chu.textContent = r.can ? "đang cần" : r.ten; q.chu.style.color = r.can ? VANG : r.ht ? HE_THONG : CHU;
+      q.so.textContent = so; q.donVi.textContent = dv; q.chu.textContent = r.can ? "đang cần" : minh ? "Bạn" : r.ten; q.chu.style.color = r.can ? VANG : r.ht ? HE_THONG : CHU;
       q.box.innerHTML = x.ic ? `<img src="assets/web/icon/${esc(x.ic)}" alt="" style="max-width:28px;max-height:50px;image-rendering:pixelated">` : "";
-      const it = { ...r.it, sapK: r.k, chu: r.ten };
+      const it = { ...r.it, chu: r.ten };
       const goiY = r.ht
         ? [`Giá bán : ${fmtMoney(r.it.mua)}`, "Hàng Hệ thống — giá cố định, không thu thuế", r.can ? `Dã Tẩu đang đòi: ${r.yc}` : `Dã Tẩu Xem vật phẩm: ${r.yc} — nộp là Dã Tẩu giữ luôn`, "Bấm Mua để mua"]
-        : [`Giá bán (gồm thuế ) : ${fmtMoney(r.it.mua)}`, `Thuế suất: ${this.thue()}% · Chủ sạp: ${r.ten} (${r.tenBai})`, "Bấm Mua để mua"];
+        : minh ? [`Giá bán (gồm thuế ) : ${fmtMoney(r.it.mua)}`, "Tin của bạn — Sạp của tôi: chuột phải món để thu hồi"]
+        : [`Giá bán (gồm thuế ) : ${fmtMoney(r.it.mua)}`, `Thuế suất: ${this.thue()}% · Chủ sạp: ${r.ten}`, "Bấm Mua để mua"];
       q.box.onmousemove = (e) => this.gw._showTip(r.it, e, goiY);
       q.box.onmouseleave = () => this.gw._hideTip();
-      q.bi.fn = () => { this.gw._hideTip(); this.api.P.audio.ui("click"); this.gw._tradeOpen("sap", it); };
+      q.bi.fn = () => { this.gw._hideTip(); this.api.P.audio.ui("click"); if (minh) this.moSapMinh(); else this.gw._tradeOpen("sap", it); };
       q.box.onclick = () => q.bi.fn(); // bấm hình món cũng mua (điện thoại: nút Mua của hàng việc làm gửi bấm vào ô xem món — dienthoai.js hanhDong)
     });
     this._rong.style.display = this.ds && !L.length ? "" : "none";
