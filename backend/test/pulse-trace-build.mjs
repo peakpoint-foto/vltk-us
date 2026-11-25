@@ -21,7 +21,7 @@ export function traceSource(path,source){
     source=once(source,head,head+"\n      traceMark(body.uid,'start','room-pulse');try{");
     source=once(source,'\n    }\n    // Ownership transfers',"\n      }finally{traceClose(body.uid,'room-pulse');}\n    }\n    // Ownership transfers");
     const read=source.includes('const ds=await readGroundCohort')?'const ds=await readGroundCohort':'const durable = await ground.prepare';
-    for(const [needle,label] of [['const ground = await groundDB','ground-schema'],['await cleanupExpiredGround(ground);','cleanup'],[read,'ground-read'],['await qcEvent(this,()=>flushRoomRewards(this,ten));','rewards'],['const tg = BOSS_TG.tick','other-events'],['return json({ ai, tin: this.tinSau','done']])source=once(source,needle,`traceMark(body.uid,'${label}','room-pulse');\n      `+needle);
+    for(const [needle,label] of [['const ground = await groundDB','ground-schema'],['await cleanupExpiredGround(ground);','cleanup'],[read,'ground-read'],['await qcEvent(this,()=>publishRoomRewards(this,ten));','rewards'],['const tg = BOSS_TG.tick','other-events'],['return json({ ai, tin: this.tinSau','done']])source=once(source,needle,`traceMark(body.uid,'${label}','room-pulse');\n      `+needle);
   }else if(path.replaceAll('\\','/').endsWith('/backend/src/phong/qc-storage.js')){
     source="import {traceQueue,traceBegin,traceEnd} from '../../test/pulse-trace.mjs';\n"+source;
     source=once(source,'export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){','export function qcEvent(ph,action,{publish=false,retry=false,admit}={}){\n  const traceTicket=traceQueue();');
