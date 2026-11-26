@@ -6,7 +6,8 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash,MAX_FIRST_PINS_PER_FLUSH,SHARED_RESERVE} from '../src/room-rewards.js';
+import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash,ledgerBudget,SHARED_RESERVE,claimRoomRewards} from '../src/room-rewards.js';
+import {envNT} from '../src/nguyentu.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
 await roomRewardSchema(DB);
@@ -71,7 +72,7 @@ await test('ledger row keeps first_seen, refreshes last_seen and reason, and reo
     clock=3000;assert.ok(await flushed(ph));
     const [row]=ledgerRows();
     assert.deepEqual([row.first_seen,row.last_seen,row.resolved,row.reason],[1000,3000,0,'room-reward-receipt-mismatch'],'a recurring conflict reopens a resolved row');
-    assert.equal(JSON.parse(row.grant).id,'a-bad');assert.equal(row.grant_hash,await grantHash(grantOf('a-bad')),'row is keyed by the SHA-256 of the canonical grant');
+    assert.equal(JSON.parse(row.grant).id,'a-bad');assert.equal(row.grant_hash,await grantHash(grantOf('a-bad')),'row is keyed by the SHA-256 of the exact grant JSON');
     // Phiên bản grant khác của cùng id (outbox bị ghi đè) là hàng riêng; bản cũ không bị mất, mỗi hàng có first/last_seen riêng.
     clock=4000;const second=outboxOf(grantOf('a-bad',7,{metadata:{dem:9}}));assert.ok(await flushed(second));
     assert.deepEqual(ledgerRows().map(r=>[r.id,JSON.parse(r.grant).metadata.dem??null,r.first_seen,r.last_seen]).sort((x,y)=>x[2]-y[2]),[['a-bad',null,1000,3000],['a-bad',9,4000,4000]]);
@@ -120,27 +121,61 @@ await test('budget: a conflict costs <=5 queries per grant; 250 conflicting gran
   assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,250);
   assert.ok(c.n<5*250&&c.n<1000,'queries: '+c.n);
 });
-await test('budget: 250 FIRST-TIME pins in one flush are capped (whole flush incl. schema < 1000 queries); the rest waits in the outbox, unpinned and unrecorded, then is pinned by the next flush',async()=>{
-  assert.equal(MAX_FIRST_PINS_PER_FLUSH,Math.floor((1000-SHARED_RESERVE)/4));
-  const D2=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));   // schema chưa khởi tạo: roomRewardSchema nằm trong số đo
-  D2.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
-  const many=Array.from({length:250},(_,i)=>grantOf('f'+String(i).padStart(3,'0')));
-  for(const g of many)D2.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,0)').run(g.id,1,0,CID,319,7,'{"kind":"qcKq","tin":[],"x":1}');
+await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the first flush (claim pays none, including #176+); only the ledger is budgeted and catches up next flush',async()=>{
+  const mkDb=()=>{
+    const d=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));   // schema chưa khởi tạo: roomRewardSchema nằm trong số đo
+    d.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
+    return d;
+  };
+  const D2=mkDb(),many=Array.from({length:250},(_,i)=>grantOf('f'+String(i).padStart(3,'0')));
+  const seed=d=>{for(const g of many)d.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,0)').run(g.id,1,0,CID,319,7,'{"kind":"qcKq","tin":[],"x":1}');};
+  seed(D2);
   const ph={env:{DB:D2},qcCho:new Map([[ACCOUNT,{kn:1750,tin:[],_grants:many}]])};
-  const count=(sql)=>D2.raw.prepare(sql).get().n,pinnedN=()=>count('SELECT count(*) n FROM room_rewards WHERE claimed=2'),ledgerN=()=>count('SELECT count(*) n FROM room_reward_conflicts'),quarN=()=>count('SELECT count(*) n FROM room_reward_quarantine');
+  const count=(d,sql)=>d.raw.prepare(sql).get().n,pinnedN=()=>count(D2,'SELECT count(*) n FROM room_rewards WHERE claimed=2'),ledgerN=()=>count(D2,'SELECT count(*) n FROM room_reward_conflicts'),quarN=()=>count(D2,'SELECT count(*) n FROM room_reward_quarantine');
   let c=countQueries(D2),error;
   try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
-  console.log('  D1 queries for 250 first-time pins in one flush (with schema init): '+c.n);
+  console.log('  D1 queries for 250 first-time pins in one flush (with schema init): '+c.n+', ledger rows: '+ledgerN());
   assert.ok(c.n<1000,'queries: '+c.n);assert.equal(error.conflicts.length,250);
-  assert.equal(error.conflicts.filter(x=>x.message==='room-reward-pin-deferred').length,250-MAX_FIRST_PINS_PER_FLUSH);
-  assert.equal(pinnedN(),MAX_FIRST_PINS_PER_FLUSH);assert.equal(quarN(),MAX_FIRST_PINS_PER_FLUSH);assert.equal(ledgerN(),MAX_FIRST_PINS_PER_FLUSH,'only grants that were pinned are recorded');
+  assert.equal(pinnedN(),250,'every mismatched receipt is isolated at once, no cap');assert.equal(quarN(),250);
+  assert.ok(ledgerN()<=ledgerBudget(250+250*2),'the ledger is bounded by the budget left after reads and pins: '+ledgerN());
   assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'nothing acknowledged');
-  const deferred=D2.raw.prepare('SELECT id FROM room_rewards WHERE claimed=0').all().map(r=>r.id);assert.equal(deferred.length,250-MAX_FIRST_PINS_PER_FLUSH);
-  for(const id of deferred)assert.equal(D2.raw.prepare('SELECT count(*) n FROM room_reward_conflicts WHERE id=?').get(id).n+D2.raw.prepare('SELECT count(*) n FROM room_reward_quarantine WHERE id=?').get(id).n,0,'a deferred grant is left exactly as before the flush');
+  // Claim THẬT trên receipt thứ #176+ (và mọi receipt khác): không receipt lệch nào được trả.
+  const claimEnv=envNT({DB:D2}),before=D2.raw.prepare('SELECT id,claimed,payload FROM room_rewards ORDER BY id').all().map(r=>({...r}));
+  await claimRoomRewards(claimEnv,1,0);
+  assert.deepEqual(D2.raw.prepare('SELECT id,claimed,payload FROM room_rewards ORDER BY id').all().map(r=>({...r})),before,'claim changed nothing');
+  assert.equal(count(D2,"SELECT count(*) n FROM room_rewards WHERE claimed=1"),0);
+  for(const id of ['f175','f200','f249'])assert.equal(D2.raw.prepare('SELECT claimed FROM room_rewards WHERE id=?').get(id).claimed,2,id+' (#176+) is isolated');
+  // Đối chứng: cùng receipt KHÔNG bị ghim thì claim trả chúng (test có khả năng phát hiện lỗi).
+  const D3=mkDb();seed(D3);await claimRoomRewards(envNT({DB:D3}),1,0);
+  assert.ok(count(D3,'SELECT count(*) n FROM room_rewards WHERE claimed=1')>0,'control: unpinned mismatched receipts ARE paid by a claim');
+  // Flush kế: đọc 250, sổ còn đủ ngân sách -> ghi nốt.
   c=countQueries(D2);try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
   console.log('  D1 queries for the next flush: '+c.n);
-  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(pinnedN(),250);assert.equal(ledgerN(),250);assert.equal(quarN(),250);assert.equal(error.conflicts.length,250);
-  assert.equal(error.conflicts.filter(x=>x.message==='room-reward-pin-deferred').length,0);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
+  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(pinnedN(),250);assert.equal(ledgerN(),250,'the ledger catches up');assert.equal(quarN(),250);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
+});
+await test('backlog: 501 already-pinned grants -> reads stay at baseline (1/grant) and ledger statements stay within ledgerBudget; every grant is recorded within a few flushes',async()=>{
+  assert.equal(ledgerBudget(501),1000-SHARED_RESERVE-501);assert.equal(ledgerBudget(5000),0);
+  const many=Array.from({length:501},(_,i)=>grantOf('b'+String(i).padStart(3,'0')));
+  for(const g of many){receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:2});quarantine(g.id,'receipt-mismatch',JSON.stringify({...g,_sealed:true}));}
+  const ph=outboxOf(...many);
+  const stmts=[],real=DB.batch;DB.batch=async list=>{for(const s of list)stmts.push(s._sql||'');return real.call(DB,list);};
+  let c=countQueries(),error;
+  try{error=await flushed(ph);}finally{c.stop();DB.batch=real;}
+  const ledgerStmts=stmts.filter(s=>/INTO room_reward_conflicts/.test(s)).length,readStmts=stmts.length-ledgerStmts;
+  console.log('  501 pinned: statements '+c.n+' (reads '+readStmts+', ledger '+ledgerStmts+')');
+  assert.equal(readStmts,501,'reads stay at the pre-PR baseline: one per grant, nothing more');
+  assert.ok(ledgerStmts<=ledgerBudget(501)&&ledgerStmts>0,'ledger statements bounded by the budget: '+ledgerStmts);
+  assert.ok(c.n<=1000-SHARED_RESERVE,'statements within the invocation budget: '+c.n);
+  assert.equal(error.conflicts.length,501);assert.equal(pendingIds(ph).length,501,'nothing acknowledged');assert.equal(ledgerRows().length,ledgerStmts);
+  for(let i=0;i<4&&ledgerRows().length<501;i++)await flushed(ph);
+  assert.equal(ledgerRows().length,501,'the rotation records every grant');
+});
+await test('grant_hash follows the exact key order the publisher compares: metadata keys in another order = another version = two ledger rows',async()=>{
+  const a=grantOf('k-order',7,{metadata:{x:1,y:2}}),b=grantOf('k-order',7,{metadata:{y:2,x:1}});
+  assert.notEqual(await grantHash(a),await grantHash(b));assert.equal(await grantHash(a),await grantHash(JSON.parse(JSON.stringify({...a,_sealed:true}))),'transient seal and a JSON round trip do not change the hash');
+  receipt('k-order',{payload:'{"kind":"qcKq","tin":[],"x":1,"y":2}',claimed:1});
+  assert.ok(await flushed(outboxOf(a)));assert.ok(await flushed(outboxOf(b)));
+  assert.equal(ledgerRows().length,2,'two versions, two rows');assert.deepEqual(ledgerRows().map(r=>JSON.stringify(JSON.parse(r.grant).metadata)).sort(),['{"x":1,"y":2}','{"y":2,"x":1}']);
 });
 await test('rollback to the pre-T09 publisher: it ACKs pinned and conflicting grants (the hazard) but their content is recoverable',async()=>{
   const old=await loadOldPublisher();
