@@ -31,6 +31,7 @@ export async function roomRewardSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_checkpoints(producer TEXT NOT NULL PRIMARY KEY,sequence INTEGER NOT NULL CHECK(sequence>=0),updated_at INTEGER NOT NULL CHECK(updated_at>=0))"),
+      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT PRIMARY KEY,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0)"),
       db.prepare("CREATE INDEX IF NOT EXISTS room_reward_positions_retention ON room_reward_positions(published_at,receipt_id)"),
     ]).then(async()=>{
       const columns=await db.prepare('PRAGMA table_info(room_rewards)').all();
@@ -115,6 +116,22 @@ function storedReceiptMatches(stored,grant,userId,characterId,payload){
   if(stored.user_id!==userId||stored.slot!==grant.slot||stored.character_id!==characterId||stored.zone!==grant.zone||stored.exp_sql!==String(grant.kn))return false;
   return sameStoredPayload(stored,payload,true);
 }
+// Sổ conflict bền vững (T09 Mức 1): bản sao đầy đủ của grant đang conflict, chỉ ghi ở nhánh conflict (đường bình thường không
+// thêm query nào). Outbox vẫn là chủ: sổ không bao giờ là bằng chứng ACK. Một hàng đã `resolved=1` mà conflict tái diễn thì
+// mở lại (resolved=0) và lấy grant mới; hàng chưa resolve giữ grant và first_seen lần đầu thấy.
+const conflictLedgerStatement=(db,grant,reason,now=Date.now())=>db.prepare('INSERT INTO room_reward_conflicts(id,reason,grant,first_seen,last_seen,resolved) VALUES(?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET grant=CASE WHEN resolved=1 THEN excluded.grant ELSE grant END,reason=excluded.reason,last_seen=excluded.last_seen,resolved=0').bind(grant.id,reason,JSON.stringify(identity(grant)),now,now);
+// Đối chiếu receipt hiện có với grant đã lưu bằng đúng vị từ của publisher (dùng cho công cụ đối soát, không ghi gì).
+// Chủ sở hữu được suy ra như publishGrants: grant mang uid/characterId, nếu thiếu thì tra theo tài khoản và ô.
+export const ROOM_GRANT_KINDS=Object.freeze([...RECEIPT_KINDS].filter(kind=>kind!==QC_LOOT.kind&&kind!==PRIVATE_DEATH_KIND));
+export async function roomGrantReceiptMatches(db,grant,receipt){
+  if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
+  let ownerUid=grant.uid,ownerCharacter=grant.characterId;
+  if(!Number.isSafeInteger(ownerUid)||!Number.isSafeInteger(ownerCharacter)){
+    if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
+    else{const owner=await db.prepare('SELECT u.id AS owner_user,c.id AS owner_character FROM users u LEFT JOIN characters c ON c.user_id=u.id AND c.slot=? WHERE u.ten=?').bind(grant.slot,grant.account).first();ownerUid=owner?.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:owner?.owner_character;}
+  }
+  return storedReceiptMatches(receipt,grant,ownerUid,ownerCharacter,roomRewardPayload(grant));
+}
 // Quarantine evidence for a grant that has no receipt. The write is guarded so it never lands beside a receipt, and the
 // result is a read of both stores: INSERT OR IGNORE proves nothing about a foreign row or a race, so only evidence that
 // is exactly this grant (and the exact reason) settles it.
@@ -158,7 +175,9 @@ async function writeGroups(db,groups,size=64){
 async function publishGrants(ph,db,work,conflicts){
   if(!work.length)return;
   const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
-  const groups=[],pending=[],late=[];let fatal=null;
+  const groups=[],pending=[],late=[],ledger=[];let fatal=null;
+  // Mọi conflict vừa được báo vừa được ghi sổ bền (1 statement/grant, nằm trong batchInChunks cuối hàm).
+  const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push(conflictLedgerStatement(db,grant,message));};
   // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
   const pinLater=(grant,{receipt,quarantine})=>{if(pinsMismatch(receipt,quarantine))late.push(...pinMismatchStatements(db,grant.id,grant));};
   for(let i=0;i<work.length;i++){
@@ -173,17 +192,17 @@ async function publishGrants(ph,db,work,conflicts){
           if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
           else{ownerUid=row.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:row.owner_character;}
         }
-        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);conflicts.push(conflict('room-reward-receipt-mismatch',grant.id));continue;}
+        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);report(grant,'room-reward-receipt-mismatch');continue;}
         // A missing position row is a receipt published before positions existed; a different one is a contradiction.
-        if(position&&row.p_producer!=null&&!positionMatches(row,position)){conflicts.push(conflict('room-reward-receipt-position',grant.id));continue;}
-        if(!receiptSettled(grant.id,settlement)){conflicts.push(conflict('room-reward-receipt-quarantine-conflict',grant.id));continue;}
+        if(position&&row.p_producer!=null&&!positionMatches(row,position)){report(grant,'room-reward-receipt-position');continue;}
+        if(!receiptSettled(grant.id,settlement)){report(grant,'room-reward-receipt-quarantine-conflict');continue;}
         job.acknowledged.add(grant.id);
         continue;
       }
       if(position&&retired>=position.sequence){job.acknowledged.add(grant.id);continue;}
       if(settlement.quarantine){
         if(sameQuarantinedGrant(settlement.quarantine,grant))job.acknowledged.add(grant.id);
-        else conflicts.push(conflict('room-reward-quarantine-conflict',grant.id));
+        else report(grant,'room-reward-quarantine-conflict');
         continue;
       }
       const userId=row.owner_user;
@@ -222,25 +241,30 @@ async function publishGrants(ph,db,work,conflicts){
           // receipt contradicts the grant and is pinned.
           if(settledState(grant.id,published.receipt,published.quarantine,()=>false,q=>sameQuarantinedGrant(q,grant,[ownerless]))===SETTLED.quarantine){job.acknowledged.add(grant.id);continue;}
           if(!(stored&&storedReceiptMatches(stored,grant,grant.uid,grant.characterId,payload)))pinLater(grant,published);
-          conflicts.push(conflict('room-reward-quarantine-not-confirmed',grant.id));
+          report(grant,'room-reward-quarantine-not-confirmed');
           continue;
         }
         if(position){
           const retired=retiredOf(row);observeCheckpoint(ph,position.producer,retired);
           if(!(row.p_producer!=null?positionMatches(row,position):retired>=position.sequence)){
             // A stored receipt with a contradicting position is reported, never revoked or removed.
-            conflicts.push(conflict(stored?'room-reward-receipt-position':'room-reward-publication-not-confirmed',grant.id));continue;
+            report(grant,stored?'room-reward-receipt-position':'room-reward-publication-not-confirmed');continue;
           }
         }
         if(stored){
-          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
-        }else if(!position){conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
+          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);report(grant,'room-reward-publication-not-confirmed');continue;}
+        }else if(!position){report(grant,'room-reward-publication-not-confirmed');continue;}
         job.acknowledged.add(grant.id);
       }catch(e){fatal||=e;break;}
     }
   }
+  // Ghi sổ conflict trước các lệnh ghim; lỗi ghi sổ không được nuốt: grant chưa bao giờ được ACK nên vẫn ở outbox, và lỗi
+  // được ném sau khi các lệnh ghim còn lại đã chạy.
+  let ledgerError=null;
+  if(ledger.length)try{await batchInChunks(db,ledger);}catch(e){ledgerError=e;}
   if(late.length)await batchInChunks(db,late);
   if(fatal)throw fatal;
+  if(ledgerError)throw ledgerError;
 }
 export async function flushRoomRewards(ph,onlyAccount) {
   const db=ph.env.DB;await roomRewardSchema(db);
@@ -263,7 +287,11 @@ export async function flushRoomRewards(ph,onlyAccount) {
       if(entry._legacy) {
         const sealed=await isolate(db,entry._legacy,'legacy-owner-unknown');
         if(sealed.ok)job.legacy=true;
-        else{await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));}
+        else{
+          await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));
+          // Ghi sổ bền; lỗi ghi không chặn các grant còn lại, được ném sau khi publish xong. Legacy chưa bao giờ được ACK ở nhánh này.
+          try{await conflictLedgerStatement(db,entry._legacy,'room-reward-legacy-not-confirmed').run();}catch(e){fatal||=e;}
+        }
       }
     }
     // The first invalid grant ends the scan exactly where the sequential flush used to stop: everything before it is

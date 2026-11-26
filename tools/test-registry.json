@@ -928,7 +928,13 @@
     "room-reward-checkpoint": {
       "label": "core"
     },
+    "room-reward-conflict-ledger": {
+      "label": "core"
+    },
     "room-reward-corrupt-payload": {
+      "label": "core"
+    },
+    "room-reward-reconcile": {
       "label": "core"
     },
     "room-reward-retention-crash-runtime": {

@@ -1,0 +1,144 @@
+// T09 Mức 1: sổ conflict bền vững `room_reward_conflicts` (bản sao đầy đủ grant đang conflict, chỉ ghi ở nhánh conflict).
+// SQLite offline (schema.sql khai báo). Publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js` (fixture).
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {makeStrictDB} from './strict-db.mjs';
+import {flushRoomRewards,roomRewardSchema,RoomRewardConflict} from '../src/room-rewards.js';
+const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
+await roomRewardSchema(DB);
+const CID=DB.raw.prepare('SELECT id FROM characters WHERE user_id=1 AND slot=0').get().id,ACCOUNT='ledger';
+const OK_PAYLOAD='{"kind":"qcKq","tin":[]}';
+const grantOf=(id,kn=7,over={})=>({id,account:ACCOUNT,kind:'qcKq',zone:319,kn,tin:[],slot:0,uid:1,characterId:CID,metadata:{},...over});
+const outboxOf=(...grants)=>({env:{DB},qcCho:new Map([[ACCOUNT,{kn:grants.reduce((n,g)=>n+g.kn,0),tin:[],_grants:grants}]])});
+const pendingIds=ph=>(ph.qcCho.get(ACCOUNT)?._grants||[]).map(g=>g.id);
+const receipt=(id,{exp=7,payload=OK_PAYLOAD,claimed=0}={})=>DB.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,?)').run(id,1,0,CID,319,exp,payload,claimed);
+const quarantine=(id,reason,payload)=>DB.raw.prepare('INSERT INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').run(id,reason,payload);
+const ledgerRows=()=>DB.raw.prepare('SELECT * FROM room_reward_conflicts ORDER BY id').all().map(r=>({...r}));
+const flushed=async ph=>flushRoomRewards(ph).then(()=>null,e=>e);
+// D1 bounds a Worker invocation to 1000 queries and every statement of a batch is one query.
+const countQueries=()=>{
+  const c={n:0},prepare=DB.prepare,batch=DB.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;return s.first(...a);},all:(...a)=>{c.n++;return s.all(...a);},run:(...a)=>{c.n++;return s.run(...a);}});
+  DB.prepare=sql=>wrap(prepare.call(DB,sql));DB.batch=async list=>{c.n+=list.length;return batch.call(DB,list);};
+  c.stop=()=>{DB.prepare=prepare;DB.batch=batch;};return c;
+};
+let passed=0,failed=0;
+async function test(name,fn){
+  DB.raw.exec('DROP TRIGGER IF EXISTS ledger_fail; DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts; DELETE FROM room_reward_positions');
+  try{await fn();passed++;console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.stack||e.message);}
+}
+// Nạp publisher cũ (trước PR #104) làm fixture: chỉ đổi đường dẫn import tương đối thành đường dẫn tuyệt đối tới backend/src.
+async function loadOldPublisher(){
+  const dir=mkdtempSync(join(tmpdir(),'old-room-rewards-')),src=pathToFileURL(fileURLToPath(new URL('../src/',import.meta.url))).href;
+  const text=readFileSync(new URL('./fixtures/room-rewards-pre-t09.js.txt',import.meta.url),'utf8').replaceAll(/from '\.\//g,`from '${src}`);
+  const file=join(dir,'room-rewards-pre-t09.mjs');writeFileSync(file,text);
+  try{return await import(pathToFileURL(file).href);}finally{rmSync(dir,{recursive:true,force:true});}
+}
+
+await test('conflict path: full grant is recorded, the conflicting grant stays un-ACKed, sound grants still publish',async()=>{
+  const bad=grantOf('a-bad',7,{metadata:{dem:1}}),claimed=grantOf('c-claimed'),foreign=grantOf('d-foreign',7,{account:'nobody',uid:undefined,characterId:undefined}),good=grantOf('z-good',9);
+  receipt('a-bad',{exp:7,payload:'{"kind":"qcKq","tin":[],"dem":2}'});                // payload lệch, chưa claim -> ghim + conflict
+  receipt('c-claimed',{exp:7,payload:'{"kind":"qcKq","tin":["x"]}',claimed:1});        // đã claim -> chỉ báo conflict
+  quarantine('d-foreign','owner-not-found','{"someone":"else"}');                      // quarantine của người khác -> conflict
+  const ph=outboxOf(bad,claimed,foreign,good);
+  const error=await flushed(ph);
+  assert.ok(error instanceof RoomRewardConflict);
+  assert.deepEqual(error.conflicts.map(c=>[c.id,c.message]).sort(),[['a-bad','room-reward-receipt-mismatch'],['c-claimed','room-reward-receipt-mismatch'],['d-foreign','room-reward-quarantine-conflict']]);
+  assert.deepEqual(pendingIds(ph).sort(),['a-bad','c-claimed','d-foreign'],'conflict grants are never ACKed');
+  assert.equal(DB.raw.prepare("SELECT exp FROM room_rewards WHERE id='z-good'").get().exp,9,'the sound grant published');
+  const rows=ledgerRows();
+  assert.deepEqual(rows.map(r=>[r.id,r.reason,r.resolved]),[['a-bad','room-reward-receipt-mismatch',0],['c-claimed','room-reward-receipt-mismatch',0],['d-foreign','room-reward-quarantine-conflict',0]]);
+  for(const [row,g] of [[rows[0],bad],[rows[1],claimed],[rows[2],foreign]]){
+    const stored=JSON.parse(row.grant);assert.ok(!('_sealed' in stored),'transient seal marker is not part of the grant');
+    assert.deepEqual(stored,JSON.parse(JSON.stringify({...g,_sealed:undefined})),'full grant');assert.equal(row.first_seen,row.last_seen);
+  }
+  assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-bad'").get().claimed,2,'the unclaimed mismatch is still pinned');
+  assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='c-claimed'").get().claimed,1,'a claimed receipt is never revoked');
+  assert.equal(DB.raw.prepare("SELECT count(*) n FROM room_reward_conflicts WHERE id='z-good'").get().n,0);
+});
+await test('ledger row keeps first_seen, refreshes last_seen and reason, and reopens a resolved row',async()=>{
+  const real=Date.now;let clock=1000;Date.now=()=>clock;
+  try{
+    receipt('a-bad',{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
+    const ph=outboxOf(grantOf('a-bad'));
+    assert.ok(await flushed(ph));
+    clock=2000;assert.ok(await flushed(ph));
+    assert.deepEqual(ledgerRows().map(r=>[r.first_seen,r.last_seen,r.resolved]),[[1000,2000,0]]);
+    DB.raw.exec("UPDATE room_reward_conflicts SET resolved=1,reason='stale',grant='{\"old\":1}'");
+    clock=3000;assert.ok(await flushed(ph));
+    const [row]=ledgerRows();
+    assert.deepEqual([row.first_seen,row.last_seen,row.resolved,row.reason],[1000,3000,0,'room-reward-receipt-mismatch'],'a recurring conflict reopens a resolved row');
+    assert.equal(JSON.parse(row.grant).id,'a-bad','a reopened row takes the current grant, not the stale one');
+    DB.raw.exec("UPDATE room_reward_conflicts SET grant='{\"kept\":1}'");
+    clock=4000;assert.ok(await flushed(ph));
+    assert.equal(ledgerRows()[0].grant,'{"kept":1}','an open row keeps the grant first seen');
+  }finally{Date.now=real;}
+});
+await test('failure to record never turns a conflict into an ACK nor discards the other grants',async()=>{
+  receipt('a-bad',{payload:'{"kind":"qcKq","tin":[],"x":1}'});receipt('c-claimed',{payload:'{"kind":"qcKq","tin":[],"y":1}',claimed:1});
+  const ph=outboxOf(grantOf('a-bad'),grantOf('c-claimed'),grantOf('z-good',9));
+  DB.raw.exec("CREATE TRIGGER ledger_fail BEFORE INSERT ON room_reward_conflicts BEGIN SELECT RAISE(ABORT,'ledger unavailable'); END");
+  await assert.rejects(()=>flushRoomRewards(ph),/ledger unavailable/);
+  assert.deepEqual(pendingIds(ph).sort(),['a-bad','c-claimed'],'un-ACKed because they conflict; the sound grant is ACKed');
+  assert.equal(DB.raw.prepare("SELECT exp FROM room_rewards WHERE id='z-good'").get().exp,9);
+  assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-bad'").get().claimed,2,'the pin still ran after the failed ledger write');
+  assert.equal(ledgerRows().length,0);
+  DB.raw.exec('DROP TRIGGER ledger_fail');
+  assert.ok((await flushed(ph)) instanceof RoomRewardConflict);assert.deepEqual(ledgerRows().map(r=>r.id),['a-bad','c-claimed'],'the next flush records them');
+});
+// Số query đo trên cùng kịch bản với publisher TRƯỚC thay đổi này (origin/main 9320a25): đường bình thường không đổi.
+const NORMAL_PATH_QUERIES=20*3;
+await test('normal path: writes nothing to room_reward_conflicts and costs the same queries as before the ledger',async()=>{
+  const grants=Array.from({length:20},(_,i)=>grantOf('n'+String(i).padStart(3,'0'),i+1)),ph=outboxOf(...grants),c=countQueries();
+  let error;try{error=await flushed(ph);}finally{c.stop();}
+  assert.equal(error,null);assert.deepEqual(pendingIds(ph),[]);
+  assert.equal(DB.raw.prepare('SELECT count(*) n FROM room_rewards').get().n,20);assert.equal(ledgerRows().length,0);
+  console.log('  D1 queries for 20 sound grants: '+c.n);
+  assert.ok(c.n<=4*20,'<=4 queries per grant: '+c.n);assert.equal(c.n,NORMAL_PATH_QUERIES);
+});
+await test('budget: a conflict costs <=5 queries per grant; 250 conflicting grants in one flush stay under 1000 queries',async()=>{
+  // Ghim lần đầu: read + 2 lệnh ghim + 1 sổ = 4 query/grant.
+  const pinned=Array.from({length:40},(_,i)=>grantOf('p'+String(i).padStart(3,'0')));
+  for(const g of pinned)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}'});
+  let ph=outboxOf(...pinned),c=countQueries(),error;
+  try{error=await flushed(ph);}finally{c.stop();}
+  assert.equal(error.conflicts.length,40);assert.ok(c.n<=5*40,'pin+record: '+c.n);console.log('  D1 queries for 40 first-time pinned conflicts: '+c.n);
+  assert.equal(ledgerRows().length,40);
+  c=countQueries();try{await flushed(ph);}finally{c.stop();}
+  assert.ok(c.n<=2*40+2,'already pinned: read + record: '+c.n);
+  // 250 grant conflict trong MỘT lần flush: claimed=1 lệch (không ghim) + quarantine của người khác.
+  DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts');
+  const many=Array.from({length:250},(_,i)=>grantOf('m'+String(i).padStart(3,'0')));
+  for(const [i,g] of many.entries()){if(i%2)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});else quarantine(g.id,'owner-not-found','{"someone":"else"}');}
+  ph=outboxOf(...many);c=countQueries();
+  try{error=await flushed(ph);}finally{c.stop();}
+  console.log('  D1 queries for 250 conflicting grants: '+c.n);
+  assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,250);
+  assert.ok(c.n<5*250&&c.n<1000,'queries: '+c.n);
+});
+await test('rollback to the pre-T09 publisher: it ACKs pinned and conflicting grants (the hazard) but their content is recoverable',async()=>{
+  const old=await loadOldPublisher();
+  const pinned=grantOf('a-pinned',7,{metadata:{dem:1}}),foreign=grantOf('d-foreign',7,{account:'nobody',uid:undefined,characterId:undefined});
+  receipt('a-pinned',{exp:7,payload:'{"kind":"qcKq","tin":[],"dem":2}'});
+  quarantine('d-foreign','owner-not-found','{"someone":"else"}');
+  const mk=()=>outboxOf(grantOf('a-pinned',7,{metadata:{dem:1}}),grantOf('d-foreign',7,{account:'nobody',uid:undefined,characterId:undefined}));
+  // Publisher mới: cả hai ở lại outbox, được ghi sổ; a-pinned bị ghim (claimed=2 + quarantine receipt-mismatch).
+  const fresh=mk();assert.ok((await flushed(fresh)) instanceof RoomRewardConflict);
+  assert.deepEqual(pendingIds(fresh).sort(),['a-pinned','d-foreign']);
+  assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-pinned'").get().claimed,2);
+  // Rollback: một Durable Object nạp lại cùng outbox rồi chạy publisher CŨ trên trạng thái D1 do publisher mới để lại.
+  const rolledBack=mk();await old.flushRoomRewards(rolledBack);
+  assert.deepEqual(pendingIds(rolledBack),[],'documented hazard: the old publisher ACKs both, so the outbox no longer holds them');
+  // ...nhưng nội dung grant vẫn còn trong sổ conflict và quarantine.
+  const byId=Object.fromEntries(ledgerRows().map(r=>[r.id,r]));
+  assert.deepEqual(JSON.parse(byId['a-pinned'].grant),JSON.parse(JSON.stringify(pinned)));assert.equal(byId['a-pinned'].resolved,0);
+  assert.deepEqual(JSON.parse(byId['d-foreign'].grant),JSON.parse(JSON.stringify(foreign)));
+  const pin=DB.raw.prepare("SELECT reason,payload FROM room_reward_quarantine WHERE id='a-pinned'").get();
+  assert.equal(pin.reason,'receipt-mismatch');assert.equal(JSON.parse(pin.payload).metadata.dem,1,'the pinned grant is also in quarantine');
+  assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-pinned'").get().claimed,2,'the pin still blocks every claim');
+});
+console.log(`room-reward-conflict-ledger: ${passed} passed, ${failed} failed`);
+if(failed)process.exit(1);
