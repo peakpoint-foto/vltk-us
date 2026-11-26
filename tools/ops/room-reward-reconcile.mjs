@@ -16,19 +16,20 @@
 //   c-claimed          receipt đã claimed=1 (không có quarantine receipt-mismatch khớp, hoặc KHÁC grant): không bao giờ thu hồi, chỉ ghi nhận
 //   b-verify-manual cũng áp dụng khi sổ còn >1 phiên bản grant chưa resolved cùng id (grant_hash khác grant đang xét): không tự gỡ/dọn;
 //                      điều kiện này được kiểm lại TRONG câu lệnh ghi nên phiên bản mới xuất hiện sau khi đọc cũng chặn apply.
-//   ledger-resume      một lần gỡ ghim đã xong S1/S2 (không còn quarantine) nhưng S3 chưa resolve sổ; receipt (claimed 0/1) khớp grant, đúng MỘT
-//                      phiên bản grant chưa resolved: chỉ resolve sổ (S3 với đủ guard). Đây là đường duy nhất hoàn tất S3: công cụ KHÔNG in
-//                      lệnh SQL bỏ guard.
+//   ledger-resume      một lần gỡ ghim đã xong S1/S2 (KHÔNG còn quarantine nào) nhưng S3 chưa resolve sổ; receipt (claimed 0/1) khớp grant, đúng MỘT
+//                      phiên bản grant chưa resolved: chỉ resolve sổ (S3 với đủ guard). Receipt khớp mà còn quarantine lý do khác -> b-verify-manual
+//                      (chỉ báo cáo). Đây là đường duy nhất hoàn tất S3: công cụ KHÔNG in lệnh SQL bỏ guard.
 // Các trạng thái khác (không có receipt, loại grant không phải room, bằng chứng claim...) chỉ báo cáo.
 //
 // Dùng (D1 luôn phải nêu rõ, không có giá trị mặc định):
 //   node tools/ops/room-reward-reconcile.mjs --config backend/wrangler.toml --db <tên D1> --remote|--local [--evidence <file>]
-//   ... --apply --id <id> --audit <file.jsonl> [--confirm-outbox-checked]   (từng hàng một, bắt buộc có --audit; không có apply hàng loạt)
-//       --confirm-outbox-checked BẮT BUỘC cho mọi lớp apply (a-unpin, a-unpin-resume, paid-cleanup, ledger-resume). Đây là LỜI XÁC NHẬN CỦA
-//       NGƯỜI VẬN HÀNH, công cụ không kiểm chứng được bằng máy (không thấy outbox của Durable Object). Log room-reward-conflict-pending /
-//       ledger-deferred / ledger-error chỉ có id, không phân biệt phiên bản grant nên KHÔNG chứng minh outbox không đổi A->B. Chỉ đặt cờ khi
-//       có bằng chứng độc lập (dump/storage của DO, hồ sơ sự kiện sinh grant); không có thì đi đường thủ công b-verify-manual. Audit ghi
-//       cờ + operator.
+//   ... --apply --id <id> --audit <file.jsonl> --confirm-outbox-checked --grant-hash <hash>   (từng hàng một, bắt buộc có --audit; không có apply hàng loạt)
+//       --confirm-outbox-checked VÀ --grant-hash <hash> BẮT BUỘC cho mọi lớp apply (a-unpin, a-unpin-resume, paid-cleanup, ledger-resume).
+//       Dry-run in grantHash (cùng quarantineHash/receiptHash) cho từng id; công cụ đọc lại và TỪ CHỐI (không ghi, không audit) nếu hash hiện
+//       tại khác --grant-hash (đổi sang phiên bản B sau dry-run, hoặc đối chiếu nhầm); audit lưu hash. Đây là LỜI XÁC NHẬN CỦA NGƯỜI VẬN HÀNH,
+//       công cụ không kiểm chứng được bằng máy (không thấy outbox của Durable Object). Log room-reward-conflict-pending / ledger-deferred /
+//       ledger-error chỉ có id, không phân biệt phiên bản grant nên KHÔNG chứng minh outbox không đổi A->B. Chỉ dùng khi có bằng chứng độc
+//       lập (dump/storage của DO, hồ sơ sự kiện sinh grant) cho đúng phiên bản có hash đó; không có thì đi đường thủ công b-verify-manual.
 //       Dry-run `--id <id>` đọc TRỰC TIẾP receipt, quarantine, position và mọi hàng sổ (kể cả đã resolved) của id đó, kể cả khi id không còn
 //       thuộc tập conflict/quarantine (ví dụ sau khi S2 đã commit mà chưa có hàng sổ).
 //
@@ -61,8 +62,9 @@ const {settlementStatement,settlementOf,RECEIPT_MISMATCH,sameJson}=await import(
 export const ACTION=Object.freeze({unpin:'unpin',verify:'verify-manual',claimed:'claimed-report-only',report:'report-only'});
 const plain=text=>{try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}};
 const withoutSealed=grant=>{const {_sealed,...rest}=grant;return rest;};
-const OUTBOX_NOTE='--confirm-outbox-checked là lời xác nhận của người vận hành, công cụ KHÔNG kiểm chứng được bằng máy (không thấy outbox của Durable Object). Log room-reward-conflict-pending / room-reward-ledger-deferred / room-reward-ledger-error chỉ có id, không phân biệt phiên bản grant nên KHÔNG chứng minh outbox không đổi từ A sang B. Chỉ đặt cờ khi có bằng chứng độc lập từ nguồn có thẩm quyền: nội dung/phiên bản outbox lấy từ dump/storage của Durable Object, hoặc hồ sơ sự kiện sinh grant, cho thấy chỉ có đúng phiên bản grant đang xét. Không có bằng chứng đó thì KHÔNG đặt cờ: xử lý theo đường thủ công b-verify-manual (runbook mục 4)';
-const REDO=id=>`KHÔNG có lệnh SQL thủ công bỏ guard. Chạy lại dry-run --id ${id}, đọc lại receipt/quarantine/sổ/phiên bản cạnh tranh; nếu vẫn đúng (và đã có bằng chứng độc lập về outbox, xem --confirm-outbox-checked) thì chạy lại cùng lệnh --apply --id ${id}: S3 áp lại đúng các guard`;
+const sha256Hex=async text=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(text))))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const OUTBOX_NOTE='--confirm-outbox-checked và --grant-hash là lời xác nhận của người vận hành, công cụ KHÔNG kiểm chứng được bằng máy (không thấy outbox của Durable Object). --grant-hash gắn xác nhận với ĐÚNG phiên bản grant đã đối chiếu: công cụ đọc lại và từ chối (không ghi) nếu hash hiện tại khác hash được cung cấp, và audit lưu hash. Log room-reward-conflict-pending / room-reward-ledger-deferred / room-reward-ledger-error chỉ có id, không phân biệt phiên bản grant nên KHÔNG chứng minh outbox không đổi từ A sang B. Chỉ dùng hai tham số này khi có bằng chứng độc lập từ nguồn có thẩm quyền: nội dung/phiên bản outbox lấy từ dump/storage của Durable Object, hoặc hồ sơ sự kiện sinh grant, cho thấy chỉ có đúng phiên bản grant có grantHash đó. Không có bằng chứng đó thì KHÔNG dùng: xử lý theo đường thủ công b-verify-manual (runbook mục 4)';
+const REDO=id=>`KHÔNG có lệnh SQL thủ công bỏ guard. Chạy lại dry-run --id ${id}, đọc lại receipt/quarantine/sổ/phiên bản cạnh tranh (và grantHash); nếu vẫn đúng (và đã có bằng chứng độc lập về outbox, xem --confirm-outbox-checked/--grant-hash) thì chạy lại cùng lệnh --apply --id ${id}: S3 áp lại đúng các guard`;
 
 async function ledgerExists(db){
   return !!await db.prepare("SELECT 1 AS present FROM sqlite_master WHERE type='table' AND name='room_reward_conflicts'").first();
@@ -91,6 +93,8 @@ export async function inspect(db,id,versions=[]){
     receipt:receipt&&{user_id:receipt.user_id,slot:receipt.slot,character_id:receipt.character_id,zone:receipt.zone,exp:receipt.exp_sql,claimed:receipt.claimed,payload:receipt.payload},
     quarantine:quarantine&&{reason:quarantine.reason,payload:quarantine.payload},grant:null,versions:[],note:''};
   const plan={state,pin};
+  // Hash để người vận hành đối chiếu từ dry-run với bằng chứng outbox: --apply phải truyền lại đúng grantHash (xem applyUnpin).
+  entry.quarantineHash=quarantine?await sha256Hex(quarantine.payload):null;entry.receiptHash=receipt?await sha256Hex(JSON.stringify(entry.receipt)):null;entry.grantHash=null;
   const note=(cls,text,action=ACTION.report)=>{entry.class=cls;entry.action=action;entry.note=(entry.note+text).trim();return {entry,state,plan};};
   // Grant đã lưu: bản đã ghim (quarantine) là bằng chứng gốc; sổ conflict (nhiều phiên bản) là dự phòng khi chưa ghim.
   const parsed=[];
@@ -101,13 +105,15 @@ export async function inspect(db,id,versions=[]){
   const grant=pin?pinned:fallback;
   if(!grant||grant.id!==id)return note('grant-unreadable','không đọc được grant đầy đủ khớp id (quarantine bị cắt, JSON hỏng, hoặc sổ conflict trống)');
   entry.grant=withoutSealed(grant);
-  plan.grant=entry.grant;plan.hash=await grantHash(grant);
+  plan.grant=entry.grant;plan.hash=await grantHash(grant);entry.grantHash=plan.hash;
   // Mọi hàng sổ chưa resolved của id này có grant_hash khác grant đang xét = một phiên bản grant khác của cùng id (outbox bị ghi
   // đè): không có bản nào được tự gỡ ghim/dọn khi còn phiên bản khác chưa được người xác minh (b-verify-manual).
   const others=parsed.filter(v=>v.hash!==plan.hash);
   const own=parsed.find(v=>v.hash===plan.hash);
   plan.lastSeen=own?own.last_seen:null;
   const manualVersions=()=>note('b-verify-manual',`sổ conflict còn ${others.length} phiên bản grant khác chưa resolved cùng id (xem versions): không tự gỡ ghim/dọn, xác minh thủ công theo runbook mục 4`,ACTION.verify);
+  const applyNote=()=>` --apply cần --confirm-outbox-checked VÀ --grant-hash ${plan.hash}. ${OUTBOX_NOTE}`;
+  const otherQuarantine=()=>note('b-verify-manual',`receipt khớp grant và sổ còn phiên bản chưa resolved, nhưng còn quarantine lý do ${quarantine.reason} (không phải receipt-mismatch): chỉ báo cáo, không gỡ/dọn; xác minh thủ công theo runbook mục 4`,ACTION.verify);
   if(!receipt)return note('no-receipt','không có receipt: grant chưa được publish hoặc đã bị xóa; không có gì để gỡ');
   if(!receipt.whole)return note('receipt-unreadable','payload receipt đọc không trọn vẹn');
   const supported=ROOM_GRANT_KINDS.includes(grant.kind);
@@ -129,8 +135,9 @@ export async function inspect(db,id,versions=[]){
     // Receipt đã được trả (claim của bản cũ bỏ qua quarantine, hoặc claim chen giữa lúc gỡ ghim) nhưng quarantine receipt-mismatch còn.
     if(!matches)return note('c-claimed','receipt đã claimed=1 và KHÁC grant đã lưu: không thu hồi, chỉ ghi nhận (quarantine giữ nguyên nếu còn)',ACTION.claimed);
     if(others.length)return manualVersions();
-    if(!pin)return note('ledger-resume','receipt claimed=1 khớp grant, không còn quarantine nhưng sổ conflict còn đúng một phiên bản chưa resolved (một lần gỡ ghim dừng ở S3): chỉ resolve sổ, không động vào receipt. --apply cần --confirm-outbox-checked. '+OUTBOX_NOTE,ACTION.unpin);
-    return note('paid-cleanup','receipt đã claimed=1, khớp grant đã ghim, quarantine receipt-mismatch còn: dọn quarantine + resolve sổ, không động vào receipt. --apply cần --confirm-outbox-checked. '+OUTBOX_NOTE,ACTION.unpin);
+    if(!pin&&quarantine)return otherQuarantine();
+    if(!pin)return note('ledger-resume','receipt claimed=1 khớp grant, không còn quarantine nào, sổ conflict còn đúng một phiên bản chưa resolved (một lần gỡ ghim dừng ở S3): chỉ resolve sổ, không động vào receipt.'+applyNote(),ACTION.unpin);
+    return note('paid-cleanup','receipt đã claimed=1, khớp grant đã ghim, quarantine receipt-mismatch còn: dọn quarantine + resolve sổ, không động vào receipt.'+applyNote(),ACTION.unpin);
   }
   if(!matches){
     entry.evidence={receiptNow:entry.receipt,grantStored:entry.grant,expectedReceiptPayload:roomRewardPayload(grant),diff:FIELD_DIFFS(receipt,grant,roomRewardPayload(grant))};
@@ -139,16 +146,17 @@ export async function inspect(db,id,versions=[]){
   if(receipt.claimed===2){
     if(!pin)return note('claim-isolated','claimed=2 không do receipt-mismatch ghim (cô lập khi claim hoặc thiếu bằng chứng): không gỡ');
     if(others.length)return manualVersions();
-    return note('a-unpin','receipt và vị trí khớp grant: có thể gỡ ghim. --apply bắt buộc --confirm-outbox-checked. '+OUTBOX_NOTE,ACTION.unpin);
+    return note('a-unpin','receipt và vị trí khớp grant: có thể gỡ ghim.'+applyNote(),ACTION.unpin);
   }
   if(receipt.claimed===0){
     if(pin){
       if(others.length)return manualVersions();
-      return note('a-unpin-resume','một lần gỡ ghim trước đó dừng giữa chừng (claimed=0 còn quarantine receipt-mismatch), receipt khớp grant: chạy lại --apply để xóa quarantine. --apply cần --confirm-outbox-checked. '+OUTBOX_NOTE,ACTION.unpin);
+      return note('a-unpin-resume','một lần gỡ ghim trước đó dừng giữa chừng (claimed=0 còn quarantine receipt-mismatch), receipt khớp grant: chạy lại --apply để xóa quarantine.'+applyNote(),ACTION.unpin);
     }
     if(parsed.length){
       if(others.length)return manualVersions();
-      return note('ledger-resume','receipt claimed=0 khớp grant, không còn quarantine, sổ conflict còn đúng một phiên bản chưa resolved (một lần gỡ ghim dừng ở S3 hoặc receipt đã được sửa khớp): chỉ resolve sổ. --apply cần --confirm-outbox-checked. '+OUTBOX_NOTE,ACTION.unpin);
+      if(quarantine)return otherQuarantine();
+      return note('ledger-resume','receipt claimed=0 khớp grant, không còn quarantine nào, sổ conflict còn đúng một phiên bản chưa resolved (một lần gỡ ghim dừng ở S3 hoặc receipt đã được sửa khớp): chỉ resolve sổ.'+applyNote(),ACTION.unpin);
     }
     return note('matches-unpinned','receipt khớp grant, chưa ghim: publisher sẽ ACK ở lần flush sau');
   }
@@ -207,14 +215,16 @@ const changesOf=result=>{const n=result?.meta?.changes;if(!Number.isInteger(n))t
 // `audit(line)` nối một dòng JSON vào file audit; được gọi TRƯỚC khi ghi (intent) và SAU khi ghi (kết quả). Lỗi audit TRƯỚC chặn việc ghi.
 // Trả {status}: applied | noop-guard | partial. partial = lệnh đầu đã chạy nhưng chuỗi chưa xong; trạng thái đó vẫn an toàn
 // (receipt claimed=0 còn quarantine thì claim bị chặn), `cleanup` nói cách hoàn tất.
-export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),operator=null,confirmOutboxChecked=false}){
+export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),operator=null,confirmOutboxChecked=false,expectedGrantHash=null}){
   if(typeof audit!=='function')throw new Error('refuse: --apply cần --audit');
   if(!id)throw new Error('refuse: --apply cần --id');
   const {ids,conflicts,ledger}=await collectIds(db);
   if(!ids.includes(id))throw new Error('refuse: id không có trong quarantine receipt-mismatch hay sổ conflict chưa resolved: '+id);
   const {entry,plan}=await inspect(db,id,conflicts.get(id));
   if(entry.action!==ACTION.unpin)throw new Error('refuse: '+id+' thuộc loại '+entry.class+', không gỡ ghim ('+entry.note+')');
-  if(!confirmOutboxChecked)throw new Error('refuse: '+id+' ('+entry.class+') cần --confirm-outbox-checked. '+OUTBOX_NOTE+'. Audit ghi cờ và operator');
+  if(!confirmOutboxChecked)throw new Error('refuse: '+id+' ('+entry.class+') cần --confirm-outbox-checked. '+OUTBOX_NOTE+'. Audit ghi cờ, hash và operator');
+  if(!expectedGrantHash)throw new Error('refuse: '+id+' ('+entry.class+') cần --grant-hash <hash> (grantHash hiện tại: '+entry.grantHash+'), lấy từ dry-run --id '+id+' và đối chiếu với bằng chứng outbox. '+OUTBOX_NOTE);
+  if(expectedGrantHash!==entry.grantHash)throw new Error('refuse: --grant-hash '+expectedGrantHash+' KHÔNG khớp phiên bản grant hiện tại của '+id+' ('+entry.grantHash+'): trạng thái đã đổi sau dry-run hoặc đã đối chiếu nhầm phiên bản. Không ghi gì; chạy lại dry-run --id '+id+' và đối chiếu lại bằng chứng outbox');
   const resume=entry.class==='a-unpin-resume',ledgerResume=entry.class==='ledger-resume',paid=entry.class==='paid-cleanup',action=paid?'paid-cleanup':resume?'unpin-resume':ledgerResume?'ledger-resume':'unpin';
   const set=unpinStatements(db,id,plan.state,{position:plan.position,hash:plan.hash,ledger,paid});
   if(resume||ledgerResume)set.unpin=null;   // S1 đã chạy ở lần trước: chỉ làm tiếp S2/S3
@@ -227,9 +237,9 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   }
   const changes={receipt:null,quarantine:null,ledger:null};
   const before={receipt:entry.receipt,quarantine:entry.quarantine,grant:entry.grant,position:entry.position??null};
-  audit({at:now(),operator,id,action,status:'intent',confirmOutboxChecked,before});
+  audit({at:now(),operator,id,action,status:'intent',confirmOutboxChecked,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,before});
   const finish=(status,extra={})=>{
-    const line={at:now(),operator,id,action,status,confirmOutboxChecked,changes:{...changes},...extra};audit(line);
+    const line={at:now(),operator,id,action,status,confirmOutboxChecked,grantHash:entry.grantHash,changes:{...changes},...extra};audit(line);
     return {id,applied:status==='applied',status,changes:{...changes},...extra};
   };
   let step='receipt';
@@ -243,7 +253,8 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
       changes.quarantine=changesOf(await set.remove.run());
       if(changes.quarantine===0){
         if(!set.unpin)return finish('noop-guard');
-        return finish('partial',{cleanup:`receipt ${id} đã claimed=0 nhưng quarantine còn (claim vẫn bị chặn, publisher chỉ ghim lại). Chạy lại cùng lệnh --apply --id ${id}: nếu receipt vẫn claimed=0 công cụ hoàn tất (a-unpin-resume); nếu một claim đã trả receipt (claimed=1) công cụ dọn bằng lớp paid-cleanup (không cấp lần hai).`});
+        // meta.changes=0 KHÔNG chứng minh trạng thái: một lần apply khác có thể đã xóa quarantine, hoặc guard đổi giữa hai lệnh.
+        return finish('partial',{cleanup:`S2 trả meta.changes=0 cho ${id}: điều này KHÔNG chứng minh quarantine còn hay claim bị chặn (một lần apply khác có thể đã xóa quarantine, hoặc receipt/quarantine/vị trí đã đổi). Chạy dry-run --id ${id} đọc lại trạng thái rồi mới chạy tiếp (lớp hiện tại quyết định lệnh apply kế tiếp).`});
       }
     }
     if(hasLedgerRow){
@@ -264,8 +275,8 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     const status=!definite?'unknown-result':step==='ledger'?'applied-ledger-pending':changes.receipt===1?'partial':'error';
     const cleanup=!definite?`KẾT QUẢ KHÔNG XÁC ĐỊNH ở bước ${step}: lệnh có thể đã commit hoặc chưa. Đọc lại trạng thái (dry-run, --id ${id}) trước khi làm bất cứ điều gì; không giả định quarantine còn hay claim bị chặn.`
       :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved (bước S3 bị D1 từ chối). ${REDO(id)}`
-      :changes.receipt===1?`receipt ${id} claimed=0 còn quarantine (câu lệnh bước ${step} bị D1 từ chối): chạy lại --apply --id ${id} (a-unpin-resume)`:'chạy lại dry-run để xem trạng thái';
-    audit({at:now(),operator,id,action,status,confirmOutboxChecked,changes:{...changes},error:error.message,cleanup});
+      :changes.receipt===1?`receipt ${id} đã claimed=0 (S1 xong) và câu lệnh bước ${step} bị D1 từ chối. Không khẳng định trạng thái hiện tại: chạy dry-run --id ${id} đọc lại rồi mới chạy tiếp`:'chạy lại dry-run --id '+id+' để xem trạng thái';
+    audit({at:now(),operator,id,action,status,confirmOutboxChecked,grantHash:entry.grantHash,changes:{...changes},error:error.message,cleanup});
     throw Object.assign(error,{auditStatus:status,cleanup});
   }
 }
@@ -357,6 +368,7 @@ export function parseArgs(argv){
     if(!a.startsWith('--'))throw new Error('token lạ: '+a);
     const key=a.slice(2);
     if(flags.has(key))args[key]=true;
+    else if(key==='grant-hash'){const v=argv[++i];if(!v||!/^[0-9a-f]{64}$/.test(v))throw new Error('--grant-hash cần đúng 64 ký tự hex (grantHash lấy từ dry-run --id)');args[key]=v;}
     else if(['config','db','id','audit','evidence'].includes(key)){const v=argv[++i];if(!v||v.startsWith('--'))throw new Error('--'+key+' thiếu giá trị');args[key]=key==='id'?v:safeArg(key,v);}
     else throw new Error('tham số lạ: '+a);
   }
@@ -385,7 +397,7 @@ export async function main(argv,deps={}){
       return 0;
     }
     const audit=deps.append||(line=>appendFileSync(args.audit,JSON.stringify(line)+'\n'));
-    const result=await applyUnpin(db,args.id,{audit,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked']});
+    const result=await applyUnpin(db,args.id,{audit,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked'],expectedGrantHash:args['grant-hash']??null});
     log(JSON.stringify(result));
     return result.applied?0:2;
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
