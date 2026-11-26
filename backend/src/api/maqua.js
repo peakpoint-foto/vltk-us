@@ -45,9 +45,10 @@ function trangThai(m, ct, bay) {
   if (m.toi_da > 0 && m.da_dung >= m.toi_da) return "day";
   return "mo";
 }
-// hạn: ma_qua_ct.het (ms); mã tạo từ bản cũ chưa có dòng mở rộng thì tính từ ngày tạo + số ngày
-function hetHan(m, ct) {
-  if (ct && ct.het) return Number(ct.het);
+// hạn: ma_qua_ct.het (ms). Có dòng mở rộng thì dòng đó là nguồn duy nhất: het=0 nghĩa là KHÔNG hết hạn (admin bỏ hạn hoặc tạo không hạn),
+// không được tính lại từ ma_qua.ngay. Chỉ mã từ bản cũ chưa có dòng mở rộng mới tính từ ngày tạo + số ngày.
+export function hetHan(m, ct) {
+  if (ct) return Number(ct.het) || 0;
   const ngay = Number(m.ngay) || 0;
   return ngay > 0 ? ms(m.luc) + ngay * 864e5 : 0;
 }
