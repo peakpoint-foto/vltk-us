@@ -9,6 +9,8 @@
 
 **Chính sách:** sau khi một bản có T09 đã chạy production, **chỉ roll FORWARD** (sửa lỗi bằng bản mới hơn). Rollback về bản trước T09 chỉ được phép khi **(a) chưa từng có bản T09 nào phục vụ production**, hoặc **(b) đã có bản "sàn rollback" (Mức 3 của thiết kế)**: bản trung gian mang guard ACK của publisher mới. Mức 3 **chưa làm** và cần chủ dự án duyệt. Không có ngoại lệ "đã kiểm checklist nên an toàn".
 
+**Sắc thái duy nhất:** rollback NGAY sau lần deploy production đầu tiên của T09 — khi Q1–Q5 (chỉ đọc) cho thấy D1 chưa có conflict/quarantine/`claimed=2`/hàng sổ chưa resolved nào do T09 — là vô hại, vì chưa có gì để publisher cũ ACK mất. Nếu Q1–Q5 có bất kỳ hàng nào thì KHÔNG rollback về trước T09 (roll-forward/contain). Q1–Q5 sạch không chứng minh yên tĩnh (xem trên), nên nhận định này chỉ đúng khi rollback diễn ra ngay sau deploy. Các chỉ dẫn rollback ở `tools/deploy/prod-candidate-5.sh`, `tools/deploy/tat-nhanh.sh`, `tools/deploy/canary.mjs` và `claude/PROD-DEPLOY-RUNBOOK.md` đã được ràng buộc bởi cổng này.
+
 Áp dụng tài liệu này khi: cần bằng chứng trước/sau một sự cố hoặc deploy; hoặc cần xử lý id đã bị ghim/ghi sổ conflict. Thiết kế: `claude/DESIGN-t09-rollback-20261126.md`. Chỉ `SELECT`/export, không ghi D1 (trừ khi chạy công cụ ở mục 4 với `--apply`).
 
 Vì sao cần bằng chứng: publisher cũ ACK (xóa khỏi outbox Durable Object) grant mà publisher mới giữ lại. Nội dung grant chỉ còn trong D1: `room_reward_quarantine.payload` (grant đã ghim) và `room_reward_conflicts.grant` (mọi conflict đã kịp ghi từ Mức 1, mỗi phiên bản grant một hàng theo `(id, grant_hash)`).
@@ -41,25 +43,28 @@ SELECT COUNT(*) AS claimed2 FROM room_rewards WHERE claimed = 2;
 SELECT id, reason, payload FROM room_reward_quarantine ORDER BY id;
 ```
 
-**Q4 — receipt tương ứng của mọi hàng quarantine `receipt-mismatch`, mọi receipt `claimed=2`, và mọi receipt có hàng sổ conflict chưa resolved (kể cả `claimed=1` lệch)**
+**Q4 — receipt và vị trí của CÙNG một tập id: mọi receipt `claimed=2`, mọi id có hàng quarantine (mọi `reason`), và mọi id có hàng sổ conflict chưa resolved (kể cả `claimed=1` lệch và conflict `room-reward-receipt-position` không tạo ghim)**
 
 ```sql
 SELECT r.id, r.user_id, r.slot, r.character_id, r.zone, r.exp, r.claimed, r.payload
 FROM room_rewards r
 WHERE r.claimed = 2
-   OR r.id IN (SELECT id FROM room_reward_quarantine WHERE reason = 'receipt-mismatch')
+   OR r.id IN (SELECT id FROM room_reward_quarantine)
    OR r.id IN (SELECT id FROM room_reward_conflicts WHERE resolved = 0)
 ORDER BY r.id;
 ```
 
-(Nếu chưa có bảng `room_reward_conflicts` — bản chạy chưa có Mức 1 — bỏ dòng thứ ba.) Kèm hàng vị trí của các receipt đó:
+Hàng vị trí **cùng tập id** (cùng ba điều kiện, không thu hẹp hơn Q4):
 
 ```sql
 SELECT p.receipt_id, p.producer, p.sequence FROM room_reward_positions p
-WHERE p.receipt_id IN (SELECT id FROM room_reward_quarantine WHERE reason = 'receipt-mismatch')
-   OR p.receipt_id IN (SELECT id FROM room_rewards WHERE claimed = 2)
+WHERE p.receipt_id IN (SELECT id FROM room_rewards WHERE claimed = 2)
+   OR p.receipt_id IN (SELECT id FROM room_reward_quarantine)
+   OR p.receipt_id IN (SELECT id FROM room_reward_conflicts WHERE resolved = 0)
 ORDER BY p.receipt_id;
 ```
+
+(Nếu chưa có bảng `room_reward_conflicts` — bản chạy chưa có Mức 1 — bỏ dòng thứ ba của MỖI truy vấn.)
 
 **Q5 — sổ conflict (chỉ khi bảng đã có; Mức 1 đã deploy)**
 
@@ -83,7 +88,7 @@ Checklist này chỉ để có bản sao nội dung grant trước/sau một s�
 ## 3. Giới hạn (không có điều gì ở đây làm rollback sâu an toàn)
 
 - Giữ được grant **đã ghim** (quarantine) và, từ Mức 1, grant đã báo conflict (sổ, mọi phiên bản). **Không** giữ được grant conflict chưa kịp ghi sổ hay chưa kịp publish: chúng chỉ ở outbox Durable Object (và log `room-reward-conflict-pending`, chỉ có id).
-- Trong một lần flush, tối đa **175** grant lần đầu được ghim/ghi sổ (`MAX_FIRST_PINS_PER_FLUSH = floor((1000 − 300) / 4)`; trần 1000 query mỗi invocation, dành 300 cho phần chung, 4 query/lần ghim đầu). Grant vượt ngưỡng không bị ghim, không ghi sổ, không ACK (báo `room-reward-pin-deferred`) và được xử lý ở lần flush sau.
+- **Không có trần ghim.** Receipt lệch chưa claim luôn bị ghim ngay (claimed=2 + quarantine) như trước PR này; chỉ việc ghi sổ `room_reward_conflicts` bị chặn theo ngân sách còn lại của invocation: `ledgerBudget(used) = max(0, 1000 − 300 − used)`, `used` = số statement đã dùng (đọc 1/grant + nhóm ghi + đọc xác minh + lệnh ghim), 300 = `SHARED_RESERVE` cho phần chung (khởi tạo schema, `flushQcLoot`, checkpoint). "Query" ở đây đếm SỐ STATEMENT — giả định bảo thủ (repo `receipt-claim-state.js` dòng 13 coi mỗi statement của batch là một query; nếu D1 chỉ tính một query cho cả `db.batch()` thì ngân sách thật rộng hơn). Grant chưa kịp ghi sổ vẫn ở outbox chưa ACK (log `room-reward-ledger-deferred`), và nếu receipt lệch thì đã bị ghim (nội dung nằm trong quarantine); được ghi sổ ở flush kế (ưu tiên grant chưa có bản sao ở D1, xoay vòng). Ví dụ: 250 receipt lệch lần đầu → 761 statement, cả 250 bị ghim, sổ ghi ở flush kế; 501 grant đã ghim → 501 đọc + tối đa 199 upsert sổ mỗi flush.
 - Không ngăn publisher cũ ACK; chỉ bảo đảm có bản sao (đã ghi sổ) để cấp bù. Chặn ACK cần Mức 3 (bản "sàn rollback"), **chưa làm**.
 - Bảng `room_reward_conflicts` do migration `0029_room_reward_conflicts.sql` tạo, phải áp trước khi deploy bản có Mức 1 (bước 3c của `tools/deploy/prod-candidate-5.sh`).
 
@@ -91,13 +96,13 @@ Checklist này chỉ để có bản sao nội dung grant trước/sau một s�
 
 Luôn bắt đầu bằng dry-run: `node tools/ops/room-reward-reconcile.mjs --config <CONFIG> --db <DB> --remote --evidence logs/t09-rollback/<stamp>/evidence.jsonl`. Công cụ đọc bằng `--command` (không `--file`), không ghi D1. Lớp của từng id:
 
-- `a-unpin` / `a-unpin-resume`: receipt **và** vị trí khớp grant đã ghim. Gỡ ghim: `--apply --id <id> --audit <file.jsonl>` (từng hàng). Kết quả `applied` / `noop-guard` / `partial` lấy từ `meta.changes`; `partial` in lệnh dọn (chạy lại cùng lệnh để hoàn tất; trạng thái dở dang vẫn an toàn vì quarantine còn chặn claim).
+- `a-unpin` / `a-unpin-resume`: receipt **và** vị trí khớp grant đã ghim. Gỡ ghim: `--apply --id <id> --audit <file.jsonl>` (từng hàng). Kết quả `applied` / `noop-guard` / `partial` / `unknown-result` lấy từ `meta.changes`; `partial` in lệnh dọn (chạy lại cùng lệnh để hoàn tất; trạng thái dở dang vẫn an toàn vì quarantine còn chặn claim). **`unknown-result`**: lệnh ghi đã được gửi mà wrangler lỗi/mất phản hồi/JSON không đọc được nên lệnh CÓ THỂ đã commit; công cụ không khẳng định quarantine còn hay claim bị chặn — đọc lại bằng dry-run (`--id`) trước khi làm gì. Chỉ khi D1 từ chối câu lệnh (JSON hợp lệ `success=false`) mới là lỗi xác định.
 - `paid-cleanup`: receipt đã `claimed=1`, khớp grant đã ghim và quarantine `receipt-mismatch` còn (một claim của bản cũ bỏ qua quarantine, hoặc claim chen vào giữa lúc gỡ ghim). `--apply --id <id>` chỉ dọn quarantine và resolve sổ; **không** đụng receipt, không cấp lần hai, không thu hồi. Gặp `partial` sau khi một claim chen giữa thì chạy lại: lần chạy lại sẽ là `paid-cleanup`.
 - `c-claimed`: receipt đã `claimed=1` mà không có quarantine khớp, hoặc khác grant đã ghim; không bao giờ thu hồi, chỉ ghi nhận.
 - `position-mismatch`: hàng `room_reward_positions` lệch grant; sửa payload là không đủ; không gỡ ghim; xử lý thủ công như `b-verify-manual`.
 - `b-verify-manual` (**kể cả ca B7**): receipt hiện có KHÁC grant đã lưu, **hoặc** sổ còn nhiều phiên bản grant chưa resolved cho cùng id (một `grant_hash` khác grant đang xét). Công cụ không gỡ ghim, không dọn, từ chối `--apply`, và việc kiểm phiên bản khác được lặp lại trong chính câu lệnh ghi (phiên bản xuất hiện sau khi đọc cũng chặn).
 
-Bước ghi (một câu lệnh mỗi lần, mỗi câu tự guard bằng đúng nội dung đã đọc): S1 `claimed 2→0`, S2 xóa quarantine, S3 resolve đúng hàng sổ đã đọc (`id`, `grant_hash`, `resolved=0`, `last_seen` đã đọc). S3 không khớp (conflict mới, vị trí đổi) → trạng thái `partial` kèm lệnh dọn, không báo `applied`. Công cụ không dùng shell; mọi đối số `--config/--db/--audit/--evidence` bị từ chối nếu chứa ký tự ngoài `[\w .:\\/@+=,()[\]~-]` hoặc bắt đầu bằng `-`. Trên Windows nó chạy `node <wrangler.js>` tìm trong cache npx (nạp bằng lệnh tĩnh `npx --yes wrangler@4.162.0 --version` nếu thiếu).
+Bước ghi (một câu lệnh mỗi lần, mỗi câu tự guard bằng đúng nội dung đã đọc): S1 `claimed 2→0`, S2 xóa quarantine, S3 resolve sổ. Trước S3 công cụ **đọc lại receipt** và chỉ tiếp tục nếu receipt vẫn khớp đúng grant theo vị từ của sản phẩm (payload byte-exact, hoặc chỉ khác annotation hợp lệ `baseExp/awardedExp/policyVersion` do claim thêm) ở claimed 0/1; câu lệnh S3 lại guard đúng hàng sổ đã đọc (`id`, `grant_hash`, `resolved=0`, `last_seen`) VÀ đúng receipt vừa đọc lại VÀ vị trí. Không khớp (receipt đổi payload/EXP khi còn claimed=0, conflict mới, vị trí đổi) → `partial` kèm lệnh dọn, sổ giữ nguyên chưa resolved, không báo `applied`. `grant_hash` là SHA-256 của chuỗi `JSON.stringify(identity(grant))` đúng thứ tự khóa (không sắp xếp), vì publisher so payload theo byte: hai grant chỉ khác thứ tự khóa metadata là hai phiên bản, hai hàng sổ, và reconcile phân loại `b-verify-manual`. Công cụ không dùng shell; mọi đối số `--config/--db/--audit/--evidence` bị từ chối nếu chứa ký tự ngoài `[\w .:\\/@+=,()[\]~-]` hoặc bắt đầu bằng `-`. Trên Windows nó chạy `node <wrangler.js>` tìm trong cache npx (nạp bằng lệnh tĩnh `npx --yes wrangler@4.162.0 --version` nếu thiếu).
 
 ### Ca B7 — quy trình thủ công
 
@@ -109,7 +114,7 @@ Ca thật: receipt tốt A đã được publish; outbox sau đó bị ghi đè 
 4. Nếu B đúng và A sai: cấp bù B thủ công từ `grantStored`, giữ A claimed=2.
 5. Mọi quyết định + SQL đã chạy ghi vào `GATE.md`; sau khi xử lý, đặt `resolved=1` cho đúng hàng `(id, grant_hash)` đã xử lý.
 
-## 5. Diễn tập staging (do orchestrator chạy sau khi merge nhánh vào staging; chưa chạy)
+## 5. Diễn tập staging (orchestrator đã chạy một lần ngày 26/11/2026 trên `vltk-web-staging`, kết quả ở `TASKS.md` T09-B10; các lệnh dưới là quy trình lặp lại)
 
 Kết quả phải được ghi vào `TASKS.md` **trước khi merge #110**. Chỉ chạy trên D1 **staging**; `<DB>`/`<CONFIG>` là DB và config staging, luôn `--remote` + `--config` tường minh.
 
