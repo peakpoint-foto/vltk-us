@@ -20,11 +20,13 @@ const receipt=(id,{exp=7,payload=OK_PAYLOAD,claimed=0}={})=>DB.raw.prepare('INSE
 const quarantine=(id,reason,payload)=>DB.raw.prepare('INSERT INTO room_reward_quarantine(id,reason,payload) VALUES(?,?,?)').run(id,reason,payload);
 const ledgerRows=()=>DB.raw.prepare('SELECT * FROM room_reward_conflicts ORDER BY id').all().map(r=>({...r}));
 const flushed=async ph=>flushRoomRewards(ph).then(()=>null,e=>e);
-// D1 bounds a Worker invocation to 1000 queries and every statement of a batch is one query.
+// Phép đo là SỐ STATEMENT (c.n): mỗi statement của một batch được tính là một query. Đó là cận trên BẢO THỦ của quota "1000 query/invocation":
+// tài liệu D1 (limits, mục Batch limits) tính mỗi `db.batch()` là MỘT query. Số statement vẫn là phép đo đúng để chứng minh trần 25 upsert sổ;
+// đếm thêm c.batches (số lần gọi db.batch) và c.direct (prepare().run/first/all riêng) để thấy cận dưới (batches + direct).
 const countQueries=(db=DB)=>{
-  const c={n:0},prepare=db.prepare,batch=db.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;return s.first(...a);},all:(...a)=>{c.n++;return s.all(...a);},run:(...a)=>{c.n++;return s.run(...a);}});
-  db.prepare=sql=>wrap(prepare.call(db,sql));db.batch=async list=>{c.n+=list.length;return batch.call(db,list);};
-  c.stop=()=>{db.prepare=prepare;db.batch=batch;};return c;
+  const c={n:0,batches:0,direct:0},prepare=db.prepare,batch=db.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;c.direct++;return s.first(...a);},all:(...a)=>{c.n++;c.direct++;return s.all(...a);},run:(...a)=>{c.n++;c.direct++;return s.run(...a);}});
+  db.prepare=sql=>wrap(prepare.call(db,sql));db.batch=async list=>{c.n+=list.length;c.batches++;return batch.call(db,list);};
+  c.stop=()=>{db.prepare=prepare;db.batch=batch;};c.lower=()=>c.batches+c.direct;return c;
 };
 let passed=0,failed=0;
 async function test(name,fn){
@@ -104,7 +106,7 @@ await test('normal path: writes nothing to room_reward_conflicts and costs the s
   console.log('  D1 queries for 20 sound grants: '+c.n);
   assert.ok(c.n<=4*20,'<=4 queries per grant: '+c.n);assert.equal(c.n,NORMAL_PATH_QUERIES);
 });
-await test('budget: a conflict costs <=5 queries per grant; 250 conflicting grants in one flush stay under 1000 queries',async()=>{
+await test('budget: a conflict costs <=5 statements per grant; 250 conflicting grants in one flush stay under 1000 statements (conservative upper bound of the query quota)',async()=>{
   // Ghim lần đầu: read + 2 lệnh ghim = 3 query/grant; sổ cộng thêm tối đa LEDGER_PER_FLUSH.
   const pinned=Array.from({length:40},(_,i)=>grantOf('p'+String(i).padStart(3,'0')));
   for(const g of pinned)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}'});
@@ -120,7 +122,7 @@ await test('budget: a conflict costs <=5 queries per grant; 250 conflicting gran
   for(const [i,g] of many.entries()){if(i%2)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});else quarantine(g.id,'owner-not-found','{"someone":"else"}');}
   ph=outboxOf(...many);c=countQueries();
   try{error=await flushed(ph);}finally{c.stop();}
-  console.log('  D1 queries for 250 conflicting grants: '+c.n);
+  console.log('  D1 statements for 250 conflicting grants: '+c.n+' (batches '+c.batches+' + direct '+c.direct+' = '+c.lower()+' queries by the D1 documentation)');
   assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);
   assert.ok(c.n<=250+LEDGER_PER_FLUSH,'baseline reads + capped ledger: '+c.n);
 });
@@ -137,8 +139,8 @@ await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the
   const count=(d,sql)=>d.raw.prepare(sql).get().n,pinnedN=()=>count(D2,'SELECT count(*) n FROM room_rewards WHERE claimed=2'),ledgerN=()=>count(D2,'SELECT count(*) n FROM room_reward_conflicts'),quarN=()=>count(D2,'SELECT count(*) n FROM room_reward_quarantine');
   let c=countQueries(D2),error;
   try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
-  console.log('  D1 queries for 250 first-time pins in one flush (with schema init): '+c.n+', ledger rows: '+ledgerN());
-  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(error.conflicts.length,250);
+  console.log('  D1 statements for 250 first-time pins in one flush (with schema init): '+c.n+', ledger rows: '+ledgerN()+' (batches '+c.batches+' + direct '+c.direct+' = '+c.lower()+')');
+  assert.ok(c.n<1000,'statements: '+c.n);assert.ok(c.lower()<c.n);assert.equal(error.conflicts.length,250);
   assert.equal(pinnedN(),250,'every mismatched receipt is isolated at once, no cap');assert.equal(quarN(),250);
   assert.equal(ledgerN(),LEDGER_PER_FLUSH,'the ledger adds a hard-capped number of upserts per flush, whatever the backlog');
   assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'nothing acknowledged');
@@ -217,6 +219,22 @@ await test('flush scopes keep separate cursors: alternating whole-room and singl
   const ph={env:{DB},qcCho:new Map([[ACCOUNT,{kn:0,tin:[],_grants:a}],['acct-b',{kn:0,tin:[],_grants:b}]])};
   for(let i=0;i<2;i++){await flushRoomRewards(ph).catch(()=>null);await flushRoomRewards(ph,ACCOUNT).catch(()=>null);}
   assert.equal(ledgerRows().length,50,'every conflict reached the ledger within two whole-room flushes, however the single-account flushes interleave');
+});
+await test('scope keys are safe for odd account names: onlyAccount "__proto__" (and "*", which must not share the whole-room cursor) with >25 conflicts are all recorded',async()=>{
+  for(const name of ['__proto__','*']){
+    DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts');
+    const mine=Array.from({length:40},(_,i)=>grantOf('o'+String(i).padStart(2,'0'),7,{account:name})),other=Array.from({length:30},(_,i)=>grantOf('w'+String(i).padStart(2,'0')));
+    for(const g of [...mine,...other])receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
+    const ph={env:{DB},qcCho:new Map([[ACCOUNT,{kn:0,tin:[],_grants:other}],[name,{kn:0,tin:[],_grants:mine}]])};
+    await flushRoomRewards(ph,name).catch(e=>{assert.ok(e instanceof RoomRewardConflict,String(e?.stack||e));});
+    assert.equal(ledgerRows().length,LEDGER_PER_FLUSH,name+': first flush records the cap');
+    await flushRoomRewards(ph,name).catch(e=>{assert.ok(e instanceof RoomRewardConflict,String(e?.stack||e));});
+    assert.equal(ledgerRows().filter(r=>r.id.startsWith('o')).length,40,name+': the second flush completes the 40 conflicts of the account (no cursor lost or polluted)');
+    assert.equal(Object.keys(Object.prototype).length,0,'Object.prototype was not polluted');assert.equal(ph._ledgerCursors instanceof Map,true);
+    // Flush toàn phòng dùng con trỏ riêng: không bị con trỏ của tài khoản này ảnh hưởng, 70 conflict -> đủ sau 3 flush.
+    let n=0;while(ledgerRows().length<70&&n<5){await flushRoomRewards(ph).catch(()=>null);n++;}
+    assert.equal(ledgerRows().length,70,name+': whole-room flushes still finish the rest');
+  }
 });
 await test('grant_hash follows the exact key order the publisher compares: metadata keys in another order = another version = two ledger rows',async()=>{
   const a=grantOf('k-order',7,{metadata:{x:1,y:2}}),b=grantOf('k-order',7,{metadata:{y:2,x:1}});

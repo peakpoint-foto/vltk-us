@@ -188,13 +188,16 @@ async function writeGroups(db,groups,size=64){
 // quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
 // (backlog > LEDGER_PER_FLUSH) KHÔNG mất: ghi ở các flush kế, mỗi flush tiến LEDGER_PER_FLUSH grant theo con trỏ xoay vòng (lưu tạm
 // trên ph). MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
-// ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng '*' hoặc một tài khoản) vì danh sách ứng viên
-// của hai phạm vi khác nhau; dùng chung một con trỏ cho hai danh sách khác nhau có thể làm một phần backlog đói.
+// ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng hoặc một tài khoản; Map, vì tên tài khoản như
+// `__proto__` hay `*` là hợp lệ) vì danh sách ứng viên của hai phạm vi khác nhau; dùng chung một con trỏ cho hai danh sách khác nhau có thể
+// làm một phần backlog đói. GIỚI HẠN: con trỏ chỉ sống trên instance DO (không lưu bền); nạp nguội liên tiếp làm nó về 0 nên backlog > 25 có thể
+// ghi lại nhóm đầu; chấp nhận vì sổ chỉ là bản sao phụ và nhóm đầu đổi khi grant được ACK. "Chi phí" ở đây đếm SỐ STATEMENT — cận trên
+// bảo thủ của quota query D1 (tài liệu D1 tính mỗi `db.batch()` là một query).
 export const LEDGER_PER_FLUSH=25;
 function pickLedger(ph,entries,budget,scope){
   if(entries.length<=budget)return entries;
-  const cursors=ph._ledgerCursors||(ph._ledgerCursors={}),start=(cursors[scope]||0)%entries.length,take=[...entries.slice(start),...entries.slice(0,start)].slice(0,budget);
-  cursors[scope]=start+take.length;
+  const cursors=ph._ledgerCursors||(ph._ledgerCursors=new Map()),start=(cursors.get(scope)||0)%entries.length,take=[...entries.slice(start),...entries.slice(0,start)].slice(0,budget);
+  cursors.set(scope,start+take.length);
   return take;
 }
 // Ghi sổ tối đa LEDGER_PER_FLUSH conflict; lỗi ghi sổ không bao giờ throw (chỉ log id): grant conflict chưa từng được ACK nên ở lại outbox
@@ -317,7 +320,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
   const jobs=[];
   for(const {mapName,entries} of sources)for(const [account,entry] of entries)jobs.push({mapName,account,entry,acknowledged:new Set(),legacy:false});
   let fatal=null;
-  const ledger=[],ledgerScope=onlyAccount||'*';
+  const ledger=[],ledgerScope=onlyAccount?'a:'+onlyAccount:'*';   // tiền tố: tài khoản tên '*' không trùng khóa toàn phòng
   try {
     // A legacy aggregate is rare and has no identity to batch on: it keeps its own isolate/verify round trip.
     for(const job of jobs){
