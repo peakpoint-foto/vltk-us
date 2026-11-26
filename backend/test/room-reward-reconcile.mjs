@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload} from '../src/room-rewards.js';
-import {dryRun,dryRunId,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainRaw,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines} from '../../tools/ops/room-reward-reconcile.mjs';
+import {dryRun,dryRunId,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainRaw,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity} from '../../tools/ops/room-reward-reconcile.mjs';
 // Mọi test cũ chạy với xác nhận outbox (--confirm-outbox-checked + --grant-hash lấy từ dry-run --id ngay trước khi apply); các test của cờ
 // này gọi bản `Raw` hoặc truyền confirmOutboxChecked/expectedGrantHash tường minh.
 const applyUnpin=async(db,id,o)=>applyUnpinRaw(db,id,{confirmOutboxChecked:true,expectedGrantHash:(await dryRunId(db,id)).entries[0].grantHash,...o});
@@ -337,16 +337,72 @@ await test('(unreadable-response) valid JSON of the wrong shape ([], [{}], resul
   }
   // Lần kiểm sổ cuối (đọc SAU khi đã ghi): không bao giờ báo applied.
   for(const bad of BAD_SHAPES){
-    const x=world();await matchingPinned(x);const c=cli(x,sql=>/^SELECT grant_hash FROM room_reward_conflicts/.test(sql)?bad:null);
+    const x=world();await matchingPinned(x);const c=cli(x,sql=>/p_present/.test(sql)?bad:null);   // snapshot cuối (một SELECT)
     assert.equal(await c.run(APPLY),2,'final ledger check '+bad);assert.equal(c.audit.at(-1).status,'unknown-result');assert.ok(!c.audit.some(l=>l.status==='applied'));assert.match(c.errs.join('\n'),/unreadable-response/);assert.match(c.errs.join('\n'),/KHÔNG XÁC ĐỊNH/);assert.deepEqual(x.pins(),[],'the writes before it did commit');
   }
   // Phản hồi của lệnh ghi sai cấu trúc ([] / [{}] / success không phải true) sau khi đã gửi: unknown-result.
-  for(const bad of ['[]','[{}]','[{"results":[],"success":null,"meta":{"changes":1}}]']){
+  for(const bad of ['[]','[{}]','[{"results":[],"success":null,"meta":{"changes":1}}]','[{"meta":{"changes":1}}]','[{"results":[],"meta":{"changes":1}}]']){
     const x=world();await matchingPinned(x);const c=cli(x,sql=>/^DELETE FROM room_reward_quarantine/.test(sql)?bad:null);
     assert.equal(await c.run(APPLY),2,'write response '+bad);assert.equal(c.audit.at(-1).status,'unknown-result');assert.ok(!c.audit.some(l=>l.status==='applied'));
   }
   // Phản hồi bình thường vẫn chạy.
   const ok=world();await matchingPinned(ok);assert.equal(await cli(ok,()=>null).run(APPLY),0);
+});
+await test('(success required) a write response without success===true — even with a valid meta.changes — is unknown-result and STOPS the chain (S1, S2 and S3 / ledger-resume paths)',async()=>{
+  const MISSING='[{"meta":{"changes":1}}]';
+  const APPLY=['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'];
+  const run=async(setup,intercept)=>{const x=world();await setup(x);const inner=fakeWrangler(x,[]),sent=[],audit=[],errs=[];
+    const spawn=(cmd,args)=>{const sql=args[args.indexOf('--command')+1];sent.push(sql);return intercept(sql)?{status:0,stdout:'wrangler\n'+MISSING,stderr:''}:inner(cmd,args);};
+    const code=await main(APPLY,{err:s=>errs.push(s),log(){},spawn,platform:'linux',append:l=>audit.push(l),hashDb:x.DB});return {x,sent,audit,errs,code};};
+  // S1 thiếu success: không có S2/S3 nào được gửi.
+  const s1=await run(x=>matchingPinned(x),sql=>/^UPDATE room_rewards SET claimed=0/.test(sql));
+  assert.equal(s1.code,2);assert.equal(s1.audit.at(-1).status,'unknown-result');assert.ok(!s1.sent.some(s=>/^DELETE FROM room_reward_quarantine|^UPDATE room_reward_conflicts/.test(s)),'the chain stopped after S1');assert.match(s1.errs.join('\n'),/success=true/);
+  // S2 thiếu success: S3 không được gửi, sổ giữ nguyên.
+  const s2=await run(x=>matchingPinned(x),sql=>/^DELETE FROM room_reward_quarantine/.test(sql));
+  assert.equal(s2.code,2);assert.equal(s2.audit.at(-1).status,'unknown-result');assert.ok(!s2.sent.some(s=>/^UPDATE room_reward_conflicts/.test(s)),'the chain stopped after S2');
+  // S3 thiếu success (đường ledger-resume: chỉ còn S3).
+  const s3=await run(async x=>{await matchingPinned(x);x.DB.raw.exec("DELETE FROM room_reward_quarantine WHERE id='a-match'; UPDATE room_rewards SET claimed=0 WHERE id='a-match'");},sql=>/^UPDATE room_reward_conflicts/.test(sql));
+  assert.equal(s3.code,2);assert.equal(s3.audit.at(-1).status,'unknown-result');assert.ok(!s3.audit.some(l=>l.status==='applied'));
+  // paid-cleanup: S2 thiếu success.
+  const pc=await run(async x=>{await matchingPinned(x);x.DB.raw.exec("UPDATE room_rewards SET claimed=1 WHERE id='a-match'");},sql=>/^DELETE FROM room_reward_quarantine/.test(sql));
+  assert.equal(pc.code,2);assert.equal(pc.audit.at(-1).status,'unknown-result');assert.ok(!pc.sent.some(s=>/^UPDATE room_reward_conflicts/.test(s)));
+  // Mức DB: changesOf cũng đòi success.
+  const w=world();await matchingPinned(w);const prepare=w.DB.prepare;
+  w.DB.prepare=sql=>{const st=prepare(sql);const wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),run:async()=>{const r=await s.run();if(/^UPDATE room_rewards SET claimed=0/.test(sql)){const {success,...rest}=r;return rest;}return r;}});return wrap(st);};
+  await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo([])}),e=>e.auditStatus==='unknown-result');
+});
+await test('(final snapshot) position changed or owner deleted right after S2 (no ledger row at inspect) is never applied; exit code is not 0',async()=>{
+  const mk=async()=>{const w=world();await matchingPinned(w,'p-pos',BAD,{producer:PRODUCER,sequence:3},{producer:PRODUCER,sequence:3});w.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='p-pos'");return w;};
+  for(const [label,sql] of [['position moved to another sequence',"UPDATE room_reward_positions SET sequence=9 WHERE receipt_id='p-pos'"],['position row removed',"DELETE FROM room_reward_positions WHERE receipt_id='p-pos'"],['owner character deleted',"DELETE FROM characters"],['owner moved to another slot',"UPDATE characters SET slot=1"]]){
+    const w=await mk(),lines=[];const hash=(await dryRunId(w.DB,'p-pos')).entries[0].grantHash;
+    const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.exec(sql));
+    const res=await applyUnpinRaw(w.DB,'p-pos',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hash});undo();
+    assert.equal(res.status,'partial',label);assert.equal(res.applied,false);assert.match(res.cleanup,/snapshot/,label);assert.match(res.cleanup,/dry-run --id p-pos/,label);assert.ok(!lines.some(l=>l.status==='applied'));
+    const w2=await mk();const hash2=(await dryRunId(w2.DB,'p-pos')).entries[0].grantHash;const undo2=w2.after(/^DELETE FROM room_reward_quarantine/,()=>w2.DB.raw.exec(sql));
+    assert.equal(await mainRaw(['--apply','--id','p-pos','--audit','a.jsonl','--confirm-outbox-checked','--grant-hash',hash2],{db:w2.DB,err(){},log(){},append(){}}),2,label+': exit code');undo2();
+  }
+  // Không đổi gì: applied.
+  const ok=await mk();assert.equal((await applyUnpin(ok.DB,'p-pos',{audit:auditTo([])})).status,'applied');
+});
+await test('(target) every audit line and the dry-run output carry the D1 target (db, config, mode, database_id from config) to tell staging from production',async()=>{
+  const toml='name = "x"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-prod"\ndatabase_id = "prod-id-1111"\n\n[env.staging]\n[[env.staging.d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-staging"\ndatabase_id = "stg-id-2222"\n';
+  assert.deepEqual(d1Identity(toml,'vltk-web-staging').map(b=>[b.section,b.database_id]),[['env.staging.d1_databases','stg-id-2222']]);
+  assert.deepEqual(d1Identity(toml,'vltk-web-prod').map(b=>b.database_id),['prod-id-1111']);
+  assert.deepEqual(d1Identity(toml,'nope'),[]);
+  const w=world();await matchingPinned(w);const out=[],audit=[];
+  const deps={err(){},log:s=>out.push(s),spawn:fakeWrangler(w,[]),platform:'linux',hashDb:w.DB,readConfig:()=>toml,append:l=>audit.push(l)};
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--id','a-match'],deps),0);
+  const t=JSON.parse(out[0]).target;assert.deepEqual([t.db,t.config,t.mode],['vltk-web-staging','wr.toml','remote']);assert.equal(t.databaseIds[0].database_id,'stg-id-2222');
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl'],deps),0);
+  assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id==='stg-id-2222'),'intent and result lines carry the target');
+  // Cùng grantHash trên prod: định danh đích khác -> hồ sơ phân biệt được.
+  const w2=world();await matchingPinned(w2);const audit2=[];
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl'],{...deps,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
+  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseIds[0].database_id==='prod-id-1111'));
+  assert.equal(audit.at(-1).grantHash,audit2.at(-1).grantHash,'same grantHash, different target');
+  // Lỗi đọc config: không chặn, nhưng ghi rõ.
+  const w3=world();await matchingPinned(w3);const out3=[];
+  assert.equal(await main(['--config','missing.toml','--db','d','--remote'],{...deps,spawn:fakeWrangler(w3,[]),readConfig:()=>{throw new Error('ENOENT');},log:s=>out3.push(s)}),0);assert.match(JSON.parse(out3[0]).target.configError,/ENOENT/);
 });
 await test('apply reads ONLY the target id: no unfiltered SELECT over quarantine / ledger (unrelated backlog is never downloaded)',async()=>{
   const w=world();await matchingPinned(w);for(let i=0;i<30;i++)await pinned(w,'noise-'+i);
