@@ -8,15 +8,16 @@ import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload,claimRoomR
 import {envNT} from '../src/nguyentu.js';
 import {readFileSync,existsSync} from 'node:fs';
 import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
-// Đích D1 của test: --apply bắt buộc --database-id khớp database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw` thêm
-// --config/--db/--database-id và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --database-id).
+// Đích D1 của test: --apply bắt buộc --target <remote|local>:<uuid> khớp CẢ chế độ lẫn database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw`
+// thêm --config/--db/--target (chế độ lấy từ --local/--remote; D1 tiêm không nêu chế độ thì thêm --remote) và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --target).
 const DBID='11111111-2222-3333-4444-555555555555';
 const cfgFor=(name,id=DBID)=>`[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${name}"\ndatabase_id = "${id}"\n`;
 const mainRaw=(argv,deps={})=>{
   const a=[...argv],val=f=>a.includes(f)?a[a.indexOf(f)+1]:null;
   if(a.includes('--apply')&&deps.db&&!a.includes('--config'))a.push('--config','c.toml');
   if(a.includes('--apply')&&deps.db&&!a.includes('--db'))a.push('--db','d1');
-  if(a.includes('--apply')&&!deps.noDbId&&!a.includes('--database-id'))a.push('--database-id',DBID);
+  if(a.includes('--apply')&&deps.db&&!a.includes('--local')&&!a.includes('--remote'))a.push('--remote');
+  if(a.includes('--apply')&&!deps.noDbId&&!a.includes('--target'))a.push('--target',(a.includes('--local')?'local':'remote')+':'+DBID);
   const d={...deps};if(a.includes('--config')&&!d.readConfig)d.readConfig=()=>cfgFor(val('--db')||'d1');
   return mainReal(a,d);
 };
@@ -26,6 +27,7 @@ const hashesOf=async(db,id)=>{const e=(await dryRunId(db,id)).entries[0];return 
 // `applyUnpinRaw`: giữ nguyên tham số của test, chỉ điền receipt/quarantine hash từ dry-run ngay trước khi gọi khi test không truyền (test của hai cờ này
 // truyền `expectedReceiptHash`/`expectedQuarantineHash` tường minh, kể cả null, hoặc gọi `applyUnpinStrict`).
 const applyUnpinRaw=async(db,id,o)=>{
+  o={confirmClaimCasDeployed:true,...o};   // điều kiện tiên quyết claim CAS: mặc định đã xác nhận; test của cờ này gọi applyUnpinStrict hoặc truyền false tường minh
   if(!o.expectedGrantHash||o.expectedReceiptHash!==undefined||o.expectedQuarantineHash!==undefined)return applyUnpinStrict(db,id,o);
   const h=await hashesOf(db,id);
   return applyUnpinStrict(db,id,{expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash,...o});
@@ -34,7 +36,7 @@ const applyUnpin=async(db,id,o)=>{const h=await hashesOf(db,id);return applyUnpi
 const main=async(argv,deps)=>{
   if(!argv.includes('--apply')||deps?.noConfirm)return mainRaw(argv,deps);
   const id=argv[argv.indexOf('--id')+1],src=deps?.db||deps?.hashDb,h=id&&src?await hashesOf(src,id):null;
-  return mainRaw([...argv,'--confirm-outbox-checked',...(h?['--grant-hash',h.grantHash,...(deps?.noHashes?[]:['--receipt-hash',h.receiptHash,'--quarantine-hash',h.quarantineHash])]:[])],deps);
+  return mainRaw([...argv,'--confirm-outbox-checked',...(deps?.noClaimCas?[]:['--confirm-claim-cas-deployed']),...(h?['--grant-hash',h.grantHash,...(deps?.noHashes?[]:['--receipt-hash',h.receiptHash,'--quarantine-hash',h.quarantineHash])]:[])],deps);
 };
 const SCHEMA=fileURLToPath(new URL('../schema.sql',import.meta.url));
 const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}',PRODUCER='combat:'+'a'.repeat(64);
@@ -617,13 +619,13 @@ await test('(target) every audit line and the dry-run output carry the D1 target
   const w=world();await matchingPinned(w);const out=[],audit=[];
   const deps={err(){},log:s=>out.push(s),spawn:fakeWrangler(w,[]),platform:'linux',hashDb:w.DB,readConfig:()=>tomlStg,append:l=>audit.push(l)};
   assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--id','a-match'],deps),0);
-  const t=JSON.parse(out[0]).target;assert.deepEqual([t.db,t.config,t.mode],['vltk-web-staging','wr.toml','remote']);assert.equal(t.databaseIds[0].database_id,STG);assert.equal(t.databaseId,STG,'the dry-run prints the locked database_id');
-  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl','--database-id',STG],deps),0);
-  assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id===STG&&l.target.databaseId===STG),'intent and result lines carry the target and the uuid');
+  const t=JSON.parse(out[0]).target;assert.deepEqual([t.db,t.config,t.mode],['vltk-web-staging','wr.toml','remote']);assert.equal(t.databaseIds[0].database_id,STG);assert.equal(t.databaseId,STG,'the dry-run prints the locked database_id');assert.equal(t.token,'remote:'+STG,'the dry-run prints the approval token <mode>:<uuid>');
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl','--target','remote:'+STG],deps),0);
+  assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id===STG&&l.target.databaseId===STG&&l.target.token==='remote:'+STG),'intent and result lines carry the target, the uuid and the token');
   // Cùng grantHash trên prod: định danh đích khác -> hồ sơ phân biệt được.
   const w2=world();await matchingPinned(w2);const audit2=[];
-  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl','--database-id',PRD],{...deps,readConfig:()=>tomlPrd,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
-  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseId===PRD));
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl','--target','local:'+PRD],{...deps,readConfig:()=>tomlPrd,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
+  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseId===PRD&&l.target.token==='local:'+PRD));
   assert.equal(audit.at(-1).grantHash,audit2.at(-1).grantHash,'same grantHash, different target');
   // Lỗi đọc config với D1 TIÊM (test): không chặn dry-run, nhưng ghi rõ; với D1 thật thì không xác định được đích -> từ chối (xem test khóa đích).
   const w3=world();await matchingPinned(w3);const out3=[];
@@ -640,20 +642,23 @@ await test('(D1 target lock) one database_id for the whole run: not unique -> re
   const A=['--config','wr.toml','--db','d1','--remote'],APPLY=[...A,'--apply','--id','a-match','--audit','a.jsonl'];
   const fresh=async()=>{const w=world();await matchingPinned(w);return w;};
   // 1) Một config frozen cho MỌI lệnh; nội dung chỉ chứa đúng khối đã khóa; thư mục tạm bị xóa sau khi chạy.
-  const w1=await fresh(),r1=await run([...APPLY,'--database-id',STG],{world:w1});
+  const w1=await fresh(),r1=await run([...APPLY,'--target','remote:'+STG],{world:w1});
   assert.equal(r1.code,0);assert.ok(r1.frozen.length>=4);assert.equal(new Set(r1.frozen.map(f=>f.path)).size,1,'one frozen config for every command');
   assert.notEqual(r1.frozen[0].path,'wr.toml','wrangler is NOT pointed at the original --config');assert.ok(!existsSync(r1.frozen[0].path),'the temporary frozen config is removed');
   assert.equal((r1.frozen[0].text.match(/\[\[d1_databases\]\]/g)||[]).length,1);assert.match(r1.frozen[0].text,new RegExp('database_id = "'+STG+'"'));assert.match(r1.frozen[0].text,/database_name = "d1"/);
-  assert.ok(r1.audit.length>=2&&r1.audit.every(l=>l.target.databaseId===STG),'every audit line carries the uuid');
-  // 2) --apply không có --database-id / sai uuid -> từ chối trước mọi lệnh (không spawn, không ghi, không audit).
-  for(const [label,flags] of [['missing',[]],['wrong',['--database-id',PRD]]]){
+  assert.ok(r1.audit.length>=2&&r1.audit.every(l=>l.target.databaseId===STG&&l.target.token==='remote:'+STG),'every audit line carries the uuid and the token');
+  // 2) --apply không có --target / sai uuid / ĐỔI CHẾ ĐỘ với cùng uuid -> từ chối trước mọi lệnh (không spawn, không ghi, không audit). --database-id cũ không còn được nhận.
+  for(const [label,flags,re] of [['missing',[],/--target/],['wrong uuid',['--target','remote:'+PRD],/KHÔNG khớp đích thực tế/],['same uuid, other mode (local approval used with --remote)',['--target','local:'+STG],/KHÔNG khớp đích thực tế/],['old flag',['--database-id',STG],/--database-id đã được thay bằng --target/]]){
     const w=await fresh(),before=w.dump(),r=await run([...APPLY,...flags],{world:w,extra:{noDbId:true}});
-    assert.equal(r.code,2,label);assert.match(r.errs.join('\n'),label==='missing'?/--database-id/:/KHÔNG khớp database_id/,label);assert.equal(r.calls.length,0,label+': wrangler never spawned');assert.equal(r.audit.length,0,label);assert.equal(w.dump(),before,label);
+    assert.equal(r.code,2,label);assert.match(r.errs.join('\n'),re,label);assert.equal(r.calls.length,0,label+': wrangler never spawned');assert.equal(r.audit.length,0,label);assert.equal(w.dump(),before,label);
   }
+  {const w=await fresh(),before=w.dump(),r=await run(['--config','wr.toml','--db','d1','--local','--apply','--id','a-match','--audit','a.jsonl','--target','remote:'+STG],{world:w,extra:{noDbId:true}});
+   assert.equal(r.code,2,'remote approval used with --local');assert.match(r.errs.join('\n'),/KHÔNG khớp đích thực tế/);assert.equal(r.calls.length,0);assert.equal(r.audit.length,0);assert.equal(w.dump(),before);}
+  assert.throws(()=>parseArgs(['--target','sandbox:'+STG]),/--target cần dạng/);assert.throws(()=>parseArgs(['--target','remote:not-a-uuid']),/--target cần dạng/);assert.equal(parseArgs(['--target','local:'+STG.toUpperCase()]).target,'local:'+STG,'the uuid part is case-insensitive and lowercased');
   // 3) Không xác định được MỘT database_id duy nhất -> từ chối (cả dry-run): nhiều id khác nhau, chỉ có trong [env.*], thiếu id, không phải UUID.
   const two=cfgFor('d1',STG)+cfgFor('d1',PRD),envOnly='[env.production]\n[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "d1"\ndatabase_id = "'+PRD+'"\n',noId='[[d1_databases]]\nbinding = "DB"\ndatabase_name = "d1"\n',badId=cfgFor('d1','not-a-uuid');
   for(const [label,config] of [['two ids',two],['env only',envOnly],['no id',noId],['not a uuid',badId]]){
-    for(const argv of [A,[...APPLY,'--database-id',STG]]){
+    for(const argv of [A,[...APPLY,'--target','remote:'+STG]]){
       const w=await fresh(),before=w.dump(),r=await run(argv,{world:w,config});
       assert.equal(r.code,2,label);assert.match(r.errs.join('\n'),/MỘT database_id duy nhất|không xác định được/,label);assert.equal(r.calls.length,0,label+': nothing spawned');assert.equal(w.dump(),before,label);
     }
@@ -661,7 +666,7 @@ await test('(D1 target lock) one database_id for the whole run: not unique -> re
   assert.equal(lockTarget(two.replace(PRD,STG),'d1').databaseId,STG,'the same id in two blocks is still unique');
   // 4) Config đổi (sang DB khác) SAU khi khóa và TRƯỚC lệnh ghi đầu tiên -> từ chối, không ghi gì; lệnh đọc đã dùng bản frozen.
   const w4=await fresh(),before4=w4.dump();
-  const r4=await run([...APPLY,'--database-id',STG],{world:w4,config:n=>n===1?cfgFor('d1',STG):cfgFor('d1',PRD)});
+  const r4=await run([...APPLY,'--target','remote:'+STG],{world:w4,config:n=>n===1?cfgFor('d1',STG):cfgFor('d1',PRD)});
   assert.equal(r4.code,2);assert.match(r4.errs.join('\n'),/database_id của --db trong --config đã đổi/);assert.equal(w4.dump(),before4,'nothing written');
   assert.ok(!r4.calls.some(c=>!/^SELECT/i.test(c.args[c.args.indexOf('--command')+1])),'no write command reached wrangler');
   assert.ok(r4.frozen.every(f=>f.text.includes(STG)&&!f.text.includes(PRD)),'every command that did run used the frozen (approved) id');
@@ -713,11 +718,16 @@ await test('(outbox) a-unpin refuses --apply without --confirm-outbox-checked (n
   await assert.rejects(()=>applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),operator:'op1',confirmOutboxChecked:true,expectedGrantHash:'0'.repeat(64)}),/KHÔNG khớp/,'a different hash is refused');
   assert.equal(w.dump(),before);assert.deepEqual(lines,[],'refusals write nothing and leave no audit line');
   const errs=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:w.DB,err:s=>errs.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs.join('\n'),/--confirm-outbox-checked/);assert.equal(w.dump(),before);assert.deepEqual(lines,[]);
-  const errs2=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked'],{db:w.DB,err:s=>errs2.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs2.join('\n'),/--grant-hash/);assert.equal(w.dump(),before);
-  const errs3=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked','--grant-hash','abc'],{db:w.DB,err:s=>errs3.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs3.join('\n'),/64 ký tự hex/);
-  assert.match(h.note,new RegExp('--confirm-outbox-checked, --grant-hash '+h.grantHash+', --receipt-hash <hash\\|none> VÀ --quarantine-hash <hash\\|none>'),'the dry-run tells the operator which flags and hash to pass');
+  const errs2=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked'],{db:w.DB,err:s=>errs2.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs2.join('\n'),/--confirm-claim-cas-deployed/);assert.equal(w.dump(),before);
+  const errs2b=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked','--confirm-claim-cas-deployed'],{db:w.DB,err:s=>errs2b.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs2b.join('\n'),/--grant-hash/);assert.equal(w.dump(),before);
+  const errs3=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked','--confirm-claim-cas-deployed','--grant-hash','abc'],{db:w.DB,err:s=>errs3.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs3.join('\n'),/64 ký tự hex/);
+  assert.match(h.note,new RegExp('--confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash '+h.grantHash+', --receipt-hash <hash\\|none>, --quarantine-hash <hash\\|none> VÀ --target <remote\\|local>:<uuid>'),'the dry-run tells the operator which flags and hash to pass');
+  // Điều kiện tiên quyết claim CAS: thiếu --confirm-claim-cas-deployed -> từ chối (lớp apply nào cũng vậy), không ghi, không audit; thông điệp nêu rõ đó là lời xác nhận của người vận hành.
+  const hh=await hashesOf(w.DB,'a-match');
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hh.grantHash,expectedReceiptHash:hh.receiptHash,expectedQuarantineHash:hh.quarantineHash}),e=>/--confirm-claim-cas-deployed/.test(e.message)&&/KHÔNG kiểm chứng được bằng máy/.test(e.message)&&/wrangler deployments list/.test(e.message)&&/bản trước T09 hoặc T09 trước CAS/.test(e.message));
+  assert.equal(w.dump(),before,'nothing written');assert.deepEqual(lines,[],'no audit line');
   const res=await applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),operator:'op1',confirmOutboxChecked:true,expectedGrantHash:h.grantHash});
-  assert.equal(res.status,'applied');assert.ok(lines.length>=2&&lines.every(l=>l.confirmOutboxChecked===true&&l.operator==='op1'&&l.grantHash===h.grantHash),'every audit line carries the flag, the operator and the grant hash');assert.equal(lines[0].quarantineHash,h.quarantineHash);assert.equal(lines[0].receiptHash,h.receiptHash);
+  assert.equal(res.status,'applied');assert.ok(lines.length>=2&&lines.every(l=>l.confirmOutboxChecked===true&&l.confirmClaimCasDeployed===true&&l.operator==='op1'&&l.grantHash===h.grantHash),'every audit line carries both confirmations, the operator and the grant hash');assert.equal(lines[0].quarantineHash,h.quarantineHash);assert.equal(lines[0].receiptHash,h.receiptHash);
   // Mọi lớp apply (kể cả resume / paid-cleanup / ledger-resume) đều cần cờ VÀ hash: chúng cũng gỡ quarantine/resolve sổ trong lúc outbox có thể đã đổi.
   const v=world();await matchingPinned(v);const undo=v.before(/^DELETE FROM room_reward_quarantine/,()=>{throw Object.assign(new Error('rejected'),{definite:true});});
   await assert.rejects(()=>applyUnpin(v.DB,'a-match',{audit:auditTo([])}));undo();
@@ -829,7 +839,7 @@ await test('(S3 owner tuple) grant WITHOUT uid: renaming account A->B AND replac
 });
 await test('(receipt/quarantine hash) apply requires --receipt-hash and --quarantine-hash (hex or none) matching the approved dry-run; receipt claimed 2->1 after dry-run is refused; the audit records all three hashes',async()=>{
   const w=world();await matchingPinned(w);const h=await hashesOf(w.DB,'a-match');assert.match(h.receiptHash,/^[0-9a-f]{64}$/);assert.match(h.quarantineHash,/^[0-9a-f]{64}$/);
-  const dump=w.dump(),lines=[];const base={audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:h.grantHash};
+  const dump=w.dump(),lines=[];const base={audit:auditTo(lines),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:h.grantHash};
   await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base}),/--receipt-hash/,'missing --receipt-hash');
   await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:h.receiptHash}),/--quarantine-hash/,'missing --quarantine-hash');
   await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:'0'.repeat(64),expectedQuarantineHash:h.quarantineHash}),/--receipt-hash .*KHÔNG khớp/);
@@ -841,8 +851,8 @@ await test('(receipt/quarantine hash) apply requires --receipt-hash and --quaran
   // Lớp ledger-resume: quarantine vắng -> `none`; một hash cụ thể khi vắng bị từ chối.
   const r=world();await matchingPinned(r);r.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
   const hr=await hashesOf(r.DB,'a-match');assert.equal(hr.quarantineHash,'none');
-  await assert.rejects(()=>applyUnpinStrict(r.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:h.quarantineHash}),/--quarantine-hash .*KHÔNG khớp/);
-  const linesR=[];const resR=await applyUnpinStrict(r.DB,'a-match',{audit:auditTo(linesR),confirmOutboxChecked:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:'none'});
+  await assert.rejects(()=>applyUnpinStrict(r.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:h.quarantineHash}),/--quarantine-hash .*KHÔNG khớp/);
+  const linesR=[];const resR=await applyUnpinStrict(r.DB,'a-match',{audit:auditTo(linesR),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:'none'});
   assert.equal(resR.status,'applied');for(const l of linesR){assert.equal(l.grantHash,hr.grantHash);assert.equal(l.receiptHash,hr.receiptHash);assert.equal(l.quarantineHash??null,null);}
   // Audit đầy đủ ba hash ở dòng intent VÀ dòng kết quả (đường a-unpin).
   const a=world();await matchingPinned(a);const ha=await hashesOf(a.DB,'a-match'),linesA=[];assert.equal((await applyUnpin(a.DB,'a-match',{audit:auditTo(linesA)})).status,'applied');
@@ -921,7 +931,7 @@ await test('(audit phases) read phases are told apart from write phases: a rejec
   const rejected=()=>Object.assign(new Error('D1 rejected the SELECT'),{definite:true});
   const mk=async()=>{const w=world();await matchingPinned(w);return w;};
   const toLedgerResume=w=>w.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
-  const run=async(w,lines)=>{const h=await hashesOf(w.DB,'a-match');return applyUnpinStrict(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:h.grantHash,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash}).then(()=>null,e=>e);};
+  const run=async(w,lines)=>{const h=await hashesOf(w.DB,'a-match');return applyUnpinStrict(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:h.grantHash,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash}).then(()=>null,e=>e);};
   // (a) a-unpin: S1, S2 đã chạy, SELECT đọc lại trước S3 bị từ chối -> S3 chưa gửi, unknown-result.
   const a=await mk();let armA=false;const u1=a.after(/^DELETE FROM room_reward_quarantine/,()=>{armA=true;});
   const u2=a.beforeRead(/AS rid/,sql=>{if(armA&&!/ledger_table_present/.test(sql)){armA=false;throw rejected();}});
@@ -946,6 +956,60 @@ await test('(audit phases) read phases are told apart from write phases: a rejec
   const e=await mk();const u8=e.before(/^UPDATE room_reward_conflicts SET resolved=1/,()=>{throw rejected();});
   const linesE=[];const eE=await run(e,linesE);u8();
   assert.equal(eE.auditStatus,'applied-ledger-pending');assert.match(eE.cleanup,/bước S3 bị D1 từ chối/);assert.equal(linesE.at(-1).status,'applied-ledger-pending');assert.deepEqual(linesE.at(-1).changes,{receipt:1,quarantine:1,ledger:null});
+});
+await test('(final snapshot, one SELECT) the final check for a grant WITHOUT uid/characterId matches the receipt from the data INSIDE the snapshot: exactly ONE SELECT after the last write, no owner lookup outside it; the same outcomes as the product predicate',async()=>{
+  const SHAPES=[['no uid, no characterId',{uid:undefined,characterId:undefined}],['no uid, characterId present',{uid:undefined}],['uid present, no characterId',{characterId:undefined}],['uid and characterId present',{}]];
+  for(const [label,over] of SHAPES){
+    // (1) Không có hàng sổ cùng hash (không có S3): SAU S2 chỉ còn ĐÚNG MỘT câu SELECT (snapshot); đếm MỌI câu SELECT, không chỉ câu chứa ledger_table_present.
+    const a=world();await matchingPinned(a,'a-match',BAD,over);a.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");
+    let armed=false,n=0;const sqls=[];const u1=a.after(/^DELETE FROM room_reward_quarantine/,()=>{armed=true;});const u2=a.beforeRead(/^SELECT/,sql=>{if(armed){n++;sqls.push(sql.slice(0,40));}});
+    const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo([])});u2();u1();
+    assert.equal(resA.status,'applied',label);assert.equal(n,1,label+': exactly one SELECT after S2 ('+sqls.join(' | ')+')');assert.match(sqls[0],/AS rid/);
+    // (2) Có S3: sau lệnh ghi CUỐI (S3) chỉ còn đúng một SELECT.
+    const b=world();await matchingPinned(b,'a-match',BAD,over);let armB=false,nB=0;const u3=b.after(/^UPDATE room_reward_conflicts SET resolved=1/,()=>{armB=true;});const u4=b.beforeRead(/^SELECT/,()=>{if(armB)nB++;});
+    const resB=await applyUnpin(b.DB,'a-match',{audit:auditTo([])});u4();u3();assert.equal(resB.status,'applied',label);assert.equal(nB,1,label+': exactly one SELECT after S3');
+  }
+  // Kết quả giống vị từ sản phẩm khi trạng thái lệch SAU S2 (grant không uid): receipt bị thay payload -> partial; receipt chuyển cho user khác kèm tên tài khoản chuyển theo -> partial; tên đổi không kèm receipt -> partial có lý do về tên.
+  const NOUID={uid:undefined,characterId:undefined};
+  const mkU=async()=>{const w=world();w.DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(2,'other','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(2,0,'{\"name\":\"hero2\",\"lvl\":30,\"exp\":0}')");await matchingPinned(w,'a-match',BAD,NOUID);w.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");return w;};
+  for(const [label,sql,re] of [['payload changed',"UPDATE room_rewards SET payload='{\"kind\":\"qcKq\",\"tin\":[],\"x\":2}' WHERE id='a-match'",/receipt không còn khớp grant/],['account renamed',"UPDATE users SET ten='someone' WHERE id=1",/tên tài khoản của grant không còn ánh xạ/],['receipt handed to another user together with the account name',"UPDATE users SET ten='old' WHERE id=1; UPDATE users SET ten='ledger' WHERE id=2; UPDATE room_rewards SET user_id=2,character_id=(SELECT id FROM characters WHERE user_id=2) WHERE id='a-match'",/chủ sở hữu/],['owner character deleted',"DELETE FROM characters WHERE user_id=1",/chủ sở hữu|receipt không còn khớp/]]){
+    const w=await mkU();const u=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.exec(sql));const res=await applyUnpin(w.DB,'a-match',{audit:auditTo([])});u();
+    assert.equal(res.status,'partial',label);assert.match(res.cleanup,re,label);
+  }
+});
+await test('(precheck refused) the config re-read before a write refuses it BEFORE it is sent: the audit says that write was NOT sent (precheck-refused), never "rejected by D1"; the ledger row stays unresolved',async()=>{
+  const run=async(config,w)=>{
+    const calls=[],errs=[],audit=[],spawn=fakeWrangler(w,calls),readCalls=[];
+    const code=await main(['--config','wr.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl','--target','remote:'+STG],{err:s=>errs.push(s),log(){},spawn,platform:'linux',append:l=>audit.push(l),hashDb:w.DB,readConfig:()=>{readCalls.push(1);return config(readCalls.length);}});
+    return {code,calls,errs,audit,readCalls};
+  };
+  const writes=calls=>calls.filter(c=>!/^SELECT/i.test(c.args[c.args.indexOf('--command')+1]));
+  // UUID đổi ngay trước S3 (lần đọc config thứ 1 = khóa đích, 2 = trước S1, 3 = trước S2, 4 = trước S3).
+  const w=world();await matchingPinned(w);const r=await run(n=>n<=3?cfgFor('d1',STG):cfgFor('d1',PRD),w);
+  assert.equal(r.code,2);assert.equal(r.readCalls.length,4,'the config was re-read before each of S1, S2, S3');
+  assert.equal(writes(r.calls).length,2,'only S1 and S2 reached wrangler');
+  const last=r.audit.at(-1);assert.equal(last.status,'partial');assert.equal(last.precheckRefused,'S3');assert.deepEqual(last.changes,{receipt:1,quarantine:1,ledger:null});
+  assert.match(last.cleanup,/precheck-refused: S3 CHƯA được gửi/);assert.match(last.cleanup,/đã gửi S1, S2/);assert.doesNotMatch(last.cleanup,/bị D1 từ chối/);assert.doesNotMatch(last.cleanup,/applied-ledger-pending/);
+  assert.equal(w.ledger('a-match')[0].resolved,0,'the ledger row is not resolved');assert.match(r.errs.join('\n'),/precheck-refused: S3 CHƯA được gửi/);
+  // Trước S1: chưa gửi lệnh ghi nào -> error, precheckRefused S1.
+  const w1=world();await matchingPinned(w1);const dump1=w1.dump();const r1=await run(n=>n===1?cfgFor('d1',STG):cfgFor('d1',PRD),w1);
+  assert.equal(r1.code,2);assert.equal(writes(r1.calls).length,0);assert.equal(w1.dump(),dump1);const l1=r1.audit.at(-1);assert.equal(l1.status,'error');assert.equal(l1.precheckRefused,'S1');assert.match(l1.cleanup,/precheck-refused: S1 CHƯA được gửi/);
+  // Trước S2: S1 đã gửi, S2 chưa.
+  const w2=world();await matchingPinned(w2);const r2=await run(n=>n<=2?cfgFor('d1',STG):cfgFor('d1',PRD),w2);
+  assert.equal(writes(r2.calls).length,1);const l2=r2.audit.at(-1);assert.equal(l2.status,'partial');assert.equal(l2.precheckRefused,'S2');assert.deepEqual(l2.changes,{receipt:1,quarantine:null,ledger:null});assert.match(l2.cleanup,/precheck-refused: S2 CHƯA được gửi/);
+  // Đối chứng: phản hồi D1 từ chối xác định S3 (lệnh ĐÃ gửi) vẫn là "bị D1 từ chối" và KHÔNG có precheckRefused (xem test '(audit phases)' (e)).
+});
+await test('(claim CAS prerequisite) every --apply needs --confirm-claim-cas-deployed (operator attestation): without it nothing is written, no audit line, exit 2; the audit stores the flag',async()=>{
+  const w=world();await matchingPinned(w);const before=w.dump(),errs=[],audit=[];
+  assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:w.DB,noClaimCas:true,err:s=>errs.push(s),log(){},append:l=>audit.push(l)}),2);
+  assert.match(errs.join('\n'),/--confirm-claim-cas-deployed/);assert.match(errs.join('\n'),/KHÔNG kiểm chứng được bằng máy/);assert.match(errs.join('\n'),/wrangler deployments list/);assert.match(errs.join('\n'),/bản trước T09 hoặc T09 trước CAS/);
+  assert.equal(w.dump(),before,'nothing written');assert.deepEqual(audit,[],'no audit line');
+  // Mọi lớp apply: ledger-resume cũng bị chặn khi thiếu cờ.
+  const r=world();await matchingPinned(r);r.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");const hr=await hashesOf(r.DB,'a-match'),dumpR=r.dump();
+  await assert.rejects(()=>applyUnpinStrict(r.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:hr.quarantineHash}),/--confirm-claim-cas-deployed/);assert.equal(r.dump(),dumpR);
+  // Có cờ: applied và audit (intent + kết quả) lưu cờ.
+  const ok=world();await matchingPinned(ok);const okAudit=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:ok.DB,err(){},log(){},append:l=>okAudit.push(l)}),0);
+  assert.ok(okAudit.length>=2&&okAudit.every(l=>l.confirmClaimCasDeployed===true));
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");

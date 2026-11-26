@@ -145,6 +145,12 @@ async function conflictLedgerStatement(db,grant,reason,now=Date.now()){
 // Chủ sở hữu được suy ra như publishGrants: grant mang uid/characterId, nếu thiếu thì tra theo tài khoản và ô.
 export {roomRewardPayload};
 export const ROOM_GRANT_KINDS=Object.freeze([...RECEIPT_KINDS].filter(kind=>kind!==QC_LOOT.kind&&kind!==PRIVATE_DEATH_KIND));
+// Phần thuần (không truy vấn): receipt khớp grant khi đã biết chủ sở hữu (user, nhân vật). Công cụ đối soát dùng riêng nó ở snapshot cuối, nơi
+// chủ sở hữu đã nằm sẵn trong MỘT câu SELECT (không truy vấn lại ngoài snapshot).
+export function grantReceiptMatchesOwner(grant,receipt,ownerUid,ownerCharacter){
+  if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
+  return storedReceiptMatches(receipt,grant,ownerUid,ownerCharacter,roomRewardPayload(grant));
+}
 export async function roomGrantReceiptMatches(db,grant,receipt){
   if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
   let ownerUid=grant.uid,ownerCharacter=grant.characterId;
@@ -152,7 +158,7 @@ export async function roomGrantReceiptMatches(db,grant,receipt){
     if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
     else{const owner=await db.prepare('SELECT u.id AS owner_user,c.id AS owner_character FROM users u LEFT JOIN characters c ON c.user_id=u.id AND c.slot=? WHERE u.ten=?').bind(grant.slot,grant.account).first();ownerUid=owner?.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:owner?.owner_character;}
   }
-  return storedReceiptMatches(receipt,grant,ownerUid,ownerCharacter,roomRewardPayload(grant));
+  return grantReceiptMatchesOwner(grant,receipt,ownerUid,ownerCharacter);
 }
 // Quarantine evidence for a grant that has no receipt. The write is guarded so it never lands beside a receipt, and the
 // result is a read of both stores: INSERT OR IGNORE proves nothing about a foreign row or a race, so only evidence that
