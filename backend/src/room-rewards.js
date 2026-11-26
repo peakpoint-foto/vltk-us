@@ -22,6 +22,19 @@ export const ROOM_REWARD_DAY_SQL="CASE WHEN json_valid(payload) THEN json_extrac
 export const ROOM_REWARD_ACCOUNT_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END";
 // Valid dated history is deliberately absent from the reconciliation index.
 export const ROOM_REWARD_REVIEW_SQL="CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END";
+// Bảng sổ conflict (T09 Mức 1) KHÔNG nằm trong batch khởi tạo bắt buộc ở trên: lỗi riêng của DDL này không được làm hỏng publisher hay claim.
+// Migration 0029 là đường chính; đây chỉ là đường dự phòng tạo bảng khi chưa áp migration. Lỗi được bắt, log `room-reward-ledger-schema-error`
+// (không throw) và việc ghi sổ bị bỏ qua cho tới khi bảng có mặt (thử lại ở flush sau có conflict).
+const ledgerReady=new WeakSet();
+async function ledgerSchema(db){
+  if(ledgerReady.has(db))return true;
+  try{
+    await db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash))").run();
+    ledgerReady.add(db);return true;
+  }catch(e){
+    console.error('room-reward-ledger-schema-error',JSON.stringify({message:String(e?.message||e).slice(0,200)}));return false;
+  }
+}
 export async function roomRewardSchema(db) {
   let ready=initialized.get(db);
   if(!ready) {
@@ -31,7 +44,6 @@ export async function roomRewardSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_checkpoints(producer TEXT NOT NULL PRIMARY KEY,sequence INTEGER NOT NULL CHECK(sequence>=0),updated_at INTEGER NOT NULL CHECK(updated_at>=0))"),
-      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash))"),
       db.prepare("CREATE INDEX IF NOT EXISTS room_reward_positions_retention ON room_reward_positions(published_at,receipt_id)"),
     ]).then(async()=>{
       const columns=await db.prepare('PRAGMA table_info(room_rewards)').all();
@@ -188,8 +200,8 @@ async function writeGroups(db,groups,size=64){
 // quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
 // (backlog > LEDGER_PER_FLUSH) được ghi ở các flush kế theo kiểu CỐ GẮNG, KHÔNG có bảo đảm phủ hết: mỗi flush lấy LEDGER_PER_FLUSH grant bắt đầu
 // từ một con trỏ theo CHỈ SỐ trong danh sách ứng viên (lưu tạm trên ph), và danh sách đó không ổn định giữa các flush (queueRoomRewards xóa rồi chèn
-// lại khóa tài khoản nên thứ tự đổi; grant được ACK rời danh sách; grant mới vào), nên một chỉ số cũ có thể bỏ sót hoặc lặp grant. Grant mới vào
-// outbox được ưu tiên về mặt thời gian (chúng được ghi ngay ở flush đầu tiên thấy chúng nếu còn hạn mức), nhưng không có cam kết nào rằng mọi grant
+// lại khóa tài khoản nên thứ tự đổi; grant được ACK rời danh sách; grant mới vào), nên một chỉ số cũ có thể bỏ sót hoặc lặp grant. Hành vi là
+// XOAY VÒNG theo chỉ số (không ưu tiên theo tuổi hay theo grant mới): không có cam kết nào rằng mọi grant
 // conflict sẽ vào sổ. MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
 // ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng hoặc một tài khoản; Map, vì tên tài khoản như
 // `__proto__` hay `*` là hợp lệ) vì danh sách ứng viên của hai phạm vi khác nhau. GIỚI HẠN: con trỏ chỉ sống trên instance DO (không lưu bền);
@@ -198,14 +210,17 @@ async function writeGroups(db,groups,size=64){
 export const LEDGER_PER_FLUSH=25;
 function pickLedger(ph,entries,budget,scope){
   if(entries.length<=budget)return entries;
-  const cursors=ph._ledgerCursors||(ph._ledgerCursors=new Map()),start=(cursors.get(scope)||0)%entries.length,take=[...entries.slice(start),...entries.slice(0,start)].slice(0,budget);
-  cursors.set(scope,start+take.length);
+  // Xoay vòng theo CHỈ SỐ: lấy đúng `budget` phần tử liên tiếp (vòng quanh) từ con trỏ, không sao chép cả backlog. Không ưu tiên theo tuổi.
+  const cursors=ph._ledgerCursors||(ph._ledgerCursors=new Map()),n=entries.length,start=(cursors.get(scope)||0)%n,take=[];
+  for(let i=0;i<budget;i++)take.push(entries[(start+i)%n]);
+  cursors.set(scope,(start+budget)%n);
   return take;
 }
 // Ghi sổ tối đa LEDGER_PER_FLUSH conflict; lỗi ghi sổ không bao giờ throw (chỉ log id): grant conflict chưa từng được ACK nên ở lại outbox
 // và flush sau ghi lại.
 async function writeLedger(ph,db,ledger,scope){
   if(!ledger.length)return;
+  if(!await ledgerSchema(db))return;   // bảng sổ chưa có và không tạo được: bỏ qua việc ghi sổ (grant vẫn ở outbox/đã ghim)
   let picked=[];
   try{
     picked=pickLedger(ph,ledger,LEDGER_PER_FLUSH,scope);

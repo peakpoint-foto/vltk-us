@@ -96,6 +96,26 @@ await test('failure to record never breaks the flush: no throw, conflicts stay u
   DB.raw.exec('DROP TRIGGER ledger_fail');
   assert.ok((await flushed(ph)) instanceof RoomRewardConflict);assert.deepEqual(ledgerRows().map(r=>r.id),['a-bad','c-claimed'],'the next flush records them');
 });
+await test('ledger DDL is NOT in the mandatory schema batch: a failing CREATE TABLE room_reward_conflicts is caught (room-reward-ledger-schema-error), publisher and claim keep working, and the ledger is written once the table can be created',async()=>{
+  const D2=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
+  D2.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}'); DROP TABLE room_reward_conflicts");
+  const cid=D2.raw.prepare('SELECT id FROM characters WHERE user_id=1 AND slot=0').get().id,tableOf=()=>D2.raw.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name='room_reward_conflicts'").get().n;
+  const g=(id,kn=7)=>({id,account:ACCOUNT,kind:'qcKq',zone:319,kn,tin:[],slot:0,uid:1,characterId:cid,metadata:{}});
+  D2.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,?)').run('a-bad',1,0,cid,319,7,'{"kind":"qcKq","tin":[],"x":1}',0);
+  let broken=true;const realPrepare=D2.prepare;
+  D2.prepare=sql=>broken&&/^CREATE TABLE IF NOT EXISTS room_reward_conflicts/.test(sql)?{bind(){return this;},run:async()=>{throw new Error('ddl blocked');}}:realPrepare.call(D2,sql);
+  const ph={env:{DB:D2},qcCho:new Map([[ACCOUNT,{kn:16,tin:[],_grants:[g('a-bad'),g('z-good',9)]}]])};
+  const errors=[],real=console.error;console.error=(...a)=>errors.push(a.join(' '));
+  let error;try{error=await flushRoomRewards(ph).then(()=>null,e=>e);await claimRoomRewards(envNT({DB:D2}),1,0);}finally{console.error=real;}
+  assert.ok(error instanceof RoomRewardConflict,'only the conflict report is raised, never the DDL failure');assert.doesNotMatch(String(error.message),/ddl blocked/);
+  assert.equal(D2.raw.prepare("SELECT exp FROM room_rewards WHERE id='z-good'").get().exp,9,'the sound grant published');
+  assert.deepEqual(ph.qcCho.get(ACCOUNT)._grants.map(x=>x.id),['a-bad'],'the sound grant was ACKed, the conflict grant stays in the outbox');
+  assert.equal(D2.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-bad'").get().claimed,2,'the pin ran');
+  assert.equal(tableOf(),0,'no ledger table');assert.ok(errors.some(l=>l.startsWith('room-reward-ledger-schema-error')),'schema error logged');assert.ok(!errors.some(l=>l.startsWith('room-reward-ledger-error')));
+  broken=false;D2.prepare=realPrepare;
+  assert.ok((await flushRoomRewards(ph).then(()=>null,e=>e)) instanceof RoomRewardConflict);
+  assert.equal(tableOf(),1,'the table is created once the DDL works');assert.deepEqual(D2.raw.prepare('SELECT id FROM room_reward_conflicts').all().map(r=>r.id),['a-bad'],'and the ledger is written');
+});
 // Số query đo trên cùng kịch bản với publisher TRƯỚC thay đổi này (origin/main 9320a25): đường bình thường không đổi.
 const NORMAL_PATH_QUERIES=20*3;
 await test('normal path: writes nothing to room_reward_conflicts and costs the same queries as before the ledger',async()=>{
