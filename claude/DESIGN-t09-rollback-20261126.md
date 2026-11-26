@@ -1,11 +1,15 @@
 # Thiết kế: T09 room-rewards, rollback và công cụ gỡ quarantine (26/11/2026)
 
-Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Nội dung dưới đây là thiết kế gốc; chỗ lệch so với bản cài đặt:
+Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Diễn tập staging: do orchestrator chạy sau khi merge nhánh vào staging; kết quả ghi vào `TASKS.md` trước merge #110 (lệnh cụ thể: runbook mục 5).
 
-- Mức 0 (`claude/T09-ROLLBACK-GATE-20261126.md`): repo không có công tắc riêng dừng publisher; dùng cửa sổ bảo trì (`cau_hinh.bao_tri`), dump cuối sau khi dừng, kiểm ổn định hai lần đọc. Bảo trì chưa được chứng minh dừng publisher trong Durable Object.
-- Mức 1: sổ khóa `(id, grant_hash)` (mỗi phiên bản grant một hàng), không phải `id` duy nhất như sơ đồ ở mục 3.
-- Mức 2: đọc/ghi D1 bằng `wrangler d1 execute --command` (một câu lệnh mỗi lần), không phải một batch nguyên tử; ba lệnh tự guard chạy tuần tự, mọi tiền tố an toàn; có kiểm `room_reward_positions`; ca B7 chỉ in bằng chứng (`b-verify-manual`), không tự gỡ ghim.
-- Kiểm thử mục 5: (1) đã có test Durable Object thật (`room-reward-conflict-ledger-runtime`, nhãn `workerd`); (2) có test reconcile; (3) có test ngân sách; (4) hai reviewer độc lập và diễn tập rollback trên staging **chưa làm**. Chưa chạy trên staging/production; chưa thấy phản hồi D1 remote thật của `--command` (meta.changes).
+**Chính sách (bắt buộc, thay thế mọi câu "rollback an toàn nếu…" bên dưới):** Mức 0–2 chỉ là (1) thu bằng chứng và (2) công cụ đối soát sau sự cố. Chúng **không** làm cho rollback sâu (về trước PR #104, ví dụ `56199fdc`) an toàn một khi một bản T09 đã phục vụ production: bảo trì không dừng `/ws` và `/api/ws` (socket đang mở vẫn sinh grant), alarm retry của DO chạy tới ~5 phút, nên không có cách chứng minh yên tĩnh bằng số đếm. Sau khi một bản T09 đã chạy production: **chỉ roll forward**. Rollback về trước T09 chỉ khi (a) chưa từng có bản T09 phục vụ production, hoặc (b) đã có bản "sàn rollback" (Mức 3, chưa làm, cần chủ dự án duyệt).
+
+Nội dung dưới đây là thiết kế gốc; chỗ lệch so với bản cài đặt:
+
+- Mức 0 (`claude/T09-ROLLBACK-GATE-20261126.md`): checklist là thu bằng chứng, không phải cổng an toàn. Repo không có công tắc riêng dừng publisher; bảo trì (`cau_hinh.bao_tri`) không dừng publisher trong Durable Object.
+- Mức 1: sổ khóa `(id, grant_hash)` (mỗi phiên bản grant một hàng), không phải `id` duy nhất như sơ đồ ở mục 3. Một lần flush ghim/ghi sổ tối đa `MAX_FIRST_PINS_PER_FLUSH = floor((1000 − 300) / 4) = 175` grant lần đầu (4 query mỗi lần ghim đầu, 300 query dành cho phần chung, trần 1000/invocation); phần vượt không bị ghim/ghi sổ/ACK (`room-reward-pin-deferred`) và xử lý ở lần flush sau.
+- Mức 2: đọc/ghi D1 bằng `wrangler d1 execute --command` (một câu lệnh mỗi lần, không shell), không phải một batch nguyên tử; ba lệnh tự guard chạy tuần tự, mọi tiền tố an toàn; S3 chỉ resolve đúng hàng sổ đã đọc (id, grant_hash, resolved=0, last_seen), không khớp thì `partial`; có kiểm `room_reward_positions`; ca B7 và ca nhiều phiên bản grant chưa resolved cùng id chỉ in bằng chứng (`b-verify-manual`); lớp `paid-cleanup` dọn quarantine khi receipt đã `claimed=1` khớp grant (không đụng receipt).
+- Kiểm thử mục 5: (1) đã có test Durable Object thật (`room-reward-conflict-ledger-runtime`, nhãn `workerd`); (2) có test reconcile; (3) có test ngân sách (kể cả trần 175); (4) hai reviewer độc lập và diễn tập staging **chưa làm**. Chưa chạy trên staging/production; chưa thấy phản hồi D1 remote thật của `--command` (meta.changes).
 
 ## 1. Bối cảnh
 
@@ -91,6 +95,6 @@ Ghi mọi grant vào shadow trước khi publish (thêm 1 ghi/grant ⇒ ≤5 que
 
 ## 6. Quyết định cần chủ dự án
 
-1. Có cần khả năng rollback **dưới** T09 sau khi bản mới đã chạy production không? Nếu không: chỉ Mức 0 + Mức 1 + Mức 2 và chính sách "chỉ roll-forward sau khi có conflict".
+1. Có cần khả năng rollback **dưới** T09 sau khi bản mới đã chạy production không? Nếu không (mặc định hiện tại): chỉ Mức 0 + Mức 1 + Mức 2 (thu bằng chứng + đối soát sau sự cố) và chính sách bắt buộc **roll forward** ngay từ lần T09 đầu tiên phục vụ production. Nếu có: phải làm Mức 3 (bản "sàn rollback") trước khi bản T09 đầu tiên lên production; chủ dự án duyệt.
 2. Duyệt thêm bảng `room_reward_conflicts` (schema cộng thêm, cần migration và áp trước deploy theo bước 3c của `prod-candidate-5.sh`).
 3. Ai là hai reviewer và ngưỡng chấp nhận của diễn tập rollback trên staging.
