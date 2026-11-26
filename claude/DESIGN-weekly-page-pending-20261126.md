@@ -1,6 +1,6 @@
 # Thiết kế: weekly-page pending và idempotency của requestId (26/11/2026)
 
-Trạng thái: **đề xuất, chờ chủ dự án duyệt**. Chưa có thay đổi mã nào theo tài liệu này.
+Trạng thái: **phương án A đã được duyệt (26/11) và cài đặt** (nhánh `feat/weekly-request-id`). B và C không làm.
 
 ## 1. Hiện trạng (đã đọc mã)
 

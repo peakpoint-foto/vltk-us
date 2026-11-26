@@ -83,3 +83,42 @@ test('input validation and week rollover keep old receipts recoverable without a
     assert.equal((await awardWeeklyProgress(f.c,f.intent('new'))).total,2);
   }finally{f.db.sqlite.close();}
 });
+
+test('strictRunId: id tất định theo lần thứ n; lệch trạng thái bị từ chối trước mọi ghi, replay vẫn được phục vụ',async()=>{
+  const {awardWeeklyProgress,weeklyStatus,weeklyRequestId}=await load();const f=fixture();try {
+    const strict=(runId,source='verified-npc-objective',slot=0)=>({...f.intent(runId,source,slot),strictRunId:true});
+    const week='2026-11-09',snapshot=()=>JSON.stringify([f.db.sqlite.prepare('SELECT * FROM weekly_receipts').all(),f.db.sqlite.prepare('SELECT * FROM weekly_totals').all(),f.db.sqlite.prepare('SELECT * FROM weekly_sources').all(),f.hero()]);
+    const status0=await weeklyStatus(f.c.env,1,NOW);
+    assert.deepEqual(status0.next,{claimKills:'w1-'+week+'-k-0',deliver:'w1-'+week+'-d-0'});
+    assert.equal(weeklyRequestId(week,'verified-npc-objective',4),'w1-'+week+'-d-2');
+    // UUID / id sai khi chưa có receipt: từ chối, không ghi gì.
+    const before=snapshot();
+    for(const bad of ['0b7e5c1a-uuid','w1-'+week+'-d-1','w1-2026-11-02-d-0','w1-'+week+'-k-0'])
+      await assert.rejects(()=>awardWeeklyProgress(f.c,strict(bad)),/weekly-request-id/);
+    assert.equal(snapshot(),before);
+    // Lần thứ 0 thành công; gửi lại cùng id (kể cả sau khi n đã tăng) là replay, không trừ thêm.
+    const first=await awardWeeklyProgress(f.c,strict(status0.next.deliver));assert.equal(first.replayed,false);
+    assert.equal(f.hero().taskPc[1065],95);
+    const afterFirst=snapshot();
+    const replay=await awardWeeklyProgress(f.c,strict(status0.next.deliver));assert.equal(replay.replayed,true);assert.equal(snapshot(),afterFirst);
+    // Trạng thái mới cấp id mới; id cũ khác nhân vật vẫn là xung đột receipt, không phải id sai.
+    const status1=await weeklyStatus(f.c.env,1,NOW);assert.equal(status1.next.deliver,'w1-'+week+'-d-1');
+    await assert.rejects(()=>awardWeeklyProgress(f.c,strict(status0.next.deliver,'verified-npc-objective',1)),/weekly-receipt-conflict/);
+    assert.equal((await awardWeeklyProgress(f.c,strict(status1.next.deliver,'verified-npc-objective',1))).total,4);
+    // Hai tab cùng id cùng lúc: đúng một lần ghi.
+    const status2=await weeklyStatus(f.c.env,1,NOW),meat=f.hero().taskPc[1065]+f.hero(1).taskPc[1065];
+    const race=await Promise.allSettled(Array.from({length:6},()=>awardWeeklyProgress(f.c,strict(status2.next.deliver))));
+    assert.ok(race.every(r=>r.status==='fulfilled'),'mọi lời gọi cùng id phải thành công hoặc replay');
+    assert.equal(race.filter(r=>!r.value.replayed).length,1);
+    assert.equal(f.hero().taskPc[1065]+f.hero(1).taskPc[1065],meat-5);
+    // Nguồn kill dùng bộ đếm riêng; pve không bị ép định dạng này.
+    f.db.sqlite.prepare("INSERT INTO weekly_kills VALUES('ctc',1,?,400,0)").run(week);
+    assert.equal((await awardWeeklyProgress(f.c,strict('w1-'+week+'-k-0','verified-kill-objective'))).total,status2.total+2+2);
+    // Sang tuần mới: id tuần cũ không dùng lại được; replay receipt cũ vẫn được phục vụ.
+    f.c.now=()=>NOW+7*86400000;
+    await assert.rejects(()=>awardWeeklyProgress(f.c,strict('w1-'+week+'-d-3')),/weekly-request-id/);
+    assert.equal((await awardWeeklyProgress(f.c,strict(status0.next.deliver))).replayed,true);
+    const nextWeek=await weeklyStatus(f.c.env,1,f.c.now());assert.equal(nextWeek.next.deliver,'w1-2026-11-16-d-0');
+    assert.equal((await awardWeeklyProgress(f.c,strict(nextWeek.next.deliver))).total,2);
+  }finally{f.db.sqlite.close();}
+});

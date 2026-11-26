@@ -9,6 +9,10 @@ const SOURCES=['verified-kill-objective','verified-npc-objective','verified-pve-
 const check=(condition,code)=>{if(!condition)throw new EconomyError(code);};
 const database=env=>env.DB.raw??env.DB;
 const validId=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/.test(value);
+// requestId tất định cho nguồn không có lượt riêng: "lần thứ n của nguồn trong tuần". Cùng ý định → cùng id → receipt chống trùng;
+// id lệch trạng thái hiện tại bị từ chối trước mọi ghi (xem awardWeeklyProgress, intent.strictRunId).
+const REQUEST_TAG=Object.freeze({'verified-kill-objective':'k','verified-npc-objective':'d'});
+export const weeklyRequestId=(week,source,marks)=>'w1-'+week+'-'+REQUEST_TAG[source]+'-'+(marks/2);
 
 function validPveProof(run,uid,slot,characterId,week,now,policyVersion){
   if(!run||run.status!=='settled'||run.activity!=='va'||run.user_id!==uid||run.slot!==slot||run.character_id!==characterId||run.policy_version!==policyVersion)return false;
@@ -44,7 +48,8 @@ export async function weeklyStatus(env,uid,now=Date.now()) {
     coalesce((SELECT marks FROM weekly_sources WHERE realm_id=? AND user_id=? AND week=? AND source='verified-pve-run'),0) AS pveMarks,
     coalesce((SELECT earned-spent FROM weekly_kills WHERE realm_id=? AND user_id=? AND week=?),0) AS availableKills`)
     .bind(...Array.from({length:5},()=>[realm,uid,week]).flat()).first());
-  return {realm,week,...rows,complete:rows.total===WEEKLY.total,limits:WEEKLY};
+  return {realm,week,...rows,complete:rows.total===WEEKLY.total,limits:WEEKLY,
+    next:{claimKills:weeklyRequestId(week,SOURCES[0],rows.killMarks),deliver:weeklyRequestId(week,SOURCES[1],rows.npcMarks)}};
 }
 
 export async function awardWeeklyProgress(c,intent) {
@@ -68,6 +73,7 @@ export async function awardWeeklyProgress(c,intent) {
     const previous=await readReceipt();if(previous)return replay(previous);
     try {
       const status=await weeklyStatus(c.env,uid,now),sourceTotal=intent.source===SOURCES[0]?status.killMarks:isPve?status.pveMarks:status.npcMarks;
+      if(intent.strictRunId&&!isPve)check(intent.runId===weeklyRequestId(week,intent.source,sourceTotal),'weekly-request-id');
       check(sourceTotal<WEEKLY.perSource,'weekly-source-cap');check(status.total<WEEKLY.total,'weekly-total-cap');
       const hero=JSON.parse(row.data),proof=[];
       if(intent.source===SOURCES[0]) {
