@@ -7,6 +7,9 @@ import * as oldPublisher from 'old-room-rewards';
 export default worker;
 const ids=ph=>['qcCho','snCho','mcvCho'].flatMap(m=>[...(ph[m]||new Map()).values()].flatMap(e=>(e._grants||[]).map(g=>g.id)));
 export class Phong extends OriginalPhong{
+  // Fixture cô lập: alarm retry (5 giây) của Phong KHÔNG được publish nền, nếu không nó có thể chạy trước khi test chèn receipt lệch hoặc
+  // trước lượt publisher tường minh và làm kết quả phụ thuộc lịch chạy. Chỉ các lượt /__publish và /__old_flush tường minh được publish.
+  async alarm(){}
   async fetch(request){
     const path=new URL(request.url).pathname;
     if(path==='/__queue'){
