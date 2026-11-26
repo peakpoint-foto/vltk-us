@@ -2,6 +2,8 @@
 
 Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Diễn tập công cụ đối soát trên D1 staging: orchestrator đã chạy một lần (kết quả `TASKS.md` T09-B10; lệnh lặp lại: runbook mục 5).
 
+**CHỜ CHỦ DỰ ÁN DUYỆT THAY TIÊU CHÍ (mục 5.4 và 6.3):** tiêu chí gốc "diễn tập kịch bản rollback trên staging" KHÔNG thực hiện được (không có hai bản staging để đổi phiên bản thật) và đối nghịch với chính sách roll-forward-only ở dưới. Tiêu chí được điều chỉnh như mục 5.4; việc thay tiêu chí này là một quyết định của chủ dự án, chưa được duyệt.
+
 **Chính sách duy nhất (bắt buộc, thay thế mọi câu "rollback an toàn nếu…" bên dưới):** Mức 0–2 chỉ là (1) thu bằng chứng và (2) công cụ đối soát sau sự cố; chúng **không** làm cho rollback sâu (về trước PR #104, ví dụ `56199fdc`) an toàn. Một khi một bản T09 đã phục vụ production — dù chỉ một phút — thì **chỉ roll-forward hoặc contain (công tắc)** cho đến khi có bản "sàn rollback" (Mức 3, chưa làm) do chủ dự án duyệt. **Không có ngoại lệ "D1 sạch / rollback ngay sau deploy đầu tiên"**: grant có thể còn trong outbox DO hoặc đang publish nên chưa thấy ở D1; bảo trì không dừng `/ws` và `/api/ws`; alarm retry của DO chạy tới ~5 phút; không chứng minh được yên tĩnh bằng số đếm. Rollback về trước T09 chỉ khi chưa từng có bản T09 phục vụ production.
 
 Nội dung dưới đây là thiết kế gốc; chỗ lệch so với bản cài đặt:
@@ -91,10 +93,10 @@ Ghi mọi grant vào shadow trước khi publish (thêm 1 ghi/grant ⇒ ≤5 que
 1. Test Durable Object thật (workerd/Miniflare): bơm grant lệch → publisher mới ghim/conflict → **hoán sang publisher cũ** (nạp `36e518d^1:room-rewards.js` làm fixture) → xác nhận cách nó ACK, và với Mức 1 xác nhận nội dung vẫn còn trong `room_reward_conflicts`.
 2. Test reconcile: gỡ ghim khi receipt khớp; từ chối khi receipt đổi giữa lúc đọc và ghi (guard `payload=?`); không bao giờ đụng `claimed=1`.
 3. Test ngân sách: 250 grant conflict trong một flush không vượt 1000 STATEMENT (cận trên bảo thủ của quota query D1; kể cả ghi sổ conflict), kèm số lần gọi `db.batch`/`prepare().run` riêng.
-4. Hai reviewer độc lập (một người chuyên D1/DO) trước khi merge; kịch bản rollback được diễn tập trên staging và ghi vào `TASKS.md`.
+4. Hai reviewer độc lập (một người chuyên D1/DO) trước khi merge. **Tiêu chí điều chỉnh, chờ chủ dự án duyệt** (thay cho "kịch bản rollback được diễn tập trên staging"): (a) test Durable Object thật hoán publisher cũ vào CHÍNH DO (đã có: `room-reward-conflict-ledger-runtime`, nhãn `workerd`; fixture tắt alarm nên chỉ các lượt publish tường minh chạy); (b) diễn tập CÔNG CỤ đối soát trên D1 staging (đã chạy: `TASKS.md` T09-B10, cùng lần chạy lại có `--grant-hash` do orchestrator thực hiện ngày 26/11/2026); (c) rollback phiên bản thật **KHÔNG diễn tập**: không có hai bản staging để đổi phiên bản thật, và chính sách roll-forward-only cấm rollback sau khi T09 đã phục vụ production.
 
 ## 6. Quyết định cần chủ dự án
 
 1. Có cần khả năng rollback **dưới** T09 sau khi bản mới đã chạy production không? Nếu không (mặc định hiện tại): chỉ Mức 0 + Mức 1 + Mức 2 (thu bằng chứng + đối soát sau sự cố) và chính sách bắt buộc **roll forward** ngay từ lần T09 đầu tiên phục vụ production. Nếu có: phải làm Mức 3 (bản "sàn rollback") trước khi bản T09 đầu tiên lên production; chủ dự án duyệt.
 2. Duyệt thêm bảng `room_reward_conflicts` (schema cộng thêm, cần migration và áp trước deploy theo bước 3c của `prod-candidate-5.sh`).
-3. Ai là hai reviewer và ngưỡng chấp nhận của diễn tập rollback trên staging.
+3. Ai là hai reviewer và có duyệt thay tiêu chí "diễn tập rollback trên staging" bằng (a)/(b)/(c) ở mục 5.4 hay không.
