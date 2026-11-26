@@ -38,6 +38,7 @@ const main=async(argv,deps)=>{
 };
 const SCHEMA=fileURLToPath(new URL('../schema.sql',import.meta.url));
 const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}',PRODUCER='combat:'+'a'.repeat(64);
+const HOOKS=[];
 function world(){
   const DB=makeStrictDB(SCHEMA);
   DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
@@ -50,11 +51,12 @@ function world(){
   const pins=()=>DB.raw.prepare('SELECT id,reason FROM room_reward_quarantine ORDER BY id').all().map(r=>[r.id,r.reason]);
   const ledger=id=>DB.raw.prepare('SELECT * FROM room_reward_conflicts WHERE id=? ORDER BY first_seen,grant_hash').all(id).map(r=>({...r}));
   const fix=(id,payload=OK)=>DB.raw.prepare('UPDATE room_rewards SET payload=? WHERE id=?').run(payload,id);
-  // Chạy hook TRƯỚC mỗi lệnh ghi (theo đầu câu SQL) để mô phỏng thay đổi chen giữa hai lệnh.
-  const before=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{if(pattern.test(sql))await hook(sql);return st.run();}});return wrap(s);};return()=>{DB.prepare=prepare;};};
-  const after=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{const r=await st.run();if(pattern.test(sql))await hook(sql);return r;}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  // Chạy hook TRƯỚC mỗi lệnh ghi (theo đầu câu SQL) để mô phỏng thay đổi chen giữa hai lệnh. Mọi hook được ghi vào HOOKS và `test()` đòi MỖI hook đã chạy
+  // ít nhất một lần: hook không bao giờ chạy nghĩa là kịch bản chen ngang không xảy ra (ví dụ CLI bị chặn sớm vì thiếu cờ) và các assert phía sau vô nghĩa.
+  const before=(pattern,hook)=>{const rec={pattern,n:0};HOOKS.push(rec);const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{if(pattern.test(sql)){rec.n++;await hook(sql);}return st.run();}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  const after=(pattern,hook)=>{const rec={pattern,n:0};HOOKS.push(rec);const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{const r=await st.run();if(pattern.test(sql)){rec.n++;await hook(sql);}return r;}});return wrap(s);};return()=>{DB.prepare=prepare;};};
   // Như `before` nhưng hook chạy trước mỗi lần ĐỌC (`first`/`all`) khớp câu SQL (snapshot cuối là một câu SELECT đọc).
-  const beforeRead=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),first:async(...a)=>{if(pattern.test(sql))await hook(sql);return st.first(...a);},all:async(...a)=>{if(pattern.test(sql))await hook(sql);return st.all(...a);}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  const beforeRead=(pattern,hook)=>{const rec={pattern,n:0};HOOKS.push(rec);const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),first:async(...a)=>{if(pattern.test(sql)){rec.n++;await hook(sql);}return st.first(...a);},all:async(...a)=>{if(pattern.test(sql)){rec.n++;await hook(sql);}return st.all(...a);}});return wrap(s);};return()=>{DB.prepare=prepare;};};
   return {DB,cid,grant,receipt,outbox,dump,row,pins,ledger,fix,before,after,beforeRead};
 }
 // Dựng trạng thái thật do publisher mới để lại: receipt lệch -> ghim (claimed=2 + quarantine) + sổ conflict.
@@ -65,7 +67,7 @@ async function pinned(w,id,payload=BAD,grantOver={},position=null){
   assert.equal(w.row(id).claimed,2);return ph;
 }
 let passed=0,failed=0;
-async function test(name,fn){try{await fn();passed++;console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.stack||e.message);}}
+async function test(name,fn){HOOKS.length=0;try{await fn();const dead=HOOKS.filter(h=>h.n===0).map(h=>String(h.pattern));if(dead.length)throw new Error('hook(s) never fired (scenario did not happen): '+dead.join(' , '));passed++;console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.stack||e.message);}}
 const auditTo=lines=>line=>lines.push(structuredClone(line));
 const matchingPinned=async(w,id='a-match',...rest)=>{const ph=await pinned(w,id,...rest);w.fix(id);return ph;};   // receipt sau đó được sửa cho khớp grant đã ghim
 
@@ -399,11 +401,14 @@ await test('(final snapshot) position changed or owner deleted right after S2 (n
   const mk=async()=>{const w=world();await matchingPinned(w,'p-pos',BAD,{producer:PRODUCER,sequence:3},{producer:PRODUCER,sequence:3});w.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='p-pos'");return w;};
   for(const [label,sql] of [['position moved to another sequence',"UPDATE room_reward_positions SET sequence=9 WHERE receipt_id='p-pos'"],['position row removed',"DELETE FROM room_reward_positions WHERE receipt_id='p-pos'"],['owner character deleted',"DELETE FROM characters"],['owner moved to another slot',"UPDATE characters SET slot=1"]]){
     const w=await mk(),lines=[];const hash=(await dryRunId(w.DB,'p-pos')).entries[0].grantHash;
-    const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.exec(sql));
-    const res=await applyUnpinRaw(w.DB,'p-pos',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hash});undo();
+    let ran1=0;const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>{ran1++;w.DB.raw.exec(sql);});
+    const res=await applyUnpinRaw(w.DB,'p-pos',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hash});undo();assert.equal(ran1,1,label+': the hook after S2 ran');
     assert.equal(res.status,'partial',label);assert.equal(res.applied,false);assert.match(res.cleanup,/snapshot/,label);assert.match(res.cleanup,/dry-run --id p-pos/,label);assert.ok(!lines.some(l=>l.status==='applied'));
-    const w2=await mk();const hash2=(await dryRunId(w2.DB,'p-pos')).entries[0].grantHash;const undo2=w2.after(/^DELETE FROM room_reward_quarantine/,()=>w2.DB.raw.exec(sql));
-    assert.equal(await mainRaw(['--apply','--id','p-pos','--audit','a.jsonl','--confirm-outbox-checked','--grant-hash',hash2],{db:w2.DB,err(){},log(){},append(){}}),2,label+': exit code');undo2();
+    // Qua CLI với ĐỦ cờ bắt buộc (wrapper `main` thêm --confirm-outbox-checked/--grant-hash/--receipt-hash/--quarantine-hash/--database-id): hook sau S2 phải THỰC SỰ chạy
+    // và file audit có dòng `partial`; nếu CLI bị chặn sớm vì thiếu cờ thì hook không chạy và test trượt.
+    const w2=await mk();let ran2=0;const lines2=[];const undo2=w2.after(/^DELETE FROM room_reward_quarantine/,()=>{ran2++;w2.DB.raw.exec(sql);});
+    assert.equal(await main(['--apply','--id','p-pos','--audit','a.jsonl'],{db:w2.DB,err(){},log(){},append:l=>lines2.push(l)}),2,label+': exit code');undo2();
+    assert.equal(ran2,1,label+': the hook after S2 ran through the CLI');assert.equal(lines2.at(-1).status,'partial',label+': the audit has the partial line');assert.ok(!lines2.some(l=>l.status==='applied'));
   }
   // Không đổi gì: applied.
   const ok=await mk();assert.equal((await applyUnpin(ok.DB,'p-pos',{audit:auditTo([])})).status,'applied');
@@ -515,8 +520,9 @@ await test('(final snapshot ledger table) the ledger table is checked INSIDE the
   const undoA=a.after(/^DELETE FROM room_reward_quarantine/,appear(a));const linesA=[];
   const resA=await applyUnpinRaw(a.DB,'a-match',{audit:auditTo(linesA),confirmOutboxChecked:true,expectedGrantHash:hashA});undoA();
   assert.equal(resA.status,'partial');assert.equal(resA.applied,false);assert.match(resA.cleanup,/bảng sổ conflict vừa xuất hiện/);assert.match(resA.cleanup,/dry-run --id a-match/);assert.ok(!linesA.some(l=>l.status==='applied'));
-  const b=await mkAbsent(),hashB=(await dryRunId(b.DB,'a-match')).entries[0].grantHash;const undoB=b.after(/^DELETE FROM room_reward_quarantine/,appear(b));
-  assert.equal(await mainRaw(['--apply','--id','a-match','--audit','a.jsonl','--confirm-outbox-checked','--grant-hash',hashB],{db:b.DB,err(){},log(){},append(){}}),2);undoB();
+  const b=await mkAbsent();let ranB=0;const linesB=[];const undoB=b.after(/^DELETE FROM room_reward_quarantine/,()=>{ranB++;appear(b)();});
+  assert.equal(await main(['--apply','--id','a-match','--audit','a.jsonl'],{db:b.DB,err(){},log(){},append:l=>linesB.push(l)}),2);undoB();
+  assert.equal(ranB,1,'the hook after S2 ran through the CLI (all required flags were passed)');assert.equal(linesB.at(-1).status,'partial');assert.ok(!linesB.some(l=>l.status==='applied'));
   // Có lúc inspect (nhưng không có hàng sổ cùng hash nên không có S3) rồi bảng biến mất sau S2: câu SELECT cuối lỗi "no such table" -> unknown-result, KHÔNG applied.
   const c=world();await matchingPinned(c);c.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");const hashC=(await dryRunId(c.DB,'a-match')).entries[0].grantHash;assert.equal((await dryRunId(c.DB,'a-match')).ledger,true);
   const undoC=c.after(/^DELETE FROM room_reward_quarantine/,()=>c.DB.raw.exec('DROP TABLE room_reward_conflicts'));const linesC=[];
@@ -801,8 +807,9 @@ await test('(S3 owner tuple) grant WITHOUT uid: renaming account A->B AND replac
   const c2=w=>w.DB.raw.prepare('SELECT id FROM characters WHERE user_id=2').get().id;
   const takeOver=w=>()=>{w.DB.raw.exec("UPDATE users SET ten='old' WHERE id=1; UPDATE users SET ten='ledger' WHERE id=2");w.DB.raw.prepare("UPDATE room_rewards SET user_id=2,character_id=? WHERE id='a-match'").run(c2(w));};
   // 1) Đổi đồng thời ánh xạ tài khoản và chủ receipt ngay sau S2: vị từ sản phẩm vẫn "khớp" (tên -> user 2, receipt của user 2) nhưng tuple đã đổi -> S3 KHÔNG được gửi.
-  const a=await mk();const sent=[];const undoA=a.after(/^DELETE FROM room_reward_quarantine/,takeOver(a));const undoSent=a.before(/^UPDATE room_reward_conflicts SET resolved=1/,()=>sent.push(1));
-  const linesA=[];const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo(linesA)});undoSent();undoA();
+  const a=await mk();const sent=[];const undoA=a.after(/^DELETE FROM room_reward_quarantine/,takeOver(a));
+  const prepA=a.DB.prepare;a.DB.prepare=sql=>{const s=prepA(sql);if(!/^UPDATE room_reward_conflicts SET resolved=1/.test(sql))return s;const wr=st=>({...st,bind:(...x)=>wr(st.bind(...x)),run:async()=>{sent.push(1);return st.run();}});return wr(s);};   // cảm biến thuần: đếm S3 đã gửi (KHÔNG phải hook chen ngang)
+  const linesA=[];const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo(linesA)});a.DB.prepare=prepA;undoA();
   assert.equal(resA.status,'partial');assert.equal(resA.applied,false);assert.deepEqual(resA.changes,{receipt:1,quarantine:1,ledger:null});assert.equal(sent.length,0,'S3 was never sent');
   assert.equal(a.ledger('a-match')[0].resolved,0,'the ledger row stays unresolved');assert.match(resA.cleanup,/chủ sở hữu đã đối soát/);assert.ok(!linesA.some(l=>l.status==='applied'));
   // 2) Chỉ receipt bị thay (tên giữ nguyên) trước S3 ở lớp ledger-resume (S3 là lệnh ghi đầu tiên): đọc lại trước S3 đã sạch, chính S3 phải guard tuple -> 0 hàng.
@@ -909,6 +916,36 @@ await test('(ledger row integrity) a ledger row whose grant_hash is NOT the hash
   // Hàng đã resolved không được xét; đối chứng không hỏng -> applied.
   const d=await mk();d.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','old','x','{}',1,1,1)").run();
   assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');
+});
+await test('(audit phases) read phases are told apart from write phases: a rejected SELECT before S3 never says "S3 rejected", and a rejected final SELECT after writes is unknown-result ("written, not verified"), never a plain error',async()=>{
+  const rejected=()=>Object.assign(new Error('D1 rejected the SELECT'),{definite:true});
+  const mk=async()=>{const w=world();await matchingPinned(w);return w;};
+  const toLedgerResume=w=>w.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
+  const run=async(w,lines)=>{const h=await hashesOf(w.DB,'a-match');return applyUnpinStrict(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:h.grantHash,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash}).then(()=>null,e=>e);};
+  // (a) a-unpin: S1, S2 đã chạy, SELECT đọc lại trước S3 bị từ chối -> S3 chưa gửi, unknown-result.
+  const a=await mk();let armA=false;const u1=a.after(/^DELETE FROM room_reward_quarantine/,()=>{armA=true;});
+  const u2=a.beforeRead(/AS rid/,sql=>{if(armA&&!/ledger_table_present/.test(sql)){armA=false;throw rejected();}});
+  const linesA=[];const eA=await run(a,linesA);u2();u1();
+  assert.ok(eA,'the read failure stops the chain');assert.equal(eA.auditStatus,'unknown-result');assert.match(eA.cleanup,/S3 CHƯA được gửi/);assert.match(eA.cleanup,/CHƯA xác minh/);assert.doesNotMatch(eA.cleanup,/S3 bị D1 từ chối/);
+  assert.equal(linesA.at(-1).status,'unknown-result');assert.deepEqual(linesA.at(-1).changes,{receipt:1,quarantine:1,ledger:null});assert.equal(a.ledger('a-match')[0].resolved,0,'S3 was not sent');
+  // (b) a-unpin: S3 đã resolve, SELECT cuối bị từ chối -> đã ghi, chưa xác minh (không `error`, không `applied`).
+  const b=await mk();let armB=false;const u3=b.after(/^UPDATE room_reward_conflicts SET resolved=1/,()=>{armB=true;});
+  const u4=b.beforeRead(/ledger_table_present/,()=>{if(armB){armB=false;throw rejected();}});
+  const linesB=[];const eB=await run(b,linesB);u4();u3();
+  assert.equal(eB.auditStatus,'unknown-result');assert.match(eB.cleanup,/đã ghi, CHƯA xác minh/);assert.equal(linesB.at(-1).status,'unknown-result');assert.deepEqual(linesB.at(-1).changes,{receipt:1,quarantine:1,ledger:1});assert.equal(b.ledger('a-match')[0].resolved,1,'S3 committed');
+  // (c) ledger-resume (không có S1/S2; trước đây changes.receipt=null làm lỗi SELECT cuối bị ghi `error` dù S3 đã commit).
+  const c=await mk();toLedgerResume(c);let armC=false;const u5=c.after(/^UPDATE room_reward_conflicts SET resolved=1/,()=>{armC=true;});
+  const u6=c.beforeRead(/ledger_table_present/,()=>{if(armC){armC=false;throw rejected();}});
+  const linesC=[];const eC=await run(c,linesC);u6();u5();
+  assert.equal(eC.auditStatus,'unknown-result');assert.notEqual(linesC.at(-1).status,'error');assert.deepEqual(linesC.at(-1).changes,{receipt:null,quarantine:null,ledger:1});assert.match(eC.cleanup,/đã gửi S3/);
+  // (d) ledger-resume: SELECT đọc lại trước S3 bị từ chối TRƯỚC mọi lệnh ghi (settlement thứ 3: 1 = dry-run lấy hash, 2 = inspect của apply) -> `error`, không có gì đổi.
+  const d=await mk();toLedgerResume(d);let nRead=0;const u7=d.beforeRead(/AS rid/,sql=>{if(/ledger_table_present/.test(sql))return;if(++nRead===3)throw rejected();});
+  const linesD=[];const dumpD=d.dump();const eD=await run(d,linesD);u7();
+  assert.equal(eD.auditStatus,'error');assert.match(eD.cleanup,/TRƯỚC khi gửi bất kỳ lệnh ghi nào/);assert.deepEqual(linesD.at(-1).changes,{receipt:null,quarantine:null,ledger:null});assert.equal(d.dump(),dumpD,'nothing was written');
+  // (e) S3 là lệnh ghi bị D1 từ chối xác định: vẫn báo đúng "bước S3 bị D1 từ chối" (applied-ledger-pending).
+  const e=await mk();const u8=e.before(/^UPDATE room_reward_conflicts SET resolved=1/,()=>{throw rejected();});
+  const linesE=[];const eE=await run(e,linesE);u8();
+  assert.equal(eE.auditStatus,'applied-ledger-pending');assert.match(eE.cleanup,/bước S3 bị D1 từ chối/);assert.equal(linesE.at(-1).status,'applied-ledger-pending');assert.deepEqual(linesE.at(-1).changes,{receipt:1,quarantine:1,ledger:null});
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");

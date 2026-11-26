@@ -381,14 +381,16 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     const line={at:now(),operator,id,action,target,status,confirmOutboxChecked,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...extra};audit(line);
     return {id,applied:status==='applied',status,changes:{...changes},...extra};
   };
-  let step='receipt';
+  // Pha hiện tại (`step`): 'receipt' (S1, ghi) / 'quarantine' (S2, ghi) / 'read-before-S3' (đọc) / 'ledger' (S3, ghi) / 'read-final' (đọc). `sent` = các lệnh ghi ĐÃ GỬI
+  // (kể cả khi kết quả không nhận được) để thông điệp và audit nói đúng lệnh nào đã đi và trạng thái nào chưa được xác minh.
+  let step='receipt';const sent=[];
   try{
     if(set.unpin){
-      changes.receipt=changesOf(await set.unpin.run());
+      sent.push('S1');changes.receipt=changesOf(await set.unpin.run());
       if(changes.receipt===0)return finish('noop-guard');   // không có gì đổi: guard chặn (receipt/quarantine/vị trí/phiên bản grant đã đổi)
     }
     if(set.remove){
-      step='quarantine';
+      step='quarantine';sent.push('S2');
       changes.quarantine=changesOf(await set.remove.run());
       if(changes.quarantine===0){
         if(!set.unpin)return finish('noop-guard');
@@ -397,7 +399,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
       }
     }
     if(hasLedgerRow){
-      step='ledger';
+      step='read-before-S3';
       // Đọc lại receipt SAU S2: nó có thể đã đổi payload/EXP khi vẫn claimed=0 (hoặc bị claim). Chỉ resolve khi vẫn khớp grant theo đúng vị từ của sản phẩm.
       const fresh=settlementOf(await readOne(settlementStatement(db,id),SETTLEMENT_SHAPE,'settlement trước S3',{required:true})).receipt;
       // Receipt đọc lại phải còn đúng CHỦ SỞ HỮU đã đối soát (user_id, slot, character_id như lúc inspect): grant không mang uid suy chủ từ tên tài khoản nên
@@ -405,6 +407,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
       const r0=plan.state.receipt,sameOwner=fresh&&fresh.user_id===r0.user_id&&fresh.slot===r0.slot&&fresh.character_id===r0.character_id;
       const sound=sameOwner&&fresh.whole&&(fresh.claimed===0||fresh.claimed===1)&&await roomGrantReceiptMatches(db,plan.grant,fresh);
       if(!sound)return finish('partial',{cleanup:`quarantine đã gỡ nhưng receipt ${id} không còn khớp grant đã lưu hoặc không còn đúng chủ sở hữu đã đối soát (đã đổi sau khi đọc): KHÔNG gửi S3. Không khẳng định trạng thái hiện tại của sổ. ${REDO(id)}`});
+      step='ledger';sent.push('S3');
       changes.ledger=changesOf(await resolveStatement(db,id,{receipt:fresh,owner:r0,hash:plan.hash,lastSeen:plan.lastSeen,ownGrant:plan.ownGrant,positionRow,account:plan.account}).run());
       // Hàng sổ/receipt/vị trí không còn khớp guard (conflict mới, receipt đổi lần nữa, vị trí đổi): KHÔNG báo applied.
       if(changes.ledger===0)return finish('partial',{cleanup:`guard của S3 không khớp cho ${id} (meta.changes=0). Điều này chỉ cho biết lệnh S3 này không cập nhật hàng nào; KHÔNG khẳng định trạng thái hiện tại của sổ (hàng sổ/receipt/vị trí/chủ sở hữu/phiên bản cạnh tranh có thể đã đổi sau khi đọc, hoặc một lần apply đồng thời có thể đã resolve hay xóa hàng). ${REDO(id)}`});
@@ -412,7 +415,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     // Kiểm tra cuối cho MỌI nhánh (kể cả khi lúc inspect chưa có hàng sổ nên không có bước đọc lại trước S3), bằng MỘT snapshot đầy đủ:
     // receipt khớp grant (claimed 0/1, nguyên vẹn), không còn quarantine nào, position khớp grant (hoặc vắng đúng như lúc inspect), chủ sở hữu
     // còn đúng (cùng user_id/slot/character_id như lúc inspect và nhân vật+user còn tồn tại). Lệch bất kỳ -> partial, không báo applied.
-    step='final-check';
+    step='read-final';
     const snap=await readOne(finalSnapshotStatement(db,id,ledger,plan.account),ledger?{...SNAPSHOT_SHAPE,...SNAPSHOT_LEDGER_SHAPE}:SNAPSHOT_SHAPE,'snapshot cuối',{required:true});
     const tablePresent=snap.ledger_table_present>0;   // đọc TRONG snapshot, không dùng cờ lúc inspect
     const last=settlementOf(snap),r0=plan.state.receipt,pos0=entry.position?.row??null;
@@ -437,10 +440,19 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     // Một lệnh ghi đã GỬI mà lỗi/mất phản hồi/JSON không đọc được là KHÔNG XÁC ĐỊNH: lệnh có thể đã commit. Chỉ lỗi xác định
     // (D1 từ chối câu lệnh: `error.definite`) mới được coi là lệnh chưa có tác dụng. unknown-result không khẳng định gì về trạng thái.
     const definite=error.definite===true&&!error.unknown;
-    const status=!definite?'unknown-result':step==='ledger'?'applied-ledger-pending':changes.receipt===1?'partial':'error';
-    const cleanup=!definite?`KẾT QUẢ KHÔNG XÁC ĐỊNH ở bước ${step}: lệnh có thể đã commit hoặc chưa. Đọc lại trạng thái (dry-run, --id ${id}) trước khi làm bất cứ điều gì; không giả định quarantine còn hay claim bị chặn.`
-      :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved (bước S3 bị D1 từ chối). ${REDO(id)}`
-      :changes.receipt===1?`receipt ${id} đã claimed=0 (S1 xong) và câu lệnh bước ${step} bị D1 từ chối. Không khẳng định trạng thái hiện tại: chạy dry-run --id ${id} đọc lại rồi mới chạy tiếp`:'chạy lại dry-run --id '+id+' để xem trạng thái';
+    let status,cleanup;
+    if(step==='read-before-S3'||step==='read-final'){
+      // Lỗi ở pha ĐỌC (SELECT bị từ chối hay không đọc được): không có lệnh ghi nào mới được gửi trong pha này. Nếu trước đó đã gửi lệnh ghi thì chúng CÓ THỂ
+      // đã commit và trạng thái chưa được xác minh: unknown-result (KHÔNG phải `error` thuần, KHÔNG nói S3 bị từ chối).
+      const what=step==='read-before-S3'?'đọc lại receipt trước S3':'kiểm tra cuối (snapshot)';
+      if(!sent.length){status='error';cleanup=`${what} thất bại (${error.message}) TRƯỚC khi gửi bất kỳ lệnh ghi nào: không có gì đổi. Chạy lại dry-run --id ${id}.`;}
+      else{status='unknown-result';cleanup=`KẾT QUẢ KHÔNG XÁC ĐỊNH (đã ghi, CHƯA xác minh): đã gửi ${sent.join(', ')} (kết quả nhận được: ${JSON.stringify(changes)}) nhưng bước ${what} thất bại (${error.message}): ${step==='read-before-S3'?'S3 CHƯA được gửi; ':''}không báo applied, không khẳng định quarantine/sổ đang ở trạng thái nào. Đọc lại bằng dry-run --id ${id} trước khi làm gì.`;}
+    }else{
+      status=!definite?'unknown-result':step==='ledger'?'applied-ledger-pending':changes.receipt===1?'partial':'error';
+      cleanup=!definite?`KẾT QUẢ KHÔNG XÁC ĐỊNH ở bước ${step}: lệnh có thể đã commit hoặc chưa. Đọc lại trạng thái (dry-run, --id ${id}) trước khi làm bất cứ điều gì; không giả định quarantine còn hay claim bị chặn.`
+        :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved (bước S3 bị D1 từ chối). ${REDO(id)}`
+        :changes.receipt===1?`receipt ${id} đã claimed=0 (S1 xong) và câu lệnh bước ${step} bị D1 từ chối. Không khẳng định trạng thái hiện tại: chạy dry-run --id ${id} đọc lại rồi mới chạy tiếp`:'chạy lại dry-run --id '+id+' để xem trạng thái';
+    }
     audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},error:error.message,cleanup});
     throw Object.assign(error,{auditStatus:status,cleanup});
   }
