@@ -32,20 +32,22 @@
    - Preset có thể tắt tính năng trên Worker cũ vài phút. Nếu deploy lỗi, script **giữ nguyên OFF**, không tự restore; chủ dự án kiểm `deployments-after-failed.txt` rồi quyết định.
    - Snapshot chỉ dùng để tham chiếu/restore tay khi đã xác nhận Worker cũ đang phục vụ.
    - Kiểm log `cong-tac.txt`.
-5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải rollback/contain.
+5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải contain/roll-forward; KHÔNG rollback về bản trước T09 nếu bản T09 đã phục vụ production (mục "Abort / rollback" bên dưới).
 6. Ghi `claude/prod-deploy-20261121.md`: version id, SHA, giờ, người chạy, kết quả từng check.
 7. Bắt đầu quan sát 24h (`wrangler tail` 2h đầu, kiểm 6h/24h).
 
 ## Abort / rollback
 
-Rollback trong **30 phút** nếu:
+**Chính sách T09 (không có ngoại lệ):** một khi bản có T09 (publisher room-reward mới, PR #104 trở lên) đã phục vụ production — dù chỉ một phút — thì **chỉ roll-forward (hotfix từ `origin/main`) hoặc contain (`prod-contain.sh`, công tắc)** cho đến khi có bản "sàn rollback" (Mức 3) do chủ dự án duyệt. KHÔNG rollback code về bản trước T09. Lý do: publisher cũ ACK (xóa khỏi outbox DO) grant mà publisher mới giữ lại, và grant có thể còn trong outbox DO hoặc đang publish nên chưa thấy ở D1 kể cả ngay sau deploy đầu tiên — Q1–Q5 sạch **không** mở khóa rollback (xem `claude/T09-ROLLBACK-GATE-20261126.md` mục 0). Q1–Q5 chỉ để thu bằng chứng.
+
+Các tiêu chí dưới đây kích hoạt **contain/roll-forward** nếu BẤT KỲ bản T09 nào từng phục vụ production. Điều kiện được xét theo **lịch sử deployments** (`wrangler deployments list`, handoff, nhật ký deploy), KHÔNG theo bản đang chạy: bản đang chạy có thể là hotfix không chứa T09 trong khi một bản T09 đã chạy trước đó và để lại grant/pin/sổ. Chỉ khi xác nhận bằng lịch sử rằng **chưa từng** có bản T09 phục vụ production (kể cả một phút) thì mới được rollback bằng lệnh dưới đây:
 - `POST /api/nv/0` anon trả 503; login thật 5xx.
 - `PUT /api/nv/*` hoặc `POST /api/nhip` của QA trả 5xx hai lần liên tiếp.
 - `/ws` không phải 426/401.
 - `/claude/ma-hoa-main-20261117.txt` trả 200.
 - users/characters **giảm** hoặc dữ liệu hỏng (không dùng mốc cứng 8/4).
 
-Lệnh (dùng đúng `$OUT` của lần deploy, không dùng glob):
+Lệnh rollback (dùng đúng `$OUT` của lần deploy, không dùng glob; **KHÔNG dùng nếu bản T09 đã phục vụ production — roll-forward/contain**):
 
 ```bash
 OUT="$HOME/vltk-deploy-prod-YYYYMMDD-HHMMSS"   # thay bằng thư mục thật trong log
