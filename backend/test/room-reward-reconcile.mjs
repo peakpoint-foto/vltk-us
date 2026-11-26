@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload} from '../src/room-rewards.js';
 import {readFileSync,existsSync} from 'node:fs';
-import {dryRun,dryRunId,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
+import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
 // Đích D1 của test: --apply bắt buộc --database-id khớp database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw` thêm
 // --config/--db/--database-id và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --database-id).
 const DBID='11111111-2222-3333-4444-555555555555';
@@ -19,13 +19,21 @@ const mainRaw=(argv,deps={})=>{
   const d={...deps};if(a.includes('--config')&&!d.readConfig)d.readConfig=()=>cfgFor(val('--db')||'d1');
   return mainReal(a,d);
 };
-// Mọi test cũ chạy với xác nhận outbox (--confirm-outbox-checked + --grant-hash lấy từ dry-run --id ngay trước khi apply); các test của cờ
-// này gọi bản `Raw` hoặc truyền confirmOutboxChecked/expectedGrantHash tường minh.
-const applyUnpin=async(db,id,o)=>applyUnpinRaw(db,id,{confirmOutboxChecked:true,expectedGrantHash:(await dryRunId(db,id)).entries[0].grantHash,...o});
+// Mọi test cũ chạy với xác nhận outbox (--confirm-outbox-checked + --grant-hash/--receipt-hash/--quarantine-hash lấy từ dry-run --id ngay trước khi
+// apply); các test của cờ này gọi bản `Raw` hoặc truyền các cờ tường minh (hoặc `deps.noHashes` để bỏ receipt/quarantine hash).
+const hashesOf=async(db,id)=>{const e=(await dryRunId(db,id)).entries[0];return {grantHash:e.grantHash,receiptHash:e.receiptHash??'none',quarantineHash:e.quarantineHash??'none'};};
+// `applyUnpinRaw`: giữ nguyên tham số của test, chỉ điền receipt/quarantine hash từ dry-run ngay trước khi gọi khi test không truyền (test của hai cờ này
+// truyền `expectedReceiptHash`/`expectedQuarantineHash` tường minh, kể cả null, hoặc gọi `applyUnpinStrict`).
+const applyUnpinRaw=async(db,id,o)=>{
+  if(!o.expectedGrantHash||o.expectedReceiptHash!==undefined||o.expectedQuarantineHash!==undefined)return applyUnpinStrict(db,id,o);
+  const h=await hashesOf(db,id);
+  return applyUnpinStrict(db,id,{expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash,...o});
+};
+const applyUnpin=async(db,id,o)=>{const h=await hashesOf(db,id);return applyUnpinRaw(db,id,{confirmOutboxChecked:true,expectedGrantHash:h.grantHash,...o});};
 const main=async(argv,deps)=>{
   if(!argv.includes('--apply')||deps?.noConfirm)return mainRaw(argv,deps);
-  const id=argv[argv.indexOf('--id')+1],src=deps?.db||deps?.hashDb,hash=id&&src?(await dryRunId(src,id)).entries[0].grantHash:null;
-  return mainRaw([...argv,'--confirm-outbox-checked',...(hash?['--grant-hash',hash]:[])],deps);
+  const id=argv[argv.indexOf('--id')+1],src=deps?.db||deps?.hashDb,h=id&&src?await hashesOf(src,id):null;
+  return mainRaw([...argv,'--confirm-outbox-checked',...(h?['--grant-hash',h.grantHash,...(deps?.noHashes?[]:['--receipt-hash',h.receiptHash,'--quarantine-hash',h.quarantineHash])]:[])],deps);
 };
 const SCHEMA=fileURLToPath(new URL('../schema.sql',import.meta.url));
 const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}',PRODUCER='combat:'+'a'.repeat(64);
@@ -785,6 +793,70 @@ await test('applied is never reported while the ledger still has an unresolved r
   const x=world();await matchingPinned(x);const hx=(await dryRunId(x.DB,'a-match')).entries[0].grantHash,px=x.DB.raw.prepare("SELECT payload FROM room_reward_quarantine WHERE id='a-match'").get().payload;x.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");
   const undo3=x.after(/^DELETE FROM room_reward_quarantine/,()=>x.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match',?,'room-reward-receipt-mismatch',?,5,5,0)").run(hx,px));
   assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:x.DB,err(){},log(){},append(){}}),2);undo3();
+});
+await test('(S3 owner tuple) grant WITHOUT uid: renaming account A->B AND replacing the receipt by B\'s before S3 never lets S3 resolve — the re-read must keep the (user_id, slot, character_id) reconciled at inspect, and S3 guards that tuple itself',async()=>{
+  const NOUID={uid:undefined,characterId:undefined};
+  const mk=async()=>{const w=world();w.DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(2,'other','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(2,0,'{\"name\":\"hero2\",\"lvl\":30,\"exp\":0}')");await matchingPinned(w,'a-match',BAD,NOUID);return w;};
+  const c2=w=>w.DB.raw.prepare('SELECT id FROM characters WHERE user_id=2').get().id;
+  const takeOver=w=>()=>{w.DB.raw.exec("UPDATE users SET ten='old' WHERE id=1; UPDATE users SET ten='ledger' WHERE id=2");w.DB.raw.prepare("UPDATE room_rewards SET user_id=2,character_id=? WHERE id='a-match'").run(c2(w));};
+  // 1) Đổi đồng thời ánh xạ tài khoản và chủ receipt ngay sau S2: vị từ sản phẩm vẫn "khớp" (tên -> user 2, receipt của user 2) nhưng tuple đã đổi -> S3 KHÔNG được gửi.
+  const a=await mk();const sent=[];const undoA=a.after(/^DELETE FROM room_reward_quarantine/,takeOver(a));const undoSent=a.before(/^UPDATE room_reward_conflicts SET resolved=1/,()=>sent.push(1));
+  const linesA=[];const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo(linesA)});undoSent();undoA();
+  assert.equal(resA.status,'partial');assert.equal(resA.applied,false);assert.deepEqual(resA.changes,{receipt:1,quarantine:1,ledger:null});assert.equal(sent.length,0,'S3 was never sent');
+  assert.equal(a.ledger('a-match')[0].resolved,0,'the ledger row stays unresolved');assert.match(resA.cleanup,/chủ sở hữu đã đối soát/);assert.ok(!linesA.some(l=>l.status==='applied'));
+  // 2) Chỉ receipt bị thay (tên giữ nguyên) trước S3 ở lớp ledger-resume (S3 là lệnh ghi đầu tiên): đọc lại trước S3 đã sạch, chính S3 phải guard tuple -> 0 hàng.
+  const b=await mk();b.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
+  assert.equal((await dryRunId(b.DB,'a-match')).entries[0].class,'ledger-resume');
+  const undoB=b.before(/^UPDATE room_reward_conflicts SET resolved=1/,()=>b.DB.raw.prepare("UPDATE room_rewards SET user_id=2,character_id=? WHERE id='a-match'").run(c2(b)));
+  const resB=await applyUnpin(b.DB,'a-match',{audit:auditTo([])});undoB();assert.equal(resB.status,'partial');assert.equal(resB.changes.ledger,0);assert.match(resB.cleanup,/guard của S3 không khớp/);assert.equal(b.ledger('a-match')[0].resolved,0);
+  // 3) Mức câu lệnh: cùng receipt đọc lại (của user 2), `owner` = tuple đã đối soát (user 1) -> 0 hàng; `owner` = tuple hiện tại -> 1 hàng (đối chứng).
+  const c=await mk();c.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
+  const sel=()=>({...c.DB.raw.prepare("SELECT *,CAST(exp AS TEXT) AS exp_sql FROM room_rewards WHERE id='a-match'").get()});
+  const old=sel();c.DB.raw.prepare("UPDATE room_rewards SET user_id=2,character_id=? WHERE id='a-match'").run(c2(c));const cur=sel();
+  const lr=c.DB.raw.prepare("SELECT grant_hash,last_seen,grant FROM room_reward_conflicts WHERE id='a-match'").get(),base={hash:lr.grant_hash,lastSeen:lr.last_seen,ownGrant:lr.grant};
+  assert.equal((await resolveStatement(c.DB,'a-match',{receipt:cur,owner:old,...base}).run()).meta.changes,0,'tuple pinned to the reconciled owner');
+  assert.equal((await resolveStatement(c.DB,'a-match',{receipt:cur,owner:cur,...base}).run()).meta.changes,1,'control: same statement with the current tuple resolves');
+  // 4) Đối chứng đầu-cuối: không thay đổi gì -> applied.
+  const d=await mk();assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');
+});
+await test('(receipt/quarantine hash) apply requires --receipt-hash and --quarantine-hash (hex or none) matching the approved dry-run; receipt claimed 2->1 after dry-run is refused; the audit records all three hashes',async()=>{
+  const w=world();await matchingPinned(w);const h=await hashesOf(w.DB,'a-match');assert.match(h.receiptHash,/^[0-9a-f]{64}$/);assert.match(h.quarantineHash,/^[0-9a-f]{64}$/);
+  const dump=w.dump(),lines=[];const base={audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:h.grantHash};
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base}),/--receipt-hash/,'missing --receipt-hash');
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:h.receiptHash}),/--quarantine-hash/,'missing --quarantine-hash');
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:'0'.repeat(64),expectedQuarantineHash:h.quarantineHash}),/--receipt-hash .*KHÔNG khớp/);
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:'none'}),/--quarantine-hash none KHÔNG khớp/,'none while a quarantine row exists');
+  assert.equal(w.dump(),dump,'refusals write nothing');assert.equal(lines.length,0,'and leave no audit line');
+  // receipt claimed 2 -> 1 sau dry-run (một lần apply khác / claim thật): hash receipt đổi -> từ chối, không ghi, không audit.
+  w.DB.raw.exec("UPDATE room_rewards SET claimed=1 WHERE id='a-match'");const after=w.dump();
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{...base,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash}),/--receipt-hash .*KHÔNG khớp/);assert.equal(w.dump(),after);assert.equal(lines.length,0);
+  // Lớp ledger-resume: quarantine vắng -> `none`; một hash cụ thể khi vắng bị từ chối.
+  const r=world();await matchingPinned(r);r.DB.raw.exec("UPDATE room_rewards SET claimed=0 WHERE id='a-match'; DELETE FROM room_reward_quarantine WHERE id='a-match'");
+  const hr=await hashesOf(r.DB,'a-match');assert.equal(hr.quarantineHash,'none');
+  await assert.rejects(()=>applyUnpinStrict(r.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:h.quarantineHash}),/--quarantine-hash .*KHÔNG khớp/);
+  const linesR=[];const resR=await applyUnpinStrict(r.DB,'a-match',{audit:auditTo(linesR),confirmOutboxChecked:true,expectedGrantHash:hr.grantHash,expectedReceiptHash:hr.receiptHash,expectedQuarantineHash:'none'});
+  assert.equal(resR.status,'applied');for(const l of linesR){assert.equal(l.grantHash,hr.grantHash);assert.equal(l.receiptHash,hr.receiptHash);assert.equal(l.quarantineHash??null,null);}
+  // Audit đầy đủ ba hash ở dòng intent VÀ dòng kết quả (đường a-unpin).
+  const a=world();await matchingPinned(a);const ha=await hashesOf(a.DB,'a-match'),linesA=[];assert.equal((await applyUnpin(a.DB,'a-match',{audit:auditTo(linesA)})).status,'applied');
+  assert.deepEqual(linesA.map(l=>l.status),['intent','applied']);for(const l of linesA){assert.equal(l.grantHash,ha.grantHash);assert.equal(l.receiptHash,ha.receiptHash);assert.equal(l.quarantineHash,ha.quarantineHash);}
+  // Tham số dòng lệnh: định dạng được kiểm; thiếu cờ qua main -> thoát 2, không ghi.
+  assert.throws(()=>parseArgs(['--receipt-hash','xyz']),/64 ký tự hex hoặc `none`/);assert.throws(()=>parseArgs(['--quarantine-hash']),/64 ký tự hex hoặc `none`/);
+  assert.equal(parseArgs(['--receipt-hash','none','--quarantine-hash',h.quarantineHash])['receipt-hash'],'none');
+  const m=world();await matchingPinned(m);const dm=m.dump();
+  assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:m.DB,noHashes:true,err(){},log(){},append(){}}),2);assert.equal(m.dump(),dm,'main refuses without --receipt-hash/--quarantine-hash');
+  assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:m.DB,err(){},log(){},append(){}}),0,'with all flags from the dry-run: applied');
+});
+await test('(ledger row content) S1/S2/S3 also guard the ledger row\'s `grant` TEXT: changing it while (id, grant_hash, last_seen) stay the same blocks S1/S2 (pin stays) and S3 (not resolved)',async()=>{
+  const tamper=w=>()=>w.DB.raw.exec("UPDATE room_reward_conflicts SET grant=grant||' ' WHERE id='a-match'");
+  const mk=async()=>{const w=world();await matchingPinned(w);return w;};
+  const keyBefore=w=>JSON.stringify(w.DB.raw.prepare("SELECT id,grant_hash,last_seen,resolved FROM room_reward_conflicts WHERE id='a-match'").get());
+  const a=await mk();const kA=keyBefore(a);const undoA=a.before(/^UPDATE room_rewards SET claimed=0/,tamper(a));
+  const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo([])});undoA();assert.equal(resA.status,'noop-guard');assert.equal(a.row('a-match').claimed,2);assert.equal(a.pins().length,1);assert.equal(keyBefore(a),kA,'same key, only the text differs');
+  const b=await mk();const undoB=b.after(/^UPDATE room_rewards SET claimed=0/,tamper(b));
+  const resB=await applyUnpin(b.DB,'a-match',{audit:auditTo([])});undoB();assert.equal(resB.status,'partial');assert.deepEqual(resB.changes,{receipt:1,quarantine:0,ledger:null});assert.equal(b.pins().length,1,'S2 did not delete the pin');
+  const c=await mk();const undoC=c.after(/^DELETE FROM room_reward_quarantine/,tamper(c));
+  const resC=await applyUnpin(c.DB,'a-match',{audit:auditTo([])});undoC();assert.equal(resC.status,'partial');assert.equal(resC.changes.ledger,0);assert.match(resC.cleanup,/guard của S3 không khớp/);assert.equal(c.ledger('a-match')[0].resolved,0,'S3 did not resolve');
+  const d=await mk();assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');assert.equal(d.ledger('a-match')[0].resolved,1);
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
