@@ -20,7 +20,10 @@
 //
 // Dùng (D1 luôn phải nêu rõ, không có giá trị mặc định):
 //   node tools/ops/room-reward-reconcile.mjs --config backend/wrangler.toml --db <tên D1> --remote|--local [--evidence <file>]
-//   ... --apply --id <id> --audit <file.jsonl>      (từng hàng một, bắt buộc có --audit; không có apply hàng loạt)
+//   ... --apply --id <id> --audit <file.jsonl> [--confirm-outbox-checked]   (từng hàng một, bắt buộc có --audit; không có apply hàng loạt)
+//       --confirm-outbox-checked BẮT BUỘC cho lớp a-unpin: công cụ không thấy outbox của Durable Object nên không tự chứng minh được outbox
+//       không còn phiên bản grant khác của id chưa vào sổ; người vận hành xác nhận đã kiểm log room-reward-conflict-pending /
+//       room-reward-ledger-deferred / room-reward-ledger-error. Audit ghi cờ + operator. Đây là giới hạn không thể tự động hóa.
 //
 // LỰA CHỌN KỸ THUẬT (đã đối chiếu mã wrangler@4.162.0, cli.js executeSql/executeRemotely):
 //  * `d1 execute --remote --file` đi đường IMPORT của D1: chỉ trả thống kê ("Total queries executed"), KHÔNG trả hàng SELECT, và
@@ -126,7 +129,7 @@ export async function inspect(db,id,versions=[]){
   if(receipt.claimed===2){
     if(!pin)return note('claim-isolated','claimed=2 không do receipt-mismatch ghim (cô lập khi claim hoặc thiếu bằng chứng): không gỡ');
     if(others.length)return manualVersions();
-    return note('a-unpin','receipt và vị trí khớp grant: có thể gỡ ghim',ACTION.unpin);
+    return note('a-unpin','receipt và vị trí khớp grant: có thể gỡ ghim. --apply bắt buộc --confirm-outbox-checked: công cụ KHÔNG thấy outbox của Durable Object nên không loại trừ được việc outbox đã bị ghi đè thành grant khác chưa kịp vào sổ; người vận hành phải kiểm log room-reward-conflict-pending / room-reward-ledger-deferred / room-reward-ledger-error và xác nhận không còn phiên bản grant khác cho id này',ACTION.unpin);
   }
   if(receipt.claimed===0){
     if(pin){
@@ -169,22 +172,24 @@ export function unpinTail(db,id,{receipt,quarantine},{position=null,hash=null,le
   return {remove:s2};
 }
 // S3 chỉ resolve ĐÚNG hàng sổ đã đọc (id + grant_hash + resolved=0 + last_seen đã đọc) khi quarantine đã mất, và receipt vẫn Y NHƯ
-// `receipt` (đọc lại ngay trước S3, đã được kiểm khớp grant) ở claimed hiện tại, vị trí còn khớp. Receipt đổi sau lần đọc lại -> 0 hàng.
+// `receipt` (đọc lại ngay trước S3, đã được kiểm khớp grant) ở claimed hiện tại, vị trí còn khớp, và (như S1/S2) không có hàng sổ chưa
+// resolved của phiên bản grant KHÁC cho cùng id (phiên bản xuất hiện sau S2 làm S3 thành 0 hàng).
 export function resolveStatement(db,id,{receipt,hash,lastSeen,position=null}){
-  return db.prepare(`UPDATE room_reward_conflicts SET resolved=1 WHERE id=? AND grant_hash=? AND resolved=0 AND last_seen=? AND EXISTS(SELECT 1 FROM room_rewards WHERE ${receiptGuard}${positionGuard(position)}) AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id=?)`)
-    .bind(id,hash,lastSeen,...receiptArgs(id,receipt.claimed,receipt),...positionArgs(id,position),id);
+  return db.prepare(`UPDATE room_reward_conflicts SET resolved=1 WHERE id=? AND grant_hash=? AND resolved=0 AND last_seen=? AND EXISTS(SELECT 1 FROM room_rewards WHERE ${receiptGuard}${positionGuard(position)}) AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id=?)${versionsGuard(true)}`)
+    .bind(id,hash,lastSeen,...receiptArgs(id,receipt.claimed,receipt),...positionArgs(id,position),id,...versionsArgs(id,hash,true));
 }
 const changesOf=result=>{const n=result?.meta?.changes;if(!Number.isInteger(n))throw Object.assign(new Error('không đọc được meta.changes của lệnh ghi: không biết lệnh có tác dụng hay không; chạy lại dry-run để xem trạng thái'),{unknown:true});return n;};
 // `audit(line)` nối một dòng JSON vào file audit; được gọi TRƯỚC khi ghi (intent) và SAU khi ghi (kết quả). Lỗi audit TRƯỚC chặn việc ghi.
 // Trả {status}: applied | noop-guard | partial. partial = lệnh đầu đã chạy nhưng chuỗi chưa xong; trạng thái đó vẫn an toàn
 // (receipt claimed=0 còn quarantine thì claim bị chặn), `cleanup` nói cách hoàn tất.
-export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),operator=null}){
+export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),operator=null,confirmOutboxChecked=false}){
   if(typeof audit!=='function')throw new Error('refuse: --apply cần --audit');
   if(!id)throw new Error('refuse: --apply cần --id');
   const {ids,conflicts,ledger}=await collectIds(db);
   if(!ids.includes(id))throw new Error('refuse: id không có trong quarantine receipt-mismatch hay sổ conflict chưa resolved: '+id);
   const {entry,plan}=await inspect(db,id,conflicts.get(id));
   if(entry.action!==ACTION.unpin)throw new Error('refuse: '+id+' thuộc loại '+entry.class+', không gỡ ghim ('+entry.note+')');
+  if(entry.class==='a-unpin'&&!confirmOutboxChecked)throw new Error('refuse: '+id+' (a-unpin) cần --confirm-outbox-checked. Công cụ không thấy outbox của Durable Object, nên không tự chứng minh được rằng outbox không còn phiên bản grant khác của id này chưa vào sổ. Kiểm log room-reward-conflict-pending / room-reward-ledger-deferred / room-reward-ledger-error (runbook mục 4) rồi chạy lại kèm cờ; audit sẽ ghi cờ và operator');
   const resume=entry.class==='a-unpin-resume',paid=entry.class==='paid-cleanup',action=paid?'paid-cleanup':resume?'unpin-resume':'unpin';
   const set=unpinStatements(db,id,plan.state,{position:plan.position,hash:plan.hash,ledger,paid});
   if(resume)set.unpin=null;   // S1 đã chạy ở lần trước: chỉ làm tiếp S2/S3
@@ -196,9 +201,9 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   }
   const changes={receipt:null,quarantine:null,ledger:null};
   const before={receipt:entry.receipt,quarantine:entry.quarantine,grant:entry.grant,position:entry.position??null};
-  audit({at:now(),operator,id,action,status:'intent',before});
+  audit({at:now(),operator,id,action,status:'intent',confirmOutboxChecked,before});
   const finish=(status,extra={})=>{
-    const line={at:now(),operator,id,action,status,changes:{...changes},...extra};audit(line);
+    const line={at:now(),operator,id,action,status,confirmOutboxChecked,changes:{...changes},...extra};audit(line);
     return {id,applied:status==='applied',status,changes:{...changes},...extra};
   };
   const ledgerSql=`UPDATE room_reward_conflicts SET resolved=1 WHERE id='${id.replaceAll("'","''")}' AND grant_hash='${plan.hash}' AND resolved=0`;
@@ -233,7 +238,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     const cleanup=!definite?`KẾT QUẢ KHÔNG XÁC ĐỊNH ở bước ${step}: lệnh có thể đã commit hoặc chưa. Đọc lại trạng thái (dry-run, --id ${id}) trước khi làm bất cứ điều gì; không giả định quarantine còn hay claim bị chặn.`
       :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved: ${ledgerSql}`
       :changes.receipt===1?`receipt ${id} claimed=0 còn quarantine (câu lệnh bước ${step} bị D1 từ chối): chạy lại --apply --id ${id} (a-unpin-resume)`:'chạy lại dry-run để xem trạng thái';
-    audit({at:now(),operator,id,action,status,changes:{...changes},error:error.message,cleanup});
+    audit({at:now(),operator,id,action,status,confirmOutboxChecked,changes:{...changes},error:error.message,cleanup});
     throw Object.assign(error,{auditStatus:status,cleanup});
   }
 }
@@ -319,7 +324,7 @@ export function wranglerRunner({config,db,mode,spawn=spawnSync,platform=process.
 }
 // ---- CLI ----
 export function parseArgs(argv){
-  const flags=new Set(['apply','remote','local']),args={};
+  const flags=new Set(['apply','remote','local','confirm-outbox-checked']),args={};
   for(let i=0;i<argv.length;i++){
     const a=argv[i];
     if(!a.startsWith('--'))throw new Error('token lạ: '+a);
@@ -353,7 +358,7 @@ export async function main(argv,deps={}){
       return 0;
     }
     const audit=deps.append||(line=>appendFileSync(args.audit,JSON.stringify(line)+'\n'));
-    const result=await applyUnpin(db,args.id,{audit,operator:deps.operator??process.env.USERNAME??process.env.USER??null});
+    const result=await applyUnpin(db,args.id,{audit,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked']});
     log(JSON.stringify(result));
     return result.applied?0:2;
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}

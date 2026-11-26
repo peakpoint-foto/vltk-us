@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {flushRoomRewards,roomRewardSchema,grantHash} from '../src/room-rewards.js';
-import {dryRun,applyUnpin,unpinStatements,inspect,main,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines} from '../../tools/ops/room-reward-reconcile.mjs';
+import {dryRun,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainRaw,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines} from '../../tools/ops/room-reward-reconcile.mjs';
+// Mọi test cũ chạy với xác nhận outbox (--confirm-outbox-checked); các test của cờ này gọi bản `Raw` hoặc truyền confirm:false.
+const applyUnpin=(db,id,o)=>applyUnpinRaw(db,id,{confirmOutboxChecked:true,...o});
+const main=(argv,deps)=>mainRaw(argv.includes('--apply')&&!deps?.noConfirm?[...argv,'--confirm-outbox-checked']:argv,deps);
 const SCHEMA=fileURLToPath(new URL('../schema.sql',import.meta.url));
 const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}',PRODUCER='combat:'+'a'.repeat(64);
 function world(){
@@ -308,6 +311,27 @@ await test('(unknown) a command that committed but whose response was lost is un
   const spawn2=(cmd,args)=>/^DELETE FROM room_reward_quarantine/.test(args[args.indexOf('--command')+1])?{status:0,stdout:'[\n'+JSON.stringify({results:[],success:false,error:'SQLITE_ERROR'})+'\n]',stderr:''}:inner(cmd,args);
   assert.equal(await main(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],{err(){},log(){},spawn:spawn2,platform:'linux',append:l=>audit2.push(l)}),2);
   assert.equal(audit2.at(-1).status,'partial',"a statement D1 rejected did not apply: S1 done, quarantine still there");assert.equal(y.pins().length,1);
+});
+await test('(S3 versions) another unresolved grant version for the same id appearing right after S2 (A.last_seen unchanged) blocks S3: partial, A is NOT resolved',async()=>{
+  const w=world();await matchingPinned(w);const lastSeenA=w.ledger('a-match')[0].last_seen;
+  const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','version-b','room-reward-receipt-mismatch','{\"id\":\"a-match\",\"other\":1}',5,5,0)").run());
+  const res=await applyUnpin(w.DB,'a-match',{audit:auditTo([])});undo();
+  assert.equal(res.status,'partial');assert.equal(res.applied,false);assert.deepEqual(res.changes,{receipt:1,quarantine:1,ledger:0});
+  const rows=w.ledger('a-match');assert.equal(rows.length,2);assert.ok(rows.every(r=>r.resolved===0),'neither version is resolved');assert.equal(rows.find(r=>r.grant_hash!=='version-b').last_seen,lastSeenA,'A unchanged: only the versions guard stopped S3');
+  assert.match(res.cleanup,/giữ nguyên chưa resolved/);
+});
+await test('(outbox) a-unpin refuses --apply without --confirm-outbox-checked (nothing written, no audit line); with it the audit records the flag and operator',async()=>{
+  const w=world();await matchingPinned(w);const before=w.dump(),lines=[];
+  await assert.rejects(()=>applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),operator:'op1'}),/--confirm-outbox-checked/);
+  assert.equal(w.dump(),before);assert.deepEqual(lines,[]);
+  const errs=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:w.DB,err:s=>errs.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs.join('\n'),/--confirm-outbox-checked/);assert.equal(w.dump(),before);assert.deepEqual(lines,[]);
+  assert.match((await dryRun(w.DB)).entries[0].note,/--confirm-outbox-checked/,'the dry-run tells the operator about the flag');
+  const res=await applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),operator:'op1',confirmOutboxChecked:true});
+  assert.equal(res.status,'applied');assert.ok(lines.length>=2&&lines.every(l=>l.confirmOutboxChecked===true&&l.operator==='op1'),'every audit line carries the flag and the operator');
+  // Lớp resume / paid-cleanup không đòi cờ (hệ quả của lần apply đã xác nhận, hoặc claim đã trả receipt).
+  const v=world();await matchingPinned(v);const undo=v.before(/^DELETE FROM room_reward_quarantine/,()=>{throw Object.assign(new Error('rejected'),{definite:true});});
+  await assert.rejects(()=>applyUnpin(v.DB,'a-match',{audit:auditTo([])}));undo();
+  assert.equal((await applyUnpinRaw(v.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:false})).status,'applied','a-unpin-resume needs no new confirmation');
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
