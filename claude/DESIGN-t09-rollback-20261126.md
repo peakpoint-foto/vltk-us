@@ -1,0 +1,91 @@
+# Thiết kế: T09 room-rewards, rollback và công cụ gỡ quarantine (26/11/2026)
+
+Trạng thái: **đề xuất, chờ chủ dự án duyệt**. Chưa có thay đổi mã nào theo tài liệu này. Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`.
+
+## 1. Bối cảnh
+
+- Production vẫn chạy `56199fdc` (22/11), tức **publisher cũ** (trước PR #104). Deploy bản mới đưa publisher mới lên production lần đầu. "Rollback" ở đây nghĩa là quay về `56199fdc`.
+- Kho thật của grant chưa publish là **outbox trong Durable Object** (`ph.qcCho/snCho/mcvCho[...]._grants`). Một grant chỉ rời outbox khi publisher ACK nó. Bằng chứng bền duy nhất sau ACK nằm ở D1: `room_rewards` (receipt) và `room_reward_quarantine`.
+- PR #104 không đổi schema (chỉ thêm đọc/ghi trên bảng đã có), nên rollback mã không cần hạ schema.
+
+## 2. Vì sao rollback là rủi ro (so sánh publisher cũ và mới)
+
+| Tình huống ở D1 khi grant còn trong outbox | Publisher mới | Publisher cũ (sau rollback) |
+|---|---|---|
+| Đã có receipt, `payload`/`zone`/`character` **lệch** grant nhưng `user_id`, `slot`, `exp` khớp | Ghim `receipt-mismatch` (quarantine + `claimed=2`), **giữ grant trong outbox**, báo conflict | Chỉ so `user_id/slot/exp` (và loại Tiểu Kỳ Nhi) → **ACK, grant bị xóa khỏi outbox** |
+| Receipt `claimed=2` đã bị ghim | Không ACK nếu không có bằng chứng claim chính xác | Không đọc `claimed` → **ACK** |
+| Receipt lệch vị trí (`room_reward_positions`) | Conflict, không ACK | `checkPosition(...,true)` cho phép position vắng → có thể ACK |
+| Đã có quarantine cùng id nhưng bằng chứng khác | Conflict, không ACK | `INSERT OR IGNORE` rồi **ACK** (không đọc lại) |
+| Receipt `claimed=1` lệch | Chỉ báo conflict, không thu hồi | ACK |
+| >~250 grant/lần flush | ≤4 query/grant | ~8 query/grant, chạm trần 1000 query/invocation sớm hơn (lỗi, không mất grant) |
+
+Hệ quả:
+- **Mất bản duy nhất của ý định thưởng** xảy ra khi grant ở trạng thái *conflict chưa ghim* (position lệch, `claimed=1` lệch, quarantine-conflict). Các trạng thái này chỉ tồn tại trong outbox của DO và log `console.error('room-reward-conflict-pending')` (chỉ có id, không có nội dung).
+- Với trạng thái *đã ghim* (`receipt-mismatch`), quarantine lưu **toàn bộ grant** (`pinMismatchStatements(db,id,grant)`), nên nội dung còn. Cái thiếu là **công cụ** dùng nó (T09-B7).
+- Receipt `claimed=2` do pin chặn mọi bản claim cũ (không đọc `claimed<>0`), nên rollback **không** làm cấp phần thưởng sai. Rủi ro là mất/không cấp phần thưởng đúng, không phải cấp thừa.
+- Chưa có pin nào trên production vì publisher mới chưa chạy ở đó. Rủi ro chỉ phát sinh **sau** khi bản mới chạy và gặp dữ liệu lệch.
+
+## 3. Phương án
+
+### Mức 0 — Cổng rollback bằng SQL chỉ đọc (không đổi mã)
+
+Trước mọi rollback về bản trước T09, chạy và lưu kết quả:
+
+```sql
+SELECT reason, COUNT(*) FROM room_reward_quarantine GROUP BY reason;
+SELECT COUNT(*) FROM room_rewards WHERE claimed = 2;
+```
+
+và dump toàn bộ `room_reward_quarantine` (payload là grant đầy đủ) ra file evidence. Quy tắc: nếu có `receipt-mismatch` hoặc `claimed=2`, dump rồi mới rollback; xử lý sau bằng tay từ bản dump. Giữ được grant **đã ghim**, nhưng **không** giữ được grant conflict chưa ghim còn trong outbox.
+
+### Mức 1 (khuyến nghị): sổ conflict bền vững `room_reward_conflicts`
+
+Bảng mới (schema cộng thêm, publisher cũ bỏ qua nên rollback không cần hạ schema):
+
+```sql
+CREATE TABLE IF NOT EXISTS room_reward_conflicts(
+  id TEXT PRIMARY KEY, reason TEXT NOT NULL, grant TEXT NOT NULL,
+  first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, resolved INTEGER NOT NULL DEFAULT 0);
+```
+
+- `publishGrants`: mỗi lần `conflicts.push(...)` đồng thời `INSERT OR IGNORE`/cập nhật `last_seen` một hàng với **grant đầy đủ** (`identity(grant)`). Chỉ chạy ở nhánh conflict (hiếm), nên chi phí đường bình thường không đổi (vẫn ≤4 query/grant); nhánh conflict thêm 1 ghi/grant và nằm trong cùng ngân sách batch.
+- Không ACK dựa vào sổ này: outbox vẫn là chủ. Sổ chỉ là bản sao bền, nên ACK nhầm do publisher cũ không còn làm mất nội dung.
+- `resolved=1` chỉ do công cụ ở Mức 2 đặt.
+
+### Mức 2: công cụ đối soát và gỡ quarantine (giải T09-B7)
+
+Script chạy tay `tools/ops/room-reward-reconcile.mjs`, **mặc định dry-run**, ghi báo cáo, cần `--apply --id <id>` cho từng hàng:
+
+1. Đọc `room_reward_quarantine` (reason `receipt-mismatch`) và `room_reward_conflicts` chưa giải quyết.
+2. Với mỗi id, so receipt hiện có với grant lưu (dùng chính `storedReceiptMatches`/`sameStoredPayload`, import từ module sản phẩm để không lệch logic).
+3. Phân loại:
+   - Receipt khớp grant (ví dụ bản ghi outbox bị ghi đè cùng id, T09-B7) → có thể **gỡ ghim**: một batch nguyên tử `DELETE FROM room_reward_quarantine WHERE id=? AND reason='receipt-mismatch' AND payload=?` + `UPDATE room_rewards SET claimed=0 WHERE id=? AND claimed=2 AND payload=?`, guard bằng đúng nội dung đã đọc.
+   - Receipt không khớp, chưa claim → giữ ghim; xuất báo cáo kèm grant để chủ dự án quyết cấp bù thủ công.
+   - Receipt đã `claimed=1` → không thu hồi; chỉ ghi nhận.
+4. Mỗi thao tác ghi một dòng audit (bảng hoặc file JSONL), cần hai người duyệt trước `--apply` ở production.
+
+### Mức 3 (chỉ nếu bắt buộc phải rollback dưới T09 sau khi bản mới đã chạy production): bản "sàn rollback"
+
+Phát hành trước một bản trung gian chứa **duy nhất** các guard ACK của publisher mới vào publisher cũ (không batch, không đổi hành vi khác): receipt phải `claimed IN (0,1)` và không có quarantine mismatch mới ACK; quarantine phải đọc lại đúng bằng chứng mới ACK. Rollback về bản trung gian này an toàn; rollback sâu hơn (về `56199fdc`) vẫn không an toàn. Chi phí: thêm một lần deploy production và một bộ test riêng. Không đề xuất làm trừ khi chủ dự án yêu cầu khả năng rollback về mốc cũ.
+
+### Phương án loại bỏ: bảng shadow cho mọi grant
+
+Ghi mọi grant vào shadow trước khi publish (thêm 1 ghi/grant ⇒ ≤5 query/grant, trần ~200 grant/flush). Bảo vệ đầy đủ hơn nhưng tốn ngân sách query và cần cơ chế dọn; Mức 1 đã bao các trường hợp có rủi ro thật (conflict) với chi phí thấp hơn nhiều.
+
+## 4. Rolling deploy
+
+- Workers/DO chạy song song hai phiên bản trong lúc chuyển. Phiên bản khác nhau cùng đọc/ghi D1. Mọi ghi của publisher mới đều idempotent theo id và dùng `INSERT OR IGNORE`, nên hai phiên bản không phá nhau; điểm lệch duy nhất là bảng ở mục 2 (ACK của bản cũ). Vì vậy trong cửa sổ deploy, **không** để bản cũ ACK các id đang conflict: chỉ khả thi với Mức 3, hoặc chấp nhận cửa sổ ngắn khi chưa có conflict nào (kiểm bằng truy vấn Mức 0 ngay trước deploy).
+- Kind lạ do bản mới sinh ra: claim đã coi là `deferred` (không ghim, không cấp), nên bản cũ/mới đồng tồn tại không làm cấp thừa.
+
+## 5. Kiểm thử bắt buộc trước khi tích hợp
+
+1. Test Durable Object thật (workerd/Miniflare): bơm grant lệch → publisher mới ghim/conflict → **hoán sang publisher cũ** (nạp `36e518d^1:room-rewards.js` làm fixture) → xác nhận cách nó ACK, và với Mức 1 xác nhận nội dung vẫn còn trong `room_reward_conflicts`.
+2. Test reconcile: gỡ ghim khi receipt khớp; từ chối khi receipt đổi giữa lúc đọc và ghi (guard `payload=?`); không bao giờ đụng `claimed=1`.
+3. Test ngân sách: 250 grant conflict trong một flush không vượt 1000 query (kể cả ghi sổ conflict).
+4. Hai reviewer độc lập (một người chuyên D1/DO) trước khi merge; kịch bản rollback được diễn tập trên staging và ghi vào `TASKS.md`.
+
+## 6. Quyết định cần chủ dự án
+
+1. Có cần khả năng rollback **dưới** T09 sau khi bản mới đã chạy production không? Nếu không: chỉ Mức 0 + Mức 1 + Mức 2 và chính sách "chỉ roll-forward sau khi có conflict".
+2. Duyệt thêm bảng `room_reward_conflicts` (schema cộng thêm, cần migration và áp trước deploy theo bước 3c của `prod-candidate-5.sh`).
+3. Ai là hai reviewer và ngưỡng chấp nhận của diễn tập rollback trên staging.
