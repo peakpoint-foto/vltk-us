@@ -202,11 +202,70 @@ await test('CLI: a runner that returns no meta.changes is reported as unknown-re
   assert.equal(await main(['--config','c.toml','--db','d','--remote','--apply','--id','a-match','--audit','x'],{err:s=>errs.push(s),log(){},append:l=>lines.push(l),spawn,platform:'linux'}),2);
   assert.equal(lines.at(-1).status,'unknown-result');assert.match(errs.join('\n'),/meta\.changes/);
   assert.equal(w.row('a-match').claimed,0,'S1 ran, its result is unknown: the chain stopped there (safe prefix)');void before;
-  await assert.rejects(()=>wranglerRunner({config:'c',db:'d',mode:'remote',platform:'win32',spawn(){throw new Error('must not run');}})('SELECT "x"'),/cmd\.exe/);
+  const calls3=[];
+  assert.throws(()=>wranglerRunner({config:'c',db:'d"&calc',mode:'remote',platform:'win32',spawn(){throw new Error('must not run');}}),/--db/);void calls3;
   const big=world();await matchingPinned(big,'big',BAD,{tin:['y'.repeat(3000)]});big.fix('big',JSON.stringify({kind:'qcKq',tin:['y'.repeat(3000)]}));
   const db=wranglerDb(async text=>{const r=fakeWrangler(big,[])('npx',['--remote','--command',text]);return JSON.parse(r.stdout.slice(r.stdout.indexOf('[')));},{maxSqlLength:7000});
   const lines2=[];await assert.rejects(()=>applyUnpin(db,'big',{audit:auditTo(lines2)}),/dòng lệnh/);assert.deepEqual(lines2,[],'refused before the intent line and before any write');
   assert.equal(big.row('big').claimed,2);
+});
+await test('shell safety: no spawn ever uses a shell; Windows runs node + wrangler.js with an argument array; dynamic arguments with shell characters are refused',async()=>{
+  const w=world();await matchingPinned(w);const seen=[];
+  const spawn=(cmd,args,opts)=>{seen.push({cmd,args,opts});return fakeWrangler(w,[])(cmd,args);};
+  for(const platform of ['win32','linux']){
+    seen.length=0;const out=[];
+    assert.equal(await main(['--config','C:/ALL JX/(x86)/wrangler.toml','--db','vltk-web-staging','--remote'],{log:s=>out.push(s),err(){},spawn,platform,runner:o=>wranglerRunner({...o,wranglerCli:'C:/cache/wrangler/bin/wrangler.js'})}),0);
+    assert.ok(seen.length>0&&seen.every(s=>s.opts.shell===false),platform+': shell is never used');
+    if(platform==='win32'){assert.ok(seen.every(s=>s.cmd===process.execPath&&s.args[0]==='C:/cache/wrangler/bin/wrangler.js'),'node + wrangler.js, no npx.cmd');}
+    else assert.ok(seen.every(s=>s.cmd==='npx'&&s.args[0]==='--yes'));
+    assert.ok(seen.every(s=>s.args.includes('--remote')&&s.args.includes('--config')&&s.args.includes('vltk-web-staging')));
+  }
+  for(const [flag,value] of [['--db','x&calc'],['--db','a|b'],['--config','a%PATH%b'],['--config','a"b'],['--db','a;b'],['--db','$(x)'],['--db','--help'],['--db','a\nb'],['--db','a`b'],['--audit','x&y'],['--evidence','e>f'],['--config','a^b'],['--db','a!b']]){
+    const argv=['--config','c.toml','--db','d','--remote'];argv.splice(argv.indexOf(flag)>=0?argv.indexOf(flag):argv.length,argv.indexOf(flag)>=0?2:0,flag,value);
+    const errs=[];assert.equal(await main(flag==='--audit'?[...argv,'--apply','--id','x']:flag==='--evidence'?argv:argv,{log(){},err:s=>errs.push(s),spawn(){throw new Error('must not spawn');}}),2,flag+' '+JSON.stringify(value));
+    assert.match(errs.join(''),/không được phép|thiếu giá trị/,flag);
+  }
+});
+await test('(C) several unresolved grant versions for one id -> b-verify-manual, apply refused; a version appearing after inspect blocks the write',async()=>{
+  const w=world();await matchingPinned(w);
+  w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','other-hash','room-reward-receipt-mismatch','{\"id\":\"a-match\",\"other\":1}',1,1,0)").run();
+  const entry=(await dryRun(w.DB)).entries[0];assert.equal(entry.class,'b-verify-manual');assert.equal(entry.action,'verify-manual');assert.equal(entry.versions.length,2);assert.match(entry.note,/phiên bản grant khác/);
+  const before=w.dump();await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo([])}),/b-verify-manual/);assert.equal(w.dump(),before);
+  // Phiên bản mới xuất hiện SAU inspect: chính câu lệnh ghi chặn.
+  const v=world();await matchingPinned(v);
+  const undo=v.before(/^UPDATE room_rewards/,()=>v.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','late-hash','x','{}',1,1,0)").run());
+  const res=await applyUnpin(v.DB,'a-match',{audit:auditTo([])});undo();
+  assert.equal(res.status,'noop-guard');assert.equal(v.row('a-match').claimed,2);assert.equal(v.pins().length,1);
+  // Hàng sổ cùng id nhưng đã resolved không chặn.
+  const r=world();await matchingPinned(r);r.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','old','x','{}',1,1,1)").run();
+  assert.equal((await applyUnpin(r.DB,'a-match',{audit:auditTo([])})).status,'applied');
+});
+await test('(D) the ledger row is resolved only if it still matches what was read: a new conflict or a changed position after the quarantine is gone is partial, never applied',async()=>{
+  const g={producer:PRODUCER,sequence:3};
+  const a=world();await matchingPinned(a);
+  const undoA=a.after(/^DELETE FROM room_reward_quarantine/,()=>a.DB.raw.prepare("UPDATE room_reward_conflicts SET last_seen=last_seen+5 WHERE id='a-match'").run());   // publisher báo conflict mới
+  const lines=[];const resA=await applyUnpin(a.DB,'a-match',{audit:auditTo(lines)});undoA();
+  assert.equal(resA.status,'partial');assert.equal(resA.applied,false);assert.deepEqual(resA.changes,{receipt:1,quarantine:1,ledger:0});assert.match(resA.cleanup,/UPDATE room_reward_conflicts SET resolved=1/);
+  assert.equal(a.ledger('a-match')[0].resolved,0);assert.equal(a.pins().length,0,'the unpin itself is done');assert.equal(lines.at(-1).status,'partial');
+  const b=world();await matchingPinned(b,'p-race',BAD,g,{producer:PRODUCER,sequence:3});
+  const undoB=b.after(/^DELETE FROM room_reward_quarantine/,()=>b.DB.raw.prepare("UPDATE room_reward_positions SET sequence=9 WHERE receipt_id='p-race'").run());
+  const resB=await applyUnpin(b.DB,'p-race',{audit:auditTo([])});undoB();
+  assert.equal(resB.status,'partial');assert.deepEqual(resB.changes,{receipt:1,quarantine:1,ledger:0});assert.equal(b.ledger('p-race')[0].resolved,0);
+});
+await test('(E) an old-version claim slipping in between S1 and S2 pays the matching receipt; the tool then reports partial and the rerun cleans up (paid-cleanup) without paying twice',async()=>{
+  const w=world();await matchingPinned(w);
+  const undo=w.after(/^UPDATE room_rewards SET claimed=0/,()=>w.DB.raw.prepare("UPDATE room_rewards SET claimed=1 WHERE id='a-match'").run());   // claim cũ bỏ qua quarantine
+  const lines=[];const first=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines)});undo();
+  assert.equal(first.status,'partial');assert.deepEqual(first.changes,{receipt:1,quarantine:0,ledger:null});assert.match(first.cleanup,/paid-cleanup/);
+  assert.deepEqual(w.row('a-match'),{claimed:1,payload:OK});assert.equal(w.pins().length,1);
+  const entry=(await dryRun(w.DB)).entries[0];assert.equal(entry.class,'paid-cleanup');assert.equal(entry.action,'unpin');
+  const lines2=[];const second=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines2)});
+  assert.equal(second.status,'applied');assert.deepEqual(second.changes,{receipt:null,quarantine:1,ledger:1});
+  assert.deepEqual(w.row('a-match'),{claimed:1,payload:OK},'the receipt is untouched: not paid a second time, not revoked');assert.deepEqual(w.pins(),[]);assert.equal(w.ledger('a-match')[0].resolved,1);
+  assert.deepEqual(lines2.map(l=>[l.action,l.status]),[['paid-cleanup','intent'],['paid-cleanup','applied']]);
+  // claimed=1 KHÁC grant đã ghim, hoặc không có quarantine khớp: vẫn chỉ báo cáo.
+  const d=world();await pinned(d,'d-diff');d.DB.raw.prepare("UPDATE room_rewards SET claimed=1 WHERE id='d-diff'").run();
+  assert.equal((await dryRun(d.DB)).entries[0].class,'c-claimed');await assert.rejects(()=>applyUnpin(d.DB,'d-diff',{audit:auditTo([])}),/c-claimed/);assert.equal(d.pins().length,1);
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
