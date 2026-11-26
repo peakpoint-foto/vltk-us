@@ -181,6 +181,43 @@ await test('extra reads (350 grants without characterId: one owner SELECT each) 
   console.log('  350 grants with owner lookups: total '+c.n+' = baseline '+baseline+' + ledger '+ledgerStmts);
   assert.equal(baseline,700,'350 reads + 350 owner lookups, independent of the ledger');assert.ok(ledgerStmts<=LEDGER_PER_FLUSH);assert.ok(c.n<=baseline+LEDGER_PER_FLUSH);
 });
+// Legacy conflict: tổng hợp legacy có id cố định và quarantine cùng id mang payload khác -> isolate không xác nhận được -> conflict.
+const legacyEntry=(i)=>({kn:5,tin:[],_legacy:{id:'L'+String(i).padStart(3,'0'),account:'leg'+i,source:'qcCho',kn:5,tin:[]}});
+const legacyConflict=i=>quarantine('L'+String(i).padStart(3,'0'),'legacy-owner-unknown','{"someone":"else"}');
+const recordStmts=()=>{const stmts=[],real=DB.batch;DB.batch=async list=>{for(const s of list)stmts.push(s._sql||'');return real.call(DB,list);};return {stmts,stop:()=>{DB.batch=real;}};};
+await test('legacy conflicts share the ledger budget: 60 legacy conflicts -> <=LEDGER_PER_FLUSH ledger statements per flush, all recorded after 3 flushes',async()=>{
+  const entries=Array.from({length:60},(_,i)=>legacyEntry(i));entries.forEach((_,i)=>legacyConflict(i));
+  const ph={env:{DB},qcCho:new Map(entries.map((e,i)=>['leg'+i,e]))};
+  let flushes=0;
+  while(ledgerRows().length<60&&flushes<8){
+    const rec=recordStmts();let error;try{error=await flushed(ph);}finally{rec.stop();}
+    const n=rec.stmts.filter(s=>/INTO room_reward_conflicts/.test(s)).length;assert.ok(n<=LEDGER_PER_FLUSH,'ledger statements in one flush: '+n);assert.ok(error instanceof RoomRewardConflict);flushes++;
+  }
+  assert.equal(ledgerRows().length,60);assert.equal(flushes,3);assert.equal(ledgerRows().every(r=>r.reason==='room-reward-legacy-not-confirmed'),true);
+  assert.equal([...ph.qcCho.values()].filter(e=>e._legacy).length,60,'legacy records are never acknowledged on this branch');
+});
+await test('mixed backlog: 40 legacy + 40 grant conflicts -> <=LEDGER_PER_FLUSH ledger statements in total, the sound grant still publishes in the same flush BEFORE the ledger write',async()=>{
+  const legacy=Array.from({length:40},(_,i)=>legacyEntry(i));legacy.forEach((_,i)=>legacyConflict(i));
+  const bad=Array.from({length:40},(_,i)=>grantOf('g'+String(i).padStart(2,'0')));for(const g of bad)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
+  const good=grantOf('z-good',9);
+  const ph={env:{DB},qcCho:new Map([...legacy.map((e,i)=>['leg'+i,e]),[ACCOUNT,{kn:0,tin:[],_grants:[...bad,good]}]])};
+  let flushes=0;
+  while(ledgerRows().length<80&&flushes<10){
+    const rec=recordStmts();try{await flushed(ph);}finally{rec.stop();}
+    const ledgerAt=rec.stmts.map((s,i)=>/INTO room_reward_conflicts/.test(s)?i:-1).filter(i=>i>=0),goodAt=rec.stmts.map((s,i)=>/INTO room_rewards\b/.test(s)?i:-1).filter(i=>i>=0);
+    assert.ok(ledgerAt.length<=LEDGER_PER_FLUSH,'ledger statements in one flush: '+ledgerAt.length);
+    if(flushes===0){assert.equal(DB.raw.prepare("SELECT exp FROM room_rewards WHERE id='z-good'").get().exp,9,'sound grant published in the very first flush');assert.ok(goodAt.length&&Math.max(...goodAt)<Math.min(...ledgerAt),'ledger is written AFTER the publish statements');}
+    flushes++;
+  }
+  assert.equal(ledgerRows().length,80);assert.equal(flushes,Math.ceil(80/LEDGER_PER_FLUSH));
+});
+await test('flush scopes keep separate cursors: alternating whole-room and single-account flushes still record all 50 conflicts',async()=>{
+  const a=Array.from({length:30},(_,i)=>grantOf('a'+String(i).padStart(2,'0'))),b=Array.from({length:20},(_,i)=>grantOf('b'+String(i).padStart(2,'0'),7,{account:'acct-b'}));
+  for(const g of [...a,...b])receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
+  const ph={env:{DB},qcCho:new Map([[ACCOUNT,{kn:0,tin:[],_grants:a}],['acct-b',{kn:0,tin:[],_grants:b}]])};
+  for(let i=0;i<2;i++){await flushRoomRewards(ph).catch(()=>null);await flushRoomRewards(ph,ACCOUNT).catch(()=>null);}
+  assert.equal(ledgerRows().length,50,'every conflict reached the ledger within two whole-room flushes, however the single-account flushes interleave');
+});
 await test('grant_hash follows the exact key order the publisher compares: metadata keys in another order = another version = two ledger rows',async()=>{
   const a=grantOf('k-order',7,{metadata:{x:1,y:2}}),b=grantOf('k-order',7,{metadata:{y:2,x:1}});
   assert.notEqual(await grantHash(a),await grantHash(b));assert.equal(await grantHash(a),await grantHash(JSON.parse(JSON.stringify({...a,_sealed:true}))),'transient seal and a JSON round trip do not change the hash');

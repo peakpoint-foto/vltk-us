@@ -186,20 +186,33 @@ async function writeGroups(db,groups,size=64){
 // kể đường đọc (SELECT tra character, lệnh legacy, statement phát lại... không ảnh hưởng con số này), nên tổng chi phí của một flush
 // không bao giờ vượt chi phí trước PR quá LEDGER_PER_FLUSH statement. Bất biến: receipt lệch chưa claim LUÔN bị ghim ngay (claimed=2 +
 // quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
-// (backlog > LEDGER_PER_FLUSH) KHÔNG mất: ghi ở các flush kế, mỗi flush tiến LEDGER_PER_FLUSH grant theo một con trỏ xoay vòng duy nhất
-// (lưu tạm trên ph) nên mọi grant đều có lượt và backlog luôn có tiến triển.
+// (backlog > LEDGER_PER_FLUSH) KHÔNG mất: ghi ở các flush kế, mỗi flush tiến LEDGER_PER_FLUSH grant theo con trỏ xoay vòng (lưu tạm
+// trên ph). MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
+// ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng '*' hoặc một tài khoản) vì danh sách ứng viên
+// của hai phạm vi khác nhau; dùng chung một con trỏ cho hai danh sách khác nhau có thể làm một phần backlog đói.
 export const LEDGER_PER_FLUSH=25;
-function pickLedger(ph,entries,budget){
+function pickLedger(ph,entries,budget,scope){
   if(entries.length<=budget)return entries;
-  const start=(ph._ledgerCursor||0)%entries.length,take=[...entries.slice(start),...entries.slice(0,start)].slice(0,budget);
-  ph._ledgerCursor=start+take.length;
+  const cursors=ph._ledgerCursors||(ph._ledgerCursors={}),start=(cursors[scope]||0)%entries.length,take=[...entries.slice(start),...entries.slice(0,start)].slice(0,budget);
+  cursors[scope]=start+take.length;
   return take;
 }
-async function publishGrants(ph,db,work,conflicts){
+// Ghi sổ tối đa LEDGER_PER_FLUSH conflict; lỗi ghi sổ không bao giờ throw (chỉ log id): grant conflict chưa từng được ACK nên ở lại outbox
+// và flush sau ghi lại.
+async function writeLedger(ph,db,ledger,scope){
+  if(!ledger.length)return;
+  let picked=[];
+  try{
+    picked=pickLedger(ph,ledger,LEDGER_PER_FLUSH,scope);
+    if(picked.length<ledger.length)console.warn('room-reward-ledger-deferred',JSON.stringify({deferred:ledger.length-picked.length,recorded:picked.length}));
+    if(picked.length)await batchInChunks(db,await Promise.all(picked.map(({grant,message})=>conflictLedgerStatement(db,grant,message))));
+  }catch(e){console.error('room-reward-ledger-error',JSON.stringify({message:String(e?.message||e).slice(0,200),ids:picked.map(({grant})=>grant.id).slice(0,LEDGER_PER_FLUSH)}));}
+}
+async function publishGrants(ph,db,work,conflicts,ledger){
   if(!work.length)return;
   const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
-  const groups=[],pending=[],late=[],ledger=[];let fatal=null;
-  // Mọi conflict được báo; việc ghi sổ bền (1 statement/grant) nằm cuối hàm và bị chặn bởi LEDGER_PER_FLUSH.
+  const groups=[],pending=[],late=[];let fatal=null;
+  // Mọi conflict được báo; việc ghi sổ bền được dồn vào `ledger` chung và ghi SAU cùng ở flushRoomRewards (writeLedger).
   const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push({grant,message});};
   // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
   // Lên lịch ghim cho receipt lệch chưa claim (ngoài ra không làm gì).
@@ -285,16 +298,9 @@ async function publishGrants(ph,db,work,conflicts){
       }catch(e){fatal||=e;break;}
     }
   }
-  // Lệnh ghim trước, sổ sau; lỗi ghim vẫn được ném sau cùng. Lỗi RIÊNG của việc ghi sổ không bao giờ làm hỏng đường publish/save: nó được
-  // bắt ngay đây và chỉ log id (không log grant đầy đủ); grant conflict chưa bao giờ được ACK nên ở lại outbox và được ghi sổ ở flush sau.
+  // Lệnh ghim đi trước và lỗi ghim vẫn được ném sau cùng; việc ghi sổ (writeLedger) nằm ở flushRoomRewards, sau mọi thao tác publish/ghim.
   let pinError=null;
   if(late.length)try{await batchInChunks(db,late);}catch(e){pinError=e;}
-  let picked=[];
-  try{
-    picked=pickLedger(ph,ledger,LEDGER_PER_FLUSH);
-    if(picked.length<ledger.length)console.warn('room-reward-ledger-deferred',JSON.stringify({deferred:ledger.length-picked.length,recorded:picked.length}));
-    if(picked.length)await batchInChunks(db,await Promise.all(picked.map(({grant,message})=>conflictLedgerStatement(db,grant,message))));
-  }catch(e){console.error('room-reward-ledger-error',JSON.stringify({message:String(e?.message||e).slice(0,200),ids:picked.map(({grant})=>grant.id).slice(0,LEDGER_PER_FLUSH)}));}
   if(fatal)throw fatal;
   if(pinError)throw pinError;
 }
@@ -311,6 +317,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
   const jobs=[];
   for(const {mapName,entries} of sources)for(const [account,entry] of entries)jobs.push({mapName,account,entry,acknowledged:new Set(),legacy:false});
   let fatal=null;
+  const ledger=[],ledgerScope=onlyAccount||'*';
   try {
     // A legacy aggregate is rare and has no identity to batch on: it keeps its own isolate/verify round trip.
     for(const job of jobs){
@@ -321,8 +328,8 @@ export async function flushRoomRewards(ph,onlyAccount) {
         if(sealed.ok)job.legacy=true;
         else{
           await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));
-          // Ghi sổ bền; lỗi ghi sổ không bao giờ chặn publish/save (chỉ log id). Legacy chưa bao giờ được ACK ở nhánh này.
-          try{await (await conflictLedgerStatement(db,entry._legacy,'room-reward-legacy-not-confirmed')).run();}catch(e){console.error('room-reward-ledger-error',JSON.stringify({message:String(e?.message||e).slice(0,200),ids:[entry._legacy.id]}));}
+          // Ghi sổ nằm cùng danh sách/hạn mức với grant conflict và được ghi sau publish. Legacy chưa bao giờ được ACK ở nhánh này.
+          ledger.push({grant:entry._legacy,message:'room-reward-legacy-not-confirmed'});
         }
       }
     }
@@ -336,8 +343,10 @@ export async function flushRoomRewards(ph,onlyAccount) {
         work.push({job,grant,position:receiptPosition(grant)});
       }catch(e){fatal=e;break scan;}
     }
-    await publishGrants(ph,db,work,conflicts);
+    await publishGrants(ph,db,work,conflicts,ledger);
   } finally {
+    // Sổ ghi SAU publish/ghim (kể cả khi publish ném lỗi), tối đa LEDGER_PER_FLUSH cho mọi loại conflict; không bao giờ throw.
+    await writeLedger(ph,db,ledger,ledgerScope);
     // Another socket may enqueue while D1 is awaited. Prune acknowledged IDs
     // from the current entry, not the stale entry observed at scan time.
     for(const {mapName,account,entry,acknowledged,legacy} of jobs){
