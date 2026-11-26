@@ -101,7 +101,7 @@ async function readMany(statement,shape,what){
   return out.results.map(row=>checkedRow(row,shape,what));
 }
 const SETTLEMENT_SHAPE={rid:'s?',user_id:'n?',slot:'n?',character_id:'n?',zone:'n?',exp:'n?',exp_sql:'s?',payload:'s?',bytes:'n?',claimed:'n?',qid:'s?',q_reason:'s?',q_payload:'s?',q_bytes:'n?'};
-const SNAPSHOT_SHAPE={...SETTLEMENT_SHAPE,p_present:'n',p_producer:'s?',p_sequence:'n?',owner_ok:'n'};
+const SNAPSHOT_SHAPE={...SETTLEMENT_SHAPE,p_present:'n',p_producer:'s?',p_sequence:'n?',owner_ok:'n',ledger_table_present:'n'};
 const SNAPSHOT_LEDGER_SHAPE={open_rows:'n',open_hashes:'s?'};
 const LEDGER_ROW_SHAPE={id:'s',grant_hash:'s',reason:'s',grant:'s',first_seen:'n',last_seen:'n',resolved:'n'};
 const POSITION_SHAPE={producer:'s',sequence:'n'};
@@ -271,6 +271,10 @@ const positionArgs=(id,position,row)=>!position?[]:row?[id,row.producer,row.sequ
 // Bảng sổ: có thì không được có phiên bản grant KHÁC chưa resolved; vắng lúc inspect thì phải còn vắng.
 const versionsGuard=ledger=>ledger?' AND NOT EXISTS(SELECT 1 FROM room_reward_conflicts WHERE id=? AND resolved=0 AND grant_hash<>?)':" AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='room_reward_conflicts')";
 const versionsArgs=(id,hash,ledger)=>ledger?[id,hash]:[];
+// P1 cho CHÍNH hàng sổ cùng hash: lúc inspect có hàng chưa resolved (id, grant_hash) thì nó phải còn, còn resolved=0 và còn đúng last_seen
+// (publisher cập nhật last_seen giữa S1 và S2 làm S2 không xóa quarantine); lúc inspect không có thì phải còn không có. Chỉ khi bảng sổ có mặt.
+const ownRowGuard=(ledger,lastSeen)=>!ledger?'':lastSeen!=null?' AND EXISTS(SELECT 1 FROM room_reward_conflicts WHERE id=? AND grant_hash=? AND resolved=0 AND last_seen=?)':' AND NOT EXISTS(SELECT 1 FROM room_reward_conflicts WHERE id=? AND grant_hash=? AND resolved=0)';
+const ownRowArgs=(id,hash,ledger,lastSeen)=>!ledger?[]:lastSeen!=null?[id,hash,lastSeen]:[id,hash];
 // Chủ sở hữu còn tồn tại (nhân vật của receipt thuộc đúng user/slot, user còn): kiểm lại TRONG mọi câu lệnh ghi, nên nhân vật bị xóa giữa
 // inspect và S1 làm S1 thành no-op (noop-guard). character_id NULL cũng không qua guard.
 const ownerGuard=' AND EXISTS(SELECT 1 FROM characters c JOIN users u ON u.id=c.user_id WHERE c.id=? AND c.user_id=? AND c.slot=?)';
@@ -279,13 +283,13 @@ const ownerArgs=r=>[r.character_id,r.user_id,r.slot];
 // opts: position (grant), hash (grant_hash), ledger (bảng sổ tồn tại), lastSeen (last_seen của hàng sổ đã đọc, null nếu không có hàng),
 // paid (receipt đã claimed=1: chỉ dọn quarantine + sổ, không có S1).
 export function unpinStatements(db,id,{receipt,quarantine},{position=null,positionRow=null,hash=null,ledger=false,lastSeen=null,paid=false}={}){
-  const vg=versionsGuard(ledger),va=versionsArgs(id,hash,ledger);
+  const vg=versionsGuard(ledger)+ownRowGuard(ledger,lastSeen),va=[...versionsArgs(id,hash,ledger),...ownRowArgs(id,hash,ledger,lastSeen)];
   const s1=paid||!quarantine?null:db.prepare(`UPDATE room_rewards SET claimed=0 WHERE ${receiptGuard}${positionGuard(position,positionRow)} AND EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id=? AND reason=? AND payload=?)${vg}${ownerGuard}`)
     .bind(...receiptArgs(id,2,receipt),...positionArgs(id,position,positionRow),id,RECEIPT_MISMATCH,quarantine.payload,...va,...ownerArgs(receipt));
   return {unpin:s1,...unpinTail(db,id,{receipt,quarantine},{position,positionRow,hash,ledger,lastSeen,paid})};
 }
-export function unpinTail(db,id,{receipt,quarantine},{position=null,positionRow=null,hash=null,ledger=false,paid=false}={}){
-  const vg=versionsGuard(ledger),va=versionsArgs(id,hash,ledger);
+export function unpinTail(db,id,{receipt,quarantine},{position=null,positionRow=null,hash=null,ledger=false,lastSeen=null,paid=false}={}){
+  const vg=versionsGuard(ledger)+ownRowGuard(ledger,lastSeen),va=[...versionsArgs(id,hash,ledger),...ownRowArgs(id,hash,ledger,lastSeen)];
   if(!quarantine)return {remove:null};   // lớp ledger-resume: quarantine đã gỡ ở lần trước, chỉ còn S3
   const s2=db.prepare(`DELETE FROM room_reward_quarantine WHERE id=? AND reason=? AND payload=? AND EXISTS(SELECT 1 FROM room_rewards WHERE ${receiptGuard}${positionGuard(position,positionRow)})${vg}${ownerGuard}`)
     .bind(id,RECEIPT_MISMATCH,quarantine.payload,...receiptArgs(id,paid?1:0,receipt),...positionArgs(id,position,positionRow),...va,...ownerArgs(receipt));
@@ -304,10 +308,13 @@ const changesOf=result=>{
   if(result?.success!==true)throw Object.assign(new Error('phản hồi lệnh ghi không có success=true: không biết lệnh có tác dụng hay không; chạy lại dry-run --id để xem trạng thái'),{unknown:true});
   const n=result.meta?.changes;if(!Number.isInteger(n))throw Object.assign(new Error('không đọc được meta.changes của lệnh ghi: không biết lệnh có tác dụng hay không; chạy lại dry-run để xem trạng thái'),{unknown:true});return n;
 };
-// Kiểm tra cuối: MỘT câu SELECT duy nhất = một snapshot nhất quán của receipt, quarantine, position, chủ sở hữu (nhân vật + user) và mọi hàng
-// sổ chưa resolved của id (các lần đọc rời nhau có thể thấy hai trạng thái khác nhau).
-const finalSnapshotStatement=(db,id,ledger)=>db.prepare(`SELECT r.id AS rid,r.user_id,r.slot,r.character_id,r.zone,r.exp,CAST(r.exp AS TEXT) AS exp_sql,r.payload,length(CAST(r.payload AS BLOB)) AS bytes,r.claimed,q.id AS qid,q.reason AS q_reason,q.payload AS q_payload,length(CAST(q.payload AS BLOB)) AS q_bytes,p.receipt_id IS NOT NULL AS p_present,p.producer AS p_producer,p.sequence AS p_sequence,EXISTS(SELECT 1 FROM characters c JOIN users u ON u.id=c.user_id WHERE c.id=r.character_id AND c.user_id=r.user_id AND c.slot=r.slot) AS owner_ok${ledger?',(SELECT count(*) FROM room_reward_conflicts WHERE id=? AND resolved=0) AS open_rows,(SELECT group_concat(grant_hash) FROM room_reward_conflicts WHERE id=? AND resolved=0) AS open_hashes':''} FROM (SELECT 1) LEFT JOIN room_rewards r ON r.id=? LEFT JOIN room_reward_quarantine q ON q.id=? LEFT JOIN room_reward_positions p ON p.receipt_id=?`)
-  .bind(...(ledger?[id,id]:[]),id,id,id);
+// Kiểm tra cuối. Câu A là MỘT câu SELECT duy nhất = một snapshot nhất quán của receipt, quarantine, position, chủ sở hữu (nhân vật + user) VÀ sự
+// tồn tại của bảng sổ (`ledger_table_present` từ sqlite_master, KHÔNG dùng cờ lúc inspect). SQLite không cho tham chiếu bảng vắng trong cùng câu,
+// nên hàng sổ chưa resolved của id đọc ở câu B ngay sau A khi bảng có mặt: giới hạn là A và B không cùng một snapshot (hàng sổ chen giữa A và B
+// được B thấy và báo pending; chen sau B thì đã quá lúc báo kết quả).
+const finalSnapshotStatement=(db,id)=>db.prepare(`SELECT r.id AS rid,r.user_id,r.slot,r.character_id,r.zone,r.exp,CAST(r.exp AS TEXT) AS exp_sql,r.payload,length(CAST(r.payload AS BLOB)) AS bytes,r.claimed,q.id AS qid,q.reason AS q_reason,q.payload AS q_payload,length(CAST(q.payload AS BLOB)) AS q_bytes,p.receipt_id IS NOT NULL AS p_present,p.producer AS p_producer,p.sequence AS p_sequence,EXISTS(SELECT 1 FROM characters c JOIN users u ON u.id=c.user_id WHERE c.id=r.character_id AND c.user_id=r.user_id AND c.slot=r.slot) AS owner_ok,(SELECT count(*) FROM sqlite_master WHERE type='table' AND name='room_reward_conflicts') AS ledger_table_present FROM (SELECT 1) LEFT JOIN room_rewards r ON r.id=? LEFT JOIN room_reward_quarantine q ON q.id=? LEFT JOIN room_reward_positions p ON p.receipt_id=?`)
+  .bind(id,id,id);
+const finalLedgerStatement=(db,id)=>db.prepare('SELECT count(*) AS open_rows,group_concat(grant_hash) AS open_hashes FROM room_reward_conflicts WHERE id=? AND resolved=0').bind(id);
 // `audit(line)` nối một dòng JSON vào file audit; được gọi TRƯỚC khi ghi (intent) và SAU khi ghi (kết quả). Lỗi audit TRƯỚC chặn việc ghi.
 // Trả {status}: applied | noop-guard | partial. partial = lệnh đầu đã chạy nhưng chuỗi chưa xong; trạng thái đó vẫn an toàn
 // (receipt claimed=0 còn quarantine thì claim bị chặn), `cleanup` nói cách hoàn tất.
@@ -325,7 +332,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   if(expectedGrantHash!==entry.grantHash)throw new Error('refuse: --grant-hash '+expectedGrantHash+' KHÔNG khớp phiên bản grant hiện tại của '+id+' ('+entry.grantHash+'): trạng thái đã đổi sau dry-run hoặc đã đối chiếu nhầm phiên bản. Không ghi gì; chạy lại dry-run --id '+id+' và đối chiếu lại bằng chứng outbox');
   const resume=entry.class==='a-unpin-resume',ledgerResume=entry.class==='ledger-resume',paid=entry.class==='paid-cleanup',action=paid?'paid-cleanup':resume?'unpin-resume':ledgerResume?'ledger-resume':'unpin';
   const positionRow=entry.position?.row??null;   // hàng position ĐÃ đọc lúc inspect (null = vắng): mọi lệnh ghi guard "đúng như đã đọc"
-  const set=unpinStatements(db,id,plan.state,{position:plan.position,positionRow,hash:plan.hash,ledger,paid});
+  const set=unpinStatements(db,id,plan.state,{position:plan.position,positionRow,hash:plan.hash,ledger,lastSeen:plan.lastSeen,paid});
   if(resume||ledgerResume)set.unpin=null;   // S1 đã chạy ở lần trước: chỉ làm tiếp S2/S3
   if(ledgerResume)set.remove=null;          // S2 cũng đã xong (không còn quarantine): chỉ còn S3
   const hasLedgerRow=ledger&&plan.hash&&plan.lastSeen!=null;
@@ -370,7 +377,8 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     // receipt khớp grant (claimed 0/1, nguyên vẹn), không còn quarantine nào, position khớp grant (hoặc vắng đúng như lúc inspect), chủ sở hữu
     // còn đúng (cùng user_id/slot/character_id như lúc inspect và nhân vật+user còn tồn tại). Lệch bất kỳ -> partial, không báo applied.
     step='final-check';
-    const snap=await readOne(finalSnapshotStatement(db,id,ledger),ledger?{...SNAPSHOT_SHAPE,...SNAPSHOT_LEDGER_SHAPE}:SNAPSHOT_SHAPE,'snapshot cuối',{required:true});
+    const snap=await readOne(finalSnapshotStatement(db,id),SNAPSHOT_SHAPE,'snapshot cuối',{required:true});
+    const tablePresent=snap.ledger_table_present>0;   // đọc TRONG snapshot, không dùng cờ lúc inspect
     const last=settlementOf(snap),r0=plan.state.receipt,pos0=entry.position?.row??null;
     const reasons=[];
     if(!last.receipt||!last.receipt.whole||!(last.receipt.claimed===0||last.receipt.claimed===1)||!await roomGrantReceiptMatches(db,plan.grant,last.receipt))reasons.push('receipt không còn khớp grant ở claimed 0/1 (đã đổi payload/EXP/claimed hoặc bị xóa)');
@@ -378,11 +386,14 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     // Position: có hàng lúc inspect thì phải còn đúng hàng đó; vắng lúc inspect thì phải còn vắng (cùng nguyên tắc với guard trong lệnh ghi).
     if(plan.position&&!(snap.p_present?pos0!==null&&snap.p_producer===pos0.producer&&snap.p_sequence===pos0.sequence:pos0===null))reasons.push('hàng room_reward_positions không còn đúng như lúc đọc (đổi producer/sequence, mới xuất hiện hoặc đã mất)');
     if(!last.receipt||!r0||last.receipt.user_id!==r0.user_id||last.receipt.slot!==r0.slot||last.receipt.character_id!==r0.character_id||!snap.owner_ok)reasons.push('chủ sở hữu (nhân vật/user theo user_id, slot, character_id) không còn đúng hoặc đã bị xóa');
+    // Bảng sổ: có lúc inspect thì phải còn có; vắng lúc inspect thì phải còn vắng (bảng xuất hiện giữa chừng nghĩa là có thể đã có conflict ghi vào).
+    if(tablePresent!==ledger)reasons.push(ledger?'bảng sổ conflict không còn tồn tại':'bảng sổ conflict vừa xuất hiện sau khi đọc (lúc inspect chưa có): có thể đã có conflict ghi vào, dry-run lại');
     if(reasons.length)return finish('partial',{cleanup:`các lệnh ghi đã chạy nhưng kiểm tra cuối (một snapshot) cho thấy trạng thái của ${id} lệch: ${reasons.join('; ')}. KHÔNG báo applied. ${REDO(id)}`});
     // Không còn hàng sổ chưa resolved nào (S3 đã resolve đúng hàng đã đọc): hàng mới (publisher ghi sau khi đọc) hoặc phiên bản khác nghĩa là conflict VẪN MỞ.
-    if(ledger&&snap.open_rows>0){
-      const open=String(snap.open_hashes).split(',');
-      return finish('applied-ledger-pending',{ledgerUnresolved:open,cleanup:`receipt/quarantine của ${id} đã xử lý nhưng sổ conflict còn ${snap.open_rows} hàng chưa resolved mà bước S3 không xử lý (hàng mới sau khi đọc, hoặc phiên bản khác): conflict VẪN MỞ. Chạy dry-run --id ${id}: nếu là lớp ledger-resume (một phiên bản, receipt khớp) chạy lại cùng lệnh --apply với --confirm-outbox-checked và --grant-hash hiện tại; nếu là b-verify-manual (nhiều phiên bản) xử lý thủ công theo runbook mục 4`});
+    // Đọc luôn khi bảng có mặt trong snapshot (không phụ thuộc cờ lúc inspect).
+    const open=tablePresent?await readOne(finalLedgerStatement(db,id),SNAPSHOT_LEDGER_SHAPE,'hàng sổ chưa resolved của id',{required:true}):{open_rows:0,open_hashes:null};
+    if(open.open_rows>0){
+      return finish('applied-ledger-pending',{ledgerUnresolved:String(open.open_hashes).split(','),cleanup:`receipt/quarantine của ${id} đã xử lý nhưng sổ conflict còn ${open.open_rows} hàng chưa resolved mà bước S3 không xử lý (hàng mới sau khi đọc, hoặc phiên bản khác): conflict VẪN MỞ. Chạy dry-run --id ${id}: nếu là lớp ledger-resume (một phiên bản, receipt khớp) chạy lại cùng lệnh --apply với --confirm-outbox-checked và --grant-hash hiện tại; nếu là b-verify-manual (nhiều phiên bản) xử lý thủ công theo runbook mục 4`});
     }
     return finish('applied');
   }catch(error){
