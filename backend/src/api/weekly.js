@@ -17,7 +17,7 @@ export async function weekly(c) {
     if(request.method==='GET')return json(await info());
     const body=await request.json().catch(()=>null);
     if(!body||!['deliver','claim-kills','claim-pve'].includes(body.action))return loi(400,'Thao tác không hợp lệ.');
-    const receipt=await awardWeeklyProgress(c,{slot:body.o,characterId:body.characterId,runId:body.requestId,
+    const receipt=await awardWeeklyProgress(c,{slot:body.o,characterId:body.characterId,runId:body.requestId,strictRunId:true,
       pveRunId:body.pveRunId,source:body.action==='deliver'?'verified-npc-objective':body.action==='claim-pve'?'verified-pve-run':'verified-kill-objective'});
     return json({...await info(),requestId:body.requestId,receipt});
   }catch(error) {
@@ -27,7 +27,8 @@ export async function weekly(c) {
         'weekly-pve-proof':'Chưa có lượt Vượt Ải hoàn thành hợp lệ trong tuần này cho nhân vật đã chọn.',
         'weekly-pve-id':'Mã nhận dấu không khớp lượt Vượt Ải.',
         'weekly-kills':'Chưa đủ 100 quái do máy chủ xác nhận.','weekly-source-cap':'Nguồn này đã đủ 8 dấu tuần.',
-        'weekly-total-cap':'Bạn đã đủ 12 dấu tuần.','weekly-character':'Nhân vật đã thay đổi. Hãy tải lại.'};
+        'weekly-total-cap':'Bạn đã đủ 12 dấu tuần.','weekly-character':'Nhân vật đã thay đổi. Hãy tải lại.',
+        'weekly-request-id':'Trạng thái đã thay đổi ở nơi khác. Hãy tải lại.'};
       return loi(409,messages[error.code]||'Chưa thể nhận dấu. Hãy kiểm tra lại thông tin.',error.code);
     }
     throw error;
