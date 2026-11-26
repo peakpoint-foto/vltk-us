@@ -31,7 +31,9 @@ function world(){
   // Chạy hook TRƯỚC mỗi lệnh ghi (theo đầu câu SQL) để mô phỏng thay đổi chen giữa hai lệnh.
   const before=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{if(pattern.test(sql))await hook(sql);return st.run();}});return wrap(s);};return()=>{DB.prepare=prepare;};};
   const after=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{const r=await st.run();if(pattern.test(sql))await hook(sql);return r;}});return wrap(s);};return()=>{DB.prepare=prepare;};};
-  return {DB,cid,grant,receipt,outbox,dump,row,pins,ledger,fix,before,after};
+  // Như `before` nhưng hook chạy trước mỗi lần ĐỌC (`first`/`all`) khớp câu SQL (snapshot cuối là một câu SELECT đọc).
+  const beforeRead=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),first:async(...a)=>{if(pattern.test(sql))await hook(sql);return st.first(...a);},all:async(...a)=>{if(pattern.test(sql))await hook(sql);return st.all(...a);}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  return {DB,cid,grant,receipt,outbox,dump,row,pins,ledger,fix,before,after,beforeRead};
 }
 // Dựng trạng thái thật do publisher mới để lại: receipt lệch -> ghim (claimed=2 + quarantine) + sổ conflict.
 async function pinned(w,id,payload=BAD,grantOver={},position=null){
@@ -451,11 +453,25 @@ await test('(final snapshot ledger table) the ledger table is checked INSIDE the
   assert.equal(resA.status,'partial');assert.equal(resA.applied,false);assert.match(resA.cleanup,/bảng sổ conflict vừa xuất hiện/);assert.match(resA.cleanup,/dry-run --id a-match/);assert.ok(!linesA.some(l=>l.status==='applied'));
   const b=await mkAbsent(),hashB=(await dryRunId(b.DB,'a-match')).entries[0].grantHash;const undoB=b.after(/^DELETE FROM room_reward_quarantine/,appear(b));
   assert.equal(await mainRaw(['--apply','--id','a-match','--audit','a.jsonl','--confirm-outbox-checked','--grant-hash',hashB],{db:b.DB,err(){},log(){},append(){}}),2);undoB();
-  // Có lúc inspect (nhưng không có hàng sổ cùng hash nên không có S3) rồi bảng biến mất sau S2 -> partial.
+  // Có lúc inspect (nhưng không có hàng sổ cùng hash nên không có S3) rồi bảng biến mất sau S2: câu SELECT cuối lỗi "no such table" -> unknown-result, KHÔNG applied.
   const c=world();await matchingPinned(c);c.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");const hashC=(await dryRunId(c.DB,'a-match')).entries[0].grantHash;assert.equal((await dryRunId(c.DB,'a-match')).ledger,true);
-  const undoC=c.after(/^DELETE FROM room_reward_quarantine/,()=>c.DB.raw.exec('DROP TABLE room_reward_conflicts'));
-  const resC=await applyUnpinRaw(c.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hashC});undoC();
-  assert.equal(resC.status,'partial');assert.match(resC.cleanup,/bảng sổ conflict không còn tồn tại/);
+  const undoC=c.after(/^DELETE FROM room_reward_quarantine/,()=>c.DB.raw.exec('DROP TABLE room_reward_conflicts'));const linesC=[];
+  const errC=await applyUnpinRaw(c.DB,'a-match',{audit:auditTo(linesC),confirmOutboxChecked:true,expectedGrantHash:hashC}).then(()=>null,e=>e);undoC();
+  assert.ok(errC,'the final SELECT failed');assert.equal(errC.auditStatus,'unknown-result');assert.match(String(errC.message),/no such table/);assert.ok(!linesC.some(l=>l.status==='applied'));assert.equal(linesC.at(-1).status,'unknown-result');
+  // MỘT câu SELECT cuối khi bảng đã có lúc inspect: đổi trạng thái ngay TRƯỚC câu SELECT đó (đóng hàng sổ + tạo quarantine) không còn khe giữa hai câu.
+  const d1=world();await matchingPinned(d1);const hashD=(await dryRunId(d1.DB,'a-match')).entries[0].grantHash;
+  const undoD1=d1.beforeRead(/AS ledger_table_present/,()=>{d1.DB.raw.exec("UPDATE room_reward_conflicts SET resolved=1 WHERE id='a-match'");d1.DB.raw.prepare("INSERT INTO room_reward_quarantine(id,reason,payload) VALUES('a-match','owner-not-found','{}') ON CONFLICT(id) DO NOTHING").run();});
+  const resD1=await applyUnpinRaw(d1.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hashD});undoD1();
+  assert.equal(resD1.status,'partial');assert.equal(resD1.applied,false);assert.match(resD1.cleanup,/quarantine/);
+  // Hàng sổ MỚI (chưa resolved) xuất hiện ngay trước câu SELECT cuối: cùng một câu thấy nó -> applied-ledger-pending, không applied.
+  const e1=world();await matchingPinned(e1);const hashE=(await dryRunId(e1.DB,'a-match')).entries[0].grantHash;
+  const undoE1=e1.beforeRead(/AS ledger_table_present/,()=>e1.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','late-hash','room-reward-receipt-mismatch','{}',5,5,0)").run());
+  const resE1=await applyUnpinRaw(e1.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:hashE});undoE1();
+  assert.equal(resE1.status,'applied-ledger-pending');assert.equal(resE1.applied,false);assert.deepEqual(resE1.ledgerUnresolved,['late-hash']);
+  // Số câu SELECT cuối: ĐÚNG MỘT khi bảng có lúc inspect (không câu B riêng).
+  const f1=world();await matchingPinned(f1);const selF=[];const undoF=f1.beforeRead(/AS ledger_table_present/,()=>selF.push(1));
+  await applyUnpin(f1.DB,'a-match',{audit:auditTo([])});undoF();assert.equal(selF.length,1,'exactly one final SELECT');
+  assert.equal(f1.DB.raw.prepare("SELECT count(*) n FROM room_reward_conflicts WHERE resolved=0").get().n,0);
   // Không đổi gì: applied (cả hai dạng có bảng / không có bảng).
   const d=await mkAbsent();assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');
   const e=world();await matchingPinned(e);assert.equal((await applyUnpin(e.DB,'a-match',{audit:auditTo([])})).status,'applied');
@@ -494,7 +510,7 @@ await test('(P2 shapes) every read response is validated: a malformed probe/row 
    const code=await main(APPLY_P,{err:s=>errs.push(s),log(){},spawn:(c,a)=>{sent.push(a[a.indexOf('--command')+1]);return mutating(pos,sql=>/^SELECT producer,sequence FROM room_reward_positions/.test(sql),j=>{j[0].results[0].sequence='3';})(c,a);},platform:'linux',append(){},hashDb:pos.DB});
    assert.equal(code,2);assert.match(errs.join('\n'),/unreadable-response/);assert.deepEqual(writes(sent),[]);assert.equal(pos.dump(),before);}
   // 4) Snapshot cuối (đọc SAU khi ghi): thiếu cột / sai kiểu -> unknown-result, không bao giờ applied.
-  const snapA=sql=>/p_present/.test(sql),snapB=sql=>/^SELECT count\(\*\) AS open_rows/.test(sql);
+  const snapA=sql=>/p_present/.test(sql),snapB=snapA;   // một câu SELECT duy nhất mang cả open_rows/open_hashes khi bảng sổ có lúc inspect
   for(const [label,match,mutate] of [['owner_ok missing',snapA,j=>{delete j[0].results[0].owner_ok;}],['p_present is a string',snapA,j=>{j[0].results[0].p_present='0';}],['ledger_table_present missing',snapA,j=>{delete j[0].results[0].ledger_table_present;}],['open_rows missing',snapB,j=>{delete j[0].results[0].open_rows;}],['open_rows is a string',snapB,j=>{j[0].results[0].open_rows='0';}],['no row',snapA,j=>{j[0].results=[];}]]){
     const x=world();await matchingPinned(x);
     const r=await run(x,mutating(x,match,mutate));
