@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash,ledgerBudget,SHARED_RESERVE,claimRoomRewards} from '../src/room-rewards.js';
+import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash,LEDGER_PER_FLUSH,claimRoomRewards} from '../src/room-rewards.js';
 import {envNT} from '../src/nguyentu.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
@@ -79,15 +79,18 @@ await test('ledger row keeps first_seen, refreshes last_seen and reason, and reo
     assert.notEqual(new Set(ledgerRows().map(r=>r.grant_hash)).size,1);
   }finally{Date.now=real;}
 });
-await test('failure to record never turns a conflict into an ACK nor discards the other grants',async()=>{
+await test('failure to record never breaks the flush: no throw, conflicts stay un-ACKed, sound grants publish, the next flush records them',async()=>{
   receipt('a-bad',{payload:'{"kind":"qcKq","tin":[],"x":1}'});receipt('c-claimed',{payload:'{"kind":"qcKq","tin":[],"y":1}',claimed:1});
   const ph=outboxOf(grantOf('a-bad'),grantOf('c-claimed'),grantOf('z-good',9));
   DB.raw.exec("CREATE TRIGGER ledger_fail BEFORE INSERT ON room_reward_conflicts BEGIN SELECT RAISE(ABORT,'ledger unavailable'); END");
-  await assert.rejects(()=>flushRoomRewards(ph),/ledger unavailable/);
+  const errors=[],real=console.error;console.error=(...a)=>errors.push(a.join(' '));
+  let error;try{error=await flushed(ph);}finally{console.error=real;}
+  assert.ok(error instanceof RoomRewardConflict,'only the conflict report is raised (as without the ledger), never the ledger failure');assert.doesNotMatch(String(error.message),/ledger unavailable/);
   assert.deepEqual(pendingIds(ph).sort(),['a-bad','c-claimed'],'un-ACKed because they conflict; the sound grant is ACKed');
   assert.equal(DB.raw.prepare("SELECT exp FROM room_rewards WHERE id='z-good'").get().exp,9);
   assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-bad'").get().claimed,2,'the pin still ran after the failed ledger write');
   assert.equal(ledgerRows().length,0);
+  const logged=errors.filter(l=>l.startsWith('room-reward-ledger-error'));assert.equal(logged.length,1);assert.match(logged[0],/a-bad/);assert.doesNotMatch(logged[0],/"tin"|"kn"|"zone"/,'ids only, never the full grant');
   DB.raw.exec('DROP TRIGGER ledger_fail');
   assert.ok((await flushed(ph)) instanceof RoomRewardConflict);assert.deepEqual(ledgerRows().map(r=>r.id),['a-bad','c-claimed'],'the next flush records them');
 });
@@ -102,15 +105,15 @@ await test('normal path: writes nothing to room_reward_conflicts and costs the s
   assert.ok(c.n<=4*20,'<=4 queries per grant: '+c.n);assert.equal(c.n,NORMAL_PATH_QUERIES);
 });
 await test('budget: a conflict costs <=5 queries per grant; 250 conflicting grants in one flush stay under 1000 queries',async()=>{
-  // Ghim lần đầu: read + 2 lệnh ghim + 1 sổ = 4 query/grant.
+  // Ghim lần đầu: read + 2 lệnh ghim = 3 query/grant; sổ cộng thêm tối đa LEDGER_PER_FLUSH.
   const pinned=Array.from({length:40},(_,i)=>grantOf('p'+String(i).padStart(3,'0')));
   for(const g of pinned)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}'});
   let ph=outboxOf(...pinned),c=countQueries(),error;
   try{error=await flushed(ph);}finally{c.stop();}
-  assert.equal(error.conflicts.length,40);assert.ok(c.n<=5*40,'pin+record: '+c.n);console.log('  D1 queries for 40 first-time pinned conflicts: '+c.n);
-  assert.equal(ledgerRows().length,40);
+  assert.equal(error.conflicts.length,40);assert.ok(c.n<=3*40+LEDGER_PER_FLUSH,'pin + capped ledger: '+c.n);console.log('  D1 queries for 40 first-time pinned conflicts: '+c.n);
+  assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);assert.equal(DB.raw.prepare('SELECT count(*) n FROM room_rewards WHERE claimed=2').get().n,40,'every one pinned');
   c=countQueries();try{await flushed(ph);}finally{c.stop();}
-  assert.ok(c.n<=2*40+2,'already pinned: read + record: '+c.n);
+  assert.ok(c.n<=40+LEDGER_PER_FLUSH,'already pinned: reads + capped ledger: '+c.n);assert.equal(ledgerRows().length,40,'the rotation completes the ledger on the second flush');
   // 250 grant conflict trong MỘT lần flush: claimed=1 lệch (không ghim) + quarantine của người khác.
   DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts');
   const many=Array.from({length:250},(_,i)=>grantOf('m'+String(i).padStart(3,'0')));
@@ -118,8 +121,8 @@ await test('budget: a conflict costs <=5 queries per grant; 250 conflicting gran
   ph=outboxOf(...many);c=countQueries();
   try{error=await flushed(ph);}finally{c.stop();}
   console.log('  D1 queries for 250 conflicting grants: '+c.n);
-  assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,250);
-  assert.ok(c.n<5*250&&c.n<1000,'queries: '+c.n);
+  assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);
+  assert.ok(c.n<=250+LEDGER_PER_FLUSH,'baseline reads + capped ledger: '+c.n);
 });
 await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the first flush (claim pays none, including #176+); only the ledger is budgeted and catches up next flush',async()=>{
   const mkDb=()=>{
@@ -137,7 +140,7 @@ await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the
   console.log('  D1 queries for 250 first-time pins in one flush (with schema init): '+c.n+', ledger rows: '+ledgerN());
   assert.ok(c.n<1000,'queries: '+c.n);assert.equal(error.conflicts.length,250);
   assert.equal(pinnedN(),250,'every mismatched receipt is isolated at once, no cap');assert.equal(quarN(),250);
-  assert.ok(ledgerN()<=ledgerBudget(250+250*2),'the ledger is bounded by the budget left after reads and pins: '+ledgerN());
+  assert.equal(ledgerN(),LEDGER_PER_FLUSH,'the ledger adds a hard-capped number of upserts per flush, whatever the backlog');
   assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'nothing acknowledged');
   // Claim THẬT trên receipt thứ #176+ (và mọi receipt khác): không receipt lệch nào được trả.
   const claimEnv=envNT({DB:D2}),before=D2.raw.prepare('SELECT id,claimed,payload FROM room_rewards ORDER BY id').all().map(r=>({...r}));
@@ -148,27 +151,35 @@ await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the
   // Đối chứng: cùng receipt KHÔNG bị ghim thì claim trả chúng (test có khả năng phát hiện lỗi).
   const D3=mkDb();seed(D3);await claimRoomRewards(envNT({DB:D3}),1,0);
   assert.ok(count(D3,'SELECT count(*) n FROM room_rewards WHERE claimed=1')>0,'control: unpinned mismatched receipts ARE paid by a claim');
-  // Flush kế: đọc 250, sổ còn đủ ngân sách -> ghi nốt.
-  c=countQueries(D2);try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
-  console.log('  D1 queries for the next flush: '+c.n);
-  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(pinnedN(),250);assert.equal(ledgerN(),250,'the ledger catches up');assert.equal(quarN(),250);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
+  // Các flush kế: mỗi flush ghi sổ thêm LEDGER_PER_FLUSH; đủ 250 sau ceil((250-25)/25)=9 flush nữa.
+  let flushes=0;while(ledgerN()<250&&flushes<12){c=countQueries(D2);try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}flushes++;assert.ok(c.n<1000,'queries: '+c.n);}
+  console.log('  flushes to record all 250 after the first: '+flushes);
+  assert.equal(ledgerN(),250,'the ledger catches up');assert.ok(flushes<=Math.ceil(250/LEDGER_PER_FLUSH),'catches up in about 250/LEDGER_PER_FLUSH flushes: '+flushes);assert.equal(pinnedN(),250);assert.equal(quarN(),250);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
 });
-await test('backlog: 501 already-pinned grants -> reads stay at baseline (1/grant) and ledger statements stay within ledgerBudget; every grant is recorded within a few flushes',async()=>{
-  assert.equal(ledgerBudget(501),1000-SHARED_RESERVE-501);assert.equal(ledgerBudget(5000),0);
-  const many=Array.from({length:501},(_,i)=>grantOf('b'+String(i).padStart(3,'0')));
-  for(const g of many){receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:2});quarantine(g.id,'receipt-mismatch',JSON.stringify({...g,_sealed:true}));}
+await test('backlog: 700 claimed=1 mismatching grants (no pin, the ledger is the only copy) -> reads stay at baseline, ledger statements <= LEDGER_PER_FLUSH per flush, every grant recorded after K flushes',async()=>{
+  const many=Array.from({length:700},(_,i)=>grantOf('b'+String(i).padStart(3,'0')));
+  for(const g of many)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
   const ph=outboxOf(...many);
   const stmts=[],real=DB.batch;DB.batch=async list=>{for(const s of list)stmts.push(s._sql||'');return real.call(DB,list);};
   let c=countQueries(),error;
   try{error=await flushed(ph);}finally{c.stop();DB.batch=real;}
-  const ledgerStmts=stmts.filter(s=>/INTO room_reward_conflicts/.test(s)).length,readStmts=stmts.length-ledgerStmts;
-  console.log('  501 pinned: statements '+c.n+' (reads '+readStmts+', ledger '+ledgerStmts+')');
-  assert.equal(readStmts,501,'reads stay at the pre-PR baseline: one per grant, nothing more');
-  assert.ok(ledgerStmts<=ledgerBudget(501)&&ledgerStmts>0,'ledger statements bounded by the budget: '+ledgerStmts);
-  assert.ok(c.n<=1000-SHARED_RESERVE,'statements within the invocation budget: '+c.n);
-  assert.equal(error.conflicts.length,501);assert.equal(pendingIds(ph).length,501,'nothing acknowledged');assert.equal(ledgerRows().length,ledgerStmts);
-  for(let i=0;i<4&&ledgerRows().length<501;i++)await flushed(ph);
-  assert.equal(ledgerRows().length,501,'the rotation records every grant');
+  const ledgerStmts=stmts.filter(s=>/INTO room_reward_conflicts/.test(s)).length,otherStmts=stmts.length-ledgerStmts;
+  console.log('  700 conflicts: statements '+c.n+' (reads '+otherStmts+', ledger '+ledgerStmts+')');
+  assert.equal(otherStmts,700,'reads stay at the pre-PR baseline: one per grant, nothing more');
+  assert.equal(ledgerStmts,LEDGER_PER_FLUSH,'hard cap per flush, regardless of the backlog');
+  assert.equal(error.conflicts.length,700);assert.equal(pendingIds(ph).length,700,'nothing acknowledged');assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);
+  let flushes=1;while(ledgerRows().length<700&&flushes<40){await flushed(ph);flushes++;}
+  assert.equal(ledgerRows().length,700,'progress is guaranteed: every grant is recorded');assert.equal(flushes,Math.ceil(700/LEDGER_PER_FLUSH));
+});
+await test('extra reads (350 grants without characterId: one owner SELECT each) never push the total past baseline + LEDGER_PER_FLUSH',async()=>{
+  const many=Array.from({length:350},(_,i)=>grantOf('e'+String(i).padStart(3,'0'),7,{characterId:undefined}));
+  for(const g of many)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
+  const ph=outboxOf(...many);
+  const stmts=[],real=DB.batch;DB.batch=async list=>{for(const s of list)stmts.push(s._sql||'');return real.call(DB,list);};
+  let c=countQueries();try{await flushed(ph);}finally{c.stop();DB.batch=real;}
+  const ledgerStmts=stmts.filter(s=>/INTO room_reward_conflicts/.test(s)).length,baseline=c.n-ledgerStmts;
+  console.log('  350 grants with owner lookups: total '+c.n+' = baseline '+baseline+' + ledger '+ledgerStmts);
+  assert.equal(baseline,700,'350 reads + 350 owner lookups, independent of the ledger');assert.ok(ledgerStmts<=LEDGER_PER_FLUSH);assert.ok(c.n<=baseline+LEDGER_PER_FLUSH);
 });
 await test('grant_hash follows the exact key order the publisher compares: metadata keys in another order = another version = two ledger rows',async()=>{
   const a=grantOf('k-order',7,{metadata:{x:1,y:2}}),b=grantOf('k-order',7,{metadata:{y:2,x:1}});

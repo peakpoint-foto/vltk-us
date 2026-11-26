@@ -756,6 +756,20 @@ await test('outbox: a conflicting grant is kept durably, the sound grant is publ
  await qcEvent(b,async()=>{},{publish:true});await loadQc(mk());
  assert.deepEqual(a.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict']);assert.equal(await h.count('room_rewards'),2);assert.equal(await h.count('room_reward_quarantine'),1);
 });
+await test('outbox: a failing conflict-ledger write never breaks qcEvent publish/save: the sound grant is published and persisted, the conflict stays in the outbox, the next publish records it',async()=>{
+ const h=await harness('phlt'),store=qcDisk(),mk=()=>({state:{storage:store},env:h.env,socks:new Set()}),a=mk(),good=kqGrant(h,'b-good'),bad=kqGrant(h,'a-conflict');
+ await qcEvent(a,async()=>{a.qcCho.set(ACCOUNT,{kn:14,tin:[],_grants:[bad,good]});});
+ await kqRow(h,'a-conflict');await insertQuarantine(h,'a-conflict','owner-not-found','{"x":1}');
+ h.db.raw.exec("CREATE TRIGGER ledger_fail BEFORE INSERT ON room_reward_conflicts BEGIN SELECT RAISE(ABORT,'ledger unavailable'); END");
+ const errors=[],real=console.error;console.error=(...x)=>errors.push(x.join(' '));
+ try{await qcEvent(a,async()=>{},{publish:true});}finally{console.error=real;}   // không throw: lỗi sổ không thoát khỏi đường publish/save
+ assert.equal(await rowState(h,'b-good'),0,'sound grant published');
+ assert.ok(errors.some(l=>l.startsWith('room-reward-ledger-error')&&l.includes('a-conflict')),'the ledger failure is logged by id');assert.ok(!errors.some(l=>l.startsWith('room-reward-ledger-error')&&/"tin"/.test(l)),'never the full grant');
+ assert.equal(await h.count('room_reward_conflicts'),0);
+ const b=mk();await loadQc(b);assert.deepEqual(b.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict'],'the save ran: the durable outbox keeps only the conflict grant');
+ h.db.raw.exec('DROP TRIGGER ledger_fail');
+ await qcEvent(a,async()=>{},{publish:true});assert.equal(await h.count('room_reward_conflicts'),1,'the next publish records it');assert.deepEqual(a.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict']);
+});
 await test('outbox: quarantine evidence is the WHOLE grant; any other identity, or a read cut at a NUL, is never acknowledged',async()=>{
  const h=await harness('phlt'),owner=h.owner.characterId,objective={week:'2026-11-16',kills:3};
  const cases=[['same-reordered',{},g=>({tin:g.tin,metadata:g.metadata,uid:g.uid,characterId:g.characterId,slot:g.slot,zone:g.zone,kn:g.kn,kind:g.kind,account:g.account,id:g.id,_sealed:true}),true],
