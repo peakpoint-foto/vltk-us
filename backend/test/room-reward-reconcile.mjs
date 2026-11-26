@@ -391,6 +391,41 @@ await test('dry-run --id reads the id directly: after S2 committed and no ledger
   // Không chạm D1: dry-run --id không ghi gì.
   const before=p.dump();await dryRunId(p.DB,'p-pos');assert.equal(p.dump(),before);
 });
+await test('owner: a character that no longer exists blocks the unpin (dry-run b-verify-manual "owner mất"); deleted between inspect and S1 -> noop-guard; between S1 and S2 -> partial',async()=>{
+  const a=world();await matchingPinned(a);a.DB.raw.exec('DELETE FROM characters');
+  const e=(await dryRunId(a.DB,'a-match')).entries[0];assert.equal(e.class,'b-verify-manual');assert.equal(e.action,'verify-manual');assert.match(e.note,/owner mất/);assert.equal(e.owner.present,false);
+  const beforeA=a.dump();await assert.rejects(()=>applyUnpin(a.DB,'a-match',{audit:auditTo([])}),/b-verify-manual/);assert.equal(a.dump(),beforeA,'refused: nothing written');
+  // Xóa giữa inspect và S1: guard chủ sở hữu trong S1 làm nó thành no-op.
+  const b=world();await matchingPinned(b);
+  const undo=b.before(/^UPDATE room_rewards SET claimed=0/,()=>b.DB.raw.exec('DELETE FROM characters'));
+  const linesB=[];const res=await applyUnpin(b.DB,'a-match',{audit:auditTo(linesB)});undo();
+  assert.equal(res.status,'noop-guard');assert.equal(res.applied,false);assert.deepEqual(res.changes,{receipt:0,quarantine:null,ledger:null});
+  assert.deepEqual(b.row('a-match'),{claimed:2,payload:OK},'the receipt stays pinned');assert.deepEqual(b.pins(),[['a-match','receipt-mismatch']]);assert.equal(b.ledger('a-match')[0].resolved,0);assert.equal(linesB.at(-1).status,'noop-guard');
+  // Xóa giữa S1 và S2: S2 cũng guard chủ sở hữu -> partial, quarantine và sổ giữ nguyên.
+  const c=world();await matchingPinned(c);
+  const undo2=c.after(/^UPDATE room_rewards SET claimed=0/,()=>c.DB.raw.exec('DELETE FROM characters'));
+  const res2=await applyUnpin(c.DB,'a-match',{audit:auditTo([])});undo2();
+  assert.equal(res2.status,'partial');assert.equal(res2.applied,false);assert.deepEqual(c.pins(),[['a-match','receipt-mismatch']],'the quarantine keeps blocking the claim');assert.equal(c.ledger('a-match')[0].resolved,0);
+  // Nhân vật thuộc user/slot khác không phải chủ sở hữu.
+  const d=world();await matchingPinned(d);d.DB.raw.exec("UPDATE characters SET slot=1");
+  assert.equal((await dryRunId(d.DB,'a-match')).entries[0].class,'b-verify-manual');
+});
+await test('applied is never reported while the ledger still has an unresolved row S3 did not handle: applied-ledger-pending, rerun (ledger-resume) closes it',async()=>{
+  const w=world();await matchingPinned(w);
+  const hash=(await dryRunId(w.DB,'a-match')).entries[0].grantHash,payload=w.DB.raw.prepare("SELECT payload FROM room_reward_quarantine WHERE id='a-match'").get().payload;
+  w.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");   // lúc đọc chưa có hàng sổ
+  // Publisher vừa ghi hàng sổ sau khi inspect nhưng trước khi apply kết thúc.
+  const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match',?,'room-reward-receipt-mismatch',?,5,5,0)").run(hash,payload));
+  const lines=[];const res=await applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hash});undo();
+  assert.equal(res.status,'applied-ledger-pending');assert.equal(res.applied,false);assert.deepEqual(res.ledgerUnresolved,[hash]);assert.match(res.cleanup,/VẪN MỞ/);assert.match(res.cleanup,/ledger-resume/);
+  assert.equal(lines.at(-1).status,'applied-ledger-pending');assert.deepEqual(w.pins(),[]);assert.equal(w.ledger('a-match')[0].resolved,0);
+  const e=(await dryRunId(w.DB,'a-match')).entries[0];assert.equal(e.class,'ledger-resume');
+  const r2=await applyUnpin(w.DB,'a-match',{audit:auditTo([])});assert.equal(r2.status,'applied');assert.equal(w.ledger('a-match')[0].resolved,1);
+  // CLI: không báo thành công (mã thoát 2).
+  const x=world();await matchingPinned(x);const hx=(await dryRunId(x.DB,'a-match')).entries[0].grantHash,px=x.DB.raw.prepare("SELECT payload FROM room_reward_quarantine WHERE id='a-match'").get().payload;x.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");
+  const undo3=x.after(/^DELETE FROM room_reward_quarantine/,()=>x.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match',?,'room-reward-receipt-mismatch',?,5,5,0)").run(hx,px));
+  assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:x.DB,err(){},log(){},append(){}}),2);undo3();
+});
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
   assert.throws(()=>inlineSql('SELECT ?',[]),/thiếu/);assert.throws(()=>inlineSql('SELECT 1',[1]),/thừa/);
