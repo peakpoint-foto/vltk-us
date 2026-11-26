@@ -1,6 +1,6 @@
 # Thiết kế: T09 room-rewards, rollback và công cụ gỡ quarantine (26/11/2026)
 
-Trạng thái: **đề xuất, chờ chủ dự án duyệt**. Chưa có thay đổi mã nào theo tài liệu này. Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`.
+Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Nội dung dưới đây là thiết kế gốc.
 
 ## 1. Bối cảnh
 
