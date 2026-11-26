@@ -50,7 +50,8 @@ cat <<EOF
 
 ĐÃ TẮT: 16 công tắc + UI V5. Log: $LOG
 
-Rollback worker (trong 30 phút đầu, lấy version trước ở handoff):
+CANH BAO: chi rollback sau khi chay Q1-Q5 (chi doc) cua claude/T09-ROLLBACK-GATE-20261126.md. Neu D1 co conflict/quarantine/claimed=2 do T09 thi KHONG rollback ve ban truoc T09 (roll-forward hoac contain).
+Rollback worker (trong 30 phut dau, chi khi Q1-Q5 sach; lay version truoc o handoff):
   cd "$HOME/vltk-deploy-prod-<ngay-gio>/deploy-src/backend" && $WRANGLER rollback <version-truoc> --config wrangler.toml
 
 Sau 30 phút:

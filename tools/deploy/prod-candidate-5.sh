@@ -157,12 +157,13 @@ else
   say "11. QA session smoke skipped (set QA_TEN/QA_MK to enable)"
 fi
 
-[ "$FAIL" = "0" ] || die "edge checks thất bại: rollback/contain ngay (log $OUT)"
+[ "$FAIL" = "0" ] || die "edge checks thất bại: contain ngay (log $OUT). KHÔNG rollback về bản trước T09 trước khi chạy Q1-Q5 chỉ đọc của claude/T09-ROLLBACK-GATE-20261126.md; có conflict/quarantine/claimed=2 thì roll-forward/contain, không rollback"
 
 say "12. Xác nhận công tắc thật (verify-only)"
 node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1_NAME" --verify-only | tee "$OUT/cong-tac-readback.txt"
 
 echo
 echo "Done. Log: $OUT"
-echo "Rollback (trong 30 phút): cd $DEPLOY/backend && $WRANGLER rollback $(cat "$OUT/rollback-target.txt") --config wrangler.toml"
+echo "CẢNH BÁO: lệnh rollback dưới đây CHỈ an toàn nếu Q1-Q5 của claude/T09-ROLLBACK-GATE-20261126.md (chỉ đọc) cho thấy D1 KHÔNG có conflict/quarantine/claimed=2 do T09. Nếu có: KHÔNG rollback về bản trước T09 (publisher cũ ACK grant mà publisher mới giữ lại) — roll-forward hoặc contain."
+echo "Rollback (trong 30 phút, chỉ sau khi chạy Q1-Q5): cd $DEPLOY/backend && $WRANGLER rollback $(cat "$OUT/rollback-target.txt") --config wrangler.toml"
 echo "Containment (sau 30 phút): bash tools/deploy/prod-contain.sh"

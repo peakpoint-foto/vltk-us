@@ -75,7 +75,8 @@ if (process.argv[1] && process.argv[1].endsWith("canary.mjs")) {
           console.error("tat-nhanh.sh exit", r.status);
         } else console.error("Cần CONFIRM=tat-nhanh để tự tắt; in lệnh thủ công bên dưới.");
       }
-      console.error("Rollback (≤30 phút): cd $HOME/vltk-deploy-prod-*/deploy-src/backend && npx --yes wrangler@4.162.0 rollback <version-truoc> --config wrangler.toml");
+      console.error("CẢNH BÁO: chỉ rollback sau khi chạy Q1-Q5 (chỉ đọc) của claude/T09-ROLLBACK-GATE-20261126.md; nếu D1 có conflict/quarantine/claimed=2 do T09 thì KHÔNG rollback về bản trước T09 (roll-forward/contain).");
+      console.error("Rollback (≤30 phút, chỉ khi Q1-Q5 sạch): cd $HOME/vltk-deploy-prod-*/deploy-src/backend && npx --yes wrangler@4.162.0 rollback <version-truoc> --config wrangler.toml");
       console.error("Sau 30 phút: bash tools/deploy/prod-contain.sh");
       console.error("Log:", log);
       process.exit(1);

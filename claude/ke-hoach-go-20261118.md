@@ -116,7 +116,7 @@ Việc **không bao giờ** làm khi chưa qua cổng: deploy prod, ghi D1 prod,
 - **Ngưỡng tự tắt** (`canary.mjs`, cửa sổ 15 phút): 5xx > 1 % request `/api/*`, hoặc đăng nhập thất bại > 3× nền 24h trước, hoặc `/play/` khác 200.
   Khi vượt ngưỡng:
   1. Chạy `tat-nhanh.sh` (tắt công tắc + UI V5).
-  2. Trong 30 phút: `wrangler rollback <version trước>`. Sau 30 phút: `prod-contain.sh`.
+  2. Trong 30 phút: `wrangler rollback <version trước>` **chỉ sau khi chạy Q1–Q5 chỉ đọc của `claude/T09-ROLLBACK-GATE-20261126.md`**; nếu D1 có conflict/quarantine/claimed=2 do T09 thì KHÔNG rollback về bản trước T09 (roll-forward/contain). Sau 30 phút: `prod-contain.sh`.
   3. Ghi sự cố.
 - **Rollback có hiệu lực:** thư mục deploy và `d1-before.sql` của lần deploy GO phải còn (A6). Version rollback phải có shim DO nếu D1 đã có hàng `qc v2` (kiểm ở nhóm C).
 - **GO 100%:** canary 24h sau deploy đạt ngưỡng **và** 24h sau khi bật 16 công tắc đạt ngưỡng, không phải rollback.

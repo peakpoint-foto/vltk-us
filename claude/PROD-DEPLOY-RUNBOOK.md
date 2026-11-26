@@ -32,20 +32,25 @@
    - Preset có thể tắt tính năng trên Worker cũ vài phút. Nếu deploy lỗi, script **giữ nguyên OFF**, không tự restore; chủ dự án kiểm `deployments-after-failed.txt` rồi quyết định.
    - Snapshot chỉ dùng để tham chiếu/restore tay khi đã xác nhận Worker cũ đang phục vụ.
    - Kiểm log `cong-tac.txt`.
-5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải rollback/contain.
+5. Edge checks trong script là **assert**: sai bất kỳ mục nào → exit khác 0, phải contain; rollback chỉ sau cổng T09 (mục "Abort / rollback" bên dưới).
 6. Ghi `claude/prod-deploy-20261121.md`: version id, SHA, giờ, người chạy, kết quả từng check.
 7. Bắt đầu quan sát 24h (`wrangler tail` 2h đầu, kiểm 6h/24h).
 
 ## Abort / rollback
 
-Rollback trong **30 phút** nếu:
+**Cổng T09 (bắt buộc trước MỌI rollback code về bản trước PR #104/T09):** chạy Q1–Q5 chỉ đọc của `claude/T09-ROLLBACK-GATE-20261126.md` (không ghi D1). Publisher cũ ACK (xóa khỏi outbox) grant mà publisher mới giữ lại, nên:
+- Nếu có **bất kỳ** `receipt-mismatch`, receipt `claimed=2`, hàng `room_reward_conflicts` chưa resolved hoặc receipt `claimed=1` lệch do T09 → **KHÔNG rollback về bản trước T09**. Roll-forward (hotfix từ `origin/main`) hoặc contain (`prod-contain.sh`); xử lý id bằng công cụ đối soát theo runbook T09.
+- Nếu Q1–Q5 đều sạch **và** đây là rollback ngay sau deploy đầu tiên (chưa có bản T09 nào phục vụ lâu, bảo trì/WebSocket chưa sinh grant mới): rollback là vô hại. Lưu ý "sạch" không chứng minh yên tĩnh (bảo trì không dừng `/ws`, `/api/ws`; xem chính sách trong runbook T09): chỉ tin nhận định này khi rollback diễn ra ngay sau deploy.
+- Chính sách chung của T09: sau khi một bản T09 đã chạy production, chỉ roll forward.
+
+Rollback trong **30 phút** (chỉ khi qua cổng T09 ở trên) nếu:
 - `POST /api/nv/0` anon trả 503; login thật 5xx.
 - `PUT /api/nv/*` hoặc `POST /api/nhip` của QA trả 5xx hai lần liên tiếp.
 - `/ws` không phải 426/401.
 - `/claude/ma-hoa-main-20261117.txt` trả 200.
 - users/characters **giảm** hoặc dữ liệu hỏng (không dùng mốc cứng 8/4).
 
-Lệnh (dùng đúng `$OUT` của lần deploy, không dùng glob):
+Lệnh (dùng đúng `$OUT` của lần deploy, không dùng glob; **chỉ sau khi cổng T09 xanh**):
 
 ```bash
 OUT="$HOME/vltk-deploy-prod-YYYYMMDD-HHMMSS"   # thay bằng thư mục thật trong log
