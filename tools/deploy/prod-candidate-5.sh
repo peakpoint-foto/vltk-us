@@ -165,5 +165,5 @@ node tools/deploy/dat-cong-tac-prod.mjs --config backend/wrangler.toml --d1 "$D1
 echo
 echo "Done. Log: $OUT"
 echo "CẢNH BÁO: KHÔNG dùng lệnh rollback dưới đây nếu bản T09 đã phục vụ production (dù chỉ một phút): publisher cũ ACK grant mà publisher mới giữ lại, và grant có thể còn trong outbox DO/đang publish nên chưa thấy ở D1 — Q1-Q5 sạch KHÔNG mở khóa rollback. Dùng roll-forward hoặc contain (công tắc)."
-echo "Rollback (CHỈ khi chưa từng có bản T09 phục vụ production): cd $DEPLOY/backend && $WRANGLER rollback $(cat "$OUT/rollback-target.txt") --config wrangler.toml"
+echo "Rollback (CHỈ khi lịch sử deployments xác nhận CHƯA TỪNG có bản T09 phục vụ production, không xét theo bản đang chạy): cd $DEPLOY/backend && $WRANGLER rollback $(cat "$OUT/rollback-target.txt") --config wrangler.toml"
 echo "Containment (sau 30 phút): bash tools/deploy/prod-contain.sh"

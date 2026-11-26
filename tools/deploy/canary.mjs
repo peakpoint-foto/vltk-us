@@ -76,7 +76,7 @@ if (process.argv[1] && process.argv[1].endsWith("canary.mjs")) {
         } else console.error("Cần CONFIRM=tat-nhanh để tự tắt; in lệnh thủ công bên dưới.");
       }
       console.error("CẢNH BÁO: KHÔNG rollback về bản trước T09 nếu bản T09 đã phục vụ production (dù chỉ một phút): grant có thể còn trong outbox DO/đang publish nên chưa thấy ở D1; Q1-Q5 sạch KHÔNG mở khóa rollback. Dùng roll-forward/contain (claude/T09-ROLLBACK-GATE-20261126.md mục 0).");
-      console.error("Rollback (≤30 phút, CHỈ khi chưa từng có bản T09 phục vụ production): cd $HOME/vltk-deploy-prod-*/deploy-src/backend && npx --yes wrangler@4.162.0 rollback <version-truoc> --config wrangler.toml");
+      console.error("Rollback (≤30 phút, CHỈ khi lịch sử deployments xác nhận CHƯA TỪNG có bản T09 phục vụ production, không xét theo bản đang chạy): cd $HOME/vltk-deploy-prod-*/deploy-src/backend && npx --yes wrangler@4.162.0 rollback <version-truoc> --config wrangler.toml");
       console.error("Sau 30 phút: bash tools/deploy/prod-contain.sh");
       console.error("Log:", log);
       process.exit(1);

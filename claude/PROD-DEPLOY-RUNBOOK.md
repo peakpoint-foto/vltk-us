@@ -40,7 +40,7 @@
 
 **Chính sách T09 (không có ngoại lệ):** một khi bản có T09 (publisher room-reward mới, PR #104 trở lên) đã phục vụ production — dù chỉ một phút — thì **chỉ roll-forward (hotfix từ `origin/main`) hoặc contain (`prod-contain.sh`, công tắc)** cho đến khi có bản "sàn rollback" (Mức 3) do chủ dự án duyệt. KHÔNG rollback code về bản trước T09. Lý do: publisher cũ ACK (xóa khỏi outbox DO) grant mà publisher mới giữ lại, và grant có thể còn trong outbox DO hoặc đang publish nên chưa thấy ở D1 kể cả ngay sau deploy đầu tiên — Q1–Q5 sạch **không** mở khóa rollback (xem `claude/T09-ROLLBACK-GATE-20261126.md` mục 0). Q1–Q5 chỉ để thu bằng chứng.
 
-Các tiêu chí dưới đây kích hoạt **contain/roll-forward** với bản T09; chúng chỉ kích hoạt rollback khi bản đang chạy KHÔNG chứa T09 hoặc chưa từng phục vụ production:
+Các tiêu chí dưới đây kích hoạt **contain/roll-forward** nếu BẤT KỲ bản T09 nào từng phục vụ production. Điều kiện được xét theo **lịch sử deployments** (`wrangler deployments list`, handoff, nhật ký deploy), KHÔNG theo bản đang chạy: bản đang chạy có thể là hotfix không chứa T09 trong khi một bản T09 đã chạy trước đó và để lại grant/pin/sổ. Chỉ khi xác nhận bằng lịch sử rằng **chưa từng** có bản T09 phục vụ production (kể cả một phút) thì mới được rollback bằng lệnh dưới đây:
 - `POST /api/nv/0` anon trả 503; login thật 5xx.
 - `PUT /api/nv/*` hoặc `POST /api/nhip` của QA trả 5xx hai lần liên tiếp.
 - `/ws` không phải 426/401.

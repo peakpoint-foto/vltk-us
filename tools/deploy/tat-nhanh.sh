@@ -51,7 +51,7 @@ cat <<EOF
 ĐÃ TẮT: 16 công tắc + UI V5. Log: $LOG
 
 CANH BAO: KHONG dung lenh rollback duoi day neu ban T09 da phuc vu production (du chi mot phut): publisher cu ACK grant ma publisher moi giu lai, grant co the con trong outbox DO nen chua thay o D1; Q1-Q5 sach KHONG mo khoa rollback. Dung roll-forward hoac contain (cong tac, prod-contain.sh).
-Rollback worker (CHI khi chua tung co ban T09 phuc vu production; lay version truoc o handoff):
+Rollback worker (CHI khi lich su deployments xac nhan CHUA TUNG co ban T09 phuc vu production, khong xet theo ban dang chay; lay version truoc o handoff):
   cd "$HOME/vltk-deploy-prod-<ngay-gio>/deploy-src/backend" && $WRANGLER rollback <version-truoc> --config wrangler.toml
 
 Sau 30 phút:
