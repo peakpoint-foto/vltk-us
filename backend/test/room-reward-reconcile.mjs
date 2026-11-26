@@ -78,7 +78,7 @@ await test('guards: receipt, quarantine or position changed — or the quarantin
 });
 await test('every prefix of the statement chain is safe; a stopped chain reports partial with a cleanup and resumes',async()=>{
   const w=world(),ph=await matchingPinned(w);
-  const lines=[];const undo=w.before(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
+  const lines=[];const undo=w.before(/^DELETE FROM room_reward_quarantine/,()=>{throw Object.assign(new Error('D1 rejected the statement'),{definite:true});});
   await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo(lines)}),e=>e.auditStatus==='partial'&&/--apply --id a-match/.test(e.cleanup));undo();
   // Tiền tố sau S1: claimed=0 còn quarantine -> không trả được (quarantine chặn claim), publisher không ACK và không đổi hàng.
   assert.deepEqual(w.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(w.pins(),[['a-match','receipt-mismatch']]);
@@ -90,7 +90,7 @@ await test('every prefix of the statement chain is safe; a stopped chain reports
   const lines2=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines2)});
   assert.equal(result.status,'applied');assert.deepEqual(result.changes,{receipt:null,quarantine:1,ledger:1});assert.deepEqual(w.pins(),[]);assert.equal(lines2[0].action,'unpin-resume');
   // Sổ lỗi sau khi quarantine đã gỡ: đích đã đạt, chỉ sổ chưa resolved; báo rõ cách dọn.
-  const v=world();await matchingPinned(v);const undo2=v.before(/^UPDATE room_reward_conflicts/,()=>{throw new Error('ledger down');});
+  const v=world();await matchingPinned(v);const undo2=v.before(/^UPDATE room_reward_conflicts/,()=>{throw Object.assign(new Error('ledger down'),{definite:true});});
   await assert.rejects(()=>applyUnpin(v.DB,'a-match',{audit:auditTo([])}),e=>e.auditStatus==='applied-ledger-pending'&&/UPDATE room_reward_conflicts SET resolved=1/.test(e.cleanup));undo2();
   assert.deepEqual(v.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(v.pins(),[]);
 });
@@ -266,6 +266,48 @@ await test('(E) an old-version claim slipping in between S1 and S2 pays the matc
   // claimed=1 KHÁC grant đã ghim, hoặc không có quarantine khớp: vẫn chỉ báo cáo.
   const d=world();await pinned(d,'d-diff');d.DB.raw.prepare("UPDATE room_rewards SET claimed=1 WHERE id='d-diff'").run();
   assert.equal((await dryRun(d.DB)).entries[0].class,'c-claimed');await assert.rejects(()=>applyUnpin(d.DB,'d-diff',{audit:auditTo([])}),/c-claimed/);assert.equal(d.pins().length,1);
+});
+await test('(S3) the receipt is re-read after the quarantine is gone: a receipt changed while still claimed=0 (payload or EXP) is NEVER resolved nor reported applied',async()=>{
+  // Đổi giữa S2 và lần đọc lại receipt của S3.
+  for(const [label,sql] of [['payload',"UPDATE room_rewards SET payload='{\"kind\":\"qcKq\",\"tin\":[],\"z\":9}' WHERE id='a-match'"],['exp',"UPDATE room_rewards SET exp=99 WHERE id='a-match'"]]){
+    const w=world();await matchingPinned(w);
+    const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare(sql).run());
+    const lines=[];const res=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines)});undo();
+    assert.equal(res.status,'partial',label);assert.equal(res.applied,false);assert.deepEqual(res.changes,{receipt:1,quarantine:1,ledger:null},label);
+    assert.match(res.cleanup,/không còn khớp grant/,label);assert.equal(w.ledger('a-match')[0].resolved,0,label+': ledger stays unresolved');assert.equal(lines.at(-1).status,'partial');
+  }
+  // Đổi giữa lần đọc lại và S3: chính câu lệnh S3 guard lại receipt vừa đọc.
+  const v=world();await matchingPinned(v);
+  const undo2=v.before(/^UPDATE room_reward_conflicts/,()=>v.DB.raw.prepare("UPDATE room_rewards SET exp=77 WHERE id='a-match'").run());
+  const res2=await applyUnpin(v.DB,'a-match',{audit:auditTo([])});undo2();
+  assert.equal(res2.status,'partial');assert.deepEqual(res2.changes,{receipt:1,quarantine:1,ledger:0});assert.equal(v.ledger('a-match')[0].resolved,0);
+  // Annotation hợp lệ của claim (baseExp/awardedExp/policyVersion) vẫn khớp theo vị từ của sản phẩm: resolve như bình thường (xem test 'a claim slipping').
+});
+await test('grant versions that differ only in metadata key order are two versions: reconcile refuses to pick one (b-verify-manual)',async()=>{
+  const w=world();await matchingPinned(w,'k-order',BAD,{metadata:{x:1,y:2}});w.fix('k-order','{"x":1,"y":2,"kind":"qcKq","tin":[]}');
+  const other=w.grant('k-order',7,{metadata:{y:2,x:1}});
+  w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES(?,?,?,?,1,1,0)").run('k-order',await grantHash(other),'room-reward-receipt-mismatch',JSON.stringify(other));
+  const entry=(await dryRun(w.DB)).entries[0];assert.equal(entry.class,'b-verify-manual');assert.equal(entry.versions.length,2);
+  const before=w.dump();await assert.rejects(()=>applyUnpin(w.DB,'k-order',{audit:auditTo([])}),/b-verify-manual/);assert.equal(w.dump(),before);
+});
+await test('(unknown) a command that committed but whose response was lost is unknown-result: nothing is claimed about the state; only a definite rejection is partial',async()=>{
+  // Mức DB: lệnh đã commit rồi mới lỗi.
+  const w=world();await matchingPinned(w);const lines=[];
+  const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
+  await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo(lines)}),e=>e.auditStatus==='unknown-result'&&/KHÔNG XÁC ĐỊNH/.test(e.cleanup)&&/dry-run/.test(e.cleanup)&&/không giả định/.test(e.cleanup)&&!/claim vẫn bị chặn|chạy lại --apply/.test(e.cleanup));undo();
+  assert.equal(lines.at(-1).status,'unknown-result');assert.deepEqual(w.pins(),[],'the statement really did commit: the tool must not have claimed the quarantine still stands');
+  // Mức CLI: wrangler giả áp lệnh rồi trả lỗi (mất phản hồi / JSON hỏng) cho S2.
+  for(const broken of [{status:1,stdout:'',stderr:'ECONNRESET'},{status:0,stdout:'not json at all',stderr:''}]){
+    const x=world();await matchingPinned(x);const calls=[],inner=fakeWrangler(x,calls),audit=[],errs=[];
+    const spawn=(cmd,args)=>{const r=inner(cmd,args);return /^DELETE FROM room_reward_quarantine/.test(args[args.indexOf('--command')+1])?broken:r;};
+    const code=await main(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],{err:s=>errs.push(s),log(){},spawn,platform:'linux',append:l=>audit.push(l)});
+    assert.equal(code,2);assert.equal(audit.at(-1).status,'unknown-result');assert.match(errs.join('\n'),/KHÔNG XÁC ĐỊNH/);assert.deepEqual(x.pins(),[],'the lost-response command had committed');
+  }
+  // Chỉ D1 từ chối câu lệnh (success=false trong JSON hợp lệ) là lỗi xác định.
+  const y=world();await matchingPinned(y);const inner=fakeWrangler(y,[]),audit2=[];
+  const spawn2=(cmd,args)=>/^DELETE FROM room_reward_quarantine/.test(args[args.indexOf('--command')+1])?{status:0,stdout:'[\n'+JSON.stringify({results:[],success:false,error:'SQLITE_ERROR'})+'\n]',stderr:''}:inner(cmd,args);
+  assert.equal(await main(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],{err(){},log(){},spawn:spawn2,platform:'linux',append:l=>audit2.push(l)}),2);
+  assert.equal(audit2.at(-1).status,'partial',"a statement D1 rejected did not apply: S1 done, quarantine still there");assert.equal(y.pins().length,1);
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");

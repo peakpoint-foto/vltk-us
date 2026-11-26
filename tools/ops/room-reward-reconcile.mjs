@@ -162,13 +162,17 @@ export function unpinStatements(db,id,{receipt,quarantine},{position=null,hash=n
     .bind(...receiptArgs(id,2,receipt),...positionArgs(id,position),id,RECEIPT_MISMATCH,quarantine.payload,...va);
   return {unpin:s1,...unpinTail(db,id,{receipt,quarantine},{position,hash,ledger,lastSeen,paid})};
 }
-export function unpinTail(db,id,{receipt,quarantine},{position=null,hash=null,ledger=false,lastSeen=null,paid=false}={}){
+export function unpinTail(db,id,{receipt,quarantine},{position=null,hash=null,ledger=false,paid=false}={}){
   const vg=versionsGuard(ledger),va=versionsArgs(id,hash,ledger);
   const s2=db.prepare(`DELETE FROM room_reward_quarantine WHERE id=? AND reason=? AND payload=? AND EXISTS(SELECT 1 FROM room_rewards WHERE ${receiptGuard}${positionGuard(position)})${vg}`)
     .bind(id,RECEIPT_MISMATCH,quarantine.payload,...receiptArgs(id,paid?1:0,receipt),...positionArgs(id,position),...va);
-  // S3 chỉ resolve ĐÚNG hàng sổ đã đọc (id + grant_hash + resolved=0 + last_seen đã đọc) khi quarantine đã mất, receipt còn ở claimed 0/1 và vị trí còn khớp.
-  const s3=ledger&&hash&&lastSeen!=null?db.prepare(`UPDATE room_reward_conflicts SET resolved=1 WHERE id=? AND grant_hash=? AND resolved=0 AND last_seen=? AND EXISTS(SELECT 1 FROM room_rewards WHERE id=? AND claimed IN (0,1)) AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id=?)${positionGuard(position)}`).bind(id,hash,lastSeen,id,id,...positionArgs(id,position)):null;
-  return {remove:s2,resolve:s3};
+  return {remove:s2};
+}
+// S3 chỉ resolve ĐÚNG hàng sổ đã đọc (id + grant_hash + resolved=0 + last_seen đã đọc) khi quarantine đã mất, và receipt vẫn Y NHƯ
+// `receipt` (đọc lại ngay trước S3, đã được kiểm khớp grant) ở claimed hiện tại, vị trí còn khớp. Receipt đổi sau lần đọc lại -> 0 hàng.
+export function resolveStatement(db,id,{receipt,hash,lastSeen,position=null}){
+  return db.prepare(`UPDATE room_reward_conflicts SET resolved=1 WHERE id=? AND grant_hash=? AND resolved=0 AND last_seen=? AND EXISTS(SELECT 1 FROM room_rewards WHERE ${receiptGuard}${positionGuard(position)}) AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id=?)`)
+    .bind(id,hash,lastSeen,...receiptArgs(id,receipt.claimed,receipt),...positionArgs(id,position),id);
 }
 const changesOf=result=>{const n=result?.meta?.changes;if(!Number.isInteger(n))throw Object.assign(new Error('không đọc được meta.changes của lệnh ghi: không biết lệnh có tác dụng hay không; chạy lại dry-run để xem trạng thái'),{unknown:true});return n;};
 // `audit(line)` nối một dòng JSON vào file audit; được gọi TRƯỚC khi ghi (intent) và SAU khi ghi (kết quả). Lỗi audit TRƯỚC chặn việc ghi.
@@ -182,10 +186,13 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   const {entry,plan}=await inspect(db,id,conflicts.get(id));
   if(entry.action!==ACTION.unpin)throw new Error('refuse: '+id+' thuộc loại '+entry.class+', không gỡ ghim ('+entry.note+')');
   const resume=entry.class==='a-unpin-resume',paid=entry.class==='paid-cleanup',action=paid?'paid-cleanup':resume?'unpin-resume':'unpin';
-  const set=unpinStatements(db,id,plan.state,{position:plan.position,hash:plan.hash,ledger,lastSeen:plan.lastSeen,paid});
+  const set=unpinStatements(db,id,plan.state,{position:plan.position,hash:plan.hash,ledger,paid});
   if(resume)set.unpin=null;   // S1 đã chạy ở lần trước: chỉ làm tiếp S2/S3
+  const hasLedgerRow=ledger&&plan.hash&&plan.lastSeen!=null;
   if(db.maxSqlLength){
-    for(const s of [set.unpin,set.remove,set.resolve].filter(Boolean))if(inlineSql(s._sql,s._args).length>db.maxSqlLength)throw new Error('refuse: câu lệnh ghi dài quá giới hạn dòng lệnh ('+db.maxSqlLength+' ký tự) của môi trường này; chạy công cụ từ shell không giới hạn hoặc xử lý thủ công theo runbook');
+    // S3 được dựng sau khi đọc lại receipt; kích thước ước lượng bằng receipt đã đọc (claimed 0/1 cùng độ dài).
+    const probe=hasLedgerRow?[resolveStatement(db,id,{receipt:plan.state.receipt,hash:plan.hash,lastSeen:plan.lastSeen,position:plan.position})]:[];
+    for(const s of [set.unpin,set.remove,...probe].filter(Boolean))if(inlineSql(s._sql,s._args).length>db.maxSqlLength)throw new Error('refuse: câu lệnh ghi dài quá giới hạn dòng lệnh ('+db.maxSqlLength+' ký tự) của môi trường này; chạy công cụ từ shell không giới hạn hoặc xử lý thủ công theo runbook');
   }
   const changes={receipt:null,quarantine:null,ledger:null};
   const before={receipt:entry.receipt,quarantine:entry.quarantine,grant:entry.grant,position:entry.position??null};
@@ -207,17 +214,25 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
       if(!set.unpin)return finish('noop-guard');
       return finish('partial',{cleanup:`receipt ${id} đã claimed=0 nhưng quarantine còn (claim vẫn bị chặn, publisher chỉ ghim lại). Chạy lại cùng lệnh --apply --id ${id}: nếu receipt vẫn claimed=0 công cụ hoàn tất (a-unpin-resume); nếu một claim đã trả receipt (claimed=1) công cụ dọn bằng lớp paid-cleanup (không cấp lần hai).`});
     }
-    if(set.resolve){
-      step='ledger';changes.ledger=changesOf(await set.resolve.run());
-      // Hàng sổ không còn khớp guard (có hoạt động conflict mới, vị trí đổi, hàng đã đổi): KHÔNG báo applied.
-      if(changes.ledger===0)return finish('partial',{cleanup:`quarantine đã gỡ nhưng KHÔNG resolve được hàng sổ đã đọc (last_seen/vị trí/hàng đã đổi sau khi đọc). Chạy dry-run kiểm tra id ${id}; nếu cần resolve thủ công: ${ledgerSql}`});
+    if(hasLedgerRow){
+      step='ledger';
+      // Đọc lại receipt SAU S2: nó có thể đã đổi payload/EXP khi vẫn claimed=0 (hoặc bị claim). Chỉ resolve khi vẫn khớp grant theo đúng vị từ của sản phẩm.
+      const fresh=settlementOf(await settlementStatement(db,id).first()).receipt;
+      const sound=fresh&&fresh.whole&&(fresh.claimed===0||fresh.claimed===1)&&await roomGrantReceiptMatches(db,plan.grant,fresh);
+      if(!sound)return finish('partial',{cleanup:`quarantine đã gỡ nhưng receipt ${id} không còn khớp grant đã lưu (đã đổi sau khi đọc): KHÔNG resolve sổ. Chạy dry-run kiểm tra id ${id} (lớp b-verify-manual/c-claimed); sổ conflict giữ nguyên chưa resolved.`});
+      changes.ledger=changesOf(await resolveStatement(db,id,{receipt:fresh,hash:plan.hash,lastSeen:plan.lastSeen,position:plan.position}).run());
+      // Hàng sổ/receipt/vị trí không còn khớp guard (conflict mới, receipt đổi lần nữa, vị trí đổi): KHÔNG báo applied.
+      if(changes.ledger===0)return finish('partial',{cleanup:`quarantine đã gỡ nhưng KHÔNG resolve được hàng sổ đã đọc (last_seen/receipt/vị trí/hàng đã đổi sau khi đọc). Chạy dry-run kiểm tra id ${id}; sổ giữ nguyên chưa resolved. Chỉ khi xác minh xong receipt vẫn đúng grant mới resolve thủ công: ${ledgerSql}`});
     }
     return finish('applied');
   }catch(error){
-    // Lệnh S3 (chỉ ghi sổ) lỗi sau khi S1/S2 đã xong: gỡ ghim đã đạt đích, chỉ sổ chưa resolved.
-    const status=error.unknown?'unknown-result':step==='ledger'?'applied-ledger-pending':changes.receipt===1?'partial':'error';
-    const cleanup=step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved: ${ledgerSql}`
-      :changes.receipt===1?`receipt ${id} claimed=0 còn quarantine: chạy lại --apply --id ${id} (a-unpin-resume)`:'chạy lại dry-run để xem trạng thái';
+    // Một lệnh ghi đã GỬI mà lỗi/mất phản hồi/JSON không đọc được là KHÔNG XÁC ĐỊNH: lệnh có thể đã commit. Chỉ lỗi xác định
+    // (D1 từ chối câu lệnh: `error.definite`) mới được coi là lệnh chưa có tác dụng. unknown-result không khẳng định gì về trạng thái.
+    const definite=error.definite===true&&!error.unknown;
+    const status=!definite?'unknown-result':step==='ledger'?'applied-ledger-pending':changes.receipt===1?'partial':'error';
+    const cleanup=!definite?`KẾT QUẢ KHÔNG XÁC ĐỊNH ở bước ${step}: lệnh có thể đã commit hoặc chưa. Đọc lại trạng thái (dry-run, --id ${id}) trước khi làm bất cứ điều gì; không giả định quarantine còn hay claim bị chặn.`
+      :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved: ${ledgerSql}`
+      :changes.receipt===1?`receipt ${id} claimed=0 còn quarantine (câu lệnh bước ${step} bị D1 từ chối): chạy lại --apply --id ${id} (a-unpin-resume)`:'chạy lại dry-run để xem trạng thái';
     audit({at:now(),operator,id,action,status,changes:{...changes},error:error.message,cleanup});
     throw Object.assign(error,{auditStatus:status,cleanup});
   }
@@ -296,7 +311,9 @@ export function wranglerRunner({config,db,mode,spawn=spawnSync,platform=process.
     const lines=(r.stdout||'').split(/\r?\n/),start=lines.findIndex(l=>l.trimStart().startsWith('['));
     if(start<0)throw new Error('không thấy JSON từ wrangler d1 execute');
     const out=JSON.parse(lines.slice(start).join('\n'));
-    if(!Array.isArray(out)||out.some(x=>x?.success===false))throw new Error('wrangler d1 execute báo lỗi: '+JSON.stringify(out).slice(0,500));
+    // Chỉ phản hồi JSON hợp lệ có success=false (D1 từ chối câu lệnh) là lỗi XÁC ĐỊNH (lệnh không có tác dụng). Mọi lỗi khác (exit code,
+    // mất phản hồi, JSON hỏng) sau khi lệnh đã gửi là không xác định.
+    if(!Array.isArray(out)||out.some(x=>x?.success===false))throw Object.assign(new Error('wrangler d1 execute báo lỗi: '+JSON.stringify(out).slice(0,500)),{definite:Array.isArray(out)&&out.some(x=>x?.success===false)});
     return out;
   };
 }
