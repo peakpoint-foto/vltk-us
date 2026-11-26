@@ -756,6 +756,20 @@ await test('outbox: a conflicting grant is kept durably, the sound grant is publ
  await qcEvent(b,async()=>{},{publish:true});await loadQc(mk());
  assert.deepEqual(a.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict']);assert.equal(await h.count('room_rewards'),2);assert.equal(await h.count('room_reward_quarantine'),1);
 });
+await test('outbox: a failing conflict-ledger write never breaks qcEvent publish/save: the sound grant is published and persisted, the conflict stays in the outbox, the next publish records it',async()=>{
+ const h=await harness('phlt'),store=qcDisk(),mk=()=>({state:{storage:store},env:h.env,socks:new Set()}),a=mk(),good=kqGrant(h,'b-good'),bad=kqGrant(h,'a-conflict');
+ await qcEvent(a,async()=>{a.qcCho.set(ACCOUNT,{kn:14,tin:[],_grants:[bad,good]});});
+ await kqRow(h,'a-conflict');await insertQuarantine(h,'a-conflict','owner-not-found','{"x":1}');
+ h.db.raw.exec("CREATE TRIGGER ledger_fail BEFORE INSERT ON room_reward_conflicts BEGIN SELECT RAISE(ABORT,'ledger unavailable'); END");
+ const errors=[],real=console.error;console.error=(...x)=>errors.push(x.join(' '));
+ try{await qcEvent(a,async()=>{},{publish:true});}finally{console.error=real;}   // không throw: lỗi sổ không thoát khỏi đường publish/save
+ assert.equal(await rowState(h,'b-good'),0,'sound grant published');
+ assert.ok(errors.some(l=>l.startsWith('room-reward-ledger-error')&&l.includes('a-conflict')),'the ledger failure is logged by id');assert.ok(!errors.some(l=>l.startsWith('room-reward-ledger-error')&&/"tin"/.test(l)),'never the full grant');
+ assert.equal(await h.count('room_reward_conflicts'),0);
+ const b=mk();await loadQc(b);assert.deepEqual(b.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict'],'the save ran: the durable outbox keeps only the conflict grant');
+ h.db.raw.exec('DROP TRIGGER ledger_fail');
+ await qcEvent(a,async()=>{},{publish:true});assert.equal(await h.count('room_reward_conflicts'),1,'the next publish records it');assert.deepEqual(a.qcCho.get(ACCOUNT)._grants.map(g=>g.id),['a-conflict']);
+});
 await test('outbox: quarantine evidence is the WHOLE grant; any other identity, or a read cut at a NUL, is never acknowledged',async()=>{
  const h=await harness('phlt'),owner=h.owner.characterId,objective={week:'2026-11-16',kills:3};
  const cases=[['same-reordered',{},g=>({tin:g.tin,metadata:g.metadata,uid:g.uid,characterId:g.characterId,slot:g.slot,zone:g.zone,kn:g.kn,kind:g.kind,account:g.account,id:g.id,_sealed:true}),true],
@@ -790,18 +804,19 @@ await test('qcLoot: evidence or receipt whose read is cut at an embedded NUL is 
  await insertQuarantine(c,c.g.id,'payload-corrupt',claimQuarantineEvidence({id:c.g.id,zone:c.g.zone,exp:0,payload:'{bad'})+'\u0000junk');
  await assert.rejects(flushQcLoot(c.ph),/qc-loot-receipt-mismatch/);assert.equal(c.ph.qcDrops.size,1);
 });
-// D1 bounds a Worker invocation to 1000 queries and every statement of a batch is one query.
+// Phép đo là SỐ STATEMENT (c.n), mỗi statement của một batch tính một query: cận trên BẢO THỦ của quota "1000 query/invocation" (tài liệu D1,
+// Batch limits, tính mỗi `db.batch()` là MỘT query). c.batches/c.direct đếm riêng số lần gọi db.batch và prepare().run/first/all.
 const countQueries=db=>{
- const c={n:0},prepare=db.prepare,batch=db.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;return s.first(...a);},all:(...a)=>{c.n++;return s.all(...a);},run:(...a)=>{c.n++;return s.run(...a);}});
- db.prepare=sql=>wrap(prepare.call(db,sql));db.batch=async list=>{c.n+=list.length;return batch.call(db,list);};return c;
+ const c={n:0,batches:0,direct:0},prepare=db.prepare,batch=db.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;c.direct++;return s.first(...a);},all:(...a)=>{c.n++;c.direct++;return s.all(...a);},run:(...a)=>{c.n++;c.direct++;return s.run(...a);}});
+ db.prepare=sql=>wrap(prepare.call(db,sql));db.batch=async list=>{c.n+=list.length;c.batches++;return batch.call(db,list);};return c;
 };
-await test('publishers: D1 statements per grant are bounded (4 per grant), 150 qcLoot grants stay below 1000 queries',async()=>{
+await test('publishers: D1 statements per grant are bounded (4 per grant), 150 qcLoot grants stay below 1000 statements (conservative upper bound)',async()=>{
  const q=await qcFresh(),owner={uid:q.uid,o:0,characterId:q.owner.characterId,lvl:40,luck:10},grants=Array.from({length:150},()=>newQcLootGrant(ACCOUNT,owner,145,metadata));
  const ph={env:q.env,qcDrops:new Map(grants.map(g=>[g.id,g]))},c=countQueries(q.db);
  await flushQcLoot(ph);
  assert.equal(ph.qcDrops.size,0);assert.equal(await q.count('room_rewards'),150);assert.ok(c.n<=4*150+4,`D1 queries: ${c.n}`);
 });
-await test('publishers: D1 statements per grant are bounded (4 per grant), a full private outbox stays far below 1000 queries',async()=>{
+await test('publishers: D1 statements per grant are bounded (4 per grant), a full private outbox stays far below 1000 statements (conservative upper bound)',async()=>{
  const h=await harness('phlt'),grants=Array.from({length:56},()=>{const g=structuredClone(h.grant);g.id=crypto.randomUUID();g.victim.id=crypto.randomUUID();return g;});
  const c=countQueries(h.db);
  const settlements=await publishPrivateDeaths(h.db,grants);

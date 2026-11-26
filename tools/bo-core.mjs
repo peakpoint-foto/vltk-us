@@ -177,5 +177,7 @@ export const BO = [
   "ws-close-presence",
   "pagehide-thoat",
   "thoat-roi",
-  "ws-single-session"
+  "ws-single-session",
+  // T09 Mức 1/2: sổ conflict room-reward và công cụ đối soát
+  "room-reward-conflict-ledger"
 ];

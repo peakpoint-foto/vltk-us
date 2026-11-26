@@ -10,8 +10,9 @@ function same(a,b){
  return ka.length===Object.keys(b).length&&ka.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
 }
 export const sameJson=same;
-// D1 runs every statement of a batch as one query and bounds a Worker invocation at 1000 queries; chunking bounds a
-// single batch. Writes are idempotent by immutable ID, so a partially applied run is retried safely.
+// Chunking bounds a single batch. Conservative assumption of this code base: every statement of a batch counts as one query against the
+// 1000-queries-per-invocation limit; Cloudflare's D1 documentation counts a whole `db.batch()` as one query, so the statement count used
+// by the tests is an upper bound, not the quota itself. Writes are idempotent by immutable ID, so a partially applied run is retried safely.
 export async function batchInChunks(db,statements,size=64){const results=[];for(let i=0;i<statements.length;i+=size)results.push(...await db.batch(statements.slice(i,i+size)));return results;}
 // Evidence written by a claim when it isolates a damaged or unverifiable receipt (claimed=2). It embeds at most
 // CLAIM_EVIDENCE_RAW_LIMIT characters of the payload: only a payload that fits wholly is proven by it.
