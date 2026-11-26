@@ -322,6 +322,59 @@ await test('(unknown) a command that committed but whose response was lost is un
   assert.equal(await main(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],{err(){},log(){},spawn:spawn2,platform:'linux',append:l=>audit2.push(l),hashDb:y.DB}),2);
   assert.equal(audit2.at(-1).status,'partial',"a statement D1 rejected did not apply: S1 done, quarantine still there");assert.equal(y.pins().length,1);
 });
+await test('(unreadable-response) valid JSON of the wrong shape ([], [{}], results:null) is never an empty SELECT or a successful write: reads stop before any write (exit 2), a final-ledger-check read or a write response after sending is unknown-result, never applied',async()=>{
+  const BAD_SHAPES=['[]','[{}]','[{"results":null}]'];
+  const cli=(x,intercept,extra={})=>{const inner=fakeWrangler(x,[]),audit=[],errs=[];
+    const spawn=(cmd,args)=>{const sql=args[args.indexOf('--command')+1],bad=intercept(sql);return bad?{status:0,stdout:'wrangler\n'+bad,stderr:''}:inner(cmd,args);};
+    return {audit,errs,run:argv=>main(argv,{err:s=>errs.push(s),log(){},spawn,platform:'linux',append:l=>audit.push(l),hashDb:x.DB,...extra})};};
+  const APPLY=['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],DRY=['--config','c.toml','--db','d1','--remote','--id','a-match'];
+  const readSqlite=sql=>/sqlite_master/.test(sql),readReceipt=sql=>/^SELECT/.test(sql)&&/room_rewards/.test(sql);
+  for(const [label,pick] of [['ledgerExists',readSqlite],['inspect (receipt read)',readReceipt]])for(const bad of BAD_SHAPES){
+    const x=world();await matchingPinned(x);const before=x.dump();
+    const c=cli(x,sql=>pick(sql)?bad:null);
+    assert.equal(await c.run(APPLY),2,label+' '+bad);assert.equal(x.dump(),before,label+' '+bad+': nothing written');assert.deepEqual(c.audit,[],label+' '+bad+': stopped before the intent line');assert.match(c.errs.join('\n'),/unreadable-response/);
+    const d=cli(x,sql=>pick(sql)?bad:null);assert.equal(await d.run(DRY),2,label+' dry-run '+bad);assert.match(d.errs.join('\n'),/unreadable-response/);
+  }
+  // Lần kiểm sổ cuối (đọc SAU khi đã ghi): không bao giờ báo applied.
+  for(const bad of BAD_SHAPES){
+    const x=world();await matchingPinned(x);const c=cli(x,sql=>/^SELECT grant_hash FROM room_reward_conflicts/.test(sql)?bad:null);
+    assert.equal(await c.run(APPLY),2,'final ledger check '+bad);assert.equal(c.audit.at(-1).status,'unknown-result');assert.ok(!c.audit.some(l=>l.status==='applied'));assert.match(c.errs.join('\n'),/unreadable-response/);assert.match(c.errs.join('\n'),/KHÔNG XÁC ĐỊNH/);assert.deepEqual(x.pins(),[],'the writes before it did commit');
+  }
+  // Phản hồi của lệnh ghi sai cấu trúc ([] / [{}] / success không phải true) sau khi đã gửi: unknown-result.
+  for(const bad of ['[]','[{}]','[{"results":[],"success":null,"meta":{"changes":1}}]']){
+    const x=world();await matchingPinned(x);const c=cli(x,sql=>/^DELETE FROM room_reward_quarantine/.test(sql)?bad:null);
+    assert.equal(await c.run(APPLY),2,'write response '+bad);assert.equal(c.audit.at(-1).status,'unknown-result');assert.ok(!c.audit.some(l=>l.status==='applied'));
+  }
+  // Phản hồi bình thường vẫn chạy.
+  const ok=world();await matchingPinned(ok);assert.equal(await cli(ok,()=>null).run(APPLY),0);
+});
+await test('apply reads ONLY the target id: no unfiltered SELECT over quarantine / ledger (unrelated backlog is never downloaded)',async()=>{
+  const w=world();await matchingPinned(w);for(let i=0;i<30;i++)await pinned(w,'noise-'+i);
+  const sqls=[],inner=fakeWrangler(w,[]);
+  const spawn=(cmd,args)=>{sqls.push(args[args.indexOf('--command')+1]);return inner(cmd,args);};
+  const audit=[];assert.equal(await main(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','a.jsonl'],{err(){},log(){},spawn,platform:'linux',append:l=>audit.push(l),hashDb:w.DB}),0);
+  assert.equal(audit.at(-1).status,'applied');
+  const selects=sqls.filter(s=>/^SELECT/i.test(s));assert.ok(selects.length>=4,'it did read');
+  const keyed=s=>/sqlite_master/.test(s)||/CAST\(x'/.test(s)||/WHERE c\.id=\d+ AND c\.user_id=\d+/.test(s);   // owner: tra cứu khóa chính characters
+  for(const s of selects)assert.ok(keyed(s),'every read is keyed by a bound id (or only checks the schema): '+s.slice(0,120));
+  assert.ok(!selects.some(s=>/reason=|resolved=0 ORDER BY|FROM room_reward_quarantine WHERE reason/.test(s)&&!/CAST\(x'/.test(s)),'no full-table scan of quarantine/ledger');
+  assert.equal(w.pins().filter(p=>p[0].startsWith('noise-')).length,30,'unrelated backlog untouched');
+  // Id lạ: bị từ chối, vẫn không quét toàn bảng.
+  const sqls2=[];const spawn2=(cmd,args)=>{sqls2.push(args[args.indexOf('--command')+1]);return inner(cmd,args);};
+  assert.equal(await mainRaw(['--config','c.toml','--db','d1','--remote','--apply','--id','nope','--audit','a.jsonl','--confirm-outbox-checked','--grant-hash','0'.repeat(64)],{err(){},log(){},spawn:spawn2,platform:'linux',append(){}}),2);
+  assert.ok(sqls2.filter(s=>/^SELECT/i.test(s)).every(keyed));
+});
+await test('(final check) a receipt that changes right after S2 is partial even when the ledger had NO row at inspect time; applied is never reported',async()=>{
+  for(const [label,sql] of [['payload',"UPDATE room_rewards SET payload='{\"kind\":\"qcKq\",\"tin\":[],\"z\":9}' WHERE id='a-match'"],['exp',"UPDATE room_rewards SET exp=99 WHERE id='a-match'"],['claimed back to 2',"UPDATE room_rewards SET claimed=2 WHERE id='a-match'"]]){
+    const w=world();await matchingPinned(w);w.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");   // lúc inspect chưa có hàng sổ
+    const hash=(await dryRunId(w.DB,'a-match')).entries[0].grantHash,lines=[];
+    const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare(sql).run());
+    const res=await applyUnpinRaw(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hash});undo();
+    assert.equal(res.status,'partial',label);assert.equal(res.applied,false);assert.match(res.cleanup,/dry-run --id a-match/,label);assert.equal(lines.at(-1).status,'partial');assert.ok(!lines.some(l=>l.status==='applied'));
+  }
+  // Không đổi gì: applied như cũ.
+  const ok=world();await matchingPinned(ok);ok.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");assert.equal((await applyUnpin(ok.DB,'a-match',{audit:auditTo([])})).status,'applied');
+});
 await test('(S3 versions) another unresolved grant version for the same id appearing right after S2 (A.last_seen unchanged) blocks S3: partial, A is NOT resolved',async()=>{
   const w=world();await matchingPinned(w);const lastSeenA=w.ledger('a-match')[0].last_seen;
   const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','version-b','room-reward-receipt-mismatch','{\"id\":\"a-match\",\"other\":1}',5,5,0)").run());

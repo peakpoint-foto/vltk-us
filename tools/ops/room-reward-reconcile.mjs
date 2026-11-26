@@ -36,6 +36,9 @@
 //       lập (dump/storage của DO, hồ sơ sự kiện sinh grant) cho đúng phiên bản có hash đó; không có thì đi đường thủ công b-verify-manual.
 //       Dry-run `--id <id>` đọc TRỰC TIẾP receipt, quarantine, position và mọi hàng sổ (kể cả đã resolved) của id đó, kể cả khi id không còn
 //       thuộc tập conflict/quarantine (ví dụ sau khi S2 đã commit mà chưa có hàng sổ).
+//       `--apply --id` chỉ đọc ĐÚNG id đích (không tải toàn bộ quarantine/sổ). Phản hồi wrangler sai cấu trúc là `unreadable-response`
+//       (không phải "không có hàng"/"ghi thành công"): trước S1 -> dừng không ghi gì; sau khi đã gửi ghi -> unknown-result. Trước applied đọc lại
+//       receipt+quarantine cho MỌI nhánh; lệch -> partial. Công cụ KHÔNG kiểm tra hai người duyệt: đó là điều kiện quy trình (runbook GATE mục 4).
 //
 // LỰA CHỌN KỸ THUẬT (đã đối chiếu mã wrangler@4.162.0, cli.js executeSql/executeRemotely):
 //  * `d1 execute --remote --file` đi đường IMPORT của D1: chỉ trả thống kê ("Total queries executed"), KHÔNG trả hàng SELECT, và
@@ -179,9 +182,14 @@ export async function dryRun(db){
 }
 // Dry-run `--id`: đọc TRỰC TIẾP trạng thái của một id (receipt, quarantine, position và MỌI hàng sổ, kể cả đã resolved), không phụ thuộc id có
 // còn nằm trong tập conflict/quarantine hay không (sau S2 đã commit mà chưa có hàng sổ thì id không còn trong collectIds).
-export async function dryRunId(db,id){
+// Đọc ĐÚNG một id: bảng sổ có tồn tại không và MỌI hàng sổ của id (kể cả đã resolved). Dùng chung cho dry-run --id và --apply.
+async function readTarget(db,id){
   const ledger=await ledgerExists(db);
   const rows=ledger?(await db.prepare('SELECT id,grant_hash,reason,grant,first_seen,last_seen,resolved FROM room_reward_conflicts WHERE id=? ORDER BY first_seen,grant_hash').bind(id).all()).results:[];
+  return {ledger,rows};
+}
+export async function dryRunId(db,id){
+  const {ledger,rows}=await readTarget(db,id);
   const {entry}=await inspect(db,id,rows.filter(r=>!r.resolved));
   const position=await db.prepare('SELECT producer,sequence FROM room_reward_positions WHERE receipt_id=?').bind(id).first();
   return {mode:'dry-run-id',ledger,id,count:1,entries:[entry],position:position?{producer:position.producer,sequence:position.sequence}:null,
@@ -231,9 +239,11 @@ const changesOf=result=>{const n=result?.meta?.changes;if(!Number.isInteger(n))t
 export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),operator=null,confirmOutboxChecked=false,expectedGrantHash=null}){
   if(typeof audit!=='function')throw new Error('refuse: --apply cần --audit');
   if(!id)throw new Error('refuse: --apply cần --id');
-  const {ids,conflicts,ledger}=await collectIds(db);
-  if(!ids.includes(id))throw new Error('refuse: id không có trong quarantine receipt-mismatch hay sổ conflict chưa resolved: '+id);
-  const {entry,plan}=await inspect(db,id,conflicts.get(id));
+  // Chỉ đọc ĐÚNG id đích (receipt, quarantine, position, owner, mọi hàng sổ của id): backlog không liên quan không được tải về (D1 giới hạn kích thước kết quả).
+  const {ledger,rows}=await readTarget(db,id);
+  const unresolved=rows.filter(r=>!r.resolved);
+  const {entry,plan}=await inspect(db,id,unresolved);
+  if(!plan.pin&&!unresolved.length)throw new Error('refuse: id không có trong quarantine receipt-mismatch hay sổ conflict chưa resolved: '+id);
   if(entry.action!==ACTION.unpin)throw new Error('refuse: '+id+' thuộc loại '+entry.class+', không gỡ ghim ('+entry.note+')');
   if(!confirmOutboxChecked)throw new Error('refuse: '+id+' ('+entry.class+') cần --confirm-outbox-checked. '+OUTBOX_NOTE+'. Audit ghi cờ, hash và operator');
   if(!expectedGrantHash)throw new Error('refuse: '+id+' ('+entry.class+') cần --grant-hash <hash> (grantHash hiện tại: '+entry.grantHash+'), lấy từ dry-run --id '+id+' và đối chiếu với bằng chứng outbox. '+OUTBOX_NOTE);
@@ -280,6 +290,12 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
       // Hàng sổ/receipt/vị trí không còn khớp guard (conflict mới, receipt đổi lần nữa, vị trí đổi): KHÔNG báo applied.
       if(changes.ledger===0)return finish('partial',{cleanup:`quarantine đã gỡ nhưng KHÔNG resolve được hàng sổ đã đọc (last_seen/receipt/vị trí/phiên bản cạnh tranh đã đổi sau khi đọc); sổ giữ nguyên chưa resolved. ${REDO(id)}`});
     }
+    // Kiểm lại cuối cho MỌI nhánh (kể cả khi lúc inspect chưa có hàng sổ nên không có bước đọc lại trước S3): receipt phải vẫn là receipt
+    // nguyên vẹn khớp grant đã đối chiếu (claimed 0/1), không còn quarantine nào. Lệch -> partial, không báo applied.
+    step='final-check';
+    const last=settlementOf(await settlementStatement(db,id).first());
+    const finalOk=last.receipt&&last.receipt.whole&&(last.receipt.claimed===0||last.receipt.claimed===1)&&!last.quarantine&&await roomGrantReceiptMatches(db,plan.grant,last.receipt);
+    if(!finalOk)return finish('partial',{cleanup:`các lệnh ghi đã chạy nhưng kiểm lại cuối cho thấy receipt/quarantine của ${id} không còn đúng trạng thái đích (receipt đã đổi payload/EXP/claimed sau khi đọc, hoặc còn/đã thêm quarantine): KHÔNG báo applied. ${REDO(id)}`});
     if(ledger){
       // Trước khi báo applied: đọc lại sổ theo id. Một hàng chưa resolved mà S3 không xử lý (ví dụ publisher vừa ghi hàng sau khi dry-run, lúc đọc
       // chưa có hàng sổ) nghĩa là conflict vẫn còn mở: KHÔNG báo applied sạch.
@@ -321,16 +337,29 @@ export function inlineSql(sql,args){
 }
 // `run(sqlText)` thực thi MỘT câu lệnh và trả mảng kết quả wrangler ({results,meta}); tiêm được để test offline.
 // `changesViaSelect`: wrangler --local không trả meta.changes; lệnh ghi được nối thêm `SELECT changes()` trong cùng lệnh.
+// JSON hợp lệ nhưng sai cấu trúc (`[]`, `[{}]`, `{"results":null}`...) KHÔNG được hiểu là "SELECT rỗng" hay "ghi thành công": đọc cần
+// [{results:[…]}]; ghi cần phần tử đầu là object và, nếu wrangler trả `success`, phải đúng `true`. Sai cấu trúc -> lỗi `unreadable-response`:
+// ở lúc ĐỌC trước khi ghi thì dừng (không ghi gì); sau khi đã gửi lệnh ghi thì không xác định (`unknown-result`, vì lỗi không phải `definite`).
+const unreadable=(what,out)=>Object.assign(new Error('unreadable-response: wrangler trả JSON hợp lệ nhưng sai cấu trúc ('+what+'): '+String(JSON.stringify(out)).slice(0,200)),{unreadable:true});
+const rowsOf=out=>{
+  if(!Array.isArray(out)||!out[0]||typeof out[0]!=='object'||!Array.isArray(out[0].results))throw unreadable('lệnh đọc cần [{"results":[…]}]',out);
+  return out[0].results;
+};
+const writeOf=out=>{
+  if(!Array.isArray(out)||!out[0]||typeof out[0]!=='object'||('success' in out[0]&&out[0].success!==true))throw unreadable('lệnh ghi cần [{"success":true,…}]',out);
+  return out[0];
+};
 export function wranglerDb(run,{maxSqlLength=0,changesViaSelect=false}={}){
   const statement=(sql,args=[])=>{
     const exec=async()=>run(inlineSql(sql,args));
     return {_sql:sql,_args:args,bind:(...next)=>statement(sql,next),
-      first:async column=>{const row=(await exec())[0]?.results?.[0]??null;return column&&row?row[column]:row;},
-      all:async()=>({results:(await exec())[0]?.results||[]}),
+      first:async column=>{const row=rowsOf(await exec())[0]??null;return column&&row?row[column]:row;},
+      all:async()=>({results:rowsOf(await exec())}),
       run:async()=>{
-        if(!changesViaSelect)return (await exec())[0];
+        if(!changesViaSelect)return writeOf(await exec());
         const out=await run(inlineSql(sql,args)+';SELECT changes() AS changes');
-        return {...out[0],meta:{...out[0]?.meta,changes:out[1]?.results?.[0]?.changes}};
+        const write=writeOf(out);
+        return {...write,meta:{...write.meta,changes:Array.isArray(out[1]?.results)?out[1].results[0]?.changes:undefined}};
       }};
   };
   return {maxSqlLength,prepare:sql=>statement(sql),batch:async()=>{throw new Error('batch không được hỗ trợ qua wrangler: dùng từng câu lệnh tự guard');}};
