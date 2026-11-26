@@ -3924,6 +3924,7 @@
     "pve_receipts": [],
     "pve_visits": [],
     "room_reward_checkpoints": [],
+    "room_reward_conflicts": [],
     "room_reward_positions": [],
     "room_reward_quarantine": [],
     "room_reward_retention_job": [],

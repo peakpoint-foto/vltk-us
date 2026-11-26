@@ -6,7 +6,7 @@ export function makeStrictDB(schemaPath) {
   sql.exec(readFileSync(schemaPath,'utf8').replace(/^\uFEFF/,''));
   const execute = (query, args) => {
     const result = sql.prepare(query).run(...args);
-    return { meta: { changes: Number(result.changes), last_row_id: Number(result.lastInsertRowid) } };
+    return { success: true, meta: { changes: Number(result.changes), last_row_id: Number(result.lastInsertRowid) } };   // như D1 thật: lệnh ghi trả success:true
   };
   const statement = (query, args=[]) => ({
     bind: (...values) => statement(query,values),

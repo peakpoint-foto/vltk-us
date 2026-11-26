@@ -22,6 +22,19 @@ export const ROOM_REWARD_DAY_SQL="CASE WHEN json_valid(payload) THEN json_extrac
 export const ROOM_REWARD_ACCOUNT_SQL="CASE WHEN json_valid(payload) THEN json_extract(payload,'$.account') END";
 // Valid dated history is deliberately absent from the reconciliation index.
 export const ROOM_REWARD_REVIEW_SQL="CASE WHEN json_valid(payload) THEN (json_extract(payload,'$.kind')='snThuong' AND json_type(payload,'$.ngay') IS NOT 'integer') ELSE 1 END";
+// Bảng sổ conflict (T09 Mức 1) KHÔNG nằm trong batch khởi tạo bắt buộc ở trên: lỗi riêng của DDL này không được làm hỏng publisher hay claim.
+// Migration 0029 là đường chính; đây chỉ là đường dự phòng tạo bảng khi chưa áp migration. Lỗi được bắt, log `room-reward-ledger-schema-error`
+// (không throw) và việc ghi sổ bị bỏ qua cho tới khi bảng có mặt (thử lại ở flush sau có conflict).
+const ledgerReady=new WeakSet();
+async function ledgerSchema(db){
+  if(ledgerReady.has(db))return true;
+  try{
+    await db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash))").run();
+    ledgerReady.add(db);return true;
+  }catch(e){
+    console.error('room-reward-ledger-schema-error',JSON.stringify({message:String(e?.message||e).slice(0,200)}));return false;
+  }
+}
 export async function roomRewardSchema(db) {
   let ready=initialized.get(db);
   if(!ready) {
@@ -115,6 +128,38 @@ function storedReceiptMatches(stored,grant,userId,characterId,payload){
   if(stored.user_id!==userId||stored.slot!==grant.slot||stored.character_id!==characterId||stored.zone!==grant.zone||stored.exp_sql!==String(grant.kn))return false;
   return sameStoredPayload(stored,payload,true);
 }
+// Sổ conflict bền vững (T09 Mức 1): bản sao đầy đủ của grant đang conflict, chỉ ghi ở nhánh conflict (đường bình thường không
+// thêm query nào). Outbox vẫn là chủ: sổ không bao giờ là bằng chứng ACK. Khóa (id, grant_hash): mỗi PHIÊN BẢN grant khác nhau
+// của cùng id (outbox bị ghi đè) là một hàng riêng, nên bản bị ghi đè không bị mất. Cùng phiên bản tái conflict giữ first_seen,
+// cập nhật last_seen/reason và mở lại hàng đã resolved=1 (resolved=0).
+// SHA-256 hex của CHUỖI JSON.stringify(identity(grant)) đúng thứ tự khóa, KHÔNG sắp xếp khóa: publisher so payload receipt theo BYTE
+// (sameStoredPayload), nên hai grant chỉ khác thứ tự khóa metadata cho receipt khác byte = hai phiên bản khác nhau, hai hàng sổ.
+export async function grantHash(grant){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(identity(grant))));
+  return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function conflictLedgerStatement(db,grant,reason,now=Date.now()){
+  return db.prepare('INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES(?,?,?,?,?,?,0) ON CONFLICT(id,grant_hash) DO UPDATE SET reason=excluded.reason,last_seen=excluded.last_seen,resolved=0').bind(grant.id,await grantHash(grant),reason,JSON.stringify(identity(grant)),now,now);
+}
+// Đối chiếu receipt hiện có với grant đã lưu bằng đúng vị từ của publisher (dùng cho công cụ đối soát, không ghi gì).
+// Chủ sở hữu được suy ra như publishGrants: grant mang uid/characterId, nếu thiếu thì tra theo tài khoản và ô.
+export {roomRewardPayload};
+export const ROOM_GRANT_KINDS=Object.freeze([...RECEIPT_KINDS].filter(kind=>kind!==QC_LOOT.kind&&kind!==PRIVATE_DEATH_KIND));
+// Phần thuần (không truy vấn): receipt khớp grant khi đã biết chủ sở hữu (user, nhân vật). Công cụ đối soát dùng riêng nó ở snapshot cuối, nơi
+// chủ sở hữu đã nằm sẵn trong MỘT câu SELECT (không truy vấn lại ngoài snapshot).
+export function grantReceiptMatchesOwner(grant,receipt,ownerUid,ownerCharacter){
+  if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
+  return storedReceiptMatches(receipt,grant,ownerUid,ownerCharacter,roomRewardPayload(grant));
+}
+export async function roomGrantReceiptMatches(db,grant,receipt){
+  if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
+  let ownerUid=grant.uid,ownerCharacter=grant.characterId;
+  if(!Number.isSafeInteger(ownerUid)||!Number.isSafeInteger(ownerCharacter)){
+    if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
+    else{const owner=await db.prepare('SELECT u.id AS owner_user,c.id AS owner_character FROM users u LEFT JOIN characters c ON c.user_id=u.id AND c.slot=? WHERE u.ten=?').bind(grant.slot,grant.account).first();ownerUid=owner?.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:owner?.owner_character;}
+  }
+  return grantReceiptMatchesOwner(grant,receipt,ownerUid,ownerCharacter);
+}
 // Quarantine evidence for a grant that has no receipt. The write is guarded so it never lands beside a receipt, and the
 // result is a read of both stores: INSERT OR IGNORE proves nothing about a foreign row or a race, so only evidence that
 // is exactly this grant (and the exact reason) settles it.
@@ -155,12 +200,53 @@ async function writeGroups(db,groups,size=64){
 // Bounded D1 cost: one read per grant, its writes (one atomic group per grant), one verifying read per written grant.
 // Every acknowledgement still rests on a read taken after the writes (or, for an already stored receipt, on the exact
 // stored evidence); a failed or lost write acknowledges nothing and is retried idempotently.
-async function publishGrants(ph,db,work,conflicts){
+// Chi phí cộng thêm của sổ conflict (T09 Mức 1) bị CHẶN CỨNG: mỗi lần flush ghi sổ tối đa LEDGER_PER_FLUSH upsert, bất kể backlog và bất
+// kể đường đọc (SELECT tra character, lệnh legacy, statement phát lại... không ảnh hưởng con số này), nên tổng chi phí của một flush
+// không vượt chi phí trước PR quá LEDGER_PER_FLUSH statement, CỘNG tối đa 1 statement DDL (`CREATE TABLE IF NOT EXISTS`, `ledgerSchema`) ở flush
+// có conflict ĐẦU TIÊN trên mỗi isolate/đối tượng DB, kể cả khi migration 0029 đã tạo bảng. Bất biến: receipt lệch chưa claim LUÔN bị ghim ngay (claimed=2 +
+// quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
+// (backlog > LEDGER_PER_FLUSH) được ghi ở các flush kế theo kiểu CỐ GẮNG, KHÔNG có bảo đảm phủ hết: mỗi flush lấy LEDGER_PER_FLUSH grant bắt đầu
+// từ một con trỏ theo CHỈ SỐ trong danh sách ứng viên (lưu tạm trên ph), và danh sách đó không ổn định giữa các flush (queueRoomRewards xóa rồi chèn
+// lại khóa tài khoản nên thứ tự đổi; grant được ACK rời danh sách; grant mới vào), nên một chỉ số cũ có thể bỏ sót hoặc lặp grant. Hành vi là
+// XOAY VÒNG theo chỉ số (không ưu tiên theo tuổi hay theo grant mới): không có cam kết nào rằng mọi grant
+// conflict sẽ vào sổ. MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
+// ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng hoặc một tài khoản; Map, vì tên tài khoản như
+// `__proto__` hay `*` là hợp lệ) vì danh sách ứng viên của hai phạm vi khác nhau. GIỚI HẠN: con trỏ chỉ sống trên instance DO (không lưu bền);
+// nạp nguội liên tiếp làm nó về 0 nên có thể ghi lại nhóm đầu. Chấp nhận vì sổ chỉ là bản sao phụ (quarantine và outbox vẫn là chủ), không thêm cơ
+// chế lưu bền hay đổi thứ tự. "Chi phí" ở đây đếm SỐ STATEMENT — cận trên bảo thủ của quota query D1 (tài liệu D1 tính mỗi `db.batch()` là một query).
+export const LEDGER_PER_FLUSH=25;
+function pickLedger(ph,entries,budget,scope){
+  if(entries.length<=budget)return entries;
+  // Xoay vòng theo CHỈ SỐ: lấy đúng `budget` phần tử liên tiếp (vòng quanh) từ con trỏ, không sao chép cả backlog. Không ưu tiên theo tuổi.
+  const cursors=ph._ledgerCursors||(ph._ledgerCursors=new Map()),n=entries.length,start=(cursors.get(scope)||0)%n,take=[];
+  for(let i=0;i<budget;i++)take.push(entries[(start+i)%n]);
+  cursors.set(scope,(start+budget)%n);
+  return take;
+}
+// Ghi sổ tối đa LEDGER_PER_FLUSH conflict; lỗi ghi sổ không bao giờ throw (chỉ log id): grant conflict chưa từng được ACK nên ở lại outbox
+// và flush sau ghi lại.
+async function writeLedger(ph,db,ledger,scope){
+  if(!ledger.length)return;
+  if(!await ledgerSchema(db))return;   // bảng sổ chưa có và không tạo được: bỏ qua việc ghi sổ (grant vẫn ở outbox/đã ghim)
+  let picked=[];
+  try{
+    picked=pickLedger(ph,ledger,LEDGER_PER_FLUSH,scope);
+    if(picked.length<ledger.length)console.warn('room-reward-ledger-deferred',JSON.stringify({deferred:ledger.length-picked.length,recorded:picked.length}));
+    if(picked.length)await batchInChunks(db,await Promise.all(picked.map(({grant,message})=>conflictLedgerStatement(db,grant,message))));
+  }catch(e){console.error('room-reward-ledger-error',JSON.stringify({message:String(e?.message||e).slice(0,200),ids:picked.map(({grant})=>grant.id).slice(0,LEDGER_PER_FLUSH)}));}
+}
+async function publishGrants(ph,db,work,conflicts,ledger){
   if(!work.length)return;
   const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
   const groups=[],pending=[],late=[];let fatal=null;
+  // Mọi conflict được báo; việc ghi sổ bền được dồn vào `ledger` chung và ghi SAU cùng ở flushRoomRewards (writeLedger).
+  const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push({grant,message});};
   // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
-  const pinLater=(grant,{receipt,quarantine})=>{if(pinsMismatch(receipt,quarantine))late.push(...pinMismatchStatements(db,grant.id,grant));};
+  // Lên lịch ghim cho receipt lệch chưa claim (ngoài ra không làm gì).
+  const pinLater=(grant,{receipt,quarantine})=>{
+    if(!pinsMismatch(receipt,quarantine))return false;
+    late.push(...pinMismatchStatements(db,grant.id,grant));return true;
+  };
   for(let i=0;i<work.length;i++){
     const {job,grant,position}=work[i],row=reads[i].results[0],settlement=settlementOf(row),existing=settlement.receipt,payload=roomRewardPayload(grant);
     try{
@@ -173,17 +259,17 @@ async function publishGrants(ph,db,work,conflicts){
           if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
           else{ownerUid=row.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:row.owner_character;}
         }
-        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);conflicts.push(conflict('room-reward-receipt-mismatch',grant.id));continue;}
+        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);report(grant,'room-reward-receipt-mismatch');continue;}
         // A missing position row is a receipt published before positions existed; a different one is a contradiction.
-        if(position&&row.p_producer!=null&&!positionMatches(row,position)){conflicts.push(conflict('room-reward-receipt-position',grant.id));continue;}
-        if(!receiptSettled(grant.id,settlement)){conflicts.push(conflict('room-reward-receipt-quarantine-conflict',grant.id));continue;}
+        if(position&&row.p_producer!=null&&!positionMatches(row,position)){report(grant,'room-reward-receipt-position');continue;}
+        if(!receiptSettled(grant.id,settlement)){report(grant,'room-reward-receipt-quarantine-conflict');continue;}
         job.acknowledged.add(grant.id);
         continue;
       }
       if(position&&retired>=position.sequence){job.acknowledged.add(grant.id);continue;}
       if(settlement.quarantine){
         if(sameQuarantinedGrant(settlement.quarantine,grant))job.acknowledged.add(grant.id);
-        else conflicts.push(conflict('room-reward-quarantine-conflict',grant.id));
+        else report(grant,'room-reward-quarantine-conflict');
         continue;
       }
       const userId=row.owner_user;
@@ -222,25 +308,28 @@ async function publishGrants(ph,db,work,conflicts){
           // receipt contradicts the grant and is pinned.
           if(settledState(grant.id,published.receipt,published.quarantine,()=>false,q=>sameQuarantinedGrant(q,grant,[ownerless]))===SETTLED.quarantine){job.acknowledged.add(grant.id);continue;}
           if(!(stored&&storedReceiptMatches(stored,grant,grant.uid,grant.characterId,payload)))pinLater(grant,published);
-          conflicts.push(conflict('room-reward-quarantine-not-confirmed',grant.id));
+          report(grant,'room-reward-quarantine-not-confirmed');
           continue;
         }
         if(position){
           const retired=retiredOf(row);observeCheckpoint(ph,position.producer,retired);
           if(!(row.p_producer!=null?positionMatches(row,position):retired>=position.sequence)){
             // A stored receipt with a contradicting position is reported, never revoked or removed.
-            conflicts.push(conflict(stored?'room-reward-receipt-position':'room-reward-publication-not-confirmed',grant.id));continue;
+            report(grant,stored?'room-reward-receipt-position':'room-reward-publication-not-confirmed');continue;
           }
         }
         if(stored){
-          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
-        }else if(!position){conflicts.push(conflict('room-reward-publication-not-confirmed',grant.id));continue;}
+          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);report(grant,'room-reward-publication-not-confirmed');continue;}
+        }else if(!position){report(grant,'room-reward-publication-not-confirmed');continue;}
         job.acknowledged.add(grant.id);
       }catch(e){fatal||=e;break;}
     }
   }
-  if(late.length)await batchInChunks(db,late);
+  // Lệnh ghim đi trước và lỗi ghim vẫn được ném sau cùng; việc ghi sổ (writeLedger) nằm ở flushRoomRewards, sau mọi thao tác publish/ghim.
+  let pinError=null;
+  if(late.length)try{await batchInChunks(db,late);}catch(e){pinError=e;}
   if(fatal)throw fatal;
+  if(pinError)throw pinError;
 }
 export async function flushRoomRewards(ph,onlyAccount) {
   const db=ph.env.DB;await roomRewardSchema(db);
@@ -255,6 +344,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
   const jobs=[];
   for(const {mapName,entries} of sources)for(const [account,entry] of entries)jobs.push({mapName,account,entry,acknowledged:new Set(),legacy:false});
   let fatal=null;
+  const ledger=[],ledgerScope=onlyAccount?'a:'+onlyAccount:'*';   // tiền tố: tài khoản tên '*' không trùng khóa toàn phòng
   try {
     // A legacy aggregate is rare and has no identity to batch on: it keeps its own isolate/verify round trip.
     for(const job of jobs){
@@ -263,7 +353,11 @@ export async function flushRoomRewards(ph,onlyAccount) {
       if(entry._legacy) {
         const sealed=await isolate(db,entry._legacy,'legacy-owner-unknown');
         if(sealed.ok)job.legacy=true;
-        else{await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));}
+        else{
+          await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));
+          // Ghi sổ nằm cùng danh sách/hạn mức với grant conflict và được ghi sau publish. Legacy chưa bao giờ được ACK ở nhánh này.
+          ledger.push({grant:entry._legacy,message:'room-reward-legacy-not-confirmed'});
+        }
       }
     }
     // The first invalid grant ends the scan exactly where the sequential flush used to stop: everything before it is
@@ -276,8 +370,10 @@ export async function flushRoomRewards(ph,onlyAccount) {
         work.push({job,grant,position:receiptPosition(grant)});
       }catch(e){fatal=e;break scan;}
     }
-    await publishGrants(ph,db,work,conflicts);
+    await publishGrants(ph,db,work,conflicts,ledger);
   } finally {
+    // Sổ ghi SAU publish/ghim (kể cả khi publish ném lỗi), tối đa LEDGER_PER_FLUSH cho mọi loại conflict; không bao giờ throw.
+    await writeLedger(ph,db,ledger,ledgerScope);
     // Another socket may enqueue while D1 is awaited. Prune acknowledged IDs
     // from the current entry, not the stale entry observed at scan time.
     for(const {mapName,account,entry,acknowledged,legacy} of jobs){
@@ -385,8 +481,11 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
         commands.push(raw.prepare('INSERT INTO weekly_kills(realm_id,user_id,week,earned,spent) VALUES(?,?,?,?,0) ON CONFLICT(realm_id,user_id,week) DO UPDATE SET earned=MIN(400,weekly_kills.earned+excluded.earned)').bind(realm.realmId,uid,week,Math.min(400,kills)));
       }
       const noQuarantine='AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id = ?)';
-      if(realm)commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id,grant.id));
-      else commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.id,uid,slot,row.id,grant.id));
+      // CAS theo NỘI DUNG đã đọc (cùng mẫu với nhánh claimed=2): receipt bị sửa (payload/zone/exp) hay ghim/gỡ ghim giữa lần đọc và batch này thì
+      // UPDATE không khớp hàng nào, changes() guard rollback cả batch và người chơi không nhận phần thưởng của nội dung cũ.
+      const cas='AND typeof(zone) IS ? AND CAST(zone AS TEXT) IS ? AND typeof(exp) IS ? AND CAST(exp AS TEXT) IS ? AND payload IS ?',casArgs=[grant.zone_type,grant.zone_sql,grant.exp_type,grant.exp_sql,grant.payload];
+      if(realm)commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${cas} ${noQuarantine}`).bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id,...casArgs,grant.id));
+      else commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${cas} ${noQuarantine}`).bind(grant.id,uid,slot,row.id,...casArgs,grant.id));
       commands.push(chanNT(raw));claimed++;
       if(tin!==null){
         const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=awarded;

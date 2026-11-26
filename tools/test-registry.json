@@ -40,6 +40,7 @@
       "qc-enabled-runtime",
       "realm-reward-runtime",
       "revive-runtime",
+      "room-reward-conflict-ledger-runtime",
       "room-reward-retention-crash-runtime",
       "room-reward-retention-pressure-runtime",
       "room-reward-retention-runtime",
@@ -928,6 +929,13 @@
     "room-reward-checkpoint": {
       "label": "core"
     },
+    "room-reward-conflict-ledger": {
+      "label": "core"
+    },
+    "room-reward-conflict-ledger-runtime": {
+      "label": "workerd",
+      "reason": "Cần AUDIT_TOOL_MODULES/miniflare/workerd; không chạy default"
+    },
     "room-reward-corrupt-payload": {
       "label": "core"
     },
@@ -1356,7 +1364,11 @@
     },
     "backend/test/miniflare-runtime.mjs": {
       "label": "helper",
-      "reason": "Nạp miniflare cho 38 test workerd; import là chạy, không phải test"
+      "reason": "Nạp miniflare cho 39 test workerd; import là chạy, không phải test"
+    },
+    "backend/test/room-reward-ledger-entry.mjs": {
+      "label": "helper",
+      "reason": "Entry Durable Object cho room-reward-conflict-ledger-runtime (import module ảo do esbuild cấp); không chạy trần bằng node"
     }
   },
   "portal": {
