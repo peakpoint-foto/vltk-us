@@ -63,7 +63,7 @@ const runtime = audit.filter((t) => {
     return false;
   }
 });
-assert.equal(runtime.length, 42, "runtime list phải giữ 42");
+assert.equal(runtime.length, 43, "runtime list phải giữ 43");
 for (const ten of runtime) {
   assert.ok(["workerd", "staging", "manual-server"].includes(registry.backend[ten]?.label), `runtime chưa phân loại: ${ten}`);
   assert.ok(!bo.has(ten), `runtime không được nằm trong BO mặc định: ${ten}`);
@@ -102,7 +102,7 @@ for (const ten of blocked) assert.ok(registry.backend[ten].reason, `${ten} thi�
 
 assert.equal(counts["manual-server"], 2, "hai server loopback phải là manual-server");
 assert.equal(counts.staging, 2, "hai mục staging phải là staging");
-assert.equal(counts.workerd, 38, "workerd phải 38");
+assert.equal(counts.workerd, 39, "workerd phải 39");
 assert.equal(counts.pc, PC_TESTS.length, "pc phải khớp PC_TESTS");
 
 const portalFiles = readdirSync(new URL("../../portal/test/", import.meta.url)).filter((f) => f.endsWith(".test.mjs"));

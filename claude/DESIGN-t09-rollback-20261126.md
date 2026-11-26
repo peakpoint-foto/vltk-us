@@ -1,6 +1,11 @@
 # Thiết kế: T09 room-rewards, rollback và công cụ gỡ quarantine (26/11/2026)
 
-Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Nội dung dưới đây là thiết kế gốc.
+Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Nội dung dưới đây là thiết kế gốc; chỗ lệch so với bản cài đặt:
+
+- Mức 0 (`claude/T09-ROLLBACK-GATE-20261126.md`): repo không có công tắc riêng dừng publisher; dùng cửa sổ bảo trì (`cau_hinh.bao_tri`), dump cuối sau khi dừng, kiểm ổn định hai lần đọc. Bảo trì chưa được chứng minh dừng publisher trong Durable Object.
+- Mức 1: sổ khóa `(id, grant_hash)` (mỗi phiên bản grant một hàng), không phải `id` duy nhất như sơ đồ ở mục 3.
+- Mức 2: đọc/ghi D1 bằng `wrangler d1 execute --command` (một câu lệnh mỗi lần), không phải một batch nguyên tử; ba lệnh tự guard chạy tuần tự, mọi tiền tố an toàn; có kiểm `room_reward_positions`; ca B7 chỉ in bằng chứng (`b-verify-manual`), không tự gỡ ghim.
+- Kiểm thử mục 5: (1) đã có test Durable Object thật (`room-reward-conflict-ledger-runtime`, nhãn `workerd`); (2) có test reconcile; (3) có test ngân sách; (4) hai reviewer độc lập và diễn tập rollback trên staging **chưa làm**. Chưa chạy trên staging/production; chưa thấy phản hồi D1 remote thật của `--command` (meta.changes).
 
 ## 1. Bối cảnh
 
