@@ -186,13 +186,15 @@ async function writeGroups(db,groups,size=64){
 // kể đường đọc (SELECT tra character, lệnh legacy, statement phát lại... không ảnh hưởng con số này), nên tổng chi phí của một flush
 // không bao giờ vượt chi phí trước PR quá LEDGER_PER_FLUSH statement. Bất biến: receipt lệch chưa claim LUÔN bị ghim ngay (claimed=2 +
 // quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
-// (backlog > LEDGER_PER_FLUSH) KHÔNG mất: ghi ở các flush kế, mỗi flush tiến LEDGER_PER_FLUSH grant theo con trỏ xoay vòng (lưu tạm
-// trên ph). MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
+// (backlog > LEDGER_PER_FLUSH) được ghi ở các flush kế theo kiểu CỐ GẮNG, KHÔNG có bảo đảm phủ hết: mỗi flush lấy LEDGER_PER_FLUSH grant bắt đầu
+// từ một con trỏ theo CHỈ SỐ trong danh sách ứng viên (lưu tạm trên ph), và danh sách đó không ổn định giữa các flush (queueRoomRewards xóa rồi chèn
+// lại khóa tài khoản nên thứ tự đổi; grant được ACK rời danh sách; grant mới vào), nên một chỉ số cũ có thể bỏ sót hoặc lặp grant. Grant mới vào
+// outbox được ưu tiên về mặt thời gian (chúng được ghi ngay ở flush đầu tiên thấy chúng nếu còn hạn mức), nhưng không có cam kết nào rằng mọi grant
+// conflict sẽ vào sổ. MỌI loại conflict (grant, legacy) dùng CHUNG một danh sách + một hạn mức và được ghi SAU các thao tác publish/ghim (không tiêu
 // ngân sách trước khi grant tốt publish). Con trỏ được khóa theo phạm vi flush (toàn phòng hoặc một tài khoản; Map, vì tên tài khoản như
-// `__proto__` hay `*` là hợp lệ) vì danh sách ứng viên của hai phạm vi khác nhau; dùng chung một con trỏ cho hai danh sách khác nhau có thể
-// làm một phần backlog đói. GIỚI HẠN: con trỏ chỉ sống trên instance DO (không lưu bền); nạp nguội liên tiếp làm nó về 0 nên backlog > 25 có thể
-// ghi lại nhóm đầu; chấp nhận vì sổ chỉ là bản sao phụ và nhóm đầu đổi khi grant được ACK. "Chi phí" ở đây đếm SỐ STATEMENT — cận trên
-// bảo thủ của quota query D1 (tài liệu D1 tính mỗi `db.batch()` là một query).
+// `__proto__` hay `*` là hợp lệ) vì danh sách ứng viên của hai phạm vi khác nhau. GIỚI HẠN: con trỏ chỉ sống trên instance DO (không lưu bền);
+// nạp nguội liên tiếp làm nó về 0 nên có thể ghi lại nhóm đầu. Chấp nhận vì sổ chỉ là bản sao phụ (quarantine và outbox vẫn là chủ), không thêm cơ
+// chế lưu bền hay đổi thứ tự. "Chi phí" ở đây đếm SỐ STATEMENT — cận trên bảo thủ của quota query D1 (tài liệu D1 tính mỗi `db.batch()` là một query).
 export const LEDGER_PER_FLUSH=25;
 function pickLedger(ph,entries,budget,scope){
   if(entries.length<=budget)return entries;

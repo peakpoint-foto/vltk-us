@@ -115,7 +115,7 @@ await test('budget: a conflict costs <=5 statements per grant; 250 conflicting g
   assert.equal(error.conflicts.length,40);assert.ok(c.n<=3*40+LEDGER_PER_FLUSH,'pin + capped ledger: '+c.n);console.log('  D1 queries for 40 first-time pinned conflicts: '+c.n);
   assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);assert.equal(DB.raw.prepare('SELECT count(*) n FROM room_rewards WHERE claimed=2').get().n,40,'every one pinned');
   c=countQueries();try{await flushed(ph);}finally{c.stop();}
-  assert.ok(c.n<=40+LEDGER_PER_FLUSH,'already pinned: reads + capped ledger: '+c.n);assert.equal(ledgerRows().length,40,'the rotation completes the ledger on the second flush');
+  assert.ok(c.n<=40+LEDGER_PER_FLUSH,'already pinned: reads + capped ledger: '+c.n);assert.equal(ledgerRows().length,40,'with a stable candidate order the rotation completes the ledger on the second flush (best effort, not a guarantee)');
   // 250 grant conflict trong MỘT lần flush: claimed=1 lệch (không ghim) + quarantine của người khác.
   DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts');
   const many=Array.from({length:250},(_,i)=>grantOf('m'+String(i).padStart(3,'0')));
@@ -158,7 +158,7 @@ await test('no pin cap: 250 first-time mismatched receipts are ALL pinned in the
   console.log('  flushes to record all 250 after the first: '+flushes);
   assert.equal(ledgerN(),250,'the ledger catches up');assert.ok(flushes<=Math.ceil(250/LEDGER_PER_FLUSH),'catches up in about 250/LEDGER_PER_FLUSH flushes: '+flushes);assert.equal(pinnedN(),250);assert.equal(quarN(),250);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
 });
-await test('backlog: 700 claimed=1 mismatching grants (no pin, the ledger is the only copy) -> reads stay at baseline, ledger statements <= LEDGER_PER_FLUSH per flush, every grant recorded after K flushes',async()=>{
+await test('backlog: 700 claimed=1 mismatching grants (no pin, the ledger is the only copy) -> reads stay at baseline, ledger statements <= LEDGER_PER_FLUSH per flush; with a STABLE candidate order the ledger fills in K flushes (best effort, no coverage guarantee)',async()=>{
   const many=Array.from({length:700},(_,i)=>grantOf('b'+String(i).padStart(3,'0')));
   for(const g of many)receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
   const ph=outboxOf(...many);
@@ -171,7 +171,7 @@ await test('backlog: 700 claimed=1 mismatching grants (no pin, the ledger is the
   assert.equal(ledgerStmts,LEDGER_PER_FLUSH,'hard cap per flush, regardless of the backlog');
   assert.equal(error.conflicts.length,700);assert.equal(pendingIds(ph).length,700,'nothing acknowledged');assert.equal(ledgerRows().length,LEDGER_PER_FLUSH);
   let flushes=1;while(ledgerRows().length<700&&flushes<40){await flushed(ph);flushes++;}
-  assert.equal(ledgerRows().length,700,'progress is guaranteed: every grant is recorded');assert.equal(flushes,Math.ceil(700/LEDGER_PER_FLUSH));
+  assert.equal(ledgerRows().length,700,'under a stable candidate order (nothing ACKed, no reordering) the rotation reaches every grant — this is not a guarantee when the order changes');assert.equal(flushes,Math.ceil(700/LEDGER_PER_FLUSH));
 });
 await test('extra reads (350 grants without characterId: one owner SELECT each) never push the total past baseline + LEDGER_PER_FLUSH',async()=>{
   const many=Array.from({length:350},(_,i)=>grantOf('e'+String(i).padStart(3,'0'),7,{characterId:undefined}));
@@ -213,14 +213,14 @@ await test('mixed backlog: 40 legacy + 40 grant conflicts -> <=LEDGER_PER_FLUSH 
   }
   assert.equal(ledgerRows().length,80);assert.equal(flushes,Math.ceil(80/LEDGER_PER_FLUSH));
 });
-await test('flush scopes keep separate cursors: alternating whole-room and single-account flushes still record all 50 conflicts',async()=>{
+await test('flush scopes keep separate cursors: alternating whole-room and single-account flushes record all 50 conflicts (stable candidate order; best effort, not a coverage guarantee)',async()=>{
   const a=Array.from({length:30},(_,i)=>grantOf('a'+String(i).padStart(2,'0'))),b=Array.from({length:20},(_,i)=>grantOf('b'+String(i).padStart(2,'0'),7,{account:'acct-b'}));
   for(const g of [...a,...b])receipt(g.id,{payload:'{"kind":"qcKq","tin":[],"x":1}',claimed:1});
   const ph={env:{DB},qcCho:new Map([[ACCOUNT,{kn:0,tin:[],_grants:a}],['acct-b',{kn:0,tin:[],_grants:b}]])};
   for(let i=0;i<2;i++){await flushRoomRewards(ph).catch(()=>null);await flushRoomRewards(ph,ACCOUNT).catch(()=>null);}
-  assert.equal(ledgerRows().length,50,'every conflict reached the ledger within two whole-room flushes, however the single-account flushes interleave');
+  assert.equal(ledgerRows().length,50,'with a stable candidate order every conflict reached the ledger within two whole-room flushes, however the single-account flushes interleave');
 });
-await test('scope keys are safe for odd account names: onlyAccount "__proto__" (and "*", which must not share the whole-room cursor) with >25 conflicts are all recorded',async()=>{
+await test('scope keys are safe for odd account names: onlyAccount "__proto__" (and "*", which must not share the whole-room cursor) with >25 conflicts are recorded (stable candidate order)',async()=>{
   for(const name of ['__proto__','*']){
     DB.raw.exec('DELETE FROM room_rewards; DELETE FROM room_reward_quarantine; DELETE FROM room_reward_conflicts');
     const mine=Array.from({length:40},(_,i)=>grantOf('o'+String(i).padStart(2,'0'),7,{account:name})),other=Array.from({length:30},(_,i)=>grantOf('w'+String(i).padStart(2,'0')));
