@@ -185,14 +185,15 @@ test('weekly HTTP claims use server proof and NPC delivery requires the correct 
     const start={...f.hero(),srv:{vt:{z:53}},taskPc:{1065:10}};
     f.db.sqlite.prepare('UPDATE characters SET data=? WHERE id=1').run(JSON.stringify(start));
     const info=await f.call('weekly',null,'GET');assert.equal(info.status,200);assert.equal(info.data.total,0);
-    const fake=await f.call('weekly',{o:0,characterId:1,action:'claim-kills',requestId:'fake',dem:100000});
+    const fake=await f.call('weekly',{o:0,characterId:1,action:'claim-kills',requestId:info.data.next.claimKills,dem:100000});
     assert.equal(fake.status,409);assert.equal(fake.data.ma,'weekly-kills');assert.equal(f.hero().xu,100);
-    const body={o:0,characterId:1,action:'deliver',requestId:'delivery'};
+    const body={o:0,characterId:1,action:'deliver',requestId:info.data.next.deliver};
     const first=await f.call('weekly',body),retry=await f.call('weekly',body);
     assert.equal(first.status,200);assert.equal(first.data.total,2);assert.equal(retry.data.receipt.replayed,true);
     assert.equal(f.hero().taskPc[1065],5);assert.equal(f.hero().gold,start.gold);
     const outside={...f.hero(),srv:{vt:{z:19}}};f.db.sqlite.prepare('UPDATE characters SET data=? WHERE id=1').run(JSON.stringify(outside));
-    assert.equal((await f.call('weekly',{...body,requestId:'outside'})).data.ma,'weekly-location');
+    assert.equal((await f.call('weekly',{...body,requestId:'delivery'})).data.ma,'weekly-request-id');
+    assert.equal((await f.call('weekly',{...body,requestId:(await f.call('weekly',null,'GET')).data.next.deliver})).data.ma,'weekly-location');
     assert.equal((await f.call('weekly',{...body,action:['deliver']})).status,400);
   }finally{f.db.sqlite.close();}}
 });
