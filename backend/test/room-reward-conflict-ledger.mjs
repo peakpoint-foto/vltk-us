@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash} from '../src/room-rewards.js';
+import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash,MAX_FIRST_PINS_PER_FLUSH,SHARED_RESERVE} from '../src/room-rewards.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
 await roomRewardSchema(DB);
@@ -20,10 +20,10 @@ const quarantine=(id,reason,payload)=>DB.raw.prepare('INSERT INTO room_reward_qu
 const ledgerRows=()=>DB.raw.prepare('SELECT * FROM room_reward_conflicts ORDER BY id').all().map(r=>({...r}));
 const flushed=async ph=>flushRoomRewards(ph).then(()=>null,e=>e);
 // D1 bounds a Worker invocation to 1000 queries and every statement of a batch is one query.
-const countQueries=()=>{
-  const c={n:0},prepare=DB.prepare,batch=DB.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;return s.first(...a);},all:(...a)=>{c.n++;return s.all(...a);},run:(...a)=>{c.n++;return s.run(...a);}});
-  DB.prepare=sql=>wrap(prepare.call(DB,sql));DB.batch=async list=>{c.n+=list.length;return batch.call(DB,list);};
-  c.stop=()=>{DB.prepare=prepare;DB.batch=batch;};return c;
+const countQueries=(db=DB)=>{
+  const c={n:0},prepare=db.prepare,batch=db.batch,wrap=s=>({...s,bind:(...a)=>wrap(s.bind(...a)),first:(...a)=>{c.n++;return s.first(...a);},all:(...a)=>{c.n++;return s.all(...a);},run:(...a)=>{c.n++;return s.run(...a);}});
+  db.prepare=sql=>wrap(prepare.call(db,sql));db.batch=async list=>{c.n+=list.length;return batch.call(db,list);};
+  c.stop=()=>{db.prepare=prepare;db.batch=batch;};return c;
 };
 let passed=0,failed=0;
 async function test(name,fn){
@@ -119,6 +119,28 @@ await test('budget: a conflict costs <=5 queries per grant; 250 conflicting gran
   console.log('  D1 queries for 250 conflicting grants: '+c.n);
   assert.equal(error.conflicts.length,250);assert.equal(pendingIds(ph).length,250);assert.equal(ledgerRows().length,250);
   assert.ok(c.n<5*250&&c.n<1000,'queries: '+c.n);
+});
+await test('budget: 250 FIRST-TIME pins in one flush are capped (whole flush incl. schema < 1000 queries); the rest waits in the outbox, unpinned and unrecorded, then is pinned by the next flush',async()=>{
+  assert.equal(MAX_FIRST_PINS_PER_FLUSH,Math.floor((1000-SHARED_RESERVE)/4));
+  const D2=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));   // schema chưa khởi tạo: roomRewardSchema nằm trong số đo
+  D2.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
+  const many=Array.from({length:250},(_,i)=>grantOf('f'+String(i).padStart(3,'0')));
+  for(const g of many)D2.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,0)').run(g.id,1,0,CID,319,7,'{"kind":"qcKq","tin":[],"x":1}');
+  const ph={env:{DB:D2},qcCho:new Map([[ACCOUNT,{kn:1750,tin:[],_grants:many}]])};
+  const count=(sql)=>D2.raw.prepare(sql).get().n,pinnedN=()=>count('SELECT count(*) n FROM room_rewards WHERE claimed=2'),ledgerN=()=>count('SELECT count(*) n FROM room_reward_conflicts'),quarN=()=>count('SELECT count(*) n FROM room_reward_quarantine');
+  let c=countQueries(D2),error;
+  try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
+  console.log('  D1 queries for 250 first-time pins in one flush (with schema init): '+c.n);
+  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(error.conflicts.length,250);
+  assert.equal(error.conflicts.filter(x=>x.message==='room-reward-pin-deferred').length,250-MAX_FIRST_PINS_PER_FLUSH);
+  assert.equal(pinnedN(),MAX_FIRST_PINS_PER_FLUSH);assert.equal(quarN(),MAX_FIRST_PINS_PER_FLUSH);assert.equal(ledgerN(),MAX_FIRST_PINS_PER_FLUSH,'only grants that were pinned are recorded');
+  assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'nothing acknowledged');
+  const deferred=D2.raw.prepare('SELECT id FROM room_rewards WHERE claimed=0').all().map(r=>r.id);assert.equal(deferred.length,250-MAX_FIRST_PINS_PER_FLUSH);
+  for(const id of deferred)assert.equal(D2.raw.prepare('SELECT count(*) n FROM room_reward_conflicts WHERE id=?').get(id).n+D2.raw.prepare('SELECT count(*) n FROM room_reward_quarantine WHERE id=?').get(id).n,0,'a deferred grant is left exactly as before the flush');
+  c=countQueries(D2);try{error=await flushRoomRewards(ph).then(()=>null,e=>e);}finally{c.stop();}
+  console.log('  D1 queries for the next flush: '+c.n);
+  assert.ok(c.n<1000,'queries: '+c.n);assert.equal(pinnedN(),250);assert.equal(ledgerN(),250);assert.equal(quarN(),250);assert.equal(error.conflicts.length,250);
+  assert.equal(error.conflicts.filter(x=>x.message==='room-reward-pin-deferred').length,0);assert.equal(ph.qcCho.get(ACCOUNT)._grants.length,250,'still not acknowledged');
 });
 await test('rollback to the pre-T09 publisher: it ACKs pinned and conflicting grants (the hazard) but their content is recoverable',async()=>{
   const old=await loadOldPublisher();

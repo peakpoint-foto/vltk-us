@@ -182,14 +182,28 @@ async function writeGroups(db,groups,size=64){
 // Bounded D1 cost: one read per grant, its writes (one atomic group per grant), one verifying read per written grant.
 // Every acknowledgement still rests on a read taken after the writes (or, for an already stored receipt, on the exact
 // stored evidence); a failed or lost write acknowledges nothing and is retried idempotently.
+// Ngân sách ghim lần đầu mỗi lần flush. D1 giới hạn 1000 query mỗi invocation. Ghim lần đầu một receipt lệch tốn 4 query
+// (1 đọc + 2 lệnh ghim + 1 ghi sổ). Chi phí chung của invocation (khởi tạo schema ~12, flushQcLoot ≤4/grant của nó, đọc
+// xác minh, checkpoint, các grant tốt/đã ghim đứng cạnh ở 2-3 query/grant) được dự trữ SHARED_RESERVE.
+// MAX_FIRST_PINS_PER_FLUSH = floor((1000 - SHARED_RESERVE) / 4) = 175. Phần vượt ngưỡng KHÔNG bị ghim, KHÔNG bị ghi sổ, KHÔNG
+// bị ACK: receipt của chúng giữ nguyên trạng thái trước flush này, grant ở lại outbox và được xử lý ở flush kế tiếp.
+export const INVOCATION_QUERY_LIMIT=1000,SHARED_RESERVE=300,FIRST_PIN_COST=4;
+export const MAX_FIRST_PINS_PER_FLUSH=Math.floor((INVOCATION_QUERY_LIMIT-SHARED_RESERVE)/FIRST_PIN_COST);
 async function publishGrants(ph,db,work,conflicts){
   if(!work.length)return;
   const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
   const groups=[],pending=[],late=[],ledger=[];let fatal=null;
-  // Mọi conflict vừa được báo vừa được ghi sổ bền (1 statement/grant, nằm trong batchInChunks cuối hàm).
-  const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push({grant,message});};
+  // Mọi conflict vừa được báo vừa được ghi sổ bền (1 statement/grant, nằm trong batchInChunks cuối hàm). Conflict của grant bị
+  // hoãn ghim (vượt MAX_FIRST_PINS_PER_FLUSH) chỉ được báo: không ghim thì không ghi sổ nửa vời, lần flush sau làm cả hai.
+  const report=(grant,message,handled=true)=>{if(handled){conflicts.push(conflict(message,grant.id));ledger.push({grant,message});}else conflicts.push(conflict('room-reward-pin-deferred',grant.id));};
   // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
-  const pinLater=(grant,{receipt,quarantine})=>{if(pinsMismatch(receipt,quarantine))late.push(...pinMismatchStatements(db,grant.id,grant));};
+  // Trả false khi cần ghim nhưng đã hết ngân sách ghim của lần flush này.
+  let firstPins=0;
+  const pinLater=(grant,{receipt,quarantine})=>{
+    if(!pinsMismatch(receipt,quarantine))return true;
+    if(firstPins>=MAX_FIRST_PINS_PER_FLUSH)return false;
+    firstPins++;late.push(...pinMismatchStatements(db,grant.id,grant));return true;
+  };
   for(let i=0;i<work.length;i++){
     const {job,grant,position}=work[i],row=reads[i].results[0],settlement=settlementOf(row),existing=settlement.receipt,payload=roomRewardPayload(grant);
     try{
@@ -202,7 +216,7 @@ async function publishGrants(ph,db,work,conflicts){
           if(Number.isSafeInteger(ownerUid))ownerCharacter=(await db.prepare('SELECT id FROM characters WHERE user_id = ? AND slot = ?').bind(ownerUid,grant.slot).first())?.id;
           else{ownerUid=row.owner_user;ownerCharacter=Number.isSafeInteger(ownerCharacter)?ownerCharacter:row.owner_character;}
         }
-        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){pinLater(grant,settlement);report(grant,'room-reward-receipt-mismatch');continue;}
+        if(!storedReceiptMatches(existing,grant,ownerUid,ownerCharacter,payload)){report(grant,'room-reward-receipt-mismatch',pinLater(grant,settlement));continue;}
         // A missing position row is a receipt published before positions existed; a different one is a contradiction.
         if(position&&row.p_producer!=null&&!positionMatches(row,position)){report(grant,'room-reward-receipt-position');continue;}
         if(!receiptSettled(grant.id,settlement)){report(grant,'room-reward-receipt-quarantine-conflict');continue;}
@@ -250,8 +264,7 @@ async function publishGrants(ph,db,work,conflicts){
           // A receipt that raced in is sound only if it is exactly this grant (the next pass acknowledges it); any other
           // receipt contradicts the grant and is pinned.
           if(settledState(grant.id,published.receipt,published.quarantine,()=>false,q=>sameQuarantinedGrant(q,grant,[ownerless]))===SETTLED.quarantine){job.acknowledged.add(grant.id);continue;}
-          if(!(stored&&storedReceiptMatches(stored,grant,grant.uid,grant.characterId,payload)))pinLater(grant,published);
-          report(grant,'room-reward-quarantine-not-confirmed');
+          report(grant,'room-reward-quarantine-not-confirmed',stored&&storedReceiptMatches(stored,grant,grant.uid,grant.characterId,payload)?true:pinLater(grant,published));
           continue;
         }
         if(position){
@@ -262,18 +275,19 @@ async function publishGrants(ph,db,work,conflicts){
           }
         }
         if(stored){
-          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){pinLater(grant,published);report(grant,'room-reward-publication-not-confirmed');continue;}
+          if(!storedReceiptMatches(stored,grant,userId,grant.characterId,payload)||!receiptSettled(grant.id,published)){report(grant,'room-reward-publication-not-confirmed',pinLater(grant,published));continue;}
         }else if(!position){report(grant,'room-reward-publication-not-confirmed');continue;}
         job.acknowledged.add(grant.id);
       }catch(e){fatal||=e;break;}
     }
   }
-  // Ghi sổ conflict trước các lệnh ghim; lỗi ghi sổ không được nuốt: grant chưa bao giờ được ACK nên vẫn ở outbox, và lỗi
-  // được ném sau khi các lệnh ghim còn lại đã chạy.
-  let ledgerError=null;
+  // Lệnh ghim trước, sổ sau (grant nào được ghim thì được ghi sổ); cả hai đều được thử, lỗi nào cũng được ném sau cùng. Grant chưa
+  // bao giờ được ACK nên vẫn ở outbox dù ghi sổ/ghim lỗi.
+  let pinError=null,ledgerError=null;
+  if(late.length)try{await batchInChunks(db,late);}catch(e){pinError=e;}
   if(ledger.length)try{await batchInChunks(db,await Promise.all(ledger.map(({grant,message})=>conflictLedgerStatement(db,grant,message))));}catch(e){ledgerError=e;}
-  if(late.length)await batchInChunks(db,late);
   if(fatal)throw fatal;
+  if(pinError)throw pinError;
   if(ledgerError)throw ledgerError;
 }
 export async function flushRoomRewards(ph,onlyAccount) {
