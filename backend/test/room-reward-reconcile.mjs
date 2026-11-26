@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload} from '../src/room-rewards.js';
+import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload,claimRoomRewards} from '../src/room-rewards.js';
+import {envNT} from '../src/nguyentu.js';
 import {readFileSync,existsSync} from 'node:fs';
 import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
 // Đích D1 của test: --apply bắt buộc --database-id khớp database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw` thêm
@@ -857,6 +858,35 @@ await test('(ledger row content) S1/S2/S3 also guard the ledger row\'s `grant` T
   const c=await mk();const undoC=c.after(/^DELETE FROM room_reward_quarantine/,tamper(c));
   const resC=await applyUnpin(c.DB,'a-match',{audit:auditTo([])});undoC();assert.equal(resC.status,'partial');assert.equal(resC.changes.ledger,0);assert.match(resC.cleanup,/guard của S3 không khớp/);assert.equal(c.ledger('a-match')[0].resolved,0,'S3 did not resolve');
   const d=await mk();assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');assert.equal(d.ledger('a-match')[0].resolved,1);
+});
+await test('(claim CAS) claimRoomRewards claims by the CONTENT it read (both the realm and the plain UPDATE): a receipt changed between the read and the batch rolls the whole batch back and the player gets nothing of the old content',async()=>{
+  const B='{"kind":"qcKq","tin":[],"note":"B"}',heroData=JSON.stringify({name:'hero',lvl:30,exp:0,gold:0,bag:[],equip:{},viTri:{z:319,x:100,y:100}});
+  // Mô phỏng: receipt đọc ở dạng A; trước khi batch chạy nội dung bị sửa (và ghim/gỡ ghim) -> hook chạy NGAY TRƯỚC batch có UPDATE claim.
+  const setup=async(realm)=>{
+    const w=world();await roomRewardSchema(w.DB);w.DB.raw.prepare("UPDATE characters SET data=? WHERE user_id=1 AND slot=0").run(heroData);w.receipt('c1',{payload:OK,exp:7});
+    const env=envNT({DB:w.DB,REALM_COMPAT:'1',...(realm?{REALM_ID:'ctc'}:{})});
+    const hooked=[];const batch=w.DB.batch;
+    const hookBatch=hook=>{w.DB.batch=async cmds=>{if(cmds.some(c=>/^UPDATE room_rewards SET claimed = 1\b/.test(c._sql))){hooked.push(1);hook();}return batch(cmds);};};
+    const unhook=()=>{w.DB.batch=batch;};
+    const heroExp=()=>JSON.parse(w.DB.raw.prepare("SELECT data FROM characters WHERE user_id=1 AND slot=0").get().data).exp;
+    return {w,env,hooked,hookBatch,unhook,heroExp,claim:()=>claimRoomRewards(env,1,0),receiptRow:()=>({...w.DB.raw.prepare("SELECT claimed,payload,exp,zone FROM room_rewards WHERE id='c1'").get()})};
+  };
+  for(const realm of [false,true]){
+    const tag=realm?'realm':'plain';
+    // Đối chứng: không đổi gì -> nhận đúng, claimed=1.
+    const n=await setup(realm);const resN=await n.claim();assert.ok(resN?.output?.qcKq,tag+': normal claim returns the reward');assert.equal(n.receiptRow().claimed,1);assert.ok(n.heroExp()>0,tag+': character credited');
+    // Payload bị sửa thành B giữa lần đọc và batch (kể cả ghim + sửa + gỡ ghim: kết quả cuối chỉ còn B, không quarantine) -> rollback, vẫn claimed=0 đúng B.
+    const a=await setup(realm);a.hookBatch(()=>{a.w.DB.raw.prepare("INSERT INTO room_reward_quarantine(id,reason,payload) VALUES('c1','receipt-mismatch','{}')").run();a.w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='c1'").run(B);a.w.DB.raw.exec("DELETE FROM room_reward_quarantine WHERE id='c1'");});
+    await assert.rejects(a.claim(),/xung-dot/,tag+': the batch is rolled back (changes() guard)');a.unhook();assert.equal(a.hooked.length,1,tag+': the hook ran');
+    assert.deepEqual(a.receiptRow(),{claimed:0,payload:B,exp:7,zone:319},tag+': receipt untouched, still B');assert.equal(a.heroExp(),0,tag+': nothing credited');
+    // Chỉ exp hoặc chỉ zone đổi (payload giữ nguyên) -> cũng rollback.
+    for(const [col,val] of [['exp',9],['zone',318]]){
+      const x=await setup(realm);x.hookBatch(()=>x.w.DB.raw.prepare(`UPDATE room_rewards SET ${col}=? WHERE id='c1'`).run(val));
+      await assert.rejects(x.claim(),/xung-dot/,tag+': '+col+' changed');x.unhook();assert.equal(x.hooked.length,1);assert.equal(x.receiptRow().claimed,0);assert.equal(x.heroExp(),0);assert.equal(x.receiptRow()[col],val);
+    }
+    // Hook chạy nhưng không đổi gì (đối chứng cho hook): vẫn nhận đúng.
+    const k=await setup(realm);k.hookBatch(()=>{});const resK=await k.claim();k.unhook();assert.equal(k.hooked.length,1);assert.ok(resK?.output?.qcKq);assert.equal(k.receiptRow().claimed,1);
+  }
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");

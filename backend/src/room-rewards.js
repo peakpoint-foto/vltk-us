@@ -475,8 +475,11 @@ export async function claimRoomRewards(env,uid,slot,mutation) {
         commands.push(raw.prepare('INSERT INTO weekly_kills(realm_id,user_id,week,earned,spent) VALUES(?,?,?,?,0) ON CONFLICT(realm_id,user_id,week) DO UPDATE SET earned=MIN(400,weekly_kills.earned+excluded.earned)').bind(realm.realmId,uid,week,Math.min(400,kills)));
       }
       const noQuarantine='AND NOT EXISTS(SELECT 1 FROM room_reward_quarantine WHERE id = ?)';
-      if(realm)commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id,grant.id));
-      else commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${noQuarantine}`).bind(grant.id,uid,slot,row.id,grant.id));
+      // CAS theo NỘI DUNG đã đọc (cùng mẫu với nhánh claimed=2): receipt bị sửa (payload/zone/exp) hay ghim/gỡ ghim giữa lần đọc và batch này thì
+      // UPDATE không khớp hàng nào, changes() guard rollback cả batch và người chơi không nhận phần thưởng của nội dung cũ.
+      const cas='AND typeof(zone) IS ? AND CAST(zone AS TEXT) IS ? AND typeof(exp) IS ? AND CAST(exp AS TEXT) IS ? AND payload IS ?',casArgs=[grant.zone_type,grant.zone_sql,grant.exp_type,grant.exp_sql,grant.payload];
+      if(realm)commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1, payload = json_set(payload,'$.baseExp',?,'$.awardedExp',?,'$.policyVersion',?) WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${cas} ${noQuarantine}`).bind(grant.exp,awarded,realm.version,grant.id,uid,slot,row.id,...casArgs,grant.id));
+      else commands.push(raw.prepare(`UPDATE room_rewards SET claimed = 1 WHERE id = ? AND user_id = ? AND slot = ? AND character_id = ? AND claimed = 0 ${cas} ${noQuarantine}`).bind(grant.id,uid,slot,row.id,...casArgs,grant.id));
       commands.push(chanNT(raw));claimed++;
       if(tin!==null){
         const result=output[key]||(output[key]={kn:0,tin:[],events:[]});result.kn+=awarded;
