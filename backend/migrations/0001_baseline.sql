@@ -324,7 +324,7 @@ CREATE TABLE IF NOT EXISTS room_reward_checkpoints (
   updated_at INTEGER NOT NULL CHECK(updated_at >= 0)
 );
 
-CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT PRIMARY KEY,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash));
 
 CREATE TABLE IF NOT EXISTS room_reward_positions (
   receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,

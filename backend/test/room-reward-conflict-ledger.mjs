@@ -6,7 +6,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema,RoomRewardConflict} from '../src/room-rewards.js';
+import {flushRoomRewards,roomRewardSchema,RoomRewardConflict,grantHash} from '../src/room-rewards.js';
 const DB=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));
 DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
 await roomRewardSchema(DB);
@@ -67,14 +67,15 @@ await test('ledger row keeps first_seen, refreshes last_seen and reason, and reo
     assert.ok(await flushed(ph));
     clock=2000;assert.ok(await flushed(ph));
     assert.deepEqual(ledgerRows().map(r=>[r.first_seen,r.last_seen,r.resolved]),[[1000,2000,0]]);
-    DB.raw.exec("UPDATE room_reward_conflicts SET resolved=1,reason='stale',grant='{\"old\":1}'");
+    DB.raw.exec("UPDATE room_reward_conflicts SET resolved=1,reason='stale'");
     clock=3000;assert.ok(await flushed(ph));
     const [row]=ledgerRows();
     assert.deepEqual([row.first_seen,row.last_seen,row.resolved,row.reason],[1000,3000,0,'room-reward-receipt-mismatch'],'a recurring conflict reopens a resolved row');
-    assert.equal(JSON.parse(row.grant).id,'a-bad','a reopened row takes the current grant, not the stale one');
-    DB.raw.exec("UPDATE room_reward_conflicts SET grant='{\"kept\":1}'");
-    clock=4000;assert.ok(await flushed(ph));
-    assert.equal(ledgerRows()[0].grant,'{"kept":1}','an open row keeps the grant first seen');
+    assert.equal(JSON.parse(row.grant).id,'a-bad');assert.equal(row.grant_hash,await grantHash(grantOf('a-bad')),'row is keyed by the SHA-256 of the canonical grant');
+    // Phiên bản grant khác của cùng id (outbox bị ghi đè) là hàng riêng; bản cũ không bị mất, mỗi hàng có first/last_seen riêng.
+    clock=4000;const second=outboxOf(grantOf('a-bad',7,{metadata:{dem:9}}));assert.ok(await flushed(second));
+    assert.deepEqual(ledgerRows().map(r=>[r.id,JSON.parse(r.grant).metadata.dem??null,r.first_seen,r.last_seen]).sort((x,y)=>x[2]-y[2]),[['a-bad',null,1000,3000],['a-bad',9,4000,4000]]);
+    assert.notEqual(new Set(ledgerRows().map(r=>r.grant_hash)).size,1);
   }finally{Date.now=real;}
 });
 await test('failure to record never turns a conflict into an ACK nor discards the other grants',async()=>{
@@ -139,6 +140,19 @@ await test('rollback to the pre-T09 publisher: it ACKs pinned and conflicting gr
   const pin=DB.raw.prepare("SELECT reason,payload FROM room_reward_quarantine WHERE id='a-pinned'").get();
   assert.equal(pin.reason,'receipt-mismatch');assert.equal(JSON.parse(pin.payload).metadata.dem,1,'the pinned grant is also in quarantine');
   assert.equal(DB.raw.prepare("SELECT claimed FROM room_rewards WHERE id='a-pinned'").get().claimed,2,'the pin still blocks every claim');
+});
+await test('rollback with TWO different grant versions under one id: after the old publisher ACKs, both A and B are still in the ledger',async()=>{
+  const old=await loadOldPublisher();
+  // Receipt đã claimed=1, user/slot/exp khớp, chỉ payload lệch: publisher cũ chỉ so user/slot/exp nên ACK cả hai bản.
+  receipt('dup-id',{exp:7,payload:'{"kind":"qcKq","tin":[],"dem":0}',claimed:1});
+  const A=()=>grantOf('dup-id',7,{metadata:{dem:1}}),B=()=>grantOf('dup-id',7,{metadata:{dem:2}});
+  const first=outboxOf(A());assert.ok((await flushed(first)) instanceof RoomRewardConflict);
+  const second=outboxOf(B());assert.ok((await flushed(second)) instanceof RoomRewardConflict);   // outbox bị ghi đè thành B cùng id
+  const rolled=outboxOf(B());await old.flushRoomRewards(rolled);
+  assert.deepEqual(pendingIds(rolled),[],'the old publisher ACKs B');
+  const rows=ledgerRows();assert.equal(rows.length,2);
+  assert.deepEqual(rows.map(r=>JSON.parse(r.grant).metadata.dem).sort(),[1,2],'both versions survive');
+  assert.deepEqual(rows.map(r=>r.grant_hash).sort(),[await grantHash(A()),await grantHash(B())].sort());
 });
 console.log(`room-reward-conflict-ledger: ${passed} passed, ${failed} failed`);
 if(failed)process.exit(1);

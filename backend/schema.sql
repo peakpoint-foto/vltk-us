@@ -213,7 +213,7 @@ CREATE INDEX IF NOT EXISTS tk_thuong_character ON tk_thuong(user_id, slot, tran_
 
 CREATE INDEX IF NOT EXISTS tk_thuong_match ON tk_thuong(tran_id);
 CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT PRIMARY KEY,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash));
 
 -- Preserve legacy history. Duplicate Phu Quy owners require reconciliation.
 CREATE TABLE IF NOT EXISTS phu_quy(user_id INTEGER NOT NULL,slot INTEGER NOT NULL,luot INTEGER NOT NULL DEFAULT 0,thang INTEGER NOT NULL DEFAULT 0,thua INTEGER NOT NULL DEFAULT 0,luc TEXT,PRIMARY KEY(user_id,slot));

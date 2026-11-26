@@ -31,7 +31,7 @@ export async function roomRewardSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_quarantine(id TEXT PRIMARY KEY,reason TEXT NOT NULL,payload TEXT NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_positions(receipt_id TEXT NOT NULL PRIMARY KEY REFERENCES room_rewards(id) ON DELETE CASCADE,producer TEXT NOT NULL,sequence INTEGER NOT NULL CHECK(sequence>0),published_at INTEGER NOT NULL CHECK(published_at>=0),UNIQUE(producer,sequence))"),
       db.prepare("CREATE TABLE IF NOT EXISTS room_reward_checkpoints(producer TEXT NOT NULL PRIMARY KEY,sequence INTEGER NOT NULL CHECK(sequence>=0),updated_at INTEGER NOT NULL CHECK(updated_at>=0))"),
-      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT PRIMARY KEY,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash))"),
       db.prepare("CREATE INDEX IF NOT EXISTS room_reward_positions_retention ON room_reward_positions(published_at,receipt_id)"),
     ]).then(async()=>{
       const columns=await db.prepare('PRAGMA table_info(room_rewards)').all();
@@ -117,9 +117,18 @@ function storedReceiptMatches(stored,grant,userId,characterId,payload){
   return sameStoredPayload(stored,payload,true);
 }
 // Sổ conflict bền vững (T09 Mức 1): bản sao đầy đủ của grant đang conflict, chỉ ghi ở nhánh conflict (đường bình thường không
-// thêm query nào). Outbox vẫn là chủ: sổ không bao giờ là bằng chứng ACK. Một hàng đã `resolved=1` mà conflict tái diễn thì
-// mở lại (resolved=0) và lấy grant mới; hàng chưa resolve giữ grant và first_seen lần đầu thấy.
-const conflictLedgerStatement=(db,grant,reason,now=Date.now())=>db.prepare('INSERT INTO room_reward_conflicts(id,reason,grant,first_seen,last_seen,resolved) VALUES(?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET grant=CASE WHEN resolved=1 THEN excluded.grant ELSE grant END,reason=excluded.reason,last_seen=excluded.last_seen,resolved=0').bind(grant.id,reason,JSON.stringify(identity(grant)),now,now);
+// thêm query nào). Outbox vẫn là chủ: sổ không bao giờ là bằng chứng ACK. Khóa (id, grant_hash): mỗi PHIÊN BẢN grant khác nhau
+// của cùng id (outbox bị ghi đè) là một hàng riêng, nên bản bị ghi đè không bị mất. Cùng phiên bản tái conflict giữ first_seen,
+// cập nhật last_seen/reason và mở lại hàng đã resolved=1 (resolved=0).
+const canonical=value=>Array.isArray(value)?'['+value.map(canonical).join(',')+']':value&&typeof value==='object'?'{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}':JSON.stringify(value);
+// SHA-256 hex của JSON chuẩn hóa (khóa đã sắp xếp) của identity(grant): cùng nội dung grant luôn cho cùng hash.
+export async function grantHash(grant){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(identity(grant))));
+  return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function conflictLedgerStatement(db,grant,reason,now=Date.now()){
+  return db.prepare('INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES(?,?,?,?,?,?,0) ON CONFLICT(id,grant_hash) DO UPDATE SET reason=excluded.reason,last_seen=excluded.last_seen,resolved=0').bind(grant.id,await grantHash(grant),reason,JSON.stringify(identity(grant)),now,now);
+}
 // Đối chiếu receipt hiện có với grant đã lưu bằng đúng vị từ của publisher (dùng cho công cụ đối soát, không ghi gì).
 // Chủ sở hữu được suy ra như publishGrants: grant mang uid/characterId, nếu thiếu thì tra theo tài khoản và ô.
 export const ROOM_GRANT_KINDS=Object.freeze([...RECEIPT_KINDS].filter(kind=>kind!==QC_LOOT.kind&&kind!==PRIVATE_DEATH_KIND));
@@ -177,7 +186,7 @@ async function publishGrants(ph,db,work,conflicts){
   const reads=await batchInChunks(db,work.map(({grant,position})=>grantRead(db,grant,position)));
   const groups=[],pending=[],late=[],ledger=[];let fatal=null;
   // Mọi conflict vừa được báo vừa được ghi sổ bền (1 statement/grant, nằm trong batchInChunks cuối hàm).
-  const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push(conflictLedgerStatement(db,grant,message));};
+  const report=(grant,message)=>{conflicts.push(conflict(message,grant.id));ledger.push({grant,message});};
   // An unclaimed receipt contradicting its grant is pinned; a claimed one is only reported, never revoked or removed.
   const pinLater=(grant,{receipt,quarantine})=>{if(pinsMismatch(receipt,quarantine))late.push(...pinMismatchStatements(db,grant.id,grant));};
   for(let i=0;i<work.length;i++){
@@ -261,7 +270,7 @@ async function publishGrants(ph,db,work,conflicts){
   // Ghi sổ conflict trước các lệnh ghim; lỗi ghi sổ không được nuốt: grant chưa bao giờ được ACK nên vẫn ở outbox, và lỗi
   // được ném sau khi các lệnh ghim còn lại đã chạy.
   let ledgerError=null;
-  if(ledger.length)try{await batchInChunks(db,ledger);}catch(e){ledgerError=e;}
+  if(ledger.length)try{await batchInChunks(db,await Promise.all(ledger.map(({grant,message})=>conflictLedgerStatement(db,grant,message))));}catch(e){ledgerError=e;}
   if(late.length)await batchInChunks(db,late);
   if(fatal)throw fatal;
   if(ledgerError)throw ledgerError;
@@ -290,7 +299,7 @@ export async function flushRoomRewards(ph,onlyAccount) {
         else{
           await pin(db,entry._legacy,sealed);conflicts.push(conflict('room-reward-legacy-not-confirmed',entry._legacy.id));
           // Ghi sổ bền; lỗi ghi không chặn các grant còn lại, được ném sau khi publish xong. Legacy chưa bao giờ được ACK ở nhánh này.
-          try{await conflictLedgerStatement(db,entry._legacy,'room-reward-legacy-not-confirmed').run();}catch(e){fatal||=e;}
+          try{await (await conflictLedgerStatement(db,entry._legacy,'room-reward-legacy-not-confirmed')).run();}catch(e){fatal||=e;}
         }
       }
     }
