@@ -180,3 +180,12 @@ Chi tiết, owner, acceptance criteria nằm trong `TASKS.md`. Thứ tự hiện
 - `convertV4MiniflareOptions` không có trong miniflare đã phát hành; `backend/test/miniflare-runtime.mjs` cung cấp nó (quy đổi `resourcePersistencePath` sang `defaultPersistRoot`/`*Persist`). Miniflare 3 không nạp lại alarm DO sau restart nên các test `sn-*`/`mcv-restart` chỉ đạt trên 4.x.
 - Kết quả đã đo (24/11/2026, node 25.9.0): Linux 37/38, Windows 36/38. Trượt: `presence-load-runtime` (miniflare 4 chậm khoảng gấp đôi miniflare 3 cho mỗi pulse; mức 100 người không đạt 1 lần/giây) và, chỉ trên Windows, `room-reward-retention-pressure-runtime` (vượt watchdog 60 giây). Cả hai là giới hạn hiệu năng của runtime, không phải lỗi logic; bước CI workerd không chặn PR.
 - workerd mới báo huỷ response qua `request.signal` (cần compat flag `enable_request_signal`), không gọi `ReadableStream.cancel`.
+
+## 18. Trạng thái 26/11/2026
+
+- Chi tiết: `HANDOFF-2026-11-26.md`; quyết định/QA: `TASKS.md` T09-B10…B15.
+- `main` đã có: weekly-page phương án A (#109, `requestId` do máy chủ cấp, `strictRunId` chỉ từ `api/weekly.js`), `het=0` của `ma_qua_ct` là không hết hạn (#112), T09 Mức 0–2 (#114 sổ `room_reward_conflicts` + claim CAS; #115 công cụ `tools/ops/room-reward-reconcile.mjs` + runbook `claude/T09-ROLLBACK-GATE-20261126.md`).
+- T09: chính sách **roll-forward-only** sau khi bản T09 phục vụ production; không có Mức 3. #114/#115 merge theo quyết định tự duyệt của chủ dự án (T09-B12), `harness-gate verify` chưa chạy lại được (verifier OpenAI hết hạn mức). Migration `0029` CHƯA áp ở production và phải áp trước khi deploy bản có #114.
+- Staging (`vltk-web-staging`): version `84528346-d7d1-4684-9e6c-67c4601d6f24`, có `REALM_ID="ctc"` (chủ dự án đồng ý, T09-B14) nên staging chạy realm policy ctc; D1 staging đã có bảng `room_reward_conflicts` (tạo tay vì staging dùng `staging-migrations`). Production KHÔNG đặt `REALM_ID`.
+- Production vẫn `56199fdc` (22/11), chưa deploy T09; thiếu khoá HMAC release gate + cửa sổ deploy + lệnh của chủ dự án.
+- Chưa kiểm trên D1: nhánh race thật và rollback `changes()` guard của claim CAS (chỉ SQLite).
