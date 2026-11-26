@@ -6,6 +6,7 @@
 # Requires: wrangler login, payload/overlay media, >=6GB free.
 set -euo pipefail
 umask 077
+export TMPDIR="${TMPDIR:-${TEMP:-/tmp}}"   # Git Bash trên Windows: /tmp mặc định lệch giữa shell và công cụ; asset-gate dùng mktemp
 
 BAO_CAO="${BAO_CAO:-/Volumes/JXSERVER FULL/ALL JX/BAO CAO}"
 PAYLOAD="$BAO_CAO/tai-san-lon/payload-static-20461b7/assets"
