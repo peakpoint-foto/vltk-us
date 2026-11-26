@@ -196,7 +196,8 @@ async function writeGroups(db,groups,size=64){
 // stored evidence); a failed or lost write acknowledges nothing and is retried idempotently.
 // Chi phí cộng thêm của sổ conflict (T09 Mức 1) bị CHẶN CỨNG: mỗi lần flush ghi sổ tối đa LEDGER_PER_FLUSH upsert, bất kể backlog và bất
 // kể đường đọc (SELECT tra character, lệnh legacy, statement phát lại... không ảnh hưởng con số này), nên tổng chi phí của một flush
-// không bao giờ vượt chi phí trước PR quá LEDGER_PER_FLUSH statement. Bất biến: receipt lệch chưa claim LUÔN bị ghim ngay (claimed=2 +
+// không vượt chi phí trước PR quá LEDGER_PER_FLUSH statement, CỘNG tối đa 1 statement DDL (`CREATE TABLE IF NOT EXISTS`, `ledgerSchema`) ở flush
+// có conflict ĐẦU TIÊN trên mỗi isolate/đối tượng DB, kể cả khi migration 0029 đã tạo bảng. Bất biến: receipt lệch chưa claim LUÔN bị ghim ngay (claimed=2 +
 // quarantine) như trước PR này, không có trần ghim; ghim luôn đi trước; grant nào cũng ở lại outbox chưa ACK. Phần sổ chưa kịp ghi
 // (backlog > LEDGER_PER_FLUSH) được ghi ở các flush kế theo kiểu CỐ GẮNG, KHÔNG có bảo đảm phủ hết: mỗi flush lấy LEDGER_PER_FLUSH grant bắt đầu
 // từ một con trỏ theo CHỈ SỐ trong danh sách ứng viên (lưu tạm trên ph), và danh sách đó không ổn định giữa các flush (queueRoomRewards xóa rồi chèn

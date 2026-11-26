@@ -116,6 +116,24 @@ await test('ledger DDL is NOT in the mandatory schema batch: a failing CREATE TA
   assert.ok((await flushRoomRewards(ph).then(()=>null,e=>e)) instanceof RoomRewardConflict);
   assert.equal(tableOf(),1,'the table is created once the DDL works');assert.deepEqual(D2.raw.prepare('SELECT id FROM room_reward_conflicts').all().map(r=>r.id),['a-bad'],'and the ledger is written');
 });
+await test('budget with the DDL: the FIRST conflict flush on a DB object costs exactly one extra statement (CREATE TABLE IF NOT EXISTS, even when migration 0029 already made the table); the next flush does not; ceiling = baseline + LEDGER_PER_FLUSH + at most 1 DDL',async()=>{
+  const D3=makeStrictDB(fileURLToPath(new URL('../schema.sql',import.meta.url)));   // schema.sql đã có bảng sổ = trường hợp migration 0029 đã áp
+  D3.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
+  await roomRewardSchema(D3);   // loại chi phí khởi tạo schema bắt buộc khỏi phép đo
+  const cid=D3.raw.prepare('SELECT id FROM characters WHERE user_id=1 AND slot=0').get().id,N=LEDGER_PER_FLUSH+10;
+  const g=i=>({id:'k'+String(i).padStart(3,'0'),account:ACCOUNT,kind:'qcKq',zone:319,kn:7,tin:[],slot:0,uid:1,characterId:cid,metadata:{}});
+  const grants=Array.from({length:N},(_,i)=>g(i));
+  for(const x of grants)D3.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,1)').run(x.id,1,0,cid,319,7,'{"kind":"qcKq","tin":[],"x":1}');
+  const ph={env:{DB:D3},qcCho:new Map([[ACCOUNT,{kn:7*N,tin:[],_grants:grants}]])};
+  const measure=async()=>{const seen=[],prepare=D3.prepare,batch=D3.batch;let n=0;D3.prepare=sql=>{seen.push(sql);return prepare.call(D3,sql);};D3.batch=async list=>{n+=list.length;return batch.call(D3,list);};
+    try{await flushRoomRewards(ph).then(()=>null,e=>e);}finally{D3.prepare=prepare;D3.batch=batch;}
+    return {prepared:seen.length,ddl:seen.filter(s=>/^CREATE TABLE IF NOT EXISTS room_reward_conflicts/.test(s)).length,upserts:seen.filter(s=>/^INSERT INTO room_reward_conflicts/.test(s)).length};};
+  const first=await measure(),second=await measure();
+  console.log('  first conflict flush on a fresh DB object: '+JSON.stringify(first)+'; next flush: '+JSON.stringify(second));
+  assert.equal(first.ddl,1,'the first flush pays one DDL');assert.equal(second.ddl,0,'the next flush does not');
+  assert.equal(first.upserts,LEDGER_PER_FLUSH);assert.equal(second.upserts,LEDGER_PER_FLUSH);
+  assert.equal(first.prepared,second.prepared+1,'the whole difference is that one DDL statement: ceiling is baseline + LEDGER_PER_FLUSH + at most 1');
+});
 // Số query đo trên cùng kịch bản với publisher TRƯỚC thay đổi này (origin/main 9320a25): đường bình thường không đổi.
 const NORMAL_PATH_QUERIES=20*3;
 await test('normal path: writes nothing to room_reward_conflicts and costs the same queries as before the ledger',async()=>{
