@@ -38,16 +38,18 @@ Hệ quả:
 
 ## 3. Phương án
 
-### Mức 0 — Cổng rollback bằng SQL chỉ đọc (không đổi mã)
+> **Lưu ý: mọi chỉ dẫn "trước/rồi mới rollback" trong mục 3 và 4 này là thiết kế gốc và ĐÃ BỊ THAY THẾ bởi chính sách roll-forward-only ở đầu tài liệu.** Khi đã có bản T09 phục vụ production, KHÔNG có điều kiện nào ("D1 sạch", "đã dump", "cửa sổ ngắn") khiến rollback về trước T09 được phép: chỉ roll-forward hoặc contain. Các truy vấn dưới đây vẫn dùng được, nhưng chỉ để **thu bằng chứng**.
 
-Trước mọi rollback về bản trước T09, chạy và lưu kết quả:
+### Mức 0 — Thu bằng chứng bằng SQL chỉ đọc (không đổi mã; KHÔNG phải cổng cho phép rollback)
+
+Chạy và lưu kết quả (để có bằng chứng trước/sau sự cố hoặc deploy):
 
 ```sql
 SELECT reason, COUNT(*) FROM room_reward_quarantine GROUP BY reason;
 SELECT COUNT(*) FROM room_rewards WHERE claimed = 2;
 ```
 
-và dump toàn bộ `room_reward_quarantine` (payload là grant đầy đủ) ra file evidence. Quy tắc: nếu có `receipt-mismatch` hoặc `claimed=2`, dump rồi mới rollback; xử lý sau bằng tay từ bản dump. Giữ được grant **đã ghim**, nhưng **không** giữ được grant conflict chưa ghim còn trong outbox.
+và dump toàn bộ `room_reward_quarantine` (payload là grant đầy đủ) ra file evidence. ~~Quy tắc gốc: nếu có `receipt-mismatch` hoặc `claimed=2`, dump rồi mới rollback~~ — **đã bị thay thế bởi chính sách roll-forward-only: dump KHÔNG làm rollback sâu trở nên được phép**; bản dump chỉ dùng để xử lý sau bằng tay (Mức 2 / ca B7). Giữ được grant **đã ghim**, nhưng **không** giữ được grant conflict chưa ghim còn trong outbox.
 
 ### Mức 1 (khuyến nghị): sổ conflict bền vững `room_reward_conflicts`
 
@@ -85,7 +87,7 @@ Ghi mọi grant vào shadow trước khi publish (thêm 1 ghi/grant ⇒ ≤5 que
 
 ## 4. Rolling deploy
 
-- Workers/DO chạy song song hai phiên bản trong lúc chuyển. Phiên bản khác nhau cùng đọc/ghi D1. Mọi ghi của publisher mới đều idempotent theo id và dùng `INSERT OR IGNORE`, nên hai phiên bản không phá nhau; điểm lệch duy nhất là bảng ở mục 2 (ACK của bản cũ). Vì vậy trong cửa sổ deploy, **không** để bản cũ ACK các id đang conflict: chỉ khả thi với Mức 3, hoặc chấp nhận cửa sổ ngắn khi chưa có conflict nào (kiểm bằng truy vấn Mức 0 ngay trước deploy).
+- Workers/DO chạy song song hai phiên bản trong lúc chuyển. Phiên bản khác nhau cùng đọc/ghi D1. Mọi ghi của publisher mới đều idempotent theo id và dùng `INSERT OR IGNORE`, nên hai phiên bản không phá nhau; điểm lệch duy nhất là bảng ở mục 2 (ACK của bản cũ). Vì vậy trong cửa sổ deploy, **không** để bản cũ ACK các id đang conflict. ~~Thiết kế gốc: chấp nhận cửa sổ ngắn khi truy vấn Mức 0 báo chưa có conflict~~ — **đã bị thay thế**: truy vấn D1 sạch không chứng minh được không có grant đang nằm trong outbox DO hoặc đang publish, nên KHÔNG có "cửa sổ ngắn" cho phép bản cũ chạy lại sau khi bản T09 đã phục vụ production. Cách duy nhất để bản cũ không ACK các id conflict là Mức 3 (chưa làm, cần chủ dự án duyệt); nếu không có Mức 3 thì chỉ roll-forward hoặc contain.
 - Kind lạ do bản mới sinh ra: claim đã coi là `deferred` (không ghim, không cấp), nên bản cũ/mới đồng tồn tại không làm cấp thừa.
 
 ## 5. Kiểm thử bắt buộc trước khi tích hợp
