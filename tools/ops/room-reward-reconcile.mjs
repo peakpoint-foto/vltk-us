@@ -167,14 +167,20 @@ export async function inspect(db,id,versions=[]){
   const note=(cls,text,action=ACTION.report)=>{entry.class=cls;entry.action=action;entry.note=(entry.note+text).trim();return {entry,state,plan};};
   // Grant đã lưu: bản đã ghim (quarantine) là bằng chứng gốc; sổ conflict (nhiều phiên bản) là dự phòng khi chưa ghim.
   const parsed=[];
-  for(const v of versions)parsed.push({hash:v.grant_hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:plain(v.grant),raw:v.grant});
-  entry.versions=parsed.map(v=>({hash:v.hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:v.grant}));
+  // Hàng sổ chỉ đáng tin khi khóa `grant_hash` đúng bằng hash TÍNH LẠI từ cột `grant` (cùng hàm grantHash của sản phẩm): hàng sổ bị sửa/hỏng
+  // (khóa của A nhưng nội dung B) có thể làm ta gỡ ghim A rồi đóng hàng chứa B.
+  for(const v of versions){const g=plain(v.grant);let computed=null;try{computed=g?await grantHash(g):null;}catch{computed=null;}parsed.push({hash:v.grant_hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:g,raw:v.grant,computed});}
+  entry.versions=parsed.map(v=>({hash:v.hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:v.grant,hashOk:v.computed===v.hash}));
   const pinned=pin&&pin.whole?plain(pin.payload):null;
   const fallback=[...parsed].filter(v=>v.grant).sort((a,b)=>b.last_seen-a.last_seen)[0]?.grant??null;
   const grant=pin?pinned:fallback;
   if(!grant||grant.id!==id)return note('grant-unreadable','không đọc được grant đầy đủ khớp id (quarantine bị cắt, JSON hỏng, hoặc sổ conflict trống)');
   entry.grant=withoutSealed(grant);
   plan.grant=entry.grant;plan.hash=await grantHash(grant);entry.grantHash=plan.hash;
+  // Hàng sổ chưa resolved có grant_hash KHÁC hash tính lại từ chính cột `grant` của nó (hoặc grant không đọc được): sổ hỏng/bị sửa. Hàng sổ cùng khóa
+  // với grant đã ghim phải chứa đúng grant đó (so với quarantine qua hash). Không tin hàng nào của id: b-verify-manual, từ chối apply.
+  const corrupt=parsed.filter(v=>v.computed!==v.hash);
+  if(corrupt.length){entry.reason='ledger-row-corrupt';return note('b-verify-manual',`ledger-row-corrupt: ${corrupt.length} hàng sổ conflict chưa resolved của id có grant_hash (${corrupt.map(v=>v.hash).join(', ')}) KHÔNG bằng hash tính lại từ cột grant của chính hàng đó (hàng sổ hỏng hoặc bị sửa): không tự gỡ ghim/dọn/resolve, xác minh thủ công theo runbook mục 4`,ACTION.verify);}
   // Mọi hàng sổ chưa resolved của id này có grant_hash khác grant đang xét = một phiên bản grant khác của cùng id (outbox bị ghi
   // đè): không có bản nào được tự gỡ ghim/dọn khi còn phiên bản khác chưa được người xác minh (b-verify-manual).
   const others=parsed.filter(v=>v.hash!==plan.hash);

@@ -263,7 +263,7 @@ await test('shell safety: no spawn ever uses a shell; Windows runs node + wrangl
 });
 await test('(C) several unresolved grant versions for one id -> b-verify-manual, apply refused; a version appearing after inspect blocks the write',async()=>{
   const w=world();await matchingPinned(w);
-  w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','other-hash','room-reward-receipt-mismatch','{\"id\":\"a-match\",\"other\":1}',1,1,0)").run();
+  const g2=w.grant('a-match',8);w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match',?,'room-reward-receipt-mismatch',?,1,1,0)").run(await grantHash(g2),JSON.stringify(g2));
   const entry=(await dryRun(w.DB)).entries[0];assert.equal(entry.class,'b-verify-manual');assert.equal(entry.action,'verify-manual');assert.equal(entry.versions.length,2);assert.match(entry.note,/phiên bản grant khác/);
   const before=w.dump();await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo([])}),/b-verify-manual/);assert.equal(w.dump(),before);
   // Phiên bản mới xuất hiện SAU inspect: chính câu lệnh ghi chặn.
@@ -887,6 +887,28 @@ await test('(claim CAS) claimRoomRewards claims by the CONTENT it read (both the
     // Hook chạy nhưng không đổi gì (đối chứng cho hook): vẫn nhận đúng.
     const k=await setup(realm);k.hookBatch(()=>{});const resK=await k.claim();k.unhook();assert.equal(k.hooked.length,1);assert.ok(resK?.output?.qcKq);assert.equal(k.receiptRow().claimed,1);
   }
+});
+await test('(ledger row integrity) a ledger row whose grant_hash is NOT the hash recomputed from its own `grant` column (key of A, content B; or unreadable) is ledger-row-corrupt: b-verify-manual, apply refused, nothing written',async()=>{
+  const mk=async()=>{const w=world();await matchingPinned(w);return w;};
+  const B=(w)=>JSON.stringify(w.grant('a-match',8));
+  // Khóa hash của A, nội dung grant B (quarantine vẫn chứa A): trước đây có thể gỡ ghim A rồi đóng hàng chứa B.
+  const a=await mk();const okEntry=(await dryRunId(a.DB,'a-match')).entries[0];assert.equal(okEntry.class,'a-unpin');assert.deepEqual(okEntry.versions.map(v=>v.hashOk),[true]);
+  a.DB.raw.prepare("UPDATE room_reward_conflicts SET grant=? WHERE id='a-match'").run(B(a));
+  const eA=(await dryRunId(a.DB,'a-match')).entries[0];assert.equal(eA.class,'b-verify-manual');assert.equal(eA.action,'verify-manual');assert.equal(eA.reason,'ledger-row-corrupt');assert.match(eA.note,/^ledger-row-corrupt:/);assert.deepEqual(eA.versions.map(v=>v.hashOk),[false]);
+  const dumpA=a.dump(),linesA=[];await assert.rejects(()=>applyUnpinStrict(a.DB,'a-match',{audit:auditTo(linesA),confirmOutboxChecked:true,expectedGrantHash:eA.grantHash,expectedReceiptHash:eA.receiptHash,expectedQuarantineHash:eA.quarantineHash}),/thuộc loại b-verify-manual/);assert.equal(a.dump(),dumpA,'nothing written');assert.equal(linesA.length,0,'no audit line');
+  assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl'],{db:a.DB,err(){},log(){},append(){}}),2);assert.equal(a.dump(),dumpA);
+  // Toàn bộ dry-run (không --id) cũng báo b-verify-manual cho id đó.
+  assert.equal((await dryRun(a.DB)).entries.find(e=>e.id==='a-match').reason,'ledger-row-corrupt');
+  // Cột grant không đọc được -> cũng hỏng.
+  const b=await mk();b.DB.raw.prepare("UPDATE room_reward_conflicts SET grant='not json' WHERE id='a-match'").run();
+  const eB=(await dryRunId(b.DB,'a-match')).entries[0];assert.equal(eB.class,'b-verify-manual');assert.equal(eB.reason,'ledger-row-corrupt','the quarantine is readable but the ledger row is not');assert.notEqual(eB.action,'unpin');
+  const dumpB=b.dump();await assert.rejects(()=>applyUnpinStrict(b.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:eB.grantHash??'0'.repeat(64),expectedReceiptHash:eB.receiptHash??'none',expectedQuarantineHash:eB.quarantineHash??'none'}),/refuse/);assert.equal(b.dump(),dumpB);
+  // Hàng hỏng ở phiên bản KHÁC (không phải hàng cùng khóa): vẫn không tin sổ của id.
+  const c=await mk();c.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','f'||substr(hex(randomblob(32)),1,63),'x',?,1,1,0)").run(B(c));
+  const eC=(await dryRunId(c.DB,'a-match')).entries[0];assert.equal(eC.class,'b-verify-manual');assert.equal(eC.reason,'ledger-row-corrupt');
+  // Hàng đã resolved không được xét; đối chứng không hỏng -> applied.
+  const d=await mk();d.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('a-match','old','x','{}',1,1,1)").run();
+  assert.equal((await applyUnpin(d.DB,'a-match',{audit:auditTo([])})).status,'applied');
 });
 await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
