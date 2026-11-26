@@ -1,129 +1,219 @@
-// T09 Mức 2: tools/ops/room-reward-reconcile.mjs — dry-run mặc định, gỡ ghim có guard, audit, không bao giờ đụng claimed=1.
-// D1 được tiêm (SQLite offline); adapter wrangler được kiểm bằng runner giả chạy SQL đã nhúng literal trên SQLite.
+// T09 Mức 2: tools/ops/room-reward-reconcile.mjs — dry-run mặc định, gỡ ghim tự guard từng lệnh (mọi tiền tố an toàn), audit từ
+// meta.changes, không bao giờ đụng claimed=1, kiểm vị trí, ca B7 không tự gỡ. D1 được tiêm (SQLite offline); CLI được kiểm bằng một
+// `wrangler` giả mô phỏng đúng hành vi wrangler@4.162.0: `--remote --file` chỉ trả thống kê (không có hàng), `--command` trả hàng + meta.changes.
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
-import {flushRoomRewards,roomRewardSchema} from '../src/room-rewards.js';
-import {dryRun,applyUnpin,unpinStatements,inspect,main,wranglerDb,inlineSql,parseArgs} from '../../tools/ops/room-reward-reconcile.mjs';
+import {flushRoomRewards,roomRewardSchema,grantHash} from '../src/room-rewards.js';
+import {dryRun,applyUnpin,unpinStatements,inspect,main,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines} from '../../tools/ops/room-reward-reconcile.mjs';
 const SCHEMA=fileURLToPath(new URL('../schema.sql',import.meta.url));
-const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}';
+const OK='{"kind":"qcKq","tin":[]}',BAD='{"kind":"qcKq","tin":[],"x":1}',PRODUCER='combat:'+'a'.repeat(64);
 function world(){
   const DB=makeStrictDB(SCHEMA);
   DB.raw.exec("INSERT INTO users(id,ten,muoi,bam) VALUES(1,'ledger','fixture','fixture'); INSERT INTO characters(user_id,slot,data) VALUES(1,0,'{\"name\":\"hero\",\"lvl\":30,\"exp\":0}')");
   const cid=DB.raw.prepare('SELECT id FROM characters').get().id;
-  const grant=(id,kn=7)=>({id,account:'ledger',kind:'qcKq',zone:319,kn,tin:[],slot:0,uid:1,characterId:cid,metadata:{}});
+  const grant=(id,kn=7,over={})=>({id,account:'ledger',kind:'qcKq',zone:319,kn,tin:[],slot:0,uid:1,characterId:cid,metadata:{},...over});
   const receipt=(id,{exp=7,payload=OK,claimed=0}={})=>DB.raw.prepare('INSERT INTO room_rewards(id,user_id,slot,character_id,zone,exp,payload,claimed) VALUES(?,?,?,?,?,?,?,?)').run(id,1,0,cid,319,exp,payload,claimed);
-  const outbox=(...grants)=>({env:{DB},qcCho:new Map([['ledger',{kn:7,tin:[],_grants:grants}]])});
-  const dump=()=>JSON.stringify(['room_rewards','room_reward_quarantine','room_reward_conflicts'].map(t=>DB.raw.prepare(`SELECT * FROM ${t} ORDER BY id`).all()));
+  const outbox=(...grants)=>({env:{DB},qcReceiptState:{producer:PRODUCER,sequence:9},qcCho:new Map([['ledger',{kn:7,tin:[],_grants:grants}]])});
+  const dump=()=>JSON.stringify(['room_rewards','room_reward_quarantine','room_reward_conflicts','room_reward_positions'].map(t=>DB.raw.prepare(`SELECT * FROM ${t} ORDER BY 1,2`).all()));
   const row=id=>({...DB.raw.prepare('SELECT claimed,payload FROM room_rewards WHERE id=?').get(id)});
   const pins=()=>DB.raw.prepare('SELECT id,reason FROM room_reward_quarantine ORDER BY id').all().map(r=>[r.id,r.reason]);
-  const ledger=id=>({...DB.raw.prepare('SELECT * FROM room_reward_conflicts WHERE id=?').get(id)});
-  return {DB,cid,grant,receipt,outbox,dump,row,pins,ledger};
+  const ledger=id=>DB.raw.prepare('SELECT * FROM room_reward_conflicts WHERE id=? ORDER BY first_seen,grant_hash').all(id).map(r=>({...r}));
+  const fix=(id,payload=OK)=>DB.raw.prepare('UPDATE room_rewards SET payload=? WHERE id=?').run(payload,id);
+  // Chạy hook TRƯỚC mỗi lệnh ghi (theo đầu câu SQL) để mô phỏng thay đổi chen giữa hai lệnh.
+  const before=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{if(pattern.test(sql))await hook(sql);return st.run();}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  const after=(pattern,hook)=>{const prepare=DB.prepare;DB.prepare=sql=>{const s=prepare(sql);const wrap=st=>({...st,bind:(...a)=>wrap(st.bind(...a)),run:async()=>{const r=await st.run();if(pattern.test(sql))await hook(sql);return r;}});return wrap(s);};return()=>{DB.prepare=prepare;};};
+  return {DB,cid,grant,receipt,outbox,dump,row,pins,ledger,fix,before,after};
 }
 // Dựng trạng thái thật do publisher mới để lại: receipt lệch -> ghim (claimed=2 + quarantine) + sổ conflict.
-async function pinned(w,id,payload=BAD){
+async function pinned(w,id,payload=BAD,grantOver={},position=null){
   await roomRewardSchema(w.DB);w.receipt(id,{payload});
-  const ph=w.outbox(w.grant(id));const error=await flushRoomRewards(ph).then(()=>null,e=>e);assert.ok(error,'publisher reports the conflict');
+  if(position)w.DB.raw.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,1)').run(id,position.producer,position.sequence);
+  const ph=w.outbox(w.grant(id,7,grantOver));const error=await flushRoomRewards(ph).then(()=>null,e=>e);assert.ok(error,'publisher reports the conflict');
   assert.equal(w.row(id).claimed,2);return ph;
 }
 let passed=0,failed=0;
 async function test(name,fn){try{await fn();passed++;console.log('PASS',name);}catch(e){failed++;console.error('FAIL',name,e.stack||e.message);}}
 const auditTo=lines=>line=>lines.push(structuredClone(line));
+const matchingPinned=async(w,id='a-match',...rest)=>{const ph=await pinned(w,id,...rest);w.fix(id);return ph;};   // receipt sau đó được sửa cho khớp grant đã ghim
 
-await test('dry-run classifies (a) unpin / (b) compensate / (c) claimed and writes nothing',async()=>{
-  const w=world();await pinned(w,'a-match');await pinned(w,'b-differs');
-  w.receipt('c-claimed',{payload:BAD,claimed:1});
-  await flushRoomRewards(w.outbox(w.grant('c-claimed'))).catch(()=>{});
-  w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);   // receipt giờ khớp grant đã ghim
+await test('dry-run classifies (a) unpin / (b) verify-manual / (c) claimed and writes nothing; evidence file for manual cases',async()=>{
+  const w=world();await matchingPinned(w,'a-match');await pinned(w,'b-differs');
+  w.receipt('c-claimed',{payload:BAD,claimed:1});await flushRoomRewards(w.outbox(w.grant('c-claimed'))).catch(()=>{});
   const before=w.dump();
   const report=await dryRun(w.DB);
   assert.equal(w.dump(),before,'dry-run writes nothing');
-  const byId=Object.fromEntries(report.entries.map(e=>[e.id,e]));
-  assert.deepEqual(report.entries.map(e=>[e.id,e.class,e.action]),[['a-match','a-unpin','unpin'],['b-differs','b-compensate','compensate'],['c-claimed','c-claimed','claimed-report-only']]);
-  assert.equal(byId['b-differs'].grant.id,'b-differs','the grant is reported for manual compensation');assert.equal(byId['c-claimed'].claimed,1);
-  const out=[];assert.equal(await main([],{db:w.DB,log:s=>out.push(s)}),0);assert.equal(JSON.parse(out[0]).mode,'dry-run');assert.equal(w.dump(),before);
+  assert.deepEqual(report.entries.map(e=>[e.id,e.class,e.action]),[['a-match','a-unpin','unpin'],['b-differs','b-verify-manual','verify-manual'],['c-claimed','c-claimed','claimed-report-only']]);
+  const b=report.entries[1];assert.equal(b.grant.id,'b-differs');assert.deepEqual(b.evidence.diff.map(d=>d.field),['payload'],'the differing field is shown: receipt now vs grant');
+  assert.equal(b.evidence.diff[0].receipt,BAD);assert.equal(b.evidence.diff[0].grant,OK);
+  const out=[],files=[];assert.equal(await main([],{db:w.DB,log:s=>out.push(s)}),0);assert.equal(JSON.parse(out[0]).mode,'dry-run');
+  assert.equal(await main(['--evidence','ev.jsonl'],{db:w.DB,log:s=>out.push(s),writeEvidence:t=>files.push(t)}),0);
+  const lines=files[0].trim().split('\n').map(l=>JSON.parse(l));assert.deepEqual(lines.map(l=>[l.id,l.class]),[['b-differs','b-verify-manual']]);assert.equal(lines[0].receiptNow.payload,BAD);assert.equal(lines[0].grantStored.id,'b-differs');
+  assert.equal(w.dump(),before);
 });
-await test('apply (a): ONE atomic batch unpins, resolves the conflict, appends audit lines; the publisher then ACKs the grant',async()=>{
-  const w=world(),ph=await pinned(w,'a-match');w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);
-  const batches=[],original=w.DB.batch;w.DB.batch=async list=>{batches.push(list.length);return original(list);};
-  const lines=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines),now:()=>'T'});
-  w.DB.batch=original;
-  assert.deepEqual(result,{id:'a-match',applied:true,status:'applied'});assert.deepEqual(batches,[3],'one batch');
-  assert.deepEqual(w.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(w.pins(),[]);assert.equal(w.ledger('a-match').resolved,1);
+await test('apply (a): sequential self-guarded statements; audit result comes from meta.changes; the publisher then ACKs the grant',async()=>{
+  const w=world(),ph=await matchingPinned(w);
+  const order=[];const undo=w.after(/./,sql=>order.push(sql.split(' ').slice(0,3).join(' ')));
+  const lines=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines),now:()=>'T'});undo();
+  assert.deepEqual(result,{id:'a-match',applied:true,status:'applied',changes:{receipt:1,quarantine:1,ledger:1}});
+  assert.deepEqual(order.slice(-3),['UPDATE room_rewards SET','DELETE FROM room_reward_quarantine','UPDATE room_reward_conflicts SET']);
+  assert.deepEqual(w.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(w.pins(),[]);assert.equal(w.ledger('a-match')[0].resolved,1);
   assert.deepEqual(lines.map(l=>[l.id,l.action,l.status]),[['a-match','unpin','intent'],['a-match','unpin','applied']]);
-  assert.equal(lines[0].before.quarantine.reason,'receipt-mismatch');assert.equal(JSON.parse(lines[0].before.receipt.payload).kind,'qcKq');assert.equal(lines[0].before.grant.id,'a-match');
+  assert.equal(lines[0].before.quarantine.reason,'receipt-mismatch');assert.deepEqual(lines[1].changes,{receipt:1,quarantine:1,ledger:1});
   await flushRoomRewards(ph);assert.deepEqual([...ph.qcCho.get('ledger')._grants],[],'the receipt matches the grant and is unclaimed: the next flush ACKs it');
 });
-await test('guard: a receipt changed between read and write makes the batch a no-op (audit says noop-guard)',async()=>{
-  const w=world();await pinned(w,'a-match');w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);
-  const before=w.dump(),original=w.DB.batch,lines=[];
-  w.DB.batch=async list=>{w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run('{"kind":"qcKq","tin":[],"changed":1}');return original(list);};
-  const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines)});w.DB.batch=original;
-  assert.equal(result.applied,false);assert.equal(result.status,'noop-guard');
-  assert.equal(w.row('a-match').claimed,2);assert.deepEqual(w.pins(),[['a-match','receipt-mismatch']]);assert.equal(w.ledger('a-match').resolved,0);
-  assert.equal(lines.at(-1).status,'noop-guard');
-  // Quarantine đổi giữa lúc đọc và ghi: cũng no-op, receipt vẫn claimed=2.
-  const v=world();await pinned(v,'a-match');v.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);
-  const o2=v.DB.batch;v.DB.batch=async list=>{v.DB.raw.prepare("UPDATE room_reward_quarantine SET payload=payload||' ' WHERE id='a-match'").run();return o2(list);};
-  assert.equal((await applyUnpin(v.DB,'a-match',{audit:auditTo([])})).applied,false);v.DB.batch=o2;
-  assert.equal(v.row('a-match').claimed,2);assert.equal(v.pins().length,1);assert.equal(v.ledger('a-match').resolved,0);
+await test('guards: receipt, quarantine or position changed — or the quarantine gone — between read and write is a no-op (noop-guard)',async()=>{
+  const cases=[
+    ['receipt payload changed',w=>w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run('{"kind":"qcKq","tin":[],"changed":1}'),2],
+    ['quarantine payload changed',w=>w.DB.raw.prepare("UPDATE room_reward_quarantine SET payload=payload||' ' WHERE id='a-match'").run(),2],
+    ['quarantine disappeared',w=>w.DB.raw.prepare("DELETE FROM room_reward_quarantine WHERE id='a-match'").run(),2]
+  ];
+  for(const [label,mutate,claimed] of cases){
+    const w=world();await matchingPinned(w);const undo=w.before(/^UPDATE room_rewards/,()=>mutate(w));
+    const lines=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines)});undo();
+    assert.equal(result.status,'noop-guard',label);assert.equal(result.applied,false);assert.deepEqual(result.changes,{receipt:0,quarantine:null,ledger:null},label);
+    assert.equal(w.row('a-match').claimed,claimed,label+': claimed=2 is NOT moved to 0 when the quarantine evidence is gone');assert.equal(w.ledger('a-match')[0].resolved,0,label);
+    assert.equal(lines.at(-1).status,'noop-guard');
+  }
 });
-await test('never touches claimed=1: refused, and the guards make a forced batch a no-op',async()=>{
+await test('every prefix of the statement chain is safe; a stopped chain reports partial with a cleanup and resumes',async()=>{
+  const w=world(),ph=await matchingPinned(w);
+  const lines=[];const undo=w.before(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
+  await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit:auditTo(lines)}),e=>e.auditStatus==='partial'&&/--apply --id a-match/.test(e.cleanup));undo();
+  // Tiền tố sau S1: claimed=0 còn quarantine -> không trả được (quarantine chặn claim), publisher không ACK và không đổi hàng.
+  assert.deepEqual(w.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(w.pins(),[['a-match','receipt-mismatch']]);
+  assert.equal(lines.at(-1).status,'partial');assert.deepEqual(lines.at(-1).changes,{receipt:1,quarantine:null,ledger:null});
+  const error=await flushRoomRewards(ph).then(()=>null,e=>e);
+  assert.match(error.message,/room-reward-receipt-quarantine-conflict/,'not acknowledged while the quarantine stands');assert.deepEqual(ph.qcCho.get('ledger')._grants.map(g=>g.id),['a-match']);
+  assert.deepEqual(w.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(w.pins(),[['a-match','receipt-mismatch']],'the publisher neither pays, ACKs nor removes anything: the quarantine keeps blocking the claim');
+  assert.equal((await dryRun(w.DB)).entries[0].class,'a-unpin-resume');
+  const lines2=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines2)});
+  assert.equal(result.status,'applied');assert.deepEqual(result.changes,{receipt:null,quarantine:1,ledger:1});assert.deepEqual(w.pins(),[]);assert.equal(lines2[0].action,'unpin-resume');
+  // Sổ lỗi sau khi quarantine đã gỡ: đích đã đạt, chỉ sổ chưa resolved; báo rõ cách dọn.
+  const v=world();await matchingPinned(v);const undo2=v.before(/^UPDATE room_reward_conflicts/,()=>{throw new Error('ledger down');});
+  await assert.rejects(()=>applyUnpin(v.DB,'a-match',{audit:auditTo([])}),e=>e.auditStatus==='applied-ledger-pending'&&/UPDATE room_reward_conflicts SET resolved=1/.test(e.cleanup));undo2();
+  assert.deepEqual(v.row('a-match'),{claimed:0,payload:OK});assert.deepEqual(v.pins(),[]);
+});
+await test('a claim slipping in right after the unpin does not make the audit lie',async()=>{
+  const w=world();await matchingPinned(w);
+  // Claim chen ngay sau khi quarantine bị gỡ: receipt thành claimed=1 (payload gắn chú thích) trước khi lệnh sổ chạy.
+  const undo=w.after(/^DELETE FROM room_reward_quarantine/,()=>w.DB.raw.prepare("UPDATE room_rewards SET claimed=1,payload=json_set(payload,'$.baseExp',7,'$.awardedExp',7,'$.policyVersion',1) WHERE id='a-match'").run());
+  const lines=[];const result=await applyUnpin(w.DB,'a-match',{audit:auditTo(lines)});undo();
+  assert.equal(result.status,'applied');assert.deepEqual(result.changes,{receipt:1,quarantine:1,ledger:1});assert.equal(lines.at(-1).status,'applied');
+  assert.equal(w.row('a-match').claimed,1,'the claim keeps its result');assert.equal(w.ledger('a-match')[0].resolved,1);
+});
+await test('never touches claimed=1: refused, and the guards make a forced S1/S2 a no-op',async()=>{
   const w=world();w.receipt('c-claimed',{payload:BAD,claimed:1});await flushRoomRewards(w.outbox(w.grant('c-claimed'))).catch(()=>{});
   const before=w.dump();
   await assert.rejects(()=>applyUnpin(w.DB,'c-claimed',{audit:auditTo([])}),/refuse: c-claimed thuộc loại c-claimed/);assert.equal(w.dump(),before);
-  // Ép: trạng thái đọc khi còn claimed=2 nhưng hàng đã claimed=1 lúc ghi -> guard claimed=2 chặn.
-  const w2=world();await pinned(w2,'a-match');w2.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);
-  const {state}=await inspect(w2.DB,'a-match');
-  w2.DB.raw.prepare("UPDATE room_rewards SET claimed=1 WHERE id='a-match'").run();const claimedDump=w2.dump();
-  await w2.DB.batch(unpinStatements(w2.DB,'a-match',state,true));
-  assert.equal(w2.dump(),claimedDump,'a paid receipt is neither unpinned nor altered');
+  const v=world();await matchingPinned(v);const {plan}=await inspect(v.DB,'a-match',(await collectIds(v.DB)).conflicts.get('a-match'));
+  v.DB.raw.prepare("UPDATE room_rewards SET claimed=1 WHERE id='a-match'").run();const claimedDump=v.dump();
+  const set=unpinStatements(v.DB,'a-match',plan.state,{position:plan.position,hash:plan.hash,ledger:true});
+  assert.equal((await set.unpin.run()).meta.changes,0);assert.equal((await set.remove.run()).meta.changes,0);
+  assert.equal(v.dump(),claimedDump,'a paid receipt is neither unpinned nor altered');
+});
+await test('positions: a payload fix is not enough when the position row contradicts the grant; matching or absent position unpins; a position changed before the write blocks it',async()=>{
+  const g={producer:PRODUCER,sequence:3};
+  const w=world();await matchingPinned(w,'p-bad',BAD,g,{producer:PRODUCER,sequence:4});
+  const entry=(await dryRun(w.DB)).entries[0];
+  assert.equal(entry.class,'position-mismatch');assert.equal(entry.action,'report-only');assert.deepEqual(entry.position,{grant:{producer:PRODUCER,sequence:3},row:{producer:PRODUCER,sequence:4}});
+  const before=w.dump();await assert.rejects(()=>applyUnpin(w.DB,'p-bad',{audit:auditTo([])}),/position-mismatch/);assert.equal(w.dump(),before);
+  assert.equal(evidenceLines({entries:[entry]}).length,1,'position-mismatch is exported as evidence for manual review');
+  const ok=world();await matchingPinned(ok,'p-ok',BAD,g,{producer:PRODUCER,sequence:3});
+  assert.equal((await applyUnpin(ok.DB,'p-ok',{audit:auditTo([])})).status,'applied');
+  const absent=world();await matchingPinned(absent,'p-absent',BAD,g);   // receipt cũ chưa có hàng position: không mâu thuẫn
+  assert.equal((await applyUnpin(absent.DB,'p-absent',{audit:auditTo([])})).status,'applied');
+  const racy=world();await matchingPinned(racy,'p-race',BAD,g,{producer:PRODUCER,sequence:3});
+  const undo=racy.before(/^UPDATE room_rewards/,()=>racy.DB.raw.prepare("UPDATE room_reward_positions SET sequence=9 WHERE receipt_id='p-race'").run());
+  const res=await applyUnpin(racy.DB,'p-race',{audit:auditTo([])});undo();
+  assert.equal(res.status,'noop-guard');assert.equal(racy.row('p-race').claimed,2);assert.equal(racy.pins().length,1);
+});
+await test('case B7 (the REAL one): good receipt A, the outbox was overwritten with B under the same id -> the tool never unpins and reports the case with evidence',async()=>{
+  const w=world();await roomRewardSchema(w.DB);
+  const A=w.grant('b7-id',7,{metadata:{dem:1}}),B=w.grant('b7-id',7,{metadata:{dem:2}});
+  const first=w.outbox(A);await flushRoomRewards(first);assert.deepEqual(first.qcCho.get('ledger')._grants,[],'A published and acknowledged: the receipt is A');
+  const receiptA=w.row('b7-id').payload;
+  const second=w.outbox(B);assert.ok(await flushRoomRewards(second).then(()=>null,e=>e),'B (same id, other payload) conflicts');
+  assert.equal(w.row('b7-id').claimed,2,'the publisher pinned the unclaimed receipt');
+  const before=w.dump();const report=await dryRun(w.DB);assert.equal(w.dump(),before);
+  const [entry]=report.entries;
+  assert.equal(entry.class,'b-verify-manual');assert.equal(entry.action,'verify-manual');assert.equal(entry.matches,false);
+  assert.equal(entry.receipt.payload,receiptA,'the receipt A is shown');assert.equal(entry.grant.metadata.dem,2,'the stored grant is B');
+  assert.deepEqual(entry.evidence.diff.map(d=>d.field),['payload']);assert.match(entry.note,/B7/);assert.equal(entry.versions[0].hash,await grantHash(B));
+  await assert.rejects(()=>applyUnpin(w.DB,'b7-id',{audit:auditTo([])}),/refuse: b7-id thuộc loại b-verify-manual/);assert.equal(w.dump(),before);
+  assert.equal(await main(['--apply','--id','b7-id','--audit','x'],{db:w.DB,err(){},log(){},append(){}}),2);assert.equal(w.dump(),before);
 });
 await test('refusals: --apply needs --audit and --id; the D1 target is never defaulted; refusal writes nothing',async()=>{
-  const w=world();await pinned(w,'a-match');w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);const before=w.dump(),errs=[];
+  const w=world();await matchingPinned(w);const before=w.dump(),errs=[];
   const run=(argv,deps={})=>main(argv,{err:s=>errs.push(s),log(){},...deps});
   assert.equal(await run(['--apply','--id','a-match'],{db:w.DB}),2);assert.match(errs.at(-1),/--audit/);
   assert.equal(await run(['--apply','--audit','x.jsonl'],{db:w.DB}),2);assert.match(errs.at(-1),/--id/);
   assert.equal(await run([]),2);assert.match(errs.at(-1),/--config/);
   assert.equal(await run(['--config','c.toml','--db','d']),2,'neither --remote nor --local');
   assert.equal(await run(['--config','c.toml','--db','d','--remote','--local']),2,'both');
-  assert.equal(await run(['--bogus']),2);assert.equal(await run(['--apply','--id']),2);
+  assert.equal(await run(['--bogus']),2);assert.equal(await run(['--apply','--id']),2);assert.equal(await run(['--apply','--id','a','--audit','x','--evidence','e'],{db:w.DB}),2);
   assert.equal(w.dump(),before);
-  // Hàng không phải loại (a): từ chối, không ghi audit, không ghi D1.
   const lines=[];assert.equal(await run(['--apply','--id','nope','--audit','x.jsonl'],{db:w.DB,append:l=>lines.push(l)}),2);assert.deepEqual(lines,[]);assert.equal(w.dump(),before);
   assert.deepEqual(parseArgs(['--remote','--db','d','--config','c']),{remote:true,db:'d',config:'c'});
-  // --apply hợp lệ qua main: một hàng, có audit.
   assert.equal(await run(['--apply','--id','a-match','--audit','x.jsonl'],{db:w.DB,append:l=>lines.push(l)}),0);
   assert.deepEqual(lines.map(l=>l.status),['intent','applied']);assert.equal(w.row('a-match').claimed,0);
 });
 await test('an audit failure before the write blocks the write',async()=>{
-  const w=world();await pinned(w,'a-match');w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(OK);const before=w.dump();
+  const w=world();await matchingPinned(w);const before=w.dump();
   await assert.rejects(()=>applyUnpin(w.DB,'a-match',{audit(){throw new Error('disk full');}}),/disk full/);assert.equal(w.dump(),before);
 });
-await test('wrangler adapter: literals round-trip quotes and NUL; a full dry-run and apply work through generated SQL',async()=>{
-  const w=world(),nasty="{\"kind\":\"qcKq\",\"tin\":[\"it's\"],\"n\":\"a\\u0000b\"}";
+// ---- CLI qua một `wrangler` giả: mô phỏng hành vi wrangler@4.162.0 (đã đối chiếu cli.js) ----
+// remote --file  -> đường import: chỉ thống kê "Total queries executed", không có hàng SELECT
+// --command      -> POST /query: mảng {results,success,meta}; remote có meta.changes, local chỉ có meta.duration
+function fakeWrangler(w,calls){
+  return (cmd,args)=>{
+    const a=args.map(x=>x.replace(/^"|"$/g,'')),flag=name=>a.includes(name),value=name=>a[a.indexOf(name)+1];
+    calls.push({args:a});
+    const remote=flag('--remote'),file=flag('--file'),command=flag('--command');
+    if(remote&&file)return {status:0,stdout:'⛅️ wrangler\n[\n'+JSON.stringify({results:[{'Total queries executed':1,'Rows read':0,'Rows written':0}],success:true,meta:{duration:1}})+'\n]',stderr:''};
+    assert.ok(command,'wrangler call must carry --command or --file');
+    const out=[];
+    for(const sql of value('--command').split(/;(?=SELECT changes\(\))/)){
+      if(/^\s*SELECT/i.test(sql))out.push({results:w.DB.raw.prepare(sql).all().map(r=>({...r})),success:true,meta:{duration:1}});
+      else{const r=w.DB.raw.prepare(sql).run();out.push({results:[],success:true,meta:remote?{duration:1,changes:Number(r.changes)}:{duration:1}});}
+    }
+    return {status:0,stdout:'⛅️ wrangler\n'+JSON.stringify(out,null,2),stderr:''};
+  };
+}
+await test('CLI via a faithful fake wrangler: remote reads use --command (never --file, which returns no rows); apply works with meta.changes',async()=>{
+  const w=world();await matchingPinned(w);const calls=[];
+  const run=(argv,extra={})=>main(argv,{err(){},log(){},spawn:fakeWrangler(w,calls),platform:'linux',...extra});
+  const out=[];assert.equal(await main(['--config','c.toml','--db','d1','--remote'],{log:s=>out.push(s),err(){},spawn:fakeWrangler(w,calls),platform:'linux'}),0);
+  const report=JSON.parse(out[0]);assert.deepEqual(report.entries.map(e=>[e.id,e.class]),[['a-match','a-unpin']],'rows came back through --command');
+  const lines=[];assert.equal(await run(['--config','c.toml','--db','d1','--remote','--apply','--id','a-match','--audit','x'],{append:l=>lines.push(l)}),0);
+  assert.deepEqual(lines.map(l=>l.status),['intent','applied']);assert.deepEqual(lines[1].changes,{receipt:1,quarantine:1,ledger:1});
+  assert.equal(w.row('a-match').claimed,0);assert.deepEqual(w.pins(),[]);
+  assert.ok(calls.length>0&&calls.every(c=>!c.args.includes('--file')&&c.args.includes('--command')&&c.args.includes('--remote')&&c.args.includes('--config')&&c.args.includes('d1')),'every call: --command, explicit --remote/--config/db, never --file');
+  assert.ok(calls.every(c=>c.args.filter(x=>x.startsWith('--command')).length===1&&!/;\s*(UPDATE|DELETE|INSERT)/i.test(c.args[c.args.indexOf('--command')+1])),'one statement per remote write call: no multi-statement command');
+  // Hồi quy: nếu mã đọc bằng `--remote --file`, wrangler thật chỉ trả thống kê import và fake này cũng vậy: dry-run ở trên sẽ không thấy hàng nào.
+  // Local: wrangler không trả meta.changes -> công cụ dùng SELECT changes() cùng lệnh.
+  const l=world();await matchingPinned(l);const calls2=[],lines2=[];
+  assert.equal(await main(['--config','c.toml','--db','d1','--local','--apply','--id','a-match','--audit','x'],{err(){},log(){},append:x=>lines2.push(x),spawn:fakeWrangler(l,calls2),platform:'linux'}),0);
+  assert.deepEqual(lines2[1].changes,{receipt:1,quarantine:1,ledger:1});assert.ok(calls2.every(c=>c.args.includes('--local')&&!c.args.includes('--remote')));
+});
+await test('CLI: a runner that returns no meta.changes is reported as unknown-result (never guessed); dangerous SQL / over-long commands are refused on Windows',async()=>{
+  const w=world();await matchingPinned(w);const before=w.dump(),errs=[],lines=[];
+  const spawn=(cmd,args)=>{const r=fakeWrangler(w,[])(cmd,args),json=JSON.parse(r.stdout.slice(r.stdout.indexOf('[')));for(const x of json)if(x.meta)delete x.meta.changes;return {...r,stdout:'wrangler\n'+JSON.stringify(json)};};
+  assert.equal(await main(['--config','c.toml','--db','d','--remote','--apply','--id','a-match','--audit','x'],{err:s=>errs.push(s),log(){},append:l=>lines.push(l),spawn,platform:'linux'}),2);
+  assert.equal(lines.at(-1).status,'unknown-result');assert.match(errs.join('\n'),/meta\.changes/);
+  assert.equal(w.row('a-match').claimed,0,'S1 ran, its result is unknown: the chain stopped there (safe prefix)');void before;
+  await assert.rejects(()=>wranglerRunner({config:'c',db:'d',mode:'remote',platform:'win32',spawn(){throw new Error('must not run');}})('SELECT "x"'),/cmd\.exe/);
+  const big=world();await matchingPinned(big,'big',BAD,{tin:['y'.repeat(3000)]});big.fix('big',JSON.stringify({kind:'qcKq',tin:['y'.repeat(3000)]}));
+  const db=wranglerDb(async text=>{const r=fakeWrangler(big,[])('npx',['--remote','--command',text]);return JSON.parse(r.stdout.slice(r.stdout.indexOf('[')));},{maxSqlLength:7000});
+  const lines2=[];await assert.rejects(()=>applyUnpin(db,'big',{audit:auditTo(lines2)}),/dòng lệnh/);assert.deepEqual(lines2,[],'refused before the intent line and before any write');
+  assert.equal(big.row('big').claimed,2);
+});
+await test('adapter: literals round-trip quotes and NUL; inlining rejects arity mismatches; batch is not offered',async()=>{
   assert.equal(inlineSql("SELECT ? AS a,'?' AS b,?",['x',null]),"SELECT CAST(x'78' AS TEXT) AS a,'?' AS b,NULL");
   assert.throws(()=>inlineSql('SELECT ?',[]),/thiếu/);assert.throws(()=>inlineSql('SELECT 1',[1]),/thừa/);
-  await roomRewardSchema(w.DB);
-  w.receipt('a-match',{payload:OK});
-  const g={...w.grant('a-match'),tin:["it's"],metadata:{n:'a\u0000b'}};
-  w.DB.raw.prepare("UPDATE room_rewards SET payload=? WHERE id='a-match'").run(JSON.stringify({n:'a\u0000b',kind:'qcKq',tin:["it's"]}));
-  // ghim bằng chính payload receipt (đã khớp grant) để có trạng thái (a) với dữ liệu "khó"
-  w.DB.raw.prepare("UPDATE room_rewards SET claimed=2 WHERE id='a-match'").run();
-  w.DB.raw.prepare("INSERT INTO room_reward_quarantine(id,reason,payload) VALUES('a-match','receipt-mismatch',?)").run(JSON.stringify({...g,_sealed:true}));
-  w.DB.raw.exec("INSERT INTO room_reward_conflicts(id,reason,grant,first_seen,last_seen) VALUES('a-match','room-reward-receipt-mismatch','{}',1,1)");
-  const run=async text=>{
-    const statements=text.split(/;\n/).filter(s=>s.trim());const out=[];
-    w.DB.raw.exec('BEGIN');
-    try{for(const s of statements)out.push(/^\s*SELECT/i.test(s)?{results:w.DB.raw.prepare(s).all().map(r=>({...r}))}:{results:[],meta:{changes:Number(w.DB.raw.prepare(s).run().changes)}});w.DB.raw.exec('COMMIT');}catch(e){w.DB.raw.exec('ROLLBACK');throw e;}
-    return out;
-  };
-  const db=wranglerDb(run);
+  const w=world(),db=wranglerDb(async text=>[{results:w.DB.raw.prepare(text).all().map(r=>({...r}))}]);
   assert.equal((await db.prepare('SELECT length(CAST(? AS BLOB)) AS n').bind('a\u0000b\'c').first()).n,5,'raw NUL and quote survive inlining');
-  const report=await dryRun(db);
-  assert.deepEqual(report.entries.map(e=>[e.id,e.class]),[['a-match','a-unpin']]);
-  const lines=[];assert.equal((await applyUnpin(db,'a-match',{audit:auditTo(lines)})).applied,true);
-  assert.deepEqual(w.row('a-match').claimed,0);assert.deepEqual(w.pins(),[]);assert.equal(w.ledger('a-match').resolved,1);
+  await assert.rejects(()=>db.batch([]),/batch không được hỗ trợ/);
 });
 console.log(`room-reward-reconcile: ${passed} passed, ${failed} failed`);
 if(failed)process.exit(1);

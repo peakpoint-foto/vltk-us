@@ -131,6 +131,7 @@ async function conflictLedgerStatement(db,grant,reason,now=Date.now()){
 }
 // Đối chiếu receipt hiện có với grant đã lưu bằng đúng vị từ của publisher (dùng cho công cụ đối soát, không ghi gì).
 // Chủ sở hữu được suy ra như publishGrants: grant mang uid/characterId, nếu thiếu thì tra theo tài khoản và ô.
+export {roomRewardPayload};
 export const ROOM_GRANT_KINDS=Object.freeze([...RECEIPT_KINDS].filter(kind=>kind!==QC_LOOT.kind&&kind!==PRIVATE_DEATH_KIND));
 export async function roomGrantReceiptMatches(db,grant,receipt){
   if(!receipt||!grant||!ROOM_GRANT_KINDS.includes(grant.kind))return false;
