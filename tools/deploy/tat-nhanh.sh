@@ -50,8 +50,8 @@ cat <<EOF
 
 ĐÃ TẮT: 16 công tắc + UI V5. Log: $LOG
 
-CANH BAO: chi rollback sau khi chay Q1-Q5 (chi doc) cua claude/T09-ROLLBACK-GATE-20261126.md. Neu D1 co conflict/quarantine/claimed=2 do T09 thi KHONG rollback ve ban truoc T09 (roll-forward hoac contain).
-Rollback worker (trong 30 phut dau, chi khi Q1-Q5 sach; lay version truoc o handoff):
+CANH BAO: KHONG dung lenh rollback duoi day neu ban T09 da phuc vu production (du chi mot phut): publisher cu ACK grant ma publisher moi giu lai, grant co the con trong outbox DO nen chua thay o D1; Q1-Q5 sach KHONG mo khoa rollback. Dung roll-forward hoac contain (cong tac, prod-contain.sh).
+Rollback worker (CHI khi chua tung co ban T09 phuc vu production; lay version truoc o handoff):
   cd "$HOME/vltk-deploy-prod-<ngay-gio>/deploy-src/backend" && $WRANGLER rollback <version-truoc> --config wrangler.toml
 
 Sau 30 phút:
