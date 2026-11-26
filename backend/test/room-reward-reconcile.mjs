@@ -5,7 +5,20 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {makeStrictDB} from './strict-db.mjs';
 import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload} from '../src/room-rewards.js';
-import {dryRun,dryRunId,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainRaw,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity} from '../../tools/ops/room-reward-reconcile.mjs';
+import {readFileSync,existsSync} from 'node:fs';
+import {dryRun,dryRunId,applyUnpin as applyUnpinRaw,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
+// Đích D1 của test: --apply bắt buộc --database-id khớp database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw` thêm
+// --config/--db/--database-id và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --database-id).
+const DBID='11111111-2222-3333-4444-555555555555';
+const cfgFor=(name,id=DBID)=>`[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${name}"\ndatabase_id = "${id}"\n`;
+const mainRaw=(argv,deps={})=>{
+  const a=[...argv],val=f=>a.includes(f)?a[a.indexOf(f)+1]:null;
+  if(a.includes('--apply')&&deps.db&&!a.includes('--config'))a.push('--config','c.toml');
+  if(a.includes('--apply')&&deps.db&&!a.includes('--db'))a.push('--db','d1');
+  if(a.includes('--apply')&&!deps.noDbId&&!a.includes('--database-id'))a.push('--database-id',DBID);
+  const d={...deps};if(a.includes('--config')&&!d.readConfig)d.readConfig=()=>cfgFor(val('--db')||'d1');
+  return mainReal(a,d);
+};
 // Mọi test cũ chạy với xác nhận outbox (--confirm-outbox-checked + --grant-hash lấy từ dry-run --id ngay trước khi apply); các test của cờ
 // này gọi bản `Raw` hoặc truyền confirmOutboxChecked/expectedGrantHash tường minh.
 const applyUnpin=async(db,id,o)=>applyUnpinRaw(db,id,{confirmOutboxChecked:true,expectedGrantHash:(await dryRunId(db,id)).entries[0].grantHash,...o});
@@ -443,6 +456,48 @@ await test('(P1 own ledger row) S1/S2 guard the very ledger row (same hash) that
   const undoD=d.after(/^UPDATE room_rewards SET claimed=0/,insertOwn(d));const resD=await applyUnpin(d.DB,'a-match',{audit:auditTo([])});undoD();
   assert.equal(resD.status,'partial');assert.equal(d.pins().length,1,'the quarantine was not deleted');
 });
+await test('(P1 position, every branch) the position row is ALWAYS read: a grant WITHOUT producer/sequence on a receipt that already has a position row is b-verify-manual; a position row that appears between S1 and S2 / before S2, S3 or the final snapshot is never applied',async()=>{
+  const POS={producer:PRODUCER,sequence:5};
+  const insertPos=w=>()=>w.DB.raw.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,1)').run('a-match',POS.producer,POS.sequence);
+  // 1) Receipt có position sẵn (nguồn khác) mà grant không mang producer/sequence -> b-verify-manual, apply từ chối, không ghi gì.
+  const a=world();await matchingPinned(a,'a-match',BAD,{},POS);const before=a.dump();
+  const entry=(await dryRunId(a.DB,'a-match')).entries[0];
+  assert.equal(entry.class,'b-verify-manual');assert.equal(entry.action,'verify-manual');assert.match(entry.note,/KHÔNG mang producer\/sequence/);assert.deepEqual(entry.position.row,POS);assert.equal(entry.position.grant,null);
+  await assert.rejects(applyUnpinRaw(a.DB,'a-match',{audit:auditTo([]),confirmOutboxChecked:true,expectedGrantHash:entry.grantHash}),/refuse: a-match thuộc loại b-verify-manual/);assert.equal(a.dump(),before);
+  assert.equal((await dryRun(a.DB)).entries.find(e=>e.id==='a-match').class,'b-verify-manual','the whole-table dry-run says the same');
+  // 2) Vắng lúc inspect (grant không mang position) thì phải còn vắng: xuất hiện trước S1 -> noop-guard; giữa S1 và S2 -> partial, quarantine KHÔNG bị xóa.
+  const b=world();await matchingPinned(b);const undoB=b.before(/^UPDATE room_rewards SET claimed=0/,insertPos(b));
+  const resB=await applyUnpin(b.DB,'a-match',{audit:auditTo([])});undoB();assert.equal(resB.status,'noop-guard');assert.equal(b.row('a-match').claimed,2);assert.equal(b.pins().length,1);
+  const c=world();await matchingPinned(c);const undoC=c.after(/^UPDATE room_rewards SET claimed=0/,insertPos(c));
+  const resC=await applyUnpin(c.DB,'a-match',{audit:auditTo([])});undoC();assert.equal(resC.status,'partial');assert.equal(resC.applied,false);assert.deepEqual(resC.changes,{receipt:1,quarantine:0,ledger:null});assert.equal(c.pins().length,1,'the quarantine was not deleted');
+  // 3) Giữa S2 và S3: S3 guard vị trí -> partial (changes.ledger=0), sổ không bị resolve.
+  const d=world();await matchingPinned(d);const undoD=d.after(/^DELETE FROM room_reward_quarantine/,insertPos(d));
+  const resD=await applyUnpin(d.DB,'a-match',{audit:auditTo([])});undoD();assert.equal(resD.status,'partial');assert.deepEqual(resD.changes,{receipt:1,quarantine:1,ledger:0});assert.equal(d.ledger('a-match')[0].resolved,0);
+  // 4) Ngay trước snapshot cuối (khi lúc inspect chưa có hàng sổ nên không có S3): snapshot thấy p_present -> partial.
+  const e=world();await matchingPinned(e);e.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");const undoE=e.beforeRead(/AS ledger_table_present/,insertPos(e));
+  const resE=await applyUnpin(e.DB,'a-match',{audit:auditTo([])});undoE();assert.equal(resE.status,'partial');assert.equal(resE.applied,false);assert.match(resE.cleanup,/room_reward_positions/);
+  // 5) Đối chứng: không đổi gì -> applied.
+  const f=world();await matchingPinned(f);assert.equal((await applyUnpin(f.DB,'a-match',{audit:auditTo([])})).status,'applied');
+});
+await test('(P1 owner mapping) grant WITHOUT uid: owner is derived from users.ten=grant.account, so that mapping is guarded in S1/S2/S3 and in the final snapshot; a grant WITH uid is not affected',async()=>{
+  const NOUID={uid:undefined,characterId:undefined},rename="UPDATE users SET ten='someone-else' WHERE id=1";
+  const mk=async()=>{const w=world();await matchingPinned(w,'a-match',BAD,NOUID);return w;};
+  const a=await mk(),ea=(await dryRunId(a.DB,'a-match')).entries[0];assert.equal(ea.class,'a-unpin');assert.equal(ea.grant.uid,undefined,'the stored grant carries no uid');
+  // Tên bị chuyển sang user khác trước S1 -> noop-guard; giữa S1 và S2 -> partial và quarantine KHÔNG bị xóa; giữa S2 và S3 -> partial (ledger 0).
+  const b=await mk();const undoB=b.before(/^UPDATE room_rewards SET claimed=0/,()=>b.DB.raw.exec(rename));
+  const resB=await applyUnpin(b.DB,'a-match',{audit:auditTo([])});undoB();assert.equal(resB.status,'noop-guard');assert.equal(b.row('a-match').claimed,2);
+  const c=await mk();const undoC=c.after(/^UPDATE room_rewards SET claimed=0/,()=>c.DB.raw.exec(rename));
+  const resC=await applyUnpin(c.DB,'a-match',{audit:auditTo([])});undoC();assert.equal(resC.status,'partial');assert.deepEqual(resC.changes,{receipt:1,quarantine:0,ledger:null});assert.equal(c.pins().length,1,'S2 did not delete the pin');
+  const d=await mk();const undoD=d.after(/^DELETE FROM room_reward_quarantine/,()=>d.DB.raw.exec(rename));
+  const resD=await applyUnpin(d.DB,'a-match',{audit:auditTo([])});undoD();assert.equal(resD.status,'partial');assert.deepEqual(resD.changes,{receipt:1,quarantine:1,ledger:null},'the product predicate re-read before S3 already refuses: S3 is not even sent');assert.equal(d.ledger('a-match')[0].resolved,0);
+  // Snapshot cuối (không có S3): ánh xạ tên bị đổi ngay trước snapshot -> partial, có lý do về tên tài khoản.
+  const e=await mk();e.DB.raw.exec("DELETE FROM room_reward_conflicts WHERE id='a-match'");const undoE=e.beforeRead(/AS ledger_table_present/,()=>e.DB.raw.exec(rename));
+  const resE=await applyUnpin(e.DB,'a-match',{audit:auditTo([])});undoE();assert.equal(resE.status,'partial');assert.match(resE.cleanup,/tên tài khoản của grant không còn ánh xạ/);
+  // Đối chứng: không đổi -> applied; grant CÓ uid thì ánh xạ tên không phải điều kiện (đổi tên không chặn).
+  const f=await mk();assert.equal((await applyUnpin(f.DB,'a-match',{audit:auditTo([])})).status,'applied');
+  const g=world();await matchingPinned(g);const undoG=g.before(/^UPDATE room_rewards SET claimed=0/,()=>g.DB.raw.exec(rename));
+  assert.equal((await applyUnpin(g.DB,'a-match',{audit:auditTo([])})).status,'applied');undoG();
+});
 await test('(final snapshot ledger table) the ledger table is checked INSIDE the final snapshot: created (with an unresolved conflict) right after S2, or dropped after S2, is never applied; exit code 2',async()=>{
   const CREATE='CREATE TABLE room_reward_conflicts(id TEXT NOT NULL,grant_hash TEXT NOT NULL,reason TEXT NOT NULL,grant TEXT NOT NULL,first_seen INTEGER NOT NULL,last_seen INTEGER NOT NULL,resolved INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(id,grant_hash))';
   const mkAbsent=async()=>{const w=world();await matchingPinned(w);w.DB.raw.exec('DROP TABLE room_reward_conflicts');return w;};
@@ -537,25 +592,68 @@ await test('(paging) the whole-table dry-run pages by key with LIMIT: quarantine
   assert.deepEqual(JSON.parse(out[0]).entries.map(e=>e.id),['q-1','q-2','q-3','q-4','q-5']);
   assert.deepEqual((await dryRun(w.DB,{pageSize:2})).entries.map(e=>[e.id,e.versions.length]),(await dryRun(w.DB,{pageSize:1000})).entries.map(e=>[e.id,e.versions.length]));
 });
+const STG='aaaaaaaa-1111-4111-8111-111111111111',PRD='bbbbbbbb-2222-4222-8222-222222222222';
 await test('(target) every audit line and the dry-run output carry the D1 target (db, config, mode, database_id from config) to tell staging from production',async()=>{
-  const toml='name = "x"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-prod"\ndatabase_id = "prod-id-1111"\n\n[env.staging]\n[[env.staging.d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-staging"\ndatabase_id = "stg-id-2222"\n';
-  assert.deepEqual(d1Identity(toml,'vltk-web-staging').map(b=>[b.section,b.database_id]),[['env.staging.d1_databases','stg-id-2222']]);
-  assert.deepEqual(d1Identity(toml,'vltk-web-prod').map(b=>b.database_id),['prod-id-1111']);
+  const toml='name = "x"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-prod"\ndatabase_id = "'+PRD+'"\n\n[env.staging]\n[[env.staging.d1_databases]]\nbinding = "DB"\ndatabase_name = "vltk-web-staging"\ndatabase_id = "'+STG+'"\n';
+  assert.deepEqual(d1Identity(toml,'vltk-web-staging').map(b=>[b.section,b.database_id]),[['env.staging.d1_databases',STG]]);
+  assert.deepEqual(d1Identity(toml,'vltk-web-prod').map(b=>b.database_id),[PRD]);
   assert.deepEqual(d1Identity(toml,'nope'),[]);
+  const tomlStg=cfgFor('vltk-web-staging',STG),tomlPrd=cfgFor('vltk-web-prod',PRD);
   const w=world();await matchingPinned(w);const out=[],audit=[];
-  const deps={err(){},log:s=>out.push(s),spawn:fakeWrangler(w,[]),platform:'linux',hashDb:w.DB,readConfig:()=>toml,append:l=>audit.push(l)};
+  const deps={err(){},log:s=>out.push(s),spawn:fakeWrangler(w,[]),platform:'linux',hashDb:w.DB,readConfig:()=>tomlStg,append:l=>audit.push(l)};
   assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--id','a-match'],deps),0);
-  const t=JSON.parse(out[0]).target;assert.deepEqual([t.db,t.config,t.mode],['vltk-web-staging','wr.toml','remote']);assert.equal(t.databaseIds[0].database_id,'stg-id-2222');
-  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl'],deps),0);
-  assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id==='stg-id-2222'),'intent and result lines carry the target');
+  const t=JSON.parse(out[0]).target;assert.deepEqual([t.db,t.config,t.mode],['vltk-web-staging','wr.toml','remote']);assert.equal(t.databaseIds[0].database_id,STG);assert.equal(t.databaseId,STG,'the dry-run prints the locked database_id');
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl','--database-id',STG],deps),0);
+  assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id===STG&&l.target.databaseId===STG),'intent and result lines carry the target and the uuid');
   // Cùng grantHash trên prod: định danh đích khác -> hồ sơ phân biệt được.
   const w2=world();await matchingPinned(w2);const audit2=[];
-  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl'],{...deps,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
-  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseIds[0].database_id==='prod-id-1111'));
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl','--database-id',PRD],{...deps,readConfig:()=>tomlPrd,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
+  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseId===PRD));
   assert.equal(audit.at(-1).grantHash,audit2.at(-1).grantHash,'same grantHash, different target');
-  // Lỗi đọc config: không chặn, nhưng ghi rõ.
+  // Lỗi đọc config với D1 TIÊM (test): không chặn dry-run, nhưng ghi rõ; với D1 thật thì không xác định được đích -> từ chối (xem test khóa đích).
   const w3=world();await matchingPinned(w3);const out3=[];
-  assert.equal(await main(['--config','missing.toml','--db','d','--remote'],{...deps,spawn:fakeWrangler(w3,[]),readConfig:()=>{throw new Error('ENOENT');},log:s=>out3.push(s)}),0);assert.match(JSON.parse(out3[0]).target.configError,/ENOENT/);
+  assert.equal(await mainReal(['--config','missing.toml','--db','d','--remote','--id','a-match'],{db:w3.DB,err(){},log:s=>out3.push(s),readConfig:()=>{throw new Error('ENOENT');}}),0);assert.match(JSON.parse(out3[0]).target.configError,/ENOENT/);assert.equal(JSON.parse(out3[0]).target.databaseId,null);
+});
+await test('(D1 target lock) one database_id for the whole run: not unique -> refuse (dry-run too); apply needs --database-id equal to the dry-run one; every wrangler call uses one FROZEN config; config changed before a write -> refused, nothing written',async()=>{
+  const run=async(argv,{config=cfgFor('d1',STG),world:w=world(),extra={}}={})=>{
+    const calls=[],errs=[],audit=[],out=[],frozen=[];
+    const inner=fakeWrangler(w,calls),readCalls=[];
+    const spawn=(cmd,args)=>{const cfgPath=args[args.indexOf('--config')+1];frozen.push({path:cfgPath,text:readFileSync(cfgPath,'utf8')});return inner(cmd,args);};
+    const deps={err:s=>errs.push(s),log:s=>out.push(s),spawn,platform:'linux',append:l=>audit.push(l),hashDb:w.DB,readConfig:p=>{readCalls.push(p);return typeof config==='function'?config(readCalls.length):config;},...extra};
+    const code=await main(argv,deps);return {code,calls,errs,audit,out,frozen,readCalls,w};
+  };
+  const A=['--config','wr.toml','--db','d1','--remote'],APPLY=[...A,'--apply','--id','a-match','--audit','a.jsonl'];
+  const fresh=async()=>{const w=world();await matchingPinned(w);return w;};
+  // 1) Một config frozen cho MỌI lệnh; nội dung chỉ chứa đúng khối đã khóa; thư mục tạm bị xóa sau khi chạy.
+  const w1=await fresh(),r1=await run([...APPLY,'--database-id',STG],{world:w1});
+  assert.equal(r1.code,0);assert.ok(r1.frozen.length>=4);assert.equal(new Set(r1.frozen.map(f=>f.path)).size,1,'one frozen config for every command');
+  assert.notEqual(r1.frozen[0].path,'wr.toml','wrangler is NOT pointed at the original --config');assert.ok(!existsSync(r1.frozen[0].path),'the temporary frozen config is removed');
+  assert.equal((r1.frozen[0].text.match(/\[\[d1_databases\]\]/g)||[]).length,1);assert.match(r1.frozen[0].text,new RegExp('database_id = "'+STG+'"'));assert.match(r1.frozen[0].text,/database_name = "d1"/);
+  assert.ok(r1.audit.length>=2&&r1.audit.every(l=>l.target.databaseId===STG),'every audit line carries the uuid');
+  // 2) --apply không có --database-id / sai uuid -> từ chối trước mọi lệnh (không spawn, không ghi, không audit).
+  for(const [label,flags] of [['missing',[]],['wrong',['--database-id',PRD]]]){
+    const w=await fresh(),before=w.dump(),r=await run([...APPLY,...flags],{world:w,extra:{noDbId:true}});
+    assert.equal(r.code,2,label);assert.match(r.errs.join('\n'),label==='missing'?/--database-id/:/KHÔNG khớp database_id/,label);assert.equal(r.calls.length,0,label+': wrangler never spawned');assert.equal(r.audit.length,0,label);assert.equal(w.dump(),before,label);
+  }
+  // 3) Không xác định được MỘT database_id duy nhất -> từ chối (cả dry-run): nhiều id khác nhau, chỉ có trong [env.*], thiếu id, không phải UUID.
+  const two=cfgFor('d1',STG)+cfgFor('d1',PRD),envOnly='[env.production]\n[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "d1"\ndatabase_id = "'+PRD+'"\n',noId='[[d1_databases]]\nbinding = "DB"\ndatabase_name = "d1"\n',badId=cfgFor('d1','not-a-uuid');
+  for(const [label,config] of [['two ids',two],['env only',envOnly],['no id',noId],['not a uuid',badId]]){
+    for(const argv of [A,[...APPLY,'--database-id',STG]]){
+      const w=await fresh(),before=w.dump(),r=await run(argv,{world:w,config});
+      assert.equal(r.code,2,label);assert.match(r.errs.join('\n'),/MỘT database_id duy nhất|không xác định được/,label);assert.equal(r.calls.length,0,label+': nothing spawned');assert.equal(w.dump(),before,label);
+    }
+  }
+  assert.equal(lockTarget(two.replace(PRD,STG),'d1').databaseId,STG,'the same id in two blocks is still unique');
+  // 4) Config đổi (sang DB khác) SAU khi khóa và TRƯỚC lệnh ghi đầu tiên -> từ chối, không ghi gì; lệnh đọc đã dùng bản frozen.
+  const w4=await fresh(),before4=w4.dump();
+  const r4=await run([...APPLY,'--database-id',STG],{world:w4,config:n=>n===1?cfgFor('d1',STG):cfgFor('d1',PRD)});
+  assert.equal(r4.code,2);assert.match(r4.errs.join('\n'),/database_id của --db trong --config đã đổi/);assert.equal(w4.dump(),before4,'nothing written');
+  assert.ok(!r4.calls.some(c=>!/^SELECT/i.test(c.args[c.args.indexOf('--command')+1])),'no write command reached wrangler');
+  assert.ok(r4.frozen.every(f=>f.text.includes(STG)&&!f.text.includes(PRD)),'every command that did run used the frozen (approved) id');
+  assert.deepEqual(r4.audit.map(l=>l.status),['intent','error']);assert.ok(r4.audit.every(l=>l.target.databaseId===STG));
+  // 5) --local: trạng thái local vẫn nằm cạnh config GỐC (--persist-to), không nằm trong thư mục tạm của bản frozen.
+  const w5=await fresh(),r5=await run(['--config','sub/wr.toml','--db','d1','--local','--id','a-match'],{world:w5});
+  assert.equal(r5.code,0);assert.ok(r5.calls.every(c=>{const v=c.args[c.args.indexOf('--persist-to')+1];return c.args.includes('--persist-to')&&/sub[\\/]\.wrangler[\\/]state$/.test(v);}),'--persist-to points beside the original config');
 });
 await test('apply reads ONLY the target id: no unfiltered SELECT over quarantine / ledger (unrelated backlog is never downloaded)',async()=>{
   const w=world();await matchingPinned(w);for(let i=0;i<30;i++)await pinned(w,'noise-'+i);
@@ -590,7 +688,7 @@ await test('(S3 versions) another unresolved grant version for the same id appea
   const res=await applyUnpin(w.DB,'a-match',{audit:auditTo([])});undo();
   assert.equal(res.status,'partial');assert.equal(res.applied,false);assert.deepEqual(res.changes,{receipt:1,quarantine:1,ledger:0});
   const rows=w.ledger('a-match');assert.equal(rows.length,2);assert.ok(rows.every(r=>r.resolved===0),'neither version is resolved');assert.equal(rows.find(r=>r.grant_hash!=='version-b').last_seen,lastSeenA,'A unchanged: only the versions guard stopped S3');
-  assert.match(res.cleanup,/giữ nguyên chưa resolved/);
+  assert.match(res.cleanup,/guard của S3 không khớp/);assert.match(res.cleanup,/KHÔNG khẳng định trạng thái hiện tại của sổ/);assert.doesNotMatch(res.cleanup,/giữ nguyên chưa resolved/,'no claim about the current state of the ledger');
 });
 await test('(outbox) a-unpin refuses --apply without --confirm-outbox-checked (nothing written, no audit line); with it the audit records the flag and operator',async()=>{
   const w=world();await matchingPinned(w);const before=w.dump(),lines=[];
