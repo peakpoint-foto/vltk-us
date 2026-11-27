@@ -90,6 +90,9 @@ export const ACTION=Object.freeze({unpin:'unpin',verify:'verify-manual',claimed:
 const plain=text=>{try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}};
 const withoutSealed=grant=>{const {_sealed,...rest}=grant;return rest;};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Kho trạng thái --local nằm cạnh config GỐC; token --local mang 12 hex đầu của sha256(đường dẫn kho) để phê duyệt gắn với CẢ kho (T09-B13 concern 3).
+export const localStatePath=config=>resolve(dirname(resolve(config)),'.wrangler/state');
+export const localStateTag=async config=>(await sha256Hex(localStatePath(config))).slice(0,12);
 const sha256Hex=async text=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(text))))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const OUTBOX_NOTE='--confirm-outbox-checked và --grant-hash là lời xác nhận của người vận hành, công cụ KHÔNG kiểm chứng được bằng máy (không thấy outbox của Durable Object). --grant-hash gắn xác nhận với ĐÚNG phiên bản grant đã đối chiếu: công cụ đọc lại và từ chối (không ghi) nếu hash hiện tại khác hash được cung cấp, và audit lưu hash. Log room-reward-conflict-pending / room-reward-ledger-deferred / room-reward-ledger-error chỉ có id, không phân biệt phiên bản grant nên KHÔNG chứng minh outbox không đổi từ A sang B. Chỉ dùng hai tham số này khi có bằng chứng độc lập từ nguồn có thẩm quyền: nội dung/phiên bản outbox lấy từ dump/storage của Durable Object, hoặc hồ sơ sự kiện sinh grant, cho thấy chỉ có đúng phiên bản grant có grantHash đó. Không có bằng chứng đó thì KHÔNG dùng: xử lý theo đường thủ công b-verify-manual (runbook mục 4)';
 const REDO=id=>`KHÔNG có lệnh SQL thủ công bỏ guard. Chạy lại dry-run --id ${id}, đọc lại receipt/quarantine/sổ/phiên bản cạnh tranh (và grantHash); nếu vẫn đúng (và đã có bằng chứng độc lập về outbox, xem --confirm-outbox-checked/--grant-hash) thì chạy lại cùng lệnh --apply --id ${id}: S3 áp lại đúng các guard`;
@@ -176,7 +179,7 @@ export async function inspect(db,id,versions=[]){
   // Hàng sổ chỉ đáng tin khi khóa `grant_hash` đúng bằng hash TÍNH LẠI từ cột `grant` (cùng hàm grantHash của sản phẩm): hàng sổ bị sửa/hỏng
   // (khóa của A nhưng nội dung B) có thể làm ta gỡ ghim A rồi đóng hàng chứa B.
   for(const v of versions){const g=plain(v.grant);let computed=null;try{computed=g?await grantHash(g):null;}catch{computed=null;}parsed.push({hash:v.grant_hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:g,raw:v.grant,computed});}
-  entry.versions=parsed.map(v=>({hash:v.hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:v.grant,hashOk:v.computed===v.hash}));
+  entry.versions=parsed.map(v=>({hash:v.hash,reason:v.reason,first_seen:v.first_seen,last_seen:v.last_seen,grant:v.grant,raw:v.grant?undefined:String(v.raw??'').slice(0,4000),hashOk:v.computed===v.hash}));
   const pinned=pin&&pin.whole?plain(pin.payload):null;
   const fallback=[...parsed].filter(v=>v.grant).sort((a,b)=>b.last_seen-a.last_seen)[0]?.grant??null;
   const grant=pin?pinned:fallback;
@@ -210,6 +213,8 @@ export async function inspect(db,id,versions=[]){
   plan.position=position;
   const row=await readOne(db.prepare('SELECT producer,sequence FROM room_reward_positions WHERE receipt_id=?').bind(id),POSITION_SHAPE,'position');
   entry.position={grant:position,row:row?{producer:row.producer,sequence:row.sequence}:null};
+  // receiptHash phủ CẢ hàng position đã đọc (T09-B13 concern 1): apply chỉ chạy khi position vẫn đúng như dry-run đã duyệt, không chỉ như lúc inspect của chính lần apply.
+  entry.receiptHash=await sha256Hex(JSON.stringify({receipt:entry.receipt,position:entry.position.row}));
   if(position){
     if(row&&!(row.producer===position.producer&&row.sequence===position.sequence))return note('position-mismatch','hàng room_reward_positions của receipt lệch producer/sequence của grant: sửa payload là không đủ, không gỡ ghim; xác minh thủ công');
   }else if(row)return note('b-verify-manual',`receipt đã có hàng room_reward_positions (${row.producer}#${row.sequence}) nhưng grant đã lưu KHÔNG mang producer/sequence: vị trí đến từ nguồn khác mà grant không chứng minh được; không gỡ ghim/dọn, xác minh thủ công theo runbook mục 4`,ACTION.verify);
@@ -275,7 +280,7 @@ export async function dryRunId(db,id){
     ledgerRows:rows.map(r=>({hash:r.grant_hash,reason:r.reason,first_seen:r.first_seen,last_seen:r.last_seen,resolved:!!r.resolved,grant:plain(r.grant)}))};
 }
 // Các ca cần người xác minh (không tự sửa): ghi JSONL bằng chứng để đính vào hồ sơ duyệt.
-export const evidenceLines=report=>report.entries.filter(e=>e.class==='b-verify-manual'||e.class==='position-mismatch').map(e=>JSON.stringify({target:report.target??null,id:e.id,class:e.class,note:e.note,receiptNow:e.receipt,grantStored:e.grant,evidence:e.evidence??null,position:e.position??null,versions:e.versions}));
+export const evidenceLines=report=>report.entries.filter(e=>e.class==='b-verify-manual'||e.class==='position-mismatch'||e.class==='grant-unreadable').map(e=>JSON.stringify({target:report.target??null,id:e.id,class:e.class,note:e.note,receiptNow:e.receipt,grantStored:e.grant,evidence:e.evidence??null,position:e.position??null,versions:e.versions}));
 // Định danh đích D1: mỗi dòng audit và đầu ra dry-run mang {db, config, mode, databaseIds}, để đối chiếu với hồ sơ duyệt và phân biệt staging
 // với production có cùng grantHash. databaseIds lấy từ khối [[...d1_databases]] của config khớp --db (theo database_name hoặc binding): có thể
 // có nhiều khối (top-level và [env.*]); không đọc được/không khớp thì mảng rỗng (khi đó chỉ có tên --db và --config).
@@ -386,7 +391,9 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   const before={receipt:entry.receipt,quarantine:entry.quarantine,grant:entry.grant,position:entry.position??null};
   audit({at:now(),operator,id,action,target,status:'intent',confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,before});
   const finish=(status,extra={})=>{
-    const line={at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...extra};audit(line);
+    const line={at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...extra};
+    // Lỗi ghi audit SAU thao tác không được che kết quả D1 (T09-B13 concern 5): trả kết quả thật kèm auditError.
+    try{audit(line);}catch(e){extra={...extra,auditError:e.message};}
     return {id,applied:status==='applied',status,changes:{...changes},...extra};
   };
   // Pha hiện tại (`step`): 'receipt' (S1, ghi) / 'quarantine' (S2, ghi) / 'read-before-S3' (đọc) / 'ledger' (S3, ghi) / 'read-final' (đọc). `sent` = các lệnh ghi ĐÃ GỬI
@@ -481,8 +488,9 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
         :step==='ledger'?`quarantine đã gỡ nhưng sổ conflict chưa resolved (bước S3 bị D1 từ chối). ${REDO(id)}`
         :changes.receipt===1?`receipt ${id} đã claimed=0 (S1 xong) và câu lệnh bước ${step} bị D1 từ chối. Không khẳng định trạng thái hiện tại: chạy dry-run --id ${id} đọc lại rồi mới chạy tiếp`:'chạy lại dry-run --id '+id+' để xem trạng thái';
     }
-    audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...(precheckRefused?{precheckRefused}:{}),error:error.message,cleanup});
-    throw Object.assign(error,{auditStatus:status,cleanup});
+    let auditError=null;
+    try{audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...(precheckRefused?{precheckRefused}:{}),error:error.message,cleanup});}catch(e){auditError=e.message;}
+    throw Object.assign(error,{auditStatus:status,cleanup:auditError?cleanup+' (LƯU Ý: ghi audit kết quả thất bại: '+auditError+'; ghi tay trạng thái này vào audit)':cleanup,...(auditError?{auditError}:{})});
   }
 }
 // ---- Adapter wrangler d1 execute ----
@@ -590,7 +598,7 @@ export function parseArgs(argv){
     if(flags.has(key))args[key]=true;
     else if(key==='grant-hash'){const v=argv[++i];if(!v||!/^[0-9a-f]{64}$/.test(v))throw new Error('--grant-hash cần đúng 64 ký tự hex (grantHash lấy từ dry-run --id)');args[key]=v;}
     else if(key==='receipt-hash'||key==='quarantine-hash'){const v=argv[++i];if(!v||!/^([0-9a-f]{64}|none)$/.test(v))throw new Error('--'+key+' cần 64 ký tự hex hoặc `none` (đúng như '+(key==='receipt-hash'?'receiptHash':'quarantineHash')+' dry-run --id in ra; `none` khi vắng)');args[key]=v;}
-    else if(key==='target'){const v=argv[++i],m=/^(remote|local):(.+)$/.exec(v||'');if(!m||!UUID.test(m[2]))throw new Error('--target cần dạng <remote|local>:<uuid> (target.token in ở dry-run đã được duyệt)');args[key]=m[1]+':'+m[2].toLowerCase();}
+    else if(key==='target'){const v=argv[++i],m=/^(remote|local):([^@]+)(@[0-9a-f]{12})?$/i.exec(v||'');if(!m||!UUID.test(m[2])||(m[1]==='remote'&&m[3]))throw new Error('--target cần dạng <remote|local>:<uuid> (local: <uuid>@<12 hex kho trạng thái>) đúng như target.token in ở dry-run đã được duyệt');args[key]=m[1]+':'+m[2].toLowerCase()+(m[3]?m[3].toLowerCase():'');}
     else if(key==='database-id')throw new Error('--database-id đã được thay bằng --target <remote|local>:<uuid> (target.token in ở dry-run đã được duyệt; gắn phê duyệt với CẢ chế độ lẫn uuid)');
     else if(['config','db','id','audit','evidence'].includes(key)){const v=argv[++i];if(!v||v.startsWith('--'))throw new Error('--'+key+' thiếu giá trị');args[key]=key==='id'?v:safeArg(key,v);}
     else throw new Error('tham số lạ: '+a);
@@ -640,7 +648,7 @@ export async function main(argv,deps={}){
     catch(e){target.configError='không đọc được config để lấy database_id: '+e.message;}
     if(configText!==null){try{lock=lockTarget(configText,args.db);target.databaseId=lock.databaseId;}catch(e){target.lockError=e.message;}}
   }
-  target.token=target.mode&&target.databaseId?target.mode+':'+target.databaseId:null;   // phê duyệt gắn với CẢ chế độ lẫn uuid
+  target.token=target.mode&&target.databaseId?target.mode+':'+target.databaseId+(target.mode==='local'&&args.config?'@'+await localStateTag(args.config):''):null;   // phê duyệt gắn với CẢ chế độ lẫn uuid
   // Không có D1 tiêm: đích PHẢI là một database_id duy nhất (cả dry-run, vì dry-run in databaseId để người duyệt đối chiếu).
   if(!deps.db&&!lock){err('STOP: không xác định được MỘT database_id duy nhất cho --db '+args.db+' từ --config '+args.config+': '+(target.lockError||target.configError));return 2;}
   if(args.apply){
@@ -654,7 +662,7 @@ export async function main(argv,deps={}){
       frozenDir=mkdtempSync(join(tmpdir(),'room-reward-reconcile-'));
       const frozen=join(frozenDir,'wrangler.toml');writeFileSync(frozen,freezeConfig(lock,configText));
       // Trạng thái --local nằm cạnh config (mặc định `<thư mục config>/.wrangler/state`): giữ nguyên thư mục của config GỐC dù đọc bản đóng băng.
-      const persistTo=args.local?safeArg('persist-to',resolve(dirname(resolve(args.config)),'.wrangler/state')):null;
+      const persistTo=args.local?safeArg('persist-to',localStatePath(args.config)):null;
       // Lưới an toàn trước MỖI lệnh ghi: đọc lại config gốc, từ chối (chưa gửi) nếu database_id của --db đã đổi so với lúc khóa.
       const recheck=()=>{
         let now;
@@ -674,6 +682,7 @@ export async function main(argv,deps={}){
     const audit=deps.append||(line=>appendFileSync(args.audit,JSON.stringify(line)+'\n'));
     const result=await applyUnpin(db,args.id,{audit,target,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked'],confirmClaimCasDeployed:!!args['confirm-claim-cas-deployed'],expectedGrantHash:args['grant-hash']??null,expectedReceiptHash:args['receipt-hash']??null,expectedQuarantineHash:args['quarantine-hash']??null});
     log(JSON.stringify(result));
+    if(result.auditError)err('CẢNH BÁO: kết quả D1 là '+result.status+' nhưng ghi audit thất bại ('+result.auditError+'): ghi tay dòng audit này');
     return result.applied?0:2;
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
   finally{if(frozenDir)try{rmSync(frozenDir,{recursive:true,force:true});}catch{/* thư mục tạm: bỏ qua */}}

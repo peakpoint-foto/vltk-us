@@ -7,17 +7,18 @@ import {makeStrictDB} from './strict-db.mjs';
 import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload,claimRoomRewards} from '../src/room-rewards.js';
 import {envNT} from '../src/nguyentu.js';
 import {readFileSync,existsSync} from 'node:fs';
+import {localStateTag,localStatePath} from '../../tools/ops/room-reward-reconcile.mjs';
 import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
 // Đích D1 của test: --apply bắt buộc --target <remote|local>:<uuid> khớp CẢ chế độ lẫn database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw`
 // thêm --config/--db/--target (chế độ lấy từ --local/--remote; D1 tiêm không nêu chế độ thì thêm --remote) và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --target).
 const DBID='11111111-2222-3333-4444-555555555555';
 const cfgFor=(name,id=DBID)=>`[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${name}"\ndatabase_id = "${id}"\n`;
-const mainRaw=(argv,deps={})=>{
+const mainRaw=async(argv,deps={})=>{
   const a=[...argv],val=f=>a.includes(f)?a[a.indexOf(f)+1]:null;
   if(a.includes('--apply')&&deps.db&&!a.includes('--config'))a.push('--config','c.toml');
   if(a.includes('--apply')&&deps.db&&!a.includes('--db'))a.push('--db','d1');
   if(a.includes('--apply')&&deps.db&&!a.includes('--local')&&!a.includes('--remote'))a.push('--remote');
-  if(a.includes('--apply')&&!deps.noDbId&&!a.includes('--target'))a.push('--target',(a.includes('--local')?'local':'remote')+':'+DBID);
+  if(a.includes('--apply')&&!deps.noDbId&&!a.includes('--target'))a.push('--target',(a.includes('--local')?'local':'remote')+':'+DBID+(a.includes('--local')&&val('--config')?'@'+await localStateTag(val('--config')):''));
   const d={...deps};if(a.includes('--config')&&!d.readConfig)d.readConfig=()=>cfgFor(val('--db')||'d1');
   return mainReal(a,d);
 };
@@ -623,9 +624,9 @@ await test('(target) every audit line and the dry-run output carry the D1 target
   assert.equal(await main(['--config','wr.toml','--db','vltk-web-staging','--remote','--apply','--id','a-match','--audit','a.jsonl','--target','remote:'+STG],deps),0);
   assert.ok(audit.length>=2&&audit.every(l=>l.target&&l.target.db==='vltk-web-staging'&&l.target.config==='wr.toml'&&l.target.mode==='remote'&&l.target.databaseIds[0].database_id===STG&&l.target.databaseId===STG&&l.target.token==='remote:'+STG),'intent and result lines carry the target, the uuid and the token');
   // Cùng grantHash trên prod: định danh đích khác -> hồ sơ phân biệt được.
-  const w2=world();await matchingPinned(w2);const audit2=[];
-  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl','--target','local:'+PRD],{...deps,readConfig:()=>tomlPrd,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
-  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseId===PRD&&l.target.token==='local:'+PRD));
+  const w2=world();await matchingPinned(w2);const audit2=[];const tagLocal=await localStateTag('wr.toml');
+  assert.equal(await main(['--config','wr.toml','--db','vltk-web-prod','--local','--apply','--id','a-match','--audit','a.jsonl','--target','local:'+PRD+'@'+await localStateTag('wr.toml')],{...deps,readConfig:()=>tomlPrd,spawn:fakeWrangler(w2,[]),hashDb:w2.DB,append:l=>audit2.push(l)}),0);
+  assert.ok(audit2.every(l=>l.target.db==='vltk-web-prod'&&l.target.mode==='local'&&l.target.databaseId===PRD&&l.target.token==='local:'+PRD+'@'+tagLocal));
   assert.equal(audit.at(-1).grantHash,audit2.at(-1).grantHash,'same grantHash, different target');
   // Lỗi đọc config với D1 TIÊM (test): không chặn dry-run, nhưng ghi rõ; với D1 thật thì không xác định được đích -> từ chối (xem test khóa đích).
   const w3=world();await matchingPinned(w3);const out3=[];
@@ -1017,6 +1018,48 @@ await test('adapter: literals round-trip quotes and NUL; inlining rejects arity 
   const w=world(),db=wranglerDb(async text=>[{results:w.DB.raw.prepare(text).all().map(r=>({...r}))}]);
   assert.equal((await db.prepare('SELECT length(CAST(? AS BLOB)) AS n').bind('a\u0000b\'c').first()).n,5,'raw NUL and quote survive inlining');
   await assert.rejects(()=>db.batch([]),/batch không được hỗ trợ/);
+});
+await test('(T09-B13 c1) receiptHash covers the position row: a row that appears after the approved dry-run makes apply refuse with the old hash',async()=>{
+  const g={producer:PRODUCER,sequence:3};
+  const w=world();await matchingPinned(w,'p-late',BAD,g);   // grant có position, receipt chưa có hàng position
+  const old=await hashesOf(w.DB,'p-late');
+  w.DB.raw.prepare('INSERT INTO room_reward_positions(receipt_id,producer,sequence,published_at) VALUES(?,?,?,1)').run('p-late',g.producer,g.sequence);
+  const cur=await hashesOf(w.DB,'p-late');assert.notEqual(cur.receiptHash,old.receiptHash,'position row is part of receiptHash');
+  const before=w.dump(),lines=[];
+  await assert.rejects(()=>applyUnpinStrict(w.DB,'p-late',{audit:auditTo(lines),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:old.grantHash,expectedReceiptHash:old.receiptHash,expectedQuarantineHash:old.quarantineHash}),/--receipt-hash .*KHÔNG khớp/);
+  assert.equal(w.dump(),before,'nothing written');assert.equal(lines.length,0);
+  assert.equal((await applyUnpinStrict(w.DB,'p-late',{audit:auditTo([]),confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:cur.grantHash,expectedReceiptHash:cur.receiptHash,expectedQuarantineHash:cur.quarantineHash})).status,'applied');
+});
+await test('(T09-B13 c3) a --local target token carries the persist-to state store; another store or an untagged token is refused',async()=>{
+  const a=await localStateTag('one/wr.toml'),b=await localStateTag('two/wr.toml');
+  assert.match(a,/^[0-9a-f]{12}$/);assert.notEqual(a,b,'different state stores give different tags');
+  assert.equal(parseArgs(['--target','local:'+STG+'@'+a]).target,'local:'+STG+'@'+a);
+  assert.throws(()=>parseArgs(['--target','remote:'+STG+'@'+a]),/--target cần dạng/,'remote has no state store');
+  const w=world();await matchingPinned(w);const out=[],errs=[],audit=[];
+  const deps={err:e=>errs.push(e),log:x=>out.push(x),spawn:fakeWrangler(w,[]),platform:'linux',hashDb:w.DB,readConfig:()=>cfgFor('d1',STG),append:l=>audit.push(l)};
+  assert.equal(await main(['--config','wr.toml','--db','d1','--local','--id','a-match'],deps),0);
+  const token=JSON.parse(out[0]).target.token;assert.equal(token,'local:'+STG+'@'+await localStateTag('wr.toml'));
+  const before=w.dump();
+  for(const bad of ['local:'+STG,'local:'+STG+'@'+b]){errs.length=0;assert.equal(await main(['--config','wr.toml','--db','d1','--local','--apply','--id','a-match','--audit','a.jsonl','--target',bad],deps),2,bad);assert.match(errs.join('\n'),/KHÔNG khớp đích thực tế/);}
+  assert.equal(w.dump(),before);assert.equal(audit.length,0);
+});
+await test('(T09-B13 c4) an unreadable ledger row with no pin is exported by --evidence with the raw column text',async()=>{
+  const w=world();await roomRewardSchema(w.DB);
+  w.DB.raw.prepare("INSERT INTO room_reward_conflicts(id,grant_hash,reason,grant,first_seen,last_seen,resolved) VALUES('bad-json',?,?,?,1,1,0)").run('0'.repeat(64),'room-reward-receipt-mismatch','{not json');
+  const report=await dryRunId(w.DB,'bad-json'),e=report.entries[0];
+  assert.equal(e.class,'grant-unreadable');
+  const lines=evidenceLines(report);assert.equal(lines.length,1,'the unreadable id is not dropped from --evidence');
+  const rec=JSON.parse(lines[0]);assert.equal(rec.id,'bad-json');assert.equal(rec.versions[0].raw,'{not json');
+});
+await test('(T09-B13 c5) a failing post-operation audit does not mask the D1 outcome',async()=>{
+  const w=world();await matchingPinned(w);const h=await hashesOf(w.DB,'a-match');
+  const flaky=line=>{if(line.status!=='intent')throw new Error('disk full');};
+  const res=await applyUnpinStrict(w.DB,'a-match',{audit:flaky,confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:h.grantHash,expectedReceiptHash:h.receiptHash,expectedQuarantineHash:h.quarantineHash});
+  assert.equal(res.status,'applied');assert.equal(res.applied,true);assert.equal(res.auditError,'disk full');assert.equal(w.row('a-match').claimed,0,'the write really happened');
+  const x=world();await matchingPinned(x);const hx=await hashesOf(x.DB,'a-match');
+  const undo=x.after(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
+  const err=await applyUnpinStrict(x.DB,'a-match',{audit:flaky,confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hx.grantHash,expectedReceiptHash:hx.receiptHash,expectedQuarantineHash:hx.quarantineHash}).then(()=>null,e=>e);undo();
+  assert.ok(err);assert.equal(err.auditStatus,'unknown-result','the audit failure does not change the classification');assert.equal(err.auditError,'disk full');assert.match(err.cleanup,/ghi audit kết quả thất bại/);
 });
 console.log(`room-reward-reconcile: ${passed} passed, ${failed} failed`);
 if(failed)process.exit(1);
