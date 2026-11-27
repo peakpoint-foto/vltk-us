@@ -135,7 +135,7 @@ export async function choTroi(c) {
         raw.prepare("DELETE FROM cho WHERE id = ? AND user_id = ? AND gia = ? AND u = ? AND n = ?").bind(id, tin.user_id, tin.gia, tin.u, tin.n), chanNT(raw),
         ...ghiChan(raw, nd.id, slot, hero, ver),
         // cộng vàng cho người bán (nhân vật ô thấp nhất của họ) ngay trong SQL — không đọc-rồi-ghi
-        raw.prepare("UPDATE characters SET data = json_set(data, '$.gold', COALESCE(json_extract(data, '$.gold'), 0) + ?), ver = ver + 1, sua_luc = datetime('now') " +
+        raw.prepare("UPDATE characters SET data = json_set(data, '$.gold', COALESCE(json_extract(data, '$.gold'), 0) + CAST(? AS INTEGER)), ver = ver + 1, sua_luc = datetime('now') " +
           "WHERE user_id = ? AND slot = (SELECT MIN(slot) FROM characters WHERE user_id = ?)").bind(tin.gia, tin.user_id, tin.user_id),
         chanNT(raw),
       ]);
