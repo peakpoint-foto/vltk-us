@@ -81,6 +81,29 @@ assert.equal((await cho(own, { viec: 'mua', id: tin3.id })).status, 409);
   assert.equal((await cho(nb, { viec: 'dinhGia', u: 4000051, gia: 900 })).status, 200, 'thu hồi bớt thì đăng tiếp được');
   assert.equal(await dem(), 50);
 }
+// Metadata món (27/11/2026): `ds` trả `mon` = dòng thuộc tính d / cấp m (client vẽ tooltip, tìm theo dòng thuộc tính); không lộ JSON thô `item`, u, n, x, y.
+{
+  const dong = [{ a: 'sublevel_v', v: [7] }];
+  const ban = await player('bandodac', 0, [{ k: 'meleeweapon:1', u: 5000001, n: 1, d: dong, m: 3, x: 2, y: 3 }, { k: 'srv:41', u: 5000002, n: 1 }]);
+  assert.equal((await cho(ban, { viec: 'dinhGia', u: 5000001, gia: 777 })).status, 200);
+  assert.equal((await cho(ban, { viec: 'dinhGia', u: 5000002, gia: 778 })).status, 200);
+  const nguoiXem = await player('nguoixemds', 0);
+  for (const [ten, r] of [['toi', await cho(ban, { viec: 'toi' })], ['ds công khai', await cho(nguoiXem, { viec: 'ds' })]]) {
+    const t = r.body.ds.find(x => x.gia === 777), thuong = r.body.ds.find(x => x.gia === 778);
+    assert.deepEqual(t.mon.d, dong, ten + ': dòng thuộc tính d'); assert.equal(t.mon.m, 3, ten + ': cấp m');
+    assert.equal(t.mon.k, 'meleeweapon:1'); for (const f of ['u', 'n', 'x', 'y']) assert.equal(f in t.mon, false, ten + ': mon không có ' + f);
+    assert.equal('item' in t, false, ten + ': không lộ JSON thô'); assert.equal(thuong.mon?.d, undefined, ten + ': món thường không có d');
+  }
+  // món lớn nhất (2 × 4): sạp 6 × 10 xếp được 6 món (3 / hàng × 2 hàng), món thứ 7 không còn ô → 409, món vẫn ở túi; thu hồi bớt thì đăng tiếp được
+  const to = await player('ban2x4', 0, Array.from({ length: 8 }, (_, i) => ({ k: 'meleeweapon:34', u: 6000000 + i, n: 1 })));
+  for (let i = 0; i < 6; i++) assert.equal((await cho(to, { viec: 'dinhGia', u: 6000000 + i, gia: 50 + i })).status, 200, 'món to ' + (i + 1));
+  const day = await cho(to, { viec: 'dinhGia', u: 6000006, gia: 10 });
+  assert.equal(day.status, 409); assert.match(JSON.stringify(day.body), /không còn đủ ô/);
+  assert.equal((await read(to.id)).bag.length, 2, 'tin bị từ chối: món vẫn ở túi');
+  const [dau] = (await cho(to, { viec: 'toi' })).body.ds;
+  assert.equal((await cho(to, { viec: 'thuHoi', id: dau.id })).status, 200);
+  assert.equal((await cho(to, { viec: 'dinhGia', u: 6000006, gia: 10 })).status, 200, 'có chỗ lại thì đăng được');
+}
 console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một người thắng, thu hồi chen mua không nhân bản, không tự mua tin mình, trần 50 tin/người bán');
 
 // Client src/game/chotroi.js ↔ Worker thật: DOM giả tối thiểu, mạng thật = Net.cho (net.js) -> fetch -> Worker /api/cho.
@@ -161,6 +184,7 @@ console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một n
   assert.equal(C.minh.ds.length, 1, 'ds của server -> sạp của mình');
   assert.equal(C.minh.ds[0].listingId, tin.id); assert.equal(C.minh.ds[0].mua, 1100);
   assert.equal(sapItems().length, 1, 'khung sạp vẽ món vừa bày');
+  { const h = C._hangIt({ id: 9, u: 7, n: 2, k: 'srv:41', gia: 100, mon: { d: [{ a: 'x' }], m: 2, u: 99, n: 99 } }); assert.deepEqual(h.d, [{ a: 'x' }], 'metadata máy chủ vào món của client'); assert.equal(h.m, 2); assert.equal(h.u, 7); assert.equal(h.n, 2); assert.equal(h.listingId, 9); }
   sapItems()[0].onmousemove({}); assert.ok(tips.at(-1)[1].some((l) => /1\D?100/.test(l)), 'giá người mua gồm thuế 10%');
 
   // Bảng Chợ Trời của chính người bán: tin hiện đúng món + số lượng, chủ sạp là "Bạn", nút Mua không mở khung mua

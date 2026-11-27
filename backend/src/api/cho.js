@@ -9,11 +9,27 @@ import { ghiGiaoDich } from "../lichsu.js";
 import { nhanMon } from "../tui.js";
 import { marketSchema } from "../cho-schema.js";
 import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
+import { dat } from "../luoi.js";
+import { itemData } from "../item-data.js";
 
 export const CHO_MOI_NGUOI_BAN = 10;
 // Số tin đang treo tối đa của MỘT người bán. Bằng số hàng `toi` trả về (LIMIT bên dưới): người bán luôn thấy và thu hồi được mọi tin của mình
 // (27/11/2026: trước đây đăng được 60 tin nhưng `toi` chỉ trả 50, tin 51+ mất khỏi giao diện).
 export const CHO_TOI_DA_MOI_NGUOI_BAN = 50;
+// Sạp của người bán là lưới 6 × 10 như túi (client chotroi.js _nhanMinh xếp tin theo thứ tự giá tăng, id tăng, mỗi món vào ô trống đầu tiên).
+// Máy chủ chạy đúng phép xếp đó khi đăng: tin mới không có chỗ thì từ chối, để mọi tin đang treo luôn hiện được và thu hồi được.
+// `hang` = [{ k, gia, id }] (id tin mới = Infinity). Trả true nếu MỌI tin đều có ô.
+export function sapDuCho(hang) {
+  const xep = [];
+  for (const h of [...hang].sort((a, b) => a.gia - b.gia || a.id - b.id)) if (!dat(xep, { k: h.k })) return false;
+  return true;
+}
+// Metadata của món trong tin (dòng thuộc tính `d`, cấp `m`, ...) cho tooltip/tìm kiếm phía client: cùng phần dữ liệu mà giao dịch tay chuyển đi
+// (item-data.js itemData(.., true)), không có u/n/x/y và trường chỉ-trên-đất. JSON hỏng/thiếu thì không trả.
+function metaMon(chuoi) {
+  if (!chuoi) return undefined;
+  try { const o = JSON.parse(chuoi); return o && typeof o === "object" && !Array.isArray(o) ? itemData(o, true) : undefined; } catch { return undefined; }
+}
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Chợ trời (net.js cho(o, b): viec = toi | ds | dinhGia | thuHoi | mua | mo | xem).
@@ -35,11 +51,12 @@ export async function choTroi(c) {
       // listing 50+ items at price 1 cannot push every other seller out of the list. The seller's own
       // view ("toi") is unrestricted.
       const st = loc
-        ? await env.DB.prepare(`SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC, id ASC LIMIT ${CHO_TOI_DA_MOI_NGUOI_BAN}`).bind(nd.id).all()
+        ? await env.DB.prepare(`SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc, item FROM cho WHERE user_id = ? ORDER BY gia ASC, id ASC LIMIT ${CHO_TOI_DA_MOI_NGUOI_BAN}`).bind(nd.id).all()
         : await env.DB.prepare(
-          `SELECT id, ten, u, n, k, gia, luc FROM (SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) ` +
+          `SELECT id, ten, u, n, k, gia, luc, item FROM (SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc, item, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) ` +
           "WHERE hang <= ? ORDER BY gia ASC, id ASC LIMIT 50").bind(CHO_MOI_NGUOI_BAN).all();
-      return st.results || [];
+      // `item` (JSON thô trong D1) không ra ngoài; thay bằng `mon` = metadata đã lọc.
+      return (st.results || []).map(({ item, ...r }) => { const mon = metaMon(item); return mon ? { ...r, mon } : r; });
     };
 
     if (viec === "ds" || viec === "mo" || viec === "xem") return json({ ds: await dsBan(false), nv: hero });
@@ -61,6 +78,11 @@ export async function choTroi(c) {
       if (dang >= CHO_TOI_DA_MOI_NGUOI_BAN) return loi(409, `Mỗi người bán chỉ được treo tối đa ${CHO_TOI_DA_MOI_NGUOI_BAN} tin — thu hồi bớt rồi đăng tiếp`);
       // R3: món có hạn / khoá bảo hiểm không được đăng bán (giao dịch tay đã chặn từ trước).
       if (!duocChuyenNhuong(it)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
+      // Sạp 6 × 10: tin mới phải có ô trong lưới sạp (kiểm này không nằm trong lô D1: hai lần đăng song song có thể cùng qua; khi đó client vẫn
+      // báo "tin không hiện hết", và thu hồi bớt tin to là đủ).
+      const dangTreo = (await env.DB.prepare("SELECT id, k, gia FROM cho WHERE user_id = ?").bind(nd.id).all()).results || [];
+      if (!sapDuCho([...dangTreo.map((t) => ({ k: t.k, gia: Number(t.gia), id: Number(t.id) })), { k: it.k || "srv:" + u, gia, id: Infinity }]))
+        return loi(409, "Sạp không còn đủ ô (lưới 6×10) cho món này — thu hồi bớt tin rồi đăng tiếp");
       const transfer = { ...it, n };
       it.n = (Number(it.n) || 0) - n;
       if (it.n <= 0) bag.splice(bag.indexOf(it), 1);
