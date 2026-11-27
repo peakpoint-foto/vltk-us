@@ -63,3 +63,7 @@ save.json
 
 # Harness run log
 logs/
+
+# Ảnh đầu ra của tools/kiem/* (A-F11): lưu ngoài repo, xem docs/IMAGES-MOVED.md
+docs/**/*.png
+docs/**/*.webp
