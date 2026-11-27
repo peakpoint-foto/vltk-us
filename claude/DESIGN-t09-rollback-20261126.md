@@ -1,6 +1,6 @@
 # Thiết kế: T09 room-rewards, rollback và công cụ gỡ quarantine (26/11/2026)
 
-Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm.** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Diễn tập công cụ đối soát trên D1 staging: orchestrator đã chạy một lần (kết quả `TASKS.md` T09-B10; lệnh lặp lại: runbook mục 5).
+Trạng thái: **Mức 0, 1, 2 đã cài đặt (PR #110); Mức 3 không làm (chủ dự án chốt 27/11/2026).** Mã tham chiếu: `backend/src/room-rewards.js`, `backend/src/receipt-claim-state.js` (PR #104, merge `36e518d`); publisher cũ lấy từ `git show 36e518d^1:backend/src/room-rewards.js`. Diễn tập công cụ đối soát trên D1 staging: orchestrator đã chạy một lần (kết quả `TASKS.md` T09-B10; lệnh lặp lại: runbook mục 5).
 
 **ĐÃ DUYỆT THAY TIÊU CHÍ (26/11/2026, chủ dự án, qua biểu mẫu xác nhận trong phiên làm việc):** tiêu chí gốc "diễn tập kịch bản rollback trên staging" được thay bằng ba kiểm chứng ở mục 5.4 (a) test DO thật hoán publisher cũ, (b) diễn tập công cụ đối soát trên D1 staging, (c) không diễn tập rollback phiên bản thật vì chính sách roll-forward-only. Lựa chọn của chủ dự án: "Duyệt thay tiêu chí". Việc này KHÔNG thay thế hai reviewer độc lập và các điều kiện khác ở mục 5 và 6.
 
@@ -104,5 +104,6 @@ Ghi mọi grant vào shadow trước khi publish (thêm 1 ghi/grant ⇒ ≤5 que
 ## 6. Quyết định cần chủ dự án
 
 1. Có cần khả năng rollback **dưới** T09 sau khi bản mới đã chạy production không? Nếu không (mặc định hiện tại): chỉ Mức 0 + Mức 1 + Mức 2 (thu bằng chứng + đối soát sau sự cố) và chính sách bắt buộc **roll forward** ngay từ lần T09 đầu tiên phục vụ production. Nếu có: phải làm Mức 3 (bản "sàn rollback") trước khi bản T09 đầu tiên lên production; chủ dự án duyệt.
+   - **QUYẾT ĐỊNH (27/11/2026, chủ dự án): không cần — KHÔNG làm Mức 3.** Chính sách roll-forward/contain là vĩnh viễn cho đến khi chủ dự án mở lại quyết định; muốn rollback dưới T09 thì phải làm Mức 3 TRƯỚC deploy T09 đầu tiên (chưa có bản T09 nào phục vụ production tại thời điểm quyết định; production chạy `fef29f30`).
 2. Duyệt thêm bảng `room_reward_conflicts` (schema cộng thêm, cần migration và áp trước deploy theo bước 3c của `prod-candidate-5.sh`).
 3. (Đã duyệt 26/11: thay tiêu chí.) Ai là hai reviewer; tiêu chí thay thế "diễn tập rollback trên staging" bằng (a)/(b)/(c) ở mục 5.4 hay không.
