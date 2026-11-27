@@ -61,7 +61,27 @@ const own = await player('tuban', 0, [{ k: 'srv:41', u: 1000002, n: 1 }]);
 assert.equal((await cho(own, { viec: 'dinhGia', u: 1000002, gia: 10 })).status, 200);
 const [tin3] = (await cho(own, { viec: 'toi' })).body.ds;
 assert.equal((await cho(own, { viec: 'mua', id: tin3.id })).status, 409);
-console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một người thắng, thu hồi chen mua không nhân bản, không tự mua tin mình');
+// Trần 50 tin/người bán (T17, 27/11/2026): tin 51 bị từ chối, món vẫn ở túi; hai lần đăng song song ở tin thứ 50 chỉ một lần thắng;
+// thu hồi một tin thì đăng lại được; `toi` luôn trả đủ mọi tin của mình (không còn tin vô hình ngoài hàng 50).
+{
+  const bag = Array.from({ length: 53 }, (_, i) => ({ k: 'srv:41', u: 4000000 + i, n: 1 }));
+  const nb = await player('ban50tin', 0, bag);
+  for (let i = 0; i < 49; i++) assert.equal((await cho(nb, { viec: 'dinhGia', u: 4000000 + i, gia: 100 + i })).status, 200, 'tin ' + (i + 1));
+  const [p1, p2] = await Promise.all([cho(nb, { viec: 'dinhGia', u: 4000049, gia: 500 }), cho(nb, { viec: 'dinhGia', u: 4000050, gia: 501 })]);
+  assert.deepEqual([p1.status, p2.status].sort(), [200, 409], `đăng song song ở tin thứ 50: đúng một lần thắng (${p1.status}/${p2.status})`);
+  assert.match(JSON.stringify([p1.body, p2.body]), /tối đa 50 tin/);
+  const dem = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM cho WHERE user_id = ?').bind(nb.id).first()).n;
+  assert.equal(await dem(), 50);
+  assert.equal((await read(nb.id)).bag.length, 53 - 50, 'đúng 50 món rời túi, lần bị từ chối không mất món');
+  const quaTran = await cho(nb, { viec: 'dinhGia', u: 4000051, gia: 900 });
+  assert.equal(quaTran.status, 409); assert.equal((await read(nb.id)).bag.length, 3, 'tin thứ 51 bị từ chối: món vẫn ở túi');
+  assert.equal((await cho(nb, { viec: 'toi' })).body.ds.length, 50, 'toi trả đủ 50 tin của mình');
+  const [dau] = (await cho(nb, { viec: 'toi' })).body.ds;
+  assert.equal((await cho(nb, { viec: 'thuHoi', id: dau.id })).status, 200);
+  assert.equal((await cho(nb, { viec: 'dinhGia', u: 4000051, gia: 900 })).status, 200, 'thu hồi bớt thì đăng tiếp được');
+  assert.equal(await dem(), 50);
+}
+console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một người thắng, thu hồi chen mua không nhân bản, không tự mua tin mình, trần 50 tin/người bán');
 
 // Client src/game/chotroi.js ↔ Worker thật: DOM giả tối thiểu, mạng thật = Net.cho (net.js) -> fetch -> Worker /api/cho.
 // Hợp đồng đang chạy: ds/toi trả hàng { id, ten, u, n, k, gia, luc } (không có it / mua); mua + thuHoi định tin theo id; dinhGia nhận u, n, gia.
