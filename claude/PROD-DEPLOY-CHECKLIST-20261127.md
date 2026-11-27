@@ -14,7 +14,7 @@ Checklist thao tác cho lần deploy production đầu tiên có T09 (#114, #115
 | Production `REALM_ID` | KHÔNG đặt (giữ nguyên) | `CONTEXT.md` §18 |
 | Migration bắt buộc | `portal/migrations/0029_room_reward_conflicts.sql`, áp TRƯỚC deploy | `prod-candidate-5.sh` bước 3c |
 | Test trên `main` | Trước #122 (`4fff67a`): 331 đạt, 1 trượt (`wrangler-config`), 2 bỏ qua. Sau #122: **332 đạt, 0 trượt, 2 bỏ qua (`phong`, `smoke`)** chạy cục bộ trên nhánh fix (cạnh `server clone`), CI PR #122 `test` + `gate` xanh. Chưa chạy lại cục bộ trên `5d74288` sau merge | mục B, I.0 |
-| Verify #114/#115 bằng `harness-gate` | **chưa chạy được** (verifier OpenAI hết hạn mức) | mục B |
+| Verify #114/#115 bằng `harness-gate` | **đã chạy 27/11** (gộp #114+#115, base `1a00044^`, HEAD `8725b10`): verifier-a `changes` (1 blocker về chữ trong TASKS, nay đã cũ, + 4 concern), verifier-b `changes` (1 concern). **Không có approve**; concern ghi ở `TASKS.md` T09-B13, chủ dự án giao tự quyết = chấp nhận làm hardening, không chặn deploy | mục B |
 
 ## B. Cổng chất lượng trước cửa sổ deploy
 
@@ -85,7 +85,7 @@ Edge check tự động của script (sai là exit khác 0): `GET /play/` 200; `
 | 1 | Thiếu khóa HMAC `$HOME/.vltk-release-gate.key` và `vltk-release-gate.json` | Chủ dự án |
 | 2 | Chưa có cửa sổ deploy và lệnh deploy | Chủ dự án |
 | 3 | Migration production (`0029` và các tệp thiếu theo ledger) chưa áp | Chủ dự án (áp có kiểm soát) |
-| 4 | `harness-gate verify` #114/#115 chưa chạy (verifier OpenAI hết hạn mức) | Chạy lại khi có quota, hoặc chủ dự án duyệt thay |
+| 4 | `harness-gate verify` #114/#115 đã chạy 27/11 nhưng KHÔNG approve (verifier-a/b `changes`, xem `TASKS.md` T09-B13) | Đã tự quyết: concern là hardening công cụ đối soát/ghi sổ, fail-safe; không chặn deploy. Muốn approve sạch: sửa 5 concern rồi chạy lại verify |
 | 5 | Production `REALM_ID` chưa quyết định cho weekly | Chủ dự án |
 | 6 | GO-C3 / `3360`, A-F10, A-F11, A-F18, T09 Mức 3 | Chủ dự án (không chặn deploy T09 nhưng còn mở) |
 | 7 | `BAO_CAO` payload/overlay | Đã xác minh 27/11: có trên máy này (mục J); chỉ cần đặt `BAO_CAO` khi chạy script |
