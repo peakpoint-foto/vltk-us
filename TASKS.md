@@ -490,7 +490,9 @@ GO-F: script đối soát D1 prod chỉ `SELECT` + báo cáo `review-scratch/doi
 | A-T | 5 test chặn tái diễn: wrangler-config, migration-ledger, schema-coverage, cho-market, audit-regressions | done (5/5 OK local) |
 | A-F22 | portal-staging `migrations_dir` trỏ chuỗi production | done (deploy 22/11, c0065c22) |
 | A-F23 | Cột thừa `category/tags/pinned` + index `portal_posts_event` trên prod D1 | done (gỡ 22/11, 24 bài giữ nguyên) |
-| A-F10/F11/F18 | Bản quyền asset, `docs/` 125.8 MB, tách module client | todo (quyết định nhóm) |
+| A-F10 | Bản quyền asset | kiểm kê xong 27/11: `claude/A-F10-ASSET-KIEM-KE-20261127.md`; chờ chủ dự án gửi đánh giá pháp lý (§6 của tài liệu) |
+| A-F11 | `docs/` 125.8 MB | ảnh đã chuyển ra `E:/vltk-docs-images/` (#124); lịch sử git chưa viết lại, chưa chọn nơi sao lưu |
+| A-F18 | Tách module client (`main.js` 4.906 dòng, `windows.js` 2.426 dòng) | **hoãn đến sau deploy T09** (chủ dự án chốt 27/11). Số đo 27/11: 241 hàm cấp cao nhất, 88 biến `let`/`var` dùng chung; chỉ 14 hàm (76 dòng) không đụng trạng thái dùng chung → phải gom trạng thái vào đối tượng truyền tham số, tách từng cụm bằng PR nhỏ kèm smoke trình duyệt |
 | A-F11 (đo 25/11; phương án 26/11: `claude/A-F11-DOCS-IMAGES-20261126.md`) | `docs/` đã nằm trong `.assetsignore` nên KHÔNG vào bundle deploy; chỉ làm nặng repo: 195 MB trên đĩa, 571 file git, trong đó 178 ảnh PNG ≈ 181 MB (`CHUAN-HOA` 127 MB, `qa` 34 MB, `AUDIT-ONLINE-20261113` 21 MB, `FINAL-INTEGRATION-20261114` 12 MB), ảnh lớn nhất ≈ 2 MB. Phương án 2 (27/11): 185 ảnh `.png`/`.webp` chuyển sang `E:/vltk-docs-images/` (kho ngoài, đối chiếu lại 185/185 sha256 theo `claude/A-F11-image-manifest-20261126.tsv` ngày 27/11 trước khi xóa khỏi cây), `.gitignore` bỏ qua `docs/**/*.png|webp`, ghi chú `claude/A-F11-IMAGES-MOVED-20261127.md`; giữ `.md`/`.json`. `npm test` sau khi xóa ảnh: 332 đạt, 0 trượt, 2 bỏ qua. Lịch sử git CHƯA viết lại (clone vẫn nặng); Git LFS / `filter-repo` (phương án 3/4) chưa làm, cần lệnh riêng. | phương án 2 xong, chờ duyệt PR |
 
 ## Rà soát 23–24/11/2026 — nhánh `chore/rasoat-20261123`
