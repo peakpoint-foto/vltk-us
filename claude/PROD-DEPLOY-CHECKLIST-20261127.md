@@ -8,18 +8,18 @@ Checklist thao tác cho lần deploy production đầu tiên có T09 (#114, #115
 
 | Mục | Giá trị | Nguồn |
 |---|---|---|
-| `main` | `4fff67a` (sau #121) | `git log` |
+| `main` | `5d74288` (sau #122) | `git log` |
 | Production đang chạy | `56199fdc` (22/11), chưa có T09 | `CONTEXT.md` §18 |
 | Staging | `84528346-d7d1-4684-9e6c-67c4601d6f24`, có `REALM_ID="ctc"` | `CONTEXT.md` §18 |
 | Production `REALM_ID` | KHÔNG đặt (giữ nguyên) | `CONTEXT.md` §18 |
 | Migration bắt buộc | `portal/migrations/0029_room_reward_conflicts.sql`, áp TRƯỚC deploy | `prod-candidate-5.sh` bước 3c |
-| Test trên `main` sạch (`4fff67a`, 27/11) | **331 đạt, 1 trượt (`wrangler-config`), 2 bỏ qua (`phong`, `smoke`)**; `MIN_PASS` 332 nên runner exit 1. Trượt từ #118 (xem mục I.0) | mục B |
+| Test trên `main` | Trước #122 (`4fff67a`): 331 đạt, 1 trượt (`wrangler-config`), 2 bỏ qua. Sau #122: **332 đạt, 0 trượt, 2 bỏ qua (`phong`, `smoke`)** chạy cục bộ trên nhánh fix (cạnh `server clone`), CI PR #122 `test` + `gate` xanh. Chưa chạy lại cục bộ trên `5d74288` sau merge | mục B, I.0 |
 | Verify #114/#115 bằng `harness-gate` | **chưa chạy được** (verifier OpenAI hết hạn mức) | mục B |
 
 ## B. Cổng chất lượng trước cửa sổ deploy
 
 - [ ] `git rev-parse HEAD` = `git rev-parse origin/main`, cây tracked sạch (`prod-candidate-5.sh` bước 1 chặn nếu không).
-- [ ] **Sửa `wrangler-config` trước** (mục I.0), rồi chạy test trên `main` sạch ĐẶT CẠNH `../server clone/server1` (nếu worktree ở nơi khác thì 36 test bị bỏ qua và `MIN_PASS` không đạt): `node tools/chay-tat-ca-test.mjs </dev/null`. Ghi số đạt/trượt/bỏ qua và SHA vào `claude/prod-deploy-<ngày>.md`.
+- [ ] Chạy test trên `main` sạch ĐẶT CẠNH `../server clone/server1` (nếu worktree ở nơi khác thì 36 test bị bỏ qua và `MIN_PASS` không đạt): `node tools/chay-tat-ca-test.mjs </dev/null`. Kỳ vọng sau #122: 332 đạt, 0 trượt, 2 bỏ qua. Ghi số đạt/trượt/bỏ qua và SHA vào `claude/prod-deploy-<ngày>.md`.
 - [ ] `harness-gate verify` cho #114 và #115 khi verifier hết hạn mức: `node tools/harness-gate.mjs verify <base> </dev/null` (#114: base `1a00044^`, HEAD `1a00044`; #115: base `1a00044`, HEAD `8725b10`; cả hai cần `harness/*.json` có trong worktree). Nếu chưa chạy được thì ghi rõ "chưa verify theo gate" và chủ dự án duyệt thay (T09-B12).
 - [ ] Review tĩnh thay thế 27/11 (KHÔNG thay thế gate, vì reviewer cùng họ Claude với executor): #114 approve, #115 approve; nit còn mở ở mục F.
 - [ ] Tạo bằng chứng release gate: `node tools/deploy/ghi-bang-chung-release.mjs --out "$HOME/vltk-release-gate.json"`. **Chặn hiện tại:** thiếu `$HOME/.vltk-release-gate.key` (regular file, mode 600, thuộc user, không symlink) và thiếu `$HOME/vltk-release-gate.json`. Không tự viết manifest.
@@ -90,6 +90,8 @@ Edge check tự động của script (sai là exit khác 0): `GET /play/` 200; `
 | 6 | GO-C3 / `3360`, A-F10, A-F11, A-F18, T09 Mức 3 | Chủ dự án (không chặn deploy T09 nhưng còn mở) |
 | 7 | Máy chạy: `BAO_CAO` payload/overlay có trên máy Windows này không | Cần xác minh |
 
-### I.0 Test đỏ trên `main` từ #118 (chặn cổng, cần xử lý trước deploy)
+### I.0 Đã xử lý: test đỏ `wrangler-config` từ #118 (merge #122, 27/11/2026)
 
-`backend/test/wrangler-config.mjs:36` yêu cầu Worker game có **đúng một** trong `REALM_ID` (`ctc`|`phlt`) hoặc `REALM_COMPAT="1"`. #118 (`59b41d2`, T09-B14) thêm `REALM_ID = "ctc"` vào `backend/wrangler.staging.toml` mà giữ nguyên `REALM_COMPAT = "1"` (dòng 47–48), nên test trượt: `wrangler.staging.toml: cần đúng một trong REALM_ID ... hoặc REALM_COMPAT="1"`. Production `backend/wrangler.toml` chỉ có `REALM_COMPAT = "1"` nên không bị. Hai hướng sửa, cần chủ dự án chọn (sửa `wrangler*.toml` cần xác nhận theo AGENTS.md): (a) bỏ `REALM_COMPAT` khỏi staging; (b) nới test. Chưa rõ runtime xử lý thế nào khi có cả hai trên staging. [INFERENCE] staging hiện đang chạy với cả hai biến vì #118 đã deploy.
+`backend/test/wrangler-config.mjs:36` yêu cầu Worker game có đúng một trong `REALM_ID` (`ctc`|`phlt`) hoặc `REALM_COMPAT="1"`. #118 (`59b41d2`) thêm `REALM_ID = "ctc"` vào `backend/wrangler.staging.toml` mà giữ `REALM_COMPAT = "1"`, nên test trượt. Chủ dự án chọn hướng (a); #122 (`5d74288`) xóa đúng một dòng `REALM_COMPAT = "1"` khỏi staging. Runtime không đổi: khi có `REALM_ID` thì `REALM_COMPAT` bị bỏ qua (`backend/src/index.js:376`, `backend/src/phong/index.js:38`). Production `backend/wrangler.toml` không đổi (chỉ có `REALM_COMPAT = "1"`).
+
+Còn lại: staging đang chạy bản từ #118 (có cả hai biến); #122 chỉ có hiệu lực ở lần deploy staging kế tiếp. Deploy staging lại nếu cần cấu hình khớp `main`.
