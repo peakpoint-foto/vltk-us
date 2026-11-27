@@ -4204,12 +4204,14 @@ const SAP_GAN = 40;
 let sapLuc = 0;
 function choLam(b) {
   if (!hero) return Promise.resolve(null);
-  return Net.cho(hero.slot | 0, b).then((j) => {
+  const h = hero;
+  return Net.cho(h.slot | 0, b).then((j) => {
+    if (hero !== h) return null; // đã đổi nhân vật: nv / bao của nhân vật cũ không được áp lên nhân vật mới
     applyServer(j);
     if (j.msg) P.hud.msg(j.msg);
     for (const t of j.bao || []) P.hud.msg(t);
     return j;
-  }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
+  }).catch((e) => { if (hero === h && e.ma !== "het-phien") P.hud.msg(e.message); return null; });
 }
 
 function moSap(on) {

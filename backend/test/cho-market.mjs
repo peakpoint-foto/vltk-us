@@ -104,11 +104,17 @@ console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một n
     const r = await request(env, path, { method: o.method, cookie: who.cookie, body: o.body ? JSON.parse(o.body) : undefined });
     return { ok: r.ok, status: r.status, json: () => r.json() };
   };
-  let who = null, me = null, msgs = [], tips = [], opened = [];
+  let who = null, me = null, msgs = [], tips = [], opened = [], dangChoi = null, giu = null;
   const sent = [];
   const api = {
-    P: { audio: { ui() {} } }, hero: () => me, luat: () => ({ choTroi: { thue: 10 } }), msg: (t) => msgs.push(t),
-    cho: (b) => { sent.push(b); return Net.cho(0, b).then((j) => { if (j.nv) me = j.nv; return j; }).catch((e) => { msgs.push(e.message); return null; }); },
+    // dangChoi: giả lập đổi nhân vật giữa lúc chờ phản hồi; giu: giữ lại phản hồi của MỘT yêu cầu "toi" cho tới khi giu.tha()
+    P: { audio: { ui() {} } }, hero: () => dangChoi || me, luat: () => ({ choTroi: { thue: 10 } }), msg: (t) => msgs.push(t),
+    cho: (b) => {
+      sent.push(b);
+      const p = Net.cho(0, b).then((j) => { if (j.nv) me = j.nv; return j; }).catch((e) => { msgs.push(e.message); return null; });
+      if (giu && !giu.dung && b.viec === 'toi') { giu.dung = true; return p.then((j) => new Promise((r) => { giu.tha = () => r(j); })); }
+      return p;
+    },
   };
   const gw = { W, api, _hideTip() {}, _showTip: (it, e, g) => tips.push([it, g]), _tradeOpen: (mode, it) => opened.push([mode, it]), refresh() {}, _bagSig: null };
   const C = new ChoTroi(gw);
@@ -173,5 +179,30 @@ console.log('PASS chợ trời: giá nguyên dương, mua đồng thời một n
 
   // món khóa bảo hiểm bị client chặn, không gửi gì lên server
   const guiTruoc = sent.length; C.dinhGiaMon({ ...me.bag[0], kbh: 1 }, null); assert.equal(sent.length, guiTruoc);
-  console.log('PASS client chợ trời: dinhGia u/n/gia, mua + thuHoi theo id, ds -> it/mua/chủ sạp, tin của mình hiện "Bạn"');
+  // Giá vượt trần 1e9: máy chủ cắt ngầm xuống 1e9 (người bán mất tiền) -> client chặn trước, không gửi gì, món vẫn ở túi
+  me = await nv(nguoiBan); msgs = [];
+  C.dinhGiaMon(me.bag[0], null); C._giaInp.value = '2000000000';
+  const guiTruocGia = sent.length; wins.dinhgia.on_.OkBtn(); await noi();
+  assert.equal(sent.length, guiTruocGia, 'giá vượt trần không gửi lên máy chủ');
+  assert.match(msgs.at(-1), /tối đa/); assert.equal((await nv(nguoiBan)).bag.length, 1); assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM cho').first()).n, 0);
+  wins.dinhgia.hide();
+
+  // Phản hồi cũ đến muộn: yêu cầu "toi" chụp lúc sạp còn 1 tin, trong lúc chờ người bán thu hồi tin -> phản hồi cũ KHÔNG được vẽ lại tin đã thu hồi
+  C.dinhGiaMon(me.bag[0], null); C._giaInp.value = '700'; wins.dinhgia.on_.OkBtn(); await noi();
+  assert.equal(C.minh.ds.length, 1);
+  giu = {}; const cu = C._taiMinh(); await noi();
+  assert.equal(typeof giu.tha, 'function', 'yêu cầu toi đang bị giữ');
+  await C.thuHoi(C.minh.ds[0]); assert.equal(C.minh.ds.length, 0, 'thu hồi xong: sạp trống');
+  giu.tha(); await cu; assert.equal(C.minh.ds.length, 0, 'phản hồi toi cũ (còn tin đã thu hồi) không vẽ đè sạp mới'); assert.equal(sapItems().length, 0);
+  giu = null;
+
+  // Đổi nhân vật giữa lúc chờ: phản hồi của nhân vật cũ không được áp lên sạp của nhân vật mới
+  C.dinhGiaMon((await nv(nguoiBan)).bag[0], null); C._giaInp.value = '800'; wins.dinhgia.on_.OkBtn(); await noi();
+  assert.equal(C.minh.ds.length, 1);
+  giu = {}; const cu2 = C._taiMinh(); await noi();
+  C.minh = { ds: [], an: 0 }; dangChoi = { slot: 1, name: 'NhanVatKhac' }; // đã chuyển sang nhân vật khác (sạp mới trống)
+  giu.tha(); await cu2; assert.equal(C.minh.ds.length, 0, 'phản hồi của nhân vật cũ không áp lên nhân vật mới');
+  giu = null; dangChoi = null;
+  console.log('PASS client chợ trời: dinhGia u/n/gia, mua + thuHoi theo id, ds -> it/mua/chủ sạp, tin của mình hiện "Bạn", giá vượt trần bị chặn, phản hồi cũ không vẽ đè');
+
 }

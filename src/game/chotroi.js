@@ -18,6 +18,7 @@ import { fmtMoney } from "./money.js";
 import { itemTipHtml } from "./itemtip.js";
 
 const UNIT = 28;
+const GIA_TOI_DA = 1000000000; // = trần Math.min(1000000000, …) của backend/src/api/cho.js dinhGia: giá lớn hơn bị máy chủ cắt ngầm, người bán mất tiền
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const rgb = (c) => `rgb(${c.join(",")})`;
 // thẻ của bảng: loại ô trang bị (itemdb SLOT_OF) -> thẻ; thuốc / phù / vật phẩm Kỳ Trân Các / sách / nguyên liệu -> Khác; hàng Hệ thống -> Dã Tẩu
@@ -39,6 +40,7 @@ export class ChoTroi {
     this.xem = null;        // sạp người khác đang xem { k, ten, qc, thue, minh, ds } — null: khung RAO BÁN đang là sạp của mình
     this.gia = null;        // món đang định giá { it }
     this.ds = null; this.the = 0; this.trang = 0; this.tim = ""; // bảng Chợ Trời
+    this._sq = {}; // số thứ tự yêu cầu /api/cho theo kênh (minh | bang): phản hồi cũ đến muộn không được vẽ đè dữ liệu mới
     this.minh = { ds: [], an: 0 }; this.ids = new Set(); // tin của mình theo /api/cho "toi" (ds đã xếp ô; an: số tin không có chỗ / không có hình), id tin của mình
     this._sap(); this._gia(); this._qc(); this._bang();
   }
@@ -63,7 +65,14 @@ export class ChoTroi {
     });
     this.minh = { ds: L, an }; this.ids = new Set(ds.map((r) => r.id)); this.ve();
   }
-  _taiMinh() { return this.api.cho({ viec: "toi" }).then((j) => { if (j && j.ds) this._nhanMinh(j.ds); }); }
+  // nhân vật đang chơi (ô + tên): đổi nhân vật giữa lúc chờ phản hồi thì phản hồi của nhân vật cũ không được áp lên sạp / bảng
+  _khoa() { const h = this.api.hero(); return h ? (h.slot | 0) + ":" + h.name : ""; }
+  // gửi /api/cho; moi = còn là nhân vật đã gửi VÀ chưa có yêu cầu nào cùng kênh gửi sau (chỉ khi đó mới được vẽ ds)
+  _goi(b, kenh) {
+    const k = this._khoa(), s = (this._sq[kenh] = (this._sq[kenh] || 0) + 1);
+    return this.api.cho(b).then((j) => ({ j, moi: k === this._khoa() && s === this._sq[kenh] }));
+  }
+  _taiMinh() { return this._goi({ viec: "toi" }, "minh").then(({ j, moi }) => { if (moi && j && j.ds) this._nhanMinh(j.ds); }); }
 
   // ---------- nút của Hành trang ----------
   nutTui(w) {
@@ -139,8 +148,8 @@ export class ChoTroi {
   }
   // máy chủ định tin theo id (it.listingId); trả ds của mình (thuHoi) / ds công khai (mua) + nv
   thuHoi(it) {
-    return this.api.cho({ viec: "thuHoi", id: it.listingId }).then((j) => {
-      if (j) this._nhanMinh(j.ds);
+    return this._goi({ viec: "thuHoi", id: it.listingId }, "minh").then(({ j, moi }) => {
+      if (j && moi) this._nhanMinh(j.ds);
       if (this.W.get("chotroi").visible) this._taiBang();
       return j;
     });
@@ -175,9 +184,10 @@ export class ChoTroi {
     const ok = () => {
       const G = this.gia; if (!G) return;
       const n = so(); if (!n) return this.api.msg("Nhập giá niêm yết (lượng) — số tiền bạn nhận khi bán được");
-      this.api.cho({ viec: "dinhGia", u: G.it.u, n: G.it.n || 1, gia: n }).then((j) => {
+      if (n > GIA_TOI_DA) return this.api.msg(`Giá niêm yết tối đa ${fmtMoney(GIA_TOI_DA)} — nhập giá nhỏ hơn`);
+      this._goi({ viec: "dinhGia", u: G.it.u, n: G.it.n || 1, gia: n }, "minh").then(({ j, moi }) => {
         if (!j) return;
-        this._nhanMinh(j.ds);
+        if (moi) this._nhanMinh(j.ds);
         if (this.W.get("chotroi").visible) this._taiBang();
         if (this.gia === G) w.hide();
       });
@@ -304,7 +314,8 @@ export class ChoTroi {
     w.show(); this._veBang(); this._taiBang(); this.api.P.audio.ui("click");
   }
   _taiBang() {
-    return Promise.all([this.api.cho({ viec: "ds" }), this.api.cho({ viec: "toi" })]).then(([j, m]) => {
+    return Promise.all([this._goi({ viec: "ds" }, "bang"), this._goi({ viec: "toi" }, "minh")]).then(([a, b]) => {
+      const j = a.moi ? a.j : null, m = b.moi ? b.j : null;
       if (m && m.ds) this._nhanMinh(m.ds);
       if (j && j.ds) { this.ds = j.ds.map((r) => ({ id: r.id, ten: r.ten, luc: r.luc, it: this._hangIt(r) })); this._chu = null; this._veBang(); }
     });
