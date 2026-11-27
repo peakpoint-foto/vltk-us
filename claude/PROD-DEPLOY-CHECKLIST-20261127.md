@@ -9,7 +9,7 @@ Checklist thao tác cho lần deploy production đầu tiên có T09 (#114, #115
 | Mục | Giá trị | Nguồn |
 |---|---|---|
 | `main` | `5d74288` (sau #122) | `git log` |
-| Production đang chạy | `56199fdc` (22/11), chưa có T09 | `CONTEXT.md` §18 |
+| Production đang chạy | **`fef29f30-c536-4a3a-ba9b-84a3ba9020d2`** (deploy 22/11 16:02Z = 23:02 UTC+7, `wrangler deploy` tay từ `main` `c8e63da` #96), 100% traffic. KHÔNG phải `56199fdc` như `CONTEXT.md` §18 và handoff 25–26/11 ghi. Không chứa T09 (`54b59d3`, `1c59626`, `1a00044` đều không phải tổ tiên của `c8e63da`) | `wrangler deployments list` 27/11 + transcript phiên audit |
 | Staging | `84528346-d7d1-4684-9e6c-67c4601d6f24`, có `REALM_ID="ctc"` | `CONTEXT.md` §18 |
 | Production `REALM_ID` | KHÔNG đặt (giữ nguyên) | `CONTEXT.md` §18 |
 | Migration bắt buộc | `portal/migrations/0029_room_reward_conflicts.sql`, áp TRƯỚC deploy | `prod-candidate-5.sh` bước 3c |
@@ -28,7 +28,7 @@ Checklist thao tác cho lần deploy production đầu tiên có T09 (#114, #115
 
 - [ ] `HOME` đặt đúng khi chạy `prod-candidate-5.sh` trong shell này.
 - [ ] Node >= 22; `npx --yes wrangler@4.162.0 whoami` đúng account sở hữu `vltk-web` (`vltk-web.khoa-vnd92.workers.dev`); 2FA sẵn.
-- [ ] `BAO_CAO` trỏ tới thư mục có `tai-san-lon/payload-static-20461b7/assets` (>= 22993 file) và `overlay-media-80-100-162/assets`. Script mặc định `/Volumes/JXSERVER FULL/ALL JX/BAO CAO` (không đúng Windows): đặt `BAO_CAO` rõ ràng (đường dẫn có dấu cách, quote).
+- [ ] `BAO_CAO` trỏ tới thư mục có `tai-san-lon/payload-static-20461b7/assets` (>= 22993 file) và `overlay-media-80-100-162/assets`. Script mặc định `/Volumes/JXSERVER FULL/ALL JX/BAO CAO` (không đúng Windows): đặt `BAO_CAO="E:/ALL JX/NEWEST/BAO CAO"` (đã kiểm 27/11: payload 22993 file, overlay 2503 file).
 - [ ] Trống đĩa >= 6 GB trong `$HOME`; đã dọn `~/vltk-deploy-prod-*` cũ (giữ 2 bản gần nhất).
 - [ ] `SESSION_KEY` có trên production (bước 6 chặn nếu không); admin production có.
 - [ ] `TMPDIR` hợp lệ trên Git Bash (script tự đặt `TMPDIR=${TEMP}`).
@@ -88,10 +88,33 @@ Edge check tự động của script (sai là exit khác 0): `GET /play/` 200; `
 | 4 | `harness-gate verify` #114/#115 chưa chạy (verifier OpenAI hết hạn mức) | Chạy lại khi có quota, hoặc chủ dự án duyệt thay |
 | 5 | Production `REALM_ID` chưa quyết định cho weekly | Chủ dự án |
 | 6 | GO-C3 / `3360`, A-F10, A-F11, A-F18, T09 Mức 3 | Chủ dự án (không chặn deploy T09 nhưng còn mở) |
-| 7 | Máy chạy: `BAO_CAO` payload/overlay có trên máy Windows này không | Cần xác minh |
+| 7 | `BAO_CAO` payload/overlay | Đã xác minh 27/11: có trên máy này (mục J); chỉ cần đặt `BAO_CAO` khi chạy script |
 
 ### I.0 Đã xử lý: test đỏ `wrangler-config` từ #118 (merge #122, 27/11/2026)
 
 `backend/test/wrangler-config.mjs:36` yêu cầu Worker game có đúng một trong `REALM_ID` (`ctc`|`phlt`) hoặc `REALM_COMPAT="1"`. #118 (`59b41d2`) thêm `REALM_ID = "ctc"` vào `backend/wrangler.staging.toml` mà giữ `REALM_COMPAT = "1"`, nên test trượt. Chủ dự án chọn hướng (a); #122 (`5d74288`) xóa đúng một dòng `REALM_COMPAT = "1"` khỏi staging. Runtime không đổi: khi có `REALM_ID` thì `REALM_COMPAT` bị bỏ qua (`backend/src/index.js:376`, `backend/src/phong/index.js:38`). Production `backend/wrangler.toml` không đổi (chỉ có `REALM_COMPAT = "1"`).
 
 Còn lại: staging đang chạy bản từ #118 (có cả hai biến); #122 chỉ có hiệu lực ở lần deploy staging kế tiếp. Deploy staging lại nếu cần cấu hình khớp `main`.
+
+## J. Kết quả kiểm tra chuẩn bị 27/11/2026 (chỉ đọc, không ghi production)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `git rev-parse HEAD` = `origin/main` | `59bb756`, cây tracked sạch |
+| `kiem-config-prod.mjs backend/wrangler.toml` | OK |
+| Node | v25.9.0 (>= 22) |
+| Công cụ: `rsync`, `shasum`, `tar`, `curl`, `mktemp` | đều có |
+| Dung lượng trống ổ `C:` (`HOME` = `C:\Users\Admin`) | ~9,1 GB trống (ổ 97% đầy); đạt ngưỡng 6 GB nhưng sát: deploy-src + backup D1 + payload ~22993 + 2503 file; dọn trước khi chạy |
+| `vltk-deploy-prod-*` cũ trong `HOME` | không có |
+| `wrangler whoami` | đăng nhập OAuth `khoa.vnd92@gmail.com`, account `4717cdb4…`, khớp host `vltk-web.khoa-vnd92.workers.dev` |
+| Payload `BAO CAO/tai-san-lon/payload-static-20461b7/assets` | 22993 file (đúng pin) |
+| Overlay `overlay-media-80-100-162/assets` | 2503 file |
+| Migration production (`d1 migrations list vltk-web --remote`) | **chỉ còn `0029_room_reward_conflicts.sql` chưa áp.** Kế hoạch cũ `PROD-MIGRATION-PLAN-20261118.md` (thiếu `0007, 0009–0019, 0028`) đã lỗi thời |
+| Lịch sử deployments production | `c6b7ee4e … 56199fdc (22/11 09:20Z), fef29f30 (22/11 16:02Z)`; không có version chứa T09 |
+| `$HOME/.vltk-release-gate.key`, `$HOME/vltk-release-gate.json` | **không có** (chặn: `prod-candidate-5.sh` sẽ dừng ở `kiemReleaseGate`) |
+
+Hệ quả:
+- `rollback-target.txt` mà script sinh ở bước 5 sẽ là **`fef29f30`**, không phải `56199fdc`. Các tài liệu ghi `56199fdc` là mốc hiện hành đã sai.
+- Điều kiện "chưa từng có bản T09 phục vụ production" hiện đúng theo lịch sử deployments. Ngay khi bản T09 đầu tiên phục vụ (dù một phút), chính sách roll-forward-only có hiệu lực.
+- Lần deploy 22/11 23:02 (UTC+7) chạy `npx wrangler deploy` trực tiếp từ cây `main` `c8e63da`, không qua `prod-candidate-5.sh` (không release gate, không backup D1 theo script, không preset công tắc). Nên chạy lần này đúng qua script.
+- Chưa chạy `DRY=1 prod-candidate-5.sh`: nó dừng ở release gate khi chưa có khóa HMAC, và bước dựng `deploy-src` copy ~25 000 file (~6 GB) vào `HOME` trên ổ sắp đầy.
