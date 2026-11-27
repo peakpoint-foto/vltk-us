@@ -48,7 +48,8 @@ export class ChoTroi {
   sapMinh() { return { qc: "", mo: 0, ds: this.minh.ds, an: this.minh.an, thue: (this.api.luat().choTroi || {}).thue ?? 20 }; }
   thue() { return (this.xem && this.xem.thue) ?? this.sapMinh().thue ?? 20; }
   // hàng /api/cho { id, ten, u, n, k, gia, luc } -> món của client; giá người mua = giá niêm yết + thuế như máy chủ (api/cho.js mua)
-  _hangIt(r) { return { u: r.u, n: r.n, k: r.k, gia: r.gia, mua: r.gia + Math.floor((r.gia * this.thue()) / 100), listingId: r.id }; }
+  // r.mon = metadata món do máy chủ lọc (dòng thuộc tính d, cấp m, ...): để tooltip / mua / tìm kiếm thấy đúng món, không chỉ mã k
+  _hangIt(r) { return { ...(r.mon || {}), u: r.u, n: r.n, k: r.k, gia: r.gia, mua: r.gia + Math.floor((r.gia * this.thue()) / 100), listingId: r.id }; }
   // tin của mình (dinhGia / thuHoi / toi trả ds): xếp lưới 6 × 10 của sạp
   _nhanMinh(ds) {
     if (!Array.isArray(ds)) return;
