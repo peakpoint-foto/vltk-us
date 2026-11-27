@@ -29,10 +29,12 @@ test('disabled rows and malformed weekday restrictions cannot produce future sta
   }
 });
 test('game read returns actual client keys, arrays and source, without invented daily progress',async()=>{
-  const r=await lichHd({env:envFor([row()])}),body=await r.json();
-  assert.equal(r.status,200);assert.equal(body.source,'configured');assert.equal(body.ds[0].id,2);assert.deepEqual(body.ds[0].gio,['20:30']);assert.equal(body.ds[0].dang,false);
+  // lichHd đọc đồng hồ thật: giờ mở cố định 20:30 làm test đỏ mỗi tối lúc 20:30 (UTC+7, `dang` = true). Dùng giờ cách bây giờ 12 tiếng (UTC+7) để `dang` luôn false.
+  const gio=String((new Date(Date.now()+7*3600e3).getUTCHours()+12)%24).padStart(2,'0')+':00';
+  const r=await lichHd({env:envFor([row({gio})])}),body=await r.json();
+  assert.equal(r.status,200);assert.equal(body.source,'configured');assert.equal(body.ds[0].id,2);assert.deepEqual(body.ds[0].gio,[gio]);assert.equal(body.ds[0].dang,false);
   const hd=Object.create(HuongDan.prototype);Object.assign(hd,{L:body,TC:{nhom:[]},lech:0});
-  assert.doesNotThrow(()=>hd.chiTiet(2));assert.match(hd.chiTiet(2)[1],/20:30/);
+  assert.doesNotThrow(()=>hd.chiTiet(2));assert.match(hd.chiTiet(2)[1],new RegExp(gio));
 });
 test('database failure is unavailable in both adapters and cannot become a plausible default',async()=>{
   const env={DB:{prepare:()=>{throw Error('private SQL and operator');}}};
