@@ -11,6 +11,9 @@ import { marketSchema } from "../cho-schema.js";
 import { duocChuyenNhuong, LOI_KHONG_CHUYEN_NHUONG } from "../chuyen-nhuong.js";
 
 export const CHO_MOI_NGUOI_BAN = 10;
+// Số tin đang treo tối đa của MỘT người bán. Bằng số hàng `toi` trả về (LIMIT bên dưới): người bán luôn thấy và thu hồi được mọi tin của mình
+// (27/11/2026: trước đây đăng được 60 tin nhưng `toi` chỉ trả 50, tin 51+ mất khỏi giao diện).
+export const CHO_TOI_DA_MOI_NGUOI_BAN = 50;
 export async function choTroi(c) {
   const { request, env, url, p, goc, phuong, nd } = c;
     // Chợ trời (net.js cho(o, b): viec = toi | ds | dinhGia | thuHoi | mua | mo | xem).
@@ -32,7 +35,7 @@ export async function choTroi(c) {
       // listing 50+ items at price 1 cannot push every other seller out of the list. The seller's own
       // view ("toi") is unrestricted.
       const st = loc
-        ? await env.DB.prepare(`SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC LIMIT 50`).bind(nd.id).all()
+        ? await env.DB.prepare(`SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc FROM cho WHERE user_id = ? ORDER BY gia ASC, id ASC LIMIT ${CHO_TOI_DA_MOI_NGUOI_BAN}`).bind(nd.id).all()
         : await env.DB.prepare(
           `SELECT id, ten, u, n, k, gia, luc FROM (SELECT id, ${TEN_HIEN} AS ten, u, n, k, gia, luc, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY gia ASC, id ASC) AS hang FROM cho) ` +
           "WHERE hang <= ? ORDER BY gia ASC, id ASC LIMIT 50").bind(CHO_MOI_NGUOI_BAN).all();
@@ -54,6 +57,8 @@ export async function choTroi(c) {
       if (!u || !gia) return loi(400, "Thiếu vật phẩm hoặc giá");
       const it = bag.find((b) => b && Number(b.u) === u && (Number(b.n) || 0) >= n);
       if (!it) return loi(409, "Không đủ vật phẩm trong túi");
+      const dang = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM cho WHERE user_id = ?").bind(nd.id).first())?.n) || 0;
+      if (dang >= CHO_TOI_DA_MOI_NGUOI_BAN) return loi(409, `Mỗi người bán chỉ được treo tối đa ${CHO_TOI_DA_MOI_NGUOI_BAN} tin — thu hồi bớt rồi đăng tiếp`);
       // R3: món có hạn / khoá bảo hiểm không được đăng bán (giao dịch tay đã chặn từ trước).
       if (!duocChuyenNhuong(it)) return loi(409, LOI_KHONG_CHUYEN_NHUONG);
       const transfer = { ...it, n };
@@ -62,7 +67,10 @@ export async function choTroi(c) {
       hero.bag = bag;
       await chayNT(raw, [
         ...ghiChan(raw, nd.id, slot, hero, ver),
-        raw.prepare("INSERT INTO cho (user_id, ten, u, n, k, gia, item) VALUES (?,?,?,?,?,?,?)").bind(nd.id, nd.ten, u, n, it.k || "srv:" + u, gia, JSON.stringify(transfer)),
+        // Trần số tin nằm TRONG lô: hai lần đăng song song ở tin thứ 50 không cùng thắng (câu chèn không ăn -> chanNT hoàn tác cả lô, chạy lại -> 409 ở kiểm trên).
+        raw.prepare("INSERT INTO cho (user_id, ten, u, n, k, gia, item) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM cho WHERE user_id = ?) < ?")
+          .bind(nd.id, nd.ten, u, n, it.k || "srv:" + u, gia, JSON.stringify(transfer), nd.id, CHO_TOI_DA_MOI_NGUOI_BAN),
+        chanNT(raw),
       ]);
       env.DB._ver.set((nd.id | 0) + ":" + (slot | 0), ver + 1);
       await ghiGiaoDich(env, { uid: nd.id, slot, ten: hero.name, loai: "cho-dang", chiTiet: `${it.k || "srv:" + u} ×${n} (tin mới)`, tien: gia });
