@@ -7,7 +7,8 @@ import CATALOG from './travel-catalog.json';
 import SITES from './city-storage.json';
 
 const KHOA = 'ms:1266', CAP_TOI_THIEU = 5;
-const DAI_CAM = [[375, 386], [416, 511], [208, 223], [336, 339], [387, 395]], LE_CAM = new Set([44, 175, 197]);
+// 3360 = mã bản đồ Phong Lăng Độ (bến đò) của web, cùng bản đồ c336 với 336 mà shenxingfu.lua cấm (336–339): cấm cả hai.
+const DAI_CAM = [[375, 386], [416, 511], [208, 223], [336, 339], [387, 395]], LE_CAM = new Set([44, 175, 197, 3360]);
 export const khuCam = (z) => LE_CAM.has(z) || DAI_CAM.some(([a, b]) => z >= a && z <= b);
 const laThanh = (e) => e && ['thành', 'thôn'].includes(e.kind), laBai = (e) => e && ['chính', 'phụ'].includes(e.kind);
 export const THAN_HANH = {

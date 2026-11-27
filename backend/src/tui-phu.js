@@ -3,6 +3,7 @@
 import TK from './tong-kim.json';
 import PH from './phong-hoa.json';
 import {activityZone} from './activity-exit.js';
+import {khuCam} from './than-hanh.js';
 
 export const TUI_HOI={k:'ms:5131',capDuoi:60,moiGiay:30};
 export const THAN_HANH={k:'ms:1266',capToiThieu:5};
@@ -11,9 +12,9 @@ export const tuiHoiMoiGiay=hero=>{
   const lvl=Number(hero?.lvl)||1;
   return lvl<TUI_HOI.capDuoi&&Array.isArray(hero?.bag)&&hero.bag.some(b=>b&&b.k===TUI_HOI.k&&Number(b.n)>0)?TUI_HOI.moiGiay:0;
 };
-// Bản đồ cấm của shenxingfu.lua (mã bản đồ = mã bãi của web) + các hoạt động web có sổ riêng.
-const CAM_DAI=[[375,386],[416,511],[213,223],[387,395]],CAM_LE=new Set([44,197,208,209,210,211,212,336,341,342,175,337,338,339]);
-export const banDoCamThanHanh=z=>CAM_LE.has(z)||CAM_DAI.some(([a,b])=>z>=a&&z<=b)||z===TK.bai||z===PH.bai||activityZone(z);
+// Bản đồ cấm của shenxingfu.lua + các hoạt động web có sổ riêng. Danh sách bản đồ cấm CHỈ có một nguồn: `khuCam` của than-hanh.js
+// (đường đi lại /api/travel và menu dùng chung). Trước 27/11/2026 đây là bản sao riêng còn cấm 341/342 dù chủ dự án đã mở hai bãi đó (17/11): GO-C3.
+export const banDoCamThanHanh=z=>khuCam(z)||z===TK.bai||z===PH.bai||activityZone(z);
 export function thanHanhCam(hero,z){
   if((Number(hero?.lvl)||1)<THAN_HANH.capToiThieu)return 'Cần đạt cấp 5 trở lên mới dùng được Thần Hành Phù';
   if(banDoCamThanHanh(z))return 'Bản đồ hiện tại thuộc khu vực đặc thù, không thể sử dụng Thần Hành Phù';
