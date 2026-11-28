@@ -675,6 +675,8 @@ await test('(D1 target lock) one database_id for the whole run: not unique -> re
   // 5) --local: trạng thái local vẫn nằm cạnh config GỐC (--persist-to), không nằm trong thư mục tạm của bản frozen.
   const w5=await fresh(),r5=await run(['--config','sub/wr.toml','--db','d1','--local','--id','a-match'],{world:w5});
   assert.equal(r5.code,0);assert.ok(r5.calls.every(c=>{const v=c.args[c.args.indexOf('--persist-to')+1];return c.args.includes('--persist-to')&&/sub[\\/]\.wrangler[\\/]state$/.test(v);}),'--persist-to points beside the original config');
+  const persistPath=localStatePath('sub/wr.toml');
+  assert.ok(r5.calls.every(c=>{const v=c.args[c.args.indexOf('--persist-to')+1];return c.args.includes('--persist-to')&&v===persistPath;}),'--persist-to is exactly the path hashed into target.token (same helper)');
 });
 await test('apply reads ONLY the target id: no unfiltered SELECT over quarantine / ledger (unrelated backlog is never downloaded)',async()=>{
   const w=world();await matchingPinned(w);for(let i=0;i<30;i++)await pinned(w,'noise-'+i);
@@ -722,7 +724,7 @@ await test('(outbox) a-unpin refuses --apply without --confirm-outbox-checked (n
   const errs2=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked'],{db:w.DB,err:s=>errs2.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs2.join('\n'),/--confirm-claim-cas-deployed/);assert.equal(w.dump(),before);
   const errs2b=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked','--confirm-claim-cas-deployed'],{db:w.DB,err:s=>errs2b.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs2b.join('\n'),/--grant-hash/);assert.equal(w.dump(),before);
   const errs3=[];assert.equal(await main(['--apply','--id','a-match','--audit','x.jsonl','--confirm-outbox-checked','--confirm-claim-cas-deployed','--grant-hash','abc'],{db:w.DB,err:s=>errs3.push(s),log(){},append:l=>lines.push(l),noConfirm:true}),2);assert.match(errs3.join('\n'),/64 ký tự hex/);
-  assert.match(h.note,new RegExp('--confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash '+h.grantHash+', --receipt-hash <hash\\|none>, --quarantine-hash <hash\\|none> VÀ --target <remote\\|local>:<uuid>'),'the dry-run tells the operator which flags and hash to pass');
+  assert.match(h.note,new RegExp('--confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash '+h.grantHash+', --receipt-hash <hash\\|none>, --quarantine-hash <hash\\|none> VÀ --target <token>'),'the dry-run tells the operator which flags and hash to pass');
   // Điều kiện tiên quyết claim CAS: thiếu --confirm-claim-cas-deployed -> từ chối (lớp apply nào cũng vậy), không ghi, không audit; thông điệp nêu rõ đó là lời xác nhận của người vận hành.
   const hh=await hashesOf(w.DB,'a-match');
   await assert.rejects(()=>applyUnpinStrict(w.DB,'a-match',{audit:auditTo(lines),confirmOutboxChecked:true,expectedGrantHash:hh.grantHash,expectedReceiptHash:hh.receiptHash,expectedQuarantineHash:hh.quarantineHash}),e=>/--confirm-claim-cas-deployed/.test(e.message)&&/KHÔNG kiểm chứng được bằng máy/.test(e.message)&&/wrangler deployments list/.test(e.message)&&/bản trước T09 hoặc T09 trước CAS/.test(e.message));
@@ -1050,6 +1052,9 @@ await test('(T09-B13 c4) an unreadable ledger row with no pin is exported by --e
   assert.equal(e.class,'grant-unreadable');
   const lines=evidenceLines(report);assert.equal(lines.length,1,'the unreadable id is not dropped from --evidence');
   const rec=JSON.parse(lines[0]);assert.equal(rec.id,'bad-json');assert.equal(rec.versions[0].raw,'{not json');
+  const recQ=JSON.parse(evidenceLines({entries:[{class:'grant-unreadable',id:'q-cut',quarantine:{reason:'room-reward-receipt-mismatch',payload:'{cut'}}]})[0]);
+  assert.equal(recQ.quarantine.reason,'room-reward-receipt-mismatch','concern 4 must also export the raw quarantine payload');
+  assert.equal(recQ.quarantine.payload,'{cut');
 });
 await test('(T09-B13 c5) a failing post-operation audit does not mask the D1 outcome',async()=>{
   const w=world();await matchingPinned(w);const h=await hashesOf(w.DB,'a-match');
@@ -1060,6 +1065,13 @@ await test('(T09-B13 c5) a failing post-operation audit does not mask the D1 out
   const undo=x.after(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
   const err=await applyUnpinStrict(x.DB,'a-match',{audit:flaky,confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hx.grantHash,expectedReceiptHash:hx.receiptHash,expectedQuarantineHash:hx.quarantineHash}).then(()=>null,e=>e);undo();
   assert.ok(err);assert.equal(err.auditStatus,'unknown-result','the audit failure does not change the classification');assert.equal(err.auditError,'disk full');assert.match(err.cleanup,/ghi audit kết quả thất bại/);
+  const y2=world();await matchingPinned(y2);const hy=await hashesOf(y2.DB,'a-match');
+  const code=await main(['--apply','--id','a-match','--audit','a.jsonl'],{db:y2.DB,hashDb:y2.DB,append:flaky,err(){},log(){}});
+  assert.equal(code,3,'exit code 3 when the D1 write applied but the post-operation audit failed');
+  assert.equal(y2.row('a-match').claimed,0,'the write really happened');
+  const z=world();await matchingPinned(z);const hz=await hashesOf(z.DB,'a-match');
+  const res2=await applyUnpinStrict(z.DB,'a-match',{audit:line=>{if(line.status!=='intent')throw 'boom';},confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hz.grantHash,expectedReceiptHash:hz.receiptHash,expectedQuarantineHash:hz.quarantineHash});
+  assert.equal(res2.auditError,'boom','a non-Error thrown by the audit callback still surfaces as auditError');
 });
 console.log(`room-reward-reconcile: ${passed} passed, ${failed} failed`);
 if(failed)process.exit(1);

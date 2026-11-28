@@ -30,7 +30,7 @@
 //
 // Dùng (D1 luôn phải nêu rõ, không có giá trị mặc định):
 //   node tools/ops/room-reward-reconcile.mjs --config backend/wrangler.toml --db <tên D1> --remote|--local [--evidence <file>]
-//   ... --apply --id <id> --audit <file.jsonl> --confirm-outbox-checked --confirm-claim-cas-deployed --grant-hash <hash> --receipt-hash <hash|none> --quarantine-hash <hash|none> --target <remote|local>:<uuid>
+//   ... --apply --id <id> --audit <file.jsonl> --confirm-outbox-checked --confirm-claim-cas-deployed --grant-hash <hash> --receipt-hash <hash|none> --quarantine-hash <hash|none> --target <token>
 //       (từng hàng một, bắt buộc có --audit; không có apply hàng loạt)
 //       --confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash, --receipt-hash VÀ --quarantine-hash BẮT BUỘC cho mọi lớp apply (a-unpin, a-unpin-resume, paid-cleanup, ledger-resume);
 //       --confirm-claim-cas-deployed là LỜI XÁC NHẬN CỦA NGƯỜI VẬN HÀNH (máy không kiểm chứng được): MỌI Worker/DO đang phục vụ đều là bản có claim CAS theo nội dung (vòng 15) và mọi
@@ -51,7 +51,7 @@
 //       Mọi lệnh ghi phải trả success===true + meta.changes nguyên (thiếu success -> unknown-result và DỪNG chuỗi). Kiểm tra cuối trước applied là MỘT
 //       snapshot (receipt, quarantine, position, chủ sở hữu, hàng sổ chưa resolved); lệch -> partial / applied-ledger-pending. Dry-run (`target`) và mọi
 //       dòng audit (`target`) mang định danh đích D1: db, config, mode, databaseIds (database_id lấy từ config) để phân biệt staging với production.
-//       KHÓA ĐÍCH D1: dry-run in `target.token` = `<remote|local>:<database_id>` (database_id DUY NHẤT của --db trong khối [[d1_databases]] cấp cao nhất của --config; không xác định được
+//       KHÓA ĐÍCH D1: dry-run in `target.token` = `<remote>:<database_id>` hoặc `local:<database_id>@<12 hex sha256 đường dẫn kho trạng thái>` (database_id DUY NHẤT của --db trong khối [[d1_databases]] cấp cao nhất của --config; không xác định được
 //       duy nhất -> từ chối cả dry-run lẫn apply). Apply BẮT BUỘC `--target <token>` khớp CẢ chế độ lẫn uuid của đích thực tế (lấy từ dry-run đã duyệt; đổi remote<->local với cùng uuid -> từ chối trước mọi lệnh); mọi lệnh wrangler của một
 //       lần chạy dùng MỘT bản config đóng băng trong thư mục tạm (không đọc lại --config theo tên), và trước mỗi lệnh ghi config gốc được đọc lại để từ chối nếu database_id đã
 //       đổi (S1/S2/S3 CHƯA gửi: audit `precheckRefused`). Audit (target.token, target.databaseId) lưu đích.
@@ -196,7 +196,7 @@ export async function inspect(db,id,versions=[]){
   const own=parsed.find(v=>v.hash===plan.hash);
   plan.lastSeen=own?own.last_seen:null;plan.ownGrant=own?own.raw:null;   // nội dung cột `grant` đã đọc: cũng được guard (cùng khóa/resolved/last_seen)
   const manualVersions=()=>note('b-verify-manual',`sổ conflict còn ${others.length} phiên bản grant khác chưa resolved cùng id (xem versions): không tự gỡ ghim/dọn, xác minh thủ công theo runbook mục 4`,ACTION.verify);
-  const applyNote=()=>` --apply cần --confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash ${plan.hash}, --receipt-hash <hash|none>, --quarantine-hash <hash|none> VÀ --target <remote|local>:<uuid> (hash và target.token lấy từ dry-run). ${OUTBOX_NOTE} ${CLAIM_CAS_NOTE}`;
+  const applyNote=()=>` --apply cần --confirm-outbox-checked, --confirm-claim-cas-deployed, --grant-hash ${plan.hash}, --receipt-hash <hash|none>, --quarantine-hash <hash|none> VÀ --target <token> (hash và target.token lấy từ dry-run). ${OUTBOX_NOTE} ${CLAIM_CAS_NOTE}`;
   const otherQuarantine=()=>note('b-verify-manual',`receipt khớp grant và sổ còn phiên bản chưa resolved, nhưng còn quarantine lý do ${quarantine.reason} (không phải receipt-mismatch): chỉ báo cáo, không gỡ/dọn; xác minh thủ công theo runbook mục 4`,ACTION.verify);
   if(!receipt)return note('no-receipt','không có receipt: grant chưa được publish hoặc đã bị xóa; không có gì để gỡ');
   if(!receipt.whole)return note('receipt-unreadable','payload receipt đọc không trọn vẹn');
@@ -280,7 +280,7 @@ export async function dryRunId(db,id){
     ledgerRows:rows.map(r=>({hash:r.grant_hash,reason:r.reason,first_seen:r.first_seen,last_seen:r.last_seen,resolved:!!r.resolved,grant:plain(r.grant)}))};
 }
 // Các ca cần người xác minh (không tự sửa): ghi JSONL bằng chứng để đính vào hồ sơ duyệt.
-export const evidenceLines=report=>report.entries.filter(e=>e.class==='b-verify-manual'||e.class==='position-mismatch'||e.class==='grant-unreadable').map(e=>JSON.stringify({target:report.target??null,id:e.id,class:e.class,note:e.note,receiptNow:e.receipt,grantStored:e.grant,evidence:e.evidence??null,position:e.position??null,versions:e.versions}));
+export const evidenceLines=report=>report.entries.filter(e=>e.class==='b-verify-manual'||e.class==='position-mismatch'||e.class==='grant-unreadable').map(e=>JSON.stringify({target:report.target??null,id:e.id,class:e.class,note:e.note,receiptNow:e.receipt,grantStored:e.grant,quarantine:e.quarantine?{reason:e.quarantine.reason,payload:String(e.quarantine.payload??'').slice(0,4000)}:null,evidence:e.evidence??null,position:e.position??null,versions:e.versions}));
 // Định danh đích D1: mỗi dòng audit và đầu ra dry-run mang {db, config, mode, databaseIds}, để đối chiếu với hồ sơ duyệt và phân biệt staging
 // với production có cùng grantHash. databaseIds lấy từ khối [[...d1_databases]] của config khớp --db (theo database_name hoặc binding): có thể
 // có nhiều khối (top-level và [env.*]); không đọc được/không khớp thì mảng rỗng (khi đó chỉ có tên --db và --config).
@@ -393,7 +393,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
   const finish=(status,extra={})=>{
     const line={at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...extra};
     // Lỗi ghi audit SAU thao tác không được che kết quả D1 (T09-B13 concern 5): trả kết quả thật kèm auditError.
-    try{audit(line);}catch(e){extra={...extra,auditError:e.message};}
+    try{audit(line);}catch(e){extra={...extra,auditError:String(e?.message??e)};}
     return {id,applied:status==='applied',status,changes:{...changes},...extra};
   };
   // Pha hiện tại (`step`): 'receipt' (S1, ghi) / 'quarantine' (S2, ghi) / 'read-before-S3' (đọc) / 'ledger' (S3, ghi) / 'read-final' (đọc). `sent` = các lệnh ghi ĐÃ GỬI
@@ -489,7 +489,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
         :changes.receipt===1?`receipt ${id} đã claimed=0 (S1 xong) và câu lệnh bước ${step} bị D1 từ chối. Không khẳng định trạng thái hiện tại: chạy dry-run --id ${id} đọc lại rồi mới chạy tiếp`:'chạy lại dry-run --id '+id+' để xem trạng thái';
     }
     let auditError=null;
-    try{audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...(precheckRefused?{precheckRefused}:{}),error:error.message,cleanup});}catch(e){auditError=e.message;}
+    try{audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...(precheckRefused?{precheckRefused}:{}),error:error.message,cleanup});}catch(e){auditError=String(e?.message??e);}
     throw Object.assign(error,{auditStatus:status,cleanup:auditError?cleanup+' (LƯU Ý: ghi audit kết quả thất bại: '+auditError+'; ghi tay trạng thái này vào audit)':cleanup,...(auditError?{auditError}:{})});
   }
 }
@@ -610,7 +610,7 @@ export function parseArgs(argv){
 // (không có/nhiều id khác nhau/không phải UUID -> từ chối; khối trong [env.*] không dùng vì `d1 execute` không truyền --env); (b) MỌI lệnh trong
 // cùng lần chạy dùng MỘT bản config đóng băng (thư mục tạm, đúng một khối d1_databases mang database_id đã khóa) nên config gốc đổi sau đó không
 // ảnh hưởng wrangler (đã đối chiếu wrangler@4.162.0: getDatabaseInfoFromConfig dùng `uuid` của khối khớp tên/binding, không gọi API khi đã có uuid);
-// (c) apply bắt buộc `--target <remote|local>:<uuid>` (target.token của dry-run đã duyệt) khớp CẢ chế độ lẫn database_id đã khóa, audit lưu token. Thêm một lưới an toàn: trước MỖI lệnh
+// (c) apply bắt buộc `--target <token>` (target.token của dry-run đã duyệt) khớp CẢ chế độ lẫn database_id đã khóa, audit lưu token. Thêm một lưới an toàn: trước MỖI lệnh
 // ghi công cụ đọc lại config gốc và từ chối nếu database_id đã đổi. GIỚI HẠN: chống được config đổi, KHÔNG chống được DB bị tráo ở phía Cloudflare
 // hay tài khoản đăng nhập sai (database_id vẫn là UUID người vận hành phải đối chiếu với hồ sơ duyệt).
 export function lockTarget(configText,db){
@@ -637,7 +637,7 @@ export async function main(argv,deps={}){
   if(args.apply&&!args.audit){err('STOP: --apply bắt buộc có --audit <file.jsonl>');return 2;}
   if(args.apply&&!args.id){err('STOP: --apply bắt buộc có --id <id> (không có apply hàng loạt)');return 2;}
   if(args.apply&&args.evidence){err('STOP: --evidence chỉ dùng ở dry-run');return 2;}
-  if(args.apply&&!args.target){err('STOP: --apply bắt buộc có --target <remote|local>:<uuid> (target.token in ở dry-run đã được duyệt; cùng --grant-hash, --receipt-hash, --quarantine-hash, --confirm-outbox-checked và --confirm-claim-cas-deployed)');return 2;}
+  if(args.apply&&!args.target){err('STOP: --apply bắt buộc có --target <token> (target.token in ở dry-run đã được duyệt; cùng --grant-hash, --receipt-hash, --quarantine-hash, --confirm-outbox-checked và --confirm-claim-cas-deployed)');return 2;}
   if(!args.apply&&args.audit)err('lưu ý: --audit chỉ dùng với --apply; đang chạy dry-run (không ghi gì vào D1)');
   if(!deps.db&&(!args.config||!args.db||(!!args.remote===!!args.local))){err('STOP: cần đủ --config <wrangler.toml> --db <tên D1> và đúng một trong --remote/--local (không có mặc định)');return 2;}
   const readText=deps.readConfig||(p=>readFileSync(p,'utf8'));
@@ -683,7 +683,7 @@ export async function main(argv,deps={}){
     const result=await applyUnpin(db,args.id,{audit,target,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked'],confirmClaimCasDeployed:!!args['confirm-claim-cas-deployed'],expectedGrantHash:args['grant-hash']??null,expectedReceiptHash:args['receipt-hash']??null,expectedQuarantineHash:args['quarantine-hash']??null});
     log(JSON.stringify(result));
     if(result.auditError)err('CẢNH BÁO: kết quả D1 là '+result.status+' nhưng ghi audit thất bại ('+result.auditError+'): ghi tay dòng audit này');
-    return result.applied?0:2;
+    return result.applied?(result.auditError?3:0):2;
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
   finally{if(frozenDir)try{rmSync(frozenDir,{recursive:true,force:true});}catch{/* thư mục tạm: bỏ qua */}}
 }
