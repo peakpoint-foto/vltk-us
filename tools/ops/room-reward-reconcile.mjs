@@ -72,13 +72,13 @@
 //    --evidence) bị từ chối nếu chứa ký tự ngoài danh sách an toàn hoặc bắt đầu bằng '-'.
 //    Kết quả lấy từ meta.changes của CHÍNH các lệnh ghi (applied | noop-guard | partial), không đọc lại rồi suy đoán.
 import {register} from 'node:module';
-import {appendFileSync,writeFileSync,readdirSync,readFileSync,existsSync,mkdtempSync,rmSync} from 'node:fs';
+import {appendFileSync,writeFileSync,readdirSync,readFileSync,existsSync,mkdtempSync,rmSync,realpathSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 // Chạy trực tiếp bằng node thường: nạp loader JSON của backend (giống backend/test/register.mjs) trước khi import mã sản phẩm.
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)register('../../backend/test/loader.mjs',import.meta.url);
+if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href)register('../../backend/test/loader.mjs',import.meta.url);
 const {roomGrantReceiptMatches,grantReceiptMatchesOwner,roomRewardPayload,grantHash,ROOM_GRANT_KINDS}=await import('../../backend/src/room-rewards.js');
 const {receiptPosition}=await import('../../backend/src/phong/receipt-sequence.js');
 const {settlementStatement,settlementOf,RECEIPT_MISMATCH,sameJson}=await import('../../backend/src/receipt-claim-state.js');
@@ -687,4 +687,4 @@ export async function main(argv,deps={}){
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
   finally{if(frozenDir)try{rmSync(frozenDir,{recursive:true,force:true});}catch{/* thư mục tạm: bỏ qua */}}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)process.exitCode=await main(process.argv.slice(2));
+if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href)process.exitCode=await main(process.argv.slice(2));
