@@ -629,7 +629,7 @@ export function freezeConfig(lock,configText){
   for(const line of String(configText).split(/\r?\n/)){if(/^\s*\[/.test(line))break;const m=line.match(/^\s*account_id\s*=\s*"([\w-]+)"/);if(m){account=m[1];break;}}
   return ['# Bản đóng băng do tools/ops/room-reward-reconcile.mjs tạo cho MỘT lần chạy: đúng một khối d1_databases, database_id đã khóa.','name = "room-reward-reconcile-frozen"',...(account?[`account_id = "${account}"`]:[]),'','[[d1_databases]]',`binding = "${lock.binding??'DB'}"`,...(lock.databaseName?[`database_name = "${lock.databaseName}"`]:[]),`database_id = "${lock.databaseId}"`,''].join('\n');
 }
-// Trả mã thoát (0 ok, 2 từ chối/lỗi dùng). `deps.db` tiêm D1 (test); `deps.append(line)` thay appendFileSync; `deps.spawn` thay spawnSync.
+// Trả mã thoát (0 ok, 2 từ chối/lỗi dùng, 3 đã ghi D1 nhưng ghi audit sau thao tác thất bại). `deps.db` tiêm D1 (test); `deps.append(line)` thay appendFileSync; `deps.spawn` thay spawnSync.
 export async function main(argv,deps={}){
   const log=deps.log||console.log,err=deps.err||console.error;
   let args;
