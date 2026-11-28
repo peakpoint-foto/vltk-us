@@ -1,6 +1,6 @@
 // Deterministic, read-only source compiler. Run only with explicit reference roots.
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,realpathSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -79,7 +79,7 @@ export function compileVaCombatCatalog(input){
     bodyRadius:{normal:16,boss:24},factions:(skills.factions||[]).map(f=>pick(f,['id','key','skills','tiers','books'])),skills:skillRanges,casts,missiles};
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&realpathSync(process.argv[1])===realpathSync(fileURLToPath(import.meta.url))){
   const args=process.argv.slice(2),flags={};
   for(let i=0;i<args.length;i++){
     const key=args[i];if(key==='--check'){flags.check=true;continue;}

@@ -1,4 +1,4 @@
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,realpathSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {referenceHome} from '../../portal/src/reference-view.js';
@@ -33,7 +33,7 @@ export async function checkAssets(paths,{exists=path=>existsSync(resolve(root,'.
   }
   return results;
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+if(process.argv[1]&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
   const html=await (shell({title:'Trang chủ',body:referenceHome(DEFAULTS)+portalHome(DEFAULTS,[],{wikiEnabled:true})+`<section data-cms-script="/portal/public/cms.js?v=${CMS_JS_V}"></section>`})).text();
   const paths=collectAssets(html,readFileSync(resolve(root,'portal/public/portal.css'),'utf8'));
   const results=await checkAssets(paths,{origin:process.env.PORTAL_ASSET_ORIGIN});
