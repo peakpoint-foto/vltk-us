@@ -490,7 +490,7 @@ export async function applyUnpin(db,id,{audit,now=()=>new Date().toISOString(),o
     }
     let auditError=null;
     try{audit({at:now(),operator,id,action,target,status,confirmOutboxChecked,confirmClaimCasDeployed,grantHash:entry.grantHash,quarantineHash:entry.quarantineHash,receiptHash:entry.receiptHash,changes:{...changes},...(precheckRefused?{precheckRefused}:{}),error:error.message,cleanup});}catch(e){auditError=String(e?.message??e);}
-    throw Object.assign(error,{auditStatus:status,cleanup:auditError?cleanup+' (LƯU Ý: ghi audit kết quả thất bại: '+auditError+'; ghi tay trạng thái này vào audit)':cleanup,...(auditError?{auditError}:{})});
+    throw Object.assign(error,{auditStatus:status,changes:{...changes},cleanup:auditError?cleanup+' (LƯU Ý: ghi audit kết quả thất bại: '+auditError+'; ghi tay trạng thái này vào audit)':cleanup,...(auditError?{auditError}:{})});
   }
 }
 // ---- Adapter wrangler d1 execute ----
@@ -687,7 +687,7 @@ export async function main(argv,deps={}){
     log(JSON.stringify(result));
     if(result.auditError)err('CẢNH BÁO: kết quả D1 là '+result.status+' nhưng ghi audit thất bại ('+result.auditError+'): ghi tay dòng audit này');
     return exitCodeFor(result);
-  }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
+  }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return exitCodeFor({applied:false,changes:e.changes,auditError:e.auditError});}
   finally{if(frozenDir)try{rmSync(frozenDir,{recursive:true,force:true});}catch{/* thư mục tạm: bỏ qua */}}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href)process.exitCode=await main(process.argv.slice(2));

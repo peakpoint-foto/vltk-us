@@ -1069,6 +1069,9 @@ await test('(T09-B13 c5) a failing post-operation audit does not mask the D1 out
   const code=await main(['--apply','--id','a-match','--audit','a.jsonl'],{db:y2.DB,hashDb:y2.DB,append:flaky,err(){},log(){}});
   assert.equal(code,3,'exit code 3 when the D1 write applied but the post-operation audit failed');
   assert.equal(y2.row('a-match').claimed,0,'the write really happened');
+  const xb=world();await matchingPinned(xb);const undob=xb.after(/^DELETE FROM room_reward_quarantine/,()=>{throw new Error('connection lost');});
+  const codeb=await main(['--apply','--id','a-match','--audit','a.jsonl'],{db:xb.DB,hashDb:xb.DB,append:flaky,err(){},log(){}});undob();
+  assert.equal(codeb,3,'a throw path (unknown-result) that already sent a write plus an audit failure is also 3, never 2');
   const z=world();await matchingPinned(z);const hz=await hashesOf(z.DB,'a-match');
   const res2=await applyUnpinStrict(z.DB,'a-match',{audit:line=>{if(line.status!=='intent')throw 'boom';},confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hz.grantHash,expectedReceiptHash:hz.receiptHash,expectedQuarantineHash:hz.quarantineHash});
   assert.equal(res2.auditError,'boom','a non-Error thrown by the audit callback still surfaces as auditError');
