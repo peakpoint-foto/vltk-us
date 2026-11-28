@@ -21,6 +21,8 @@
     "backend/src/realm-policy.js",
     "portal/src/server.js",
     "portal/migrations/",
+    "tools/ops/",
+    "tools/deploy/",
     "backend/src/index.js",
     "backend/src/util.js"
   ],
