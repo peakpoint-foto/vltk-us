@@ -56,7 +56,7 @@ RELEASE_GATE_SHA="$SHA" P0_SHA="$SHA" bash tools/deploy/prod-candidate-5.sh   # 
 - Mục J ghi HEAD `59bb756`: cũ, bỏ qua.
 - Test kỳ vọng: sau #135 core 298 đạt (cục bộ cần 35 test PC cạnh `../server clone/server1` mới ra tổng 332+1). **28/11:** trên macOS, suite 298 đạt/0 trượt/37 bỏ qua sau khi sửa realpath guard (#142); CI Linux xanh trên #141/#142.
 - `harness-gate verify` #114/#115: vẫn không approve; #136 đã merge `1aa04f4`. **28/11:** verify vẫn không chạy được (`omp models` không có credential, hai model `code=1`); review độc lập 2 verifier (1 approve + 1 changes nhẹ, 5 điểm đã sửa ở T09-B17/#142). Không chặn deploy theo quyết định 27/11.
-- Công cụ đối soát `tools/ops/room-reward-reconcile.mjs` từ #142 trả **mã 3** khi D1 đã ghi nhưng ghi audit thất bại (trước là 0): coi như **đã ghi**, đọc lại trạng thái rồi ghi tay dòng audit; không chạy lại mù.
+- Công cụ đối soát `tools/ops/room-reward-reconcile.mjs` từ #142 trả **mã 3** khi **đã gửi lệnh ghi D1** (kể cả `paid-cleanup`/`applied-ledger-pending`, không chỉ `applied`) mà ghi audit thất bại (trước là 0): coi như **đã ghi**, đọc lại trạng thái rồi ghi tay dòng audit; không chạy lại mù.
 - Nit F(1)–(4) chưa xử lý (không ảnh hưởng đường phục vụ): (1) chữ không dấu ở `tat-nhanh.sh` ~dòng 53; (3) `SAFE_ARG` từ chối đường dẫn có dấu; (4) `test-registry` `runtime.length == 43` đã xác nhận qua suite hiện tại là đạt (`test-registry: PASS`). Nit (2) `[wrangler:info]` đầu JSON vẫn mở.
 - Ổ `C:` ~9,1 GB trống lúc 27/11 sát ngưỡng 6 GB: kiểm lại ngay trước deploy, dọn `vltk-deploy-prod-*`.
 - Production `REALM_ID` cho weekly: chủ dự án chưa quyết; **không bật weekly** trên production nếu chưa quyết.

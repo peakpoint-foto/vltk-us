@@ -629,6 +629,9 @@ export function freezeConfig(lock,configText){
   for(const line of String(configText).split(/\r?\n/)){if(/^\s*\[/.test(line))break;const m=line.match(/^\s*account_id\s*=\s*"([\w-]+)"/);if(m){account=m[1];break;}}
   return ['# Bản đóng băng do tools/ops/room-reward-reconcile.mjs tạo cho MỘT lần chạy: đúng một khối d1_databases, database_id đã khóa.','name = "room-reward-reconcile-frozen"',...(account?[`account_id = "${account}"`]:[]),'','[[d1_databases]]',`binding = "${lock.binding??'DB'}"`,...(lock.databaseName?[`database_name = "${lock.databaseName}"`]:[]),`database_id = "${lock.databaseId}"`,''].join('\n');
 }
+// Mã thoát của CLI. 0 ok; 2 từ chối/lỗi; 3 = ĐÃ gửi lệnh ghi D1 nhưng ghi audit sau thao tác thất bại.
+// `applied` chỉ đúng khi toàn bộ chuỗi xong; paid-cleanup/applied-ledger-pending cũng đã ghi D1 nên phải tính theo `changes`.
+export const exitCodeFor=result=>result.auditError&&(result.applied||(result.changes&&Object.values(result.changes).some(v=>v!==null)))?3:result.applied?0:2;
 // Trả mã thoát (0 ok, 2 từ chối/lỗi dùng, 3 đã ghi D1 nhưng ghi audit sau thao tác thất bại). `deps.db` tiêm D1 (test); `deps.append(line)` thay appendFileSync; `deps.spawn` thay spawnSync.
 export async function main(argv,deps={}){
   const log=deps.log||console.log,err=deps.err||console.error;
@@ -683,7 +686,7 @@ export async function main(argv,deps={}){
     const result=await applyUnpin(db,args.id,{audit,target,operator:deps.operator??process.env.USERNAME??process.env.USER??null,confirmOutboxChecked:!!args['confirm-outbox-checked'],confirmClaimCasDeployed:!!args['confirm-claim-cas-deployed'],expectedGrantHash:args['grant-hash']??null,expectedReceiptHash:args['receipt-hash']??null,expectedQuarantineHash:args['quarantine-hash']??null});
     log(JSON.stringify(result));
     if(result.auditError)err('CẢNH BÁO: kết quả D1 là '+result.status+' nhưng ghi audit thất bại ('+result.auditError+'): ghi tay dòng audit này');
-    return result.applied?(result.auditError?3:0):2;
+    return exitCodeFor(result);
   }catch(e){err('STOP: '+e.message);if(e.cleanup)err('CLEANUP: '+e.cleanup);return 2;}
   finally{if(frozenDir)try{rmSync(frozenDir,{recursive:true,force:true});}catch{/* thư mục tạm: bỏ qua */}}
 }

@@ -8,7 +8,7 @@ import {flushRoomRewards,roomRewardSchema,grantHash,roomRewardPayload,claimRoomR
 import {envNT} from '../src/nguyentu.js';
 import {readFileSync,existsSync} from 'node:fs';
 import {localStateTag,localStatePath} from '../../tools/ops/room-reward-reconcile.mjs';
-import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig} from '../../tools/ops/room-reward-reconcile.mjs';
+import {dryRun,dryRunId,applyUnpin as applyUnpinStrict,resolveStatement,unpinStatements,inspect,main as mainReal,wranglerDb,wranglerRunner,inlineSql,parseArgs,collectIds,evidenceLines,d1Identity,lockTarget,freezeConfig,exitCodeFor} from '../../tools/ops/room-reward-reconcile.mjs';
 // Đích D1 của test: --apply bắt buộc --target <remote|local>:<uuid> khớp CẢ chế độ lẫn database_id DUY NHẤT của --db trong --config (đọc bằng deps.readConfig). Wrapper `mainRaw`
 // thêm --config/--db/--target (chế độ lấy từ --local/--remote; D1 tiêm không nêu chế độ thì thêm --remote) và readConfig mặc định khi test không tự nêu (deps.noDbId bỏ qua việc thêm --target).
 const DBID='11111111-2222-3333-4444-555555555555';
@@ -1072,6 +1072,13 @@ await test('(T09-B13 c5) a failing post-operation audit does not mask the D1 out
   const z=world();await matchingPinned(z);const hz=await hashesOf(z.DB,'a-match');
   const res2=await applyUnpinStrict(z.DB,'a-match',{audit:line=>{if(line.status!=='intent')throw 'boom';},confirmOutboxChecked:true,confirmClaimCasDeployed:true,expectedGrantHash:hz.grantHash,expectedReceiptHash:hz.receiptHash,expectedQuarantineHash:hz.quarantineHash});
   assert.equal(res2.auditError,'boom','a non-Error thrown by the audit callback still surfaces as auditError');
+});
+await test('(T09-B13 c5c) exit code 3 covers every branch that wrote D1, not only applied (paid-cleanup, applied-ledger-pending)',async()=>{
+  assert.equal(exitCodeFor({applied:true,changes:{}}),0,'applied without audit failure is 0');
+  assert.equal(exitCodeFor({applied:true,changes:{},auditError:'x'}),3);
+  assert.equal(exitCodeFor({applied:false,changes:{receipt:1,quarantine:1,ledger:null},auditError:'x'}),3,'D1 was written -> 3, never 2');
+  assert.equal(exitCodeFor({applied:false,changes:{receipt:null,quarantine:null,ledger:null},auditError:'x'}),2,'nothing written -> 2');
+  assert.equal(exitCodeFor({applied:false,changes:{receipt:1,quarantine:null,ledger:null}}),2,'no audit failure -> existing 2');
 });
 console.log(`room-reward-reconcile: ${passed} passed, ${failed} failed`);
 if(failed)process.exit(1);
