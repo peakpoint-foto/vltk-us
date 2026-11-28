@@ -6,7 +6,7 @@ Từ 28/11/2026, file này là bàn giao hiện hành (theo `AGENTS.md`); các `
 
 - `main` = `5a90487` (#142). Trong ngày đã merge: #135 `608a643`, #136 `1aa04f4`, #141 `088222e`, #142 `5a90487`.
 - Nhánh mặc định GitHub = `main` (trước là `codex/candidate-0-20261115`).
-- Đã xoá 85 nhánh: 84 theo danh sách #138 (24 ancestor + 60 khớp head OID PR đã squash, 0 rủi ro) + `codex/candidate-0`; bật `delete_branch_on_merge`; còn **51 heads**.
+- Đã xoá 85 nhánh: 84 theo danh sách #138 (24 ancestor + 60 khớp head OID PR đã squash, 0 rủi ro) + `codex/candidate-0`; bật `delete_branch_on_merge`; còn **51 nhánh** (52 tính cả nhánh docs #143 đang mở).
 - Production vẫn chạy bản không có T09 (`fef29f30`); **chưa deploy** bản hiện tại.
 - PR **#143** (docs: README + handoff cuối) đang mở, **chưa merge** — xem mục Chặn.
 
