@@ -46,7 +46,10 @@ PORTAL_WIKI_SHARED_CLIENT_ENABLED = "1"
 QUAN_TRI_DEVTOOL = "1"
 REALM_ID = "ctc"
 SESSION_TTL = "604800"
-STAGING_SAFE_MODE = "1"
+STAGING_SAFE_MODE = "0"
+PUBLIC_REGISTRATION = "1"
+# 28/11/2026: chủ dự án yêu cầu mở đăng ký công khai cho staging.
+# Safe mode = 0 nên allowlist dưới đây KHÔNG còn hiệu lực (giữ lại để bật lại khi cần đóng staging).
 STAGING_COMBAT_QA_ACCOUNT = "qa219220_n14"
 STAGING_ALLOWED_ACCOUNTS = "qa219220_n14,finalqa_20261114,qa26a1,qa26a2,qa26a3,qa26a4,qa26a5,qa26a6"
 
