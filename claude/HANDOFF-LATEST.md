@@ -20,6 +20,7 @@ Từ 28/11/2026, file này là bàn giao hiện hành (theo `AGENTS.md`); các `
    - 5 điểm hardening #136 (T09-B17): evidence `quarantine`; mã thoát **3** khi đã gửi lệnh ghi D1 mà audit lỗi (mọi nhánh, kể cả throw); non-Error fallback; header `--target <token>`; test persistTo/exit-code.
 3. **Quyền thường trực (#141):** `claude/QUYEN-THUONG-TRUC.md` — T3 (ops/deploy/migration/backend) bắt buộc 2 verifier, không dùng luật merge-khi-verify-không-chạy.
 4. **Tài liệu:** TASKS T09-B16/T09-B17/AUDIT-GIT; `claude/PROD-DEPLOY-LENH-20261128.md` cập nhật trạng thái; README (trong #143).
+5. **Dọn máy cục bộ:** xoá `.git/refs/.DS_Store` (fsck sạch), `git worktree prune`, cập nhật worktree `vltk-us-c4` lên `main` `5a90487`, chuyển `claude/` untracked sang `review-scratch/claude-local-backup/`, ignore `audit-scratch/`, `review-scratch/`, `*.pen`.
 
 ## Bằng chứng
 
